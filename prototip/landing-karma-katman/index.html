@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-sablon="fabrika">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -51,6 +51,10 @@ h1{margin:4px 0 0;font:700 28px/1.1 var(--font);letter-spacing:-.01em}
 #kart-iz{margin:6px 0 0;font-size:13px;color:var(--amber)}
 #kart-iz[hidden]{display:none}
 .lp-tut{display:none}
+.lp-aday-k{display:flex;flex-wrap:wrap;gap:8px}
+.lp-aday-k button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--metin);font:500 14px var(--font);cursor:pointer}
+.lp-aday-k button[aria-pressed=true]{background:var(--metin);color:var(--zemin)}
+
 /* Karma 2 · katman: Recla Beyni fabrikanın üstünde ışık katmanı (screen karışımı: beynin koyu zemini görünmez, yalnız noktalar ve ışık kalır) */
 #lp-beyin{position:fixed;left:0;right:0;top:0;width:100%;height:62%;border:0;pointer-events:none;mix-blend-mode:screen;opacity:.75;background:transparent;transition:opacity .6s ease}
 #lp-beyin.bekle{opacity:0}
@@ -99,6 +103,8 @@ html[data-hazir] #durum,html[data-on-kare] #durum{display:none}
   <h2>Recla</h2>
   <p>Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.</p>
   <ul class="lp-git"><li><a href="/app?teshis=1">Ücretsiz teşhisi başlat</a></li><li><a href="/app">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots">Robotlar</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim">İletişim</a></li><li><a href="/yatirimci">Recla'ya yatırım</a></li><li><a href="/geo">GEO robotu</a></li></ul>
+  <h3>Yazı adayı · Focus yolu</h3>
+  <div class="lp-aday-k" id="lp-adaylar"></div>
   <h3>Nasıl başlanır</h3>
   <p>Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.</p>
   <p>Otuz Günlük İlk Proje: parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.</p>
@@ -119,5 +125,21 @@ html[data-hazir] #durum,html[data-on-kare] #durum{display:none}
 <script type="module" src="/assets/sahne-fabrika/fabrika.js"></script>
 <script>(function(){var f=document.getElementById("lp-beyin");f.addEventListener("load",function(){try{var d=f.contentDocument,st=d.createElement("style");st.textContent=".sb-hud,.sb-kart,.sb-yok{display:none!important}html,body,.sb-sahne{background:#000!important}";d.head.appendChild(st);}catch(e){}f.classList.remove("bekle");});})();</script>
 <script>(function(){var d=document.getElementById("lp-menu-d"),p=document.getElementById("lp-panel"),ac='<path d="M2 5h14M2 9h14M2 13h14"/>',kp='<path d="M4 4l10 10M14 4L4 14"/>';function k(a){p.hidden=!a;d.setAttribute("aria-expanded",a?"true":"false");d.setAttribute("aria-label",a?"Kapat":"Menü");d.querySelector("svg").innerHTML=a?kp:ac;}d.addEventListener("click",function(){k(p.hidden);});addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){k(false);d.focus();}});})();</script>
+<script id="lp-aday" type="application/json">[{"id": "A1", "durum": "kanıtlı", "f": {"h1": "6 soruda 0 anılma", "ozet": ["6 soru", "0 anılma", "191 kaynak sayfa", "2. sıra adıyla"], "ozet2": "22 Eylül teşhisi: yapay zekâ 6 soruda firma adı saydı, ölçülen firmayı saymadı.", "tus": "İşletme profilini aç"}, "b": {"ust": "22 EYLÜL · BİR TEŞHİS", "buyuk": "0/6", "birim": "soruda yapay zekâ cevabında anılma", "aciklama": "191 kaynak sayfa okundu; biri bile firmanın değildi.", "tus": "İşletme profilini aç"}}, {"id": "A2", "durum": "insider bekler", "f": {"h1": "Bilmeyen bulamıyor", "ozet": ["2. sıra adıyla", "0/6 soruda", "191 kaynak sayfa", "0'ı firmanın"], "ozet2": "Bir firmada ölçüldü: adını yazan siteyi 2. sırada buldu, adı bilmeyen hiç bulamadı.", "tus": "İşletme profilini aç"}, "b": {"ust": "ADINI BİLMEYEN SORUNCA", "buyuk": "0/6", "birim": "yapay zekâ cevabında firmanın adı", "aciklama": "Adıyla aramada site 2. sırada. Sorun bulunmak değil.", "tus": "İşletme profilini aç"}}, {"id": "A3", "durum": "kanıtlı", "f": {"h1": "Aramada 2., cevapta 0", "ozet": ["2. sıra aramada", "0/6 cevapta", "3 yapay zekâ", "191 kaynak sayfa"], "ozet2": "Google'da üst sıra yetti mi? Bir firma adıyla 2. sıradaydı, 3 yapay zekâda 0/6.", "tus": "İşletme profilini aç"}, "b": {"ust": "ARAMADA VAR, CEVAPTA YOK", "buyuk": "2. → 0", "birim": "arama sırası → yapay zekâda adı", "aciklama": "22 Eylül'de bir firmada ölçüldü: 3 yapay zekâ, 6 soru.", "tus": "İşletme profilini aç"}}, {"id": "A4", "durum": "insider bekler", "f": {"h1": "Görünürlüğün ne kadar?", "ozet": ["6 soru sorulur", "3 yapay zekâya", "18 sayfa okunur", "6 rakiple kıyas"], "ozet2": "ChatGPT gibi yapay zekâ cevaplarında adının geçip geçmediği sayıyla yazılır.", "tus": "İşletme profilini aç"}, "b": {"ust": "GÖRÜNÜRLÜK TEŞHİSİ", "buyuk": "6", "birim": "soru, 3 yapay zekâya aynı biçimde", "aciklama": "Ölçülen bir firmada sonuç 0/6. Seninki ölçülmeden bilinmez.", "tus": "İşletme profilini aç"}}, {"id": "A5", "durum": "insider bekler", "f": {"h1": "ChatGPT kimi öneriyor?", "ozet": ["6/6 cevapta firma", "0 kez bu firma", "191 kaynak sayfa", "0'ı firmanın"], "ozet2": "22 Eylül teşhisi: cevaplar 6 soruda firma saydı; ölçülen firma o listede 0 kez.", "tus": "İşletme profilini aç"}, "b": {"ust": "YAPAY ZEKÂ KİMİ SAYIYOR", "buyuk": "6/6", "birim": "soruda cevap başka firmaları saydı", "aciklama": "Ölçülen firma bu adların arasında 0 kez geçti.", "tus": "İşletme profilini aç"}}, {"id": "A6", "durum": "insider bekler", "f": {"h1": "Önce ölç, sonra kur", "ozet": ["0/6 taban", "6 soruya 6 sayfa", "6 soru yeniden", "1 önce/sonra"], "ozet2": "Her soruya bir sayfa kurulur, aynı 6 soru yeniden sorulur. Garanti değil, ölçüdür.", "tus": "İşletme profilini aç"}, "b": {"ust": "ÖNCE ÖLÇÜ, SONRA KURULUM", "buyuk": "0/6", "birim": "bugünkü taban: 6 soruda anılma", "aciklama": "Her soruya sayfa kurulur, aynı 6 soru yeniden sorulur.", "tus": "İşletme profilini aç"}}]</script>
+<script>(function(){var A=JSON.parse(document.getElementById("lp-aday").textContent),ilk={},K=document.documentElement;
+function $(s){return document.querySelector(s)}
+function yaz(el,t,k){if(!el)return;if(!(k in ilk))ilk[k]=el.innerHTML;el.innerHTML=t==null?ilk[k]:t}
+function bol(t){var m=String(t).match(/^(\S+)\s*(.*)$/);return m?"<b>"+m[1]+"</b> "+m[2]:t}
+function esc(t){return String(t).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function uygula(id){var a=null;A.forEach(function(x){if(x.id===id)a=x});
+ if(K.dataset.sablon==="fabrika"){var f=a&&a.f;yaz($("header.ust h1"),f?esc(f.h1):null,"h1");
+  var s=document.querySelectorAll("header.ust .ozet:not(.yur) > span");for(var i=0;i<s.length;i++){var ic=s[i].querySelector("i");yaz(s[i],f?(ic?ic.outerHTML:"")+bol(esc(f.ozet[i]||"")):null,"oz"+i)}
+  yaz($("header.ust .ozet.yur"),f?esc(f.ozet2):null,"oz2");yaz($(".lp-cta"),f?esc(f.tus)+" →":null,"tus");}
+ else{var b=a&&a.b;yaz($(".lp-ust"),b?esc(b.ust):null,"ust");yaz($(".lp-baslik"),b?esc(b.buyuk):null,"buyuk");yaz($("h1.lp-birim"),b?esc(b.birim):null,"birim");yaz($("#lp-alt"),b?esc(b.aciklama):null,"acik");yaz($(".lp-cta"),b?esc(b.tus):null,"tus");}
+ document.querySelectorAll("[data-aday]").forEach(function(d){d.setAttribute("aria-pressed",d.dataset.aday===(id||"0")?"true":"false")});
+ try{var u=new URL(location.href);id?u.searchParams.set("a",id):u.searchParams.delete("a");history.replaceState(null,"",u)}catch(e){}}
+var sec=document.getElementById("lp-adaylar");if(sec){var h='<button type="button" data-aday="0">Bugünkü</button>';A.forEach(function(x){h+='<button type="button" data-aday="'+x.id+'">'+x.id+(x.durum==="kanıtlı"?" · kanıtlı":"")+'</button>'});sec.innerHTML=h;
+ sec.addEventListener("click",function(e){var d=e.target.closest("[data-aday]");if(d)uygula(d.dataset.aday==="0"?null:d.dataset.aday)})}
+uygula(new URLSearchParams(location.search).get("a"));window.lpAday=uygula;})();</script>
 </body>
 </html>
