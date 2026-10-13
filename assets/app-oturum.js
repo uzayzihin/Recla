@@ -21,15 +21,15 @@
 
   function kapi() {
     var o = oku(); if (o) { try { sessionStorage.removeItem(DON); } catch (e) {} return o; }
+    /* Girişsiz her durumda giriş ekranı. Döngü kilidi yalnız geri dönüş işaretini kapatır: 60 sn içinde ikinci kez gelinirse
+       giriş sonrası kabuğa dönüş istenmez (gerçek uygulama geri yollamaz, döngü olmaz), sayfa yine açık kalmaz. */
     var son = 0; try { son = +(sessionStorage.getItem(DON) || 0); } catch (e) {}
-    if (Date.now() - son > 60000) {
-      try { sessionStorage.setItem(DON, String(Date.now())); localStorage.setItem(DON, location.pathname + location.search); } catch (e) {}
-      document.documentElement.setAttribute('data-oturum', 'yok');
-      location.replace(GIRIS);
-    } else {
-      document.documentElement.setAttribute('data-oturum', 'okunamadi');
-      console.warn('[oturum] giriş sonrası oturum okunamadı; yönlendirme döngüsü kesildi');
-    }
+    document.documentElement.setAttribute('data-oturum', 'yok');
+    try {
+      if (Date.now() - son > 60000) { sessionStorage.setItem(DON, String(Date.now())); localStorage.setItem(DON, location.pathname + location.search); }
+      else { localStorage.removeItem(DON); console.warn('[oturum] giriş sonrası oturum okunamadı; kabuğa dönüş kapatıldı'); }
+    } catch (e) {}
+    location.replace(GIRIS);
     return null;
   }
 

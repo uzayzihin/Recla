@@ -55,6 +55,18 @@ export function hesaplarIz(h) {
   if (!/RC_KABUK\.karar\(o\.id,/.test(h)) s.push('hesaplar: onay gerçek RPC\'ye gitmiyor');
   return s;
 }
+// Kapı davranışı (denetçi #171 B1): oturum katmanını sahte tarayıcı nesneleriyle koşturur; 60 sn içinde iki girişsiz açılış.
+export function kapiDavranis(js) {
+  const iz = [], ls = new Map(), ss = new Map(), win = {};
+  const depo = (m) => ({ getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) });
+  const belge = { documentElement: { setAttribute: (k, v) => iz.push(['durum', v]) } };
+  const konum = { pathname: '/app/hesaplar', search: '', replace: (u) => iz.push(['git', u]) };
+  new Function('window', 'localStorage', 'sessionStorage', 'document', 'location', 'console', js)(win, depo(ls), depo(ss), belge, konum, { warn() {} });
+  const tur = () => { iz.length = 0; win.RC_OTURUM.kapi();
+    return { git: iz.filter((x) => x[0] === 'git').map((x) => x[1]), durum: iz.filter((x) => x[0] === 'durum').map((x) => x[1]), don: ls.has('recla.kabuk_don') ? ls.get('recla.kabuk_don') : null }; };
+  return [tur(), tur()];
+}
+
 export function kapiIz(h, ad) { return h.includes(KAPI) ? [] : [`${ad}: oturum kapısı yok`]; }
 export function focusIz(h, ad) {
   const s = kapiIz(h, ad);
@@ -79,6 +91,19 @@ test('4 · kardeş sayfalar ve focus ekranları aynı kapıda; focus\'ta kimlik 
   assert.deepEqual(hesaplarIz(oku('app/hesaplar/index.html')), []);
 });
 
+test('6 · girişsiz her durumda giriş ekranı: 60 sn içinde ikinci açılışta da yönlenir, kabuğa dönüş işareti kalkar (döngü yok)', () => {
+  const [bir, iki] = kapiDavranis(oku('assets/app-oturum.js'));
+  assert.deepEqual(bir, { git: ['/app/uygulama#/connect'], durum: ['yok'], don: '/app/hesaplar' });
+  assert.deepEqual(iki, { git: ['/app/uygulama#/connect'], durum: ['yok'], don: null });
+});
+
+test('kırmızı 6: PR ucundaki (2bfe272f) kapı ikinci açılışta sayfayı açık bırakıyordu', (t) => {
+  const js = eski('2bfe272f', 'assets/app-oturum.js');
+  if (js == null) { t.skip('git geçmişi yok'); return; }
+  const [, iki] = kapiDavranis(js);
+  assert.deepEqual(iki.git, []); assert.deepEqual(iki.durum, ['okunamadi']);
+});
+
 test('5 · gerçek uygulama girişten sonra kabuğa döner (yalnız /app altı, tek sefer)', () => {
   const u = oku('app/uygulama/index.html');
   assert.match(u, /localStorage\.getItem\('recla\.kabuk_don'\)[\s\S]{0,200}removeItem\('recla\.kabuk_don'\)[\s\S]{0,200}location\.replace\(don\)/);
@@ -92,5 +117,6 @@ test('kırmızı: #162 ucundaki kabuk (örnekli, kapısız) ve kardeşler yakala
   assert.equal(KARDES.flatMap((f) => kapiIz(eski(ORNEKLI, f) || '', f)).length, 5);
   assert.deepEqual(arkaUc("var URL_ = 'https://x.supabase.co'; var ANON = 'y';", oku('app/uygulama/index.html')).length, 2);
   assert.equal(focusIz('<a href="?oturum=recla">Supervise</a>', 'x').length, 3);
-  assert.equal(hesaplarIz(eski('414bc5b7', 'app/hesaplar/index.html') || '').length, 4);
+  const h0 = eski('c121cbb0', 'app/hesaplar/index.html');   // main (PR atası): örnek rol seçici + örnek karar, gerçek RPC yok
+  if (h0 != null) assert.deepEqual(hesaplarIz(h0).map((x) => x.split(':')[1].trim().split(' ')[0]), ['rol', 'örnek', 'onay']);
 });
