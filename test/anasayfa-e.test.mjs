@@ -3,6 +3,8 @@
 // betiğin içinde (her mutasyon en az bir ölçütte düşmeli, süzgeç sızıntılı yorumu çıkarmalı). Ağ yok.
 // node --test test/anasayfa-e.test.mjs
 import { test } from 'node:test';
+import { diskYok } from './_ortam.mjs';
+const OLCUM_YOK = diskYok();   // CI'da ölçüm kökü yoksa ölçüme bağlı testler sebebiyle atlanır; yerelde kök yoksa KIRMIZI
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
@@ -21,7 +23,7 @@ test('yeşil: basılı ana sayfa E ölçütlerini taşıyor, kırmızı örnekle
   assert.match(r.stdout, /sına: GEÇTİ · kırmızı (\d+)\/\1 düştü$/m);
 });
 
-test('tekrar koşturulabilir: uygulanmış sayfada değişen 0 (dosya yazılmaz)', () => {
+test('tekrar koşturulabilir: uygulanmış sayfada değişen 0 (dosya yazılmaz)', { skip: OLCUM_YOK }, () => {
   const d = mkdtempSync(path.join(tmpdir(), 'anasayfa-e-'));
   const y = path.join(d, 'index.html');
   const s = readFileSync(path.join(KOK, k22Eski('index.html')), 'utf8');
@@ -44,7 +46,7 @@ test('kırmızı: sızıntılı sayfa (iç yol yorumu + görünür commit) --sin
   assert.match(r.stdout, /GİZLİLİK sızıntısı/);
 });
 
-test('süzgeç: sızıntılı yorum yama koşusunda çıkar; görünür metindeki commit kalırsa yazmadan DURUR', () => {
+test('süzgeç: sızıntılı yorum yama koşusunda çıkar; görünür metindeki commit kalırsa yazmadan DURUR', { skip: OLCUM_YOK }, () => {
   const d = mkdtempSync(path.join(tmpdir(), 'anasayfa-e-'));
   const y = path.join(d, 'index.html');
   const temiz = readFileSync(path.join(KOK, k22Eski('index.html')), 'utf8');

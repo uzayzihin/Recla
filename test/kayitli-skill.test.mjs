@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { diskYok } from './_ortam.mjs';
 
 const DEPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OLCUM = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
@@ -34,7 +35,9 @@ const beceriler = (kok) => {
 const bekleyen = (k = OLCUM) => new Set(beceriler(k).filter((x) => /taslak/i.test(
   fs.readFileSync(path.join(k, 'Robotlar', x, 'SKILL.md'), 'utf8').split('\n').find((l) => l.startsWith('# ')) || '')));
 
-const kok = (() => {
+// CI'da ölçüm kökü yoksa fikstür kökü kurulamaz (Robotlar'a bağ): üç test sebebiyle atlanır; yerelde kök yoksa KIRMIZI
+const OLCUM_YOK = diskYok();
+const kok = OLCUM_YOK ? null : (() => {
   const k = fs.mkdtempSync(path.join(os.tmpdir(), 'recla-kayitli-skill-'));
   fs.mkdirSync(path.join(k, 'Robotlar'));
   for (const a of fs.readdirSync(path.join(OLCUM, 'Robotlar'))) fs.symlinkSync(path.join(OLCUM, 'Robotlar', a), path.join(k, 'Robotlar', a));
@@ -50,7 +53,7 @@ const kok = (() => {
 
 const py = (kod) => spawnSync('python3', ['-c', kod], { cwd: DEPO, encoding: 'utf8', env: { ...process.env, RECLA_OLCUM_KOK: kok } });
 
-test('kırmızı: onarım öncesi kur_ortak (e4ec8c80) diskte yeni beceri varken basımı DURDURUR', () => {
+test('kırmızı: onarım öncesi kur_ortak (e4ec8c80) diskte yeni beceri varken basımı DURDURUR', { skip: OLCUM_YOK }, () => {
   const g = spawnSync('git', ['show', `${ESKI}:tools/kur/kur_ortak.py`], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
   assert.equal(g.status, 0, g.stderr);
   const kaynak = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'recla-kur-eski-')), 'kur_ortak_eski.py');
@@ -62,7 +65,7 @@ exec(compile(s, ${JSON.stringify(path.join(KUR, 'kur_ortak.py'))}, "exec"), {"__
   assert.match(p.stderr, /kurulu sistem sayısı kayıtla tutmuyor: diskte \d+, kayıtlı 16\. .*Sayfa BASILMADI/);
 });
 
-test('yeşil: bu daldaki kur_ortak aynı kökte durmaz; kurulu sayı = disk eksi BEKLEYEN_SKILL', () => {
+test('yeşil: bu daldaki kur_ortak aynı kökte durmaz; kurulu sayı = disk eksi BEKLEYEN_SKILL', { skip: OLCUM_YOK }, () => {
   const b = bekleyen(kok), disk = beceriler(kok);
   assert.ok(disk.includes('yeni-rol/skills/ornek'), 'fikstür becerisi sayılmadı');
   assert.ok(b.has('yeni-rol/skills/taslak-ornek') && !b.has('yeni-rol/skills/ornek'), 'taslak kuralı fikstürde tutmadı');
@@ -81,7 +84,7 @@ print(json.dumps({"skill": k.OLCUM["skill"], "kayitli": k.KAYITLI_SKILL, "skille
 // 4 Eki (envanter kapısı, fiş 20261004-2222): hangi becerinin kurulu sayıldığı şef kararıdır ve BEKLEYEN_SKILL'de durur; test kararı
 // sabit olarak taşımaz (2 Eki'de site-denetim · money-in-suzgeci "kurulu" diye yazılmıştı, şef kararı 4 Eki'de ikisini bekletti). Kural:
 // diskteki her beceri ya sayıdadır ya BEKLEYEN_SKILL'dedir; ikisi birden ya da hiçbiri olamaz.
-test('bugünkü gerçek disk: her beceri ya kurulu sayıda ya BEKLEYEN_SKILL\'de (canli-sistem bekletilmedi → sayıda)', () => {
+test('bugünkü gerçek disk: her beceri ya kurulu sayıda ya BEKLEYEN_SKILL\'de (canli-sistem bekletilmedi → sayıda)', { skip: OLCUM_YOK }, () => {
   const p = spawnSync('python3', ['-c', 'import sys, json; sys.path.insert(0, "tools/kur"); import kur_ortak as k; print(json.dumps(sorted(k.OLCUM["skiller"])))'],
     { cwd: DEPO, encoding: 'utf8', env: { ...process.env, RECLA_OLCUM_KOK: OLCUM } });
   assert.equal(p.status, 0, p.stderr);

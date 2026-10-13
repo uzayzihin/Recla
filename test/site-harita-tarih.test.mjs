@@ -6,6 +6,8 @@
 //   2 · KIRMIZI: eski mantık (yalnız m/ + sayfa_tarihi'nin bugün yedeği) aynı benzetimde sayfaları "yarın" yapar
 //   node --test test/site-harita-tarih.test.mjs
 import { test } from 'node:test';
+import { diskYok } from './_ortam.mjs';
+const OLCUM_YOK = diskYok();   // CI'da ölçüm kökü yoksa ölçüme bağlı testler sebebiyle atlanır; yerelde kök yoksa KIRMIZI
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +32,7 @@ ${kod}`], { cwd: KOK, encoding: 'utf8', maxBuffer: 1 << 26 });
   return JSON.parse(r.stdout.trim().split('\n').pop());
 };
 
-test('1 · bugün bir gün ileri: lastmod hiçbir sayfada "yarın" değil, bugünkü site haritasıyla aynı', () => {
+test('1 · bugün bir gün ileri: lastmod hiçbir sayfada "yarın" değil, bugünkü site haritasıyla aynı', { skip: OLCUM_YOK }, () => {
   const o = py(`out = [(loc, S._tarih(rel, h)) for loc, rel, h in sayfalar()]
 print(json.dumps({"n": len(out), "yarin": [l for l, g in out if g == YARIN.isoformat()], "fark": [l for l, g in out if g != HARITA[l]]}))`);
   assert.ok(o.n >= 50, `ölçülen sayfa ${o.n}`);   // SWP K1 (13 Eki): 20 /robots/<rol>/log sitemap'ten çıktı → 76 → 56
@@ -38,7 +40,7 @@ print(json.dumps({"n": len(out), "yarin": [l for l, g in out if g == YARIN.isofo
   assert.deepEqual(o.fark, []);
 });
 
-test('2 · KIRMIZI: eski mantık (yalnız m/ geçmişi + bugün yedeği) aynı benzetimde sayfaları "yarın" yapar', () => {
+test('2 · KIRMIZI: eski mantık (yalnız m/ geçmişi + bugün yedeği) aynı benzetimde sayfaları "yarın" yapar', { skip: OLCUM_YOK }, () => {
   const o = py(`def eski(rel, h):
     m_var = subprocess.run(["git", "cat-file", "-e", "fce2d5b9:m/" + rel], capture_output=True).returncode == 0
     return O.sayfa_tarihi(("m/" + rel) if m_var else rel, h).isoformat()

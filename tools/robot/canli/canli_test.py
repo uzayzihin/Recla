@@ -172,10 +172,17 @@ class C_Gozcu(unittest.TestCase):
             self.assertNotIn(iz, metin, "KIRMIZI: nabızda sızıntı %r" % iz)
 
     def test_saniyede_en_cok_bir_nabiz_ve_butce(self):
+        # 13 Eki (fix/ci-hermetik): saat sınamanın elinde. Önce gerçek saatti: yük altında iki tik arası 1 sn'yi aşınca (yük 170'te
+        # 31 sn) "ikinci nabız" gidiyor ve test kırmızı oluyordu (robot-canli oynaklığı). Gozcu(saat=…) zaten enjekte edilebilir.
         g = self.gozcu()
+        saat = [self.simdi]
+        g.saat = lambda: saat[0]
         g.tik()
         self.kk.dokum_ekle(_cagri(self.simdi + 100, 5))
+        saat[0] = self.simdi + g.butce.aralik_ms - 1
         self.assertIsNone(g.tik(), "1 sn dolmadan ikinci nabız gitmemeli")
+        saat[0] = self.simdi + g.butce.aralik_ms
+        self.assertIsNotNone(g.tik(), "aralık dolunca bekleyen olayla nabız gitmeli (kapı hep kapalı değil)")
         b = GZ.Butce(sinir=1, yol=self.kk.tmp / "b2.json")
         b.say()
         self.assertEqual((b.kip, b.aralik_ms), ("kisik", GZ.KISIK_MS))
