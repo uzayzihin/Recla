@@ -568,7 +568,7 @@ function hudYaz(u) {
   document.documentElement.dataset.hal = u < 0.5 ? 'beyin' : u < 1.5 ? 'fabrika' : 'para';
 }
 // fabrika → MONEY IN: bakış hattın önünden (SM) AI AUTOMATION'a, oradan ufuktaki toplayıcıya; kamera hattın üstünden alçalarak izler
-const yolK = { egri: null, ofBas: new THREE.Vector3(), ofOrta: new THREE.Vector3(0, 16, 30), ofSon: new THREE.Vector3(0, 7, 24), son: new THREE.Vector3(), bak: new THREE.Vector3() };
+const yolK = { egri: null, ofBas: new THREE.Vector3(), ofOrta: new THREE.Vector3(0, 40, 62), ofSon: new THREE.Vector3(0, 9, 26), son: new THREE.Vector3(), bak: new THREE.Vector3() };
 function yolKur() {
   const bo = DUNYA.bolge, pz = DUNYA.para;
   const sm = new THREE.Vector3(0, 1, (bo.SM.zOn + bo.SM.zArka) / 2), aa = new THREE.Vector3(0, 1, (bo.AA.zOn + bo.AA.zArka) / 2), para = new THREE.Vector3(pz.x, 3, pz.z - 2);
