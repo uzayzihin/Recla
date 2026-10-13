@@ -81,6 +81,11 @@ a{color:inherit}
 .lp-tut{display:none}
 /* kaymaz: sayfa tek ekran; 2. ekranın içeriği sağ üstteki menüde */
 #sb-tuval{touch-action:none}
+.lp-durum-bag{position:relative;text-decoration:none;color:var(--soluk)}
+.lp-durum-bag::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.lp-durum-bag b{font-weight:400;color:var(--yazi);margin-left:-2px}
+.lp-durum-bag:active{opacity:.75}
+.lp-durum-bag:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
 .lp-cta:active{opacity:.85}
 .lp-cta:focus-visible,.lp-menu-d:focus-visible,.lp-git a:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -151,7 +156,7 @@ body.lp-menu-acik{overflow:hidden}
     <div>
       <div class="sb-ust">
         <a class="sb-marka" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Recla</span></a>
-        <div class="lp-sag"><span class="sb-durum" id="sb-durum" data-hal="yukleniyor" role="status"><i></i><span id="sb-durum-y">kayıtlar okunuyor…</span></span><button type="button" class="lp-menu-d" id="lp-menu-d" aria-label="Menü" aria-expanded="false" aria-controls="lp-panel"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button></div>
+        <div class="lp-sag"><a class="sb-durum lp-durum-bag" id="sb-durum" data-hal="yukleniyor" href="/sahne/fabrika" aria-label="Recla Fabrikası: canlı hat"><i></i><span id="sb-durum-y" role="status">kayıtlar okunuyor…</span><b aria-hidden="true">›</b></a><button type="button" class="lp-menu-d" id="lp-menu-d" aria-label="Menü" aria-expanded="false" aria-controls="lp-panel"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button></div>
       </div>
       <div class="sb-bas">
         <p class="lp-ust">Müşteri Kaçağı Teşhisi</p>
