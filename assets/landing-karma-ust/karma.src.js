@@ -8,8 +8,8 @@
 // three.js r0.186.1 (MIT) · WebGPU varsa WebGPU, yoksa WebGL2 (WebGPURenderer kendi seçer; ?gl=1 WebGL2'yi zorlar).
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { yerlesimHesap, kameraUydur, paylar, fovSec, beyinYeri } from './cekirdek.js';
-import { beyinVeri, olaylarKur, beyinNesne } from './beyin3.js';
+import { yerlesimHesap, kameraUydur, paylar, fovSec } from '../sahne-fabrika/cekirdek.js';
+import { beyinVeri, olaylarKur, beyinNesne, RENK } from './beyin3.js';
 
 const T0 = performance.now();
 const IZ = { modul: Math.round(T0) };
@@ -60,6 +60,7 @@ const anlikP = jsonAl(['/robots/anlik.json', 'https://recla.app/robots/anlik.jso
 const sayacP = jsonAl(['/robots/sayac.json', 'https://recla.app/robots/sayac.json']);
 const hareketP = jsonAl(['/robots/hareket.json', 'https://recla.app/robots/hareket.json']);
 const kadroP = jsonAl(['/assets/sahne-beyin/kadro.json'], false);
+const odulP = jsonAl(['/assets/sahne-beyin/odul.json']);
 const bagP = jsonAl(['/assets/landing-karma-ust/robot-bag.json'], false);
 
 // ---------------- sahne kurulumu ----------------
@@ -539,17 +540,32 @@ const BEYIN = { B: null, O: null, yer: null, grup: null, gor: null, n: 0, dugumM
   bag: {}, bagSay: 0, sayac: {}, dk: [], dkNo: -1, tekrarT: 0, secili: null, inis: { kalem: 0, giris: 0 } };
 const BEYIN_ISIK_SINIR = 90; // eşzamanlı ışık; her biri 5 iz parçası
 const PARLAK_B = new THREE.MeshBasicMaterial({ color: 0xffffff, map: haleDoku, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false });
-const ISIK_RENK = { hata: [1, 0.35, 0.3], olagan: [1, 0.945, 0.84] };
-function dugumDunya(d, out) { const y = BEYIN.yer; return out.set(y.x + d.p[0] * y.s, y.y + d.p[1] * y.s, y.z + d.p[2] * y.s); }
+const KAPI_P = [0, -0.9, -0.38], ALTIN = [1.0, 0.77, 0.24]; // /sahne/beyin ile aynı yer ve renk
+function dugumDunya(d, out) { return yerelDunya(d.p, out); }
+function yerelDunya(p, out) { return out.set(p[0], p[1], p[2]).applyMatrix4(BEYIN.grup.matrixWorld); }
+// Beyin kameraya bağlı katman: fabrika kadrajı orijinalle aynı kalır; beyin başlığın altından hattın üst kısmına dek ekranı doldurur.
+// /sahne/beyin bakışı (yan profil: yaw 1,32 · pitch 0,1) → kıvrımlar ve beyincik görünür. Genişlik: telefonda ekranın %86'sı.
+function beyinYerlestir() {
+  const g = BEYIN.grup; if (!g) return;
+  const W = innerWidth, H = innerHeight, d = 150, wpp = 2 * d * Math.tan(kamera.fov * Math.PI / 360) / H;
+  const oz = document.querySelector('.ust .ozet.yur') || document.querySelector('.ust');
+  const ust = oz ? oz.getBoundingClientRect().bottom : 0;
+  const gen = Math.min(W * 0.86, 460, (H * 0.5) / 1.76 * 1.84); // yan profil eni 1,84 birim · boyu 1,76 birim (sap dahil)
+  const spx = gen / 1.84, yc = ust + 8 + 0.78 * spx;
+  g.position.set(0, (H / 2 - yc) * wpp, -d); g.scale.setScalar(spx * wpp); g.rotation.set(0.1, -1.32, 0);
+  g.updateMatrixWorld(true);
+  BEYIN.yerlesim = { gen: Math.round(gen), ust: Math.round(yc - 0.76 * spx), alt: Math.round(yc + 1.0 * spx) };
+}
 const pxBirim = (p) => kamera.position.distanceTo(p) * 2 * Math.tan(kamera.fov * Math.PI / 360) / innerHeight; // 1 css px'in o derinlikteki dünya boyu
 
-function beyinKur(hareket, kadro, bag, anlik) {
+function beyinKur(hareket, kadro, bag, anlik, odul) {
   if (!hareket) return; // hareket.json okunamadıysa beyin yok (uydurma yok)
   const B = beyinVeri(hareket, kadro);
-  BEYIN.B = B; BEYIN.yer = beyinYeri(DUNYA);
-  const o = beyinNesne(B, BEYIN.yer);
+  BEYIN.B = B; BEYIN.odul = odul;
+  const o = beyinNesne(B);
   BEYIN.grup = o.grup; BEYIN.gor = o.gor; BEYIN.n = o.n;
-  o.grup.visible = false; sahne.add(o.grup);
+  o.grup.visible = false; if (!kamera.parent) sahne.add(kamera); kamera.add(o.grup);
+  kamera.updateMatrixWorld(true); beyinYerlestir();
   // ışık bağı: robot rolü → kayıtlarını yazdığı hat kalemleri (hat sırasıyla)
   const idx = {}; DUNYA.kalem.forEach((k) => { idx[k.id] = k; });
   for (const [rol, ids] of Object.entries((bag && bag.bag) || {})) {
@@ -558,6 +574,8 @@ function beyinKur(hareket, kadro, bag, anlik) {
   }
   BEYIN.dugumMesh = ornek(G.duzlem, PARLAK_B, 64);
   BEYIN.dugumMesh.count = 0;
+  BEYIN.sabitMesh = ornek(G.duzlem, PARLAK_B, 56 + 24 + 1); // onay kapısı halkası 56 · MONEY IN halkası 24 ya da çekirdek 1
+  BEYIN.sabitMesh.count = 0;
   BEYIN.isikMesh = ornek(G.duzlem, PARLAK_B, BEYIN_ISIK_SINIR * 5);
   BEYIN.isikMesh.count = 0;
   BEYIN.O = olaylarKur(B, anlik, hareket);
@@ -566,8 +584,10 @@ function beyinKur(hareket, kadro, bag, anlik) {
 function beyinDakika() {
   BEYIN.dk = Array.from({ length: 60 }, () => []);
   for (const o of BEYIN.O.olay) BEYIN.dk[o.dk].push(o);
+  for (const o of BEYIN.O.kapi) BEYIN.dk[o.dk].push(o);
 }
 function isikAt(o) {
+  if (o.kapi) { BEYIN.kapiNabiz = 1; return; } // insan onayı: kapı halkası yanar (hatta ışık yok)
   const hedef = BEYIN.bag[o.dg.k];
   const adet = Math.min(4, Math.max(1, Math.ceil(Math.log2(1 + o.n))));
   const a = dugumDunya(o.dg, new THREE.Vector3());
@@ -578,7 +598,7 @@ function isikAt(o) {
       k = hedef[s]; b = new THREE.Vector3(k.x, k.tepe + 0.3, k.z); BEYIN.inis.kalem++;
     } else { const g = DUNYA.yol[0]; b = new THREE.Vector3(g.x, 1.2, g.z); BEYIN.inis.giris++; }
     const c = new THREE.Vector3((a.x + b.x) / 2, Math.max(a.y, b.y) + 16, (a.z + b.z) / 2);
-    BEYIN.isiklar.push({ a, b, c, k, t0: performance.now() + i * 160, sure: 2600, renk: o.h === 'H4' ? ISIK_RENK.hata : ISIK_RENK.olagan });
+    BEYIN.isiklar.push({ a, b, c, k, t0: performance.now() + i * 160, sure: 2600, renk: RENK[o.h] || RENK.H5 });
     BEYIN.isikSay++;
   }
   o.dg.nabiz = Math.min(1, o.dg.nabiz + 0.6);
@@ -599,6 +619,7 @@ function beyinAdim(dt, giriyor) {
     is = true;
   }
   for (const d of BEYIN.B.dugumler) { if (d.nabiz > 0.002) { d.nabiz *= Math.exp(-dt * 1.6); is = true; } else d.nabiz = 0; }
+  if (BEYIN.kapiNabiz > 0.002) { BEYIN.kapiNabiz *= Math.exp(-dt * 1.2); is = true; } else BEYIN.kapiNabiz = 0;
   const t = performance.now();
   for (let i = BEYIN.isiklar.length - 1; i >= 0; i--) { const L = BEYIN.isiklar[i]; if (t - L.t0 > L.sure + 700) BEYIN.isiklar.splice(i, 1); }
   if (BEYIN.isiklar.length) is = true;
@@ -607,6 +628,7 @@ function beyinAdim(dt, giriyor) {
 const P2 = new THREE.Vector3();
 function beyinPano(q) {
   const B = BEYIN.B, m = BEYIN.dugumMesh, g = BEYIN.gor.value;
+  kamera.updateMatrixWorld(true);
   m.count = Math.min(64, B.dugumler.length);
   for (let i = 0; i < m.count; i++) {
     const d = B.dugumler[i], sc = d === BEYIN.secili;
@@ -616,6 +638,19 @@ function beyinPano(q) {
     m.setColorAt(i, C.set(d.lider ? 0xe6f2ff : R.yesil).multiplyScalar(a));
   }
   if (m.count) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+  // onay kapısı halkası + MONEY IN (yalnız gelir defterinde satır > 0 iken çekirdek yanar; yoksa sönük halka)
+  const sm = BEYIN.sabitMesh, kn = BEYIN.kapiNabiz || 0; let ns = 0;
+  for (let a = 0; a < 56; a++) {
+    const aa = a / 56 * Math.PI * 2; yerelDunya([KAPI_P[0] + Math.cos(aa) * 0.3, KAPI_P[1], KAPI_P[2] + Math.sin(aa) * 0.3], P2);
+    S.setScalar((2.6 + 2.6 * kn) * pxBirim(P2)); M.compose(P2, q, S); sm.setMatrixAt(ns, M); sm.setColorAt(ns++, C.setRGB(1, 0.82, 0.5).multiplyScalar((0.45 + 0.4 * kn) * g));
+  }
+  if (BEYIN.odul && BEYIN.odul.satir > 0) {
+    yerelDunya([0, 0.05, 0], P2); S.setScalar(60 * pxBirim(P2)); M.compose(P2, q, S); sm.setMatrixAt(ns, M); sm.setColorAt(ns++, C.setRGB(ALTIN[0], ALTIN[1], ALTIN[2]).multiplyScalar(0.9 * g));
+  } else for (let b = 0; b < 24; b++) {
+    const bb = b / 24 * Math.PI * 2; yerelDunya([Math.cos(bb) * 0.09, 0.05 + Math.sin(bb) * 0.09, 0], P2);
+    S.setScalar(2.2 * pxBirim(P2)); M.compose(P2, q, S); sm.setMatrixAt(ns, M); sm.setColorAt(ns++, C.setRGB(ALTIN[0], ALTIN[1], ALTIN[2]).multiplyScalar(0.3 * g));
+  }
+  sm.count = ns; sm.instanceMatrix.needsUpdate = true; sm.instanceColor.needsUpdate = true;
   const im = BEYIN.isikMesh, t = performance.now();
   let n = 0;
   for (const L of BEYIN.isiklar) {
@@ -724,7 +759,7 @@ document.addEventListener('visibilitychange', () => { gorunur = !document.hidden
 new IntersectionObserver(([g]) => { gorunur = g.isIntersecting && !document.hidden; if (gorunur) { son = performance.now(); ciz(); } }).observe(tuval);
 addEventListener('resize', () => {
   kamera.aspect = innerWidth / innerHeight; kamera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight, false); ciz();
+  renderer.setSize(innerWidth, innerHeight, false); kamera.updateMatrixWorld(true); beyinYerlestir(); ciz();
 });
 
 // ölçüm köprüsü (?olc=1): fps · ilk kare · arka uç · üçgen · çizim çağrısı
@@ -737,7 +772,7 @@ window.__sahne = {
   ekran: (id) => { const k = DUNYA.kalem.find((q) => q.id === id); const v = new THREE.Vector3(k.x, k.tepe / 2, k.z).project(kamera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; },
   sec: (id) => sec(DUNYA.kalem.find((k) => k.id === id) || null),
   beyin: () => ({ nokta: BEYIN.n || 0, oran: BEYIN.B ? BEYIN.B.oran : null, dugum: BEYIN.B ? BEYIN.B.dugumler.length : 0, olay: BEYIN.O ? BEYIN.O.olay.length : 0,
-    durdu: BEYIN.O ? BEYIN.O.durdu : true, isik: BEYIN.isiklar.length, isikToplam: BEYIN.isikSay, bagli: BEYIN.bagSay, inis: BEYIN.inis }),
+    durdu: BEYIN.O ? BEYIN.O.durdu : true, yerlesim: BEYIN.yerlesim, kapi: BEYIN.O ? BEYIN.O.kapi.length : 0, odul: BEYIN.odul ? BEYIN.odul.satir : null, isik: BEYIN.isiklar.length, isikToplam: BEYIN.isikSay, bagli: BEYIN.bagSay, inis: BEYIN.inis }),
   robotEkran: (rol) => { const d = BEYIN.B && BEYIN.B.dugumBul[rol]; if (!d) return null; const v = dugumDunya(d, new THREE.Vector3()).project(kamera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; },
   robotSec: (rol) => robotSec(BEYIN.B.dugumBul[rol]),
 };
@@ -771,8 +806,8 @@ function ayrintiAl() {
   IZ.kur = Math.round(performance.now());
   ozetYaz(hat);
   // beyin ilk kareyi bekletmez: veri gelince kurulur, aynı sahneye eklenir
-  Promise.all([hareketP, kadroP, bagP, anlikP]).then(([hareket, kadro, bag, anlik0]) => {
-    beyinKur(hareket, kadro, bag, anlik0);
+  Promise.all([hareketP, kadroP, bagP, anlikP, odulP]).then(([hareket, kadro, bag, anlik0, odul]) => {
+    beyinKur(hareket, kadro, bag, anlik0, odul);
     IZ.beyin = Math.round(performance.now());
     if (BEYIN.grup) { BEYIN.grup.visible = ilkKare !== null; if (!giris) BEYIN.gor.value = 1; }
     ciz();
@@ -796,7 +831,8 @@ function ayrintiAl() {
   // her dakika yeni ölçüm
   setInterval(async () => {
     if (document.hidden) return;
-    const [a, h] = await Promise.all([jsonAl(['/robots/anlik.json', 'https://recla.app/robots/anlik.json']), jsonAl(['/robots/hareket.json', 'https://recla.app/robots/hareket.json'])]);
+    const [a, h, od] = await Promise.all([jsonAl(['/robots/anlik.json', 'https://recla.app/robots/anlik.json']), jsonAl(['/robots/hareket.json', 'https://recla.app/robots/hareket.json']), jsonAl(['/assets/sahne-beyin/odul.json'])]);
+    if (od) BEYIN.odul = od;
     if (a) { akisKur(a); akisYaz(); }
     if (BEYIN.B && (a || h)) { BEYIN.O = olaylarKur(BEYIN.B, a, h); beyinDakika(); }
     ciz();

@@ -3,7 +3,7 @@
 // olaylar: /robots/anlik.json dakika satırları + /robots/hareket.json son satırları (yalnız son 60 dk). Olay yoksa ışık yok.
 import * as THREE from 'three/webgpu';
 
-export const NOKTA_SINIR = 4000; // telefon: her nokta k kayıt (k = ceil(toplam / sınır))
+export const NOKTA_SINIR = 50000; // telefon: her nokta k kayıt (k = ceil(toplam / sınır)); fps ≥ 50 ölçümüyle seçildi
 export const SINIF_AD = { H1: 'okunan', H2: 'ölçülen', H3: 'denenen', H4: 'reddedilen', H5: 'yapılan', H6: 'üretilen', H7: 'karar verilen', H8: 'onaylanan',
   H9: 'iletilen', H10: 'gelen', H11: 'devredilen', H12: 'tetiklenen', H13: 'bekleyen', H14: 'kapatılan', H15: 'yarım kalan', H16: 'atlanan', H17: 'öğrenilen', H18: 'yayınlanan' };
 export const RENK = {
@@ -15,6 +15,7 @@ export const RENK = {
 const CANLI_AD = { sef: 'Recla · şef', curutucu: 'Çürütücü', genel: 'Genel oturum', alt_ajan: 'Alt ajan', sinayici: 'Sınayıcı', 'soguk-okur': 'Soğuk okur',
   akis: 'Akış', birlestirme: 'Birleştirme', yayin: 'Yayın', organizasyon: 'Organizasyon', kurulum: 'Kurulum', 'musteri-bulma': 'Aday bulma' };
 const ROL_ESLE = { ust_oturum: 'sef', ders: 'kaynak-izi' };
+const TUR_SINIF = { akis_calismasi: 'H5', birlesme: 'H5', denetim: 'H2', kosu: 'H5', ozdenetim: 'H2', kayit: 'H5', sinama: 'H3', yayin: 'H18' }; // sahne.js ile aynı
 const sinifNo = (h) => parseInt(String(h).slice(1), 10) || 0;
 function rnd(seed) {
   return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -96,8 +97,8 @@ export function beyinVeri(hareket, kadro) {
 // olaylar: son 60 dk (anlik.simdi'ye göre) · dakika no 0..59 · düğüm · sınıf · adet
 export function olaylarKur(B, anlik, hareket) {
   const simdiIso = (anlik && anlik.simdi) || (hareket && hareket.simdi);
-  if (!simdiIso) return { olay: [], simdi: null, durdu: true };
-  const simdi = Date.parse(simdiIso), bas = simdi - 3600000, olay = [];
+  if (!simdiIso) return { olay: [], kapi: [], simdi: null, durdu: true };
+  const simdi = Date.parse(simdiIso), bas = simdi - 3600000, olay = [], kapi = [];
   for (const d of (anlik && anlik.dakika) || []) {
     const t = Date.parse(d[0]); if (!(t >= bas && t <= simdi)) continue;
     const dg = B.canliDugum(d[2]); if (!dg) continue;
@@ -105,28 +106,29 @@ export function olaylarKur(B, anlik, hareket) {
   }
   for (const s of (hareket && hareket.son) || []) {
     const t = Date.parse(s.zaman); if (!(t >= bas && t <= simdi)) continue;
+    const dk = Math.min(59, Math.floor((t - bas) / 60000));
+    if (s.robot === 'insan') { kapi.push({ t, dk, kapi: true }); continue; }
     const dg = B.canliDugum(s.robot); if (!dg) continue;
-    olay.push({ t, dk: Math.min(59, Math.floor((t - bas) / 60000)), dg, h: 'H5', n: 1, satir: s });
+    olay.push({ t, dk, dg, h: TUR_SINIF[s.tur] || 'H5', n: 1, satir: s });
     if (!dg.canli || Date.parse(dg.canli.zaman) < t) dg.canli = { zaman: s.zaman, metin: s.tr || s.etiket, sonuc: s.sonuc };
   }
   for (const d of B.dugumler) d.olay60 = 0;
   for (const o of olay) o.dg.olay60 += o.n;
   const yas = (Date.now() - simdi) / 60000;
-  return { olay, simdi: new Date(simdi), durdu: !(olay.length && yas < 20) };
+  return { olay, kapi, simdi: new Date(simdi), durdu: !((olay.length || kapi.length) && yas < 20) };
 }
 
 // three.js nesneleri: nokta bulutu (Sprite + PointsNodeMaterial örnekleme; tek çizim çağrısı)
-export function beyinNesne(B, yer) {
+export function beyinNesne(B) {
   const { instancedBufferAttribute, uv, float, vec4, uniform, smoothstep, length } = THREE.TSL;
   const grup = new THREE.Group();
-  grup.position.set(yer.x, yer.y, yer.z); grup.scale.setScalar(yer.s);
   const n = B.N + B.R.length / 3;
   const poz = new Float32Array(n * 3), renk = new Float32Array(n * 4);
   poz.set(B.P, 0); poz.set(B.R, B.N * 3);
-  for (let i = 0; i < B.N; i++) { const c = RENK['H' + B.Lob[i]] || RENK.H1; renk.set([c[0], c[1], c[2], 0.4], i * 4); }
+  for (let i = 0; i < B.N; i++) { const c = RENK['H' + B.Lob[i]] || RENK.H1; renk.set([c[0], c[1], c[2], 0.42], i * 4); }
   for (let j = B.N; j < n; j++) renk.set([0.204, 0.78, 0.349, 1], j * 4);
   const gor = uniform(0);
-  const mat = new THREE.PointsNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: false, fog: false });
+  const mat = new THREE.PointsNodeMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: false, fog: false });
   const pa = new THREE.InstancedBufferAttribute(poz, 3), ca = new THREE.InstancedBufferAttribute(renk, 4);
   mat.positionNode = instancedBufferAttribute(pa);
   const c = instancedBufferAttribute(ca);
@@ -134,7 +136,7 @@ export function beyinNesne(B, yer) {
   const yum = float(1).sub(smoothstep(0.0, 1.0, r));
   mat.colorNode = vec4(c.xyz.mul(c.w).mul(yum).mul(gor), 1);
   mat.opacityNode = yum.mul(gor);
-  mat.sizeNode = float(1.8);
+  mat.sizeNode = float(1.5);
   const bulut = new THREE.Sprite(mat);
   bulut.count = n; bulut.frustumCulled = false;
   grup.add(bulut);
