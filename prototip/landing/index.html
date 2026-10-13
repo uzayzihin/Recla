@@ -84,6 +84,9 @@ a{color:inherit}
 .sb-sahne:has(.sb-kart:not([hidden])) .sb-alt-blok{visibility:hidden}
 /* landing: beynin tekrar çubuğu burada açıklamasız ve "Süre" satırının altında yanıltıcıydı; gizli (sahne.js yine yazar) */
 .sb-cubuk{display:none}
+/* tuşun solu: tek satır */
+.sb-tekrar-s .sb-tekrar{white-space:nowrap;font-size:12px;min-width:0}
+@media (max-width:380px){.lp-cta{padding:0 13px}}
 .lp-durum-bag{position:relative;text-decoration:none;color:var(--soluk)}
 .lp-durum-bag::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .lp-durum-bag{gap:6px;padding-right:10px}
