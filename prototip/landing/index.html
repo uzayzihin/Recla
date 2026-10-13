@@ -163,7 +163,7 @@ body.lp-menu-acik{overflow:hidden}
   <div class="sb-hud" id="sb-hud">
     <div>
       <div class="sb-ust">
-        <a class="sb-marka" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Recla</span></a>
+        <a class="sb-marka" href="/" aria-label="Recla"><img src="/icon.svg" alt="" width="28" height="28"></a>
         
       </div>
       <div class="sb-bas">
@@ -233,5 +233,6 @@ uygula(new URLSearchParams(location.search).get("a"));window.lpAday=uygula;})();
 <script>(function(){var d=document.getElementById("lp-menu-d"),p=document.getElementById("lp-panel"),ac='<path d="M2 5h14M2 9h14M2 13h14"/>',kp='<path d="M4 4l10 10M14 4L4 14"/>';
 function k(a){p.hidden=!a;document.body.classList.toggle("lp-menu-acik",a);if(a){p.focus({preventScroll:true});}d.setAttribute("aria-expanded",a?"true":"false");d.setAttribute("aria-label",a?"Kapat":"Menü");d.querySelector("svg").innerHTML=a?kp:ac;}
 d.addEventListener("click",function(){k(p.hidden)});addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){k(false);d.focus()}});p.addEventListener("click",function(e){if(e.target.closest("a"))k(false)});window.lpMenu=k;})();</script>
+<script>(function(){var q=new URLSearchParams(location.search),u=q.get("ust"),l=q.get("sol"),a=document.querySelector(".lp-ust"),b=document.querySelector(".sb-tekrar-s .sb-tekrar");if(u&&a)a.textContent=u;if(l&&b)b.textContent=l;})();</script>
 </body>
 </html>
