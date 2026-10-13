@@ -25,10 +25,6 @@
       "neden": "depo-disi-disk",
       "gerekce": "kur_vaka/vaka-geo/supervise basımı kur_ortak.olcum() ister (yerel 3 kırmızı)"
     },
-    "robot-canli.test.mjs": {
-      "neden": "saat",
-      "gerekce": "canli_test.py C_Gozcu '1 sn içinde ikinci nabız yok' gerçek saatle: yük 170'te 31 sn sürdü ve kırmızı, yük 17'de 1,6 sn yeşil. CI'da da yükle oynar"
-    },
     "robot-hareket.test.mjs": {
       "neden": "depo-disi-disk",
       "gerekce": "sayfa üreticisi --sina kur_ortak.olcum() ister (yerel temiz klasörde 31 geçti · 1 kırmızı, 4,3 dk)"

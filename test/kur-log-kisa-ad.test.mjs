@@ -18,6 +18,9 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { k22Eski, k22Yeni } from './_ka22.mjs';
+import { diskYok } from './_ortam.mjs';
+// Ad kayıt dizininden (ölçüm kökü) gelir: CI'da kök yoksa ölçüme bağlı testler sebebiyle atlanır, yerelde kök yoksa KIRMIZI.
+const OLCUM_YOK = diskYok();
 
 const DEPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IZ = ['Sent Demiryolu Lojistik', 'Sent', "Sent'e teklif gitti", 'Sent A.Ş.', 'sent demiryolu'];
@@ -46,11 +49,11 @@ print(json.dumps(out, ensure_ascii=False))
 const p = spawnSync('python3', ['-c', PY, JSON.stringify(IZ)], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O = p.status === 0 ? JSON.parse(p.stdout.trim().split('\n').pop()) : null;
 
-test('ölçüm koştu (kur_log okuyucuları + sınıf etiketleri)', () => {
+test('ölçüm koştu (kur_log okuyucuları + sınıf etiketleri)', { skip: OLCUM_YOK }, () => {
   assert.equal(p.status, 0, p.stderr);
 });
 
-test('1 · hiçbir hareket sınıfı etiketi (TR/EN) bir günlüğün gizli iğnesine çarpmaz', () => {
+test('1 · hiçbir hareket sınıfı etiketi (TR/EN) bir günlüğün gizli iğnesine çarpmaz', { skip: OLCUM_YOK }, () => {
   assert.deepEqual(O.carpisma, []);
 });
 
@@ -60,20 +63,20 @@ test('1 · H9 EN etiketi "dispatched"; "sent" etiket olarak yok', () => {
   assert.doesNotMatch(t, /"H9": \("iletilen", "sent"\)/);
 });
 
-test('2 · satış günlüğünde ad ve kısa biçimleri üç katmanda DURUR', (t) => {
+test('2 · satış günlüğünde ad ve kısa biçimleri üç katmanda DURUR', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok (atlandı, geçti sayılmaz)');
   const kacan = Object.entries(O.gercek).filter(([, k]) => !k.every(Boolean)).map(([iz, k]) => `${iz}: ${k}`);
   assert.deepEqual(kacan, []);
 });
 
-test('3 · kırmızı: GENEL_KELIME\'ye "sent" geri konursa kısa ad TR/EN katmanından geçer (2 bunu yakalar)', (t) => {
+test('3 · kırmızı: GENEL_KELIME\'ye "sent" geri konursa kısa ad TR/EN katmanından geçer (2 bunu yakalar)', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   const kacan = Object.entries(O.mutant).filter(([, k]) => !k.every(Boolean)).map(([iz]) => iz);
   assert.ok(kacan.includes('Sent') && kacan.includes("Sent'e teklif gitti"), `mutant yakalanmadı: ${JSON.stringify(O.mutant)}`);
   assert.ok(O.mutant['Sent Demiryolu Lojistik'].every(Boolean), 'tam ad mutantta da durmalı (ayırt edici parçalar iğne)');
 });
 
-test('3 · kaynakta "sent" ne GENEL_KELIME\'de ne IGNE_ISTISNA\'da', () => {
+test('3 · kaynakta "sent" ne GENEL_KELIME\'de ne IGNE_ISTISNA\'da', { skip: OLCUM_YOK }, () => {
   const t = readFileSync(path.join(DEPO, k22Eski('tools/kur/kur_log.py')), 'utf8');
   const genel = (t.match(/^GENEL_KELIME = \{([^}]*)\}/m) || [])[1] || '';
   assert.ok(genel.length > 0, 'GENEL_KELIME okunamadı');
@@ -118,18 +121,18 @@ print(json.dumps(out, ensure_ascii=False))
 const p4 = spawnSync('python3', ['-c', PY4], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O4 = p4.status === 0 ? JSON.parse(p4.stdout.trim().split('\n').pop()) : null;
 
-test('4 · ölçüm koştu (kayıt bölgeleri /robots\'ta 2: kalici · hareket)', () => {
+test('4 · ölçüm koştu (kayıt bölgeleri /robots\'ta 2: kalici · hareket)', { skip: OLCUM_YOK }, () => {
   assert.equal(p4.status, 0, p4.stderr);
 });
 
-test('4 · koşu özeti /robots kalıcı bölümüne "sent" yazsa da satış iğnesi söner­mez (kamu metni kayıt bölgesini saymaz)', (t) => {
+test('4 · koşu özeti /robots kalıcı bölümüne "sent" yazsa da satış iğnesi söner­mez (kamu metni kayıt bölgesini saymaz)', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.equal(O4.duz, true, 'iğne bugünkü sayfada yok');
   assert.equal(O4.ozetli, true, 'kayıt bölgesindeki özet iğneyi söndürdü');
   assert.equal(O4.ozetli_mutant, false, 'mutant (bölge ayıklaması yok) iğneyi söndürmeliydi: sınama kör');
 });
 
-test('4 · kırmızı: koşu metnine "Sent A.Ş." girerse kayıt bölgesi kapısı DURUR; temiz sayfa geçer', (t) => {
+test('4 · kırmızı: koşu metnine "Sent A.Ş." girerse kayıt bölgesi kapısı DURUR; temiz sayfa geçer', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.deepEqual(O4.temiz, []);
   assert.equal(O4.adli.length, 1, JSON.stringify(O4.adli));
@@ -177,19 +180,19 @@ print(json.dumps(out, ensure_ascii=False))
 const p5 = spawnSync('python3', ['-c', PY5], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O5 = p5.status === 0 ? JSON.parse(p5.stdout.trim().split('\n').pop()) : null;
 
-test('5 · ad kümesi yalnız satış adları ("sent" içinde, görev kelimesi "yayim" dışında)', (t) => {
+test('5 · ad kümesi yalnız satış adları ("sent" içinde, görev kelimesi "yayim" dışında)', { skip: OLCUM_YOK }, (t) => {
   assert.equal(p5.status, 0, p5.stderr);
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.equal(O5.sent_ad, true);
   assert.equal(O5.yayim_ad, false);
 });
 
-test('5 · kırmızı ikili: ad (Sent\'e teklif · sent\'e teklif · SENT A.Ş. · Sent · Sentin · bağlam · sent demiryolu · Simge Tur · BÜYÜK İ) MASKELENİR', (t) => {
+test('5 · kırmızı ikili: ad (Sent\'e teklif · sent\'e teklif · SENT A.Ş. · Sent · Sentin · bağlam · sent demiryolu · Simge Tur · BÜYÜK İ) MASKELENİR', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   for (const [x, [m, n]] of Object.entries(O5.maskelenir)) assert.ok(n >= 1 && !/Sent|Simge/i.test(m.replace(/████/g, '')) && m.includes('████'), `${x} → ${m}`);
 });
 
-test('5 · kırmızı ikili: sıradan kelime · \'sent\' etiketi · bağlamsız küçük harfli İngilizce "sent" ASLA maskelenmez (sayaç 0)', (t) => {
+test('5 · kırmızı ikili: sıradan kelime · \'sent\' etiketi · bağlamsız küçük harfli İngilizce "sent" ASLA maskelenmez (sayaç 0)', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   for (const [x, [m, n]] of Object.entries(O5.asla)) assert.ok(n === 0 && m === x, `${x} → ${m} (${n})`);
   for (const [x, [m, n]] of Object.entries(O5.sabit)) assert.ok(n === 0 && m === x, `sabit metin kuralı (kayit=False): ${x} → ${m}`);
@@ -239,7 +242,7 @@ print(json.dumps({"n": n, "maskeli": maskeli, "kalan_maskeli": sorted(kalici.ad_
 const p6 = spawnSync('python3', ['-c', PY6], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O6 = p6.status === 0 ? JSON.parse(p6.stdout.trim().split('\n').pop()) : null;
 
-test('6 · kalici.py ad_maskesi: ad ████ + sayaç "musteri"; sıradan kelime bozulmaz; maskesiz örnekte ad kalır', (t) => {
+test('6 · kalici.py ad_maskesi: ad ████ + sayaç "musteri"; sıradan kelime bozulmaz; maskesiz örnekte ad kalır', { skip: OLCUM_YOK }, (t) => {
   assert.equal(p6.status, 0, p6.stderr);
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   const s = JSON.stringify(O6.maskeli);
@@ -250,21 +253,21 @@ test('6 · kalici.py ad_maskesi: ad ████ + sayaç "musteri"; sıradan ke
   assert.ok(O6.kalan_ham >= 2, 'maskesiz örnekte ad bulunmadı: kapı kör');
 });
 
-test('6 · M1 kırmızısı: uret() maskeyi uygular (fikstür; maske atlanırsa ad kalır ya da KaliciDurdu)', (t) => {
+test('6 · M1 kırmızısı: uret() maskeyi uygular (fikstür; maske atlanırsa ad kalır ya da KaliciDurdu)', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.ok(Array.isArray(O6.uret), `uret durdu: ${O6.uret}`);
   const s = JSON.stringify(O6.uret);
   assert.ok(!/sent|simge tur/i.test(s) && (s.match(/████/g) || []).length === 5 && s.includes('üst köşe simgesi'), s);
 });
 
-test('6 · M6 kırmızısı: yayımlanan kosular.json\'a küçük harfli ad girerse kapı DURUR; maskeli kalici + sıradan llms.txt geçer; llms.txt ekli ad', (t) => {
+test('6 · M6 kırmızısı: yayımlanan kosular.json\'a küçük harfli ad girerse kapı DURUR; maskeli kalici + sıradan llms.txt geçer; llms.txt ekli ad', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.deepEqual(O6.temiz, []);
   assert.ok(O6.kosular.length === 1 && O6.kosular[0].startsWith('robots/satis/kosular.json: gizli değer '), JSON.stringify(O6.kosular));
   assert.ok(O6.llms.length === 1 && O6.llms[0].startsWith('llms.txt: gizli değer '), JSON.stringify(O6.llms));
 });
 
-test('6 · basılmış depoda yayımlanan JSON/TXT\'de ad 0 (kalici · pano · kosular · llms.txt)', (t) => {
+test('6 · basılmış depoda yayımlanan JSON/TXT\'de ad 0 (kalici · pano · kosular · llms.txt)', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.deepEqual(O6.gercek, []);
 });
@@ -352,7 +355,7 @@ print(json.dumps({"n": len(ifade), "kucuk": len(kucuk), "ekli": len(ekli), "buyu
 const p7 = spawnSync('python3', ['-c', PY7], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O7 = p7.status === 0 ? JSON.parse(p7.stdout.trim().split('\n').pop()) : null;
 
-test('7 · küçük harfli ad: satış kaydının çok kelimeli ad ifadeleri N/N yakalanır (küçük · ekli · BÜYÜK İ)', (t) => {
+test('7 · küçük harfli ad: satış kaydının çok kelimeli ad ifadeleri N/N yakalanır (küçük · ekli · BÜYÜK İ)', { skip: OLCUM_YOK }, (t) => {
   assert.equal(p7.status, 0, p7.stderr);
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.ok(O7.n > 0, 'ad ifadesi 0: ölçüm boş');
@@ -361,7 +364,7 @@ test('7 · küçük harfli ad: satış kaydının çok kelimeli ad ifadeleri N/N
   assert.equal(O7.buyuk, O7.n, `BÜYÜK ${O7.buyuk}/${O7.n}`);
 });
 
-test('7 · yanlış isabet 0: gerçek yayın alanları (kalici.topla) · llms.txt · asla örnekleri · M7 kelime ortası çiftleri', (t) => {
+test('7 · yanlış isabet 0: gerçek yayın alanları (kalici.topla) · llms.txt · asla örnekleri · M7 kelime ortası çiftleri', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.ok(O7.alan > 0, 'gerçek alan 0: ölçüm boş');
   // gerçek veride bugün ad geçmiyor; yeni bir isabet çıkarsa elle sınıflanır (ad mı, sıradan kelime mi) ve bu satır güncellenir
@@ -370,19 +373,19 @@ test('7 · yanlış isabet 0: gerçek yayın alanları (kalici.topla) · llms.tx
   for (const [x, n] of Object.entries(O7.asla)) assert.equal(n, 0, `asla örneği maskelendi (${n}): ${x.replace(/[a-zçğıöşü]{4,}/gi, (w) => w[0] + '…')}`);
 });
 
-test('7 · M10b kırmızısı: site_harita (eski kur_cevap) llms.txt\'ye elle eklenmiş küçük harfli adla DURUR, llms.txt değişmez, sayfa yazılmaz', (t) => {
+test('7 · M10b kırmızısı: site_harita (eski kur_cevap) llms.txt\'ye elle eklenmiş küçük harfli adla DURUR, llms.txt değişmez, sayfa yazılmaz', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.ok(O7.cevap.includes('llms.txt: gizli değer'), `site_harita: ${O7.cevap}`);
   assert.equal(O7.llms_ayni, true);
   assert.equal(O7.yazilan, 0, 'kapı yazımdan önce değil');
 });
 
-test('7 · günlük sayfası kapısı, kalıcı koşu bölgesi: sıradan kelime geçer · küçük harfli ad DURUR · çok parçalı düz iğne DURUR', (t) => {
+test('7 · günlük sayfası kapısı, kalıcı koşu bölgesi: sıradan kelime geçer · küçük harfli ad DURUR · çok parçalı düz iğne DURUR', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.deepEqual(O7.bolge, { sirada: 'geçti', ad: 'durdu: ad', ad_ifade: 'durdu: düz', duz: 'durdu: düz' });   // ad ifadesi aynı zamanda slug parçası (düz iğne)
 });
 
-test('7 · günlük sayfası koşu başlığı: sıradan kelime ("önizleme" · "Üretim" · "Lead") kalır, küçük harfli ad ████', (t) => {
+test('7 · günlük sayfası koşu başlığı: sıradan kelime ("önizleme" · "Üretim" · "Lead") kalır, küçük harfli ad ████', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   const [h1, n1] = O7.kosu_sirada, [h2, n2] = O7.kosu_ad;
   assert.ok(n1 === 0 && h1.includes('önizleme Üretim Lead lead') && !h1.includes('████'), h1);
