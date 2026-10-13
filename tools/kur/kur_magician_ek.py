@@ -928,7 +928,7 @@ def duzelt(t, slug):
 # sayfa konusuyla karışır → SM'nin ikinci sıradaki onaylı-aday metni; hedef aynı (/m/app?teshis=1). Ortak son adımın kendi düğme kuralı bu sayfa
 # basılırken bu metinle çalışır (düğmeler · sözlük · sohbet düğmesi adı); EN karşılığı da (SM 9 Eki birebir).
 # DKS §AX3 (13 Eki): A3 metni sayfa konusuyla karışmıyor, "Üye ol" hesapsız /teshis akışıyla çelişir → bu sayfa da A3 (ka22_teshis çevirir)
-DUGME_SAYFA = {"m/cevap/google-isletme-profili/index.html": ("On beş dakikalık ücretsiz teşhisi al", "Get the free fifteen-minute diagnosis")}   # (TR, EN) · EN SM 9 Eki ("profile" yok)
+DUGME_SAYFA = {"m/cevap/google-isletme-profili/index.html": ("Ücretsiz teşhisi başlat", "Start the free diagnosis")}   # (TR, EN) · EN SM 9 Eki ("profile" yok)
 
 
 def duzeltme_seo(h, slug):

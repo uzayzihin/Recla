@@ -12,7 +12,7 @@ KOK = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kur"))
 import teshis_metin as T
 
-DUGME_TR, DUGME_EN = "On beş dakikalık ücretsiz teşhisi al", "Get the free fifteen-minute diagnosis"   # DKS §AX3 (13 Eki): §Y düzeltildi → A3
+DUGME_TR, DUGME_EN = "Ücretsiz teşhisi başlat", "Start the free diagnosis"   # DKS §AX-düzeltme (13 Eki): §Y'nin "İşletme profilini aç" kısmı düştü
 HTML = [  # (dosya kalıbı: None = bütün kök sayfalar, eski, yeni)
     (None, re.compile(r'(data-i18n(?:-ana)?="kcubuk">)Ücretsiz teşhis(<)'), r"\g<1>" + DUGME_TR + r"\2"),
     ("index.html", re.compile(r'(data-i18n="k13">)İşletme profilini aç, teşhis ücretsiz(<)'), r"\g<1>" + DUGME_TR + r"\2"),

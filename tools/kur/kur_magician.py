@@ -1574,17 +1574,17 @@ def onayli_metin(h, hedef):
 # (a.m-dugme / a.pill, hedef /m/app?teshis=1) yeni metne. Öteki teşhis bağları ve gövde metinleri DEĞİŞMEZ (copy 0). TR sözlük değeri
 # de yeni metin (anahtar yalnız bu düğmelerde kullanılıyorsa; değilse DUR). EN değeri yazılmaz, eski kalır (kayıtta).
 DUGME_ESKI = "On beş dakikalık ücretsiz teşhisi al"
-DUGME_YENI = "On beş dakikalık ücretsiz teşhisi al"   # DKS §AX3 (13 Eki): §Y düzeltildi, main'in onaylı A3 metni (8 Eki metni "İşletme profilini aç, …" düştü)
+DUGME_YENI = "Ücretsiz teşhisi başlat"   # DKS §AX-düzeltme (13 Eki): A3 değil, hesapsız formun düğmesi · DKS §AX3 (13 Eki): §Y düzeltildi, main'in onaylı A3 metni (8 Eki metni "İşletme profilini aç, …" düştü)
 # şef fişi #2 (kullanıcı 8 Eki ~12:3x "evet ilerle tum dediklerini de gelistir calistir" · 20261008-NISAN-DERIN/05-ILK10.md #2): aynı eylemin
 # tek adı → teşhise giden Türkçe düğme metinlerinin hepsi onaylı metne (7 "görünürlük teşhisi" sayfası dahil; hedef aynı ekran) + yetim
 # /m/teshis formunun gönder düğmesi. İngilizce sayfalardaki iki EN metin ("Open the customer-leak diagnosis form" · "Request the AI
 # visibility diagnosis") DEĞİŞMEZ: yeni metin yazılmaz (EN karşılık yok). Metin içi bağlar (sınıfsız) değişmez.
-DUGME_ESKILER = [DUGME_ESKI, "İşletme profilini aç, ücretsiz teşhisi başlat", "Alıcı kaçağı teşhisi formunu aç", "Yapay zekâ görünürlüğü teşhisini iste",
+DUGME_ESKILER = [DUGME_ESKI, "İşletme profilini aç, ücretsiz teşhisi başlat", "On beş dakikalık ücretsiz teşhisi al", "Alıcı kaçağı teşhisi formunu aç", "Yapay zekâ görünürlüğü teşhisini iste",
                  "On beş dakikalık alıcı kaçağı teşhisini al", "On beş dakikalık teşhis"]
 # kullanıcı onayı (8 Eki, şef aktarımı: "karar ve onerilerin iyi devam et · uzmanlari dinlicez") · SM kalem 8.6: İngilizce sayfalardaki
 # teşhis düğmeleri onaylı EN metne (375 px'te 1 satır, 323 px; SM ölçümü)
-DUGME_EN = "Get the free fifteen-minute diagnosis"   # DKS §AX3: A3'ün EN'i (main sözlüğü)
-DUGME_EN_ESKILER = ["Open the customer-leak diagnosis form", "Request the AI visibility diagnosis", "Open business profile, start free diagnosis"]
+DUGME_EN = "Start the free diagnosis"   # DKS §AX-düzeltme: "Ücretsiz teşhisi başlat"ın EN'i
+DUGME_EN_ESKILER = ["Open the customer-leak diagnosis form", "Request the AI visibility diagnosis", "Open business profile, start free diagnosis", "Get the free fifteen-minute diagnosis"]
 
 
 def dugme_metin(h):

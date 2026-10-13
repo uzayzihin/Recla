@@ -16,7 +16,7 @@ EKLE = [
     ("index.html", "Bir firma için bir kez; yükümlülük yok.</span>", " {s}", "kka22ts", T.TESHIS_TR, T.TESHIS_EN),   # teşhis kartı (§Y'de kart metni onaylı cümleye döndü; TR varsa atlanır)
     ("yatirimci/index.html", '<p class="gorunen">MONEY IN.</p>', '<p class="gorunen">{s}</p>', "kka22ts", T.TESHIS_TR, T.TESHIS_EN),   # "Recla ne yapıyor" (eski gelir modeli · Teşhis satırı)
     ("yatirimci/index.html", '<span data-i18n="kka22ts">' + T.TESHIS_TR + "</span></p>", '<p class="gorunen">{s}</p>', "kka22od", ODEME_TR, ODEME_EN),   # eski /yatirimci ödeme satırı (k149)
-    ("geo/index.html", '<span data-i18n="k74">On beş dakikalık ücretsiz teşhisi al</span></a></div>',   # DKS §AX3 (ka22_teshis)
+    ("geo/index.html", '<span data-i18n="k74">Ücretsiz teşhisi başlat</span></a></div>',   # DKS §AX-düzeltme (ka22_teshis)
      '<p class="gorunen" style="margin-top:10px">{s}</p>', "kka22ts", T.TESHIS_TR, T.TESHIS_EN),   # alt çağrının "ücretsiz"ini açıklar
 ]
 

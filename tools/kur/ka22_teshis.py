@@ -17,9 +17,9 @@ ESKI_HEDEF, YENI_HEDEF = "/m/app?teshis=1", "/teshis"
 DUGME_ESKI = "İşletme profilini aç, ücretsiz teşhisi başlat"
 # Google işletme profili sayfasının istisnası (kur_magician_ek.DUGME_SAYFA, 9 Eki: "İşletme profilini aç" sayfa konusuyla karışıyordu): A3'te
 # karışma yok, "Üye ol" hesapsız akışla çelişir (denetçi #173 §AX) → aynı A3
-DUGME_ESKILER = [DUGME_ESKI, "Üye ol, ücretsiz teşhisi başlat"]
-EN_ESKILER = ["Open business profile, start free diagnosis", "Sign up, start the free diagnosis"]
-DUGME_TR, DUGME_EN = "On beş dakikalık ücretsiz teşhisi al", "Get the free fifteen-minute diagnosis"
+DUGME_ESKILER = [DUGME_ESKI, "Üye ol, ücretsiz teşhisi başlat", "On beş dakikalık ücretsiz teşhisi al"]   # son: §AX3'ün ilk uygulaması
+EN_ESKILER = ["Open business profile, start free diagnosis", "Sign up, start the free diagnosis", "Get the free fifteen-minute diagnosis"]
+DUGME_TR, DUGME_EN = "Ücretsiz teşhisi başlat", "Start the free diagnosis"   # DKS §AX-düzeltme (13 Eki, şef e4f37a21): §AX3'ün A3 metni yanlıştı
 SITE_TR, SITE_EN = "Web sitenizin adresi", "Your website address"
 YOK_TR, YOK_EN = "Sitem yok", "I don't have a website"
 # istemci deseni sunucunun (api/teshis.js siteNormalle) alt kümesi: harf/rakam/tire etiketleri, harfli uzantı (IP ve "_" istemcide durur;
