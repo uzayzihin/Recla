@@ -131,8 +131,8 @@
   }
 
   // Takvim: Cal.com resmî gömme betiği (randevu.html · assets/magician-app.js ile aynı yükleyici), sayfa içinde modal. Ön dolu alanlar
-  // embed config'iyle (adres çubuğuna kişisel veri yazılmaz). Telefon iki yoldan: etkinlikte konum "Attendee phone number" (ölçüldü 13 Eki:
-  // modalda konum satırı) → location {value:"phone"}; soru alanı olursa attendeePhoneNumber (Cal yardım: prefill-booking-form-embed). Türkçe arayüz: Cal embed belgesinde config anahtarı yok → ████ (etkinlik ayarı).
+  // embed config'iyle (adres çubuğuna kişisel veri yazılmaz). DKS §BM: Cal'a YALNIZ ad + e-posta gider (telefon gitmez; vi8KIeQK :45-46).
+  // Arayüz dili ziyaretçinin tarayıcısına bırakılır (DKS §BM; Cal embed'de dil anahtarı yok, panel ayarı yapılmaz).
   var calKuruldu = false, calAcildi = false;
   function takvimDus() { if (calAcildi) return; takB.hidden = true; takH.innerHTML = TAKVIM_YEDEK; }
   function calKur() {
