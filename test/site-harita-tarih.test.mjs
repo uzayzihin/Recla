@@ -33,7 +33,7 @@ ${kod}`], { cwd: KOK, encoding: 'utf8', maxBuffer: 1 << 26 });
 test('1 · bugün bir gün ileri: lastmod hiçbir sayfada "yarın" değil, bugünkü site haritasıyla aynı', () => {
   const o = py(`out = [(loc, S._tarih(rel, h)) for loc, rel, h in sayfalar()]
 print(json.dumps({"n": len(out), "yarin": [l for l, g in out if g == YARIN.isoformat()], "fark": [l for l, g in out if g != HARITA[l]]}))`);
-  assert.ok(o.n >= 70, `ölçülen sayfa ${o.n}`);
+  assert.ok(o.n >= 50, `ölçülen sayfa ${o.n}`);   // SWP K1 (13 Eki): 20 /robots/<rol>/log sitemap'ten çıktı → 76 → 56
   assert.deepEqual(o.yarin, []);
   assert.deepEqual(o.fark, []);
 });

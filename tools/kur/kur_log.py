@@ -398,7 +398,7 @@ class KelimeIgne(str):
 IGNE_ISTISNA = {
     "821119d79af8b9fc": ("satış günlüğü EN sözlüğünün iki sabit cümlesi (kaynak izi tabiri + baloncuk ipucu). 2 Eki teklif toplu koşusundaki "
            "bir aday işletme adının 4 harfli parçası bu sıradan kelimenin başında; tam kelime 0 (ölçüm: PR #126 SONUC 'Şef kararı 2').",
-           ("tools/kur/kur_ortak.py:887", "tools/kur/ipucu.py:47")),
+           ("tools/kur/kur_ortak.py:892", "tools/kur/ipucu.py:47")),
 }
 
 
