@@ -30,9 +30,8 @@ const ISTISNA = {};
 const KAYNAK = {
   // KA22 · DKS §AK1 (12 Eki): değer değer, magician sayfada GÖRÜNEN onaylı terim (tools/kur/ka22_kurum.py ESLE · kur_ortak.KNOWS_ABOUT).
   // Kural aynı (kaynak cümle görünür metinde birebir), kaynak yeni sayfa: main'in /robots kartları magician'da /robots/sistemler ve /robots/kadro'da.
-  // Landing standartı (13 Eki): ana sayfanın "Müşteri Kaçağı Teşhisi" kartı kalktı; kaynak cümle teşhisin kendi cevap sayfasında görünür.
-  'Müşteri kaçağı teşhisi': ['cevap/musteri-kacagi-teshisi.html', 'Müşteri kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar'],
-  'Otuz günlük ilk proje': ['index.html', 'Otuz Günlük İlk Proje: parayı getiren tek proje'],   // ana sayfa menüsü "Nasıl başlanır" (landing standartı)
+  'Müşteri kaçağı teşhisi': ['index.html', 'Müşteri Kaçağı Teşhisi'],   // ana sayfa "Nasıl başlanır" kartı başlığı (landing §BJ: menü kartı)
+  'Otuz günlük ilk proje': ['index.html', 'Otuz Günlük İlk Proje Parayı getiren tek proje'],   // ana sayfa kartı (landing §BJ: menü kartı)
   'Müşteri bulma': ['robots/kadro.html', 'Müşteri bulma robotu kurulu'],   // önceki "Alıcı bulma"
   'Lead makinesi: doğrulanmış karar verici listesi': ['robots/sistemler.html', 'Lead makinesi kurulu Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir.'],
   'Yapay zekâ görünürlüğü teşhisi': ['robots/sistemler.html', 'Yapay zekâ görünürlüğü teşhisi kurulu İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer'],
