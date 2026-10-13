@@ -129,6 +129,10 @@ IFADE = [
     ("müşterinin sorduğu", "A"), ("müşteriye dönüp", "A"), ("müşteriye dönme", "A"), ("müşteri yok", "A"),
     ("Müşteri, aradığı", "A"), ("müşteri aramak", "A"), ("müşteriyi var etmez", "A"), ("çekilen müşteri de", "A"),
     ("Müşteri Kaçağı", "A"), ("Müşteri Takip", "A"),
+    # fix/musteri-sozu (13 Eki 2026): kullanıcı "iyi" + "yap" (şef önerisi, şef oturumu) · hafıza musteri-kelimesi-yok (9 Eki KESİN: patronun KENDİ
+    #   müşterisine "müşteri"). 3 Eki Aşama 1b'nin "alıcı" artığı geri: ana sayfa sekme başlığı/meta/JSON-LD ("daha çok müşteri" · "Müşteri kaçağı
+    #   teşhisi", tabloda zaten) · /app girişsiz başlık, açıklama, paylaşım metni ve h1 (main d80dbc77'nin "Müşterini bulur" hâli).
+    ("müşterini bulur", "A"), ("Müşterini Recla bulsun", "A"), ("potansiyel müşterileri", "A"),
     # akış şemasının (SVG, /misyon · /yatirimci) son düğümü "Müşteri" + "geri döner" iki ayrı <text> öğesinde
     ('Müşteri</text><text x="110" y="450" class="not"', "A"),
 ]
