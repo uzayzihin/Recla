@@ -47,11 +47,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04060c;overscroll-beh
       ";font:600 17px -apple-system,BlinkMacSystemFont,\"SF Pro Text\",system-ui,\"Helvetica Neue\",Arial,sans-serif;text-decoration:none;cursor:pointer;width:100%;text-align:left}";
     d.head.appendChild(st);
     var p = d.getElementById("lp-panel"); if (!p) return;
-    var kap = p.querySelector(".sb-oku-ic") || p;
-    var a = d.createElement("button"); a.type = "button"; a.id = "kd-gec";
-    a.textContent = hal === "beyin" ? "Recla Fabrikası →" : "← Recla Beyni";
-    a.addEventListener("click", function () { menuKapat(fr); gec(); });
-    kap.insertBefore(a, kap.firstChild);
+    var a = d.createElement("a"); a.href = "#"; a.id = "kd-gec";
+    a.textContent = hal === "beyin" ? "Recla Fabrikası" : "Recla Beyni";
+    a.addEventListener("click", function (e) { e.preventDefault(); menuKapat(fr); gec(); });
+    var ul = p.querySelector(".lp-git");
+    if (ul) { st.textContent = ""; var li = d.createElement("li"); li.appendChild(a); ul.insertBefore(li, ul.firstChild); }
+    else { var kap = p.querySelector(".sb-oku-ic") || p; kap.insertBefore(a, kap.firstChild); }
     var logo = d.querySelector(hal === "beyin" ? "a.sb-marka" : "a.marka");
     if (logo) logo.addEventListener("click", function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return; // yeni sekme: href="/" kalır
