@@ -266,13 +266,13 @@
   "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
   "Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın.",
   "No passwords. You grant access in your own account and take it back whenever you like.",
-  "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-  "The price of the Starter and of the subscription is given in the call, after the scope is written.",
+  "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "The Starter's price is given in the call, after the scope is written.",
   "telefonla arama ve sitedeki konuşma düğmesi henüz açık değil",
   "phone calling and the talk button on the site are not open yet",
   "Para getiren iş = trafik + o trafiğin alıcıya dönmesi.",
   "Money in = traffic + a way for that traffic to convert."
- ],
+],
  "sayi_kaynak": {
   "2011": "HBR makalesinin yayın yılı: https://hbr.org/2011/03/the-short-life-of-online-sales-leads (Mart 2011, WebFetch 26 Eyl); birim B de aynı kaynağı ekledi"
  }

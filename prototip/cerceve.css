@@ -1,0 +1,5 @@
+@media (min-width:1100px){
+header.ust,header.ust-menu,header.rc-legal__top,footer.alt-bilgi,footer.rc-legal__foot{margin-inline:calc(50% - min(580px, 50vw - 32px))!important;width:auto!important;max-width:none!important;box-sizing:border-box}
+}
+/* 375: yasal alt bilgi bağlantı satırı kaymıyordu (R4'te de 744 px taşma) → satır kırılır */
+.rc-legal__foot-links{flex-wrap:wrap!important;row-gap:6px}

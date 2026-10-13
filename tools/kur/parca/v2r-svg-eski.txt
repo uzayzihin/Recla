@@ -1,0 +1,24 @@
+  function svg(hal, boyut, mini){
+    var id = 'v2r' + (++sayac);
+    var goz = function(m, x, nx){
+      return '<g mask="url(#' + id + m + ')" class="v2r-goz"><rect x="' + x + '" y="31.81" width="25.16" height="12.71" rx="3.68"/>'
+        + '<rect x="' + nx + '" y="36.51" width="1.52" height="3.30" rx="0.76"/></g>';
+    };
+    var s = '<svg class="v2r' + (mini ? ' v2r--mini' : '') + '" viewBox="0 0 100 100" width="' + boyut + '" height="' + boyut + '" aria-hidden="true" focusable="false">'
+      + '<defs>'
+      + '<mask id="' + id + 'k" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/>'
+      +   ('<text x="50.05" y="66.57" text-anchor="middle" font-family="ui-monospace, SF Mono, SFMono-Regular, Menlo, monospace" font-weight="600" font-size="9.85" letter-spacing="0.2" fill="#000">KPnYjr42</text>')
+      +   '<polygon points="' + SIM0 + '" fill="#000"/><polygon points="' + SIM1 + '" fill="#000"/></mask>'
+      + '<mask id="' + id + 'g0" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><polygon points="' + SIM0 + '" fill="#000" stroke="#000" stroke-width="1.65" stroke-linejoin="round"/></mask>'
+      + '<mask id="' + id + 'g1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><polygon points="' + SIM1 + '" fill="#000" stroke="#000" stroke-width="1.65" stroke-linejoin="round"/></mask>'
+      + '<clipPath id="' + id + 'c"><path d="' + KAFA + '"/></clipPath>'
+      + '</defs>'
+      + '<path class="v2r-kafa" d="' + KAFA + '" mask="url(#' + id + 'k)"/>'
+      + '<g class="v2r-gozler">' + goz('g0', 21.08, 18.67) + goz('g1', 56.28, 53.86) + '</g>';
+    if (!mini) {
+      s += '<g clip-path="url(#' + id + 'c)"><line class="v2r-tarama" x1="0" y1="14" x2="100" y2="14"/></g>'
+        + '<g class="v2r-dongu"><path d="M69.11,16.90 A38.22,38.22 0 1 1 33.85,15.36"/><polygon points="39.43,12.76 32.26,11.95 35.44,18.77"/></g>'
+        + '<path class="v2r-nabiz" d="' + KAFA + '"/>';
+    }
+    return s + '</svg>';
+  }

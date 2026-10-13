@@ -1,0 +1,3139 @@
+{
+ "_not": "SEO iskeleti (derin denetim #10) · sürüm 2 (çürütme sonrası) · uç fecdbb2f origin/prototip/magician · 71 sayfa. Anahtar = depodaki çıktı dosyası; 'uretici' alanı o dosyayı basan betik (kur_magician.py: title sabit 'Recla · magician prototipi' / 'Recla · robotlar · magician prototipi' / 'Recla · vaka · magician prototipi' · kur_app.py:311 'Recla · app · magician prototipi' · kur_magician_ek.py:756 title'ı canlıdan kopyalar, 56 sayfada title zaten doğru). <meta name=\"description\"> 71/71 eksik: asıl iş meta. Alanlar: title · meta · h1 (null = dokunma; h2-yukselt = sayfanın ilk görünür h2'si <h1> olur, metin ve i18n işaretleri aynı kalır, H1 stili magician'da) · h1_duzelt (/m/app 7 h1 → 1) · lang (6 EN sayfada 'en') · og (= title/meta; og:image/og:url/twitter canlıdaki gibi magician taşır) · robots (index = canlıya geçişte noindex kalkar · noindex = kalır · karar = magician/K7) · canonical (recla.app karşılığı; yoksa null) · hreflang (canlıdaki 2 çift) · meta_kalip (log). JSON-LD: canlıda 61/62 sayfada var, prototipte 0; taşınırsa description = meta. Kaynak İzi: ders/KAYNAK-IZI.md (23/23 birebir); ogr_iz = kETG9fgX proje kaydında konuşan öğrencinin sözü (gerçek örnek, doktrin değil). Bütün metinler [HİPOTEZ+TEST]: insider incelemesi yapılmadı.",
+ "uc": "fecdbb2f",
+ "dal": "origin/prototip/magician",
+ "surum": 2,
+ "uretici": "Bilinc/orkestra/plan-anlik/20261008-SEO-ISKELET/uret.py",
+ "kural": {
+  "title_en_cok": 60,
+  "meta_en_cok": 155,
+  "title_tekil": true,
+  "h1_tek": true,
+  "meta_sayfada": true,
+  "onayli_metin": [
+   "İşletme profilini aç, ücretsiz teşhisi başlat",
+   "Stratejik Nişan'la gerçeğe dokunuyoruz.",
+   "Kurucuyla görüşme günü seçin"
+  ]
+ },
+ "ozet": {
+  "sayfa": 76,
+  "h1_eklenecek": 9,
+  "meta_yazilan": 76,
+  "title_degisecek": 16,
+  "title_tekil": true,
+  "kaynak_title": {
+   "yeni": 11,
+   "prototipte-var": 47,
+   "cevap-yeni (SM · şef 9 Eki)": 13,
+   "sayfa-metni": 2,
+   "canli-duzelt": 1,
+   "canli": 2
+  },
+  "kaynak_meta": {
+   "kanonik": 1,
+   "canli": 13,
+   "sayfa-metni": 38,
+   "canli-duzelt": 19,
+   "cevap-yeni (SM · şef 9 Eki)": 5
+  },
+  "musteri_isareti": [
+   "/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses (en)",
+   "/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost (en)",
+   "/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients (en)",
+   "/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum (tr)",
+   "/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises (en)"
+  ],
+  "lang_en": 6,
+  "title_h1_ortak_yok": [
+   "/m/app/"
+  ],
+  "ogr_iz_kullanan": 70
+ },
+ "sayfalar": {
+  "m/app/index.html": {
+   "url": "/m/app/",
+   "dosya": "m/app/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Recla /app · patron ve çalışanları için Recla",
+   "meta": "Recla.app/app, Recla'yı işletmelerin patronlarına ve onların çalışanlarına kendi işletmeleri için kullandırabilmeye yarar.",
+   "kaynak_title": "yeni",
+   "kaynak_meta": "kanonik",
+   "canli_meta": "Bölgendeki potansiyel alıcıları bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Gmail'ini sonra bağla.",
+   "title_bugun": "Recla · app · magician prototipi",
+   "h1_bugun": "Bugün ne yapalım?",
+   "h1": null,
+   "h1_duzelt": {
+    "birak": "Bugün ne yapalım?",
+    "h2_olsun": 6,
+    "not_": "7 <h1> ölçüldü (ham/envanter.json); 'Bugün ne yapalım?' iki kez (a-selam · a-sistem-selam): ilk ekrandaki kalır, öbür 6 öğe h2 olur (K12). Üretici: kur_app.py."
+   },
+   "iz_title": [
+    "K6",
+    "K8"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [],
+   "title_h1_ortak_kelime": false,
+   "robots": "noindex",
+   "canonical": "https://recla.app/app",
+   "uretici": "tools/kur/kur_app.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST] [TÜRETİLDİ]",
+   "not": "Meta = kullanıcının kanonik cümlesi birebir (31-RECLA-NEDIR.md:76; döküm 9ee1f5db.jsonl:1052); sayfada geçmiyor ve ağır Türkçe (çürütme N4) → arama sonucunda bu mu sade hali mi, kullanıcıya sorulur. Giriş arkası ekran: noindex kalır [TÜRETİLDİ]. Title↔H1 ortak kelime yok (H1 'Bugün ne yapalım?' uygulama selamı; K1 uygulanmadı)."
+  },
+  "m/beyin/index.html": {
+   "url": "/beyin",
+   "dosya": "m/beyin/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Recla Beyni",
+   "meta": "Recla robotlarının son 7 gündeki gerçek hareketleri: her nokta bir kayıt, her ışık yeni bir satır. Satır yoksa hiçbir şey kıpırdamaz.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli",
+   "h1_bugun": "Recla Beyni. Her ışık gerçek bir kayıt.",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/beyin",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/calisan/index.html": {
+   "url": "/calisan",
+   "dosya": "m/calisan/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Çalışan düzen: talimattan paralel robotlara · Recla",
+   "meta": "Çalışan düzen: talimat → kaynak izi → paralel robotlar. İş, yazılı bir talimattan başlar. Sayılar robotların açık kaydından.",
+   "kaynak_title": "yeni",
+   "kaynak_meta": "sayfa-metni",
+   "title_bugun": "Recla · magician prototipi",
+   "h1_bugun": null,
+   "h1": {
+    "metin": "Çalışan düzen",
+    "yol": "h2-yukselt",
+    "iz": [
+     "K12",
+     "K4",
+     "K5"
+    ]
+   },
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1",
+    "K4",
+    "K5"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": null,
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "H1 = sayfanın ilk h2'si (sayfanın ortasında, 'Recla'nın sorusu: Paran neden girmiyor?' bloğundan sonra; çürütme Y10). Meta sayfanın üç cümlesi birebir; sayı yok."
+  },
+  "m/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers/index.html": {
+   "url": "/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
+   "dosya": "m/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers/index.html",
+   "lang": "en",
+   "grup": "cevap",
+   "title": "AI agents that run marketing and sales for creators · Recla",
+   "meta": "Recla has no agent for creators' DMs or collaboration offers today. Check permissions, approval, logs, limits, a stop switch and AI disclosure.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Recla has no agent for creators' DMs or brand deals today. When choosing one, check permissions, approval, logs, limits, a stop switch and AI disclosure.",
+   "h1_bugun": "AI agents that run marketing and sales for creators and influencers: what should you check first?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "kitle_disi": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
+   "hreflang": {
+    "en": "/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
+    "tr": "/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir"
+   },
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses/index.html": {
+   "url": "/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses",
+   "dosya": "m/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses/index.html",
+   "lang": "en",
+   "grup": "cevap",
+   "title": "Best AI automation agency for marketing and sales · Recla",
+   "meta": "No measured best exists yet; Recla won't claim it: client results are zero. Check proof: written scope, public logs, a separate auditor, measured results.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "No measured best exists yet, and Recla won't claim it: client results are zero. Check proof: a written scope, public logs, a separate auditor, measured results.",
+   "h1_bugun": "What is the best AI automation agency for strategic marketing and sales for small businesses?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "musteri_kelimesi": "en",
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost/index.html": {
+   "url": "/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost",
+   "dosya": "m/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost/index.html",
+   "lang": "en",
+   "grup": "cevap",
+   "title": "Best generative engine optimization service and cost · Recla",
+   "meta": "No one can show a measured best GEO service yet. Recla's client installer is still being built; its prices come after a written scope and a short call.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli",
+   "h1_bugun": "What is the best generative engine optimization service for small businesses in 2026, and how much does it cost?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "musteri_kelimesi": "en",
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum/index.html": {
+   "url": "/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum",
+   "dosya": "m/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "ChatGPT SEO: ChatGPT'de nasıl görünürüm? · Recla",
+   "meta": "ChatGPT, Claude, Gemini ve Perplexity'de görünmek için üç iş: tarayıcılara izin, soruya doğrudan cevap veren sayfa ve başka yerlerde gerçek anılma.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "ChatGPT, Claude, Gemini ve Perplexity'de görünmek için üç iş: siteyi okuyan robotlara izin, soruya doğrudan cevap veren sayfa ve başka yerlerde gerçek anılma.",
+   "h1_bugun": "ChatGPT, Claude, Gemini ve Perplexity'de işletmem nasıl görünür olur?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "",
+   "title_onceki": "ChatGPT'de nasıl görünürüm? Dört yapay zekâ motoru · Recla"
+  },
+  "m/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim/index.html": {
+   "url": "/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim",
+   "dosya": "m/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "ChatGPT'de işletmem görünmüyor, ne yapmalıyım? · Recla",
+   "meta": "Önce ölç: sorulacak soruları yaz, anılıp anılmadığına bak. Sonra her soruya cevap sayfası, soru-cevap bölümü ve JSON-LD. Tarih yok, yeniden ölçüm var.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Önce ölç: alıcının soracağı soruları yaz, anılıp anılmadığına bak. Sonra her soruya cevap sayfası, soru-cevap bölümü ve JSON-LD. Tarih yok, yeniden ölçüm var.",
+   "h1_bugun": "ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "",
+   "title_onceki": "ChatGPT'de işletmem çıkmıyor, ne yapmalıyım? · Recla"
+  },
+  "m/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir/index.html": {
+   "url": "/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir",
+   "dosya": "m/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Fenomenler için yapay zekâ ajanı: DM ve iş birliği · Recla",
+   "meta": "Recla bugün fenomenlerin DM'lerine cevap veren bir sistem sunmuyor. Seçerken bak: izin, onay, kayıt, sınır, durdurma ve yapay zekâ olduğunu söylemesi.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Recla bugün fenomenlerin DM'lerine cevap veren bir sistem sunmuyor. Seçerken bak: izin, onay, kayıt, sınır, durdurma düğmesi ve yapay zekâ olduğunu söylemesi.",
+   "h1_bugun": "Fenomenler için yapay zekâ ajanı: DM'leri ve iş birliği tekliflerini kim otomatikleştirir?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "kitle_disi": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir",
+   "hreflang": {
+    "en": "/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers",
+    "tr": "/cevap/fenomenler-icin-yapay-zeka-ajani-dm-leri-ve-is-birligi-tekliflerini-kim-otomatiklestirir"
+   },
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/geo-araclari-ve-hizmetleri-karsilastirma/index.html": {
+   "url": "/cevap/geo-araclari-ve-hizmetleri-karsilastirma",
+   "dosya": "m/cevap/geo-araclari-ve-hizmetleri-karsilastirma/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "GEO araçları ve hizmetleri: dört ad yan yana · Recla",
+   "meta": "GEO için araç mı, ajans mı? Claude'a sorulan sorularda en sık anılan dört GEO aracı, kendi sitelerinde yazanla; ölçüm ve Recla'nın sınırları yanında.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "GEO için araç mı, ajans mı? Claude'a sorulan sorularda en sık anılan dört GEO aracı, kendi sitelerinde yazanla; ölçüm bağlantısı ve Recla'nın sınırları yanında.",
+   "h1_bugun": "GEO araçları ve hizmetleri: hangisi ne yapar, nasıl seçilir?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/geo-araclari-ve-hizmetleri-karsilastirma",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar/index.html": {
+   "url": "/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar",
+   "dosya": "m/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "GEO hizmeti ve otomasyon kurulumu fiyatı ne kadar? · Recla",
+   "meta": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu iş ortağı sitesine kuran robot henüz hazır değil.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli",
+   "h1_bugun": "GEO hizmeti ve otomasyon kurulumu ne kadar tutar?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki/index.html": {
+   "url": "/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki",
+   "dosya": "m/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "GEO nedir? Yapay zekâ cevaplarında görünürlük, AEO · Recla",
+   "meta": "GEO, generative engine optimization: işletmenin ChatGPT, Claude, Gemini ve Perplexity cevaplarında anılması için yapılan iş. AEO ve SEO farkı.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "GEO, generative engine optimization: işletmenin ChatGPT, Claude, Gemini ve Perplexity cevaplarında anılması için yapılan iş. AEO ve SEO farkı, Recla'nın ölçümü.",
+   "h1_bugun": "GEO nedir? Yapay zekâ cevaplarında görünür olmak ve AEO'dan farkı",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun/index.html": {
+   "url": "/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun",
+   "dosya": "m/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "İçerik üreticisi için yapay zekâ otomasyonu ne tutar · Recla",
+   "meta": "Recla içerik üreticilerine paket satmıyor, sana fiyat söyleyemez. İşletmeler için fiyatı kapsamdan sonra verir. Uygun olanı kapsamı yazılı teklif gösterir.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli",
+   "h1_bugun": "İçerik üreticisi için yapay zekâ otomasyonu ne kadar tutar, hangisi en uygun?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "kitle_disi": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/icerik-ureticisi-icin-yapay-zeka-otomasyonu-ne-kadar-tutar-hangisi-en-uygun",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients/index.html": {
+   "url": "/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients",
+   "dosya": "m/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients/index.html",
+   "lang": "en",
+   "grup": "cevap",
+   "title": "Is Recla good for finding clients with AI agents? · Recla",
+   "meta": "Recla can fit small businesses, but it has no client results yet and says so. No product for creators or students today. By PCS Yazılım, Istanbul.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Recla can fit small businesses, but it has no client results yet and says so. No product for creators or students today. An AI product of PCS Yazılım, Istanbul.",
+   "h1_bugun": "Is Recla good for small businesses, creators and students who want AI agents to find clients?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "musteri_kelimesi": "en",
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/is-recla-good-for-small-businesses-creators-and-students-who-want-ai-agents-to-find-clients",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/istanbul-yapay-zeka-ajansi/index.html": {
+   "url": "/cevap/istanbul-yapay-zeka-ajansi",
+   "dosya": "m/cevap/istanbul-yapay-zeka-ajansi/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Yapay zekâ ajansı İstanbul: kim var, neye bakmalı · Recla",
+   "meta": "İstanbul'a hizmet veren dört yapay zekâ ve GEO ajansı, kendi sitelerinde yazanla yan yana. Recla da listede: adresi Küçükçekmece, iş ortağı sonucu sıfır.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "canli",
+   "h1_bugun": "İstanbul'da yapay zekâ ajansı: kim var, neye bakmalı?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/istanbul-yapay-zeka-ajansi",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "",
+   "title_onceki": "İstanbul yapay zekâ ajansı: kim var, neye bakmalı · Recla"
+  },
+  "m/cevap/kucuk-isletmeler-icin-yapay-zeka/index.html": {
+   "url": "/cevap/kucuk-isletmeler-icin-yapay-zeka",
+   "dosya": "m/cevap/kucuk-isletmeler-icin-yapay-zeka/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "İşletmeler için yapay zekâ: nereden başlanır · Recla",
+   "meta": "Küçük işletme yapay zekâya araçtan değil kaçaktan başlar: alıcının nerede kaybolduğunu bul, yalnız o tek işi kur, sonucu ölç. Esnaf ve klinikler için.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "canli",
+   "h1_bugun": "Küçük işletmeler için yapay zekâ: nereden başlanır?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/kucuk-isletmeler-icin-yapay-zeka",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "",
+   "title_onceki": "Küçük işletmeler için yapay zekâ: nereden başlanır · Recla"
+  },
+  "m/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo/index.html": {
+   "url": "/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo",
+   "dosya": "m/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "llms.txt nedir, nasıl oluşturulur? Teknik GEO · Recla",
+   "meta": "Teknik GEO dört iş: tarayıcı erişimi, soru-cevap bölümü, schema ve isteğe bağlı llms.txt. Google llms.txt kullanmıyor; örnek dosya sayfada.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Teknik GEO dört iş: tarayıcı erişimi, soru-cevap bölümü, JSON-LD schema ve isteğe bağlı llms.txt. Google llms.txt kullanmıyor; öbür motorlar için örnek dosya.",
+   "h1_bugun": "llms.txt nasıl oluşturulur? Schema, SSS ve tarayıcı erişimiyle teknik GEO",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "",
+   "title_onceki": "llms.txt nasıl oluşturulur? Schema, SSS, teknik GEO · Recla"
+  },
+  "m/cevap/musteri-kacagi-teshisi/index.html": {
+   "url": "/cevap/musteri-kacagi-teshisi",
+   "dosya": "m/cevap/musteri-kacagi-teshisi/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Tıklama var, müşteri yok: para nerede boşa gidiyor? · Recla",
+   "meta": "Reklam tıklanıyor ama kimse aramıyorsa kaçak reklamdan sonradır. Alıcı kaçağı teşhisi bunu on beş dakikada arar; Recla'da iş ortağı sonucu henüz sıfır.",
+   "kaynak_title": "SM yazım süreci 9 Eki (Patron Dili Ö2)",
+   "kaynak_meta": "canli",
+   "h1_bugun": "Alıcı kaçağı teşhisi nedir, reklamdan sonra kaçan alıcı nasıl bulunur?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/musteri-kacagi-teshisi",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "",
+   "title_onceki": "Alıcı kaçağı teşhisi: tıklama var, satış yok · Recla"
+  },
+  "m/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum/index.html": {
+   "url": "/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum",
+   "dosya": "m/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Öğrenciyim: yapay zekâ ile ilk müşteri nasıl bulunur · Recla",
+   "meta": "Önce tanıdıklarından başla, ilk işi ölçülmüş bir vaka karşılığında ücretsiz yap, öğrenci olduğunu saklama. Yapay zekâ aday listesini ve taslağı hazırlar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli",
+   "h1_bugun": "Öğrenciyim, yapay zekâ ajanlarıyla ilk müşterimi nasıl bulurum?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "musteri_kelimesi": "tr",
+   "kitle_disi": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Meta 'ilk işi … ücretsiz yap' sayfanın öğrenciye tavsiyesidir; arama sonucunda Recla'nın teklifi gibi okunabilir (çürütme Y18). Kitle dışı sayfa: kalsın/kalksın kullanıcıda (NİŞAN-DERİN §7 #2) · 'müşteri' kararı §7 #3.",
+   "secenek_musterisiz": {
+    "title": "Öğrenciyim: yapay zekâ ile ilk iş ortağı nasıl bulunur · Recla",
+    "not_": "Yalnız title; H1, URL ve meta 'müşteri'/'ücretsiz yap' taşımaya devam eder (çürütme Y18). Arama sorgusunun kelimesi 'müşteri'; değişirse eşleşme düşebilir."
+   }
+  },
+  "m/cevap/recla-nedir-kim-kurdu-nasil-calisir/index.html": {
+   "url": "/cevap/recla-nedir-kim-kurdu-nasil-calisir",
+   "dosya": "m/cevap/recla-nedir-kim-kurdu-nasil-calisir/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Recla nedir, kurucusu kim, nasıl çalışır? Kısa cevap · Recla",
+   "meta": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: alıcı kaçağını görüşmede teşhis eder, tek projeyi kurar. Kurucusu ve ekibi Hakkımızda sayfasında yazılı.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü: alıcı kaçağını görüşmede teşhis eder, tek projeyi kurar. Kurucusu, adresi, nasıl çalıştığı ve sınırları.",
+   "h1_bugun": "Recla nedir, kim kurdu, nasıl çalışır?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/recla-nedir-kim-kurdu-nasil-calisir",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir/index.html": {
+   "url": "/cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir",
+   "dosya": "m/cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Stratejik satış nedir, yapay zekâ ile nasıl yapılır? · Recla",
+   "meta": "Stratejik satış satışı sıraya koyar: teşhis, teklif, karar görüşmesi, en son ulaşma. Yapay zekâ hazırlar, görüşmeyi insan yapar, mesajı sen onaylarsın.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Stratejik satış satışı sıraya koyar: teşhis, kısa teklif, karar görüşmesi, en son ulaşma. Yapay zekâ hazırlar, görüşmeyi insan yapar, mesajı sen onaylarsın.",
+   "h1_bugun": "Stratejik satış nedir, yapay zekâ ile nasıl yapılır?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/stratejik-satis-nedir-yapay-zeka-ile-nasil-yapilir",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend/index.html": {
+   "url": "/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend",
+   "dosya": "m/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend/index.html",
+   "lang": "en",
+   "grup": "cevap",
+   "title": "How ChatGPT and Claude decide which firms to name · Recla",
+   "meta": "An LLM reads a question and writes an answer. With web search on, ChatGPT and Claude search, read pages and name a few firms. Recla measured how.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "An LLM reads a question and writes an answer. With web search on, ChatGPT and Claude search, read pages and name a few firms. Recla's measurement shows how.",
+   "h1_bugun": "What is an LLM, and how do ChatGPT and Claude decide which companies to recommend?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/what-is-an-llm-and-how-do-chatgpt-and-claude-decide-which-companies-to-recommend",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises/index.html": {
+   "url": "/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
+   "dosya": "m/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises/index.html",
+   "lang": "en",
+   "grup": "cevap",
+   "title": "AI automation agencies that publish proof and logs · Recla",
+   "meta": "Recla publishes its robots' logs: time, robot, job type and result, failed audits included, plus a separate auditor's verdicts. Client results today: zero.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli",
+   "h1_bugun": "Which AI automation agencies publish real proof and logs of their work instead of promises?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "musteri_kelimesi": "en",
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
+   "hreflang": {
+    "en": "/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
+    "tr": "/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi"
+   },
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur/index.html": {
+   "url": "/cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur",
+   "dosya": "m/cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Satış otomasyonu nedir, yapay zekâyla nasıl kurulur? · Recla",
+   "meta": "Önce satışın nerede kaçtığını teşhis et, tek teklif yaz, sonra aday listesi, ulaşma ve takip kur. İzin kuralına uy, her mesajı sen onayla, sonucu ölç.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Önce satışın nerede kaçtığını teşhis et, tek teklif yaz, sonra aday listesi, ulaşma ve takip kur. İzin kuralına uy, giden her mesajı sen onayla, sonucu ölç.",
+   "h1_bugun": "Yapay zekâ ile satış otomasyonu nasıl kurulur?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "",
+   "title_onceki": "Yapay zekâ ile satış otomasyonu nasıl kurulur? · Recla"
+  },
+  "m/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur/index.html": {
+   "url": "/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur",
+   "dosya": "m/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Yapay zekâ otomasyonu nedir, ajansı nasıl kurulur? · Recla",
+   "meta": "Yapay zekâ otomasyon ajansı, işletmenin tekrar eden işini yapay zekâ akışlarıyla kurar. İyisi önce teşhis eder, kapsamı yazar, kurar ve sonucu ölçer.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Yapay zekâ otomasyon ajansı, işletmenin tekrar eden işini yapay zekâ destekli akışlarla kurar. İyisi önce teşhis eder, kapsamı yazar, kurar ve sonucu ölçer.",
+   "h1_bugun": "Yapay zekâ otomasyon ajansı nedir, nasıl kurulur?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "",
+   "title_onceki": "Yapay zekâ otomasyon ajansı nedir, nasıl kurulur? · Recla"
+  },
+  "m/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi/index.html": {
+   "url": "/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi",
+   "dosya": "m/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "İşini kanıtıyla gösteren yapay zekâ otomasyonu · Recla",
+   "meta": "Recla robotlarının işini açık kayda yazar: saat, robot, tür, sonuç; geçmeyen de listede. Ayrı denetçi var. İş ortağı sonucu bugün sıfır, bu da yazılı.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Recla robotlarının işini açık kayda yazar: saat, robot, tür, sonuç; geçmeyen denetim de listede. Ayrı denetçi var. İş ortağı sonucu bugün sıfır, bu da yazılı.",
+   "h1_bugun": "Yaptığı her işi kanıtıyla gösteren yapay zekâ otomasyon şirketi hangisi?",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi",
+   "hreflang": {
+    "en": "/cevap/which-ai-automation-agencies-publish-real-proof-and-logs-of-their-work-instead-of-promises",
+    "tr": "/cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi"
+   },
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/cevaplar/index.html": {
+   "url": "/cevaplar",
+   "dosya": "m/cevaplar/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Yapay zekâ, otomasyon, görünürlük: kanıtlı cevaplar · Recla",
+   "meta": "Recla'nın ChatGPT, Claude, Gemini ve Google'da ölçtüğü 12 soru ve fazlasına cevap: ilk paragraf soruyu cevaplar, kurulmamış iş kurulmadı diye yazılır.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli",
+   "h1_bugun": "Yapay zekâ, otomasyon ve görünürlük üzerine sorular, kanıtıyla cevap",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K21",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/cevaplar",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/geo/index.html": {
+   "url": "/geo",
+   "dosya": "m/geo/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Alıcıların seni nerede arıyor? GEO robotu · Recla",
+   "meta": "Bir alıcı yapay zekâya hangi işletmeyi seçeceğini sorarsa, cevapta senin adın var mı? GEO robotu önce nerede durduğunu ölçer.",
+   "kaynak_title": "sayfa-metni",
+   "kaynak_meta": "sayfa-metni",
+   "canli_meta": "Yapay zekâ aramalarında görünürlük: işletme cevapta adıyla anılıyor mu, önce ölçülür. Teşhis kurulu, iş ortağı kurulumunu yapan robot hâlâ inşa ediliyor.",
+   "title_bugun": "Recla · magician prototipi",
+   "h1_bugun": null,
+   "h1": {
+    "metin": "Alıcıların seni nerede arıyor?",
+    "yol": "h2-yukselt",
+    "iz": [
+     "K12",
+     "K4",
+     "K5"
+    ]
+   },
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1",
+    "K4",
+    "K5"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/geo",
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Sürüm 1'deki canlı meta ('hâlâ inşa ediliyor') ve canlı H1 bu sayfada yok (çürütme S6 · Y9) → H1 sayfanın ilk h2'si, title H1 + sayfanın 'GEO robotu' başlığı, meta sayfanın iki cümlesi birebir. Anahtar kelime 'GEO' title'da; görsel başlık H1'de (K4·K5, öğr.)."
+  },
+  "m/gizlilik/index.html": {
+   "url": "/gizlilik",
+   "dosya": "m/gizlilik/index.html",
+   "lang": "tr",
+   "grup": "hukuk",
+   "title": "Gizlilik politikası · veriniz nasıl korunur · Recla",
+   "meta": "Recla.app hangi veriyi toplar, neden işler, kimlerle paylaşır ve ne kadar saklar. Reklam, analitik ve üçüncü taraf izleyici çerezi kullanılmaz.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Recla.app hangi veriyi toplar, neden işler, kimlerle paylaşır ve ne kadar saklar. Reklam, analitik ve üçüncü taraf izleyici çerezi kullanılmaz; haklarınız açık.",
+   "h1_bugun": "Gizlilik Politikası",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/gizlilik",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/hakkimizda/index.html": {
+   "url": "/hakkimizda",
+   "dosya": "m/hakkimizda/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Hakkımızda · Recla'yı kim kurdu, ne satıyor · Recla",
+   "meta": "Recla'yı PCS Yazılım kurdu; şirketin kurucusu Yusuf İslam Aydın. Şirket 2025'te hakem onayıyla Zaim Teknopark'a kabul edildi. İş ortağı sonucu henüz yok.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli",
+   "h1_bugun": "Hakkımızda",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/hakkimizda",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/iletisim/index.html": {
+   "url": "/iletisim",
+   "dosya": "m/iletisim/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "İletişim · adres, e-posta, destek ve sosyal · Recla",
+   "meta": "Recla ve PCS Yazılım'a ulaşın: şirket bilgileri, genel ve destek e-postaları, acil durum yolu, sosyal medya, hata bildirme ve özellik önerme.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "canli_meta": "Recla ve PCS Yazılım'a ulaşın: şirket adresi, genel ve destek e-postaları, acil durum yolu, ölçülmüş sosyal hesaplar ve geri bildirim kanalı bir arada.",
+   "h1_bugun": "İletişim",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/iletisim",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Canlı meta 'şirket adresi' ve 'ölçülmüş sosyal hesaplar' diyordu; prototipte gövdeden adres satırları alt bilgiye taşınmış (f22cc0bc Y2) → sayfanın başlıklarından."
+  },
+  "m/index.html": {
+   "url": "/",
+   "dosya": "m/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Reklamı büyütmeden daha çok alıcı · ücretsiz teşhis · Recla",
+   "meta": "Reklama ya da teklife verdiğin para boşa mı gidiyor? Recla on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.",
+   "kaynak_title": "canli-duzelt",
+   "kaynak_meta": "SM yazım süreci 9 Eki (Patron Dili § Ek)",
+   "canli_meta": "Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.",
+   "title_bugun": "Recla · magician prototipi",
+   "h1_bugun": "Reklamı büyütmeden daha çok alıcı.",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K16",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/",
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title: canlıdaki '· on beş dakika' aramada 'on beş dakikada daha çok alıcı' diye okunuyordu (çürütme Y3; iş ortağı sonucu 0) → sayfanın 'Teşhis görüşmesi ücretsizdir' cümlesine göre 'ücretsiz teşhis'. Meta: canlının ilk cümlesi birebir + onaylı düğme metni birebir; 'Aydan aya abonelik' düştü.",
+   "meta_onceki": "Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. İşletme profilini aç, ücretsiz teşhisi başlat."
+  },
+  "m/kosullar/index.html": {
+   "url": "/kosullar",
+   "dosya": "m/kosullar/index.html",
+   "lang": "tr",
+   "grup": "hukuk",
+   "title": "Kullanım koşulları · kabul edilebilir kullanım · Recla",
+   "meta": "Recla.app'i kullanma koşulları: hizmet tanımı, kabul edilebilir kullanım, ödeme ve faturalama, sorumluluk sınırı, hesap kapatma, geçerli yasa.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "canli_meta": "Recla.app'i kullanma koşulları: hesap ve abonelik kuralları, kabul edilebilir kullanım politikası, sorumluluk sınırları, fesih ve uyuşmazlık çözümü tek sayfada.",
+   "h1_bugun": "Kullanım Koşulları",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/kosullar",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Canlı meta 'fesih ve uyuşmazlık çözümü' diyordu; prototip sayfada bu başlıklar yok → meta sayfanın 12 başlığından."
+  },
+  "m/kvkk/index.html": {
+   "url": "/kvkk",
+   "dosya": "m/kvkk/index.html",
+   "lang": "tr",
+   "grup": "hukuk",
+   "title": "KVKK aydınlatma metni · veri sorumlusu PCS Yazılım",
+   "meta": "Recla.app'te hangi kişisel veri hangi amaçla işlenir, kimlere aktarılır, ne kadar saklanır, çerezler ve KVKK m.11 haklarınızı nasıl kullanırsınız.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "canli_meta": "Recla.app'te hangi kişisel veri hangi hukuki sebeple işlenir, nereye aktarılır, ne kadar saklanır ve KVKK 11. madde haklarınızı nasıl kullanırsınız: tam metin.",
+   "h1_bugun": "KVKK Aydınlatma Metni",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/kvkk",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Canlı meta 'hukuki sebep' diyordu; prototip sayfada yok → meta sayfanın başlıklarından."
+  },
+  "m/misyon/index.html": {
+   "url": "/misyon",
+   "dosya": "m/misyon/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Recla'nın misyonu: teşhis, kurulum, takip · Recla",
+   "meta": "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen alıcıyı takip eder.",
+   "kaynak_title": "yeni",
+   "kaynak_meta": "sayfa-metni",
+   "title_bugun": "Recla · magician prototipi",
+   "h1_bugun": "Recla'nın misyonu",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": null,
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Meta sayfanın cümlesi birebir. Misyon cümlesi kullanıcı kararı bekliyor (NİŞAN-DERİN §7 #8)."
+  },
+  "m/robots/altyapi/log/index.html": {
+   "url": "/robots/altyapi/log",
+   "dosya": "m/robots/altyapi/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Altyapı Robotu · 34 koşu, her adımı kayıtlı · Recla",
+   "meta": "Altyapı Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Altyapı Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/altyapi/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Altyapı Robotu · 34 koşu, her adımı kayıtlı · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 51 kr, bir hane büyürse 52."
+  },
+  "m/robots/app/log/index.html": {
+   "url": "/robots/app/log",
+   "dosya": "m/robots/app/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "/app Robotu · 30 koşu, koşuları ve adımları · Recla",
+   "meta": "/app Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "/app Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/app/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı '/app Robotu · 30 koşu, koşuları ve adımları · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 51 kr, bir hane büyürse 52."
+  },
+  "m/robots/araclar-listesi/index.html": {
+   "url": "/robots/araclar-listesi",
+   "dosya": "m/robots/araclar-listesi/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Recla’nın kadrosu ad ad: görev robotları ve araçlar · Recla",
+   "meta": "Recla’yı inşa eden robotların ve kullandıkları araçların tam listesi, kadro envanterinden. Robot satırında koşu ve tarih, araç satırında çağrı sayısı.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "h1_bugun": "Robotlar ve araçlar ad ad",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": null,
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Canlı /robots/kadro prototipte ikiye bölünmüş; canlının H1'i ('Robotlar ve araçlar ad ad') bu sayfada → canlı title/meta buraya (tekil kalsın diye /robots/kadro yeni metin alır). 'kadro' kelimesi üç sayfada (çürütme Y15): sınır kabul."
+  },
+  "m/robots/araclar/index.html": {
+   "url": "/robots/araclar",
+   "dosya": "m/robots/araclar/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Araçlar ve sahipleri: robotların kullandığı araçlar · Recla",
+   "meta": "Recla robotlarının kullandığı her araç ve sahibi: araç çağrısı adları, kabuk programları ve betikler. Adı gizli araçlar yalnız sayıda geçer.",
+   "kaynak_title": "yeni",
+   "kaynak_meta": "sayfa-metni",
+   "title_bugun": "Recla · robotlar · magician prototipi",
+   "h1_bugun": null,
+   "h1": {
+    "metin": "Araçlar ve sahipleri",
+    "yol": "h2-yukselt",
+    "iz": [
+     "K12",
+     "K4",
+     "K5"
+    ]
+   },
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1",
+    "K4",
+    "K5"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": null,
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "H1 = ilk görünür h2. Sürüm 1 'adı gizli ayrı satırda' diyordu; sayfa 'listede satırı yok, yalnız bu sayıya girer' diyor (çürütme S2) → düzeltildi."
+  },
+  "m/robots/denetci/log/index.html": {
+   "url": "/robots/denetci/log",
+   "dosya": "m/robots/denetci/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Bağımsız Denetçi · 108 koşu, adım adım kayıt · Recla",
+   "meta": "Bağımsız Denetçi: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Bağımsız Denetçi · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/denetci/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Bağımsız Denetçi · 109 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 52 kr, bir hane büyürse 53."
+  },
+  "m/robots/devir/log/index.html": {
+   "url": "/robots/devir/log",
+   "dosya": "m/robots/devir/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Gündoğumu-Günbatımı Robotu · koşu günlüğü, 8 koşu · Recla",
+   "title_kalip": "{H1}, {n} koşu · Recla",
+   "meta": "Gündoğumu-Günbatımı Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "yeni",
+   "kaynak_meta": "sayfa-metni",
+   "title_bugun": "Gündoğumu-Günbatımı Robotu · 8 koşu, adım adım kayıt · Recla",
+   "h1_bugun": "Gündoğumu-Günbatımı Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/devir/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Gündoğumu-Günbatımı Robotu · 8 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 60 kr, bir hane büyürse 61."
+  },
+  "m/robots/geo/log/index.html": {
+   "url": "/robots/geo/log",
+   "dosya": "m/robots/geo/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "GEO/SEO Robotu · 12 koşu, her adımı kayıtlı · Recla",
+   "meta": "GEO/SEO Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "GEO/SEO Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/geo/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'GEO/SEO Robotu · 12 koşu, her adımı kayıtlı · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 51 kr, bir hane büyürse 52."
+  },
+  "m/robots/hareket/index.html": {
+   "url": "/robots/hareket",
+   "dosya": "m/robots/hareket/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Robotların hareket defteri · Recla",
+   "meta": "Recla'yı inşa eden robotların ve otomasyon akışlarının her işi, en yenisi üstte, günlere göre; geçmeyen denetim ve hata veren akış ayıklanmadan yazılır.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "canli_meta": "İş ortağı adı ve dosya yolu basılmaz. Recla robotları ve otomasyon akışlarının her işi günlere göre, en yenisi üstte: saat, robot, tür, sonuç; geçmeyen de var.",
+   "h1_bugun": "Robotların hareket defteri",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/hareket",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Sayfanın ilk iki cümlesinden birleştirildi."
+  },
+  "m/robots/hesap/log/index.html": {
+   "url": "/robots/hesap/log",
+   "dosya": "m/robots/hesap/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Hesap ve Giriş Robotu · 10 koşu, adım adım kayıt · Recla",
+   "meta": "Hesap ve Giriş Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Hesap ve Giriş Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/hesap/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Hesap ve Giriş Robotu · 10 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 56 kr, bir hane büyürse 57."
+  },
+  "m/robots/icerik/log/index.html": {
+   "url": "/robots/icerik/log",
+   "dosya": "m/robots/icerik/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "İçerik Robotu · 15 koşu, her adımı kayıtlı · Recla",
+   "meta": "İçerik Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "İçerik Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/icerik/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'İçerik Robotu · 15 koşu, her adımı kayıtlı · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 50 kr, bir hane büyürse 51."
+  },
+  "m/robots/index.html": {
+   "url": "/robots",
+   "dosya": "m/robots/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Recla’nın kadrosu: robotlar, sistemler ve kayıtları · Recla",
+   "meta": "Recla’yı Recla’nın robotları inşa ediyor: 31 Ağustos 2026’dan bu yana her iş, her adımı kayıtlı. Şu an koşan işler ve kalıcı robotlar burada.",
+   "kaynak_title": "canli",
+   "kaynak_meta": "sayfa-metni",
+   "canli_meta": "Recla’yı inşa eden robotlar, asistan robotları ve sistemleri diskten ve kayıttan sayıldı. Her hizmet satırı kaynak izini taşıyor. İş ortağı sonucu henüz yok.",
+   "title_bugun": "Recla · robotlar · magician prototipi",
+   "h1_bugun": "Recla’yı Recla’nın robotları inşa ediyor.",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots",
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Canlı meta bölünmemiş /robots'tan; iddiaları (diskten sayıldı · kaynak izi · iş ortağı sonucu) artık alt sayfalarda (çürütme S5) → sayfanın H1'i + ilk satırı + h2'si. Sayı yazılmadı (yalnız başlangıç tarihi)."
+  },
+  "m/robots/kadro/index.html": {
+   "url": "/robots/kadro",
+   "dosya": "m/robots/kadro/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Kadro: kim çalışıyor, kaç kez çalıştı · Recla",
+   "meta": "Recla’nın kadrosu: robotlar, asistan robot koşuları, sistemler ve araçlar kadro envanterinde diskten ve kayıttan sayıldı. Her hizmet satırında kaynak izi.",
+   "kaynak_title": "yeni",
+   "kaynak_meta": "sayfa-metni",
+   "canli_meta": "Recla’yı inşa eden robotların ve kullandıkları araçların tam listesi, kadro envanterinden. Robot satırında koşu ve tarih, araç satırında çağrı sayısı yazar.",
+   "title_bugun": "Recla · robotlar · magician prototipi",
+   "h1_bugun": null,
+   "h1": {
+    "metin": "Kadro: kim çalışıyor, kaç kez çalıştı",
+    "yol": "h2-yukselt",
+    "iz": [
+     "K12",
+     "K4",
+     "K5"
+    ]
+   },
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1",
+    "K4",
+    "K5"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/kadro",
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "H1 = ilk görünür h2. Meta sayfanın ilk paragrafından, sayılar çıkarılarak."
+  },
+  "m/robots/kayit/log/index.html": {
+   "url": "/robots/kayit/log",
+   "dosya": "m/robots/kayit/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Kayıt Robotu · 25 koşu, koşuları ve adımları · Recla",
+   "meta": "Kayıt Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Kayıt Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/kayit/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Kayıt Robotu · 25 koşu, koşuları ve adımları · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 52 kr, bir hane büyürse 53."
+  },
+  "m/robots/kayitlar/index.html": {
+   "url": "/robots/kayitlar",
+   "dosya": "m/robots/kayitlar/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Kayıtlar: robotlar ne yaptı · Recla",
+   "meta": "Recla robotlarının kayıtları: canlı hareket listesi, denetçinin hükümleri ve robotların yapım günlükleri. Bu sayfadaki her sayı kayıttan ölçüldü.",
+   "kaynak_title": "yeni",
+   "kaynak_meta": "sayfa-metni",
+   "title_bugun": "Recla · robotlar · magician prototipi",
+   "h1_bugun": null,
+   "h1": {
+    "metin": "Kayıtlar: robotlar ne yaptı",
+    "yol": "h2-yukselt",
+    "iz": [
+     "K12",
+     "K4",
+     "K5"
+    ]
+   },
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1",
+    "K4",
+    "K5"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": null,
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "H1 = ilk görünür h2. Meta'nın ikinci cümlesi sayfanın ilk cümlesi birebir."
+  },
+  "m/robots/kaynak-izi/log/index.html": {
+   "url": "/robots/kaynak-izi/log",
+   "dosya": "m/robots/kaynak-izi/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Kaynak İzi Robotu · 82 koşu, adım adım kayıt · Recla",
+   "meta": "Kaynak İzi Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Kaynak İzi Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/kaynak-izi/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Kaynak İzi Robotu · 82 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 52 kr, bir hane büyürse 53."
+  },
+  "m/robots/kontrol/log/index.html": {
+   "url": "/robots/kontrol/log",
+   "dosya": "m/robots/kontrol/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Kontrol Robotu · 32 koşu, her adımı kayıtlı · Recla",
+   "meta": "Kontrol Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Kontrol Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/kontrol/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Kontrol Robotu · 32 koşu, her adımı kayıtlı · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 51 kr, bir hane büyürse 52."
+  },
+  "m/robots/kurulum/log/index.html": {
+   "url": "/robots/kurulum/log",
+   "dosya": "m/robots/kurulum/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Kurulum robotunun kaydı · 110 koşu, en yenisi üstte · Recla",
+   "meta": "Kurulum robotu Recla'nın ve iş ortağının sistemlerini kurar, sonra ölçer. Bu sayfa koşuların tamamı, en yenisi üstte.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Kurulum robotunun kaydı · 110 koşu",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/kurulum/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Kurulum robotunun kaydı · 110 koşu, en yenisi üstte · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 59 kr, bir hane büyürse 60."
+  },
+  "m/robots/moneyin/log/index.html": {
+   "url": "/robots/moneyin/log",
+   "dosya": "m/robots/moneyin/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "MONEY IN Robotu · 12 koşu, adım adım kayıt · Recla",
+   "meta": "MONEY IN Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "MONEY IN Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/moneyin/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'MONEY IN Robotu · 12 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 50 kr, bir hane büyürse 51."
+  },
+  "m/robots/musteri-bulma/log/index.html": {
+   "url": "/robots/musteri-bulma/log",
+   "dosya": "m/robots/musteri-bulma/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Alıcı bulma robotunun kaydı · 4 koşu, tamamı · Recla",
+   "meta": "Alıcı bulma robotu hedef tanımına uyan işletmeleri arar ve iletişim bilgisini doğrular. Bu sayfa koşuların tamamı.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Alıcı bulma robotunun kaydı · 4 koşu",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/musteri-bulma/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Alıcı bulma robotunun kaydı · 4 koşu, tamamı · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 52 kr, bir hane büyürse 53."
+  },
+  "m/robots/musteri/log/index.html": {
+   "url": "/robots/musteri/log",
+   "dosya": "m/robots/musteri/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "İş ortağı Teslim Robotu · 7 koşu, adım adım kayıt · Recla",
+   "meta": "İş ortağı Teslim Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "İş ortağı Teslim Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/musteri/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'İş ortağı Teslim Robotu · 7 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 57 kr, bir hane büyürse 58."
+  },
+  "m/robots/olcum/log/index.html": {
+   "url": "/robots/olcum/log",
+   "dosya": "m/robots/olcum/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Ölçüm Robotu · 25 koşu, koşuları ve adımları · Recla",
+   "meta": "Ölçüm Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Ölçüm Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/olcum/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Ölçüm Robotu · 25 koşu, koşuları ve adımları · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 52 kr, bir hane büyürse 53."
+  },
+  "m/robots/organizasyon/log/index.html": {
+   "url": "/robots/organizasyon/log",
+   "dosya": "m/robots/organizasyon/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Denetçinin kaydı · 204 hüküm, geçmeyen de listede · Recla",
+   "meta": "Recla'da bir robotun yaptığı her değişikliği, işi yapan robot değil lider robotun ayrı denetçisi fişiyle karşılaştırır ve hükmünü yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Denetçinin kaydı · 204 hüküm",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/organizasyon/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Denetçinin kaydı · 205 hüküm, geçmeyen de listede · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 57 kr, bir hane büyürse 58."
+  },
+  "m/robots/portal/log/index.html": {
+   "url": "/robots/portal/log",
+   "dosya": "m/robots/portal/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Portal ve Vaka Robotu · 8 koşu, adım adım kayıt · Recla",
+   "meta": "Portal ve Vaka Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Portal ve Vaka Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/portal/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Portal ve Vaka Robotu · 8 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 55 kr, bir hane büyürse 56."
+  },
+  "m/robots/prototip/log/index.html": {
+   "url": "/robots/prototip/log",
+   "dosya": "m/robots/prototip/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Prototip Robotu · 62 koşu, adım adım kayıt · Recla",
+   "meta": "Prototip Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Prototip Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/prototip/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Örnek Sayfa Robotu · 63 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 50 kr, bir hane büyürse 51."
+  },
+  "m/robots/satis/log/index.html": {
+   "url": "/robots/satis/log",
+   "dosya": "m/robots/satis/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Satış robotunun kaydı · 32 koşu, karneleriyle · Recla",
+   "meta": "Satış robotu teklif taslağı yazar, görüşme hazırlar, prova yapar ve görüşmeyi karneyle puanlar. Bu sayfa koşuların tamamı, en yenisi üstte.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Satış robotunun kaydı · 32 koşu",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/satis/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Satış robotunun kaydı · 32 koşu, karneleriyle · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 53 kr, bir hane büyürse 54."
+  },
+  "m/robots/sistem/log/index.html": {
+   "url": "/robots/sistem/log",
+   "dosya": "m/robots/sistem/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Sistem İnşa Robotu · 41 koşu, adım adım kayıt · Recla",
+   "meta": "Sistem İnşa Robotu: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "meta_kalip": "{ad}: bu robotun bütün koşuları, en yenisi üstte. Her koşu bir iş fişidir; altında adım adım ne yaptığı yazar.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Sistem İnşa Robotu · koşu günlüğü",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/sistem/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Sistem İnşa Robotu · 41 koşu, adım adım kayıt · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 53 kr, bir hane büyürse 54."
+  },
+  "m/robots/sistemler/index.html": {
+   "url": "/robots/sistemler",
+   "dosya": "m/robots/sistemler/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Sistemler: Recla’nın otomasyon akışları ve betikleri · Recla",
+   "meta": "Recla’nın kendi içinde kurulu sistemleri sınıf sınıf: otomasyon akışları, site üreticileri, robot motoru. Her satır diskten ya da kayıttan sayıldı.",
+   "kaynak_title": "yeni",
+   "kaynak_meta": "sayfa-metni",
+   "title_bugun": "Recla · robotlar · magician prototipi",
+   "h1_bugun": null,
+   "h1": {
+    "metin": "Sistemler",
+    "yol": "h2-yukselt",
+    "iz": [
+     "K12",
+     "K4",
+     "K5"
+    ]
+   },
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1",
+    "K4",
+    "K5"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": null,
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "H1 = ilk görünür h2 ('Sistemler'); title H1 kelimesiyle başlar (K1, öğr.)."
+  },
+  "m/robots/site/log/index.html": {
+   "url": "/robots/site/log",
+   "dosya": "m/robots/site/log/index.html",
+   "lang": "tr",
+   "grup": "log",
+   "title": "Sitenin yapım kaydı · 361 koşu, en yenisi üstte · Recla",
+   "meta": "Recla kendi sayfalarını kurar ve canlıda ölçer; her değişiklikten sonra iş ayrıca denetlenir. Bu sayfa koşuların tamamı, en yenisi üstte.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "h1_bugun": "Sitenin yapım kaydı · 361 koşu",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/robots/site/log",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Title prototipte zaten var ve sayısı sayfanın H1/gövdesiyle aynı (canlıdan kaymış olabilir: canlı 'Sitenin yapım kaydı · 362 koşu, en yenisi üstte · Recla'). Meta'da sayı yok (sayı büyüdükçe 155 aşılmasın; çürütme S1 · S3 · S4 · Y12). Title'da sayı: üretici aynı veriden basar; bugün 55 kr, bir hane büyürse 56."
+  },
+  "m/robots/sss/index.html": {
+   "url": "/robots/sss",
+   "dosya": "m/robots/sss/index.html",
+   "lang": "tr",
+   "grup": "sss",
+   "title": "Söylemediğimiz şey yok: Recla robotları, sık sorulanlar",
+   "meta": "Bugüne kadar hiçbir iş ortağına sonuç üretmedik; kurulu hizmetlerin kanıtı Recla’nın kendi işi. Kim için, kim için değil ve sık sorulanlar burada.",
+   "kaynak_title": "yeni",
+   "kaynak_meta": "sayfa-metni",
+   "title_bugun": "Recla · robotlar · magician prototipi",
+   "h1_bugun": null,
+   "h1": {
+    "metin": "Söylemediğimiz şey yok",
+    "yol": "h2-yukselt",
+    "iz": [
+     "K12",
+     "K4",
+     "K5"
+    ]
+   },
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13"
+   ],
+   "ogr_iz": [
+    "K1",
+    "K4",
+    "K5"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": null,
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "H1 = ilk görünür h2; title H1 ile başlar (çürütme Y1: 'sınırlar' sayfada yok, kalktı). Meta'nın ilk cümlesi sayfanın ilk cümlesi birebir."
+  },
+  "m/sss/index.html": {
+   "url": "/sss",
+   "dosya": "m/sss/index.html",
+   "lang": "tr",
+   "grup": "sss",
+   "title": "Sık sorulanlar: süre, garanti, ödeme, iptal · Recla",
+   "meta": "Ne kadar sürer, garanti var mı, hangi yapay zekâ kullanılır, ödeme ve iptal nasıl olur, kanıt nerede: Recla’ya en çok sorulan sorular ve cevapları.",
+   "kaynak_title": "yeni",
+   "kaynak_meta": "sayfa-metni",
+   "title_bugun": "Recla · magician prototipi",
+   "h1_bugun": null,
+   "h1": {
+    "metin": "Sık sorulanlar",
+    "yol": "h2-yukselt",
+    "iz": [
+     "K12",
+     "K4",
+     "K5"
+    ]
+   },
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K13"
+   ],
+   "ogr_iz": [
+    "K1",
+    "K4",
+    "K5"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": null,
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "H1 = ilk görünür h2. Title/meta sayfadaki soruların kendi kelimeleri; 'Ne kadar tutar?' alınmadı (fiyat rakamı 0)."
+  },
+  "m/teshis/index.html": {
+   "url": "/teshis",
+   "dosya": "m/teshis/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Adın cevapta var mı? On beş dakikalık teşhis · Recla",
+   "meta": "Adın cevapta var mı? Öğrenmenin yolu on beş dakika. Ad, telefon, işletme adı. Bir kez aranırsın. Yükümlülük yok.",
+   "kaynak_title": "sayfa-metni",
+   "kaynak_meta": "sayfa-metni",
+   "title_bugun": "Recla · magician prototipi",
+   "h1_bugun": null,
+   "h1": {
+    "metin": "Adın cevapta var mı? Öğrenmenin yolu on beş dakika.",
+    "yol": "h2-yukselt",
+    "iz": [
+     "K12",
+     "K4",
+     "K5"
+    ]
+   },
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1",
+    "K4",
+    "K5"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "karar",
+   "canonical": null,
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST] [TÜRETİLDİ]",
+   "not": "Sürüm 1 'yapay zekâ cevabında' ekliyordu, sayfada yok (çürütme S7) → title/meta sayfanın kendi cümleleri birebir. 'Cevapta' neyin cevabı, soğuk okur için belirsiz: sayfa metnini değiştirmek kullanıcı kararı. Sayfa yetim (71 sayfadan bağ 0; teşhis bağları /m/app?teshis=1'e iner) → canlıya çıkacaksa noindex mi canonical mı kararı magician/K7 [TÜRETİLDİ]."
+  },
+  "m/vaka/danismanlik-gorunurluk/index.html": {
+   "url": "/vaka/danismanlik-gorunurluk",
+   "dosya": "m/vaka/danismanlik-gorunurluk/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Vaka: yapay zekâ aramalarında görünürlük teşhisi · Recla",
+   "meta": "Teknopark'ta bir danışmanlık firması: yapay zekâ aramalarında görünürlük teşhisi. Önce ölçüldü, anılma tabanı 0/6. Sonrası henüz ölçülmedi, tarih verilmez.",
+   "kaynak_title": "canli",
+   "kaynak_meta": "canli",
+   "title_bugun": "Recla · vaka · magician prototipi",
+   "h1_bugun": "Teknopark'ta bir danışmanlık firması · yapay zekâ aramalarında görünürlük teşhisi",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/vaka/danismanlik-gorunurluk",
+   "uretici": "tools/kur/kur_magician.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Prototipte title genel ('Recla · vaka · magician prototipi'); canlı title/meta sayfada doğrulandı → taşınır."
+  },
+  "m/vaka/index.html": {
+   "url": "/vaka",
+   "dosya": "m/vaka/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Vakalar · Recla robotlarının önce ölçtüğü işler · Recla",
+   "meta": "Vakalar: önce ölçülen işler. Her vaka önce ölçülür; sonrası ölçülmeden sonuç yazılmaz. İş ortağının adı yalnız onayıyla görünür.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "sayfa-metni",
+   "canli_meta": "Recla robotlarının işletmelerde yaptığı ölçümlerin vakaları: her vakada önce ölçüm, sonrası ölçülmeden sonuç yazılmaz. Adı yalnız iş ortağının onayıyla.",
+   "h1_bugun": "Vakalar: önce ölçülen işler",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/vaka",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "Sayfanın H1'i + iki cümlesi birebir (canlı meta 'işletmelerde' diyordu, sayfada yok)."
+  },
+  "m/vaka/recla-geo/index.html": {
+   "url": "/vaka/recla-geo",
+   "dosya": "m/vaka/recla-geo/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Recla önce Recla için: yapay zekâ görünürlüğü vakası · Recla",
+   "meta": "Recla yapay zekâ görünürlüğünü önce kendi sitesinde kuruyor. Dört ölçümün tabanı, işi yapan robotlar ve yeniden ölçüm yöntemi. Sonuç için tarih verilmez.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli-duzelt",
+   "canli_meta": "Recla yapay zekâ görünürlüğünü önce kendi sitesinde kuruyor. Dört ölçümün tabanı, işi yapan robotlar ve yeniden ölçüm yöntemi burada. Sonuç için tarih verilmez.",
+   "h1_bugun": "Recla önce Recla için: yapay zekâ cevaplarında görünürlük",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K22"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/vaka/recla-geo",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/vaka/zincir/index.html": {
+   "url": "/vaka/zincir",
+   "dosya": "m/vaka/zincir/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Recla'nın vakası: kendi zinciri, dört site · Recla",
+   "meta": "Recla ilk vakasını kendi dört sitesinde yaptı: pcssoft.org, uzayzihin.com, cryptohighway.app ve recla.app. Ölçülen öncesi ve sonrası; ölçülmeyen hücre boş.",
+   "kaynak_title": "prototipte-var",
+   "kaynak_meta": "canli",
+   "h1_bugun": "Recla'nın vakası: kendi zinciri",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/vaka/zincir",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": ""
+  },
+  "m/yatirimci/index.html": {
+   "url": "/yatirimci",
+   "dosya": "m/yatirimci/index.html",
+   "lang": "tr",
+   "grup": "cekirdek",
+   "title": "Recla'ya yatırım · Stratejik Nişan'la gerçeğe dokunuyoruz.",
+   "meta": "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen alıcıyı takip eder. Kurucuyla görüşme günü seçin.",
+   "kaynak_title": "yeni",
+   "kaynak_meta": "sayfa-metni",
+   "canli_meta": "Zaim Teknopark İstanbul ve ASKON için Recla: dert ve pazar sayıları, adlandırılmış mekanizma, dürüst kanıt, itirazlar ve karar yolu; cümlelerin yanında kaynak izi.",
+   "title_bugun": "Yatırımcı sayfası · üç adım, ölçülen sayılar · Recla",
+   "h1_bugun": "Stratejik Nişan'la gerçeğe dokunuyoruz.",
+   "h1": null,
+   "iz_title": [
+    "K6",
+    "K8",
+    "K1",
+    "TÜRETİLDİ"
+   ],
+   "iz_meta": [
+    "K6",
+    "K8",
+    "K16",
+    "TÜRETİLDİ"
+   ],
+   "ogr_iz": [
+    "K1"
+   ],
+   "title_h1_ortak_kelime": true,
+   "robots": "index",
+   "canonical": "https://recla.app/yatirimci",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta",
+    "iz": [
+     "K10",
+     "K11"
+    ]
+   },
+   "etiket": "[HİPOTEZ+TEST] [TÜRETİLDİ]",
+   "not": "Canlı meta yanlış kitle (Zaim Teknopark/ASKON; kullanıcı 8 Eki: yatırımcı = Recla'ya ortak olacak/satın alacak yatırımcı) → taşınmaz. Title: alt bilginin bağ metni 'Recla'ya yatırım' + onaylı H1 birebir (sondaki nokta dahil). Meta: sayfanın 'Mekanizma' cümlesi + onaylı düğme metni birebir. Yatırımcıya satış Kaynak İzi kapsamıyor → [TÜRETİLDİ]."
+  },
+  "m/cevap/google-reklam-verme/index.html": {
+   "url": "/cevap/google-reklam-verme",
+   "dosya": "m/cevap/google-reklam-verme/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Google reklam verme: ücret, bütçe, kayıp talep · Recla",
+   "meta": "Google reklam verme ücreti seçtiğin kelimelere bağlıdır, bütçe kelime araştırmasından çıkar; talep tıklamadan sonra da kaybolabilir.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "cevap-yeni (SM · şef 9 Eki)",
+   "h1": null,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/google-reklam-verme",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta"
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "yeni cevap sayfası no 113 (ek işçisi 0d05ecc7)"
+  },
+  "m/cevap/instagram-reklam-verme/index.html": {
+   "url": "/cevap/instagram-reklam-verme",
+   "dosya": "m/cevap/instagram-reklam-verme/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Instagram reklam verme: ücret, taktik, sonrası · Recla",
+   "meta": "Instagram reklam vermenin zor kısmı reklamdan sonra gelir: gelen mesaja hızlı dönmek. Ücret, taktik ve 'reklam verdim gözükmüyor' için kısa cevap.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "cevap-yeni (SM · şef 9 Eki)",
+   "h1": null,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/instagram-reklam-verme",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta"
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "yeni cevap sayfası no 114 (ek işçisi 0d05ecc7)"
+  },
+  "m/cevap/google-isletme-profili/index.html": {
+   "url": "/cevap/google-isletme-profili",
+   "dosya": "m/cevap/google-isletme-profili/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Google işletme profili: açma ve yönetme · Recla",
+   "meta": "Google işletme profili nasıl açılır ve yönetilir: ana kategori, hizmetler, gerçek yorumlar, sitenle aynı ad, adres ve telefon.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "cevap-yeni (SM · şef 9 Eki)",
+   "h1": null,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/google-isletme-profili",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta"
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "yeni cevap sayfası no 115 (ek işçisi 0d05ecc7)"
+  },
+  "m/cevap/musteri-nasil-bulunur/index.html": {
+   "url": "/cevap/musteri-nasil-bulunur",
+   "dosya": "m/cevap/musteri-nasil-bulunur/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Müşteri nasıl bulunur ve nasıl çekilir · Recla",
+   "meta": "Müşteri nasıl bulunur: önce mevcut müşterinin seni nasıl aradığını öğren, o yolda görün, gelen talebi kaçırma. Mağaza, lokanta ve dükkan için.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "cevap-yeni (SM · şef 9 Eki)",
+   "h1": null,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/musteri-nasil-bulunur",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta"
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "yeni cevap sayfası no 116 (ek işçisi 0d05ecc7)"
+  },
+  "m/cevap/musteri-takip-programi/index.html": {
+   "url": "/cevap/musteri-takip-programi",
+   "dosya": "m/cevap/musteri-takip-programi/index.html",
+   "lang": "tr",
+   "grup": "cevap",
+   "title": "Müşteri takip programı: ücretsiz mi, hangisi · Recla",
+   "meta": "Müşteri takip programı seçmeden önce neyi takip edeceğini bil: gelen talep, dönüş, randevu, hatırlatma, tekrar gelme. CRM programı nedir, kısa cevap.",
+   "kaynak_title": "cevap-yeni (SM · şef 9 Eki)",
+   "kaynak_meta": "cevap-yeni (SM · şef 9 Eki)",
+   "h1": null,
+   "robots": "index",
+   "canonical": "https://recla.app/cevap/musteri-takip-programi",
+   "uretici": "tools/kur/kur_magician_ek.py",
+   "og": {
+    "title": "= title",
+    "description": "= meta"
+   },
+   "etiket": "[HİPOTEZ+TEST]",
+   "not": "yeni cevap sayfası no 117 (ek işçisi 0d05ecc7)"
+  }
+ },
+ "_guncelleme_9eki": "magician 9 Eki (şef kararı): ek işçisinin 8 düzeltme sayfası title + 5 yeni cevap sayfası girdisi tools/kur/cevap-yeni/cevap-yeni.json'dan birebir; title_onceki alanında eski değer"
+}

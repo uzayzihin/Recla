@@ -15,7 +15,7 @@ const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
 
 // Tarayıcıya giden paket: /app sayfası + yüklediği yerel betikler + servis çalışanı + manifest.
-const APP = 'app/index.html';
+const APP = 'app/uygulama/index.html';
 function paket() {
   const app = oku(APP);
   const yerel = [...app.matchAll(/<script[^>]*\ssrc="(\/[^"]+)"/g)].map((m) => m[1].slice(1));

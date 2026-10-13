@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
-const APP = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
+const APP = readFileSync(new URL('../app/uygulama/index.html', import.meta.url), 'utf8');
 const VERCEL = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
 
 function blok(id) {
@@ -62,16 +62,23 @@ test('müşteriye görünen model jargonu yok', () => {
 test('marka: işaret yatay dik üçgen, konuşan yüz pil gözlü robot', () => {
   assert.ok(APP.includes('<polygon points="18.9,18.9 18.9,81.1 81.1,81.1"/>'), 'canlı üçgen geometrisi');
   const r = blok('v2-robot-js');
-  assert.ok(r.includes('KPnYjr42'), 'ağızdaki kod');
-  assert.ok(APP.includes('--v2-goz:#34C759'), 'pil göz yeşili');
-  assert.ok(r.includes('n = 5') && r.includes('a = 40.23'), 'süperelips n=5');
+  // P13 (tek prototip onarım 2 · kullanıcı 3 Eki "nft gibi dusun Recla bir ve tek tane her zaman her yerde ayni sey"): robot JS'te yeniden
+  // çizilmez, onaylı tek dosya basılır. Kırmızı örnek: dfd0a000 (svg() KPnYjr42'yi kendi çiziyordu, kafa var(--ink)).
+  // LM eki 2 (şef 8ec51732, 5 Eki · kullanıcı "aynı formatın dark mode white modları vardı."): src zemine göre iki onaylı dosyadan
+  //   (tools/kur/robot_mod.py: koyu zeminde ana, açıkta aynı formatın açık hâli). Kırmızı örnek: 8138ed02 (sabit tek dosya, açık zeminde kontrast 1,05).
+  assert.ok(r.includes('data-rc-robot src="\' + (window.rcRobot ? rcRobot.src() : "/prototip/recla-logo-ana.svg")'), 'robot = onaylı logo dosyası, zemine göre');
+  assert.ok(APP.includes('<script src="/prototip/robot-mod.js"></script>'), 'zemin seçici betiği sayfada');
+  assert.ok(!r.includes('<svg class="v2r'), 'robot JS içinde yeniden çizilmez');
+  const DOSYA = readFileSync(new URL('../prototip/recla-logo-ana.svg', import.meta.url), 'utf8');
+  const ACIK = readFileSync(new URL('../prototip/recla-logo-ana-acik.svg', import.meta.url), 'utf8');
+  const govde = (s) => s.replace(/<style>.*?<\/style>/, '');
+  assert.equal(govde(ACIK), govde(DOSYA), 'açık hâl ana ile aynı geometri (yalnız stil farklı)');
+  assert.ok(ACIK.includes('.kafa{fill:#1B1A17}') && ACIK.includes('.kr{fill:#34C759}'), 'açık hâl: siyah kafa, yeşil pil');
+  assert.ok(DOSYA.includes('KPnYjr42'), 'ağızdaki kod');
+  assert.ok(DOSYA.includes('#34C759'), 'pil göz yeşili');
+  assert.ok(DOSYA.includes('<rect x="21.08" y="31.81" width="25.16" height="12.71" rx="3.68"/>'), 'pil göz geometrisi');
   const LOGO = '/Users/thereader/Documents/$/Bilinc/recla/marka/logo-ana/recla-logo-ana.svg';
-  if (existsSync(LOGO)) {
-    const svg = readFileSync(LOGO, 'utf8');
-    for (const p of r.match(/'(\d+\.\d\d,\d+\.\d\d(?: \d+\.\d\d,\d+\.\d\d){5})'/g).map(x => x.slice(1, -1)))
-      assert.ok(svg.includes(`points="${p}"`), 'şimşek logo dosyasıyla aynı');
-    assert.ok(svg.includes('<rect x="21.08" y="31.81" width="25.16" height="12.71" rx="3.68"/>'));
-  }
+  if (existsSync(LOGO)) assert.equal(DOSYA, readFileSync(LOGO, 'utf8'), 'yayındaki dosya = marka/logo-ana dosyası (bayt bayt)');
   // Tek eylem rengi değişmedi (#70)
   assert.ok(APP.includes('--vurgu-dugme:#AE1B39'));
 });
@@ -131,7 +138,7 @@ test('yönlendirici /app altında: rota önekten bağımsız', () => {
   assert.ok(/const p = rcRota\(\);\s*\n\s*\/\/ body\[data-route\]/.test(APP));
   assert.ok(!/location\.pathname (===|!==) (path|'\/')/.test(APP), 'çıplak pathname karşılaştırması kaldı');
   const yeniden = VERCEL.rewrites.find(r => r.source.startsWith('/app/:yol'));
-  assert.ok(yeniden && ['/app', '/app/index.html'].includes(yeniden.destination), 'alt rota yenilemede 404 vermesin');
+  assert.ok(yeniden && ['/app', '/app/index.html', '/app/uygulama'].includes(yeniden.destination), 'alt rota yenilemede 404 vermesin');
   assert.equal(yeniden.source, '/app/:yol', 'tek segmentli her alt rota');
 });
 

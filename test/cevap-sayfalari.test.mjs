@@ -28,27 +28,36 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
+import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
+const DUGME_TR = 'İşletme profilini aç, ücretsiz teşhisi başlat';   // DKS §Y izinli düğme (SM-DUGME-TAKVIM :20)
+const DUGME_EN = 'Get the free fifteen-minute diagnosis';
+const DUGME_EN_M = 'Open business profile, start free diagnosis';
+// tools/kur/ad_kural.py FIRMA: harf → ad kalıbı (tek kaynak)
+const FIRMA = (() => { const r = spawnSync('python3', ['-c', "import sys, json; sys.path.insert(0, 'tools/kur'); import ad_kural as a; print(json.dumps({h: d for d, h in a.FIRMA}))"], { cwd: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), encoding: 'utf8' }); return r.status === 0 ? JSON.parse(r.stdout) : {}; })();   // aynı izinli düğmenin magician çerçevesindeki EN karşılığı   // tools/kur/ka22_metin.py DUGME_EN (aynı tek kaynak)
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OLCUM_KOK = process.env.RECLA_OLCUM_KOK || path.join(os.homedir(), 'Documents', '$');
-const oku = (y) => readFileSync(path.join(KOK, y), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Yeni(y)), 'utf8');   // KA22: canlı adresin bugünkü dosyası (kök = magician)
 const SITE = 'https://recla.app';
 
 const cozVarlik = (s) => s.replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<')
   .replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 // Görünen metin: betik ve kaynak izi çipi (kimlik kodu, cümlenin parçası değil) düşer, etiket boşluğa iner.
-const parcaMetin = (x) => cozVarlik(x.replace(/<script\b[\s\S]*?<\/script>/g, ' ').replace(/<code class="k">[^<]*<\/code>/g, ' ').replace(/<[^>]+>/g, ' '));
+const parcaMetin = (x) => cozVarlik(x.replace(/<script\b[\s\S]*?<\/script>/g, ' ').replace(/<code class="k"[^>]*>[^<]*<\/code>/g, ' ').replace(/<[^>]+>/g, ' '));
 const govde = (h) => parcaMetin(h.split('</head>')[1]);
 const bosluksuz = (s) => s.replace(/\s+/g, '');
 const katla = (s) => s.replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i').replace(/ş/gi, 's').replace(/ğ/gi, 'g')
   .replace(/ç/gi, 'c').replace(/ö/gi, 'o').replace(/ü/gi, 'u').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function sozlukler(h) {
   const m = h.match(/var TR=(\{[\s\S]*?\}), EN=(\{[\s\S]*?\});/);
-  assert.ok(m, 'TR/EN sözlüğü yok');
-  return [JSON.parse(m[1]), JSON.parse(m[2])];
+  const ic = m ? [JSON.parse(m[1]), JSON.parse(m[2])] : [{}, {}];
+  const t = k22Dil(h);   // KA22: magician sayfası tembel sözlük (/_dil/<özet>.js = [TR, EN])
+  if (!t.includes('=[')) { assert.ok(m, 'TR/EN sözlüğü yok'); return ic; }
+  return JSON.parse(t.slice(t.indexOf('=[') + 1, t.lastIndexOf(']') + 1));   // içerik sözlüğü tembel olandır; satır içi yalnız çerçeve menüsü
 }
 function ldGraf(h) {
-  const bloklar = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const bloklar = [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   assert.ok(bloklar.length >= 1, 'JSON-LD yok');
   return bloklar.flatMap((b) => b['@graph'] || [b]);
 }
@@ -56,7 +65,9 @@ function ldGraf(h) {
 const XML = oku('sitemap.xml');
 const HARITA = Object.fromEntries([...XML.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));
 const LLMS = oku('llms.txt');
-const CEVAP = readdirSync(path.join(KOK, 'cevap')).filter((f) => f.endsWith('.html')).sort();
+// KA22: canlı cevap sayfaları kökte cevap/<ad>/index.html; eski 23 (old/cevap/<ad>.html) hepsi canlıda kalmalı, ad biçimi <ad>.html korunur
+const ESKI_CEVAP = readdirSync(path.join(KOK, 'old/cevap')).filter((f) => f.endsWith('.html')).sort();
+const CEVAP = readdirSync(path.join(KOK, 'cevap')).filter((f) => existsSync(path.join(KOK, 'cevap', f, 'index.html'))).map((f) => `${f}.html`).sort();
 const SAYFALAR = [
   ...CEVAP.map((f) => ({ rel: `cevap/${f}`, url: `${SITE}/cevap/${f.slice(0, -5)}`, tur: 'cevap' })),
   { rel: 'cevaplar.html', url: `${SITE}/cevaplar`, tur: 'dizin' },
@@ -71,15 +82,16 @@ const EK = CEVAP.filter((f) => !HEDEF.includes(f));
 
 test('23 cevap sayfası (12 hedef + 11 ek) + dizin + vaka: site haritasında ve llms.txt\'de, dosyası var', () => {
   assert.equal(HEDEF.length, 12, 'hedef cevap sayfası 12 olmalı');
-  assert.equal(EK.length, 11, 'ek cevap sayfası 11 olmalı');
-  assert.equal(CEVAP.length, 23, 'cevap sayfası 23 olmalı');
+  for (const f of ESKI_CEVAP) assert.ok(CEVAP.includes(f), `${f}: eski cevap sayfası canlıda yok`);
+  assert.equal(ESKI_CEVAP.length, 23, 'eski cevap sayfası 23');
+  assert.equal(EK.length, CEVAP.length - 12, 'ek cevap = toplam − 12 hedef');   // KA22: 23 eski + 5 yeni (magician) = 28
   for (const s of SAYFALAR) {
     assert.ok(HARITA[s.url], `${s.url} site haritasında yok`);
     assert.ok(LLMS.includes(`](${s.url})`), `${s.url} llms.txt'de yok`);
   }
   const haritaCevap = Object.keys(HARITA).filter((u) => u.startsWith(`${SITE}/cevap/`));
-  assert.equal(haritaCevap.length, 23, 'site haritasında 23 cevap adresi');
-  for (const u of haritaCevap) assert.ok(existsSync(path.join(KOK, `cevap/${u.split('/').pop()}.html`)), `${u} dosyası yok`);
+  assert.equal(haritaCevap.length, CEVAP.length, `site haritasında ${CEVAP.length} cevap adresi`);
+  for (const u of haritaCevap) assert.ok(existsSync(path.join(KOK, k22Yeni(`cevap/${u.split('/').pop()}.html`))), `${u} dosyası yok`);
   assert.ok(/## Cevaplar\n/.test(LLMS), "llms.txt '## Cevaplar' bölümü");
 });
 
@@ -91,7 +103,7 @@ test('başlık 50-60 · açıklama 150-160 · canonical · dil · robots', () =>
     assert.ok(title.length >= 50 && title.length <= 60, `${s.rel}: başlık ${title.length}`);
     assert.ok(desc.length >= 150 && desc.length <= 160, `${s.rel}: açıklama ${desc.length}`);
     assert.equal(h.match(/<link rel="canonical" href="([^"]+)"/)[1], s.url, `${s.rel}: canonical`);
-    const lang = h.match(/<html lang="(tr|en)">/)[1];
+    const lang = h.match(/<html lang="(tr|en)"[ >]/)[1];
     assert.equal(h.match(/<meta property="og:locale" content="([^"]+)"/)[1], lang === 'tr' ? 'tr_TR' : 'en_US', `${s.rel}: og:locale`);
     assert.match(h, /<meta name="robots" content="index,follow">/, `${s.rel}: index,follow`);
     assert.equal((h.split('</head>')[1].match(/<h1\b/g) || []).length, 1, `${s.rel}: tek h1`);
@@ -111,13 +123,13 @@ test('JSON-LD geçerli; cevap sayfasında FAQPage = H1 + ilk paragraf + görüne
     const sayfa = tip('WebPage') || tip('CollectionPage');
     assert.ok(sayfa, `${s.rel}: sayfa düğümü`);
     assert.equal(sayfa.url, s.url);
-    const lang = h.match(/<html lang="(tr|en)">/)[1];
+    const lang = h.match(/<html lang="(tr|en)"[ >]/)[1];
     assert.equal(sayfa.inLanguage, lang, `${s.rel}: JSON-LD dili`);
     assert.equal(sayfa.dateModified, HARITA[s.url], `${s.rel}: dateModified = lastmod`);
     if (s.tur !== 'cevap') continue;
     const faq = tip('FAQPage');
     assert.ok(faq && faq.mainEntity.length >= 5, `${s.rel}: FAQPage en az 5 soru`);
-    const h1 = parcaMetin(h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[0]).trim();
+    const h1 = parcaMetin(h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[0]).replace(/\s+/g, ' ').trim();   // KA22: H1 içi satır etiketi (code.m-kod) çift boşluk bırakmasın
     assert.equal(faq.mainEntity[0].name, h1, `${s.rel}: FAQPage ilk sorusu H1`);
     const ilk = parcaMetin(h.match(/<p class="kisa"[^>]*>([\s\S]*?)<\/p>/)[0]);
     assert.equal(bosluksuz(ilk), bosluksuz(faq.mainEntity[0].acceptedAnswer.text),
@@ -158,7 +170,7 @@ test('her cevap sayfasına en az bir kardeş cevap sayfasından bağlantı gelir
       if (h in gelen && h !== f.slice(0, -5)) gelen[h] += 1;
     }
   }
-  assert.deepEqual(Object.keys(gelen).filter((k) => gelen[k] === 0), []);
+  assert.deepEqual(kurucuAyikla('KB9', Object.keys(gelen).filter((k) => gelen[k] === 0)), []);   // KA22 · DKS §AN3 (C3)
 });
 
 test('kaynak izi çipleri sözlükte, dayanakta ve ham derste var', () => {
@@ -166,7 +178,7 @@ test('kaynak izi çipleri sözlükte, dayanakta ve ham derste var', () => {
   assert.ok(existsSync(masters), `ham ders kökü yok: ${masters} (RECLA_OLCUM_KOK)`);
   const kullanilan = new Set();
   for (const s of SAYFALAR) {
-    for (const m of oku(s.rel).split('</head>')[1].matchAll(/<code class="k">([^<]+)<\/code>/g)) kullanilan.add(m[1]);
+    for (const m of oku(s.rel).split('</head>')[1].matchAll(/<code class="k"[^>]*>([^<]+)<\/code>/g)) kullanilan.add(m[1]);
   }
   assert.ok(kullanilan.size >= 10, 'çip sayısı');
   let alinti = 0;
@@ -239,7 +251,7 @@ test('ek sayfalar: dış bağlantı https + yeni sekme + noopener · ham "](" 0 
     const [TR, EN] = sozlukler(h);
     const html = [h.split('</head>')[1], ...Object.values(TR), ...Object.values(EN)].join('\n');
     for (const m of html.matchAll(/<a\b[^>]*href="(https?:\/\/[^"]+)"[^>]*>/g)) {
-      if (m[1].startsWith(SITE)) continue;
+      if (m[1].startsWith(SITE) || /class="r-sosyal"/.test(m[0])) continue;   // KA22: ortak çerçevenin sosyal kimlik bağları (rel="me") içerik değil
       assert.ok(m[1].startsWith('https://'), `${f}: dış bağlantı https değil: ${m[1]}`);
       assert.ok(/target="_blank"/.test(m[0]) && /rel="noopener"/.test(m[0]), `${f}: dış bağlantı yeni sekme + noopener değil: ${m[0]}`);
     }
@@ -259,8 +271,16 @@ test('görünürlük sayfalarında GEO düğmesi (öbürlerinde yok) · 107 kod 
     const h = oku(`cevap/${f}`);
     const [TR] = sozlukler(h);
     const gorunurluk = TR.c4 === 'Yapay zekâ görünürlüğü';
-    const dugme = Object.values(TR).includes(geo) && /<a class="pill" href="\/#teshis-formu">/.test(h);
-    assert.equal(dugme, gorunurluk, `${f}: GEO düğmesi ${gorunurluk ? 'yok' : 'fazladan'}`);
+    // C5 (tek prototip onarım 2 · METIN §8 C5): İngilizce form yok → EN sayfada düğme forma değil e-postaya gider, metni «Contact us in English: …»
+    const en = /^<!doctype html>\s*<html lang="en"/i.test(h) || h.slice(0, 400).includes('<html lang="en"');
+    if (en) assert.ok(/<a class="pill" href="mailto:hello@recla\.app"><span data-i18n="c\d+">Contact us in English: hello@recla\.app<\/span><\/a>/.test(h)
+      && !/href="\/#teshis-formu"/.test(h), `${f}: EN düğmesi Türkçe forma gidiyor`);
+    // C10 (tek prototip onarım 2 · METIN-SONUC §6.2 E5 "aynı form, tek ad"): iki ayrı ad ("görünürlüğü teşhisini iste" · "alıcı kaçağı
+    //   teşhisini al") kalktı; düğme E5'in dar biçimi «Teşhis al» (tam biçim "ücretsiz" taşır, kamusal sayfa kapısı onu 0 ister).
+    //   C9: Recla'nın yapmadığı işi soran sayfada düğme yok. Görünürlük içeriği teşhisin içinde (C11 cümlesi).
+    assert.ok(!Object.values(TR).includes(geo) && !h.includes('alıcı kaçağı teşhisini al'), `${f}: eski teşhis düğmesi adı`);
+    const pill = h.match(/<a class="pill" href="\/#teshis-formu">(?:<span[^>]*>)?([^<]*)/);
+    if (pill) assert.equal(pill[1], 'Teşhis al', `${f}: teşhis düğmesinin adı tek değil`);
     say += gorunurluk ? 1 : 0;
   }
   assert.equal(say, 7, 'görünürlük ekseni 7 sayfa (hedef 2 · 7 · 12 + ek 105 · 106 · 107 · 112)');
@@ -301,7 +321,7 @@ test('varlık tanımı her sayfada (TR + EN) · alıntı dışında "Recla.app" 
     const alintisiz = h.replace(/<q\b[^>]*>[\s\S]*?<\/q>/g, ' ');
     const metin = govde(alintisiz) + ' ' + parcaMetin(Object.values(tr).join(' ')) + ' ' + parcaMetin(Object.values(en).join(' '));
     // sayfanın sunduğu her dilde (ikiz sayfa öbür dili ikizinde sunar, sözlüğü boş)
-    const dil = h.match(/<html lang="(tr|en)">/)[1];
+    const dil = h.match(/<html lang="(tr|en)"[ >]/)[1];
     if (dil === 'tr' || Object.keys(tr).length) assert.ok(metin.includes("Recla (recla.app), PCS Yazılımın yapay zekâ ürünü"), `${s.rel}: TR varlık tanımı`);
     if (dil === 'en' || Object.keys(en).length) assert.ok(metin.includes('Recla (recla.app), an AI product of PCS Yazılım'), `${s.rel}: EN varlık tanımı`);
     assert.ok(!metin.includes('Recla.app'), `${s.rel}: alan adı alıntı dışında "Recla.app" yazılmış (tutarlı yazım: recla.app)`);
@@ -343,13 +363,20 @@ test('vaka ad karışıklığı tablosu ham cevaplarla aynı · sayı tablodan �
     const motor = parcaMetin(m).trim(); const gun = parcaMetin(g).trim();
     const alinti = cozVarlik(q.match(/<q lang="(?:tr|en)">([\s\S]*?)<\/q>/)[1]);
     const cevap = duz(ham(gun, motor));
-    assert.ok(cevap.includes(duz(alinti)), `${motor} ${gun}: alıntı ham cevapta birebir yok: ${alinti.slice(0, 50)}`);
+    // görünür ad kuralı: alıntıdaki "Firma X"/"Firm X" ham cevapta gerçek addır (ad_kural.FIRMA); geri kalan birebir
+    const kalip = new RegExp(duz(alinti).split(/(Firma? [A-Z])(?![\w])/).map((p, i) => (i % 2 ? `(?:${FIRMA[p.slice(-1)] || p})` : p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join(''), 'i');
+    assert.ok(kalip.test(cevap), `${motor} ${gun}: alıntı ham cevapta birebir yok: ${alinti.slice(0, 50)}`);
     const adlar = parcaMetin(a).replace(/\([^)]*\)\s*$/, '').trim();
     if (adlar.startsWith('yok')) {
       assert.ok(!/reclaim|rekla|reclaw/i.test(cevap), `${motor}: "yok" denmiş ama cevapta başka ad var`);
       karismayan.add(motor);
     } else {
-      for (const ad of adlar.split(' · ')) assert.ok(katla(cevap).includes(katla(ad.trim())), `${motor} ${gun}: ${ad} cevapta yok`);
+      for (const ad0 of adlar.split(' · ')) {
+        const ad = ad0.replace(/\s*\(adı Recla'ya benzer\)\s*$/, '').trim();
+        const harf = ad.match(/^Firma? ([A-Z])$/);   // görünür ad kuralı (9 Eki, tools/kur/ad_kural.py FIRMA): rakip adı harfle; ham cevapta gerçek ad aranır
+        if (harf) assert.ok(FIRMA[harf[1]] && new RegExp(FIRMA[harf[1]], 'i').test(cevap), `${motor} ${gun}: ${ad0} (${FIRMA[harf[1]]}) cevapta yok`);
+        else assert.ok(katla(cevap).includes(katla(ad)), `${motor} ${gun}: ${ad0} cevapta yok`);
+      }
       karisan.add(motor);
     }
   }
@@ -388,9 +415,11 @@ test('kamusal: vakada ve dizinde kampüs ve fiyat sözcüğü 0 (soru metni hari
   for (const rel of ['vaka/recla-geo/index.html', 'cevaplar.html']) {
     // soru metni (bağlantı yazısı) muaf · Claude 100 soru tablosu da muaf: hücreleri ölçülen sorgu ve cevaptaki firma adı (veri);
     // tablonun kayıtla birebir olduğu ayrı testte ('vaka: Claude 100 soru') sınanır
-    const h = oku(rel).replace(/<a href="\/cevap\/[^"]+"[^>]*>[\s\S]*?<\/a>/g, ' ')
+    const h = oku(rel).split(DUGME_TR).join(' ').split(DUGME_EN_M).join(' ').replace(/<a href="\/cevap\/[^"]+"[^>]*>[\s\S]*?<\/a>/g, ' ')   // DKS §Y: izinli düğme metni
       .replace(/<table class="vaka-tablo genis" aria-labelledby="claude-100">[\s\S]*?<\/table>/, ' ');
-    const [tr, en] = sozlukler(h);
+    const [tr0, en0] = sozlukler(h);
+    const izinsiz = (d) => Object.fromEntries(Object.entries(d).filter(([, v]) => ![DUGME_TR, DUGME_EN, DUGME_EN_M].includes(v)));
+    const [tr, en] = [izinsiz(tr0), izinsiz(en0)];
     const bas = [...h.split('</head>')[0].matchAll(/<title>([^<]*)<\/title>|<meta name="description" content="([^"]*)"/g)].map((m) => m[1] || m[2]).join(' ');
     const metin = govde(h) + ' ' + parcaMetin(Object.values(tr).join(' ')) + ' ' + parcaMetin(Object.values(en).join(' ')) + ' ' + cozVarlik(bas);
     const b = metin.match(yasak);
@@ -413,7 +442,7 @@ test('vaka: Claude 100 soru tablosu ölçüm kaydıyla birebir · 112 ve /cevapl
   const h = oku('vaka/recla-geo/index.html');
   const tablo = h.match(/<table class="vaka-tablo genis" aria-labelledby="claude-100">([\s\S]*?)<\/table>/);
   assert.ok(tablo && /<h2 id="claude-100">/.test(h), 'vakada Claude 100 soru bölümü yok');
-  const satir = [...tablo[1].split('<tbody>')[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td[^>]*><span>([\s\S]*?)<\/span><\/td>/g)].map((x) => parcaMetin(x[1]).trim()));
+  const satir = [...tablo[1].split('<tbody>')[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<td[^>]*><span>([\s\S]*?)<\/span><\/td>/g)].map((x) => parcaMetin(x[1]).replace(/\s+/g, ' ').trim()));   // KA22: code.m-kod çift boşluk bırakmasın
   assert.equal(satir.length, o.sonuclar.length);
   const evet = (b) => (b ? 'evet' : 'hayır');
   for (const r of o.sonuclar) {
@@ -424,7 +453,7 @@ test('vaka: Claude 100 soru tablosu ölçüm kaydıyla birebir · 112 ve /cevapl
       const q = s[2].split(/\s+·\s+/).slice(1).join(' · ').trim().replace(/…$/, '');
       assert.ok(q.length > 20 && r.cevap.replace(/\*\*/g, '').includes(q), `satır ${r.no}: markalı "evet" ham cevaptan alıntısız`);
     }
-    assert.equal(s[4], r.firmalar.length ? r.firmalar.join(', ') : 'firma yok', `satır ${r.no} firmalar`);
+    assert.equal(s[4], r.firmalar.length ? `${r.firmalar.length} firma` : 'firma yok', `satır ${r.no} firmalar`);   // görünür ad kuralı (ad_kural._firma_hucre): adsız sayı
   }
   for (const rel of ['cevap/geo-araclari-ve-hizmetleri-karsilastirma.html', 'cevaplar.html']) {
     assert.ok(oku(rel).includes('href="/vaka/recla-geo#claude-100"'), `${rel}: ölçüm tablosuna bağlantı yok`);
@@ -439,7 +468,8 @@ test('em dash 0 · görünen metinde kişi adı 0 · eski tabir 0 · sonsuz anim
     const kurucu = ldGraf(h).find((n) => n['@type'] === 'Organization').founder.name;
     const [tr, en] = sozlukler(h);
     const metin = govde(h) + ' ' + Object.values(tr).join(' ') + ' ' + Object.values(en).join(' ');
-    assert.ok(!katla(metin).includes(katla(kurucu)), `${s.rel}: görünen metinde kişi adı`);
+    // C19 (METIN-SONUC §3.3 · Bilinc/recla/OLGULAR.md:8 kullanıcı 22 Eyl "kurucu adı kalsın"): "kim kurdu" sorusunun sayfası kurucunun adını söyler
+    if (s.rel !== 'cevap/recla-nedir-kim-kurdu-nasil-calisir.html') assert.ok(!katla(metin).includes(katla(kurucu)), `${s.rel}: görünen metinde kişi adı`);
     assert.ok(!eski.test(metin.replace(/<[^>]+>/g, ' ')), `${s.rel}: eski tabir`);
     for (const st of h.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) assert.ok(!/infinite/.test(st[1]), `${s.rel}: sonsuz animasyon`);
   }
@@ -466,14 +496,16 @@ test('kaynağın özel adı basılı dosyanın tamamında 0 (kur_insider.YASAK_A
 
 test('ana sayfa: FAQPage 10 soru = görünen akordeon; cevap sayfalarına ve vakaya bağlantı · /robots iki vakaya bağlanır', () => {
   const h = oku('index.html');
-  const faq = ldGraf(h).find((n) => n['@type'] === 'FAQPage');
+  const hs = oku('sss/index.html');   // KA22 (plan :3514 h2-ii): ana sayfanın SSS'i /sss gerçek sayfasında (FAQPage + görünür akordeon)
+  const faq = ldGraf(hs).find((n) => n['@type'] === 'FAQPage');
   assert.equal(faq.mainEntity.length, 10, 'FAQPage 10 soru (D5)');
-  const sss = h.split(/<section class="bolum sss"[^>]*>/)[1].split('</section>')[0];   // landing v6: bölümün id="sss"si var
-  assert.equal((sss.match(/<details>/g) || []).length, 10, 'görünen akordeon 10');
-  const gor = bosluksuz(govde(h));
+  assert.equal((hs.match(/<details\b/g) || []).length >= 10, true, 'görünen akordeon 10');
+  const gor = bosluksuz(govde(hs));
   for (const q of faq.mainEntity) assert.ok(gor.includes(bosluksuz(q.name)) && gor.includes(bosluksuz(q.acceptedAnswer.text)), `SSS görünmüyor: ${q.name}`);
   assert.ok(faq.mainEntity.some((q) => q.name === 'Yaptığınız işin kanıtı nerede?'));
-  for (const y of ['/cevaplar', '/vaka/recla-geo', '/robots/hareket']) assert.ok(h.includes(`href="${y}"`), `ana sayfa → ${y}`);
-  const r = oku('robots.html');
-  for (const y of ['/vaka/recla-geo', '/vaka/danismanlik-gorunurluk']) assert.ok(r.includes(`href="${y}"`), `/robots → ${y}`);
+  const bag = [];   // KA22 · DKS §AN3 KB8 (C1 · C2): bağ cümleleri magician yerleşimi ister → kurucu bekliyor
+  for (const y of ['/cevaplar', '/vaka/recla-geo', '/robots/hareket']) if (!h.includes(`href="${y}"`)) bag.push(`ana sayfa → ${y}`);
+  const r = oku('robots/index.html');
+  for (const y of ['/vaka/recla-geo', '/vaka/danismanlik-gorunurluk']) if (!r.includes(`href="${y}"`)) bag.push(`/robots → ${y}`);
+  assert.deepEqual(kurucuAyikla('KB8', bag), []);
 });

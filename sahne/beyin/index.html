@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04060c">
+<title>Recla Beyni</title>
+<meta name="description" content="Recla robotlarının son 7 gündeki gerçek hareketleri: her nokta bir kayıt, her ışık yeni bir satır. Satır yoksa hiçbir şey kıpırdamaz.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/robots/hareket.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="/robots/anlik.json" as="fetch" crossorigin="anonymous">
+<style>
+:root{--zemin:#04060c;--yazi:#f2f4f8;--soluk:rgba(226,232,244,.66);--cizgi:rgba(150,170,210,.18);--yesil:#34c759;--altin:#ffc53d;--kapi:#ffd180;--mavi:#5c9eff;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--yazi);font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.sb-sahne{position:relative;height:100svh;min-height:560px;overflow:hidden;isolation:isolate}
+#sb-tuval{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline:none}
+#sb-tuval:active{cursor:grabbing}
+.sb-hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.sb-hud a,.sb-hud button,.sb-kart{pointer-events:auto}
+.sb-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.sb-marka{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.sb-marka img{width:28px;height:28px;display:block}
+.sb-durum{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soluk);background:rgba(10,14,26,.55);border:1px solid var(--cizgi);
+  border-radius:999px;padding:6px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-durum i{width:8px;height:8px;border-radius:50%;background:#6b7280;flex:none}
+.sb-durum[data-hal=canli] i{background:var(--yesil);box-shadow:0 0 10px var(--yesil)}
+.sb-durum[data-hal=durdu] i{background:#ff9f0a}
+.sb-durum[data-hal=okunamadi] i{background:#ff453a}
+.sb-bas{margin-top:18px;max-width:340px}
+.sb-bas h1{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+#sb-sayi{display:block;font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:6px;
+  text-shadow:0 0 28px rgba(92,158,255,.35)}
+#sb-birim{display:block;font-size:15px;font-weight:600;margin-top:2px}
+#sb-bag{display:block;font-size:13px;color:var(--soluk);margin-top:4px}
+#sb-alt{margin:8px 0 0;font-size:15px;line-height:1.4;color:var(--soluk);max-width:300px}
+.sb-alt-blok{display:flex;flex-direction:column;gap:10px}
+.sb-tekrar{font-size:13px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.sb-tekrar-s{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
+.sb-cubuk{height:2px;background:var(--cizgi);border-radius:2px;overflow:hidden;margin-top:6px}
+#sb-tekrar-c{height:100%;background:linear-gradient(90deg,var(--mavi),#9cc4ff);transform:scaleX(0);transform-origin:left}
+#sb-tekrar-d{flex:none;min-height:44px;margin:-10px 0;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);
+  font:600 15px var(--font);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sb-satirlar{display:grid;gap:6px;font-size:13px;line-height:1.35;color:var(--soluk)}
+.sb-satirlar b{color:var(--yazi);font-weight:600}
+.sb-satirlar .sb-i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+#sb-para .sb-i{border:1.5px solid var(--altin);background:transparent}
+#sb-para[data-yandi="1"] .sb-i{background:var(--altin);box-shadow:0 0 12px var(--altin)}
+#sb-kapi .sb-i{background:var(--kapi)}
+.sb-ipucu{font-size:12px;color:rgba(226,232,244,.45)}
+.sb-kart{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;background:rgba(14,18,32,.92);border:1px solid var(--cizgi);
+  border-radius:20px;padding:16px 16px 14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.5);max-width:520px;margin:0 auto}
+.sb-kart[hidden]{display:none}
+.sb-kart-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#sb-kart-ad{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+#sb-kart-ad::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--yesil);box-shadow:0 0 12px var(--yesil);flex:none}
+#sb-kart-kapat{width:44px;height:44px;margin:-10px -10px 0 0;border:0;background:transparent;color:var(--soluk);font-size:22px;cursor:pointer;border-radius:50%}
+.sb-kart p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--soluk)}
+#sb-kart-canli{color:var(--yazi)}
+#sb-kart-iz{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;font-size:14px;font-weight:600;text-decoration:none;color:#9cc4ff}
+#sb-kart-iz span{font-weight:400;color:var(--soluk);text-decoration:underline;text-underline-offset:3px}
+.sb-yok{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);text-align:center;color:var(--soluk);font-size:15px}
+.sb-oku{max-width:680px;margin:0 auto;padding:48px 16px 72px;border-top:1px solid var(--cizgi)}
+.sb-oku h2{font-size:22px;margin:0 0 16px;letter-spacing:-.01em}
+.sb-oku h3{font-size:15px;margin:28px 0 10px;color:var(--soluk);font-weight:600}
+#sb-lejant{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:14px}
+#sb-lejant li{display:flex;align-items:center;gap:8px}
+#sb-lejant i{width:8px;height:8px;border-radius:50%;flex:none}
+#sb-lejant b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+#sb-liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#sb-liste button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--yazi);font:500 14px var(--font);cursor:pointer}
+#sb-kaynak{margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--soluk)}
+#sb-kaynak a{display:inline-flex;align-items:center;min-height:44px}
+#sb-cizici{font-size:12px;color:rgba(226,232,244,.45);margin-top:20px}
+@media (min-width:992px){
+  .sb-hud{padding:24px 40px 32px}
+  .sb-bas{margin-top:48px;max-width:420px}
+  #sb-sayi{font-size:84px}
+  #sb-alt{font-size:17px;max-width:380px}
+  .sb-alt-blok{max-width:460px}
+  .sb-kart{left:auto;right:40px;bottom:32px;width:400px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>(function(){if(/[?&]gom=1/.test(location.search)){document.documentElement.classList.add("gom");if(/[?&]kip=serit/.test(location.search))document.documentElement.classList.add("serit");var b=document.createElement("base");b.target="_top";document.head.appendChild(b);}})();</script>
+<style>/* gömme kipi (site sayfalarında iframe): yalnız sahne + sayaçlar; bağlar üst pencerede açılır */html.gom,html.gom body{background:#04060c}html.gom .sb-oku,html.gom .sb-marka,html.gom .sb-ipucu,html.gom .sb-tekrar-s,html.gom .sb-cubuk{display:none!important}html.gom .sb-sahne{height:100vh;min-height:0}@media (max-width:640px){html.gom #sb-alt,html.gom #sb-bag{display:none!important}html.gom #sb-sayi{font-size:44px!important;line-height:1!important}html.gom .sb-hud{padding:14px!important}html.gom .sb-satirlar{font-size:12px!important;line-height:1.35!important}html.gom .sb-durum{font-size:12px!important}}html.gom .sb-kart{top:auto!important;bottom:10px!important;left:10px!important;right:10px!important;width:auto!important;max-height:52%!important;overflow:auto!important;padding:12px 14px!important;font-size:13px!important}html.gom .sb-kart h2{font-size:17px!important}/* rol kipi (log sayfası): genel sayaçlar gizli, beyin + o robotun kartı */html.gom.rol .sb-satirlar,html.gom.rol .sb-bas{display:none!important}/* ön kare: ilk canlı kare çizilene dek iframe saydam, üst sayfadaki gerçek sahne karesi görünür */html.gom:not(.cizildi),html.gom:not(.cizildi) body,html.gom:not(.cizildi) .sb-sahne{background:transparent!important}html.gom:not(.cizildi) #sb-tuval{opacity:0}html.gom .sb-kart{background:rgba(10,12,20,.96)!important}html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-alt-blok,html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-satirlar,html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-bas{visibility:hidden!important}html.gom .sb-durum{white-space:normal!important;max-width:100%!important}/* şerit kipi (ana sayfa mobil hero): yalnız durum (üst) + sayı·birim (alt, tek satır); beyin ortada */@media (max-width:640px){html.gom.serit .sb-alt-blok,html.gom.serit #sb-alt,html.gom.serit #sb-bag,html.gom.serit .sb-bas h1{display:none!important}html.gom.serit .sb-bas{position:absolute!important;left:14px;bottom:10px;display:flex!important;align-items:baseline;gap:6px;margin:0!important}html.gom.serit #sb-sayi{font-size:22px!important;line-height:1!important}html.gom.serit #sb-birim{font-size:12px!important}}html.gom.rol .sb-kart{max-height:46%!important;background:rgba(10,12,20,.94)!important}html.gom.rol #sb-kart-kosu-son{display:none!important}</style>
+</head>
+<body>
+<main>
+<section class="sb-sahne" aria-label="Recla Beyni">
+  <canvas id="sb-tuval" tabindex="0" aria-label="Recla Beyni: robotların son 7 gündeki hareketleri, nokta bulutu. Robot listesi aşağıda."></canvas>
+  <p class="sb-yok" id="sb-yok" hidden>WebGL2 ya da WebGPU yok · sahne çizilemedi; sayılar aşağıda.</p>
+  <div class="sb-hud" id="sb-hud">
+    <div>
+      <div class="sb-ust">
+        <a class="sb-marka" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Recla</span></a>
+        <span class="sb-durum" id="sb-durum" data-hal="yukleniyor" role="status"><i></i><span id="sb-durum-y">kayıtlar okunuyor…</span></span>
+      </div>
+      <div class="sb-bas">
+        <h1>Recla Beyni</h1>
+        <span id="sb-sayi">—</span>
+        <span id="sb-birim">hareket · son 7 gün</span>
+        <span id="sb-bag"></span>
+        <p id="sb-alt">Her nokta bir kayıt, her ışık yeni bir satır. Satır yoksa hiçbir şey kıpırdamaz.</p>
+      </div>
+    </div>
+    <div class="sb-alt-blok">
+      <div>
+        <div class="sb-tekrar-s"><div class="sb-tekrar" id="sb-tekrar-y" aria-live="polite"></div><button type="button" id="sb-tekrar-d" hidden>▶ oynat</button></div>
+        <div class="sb-cubuk"><div id="sb-tekrar-c"></div></div>
+      </div>
+      <div class="sb-satirlar">
+        <div><span class="sb-i" style="background:var(--mavi)"></span><b>Son 60 dk</b> · <span id="sb-son60">—</span></div>
+        <div id="sb-kapi"><span class="sb-i"></span><b>Onay kapısı</b> · sen onaylamadan gitmez <span id="sb-kapi-son"></span></div>
+        <div id="sb-para" data-yandi="0"><span class="sb-i"></span><b>MONEY IN</b> · <span id="sb-para-y">—</span></div>
+      </div>
+      <div class="sb-ipucu">bir robota dokun: adı ve son hareketi · sürükle: döndür</div>
+    </div>
+  </div>
+  <div class="sb-kart" id="sb-kart" hidden role="dialog" aria-labelledby="sb-kart-ad">
+    <div class="sb-kart-ust"><h2 id="sb-kart-ad"></h2><button type="button" id="sb-kart-kapat" aria-label="Kapat">×</button></div>
+    <p id="sb-kart-kosu"></p>
+    <p id="sb-kart-canli"></p>
+    <p id="sb-kart-kosu-son"></p>
+    <a id="sb-kart-iz" href="#" hidden>Kaynak İzi <span></span></a>
+  </div>
+</section>
+<section class="sb-oku" aria-labelledby="sb-oku-b">
+  <h2 id="sb-oku-b">Nasıl okunur</h2>
+  <p class="sb-ipucu" style="font-size:15px;line-height:1.5;color:var(--soluk)">Beyin, son 7 günde kaydedilen her hareketten bir nokta. Bölgeler hareketin türü; yeşil kümeler robotlar, her yeşil nokta o robotun kayıtlı bir koşusu. Çizgiler bağlantı: veride görülen robot → hareket türü çiftleri. Işık, son 60 dakikadaki gerçek dakika sayımı: bir robottan çıkar, hareketin türüne gider. Altın çekirdek yalnız gelir defterine kanıtlı bir satır düştüğünde yanar.</p>
+  <h3>Hareket türleri · son 7 gün</h3>
+  <ul id="sb-lejant"></ul>
+  <h3 id="sb-liste-b">Robotlar</h3>
+  <ul id="sb-liste"></ul>
+  <h3>Veri kaynağı</h3>
+  <ul id="sb-kaynak"></ul>
+  <div id="sb-cizici"></div>
+</section>
+</main>
+<script src="/assets/sahne-beyin/sahne.js" defer></script>
+</body>
+</html>

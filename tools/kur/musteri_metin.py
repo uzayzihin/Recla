@@ -102,6 +102,8 @@ IFADE = [
     ("müşterinin onayıyla", "O"), ("müşteri kurulumunu", "O"), ("müşteri yorumu", "O"), ("müşteri sözü", "O"),
     # ---- A · işletmenin müşterisi (alıcı) ----
     ("müşteri kaçağı", "A"), ("müşteri kaçağının", "A"), ("müşteri kaçıran", "A"), ("müşteri bulma", "A"),
+    ("müşteri yapay zekâya", "A"),   # #162 meta (/geo açıklaması): tabloda "müşterinin/müşterilerin yapay zekâya" A satırlarının tekil biçimi
+    ("müşteri takibi", "A"),   # DKS §V V2 (12 Eki, #162): /misyon başlığı "teşhis, kurulum ve müşteri takibi" = sayfanın "gelen müşteriyi takip eder" cümlesi, patronun müşterisi
     ("müşterinin sorusu", "A"), ("müşterinin sorularını", "A"), ("müşterinin kendi", "A"), ("müşterinin ChatGPT", "A"),
     ("müşterinin yapay zekâya", "A"), ("Müşterin hangisini", "A"), ("müşterinin nerede", "A"), ("müşterinin nereden", "A"),
     ("müşterinin kaybolduğu", "A"), ("müşterinin ve paranın", "A"), ("müşterinin derdi", "A"), ("Müşterinin adı ve telefonu", "A"),

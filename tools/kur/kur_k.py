@@ -34,7 +34,7 @@ def teshis_formu(m,S,cta_tr,cta_en,takvim=""):
       '<label class="kutu"><input type="checkbox" name="iys_eposta" value="1"><span>'+S("Teşhis dışında Recla'dan e-postayla haber almak istiyorum. İsteğe bağlı; her e-postada tek tıkla çıkış var.","I'd also like to hear from Recla by email. Optional; every email has a one-click unsubscribe.")+'</span></label>'
       '<button class="pill" type="submit" data-gonder>'+S(cta_tr,cta_en)+'</button>'
       '<div class="durum" data-durum role="status" aria-live="polite"></div>'
-      '<small>'+S("Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.","You get one call; if there's no answer, one reminder the same day, then it stops.")+' '+k("JyW8M2wX")+'</small>'
+      '<small>'+S("Beş dakika içinde bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.","You get one call within five minutes; if there's no answer, one reminder the same day, then it stops.")+' '+k("JyW8M2wX")+'</small>'
       '</form>'
       '<div class="onay" data-onay hidden data-takvim="'+takvim+'"><p class="gorunen" data-onay-1></p><p data-onay-2></p><p data-onay-3></p><p class="aciklama" data-onay-4></p></div>')
 

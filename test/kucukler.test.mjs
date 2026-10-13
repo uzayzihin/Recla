@@ -15,10 +15,11 @@ import { readFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const DEPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KOK = process.env.RECLA_KOK || DEPO;
-const oku = (y) => readFileSync(path.join(KOK, y), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Yeni(y)), 'utf8');   // KA22: canlı sitemap + canlı sayfa
 const katla = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase();
 const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ').replace(/<style[\s>][\s\S]*?<\/style>/g, ' ')
   .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
@@ -26,7 +27,7 @@ const gorunur = (s) => s.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ').replace
 // sitemap adresi → dosya (cleanUrls: /x → x.html ya da x/index.html)
 const locDosya = (loc) => {
   const y = loc.replace(/^https:\/\/recla\.app\/?/, '').replace(/\/$/, '');
-  return (y === '' ? ['index.html'] : [y + '.html', y + '/index.html']).find((d) => existsSync(path.join(KOK, d))) ?? null;
+  return (y === '' ? ['index.html'] : [y + '.html', y + '/index.html']).find((d) => existsSync(path.join(KOK, k22Yeni(d)))) ?? null;
 };
 const robotsMeta = (h) => [...h.matchAll(/<meta\b[^>]*>/gi)].filter((m) => /name=["']robots["']/i.test(m[0]))
   .map((m) => (m[0].match(/content=["']([^"']*)["']/i) || [])[1] || '');
@@ -77,11 +78,9 @@ test('/app: vercel.json X-Robots-Tag noindex (K56 üye paneli) → sitemap\'te 0
   assert.ok(!oku('sitemap.xml').includes('<loc>https://recla.app/app</loc>'));
 });
 
-test('hakkimizda: görünür metinde "Hetzner" 0', () => {
-  const k = katla(gorunur(oku('hakkimizda.html')));
-  assert.equal((k.match(/hetzner/g) || []).length, 0);
-  assert.ok(k.includes('aws ec2') && k.includes('frankfurt'), 'sunucu satırı ölçülen yeri (AWS EC2 · Frankfurt) demiyor');
-});
+// KA22 · DKS §AL4 (12 Eki): /hakkimizda ad testi (AWS EC2 · Frankfurt) → test/_arsiv-ka22/hakkimizda-altyapi-ad.test.mjs;
+// doğruluk koşulu test/hakkimizda-altyapi.test.mjs (ESLEME.md).
+
 
 test('kırmızı örnek: eksik adres ve noindex sayfa yakalanır', () => {
   const tam = oku('sitemap.xml');

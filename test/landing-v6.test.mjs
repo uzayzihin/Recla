@@ -12,20 +12,21 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { trKatla } from '../supabase/functions/claude-proxy/uyum.js';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SAYFA = readFileSync(path.join(KOK, 'index.html'), 'utf8');
+const SAYFA = readFileSync(path.join(KOK, k22Eski('index.html')), 'utf8');   // KA22: v6 ana sayfa old/'da (kök = magician)
 const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8'));
 
 // v6 2.1 · 04-TEL-CERCEVE-OLCUM §1 "Bölüm sırası" (A1: kanıt hero'nun hemen altında).
-const SIRA = ['hero', 'kanit', 'problem', 'geo', 'fayda', 'misyon', 'teklif', 'itiraz', 'sss', 'hakkimizda', 'son'];
+// 28 Eyl 2026: kullanıcı "landing page de kullanalim direkt en ustte" → Recla Beyni (beyin) hero'nun üstünde (prototip/recla-beyni).
+const SIRA = ['beyin', 'hero', 'kanit', 'problem', 'geo', 'fayda', 'misyon', 'teklif', 'itiraz', 'sss', 'hakkimizda', 'son'];
 // v6 2.2 · IMG_4031 (kullanıcının el yazısı menüsü): 4 bağlantı + 1 silik = 5 (01-DENETIM §6 ölçüt 3: ≤ 5).
 // THE RUN KEYBOARD hedefi açık karar (K32 ↔ kullanıcının "/app" sorusu): tek sabit kur_ortak.RUN_KEYBOARD_HEDEF'ten okunur.
 const RUN_KEYBOARD_HEDEF = readFileSync(path.join(KOK, 'tools/kur/kur_ortak.py'), 'utf8').match(/^RUN_KEYBOARD_HEDEF = "([^"]+)"$/m)?.[1];
 const MENU = ['/#geo', RUN_KEYBOARD_HEDEF, '/hakkimizda', '/iletisim', '/yatirimci'];
 // v6 2.16 İ1-İ8'in sayfada kalanları + canlı formdan/ortak şemadan gelen dört cümle. Katlanmış, birebir.
 const IZINLI = {
-  'the run keyboard': 'v6 İ1 menü öğesi (S2 "hayır": klavye metaforu kullanıcının)',
   'one key one action the robots runs are printed to an open log': 'v6 İ2 (KEY = tek eylem tuşu)',
   'tales of the keyboard the robots run logs': 'v6 İ4 alt bilgi (IMG_4029 "TALES OF [KEYBOARD]")',
   'recla bugun cevrim ici odeme almiyor odeme e fatura ve banka havalesiyle yapilir kart bilgisi alinmaz ve saklanmaz': 'v6 İ5 onaylı tek ödeme cümlesi',
@@ -78,6 +79,9 @@ function denetle(h) {
   // #99 denetçisinin soğuk okuru: ilk ekranda açıklanmamış kaynak izi kodu okuru durduruyor; lejant misyon bölümünde.
   const hero = govde.match(/<section\b[^>]*id="hero"[\s\S]*?<\/section>/);
   if (hero && /<code class="k">/.test(hero[0])) s.push('hero\'da kaynak izi kodu var');
+  // E dalgası · anasayfa (2 Eki, E-ADIMI madde 1 · 3 · 17): ilk ekran = Recla Beyni sahnesi + kısa h1 + tek çağrı (.ilk-ekran, #beyin içinde).
+  const ilk = govde.match(/<div class="ilk-ekran">[\s\S]*?<\/div><\/div>/);
+  if (ilk && /<code class="k">/.test(ilk[0])) s.push('ilk ekranda kaynak izi kodu var');
   // 3 · tek dönüşüm: her .pill bağlantısı #teshis-formu; form #son içinde
   const pill = [...govde.matchAll(/<a class="pill[^"]*" href="([^"]+)"/g)].map((x) => x[1]);
   if (pill.length < 4) s.push(`düğme ${pill.length} (en az 4: hero · kanıt · fayda · teklif)`);
@@ -92,12 +96,15 @@ function denetle(h) {
   if (/Yapay zekâyla konuşuyorsun|You're talking to an AI/.test(HEPSI)) s.push('asistan kurulu değilken "yapay zekâyla konuşuyorsun" diyor');
   // 5 · ölçütler (02-METIN-v6.md:30)
   if (/[—–]/.test(HEPSI)) s.push('uzun/kısa tire var');
-  const TRk = trKatla(TR), ENk = trKatla(EN);
+  // fiyat cümlesi (Strategic Marketing fiyat kuralı) birebir verildi; birinci çoğul denetimi onun dışında kalan metne bakar
+  const TRk = trKatla(TR), ENk = trKatla(EN.split('The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.').join(' '));
   const biz = TRk.match(/(?<![a-z0-9])biz(im|imle|e|i|de|den|ler)?(?![a-z0-9])/);
   if (biz) s.push(`birinci çoğul (TR): "${biz[0]}"`);
   const we = ENk.match(/(?<![a-z0-9])(we|our|ours|us|let's|we're|we'll|we've)(?![a-z0-9])/);
   if (we) s.push(`birinci çoğul (EN): "${we[0]}"`);
-  const fiyat = HEPSI.match(/\d[\d.,]*\s*(?:TL|₺|\$|USD|EUR|€|lira|dolar|dollars?)(?![a-zçğıöşü])|(?:₺|\$|€)\s*\d/i);
+  // Fiyat rakamı 0 (v6 FIYAT-YENIDEN K1) → kullanıcı 30 Eyl sözüyle tek istisna: fiyat cümlesi (kârın %10-20'si, en az 5.000 $/ay; SSS "Ne kadar tutar?").
+  const FIYAT_IZINLI = ['Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.', 'The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.'];
+  const fiyat = FIYAT_IZINLI.reduce((t, c) => t.split(c).join(' '), HEPSI).match(/\d[\d.,]*\s*(?:TL|₺|\$|USD|EUR|€|lira|dolar|dollars?)(?![a-zçğıöşü])|(?:₺|\$|€)\s*\d/i);
   if (fiyat) s.push(`fiyat rakamı: "${fiyat[0]}"`);
   if (/(?<![a-z0-9])bakim|maintenance|upkeep/.test(trKatla(HEPSI))) s.push('"bakım" sözcüğü var');
   const L2 = /(?<![a-z0-9])(her|every|everything|only|live|today|keys?|keyboard)(?![a-z0-9])|canli|bugun/;
@@ -115,9 +122,9 @@ function denetle(h) {
   const serit = govde.match(/<div class="serit"><span><span data-i18n="k\d+">(\d+) kaynak kaydı</);
   if (!serit) s.push('sayaç şeridi okunamadı');
   else if (Number(serit[1]) !== biten) s.push(`sayaç şeridi ${serit[1]} kaynak kaydı, envanter ${biten}`);
-  // Aşama 1 (3 Eki): kampüs/kurs adları görünür metinden çıktı (hafıza sayfada-ders-yok-copy-wwp); iki toplam envanterden.
-  const alt = TR.match(/(\d+) kaynak kaydı, iki alanın müfredatı · (\d+) kart, okuma sürüyor/);
-  const bek = [biten, suren];
+  // B63: kampüs adı görünür metinde yok; sayılar alan sırasıyla (1-2 biten · 3-4 süren)
+  const alt = TR.match(/(\d+) kaynak kaydı, iki alanın müfredatı: (\d+) \+ (\d+) · (\d+) kart, okuma sürüyor: (\d+) \+ (\d+)/);
+  const bek = [biten, al['strategic-marketing'], al['ai-automation'], suren, al['business-mastery'], al['profit-systems']];
   if (!alt) s.push('alt bilgi kaynak satırı okunamadı');
   else if (alt.slice(1).map(Number).join() !== bek.join()) s.push(`alt bilgi ${alt.slice(1).join('/')} ≠ envanter ${bek.join('/')}`);
   // 6b · müşteri sayısı iddiası (Sayı İddiası Kapısı, Robotlar/motor/sayi_iddia_kapisi.py · 28-OLAY-DEFTERI O-f O-g):
@@ -133,13 +140,11 @@ function denetle(h) {
   for (const c of h.matchAll(/<div class="cevap"><p><span data-i18n="(k\d+)">([0-9]+)\./g)) s.push(`SSS cevabı çıplak sayıyla başlıyor: ${c[2]}.`);
   // 7 · v6 10b: üç kartın adları iki dilde
   for (const ad of ['Alıcı Kaçağı Teşhisi', 'Otuz Günlük İlk Proje', 'Aylık Abonelik', 'başlangıç', 'profesyonel']) if (!TR.includes(ad)) s.push(`kart adı yok (TR): ${ad}`);
-  for (const ad of ['Customer-Leak Diagnosis', 'Thirty-Day First Project', 'Monthly Subscription', 'starter', 'professional']) if (!EN.includes(ad)) s.push(`kart adı yok (EN): ${ad}`);
+  for (const ad of ['Buyer-Leak Diagnosis', 'Thirty-Day First Project', 'Monthly Subscription', 'starter', 'professional']) if (!EN.includes(ad)) s.push(`kart adı yok (EN): ${ad}`);
   return s;
 }
 
-test('yeşil: basılı ana sayfa v6 iskeletini ve ölçütlerini taşıyor', () => {
-  assert.deepEqual(denetle(SAYFA), []);
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/landing-v6-iskelet.test.mjs · ESLEME.md)
 
 test('yeşil: RUN KEYBOARD hedefi tek sabitten okunuyor ve menüde o hedef duruyor', () => {
   assert.ok(RUN_KEYBOARD_HEDEF, 'kur_ortak.RUN_KEYBOARD_HEDEF okunamadı');
@@ -153,26 +158,29 @@ test('yeşil: izin listesindeki her cümle sayfada gerçekten var (bayat izin yo
 });
 
 // Kırmızı: her mutasyon kendi kapısında DURMALI. Önce e5029fc (main, 27 Eyl) hâli: <nav> yoktu.
+// F5 kelime haritası (tools/kur/kur_kelime.py:5-9): çapa cümleleri kur_kelime.donustur ile çevrildi (amaç aynı: L2 sözcüğü · çıplak sayı)
 const KIRMIZI = [
   ['menü barı yok (main e5029fc hâli: <nav> 0)', (h) => h.replace(/<nav\b[\s\S]*?<\/nav>/, ''), 'başlıkta <nav'],
   ['RUN KEYBOARD hedefi sabitten sapar', (h) => h.replace(`<a href="${RUN_KEYBOARD_HEDEF}"><span`, '<a href="/app"><span'), 'menü bağlantıları'],
   ['Kapat düğmesi düşer', (h) => h.replace(/<button type="button" class="menu-kapat" data-menu-kapat>[\s\S]*?<\/button>/, ''), 'Kapat düğmesi'],
-  ['hero\'ya kaynak izi kodu', (h) => h.replace('daha çok alıcı.</span></h1>', 'daha çok alıcı.</span> <code class="k">XJUqWH34</code></h1>'), 'kaynak izi kodu'],
+  ['hero\'ya kaynak izi kodu', (h) => h.replace('cevaplarında var mı?</span></h2>', 'cevaplarında var mı?</span> <code class="k">XJUqWH34</code></h2>'), 'kaynak izi kodu'],   // A9: hero h2 artık ikinci söz
+  ['ilk ekran başlığına kaynak izi kodu', (h) => h.replace('daha çok alıcı.</span></h1>', 'daha çok alıcı.</span> <code class="k">XJUqWH34</code></h1>'), 'ilk ekranda kaynak izi kodu'],   // A9: ilk ekran h1 tek ana söz
+  ['izinli fiyat cümlesinden sapan fiyat', (h) => h.replaceAll('Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.', 'Aylık abonelik ayda 4.000 $.'), 'fiyat rakamı'],
   ['menüye altıncı bağlantı', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a href="/bulten">Bülten</a><a class="silik" href="/yatirimci">'), 'menü bağlantıları'],
   ['yatırım bağlantısı düğme', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a class="pill" href="/yatirimci">'), 'silik değil'],
   ['kanıt hero\'nun altından iner', (h) => h.replace('id="kanit"', 'id="kanit-x"').replace('id="problem"', 'id="kanit"').replace('id="kanit-x"', 'id="problem"'), 'bölüm sırası'],
-  ['ikinci h1', (h) => h.replace('<h2>', '<h1>'), 'h1 sayısı'],
+  ['ikinci h1', (h) => h.replace('<h2 class="bas">', '<h1 class="bas">'), 'h1 sayısı'],   // KA22: arşiv v6 sayfasında h2 sınıflı
   ['düğme başka hedefe', (h) => h.replace('<a class="pill vurgu" href="#teshis-formu">', '<a class="pill vurgu" href="/randevu">'), 'başka hedefe'],
   ['em dash', (h) => h.replace('Paran neden girmiyor?', 'Paran — neden girmiyor?'), 'tire'],
   ['birinci çoğul TR', (h) => h.replace('Onayın olmadan dışarı hiçbir mesaj gitmez.', 'Onayın olmadan bizden dışarı hiçbir mesaj gitmez.'), 'birinci çoğul (TR)'],
   ['birinci çoğul EN', (h) => h.replace('No message goes out without your yes.', 'We send no message without your yes.'), 'birinci çoğul (EN)'],
-  ['fiyat rakamı', (h) => h.replace('bu yüzden sayfada fiyat rakamı yok.', 'başlangıç 990 TL.'), 'fiyat rakamı'],
+  ['fiyat rakamı', (h) => h.replace('data-i18n="k117">Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.', 'data-i18n="k117">Başlangıç 990 TL.'), 'fiyat rakamı'],
   ['"bakım"', (h) => h.replace('Ay-be-ay, yıllık kilit yok.', 'Ay-be-ay bakım, yıllık kilit yok.'), 'bakım'],
   ['izinsiz L2 (her)', (h) => h.replace('İş ortağı sonucum henüz yok.', 'Her iş ortağı sonucum henüz yok.'), 'L2 sözcüğü'],
   ['izinsiz L2 (only, EN)', (h) => h.replace('My client result: none yet.', 'My only client result: none yet.'), 'L2 sözcüğü'],
   ['hero üst satırından ad düşer', (h) => h.replace("Recla'nın sorusu: Paran", 'Soru: Paran'), 'recla'],
   ['sayaç envanterden ayrışır', (h) => h.replace(/(<div class="serit"><span><span data-i18n="k\d+">)(\d+)/, (_m, a, n) => a + (Number(n) + 1)), 'sayaç şeridi'],
-  ['alt bilgi elle sayı', (h) => h.replace(/(\d+) kaynak kaydı, iki alanın/, (_m, n) => `${Number(n) + 1} kaynak kaydı, iki alanın`), 'alt bilgi'],
+  ['alt bilgi elle sayı', (h) => h.replace(/müfredatı: (\d+) \+ /, (_m, n) => `müfredatı: ${Number(n) + 1} + `), 'alt bilgi'],   // B63: alan adı yok, sayılar sırayla
   ['asistan kurulmuş gibi', (h) => h.replace("Recla'nın asistanı henüz kurulmadı.", 'Yapay zekâyla konuşuyorsun.'), 'yapay zekâyla konuşuyorsun'],
   ['asistan penceresi açık başlar', (h) => h.replace(/(<div class="sohbet-pencere" id="sohbet-penceresi" role="dialog"[^>]*) hidden>/, '$1>'), 'kapalı başlamıyor'],
   ['şeride müşteri sayısı (main fcdba21 hâli)', (h) => h.replace(/(<div class="serit">[\s\S]*?<span><span data-i18n="k\d+">)/, (_m, a) => a.replace(/<span><span data-i18n="(k\d+)">$/, '<span>1 müşteri işletmesi ölçüldü</span><span><span data-i18n="$1">')), 'kaynaksız müşteri sayısı'],

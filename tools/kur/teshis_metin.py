@@ -29,6 +29,7 @@ Kullanım: python3 tools/kur/teshis_metin.py --say     (yasak söz + cevaplarda 
           python3 tools/kur/teshis_metin.py --sina    (kırmızı örnek yakalanır, yeşil geçer)
 """
 import html, pathlib, re, sys
+import ka22_yol as K22   # KA22: eski ad → canlı dosya
 
 KOK = pathlib.Path(__file__).resolve().parents[2]
 
@@ -100,7 +101,7 @@ def uygula_metin(s):
 
 
 def hedefler(kok=KOK):
-    return [kok/p for kv in CEVAPLAR.items() for p in kv] + [kok/p for p in EK_HEDEF]
+    return [K22.yeni_yol(kok, p) for kv in CEVAPLAR.items() for p in kv] + [kok/p for p in EK_HEDEF]   # KA22: canlı cevap sayfası (kök)
 
 
 def uygula(kok=KOK):

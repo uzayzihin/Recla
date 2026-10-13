@@ -17,6 +17,10 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
+import { diskYok } from './_ortam.mjs';
+// Ad kayıt dizininden (ölçüm kökü) gelir: CI'da kök yoksa ölçüme bağlı testler sebebiyle atlanır, yerelde kök yoksa KIRMIZI.
+const OLCUM_YOK = diskYok();
 
 const DEPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IZ = ['Sent Demiryolu Lojistik', 'Sent', "Sent'e teklif gitti", 'Sent A.Ş.', 'sent demiryolu'];
@@ -45,35 +49,35 @@ print(json.dumps(out, ensure_ascii=False))
 const p = spawnSync('python3', ['-c', PY, JSON.stringify(IZ)], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O = p.status === 0 ? JSON.parse(p.stdout.trim().split('\n').pop()) : null;
 
-test('ölçüm koştu (kur_log okuyucuları + sınıf etiketleri)', () => {
+test('ölçüm koştu (kur_log okuyucuları + sınıf etiketleri)', { skip: OLCUM_YOK }, () => {
   assert.equal(p.status, 0, p.stderr);
 });
 
-test('1 · hiçbir hareket sınıfı etiketi (TR/EN) bir günlüğün gizli iğnesine çarpmaz', () => {
+test('1 · hiçbir hareket sınıfı etiketi (TR/EN) bir günlüğün gizli iğnesine çarpmaz', { skip: OLCUM_YOK }, () => {
   assert.deepEqual(O.carpisma, []);
 });
 
 test('1 · H9 EN etiketi "dispatched"; "sent" etiket olarak yok', () => {
-  const t = readFileSync(path.join(DEPO, 'tools/kur/hareket_sinif.py'), 'utf8');
+  const t = readFileSync(path.join(DEPO, k22Eski('tools/kur/hareket_sinif.py')), 'utf8');
   assert.match(t, /"H9": \("iletilen", "dispatched"\)/);
   assert.doesNotMatch(t, /"H9": \("iletilen", "sent"\)/);
 });
 
-test('2 · satış günlüğünde ad ve kısa biçimleri üç katmanda DURUR', (t) => {
+test('2 · satış günlüğünde ad ve kısa biçimleri üç katmanda DURUR', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok (atlandı, geçti sayılmaz)');
   const kacan = Object.entries(O.gercek).filter(([, k]) => !k.every(Boolean)).map(([iz, k]) => `${iz}: ${k}`);
   assert.deepEqual(kacan, []);
 });
 
-test('3 · kırmızı: GENEL_KELIME\'ye "sent" geri konursa kısa ad TR/EN katmanından geçer (2 bunu yakalar)', (t) => {
+test('3 · kırmızı: GENEL_KELIME\'ye "sent" geri konursa kısa ad TR/EN katmanından geçer (2 bunu yakalar)', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   const kacan = Object.entries(O.mutant).filter(([, k]) => !k.every(Boolean)).map(([iz]) => iz);
   assert.ok(kacan.includes('Sent') && kacan.includes("Sent'e teklif gitti"), `mutant yakalanmadı: ${JSON.stringify(O.mutant)}`);
   assert.ok(O.mutant['Sent Demiryolu Lojistik'].every(Boolean), 'tam ad mutantta da durmalı (ayırt edici parçalar iğne)');
 });
 
-test('3 · kaynakta "sent" ne GENEL_KELIME\'de ne IGNE_ISTISNA\'da', () => {
-  const t = readFileSync(path.join(DEPO, 'tools/kur/kur_log.py'), 'utf8');
+test('3 · kaynakta "sent" ne GENEL_KELIME\'de ne IGNE_ISTISNA\'da', { skip: OLCUM_YOK }, () => {
+  const t = readFileSync(path.join(DEPO, k22Eski('tools/kur/kur_log.py')), 'utf8');
   const genel = (t.match(/^GENEL_KELIME = \{([^}]*)\}/m) || [])[1] || '';
   assert.ok(genel.length > 0, 'GENEL_KELIME okunamadı');
   assert.doesNotMatch(genel, /"sent"/);
@@ -90,7 +94,7 @@ const PY4 = `
 import json, sys, pathlib, tempfile, re
 sys.path.insert(0, "tools/kur")
 import kur_log
-html = pathlib.Path("robots.html").read_text(encoding="utf-8")
+html = pathlib.Path("old/robots.html").read_text(encoding="utf-8")   # KA22: kayıt bölgeli eski /robots arşivde
 assert len(kur_log.kayit_bolgeleri(html)) == 2, "kayıt bölgesi sayısı"
 def enjekte(h, metin):
     i = h.index('id="kalici"'); j = h.index("</section>", i)
@@ -117,18 +121,18 @@ print(json.dumps(out, ensure_ascii=False))
 const p4 = spawnSync('python3', ['-c', PY4], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O4 = p4.status === 0 ? JSON.parse(p4.stdout.trim().split('\n').pop()) : null;
 
-test('4 · ölçüm koştu (kayıt bölgeleri /robots\'ta 2: kalici · hareket)', () => {
+test('4 · ölçüm koştu (kayıt bölgeleri /robots\'ta 2: kalici · hareket)', { skip: OLCUM_YOK }, () => {
   assert.equal(p4.status, 0, p4.stderr);
 });
 
-test('4 · koşu özeti /robots kalıcı bölümüne "sent" yazsa da satış iğnesi söner­mez (kamu metni kayıt bölgesini saymaz)', (t) => {
+test('4 · koşu özeti /robots kalıcı bölümüne "sent" yazsa da satış iğnesi söner­mez (kamu metni kayıt bölgesini saymaz)', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.equal(O4.duz, true, 'iğne bugünkü sayfada yok');
   assert.equal(O4.ozetli, true, 'kayıt bölgesindeki özet iğneyi söndürdü');
   assert.equal(O4.ozetli_mutant, false, 'mutant (bölge ayıklaması yok) iğneyi söndürmeliydi: sınama kör');
 });
 
-test('4 · kırmızı: koşu metnine "Sent A.Ş." girerse kayıt bölgesi kapısı DURUR; temiz sayfa geçer', (t) => {
+test('4 · kırmızı: koşu metnine "Sent A.Ş." girerse kayıt bölgesi kapısı DURUR; temiz sayfa geçer', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.deepEqual(O4.temiz, []);
   assert.equal(O4.adli.length, 1, JSON.stringify(O4.adli));
@@ -137,7 +141,7 @@ test('4 · kırmızı: koşu metnine "Sent A.Ş." girerse kayıt bölgesi kapıs
 });
 
 test('4 · kur_r /robots\'u yazmadan önce kayıt bölgesi kapısını çağırır', () => {
-  const t = readFileSync(path.join(DEPO, 'tools/kur/kur_r.py'), 'utf8');
+  const t = readFileSync(path.join(DEPO, k22Eski('tools/kur/kur_r.py')), 'utf8');
   const i = t.indexOf('_KL.kayit_bolge_sorunlari(doc, _AD_IGNE)'), j = t.indexOf('CIKTI.write_text(doc');
   assert.match(t, /_kd\(_KS\.bolum, KALICI, k, set\(KIM\), _AD_IGNE\)/, 'kalıcı bölüm ad iğneleriyle maskelenmiyor');
   assert.ok(i > 0 && j > i, 'kapı çağrısı yazımdan önce değil');
@@ -176,19 +180,19 @@ print(json.dumps(out, ensure_ascii=False))
 const p5 = spawnSync('python3', ['-c', PY5], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O5 = p5.status === 0 ? JSON.parse(p5.stdout.trim().split('\n').pop()) : null;
 
-test('5 · ad kümesi yalnız satış adları ("sent" içinde, görev kelimesi "yayim" dışında)', (t) => {
+test('5 · ad kümesi yalnız satış adları ("sent" içinde, görev kelimesi "yayim" dışında)', { skip: OLCUM_YOK }, (t) => {
   assert.equal(p5.status, 0, p5.stderr);
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.equal(O5.sent_ad, true);
   assert.equal(O5.yayim_ad, false);
 });
 
-test('5 · kırmızı ikili: ad (Sent\'e teklif · sent\'e teklif · SENT A.Ş. · Sent · Sentin · bağlam · sent demiryolu · Simge Tur · BÜYÜK İ) MASKELENİR', (t) => {
+test('5 · kırmızı ikili: ad (Sent\'e teklif · sent\'e teklif · SENT A.Ş. · Sent · Sentin · bağlam · sent demiryolu · Simge Tur · BÜYÜK İ) MASKELENİR', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   for (const [x, [m, n]] of Object.entries(O5.maskelenir)) assert.ok(n >= 1 && !/Sent|Simge/i.test(m.replace(/████/g, '')) && m.includes('████'), `${x} → ${m}`);
 });
 
-test('5 · kırmızı ikili: sıradan kelime · \'sent\' etiketi · bağlamsız küçük harfli İngilizce "sent" ASLA maskelenmez (sayaç 0)', (t) => {
+test('5 · kırmızı ikili: sıradan kelime · \'sent\' etiketi · bağlamsız küçük harfli İngilizce "sent" ASLA maskelenmez (sayaç 0)', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   for (const [x, [m, n]] of Object.entries(O5.asla)) assert.ok(n === 0 && m === x, `${x} → ${m} (${n})`);
   for (const [x, [m, n]] of Object.entries(O5.sabit)) assert.ok(n === 0 && m === x, `sabit metin kuralı (kayit=False): ${x} → ${m}`);
@@ -238,7 +242,7 @@ print(json.dumps({"n": n, "maskeli": maskeli, "kalan_maskeli": sorted(kalici.ad_
 const p6 = spawnSync('python3', ['-c', PY6], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O6 = p6.status === 0 ? JSON.parse(p6.stdout.trim().split('\n').pop()) : null;
 
-test('6 · kalici.py ad_maskesi: ad ████ + sayaç "musteri"; sıradan kelime bozulmaz; maskesiz örnekte ad kalır', (t) => {
+test('6 · kalici.py ad_maskesi: ad ████ + sayaç "musteri"; sıradan kelime bozulmaz; maskesiz örnekte ad kalır', { skip: OLCUM_YOK }, (t) => {
   assert.equal(p6.status, 0, p6.stderr);
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   const s = JSON.stringify(O6.maskeli);
@@ -249,28 +253,28 @@ test('6 · kalici.py ad_maskesi: ad ████ + sayaç "musteri"; sıradan ke
   assert.ok(O6.kalan_ham >= 2, 'maskesiz örnekte ad bulunmadı: kapı kör');
 });
 
-test('6 · M1 kırmızısı: uret() maskeyi uygular (fikstür; maske atlanırsa ad kalır ya da KaliciDurdu)', (t) => {
+test('6 · M1 kırmızısı: uret() maskeyi uygular (fikstür; maske atlanırsa ad kalır ya da KaliciDurdu)', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.ok(Array.isArray(O6.uret), `uret durdu: ${O6.uret}`);
   const s = JSON.stringify(O6.uret);
   assert.ok(!/sent|simge tur/i.test(s) && (s.match(/████/g) || []).length === 5 && s.includes('üst köşe simgesi'), s);
 });
 
-test('6 · M6 kırmızısı: yayımlanan kosular.json\'a küçük harfli ad girerse kapı DURUR; maskeli kalici + sıradan llms.txt geçer; llms.txt ekli ad', (t) => {
+test('6 · M6 kırmızısı: yayımlanan kosular.json\'a küçük harfli ad girerse kapı DURUR; maskeli kalici + sıradan llms.txt geçer; llms.txt ekli ad', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.deepEqual(O6.temiz, []);
   assert.ok(O6.kosular.length === 1 && O6.kosular[0].startsWith('robots/satis/kosular.json: gizli değer '), JSON.stringify(O6.kosular));
   assert.ok(O6.llms.length === 1 && O6.llms[0].startsWith('llms.txt: gizli değer '), JSON.stringify(O6.llms));
 });
 
-test('6 · basılmış depoda yayımlanan JSON/TXT\'de ad 0 (kalici · pano · kosular · llms.txt)', (t) => {
+test('6 · basılmış depoda yayımlanan JSON/TXT\'de ad 0 (kalici · pano · kosular · llms.txt)', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.deepEqual(O6.gercek, []);
 });
 
 test('6 · çağrı yerleri: kur_r (JSON, yazımdan önce) · kur_cevap (llms.txt, yazımdan önce) · kalici.py basım yolu', () => {
-  const r = readFileSync(path.join(DEPO, 'tools/kur/kur_r.py'), 'utf8'), k = readFileSync(path.join(DEPO, 'tools/robot/kalici.py'), 'utf8');
-  const c = readFileSync(path.join(DEPO, 'tools/kur/kur_cevap.py'), 'utf8');
+  const r = readFileSync(path.join(DEPO, k22Eski('tools/kur/kur_r.py')), 'utf8'), k = readFileSync(path.join(DEPO, k22Eski('tools/robot/kalici.py')), 'utf8');
+  const c = readFileSync(path.join(DEPO, k22Eski('tools/kur/kur_cevap.py')), 'utf8');
   assert.ok(r.indexOf('_KL.yayin_dosya_sorunlari(') > 0 && r.indexOf('_KL.yayin_dosya_sorunlari(') < r.indexOf('CIKTI.write_text(doc'));
   assert.ok(c.indexOf('_KL.ad_metin_sorunlari(llms)') > 0 && c.indexOf('_KL.ad_metin_sorunlari(llms)') < c.indexOf('# hepsi kapılardan geçti: yazım en sonda'));
   assert.match(k, /kalici, kd = uret\(igneler=ad_igneleri\(\)\)/);
@@ -301,22 +305,27 @@ ASLA = ["her soruya cevap", "Soruya cevap", "Yayımlanan sayfa", "üst köşe si
 SABIT = ["Gmail Sent klasörü", "Sent items", "Logistics Operator Dashboard", "Simgesi değişti"]
 asla = {x: len(kur_log.ad_araliklari(x, ad)) for x in ASLA + M7}
 asla.update({"sabit: " + x: len(kur_log.ad_araliklari(x, ad, kayit=False)) for x in SABIT})
-# M10b: kur_cevap gerçek basımı, llms.txt'ye elle eklenmiş küçük harfli ad satırı → DURMALI, dosya değişmemeli
-import kur_cevap
-d = pathlib.Path(tempfile.mkdtemp(prefix="recla-llms-kapi-"))
-for rel in [*kur_cevap.SITE_KAYNAK, "sitemap.xml", "vaka/danismanlik-gorunurluk/index.html", "kvkk.html", "iletisim.html", "robots.txt",
-            "robots/organizasyon/log/index.html", "robots/site/log/index.html", "robots/kurulum/log/index.html", "hakkimizda.html",
-            "kosullar.html", "vaka/zincir/index.html"]:
-    (d / rel).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(rel, d / rel)
+# M10b (KA22 · DKS §V V1): llms.txt'nin tek üreticisi site_harita (kur_cevap emekli). Elle eklenmiş küçük harfli ad satırı --uygula'da
+# DURUR, hiçbir dosya yazılmaz: okuma llms.txt için bellekteki kopyayı verir, yazma yalnız kaydedilir (depoya yazma 0).
+import site_harita
 f2 = next(f for f in ifade if len(f.split()) == 2)
-lt = d / "llms.txt"; lt.write_text(lt.read_text(encoding="utf-8").rstrip("\\n") + "\\n- %s'a teklif hazırlandı\\n" % f2, encoding="utf-8")
-once, dosya = lt.read_bytes(), set(d.rglob("*"))
+lt = pathlib.Path("llms.txt"); once = lt.read_bytes()
+llms_ad = lt.read_text(encoding="utf-8").rstrip("\\n") + "\\n- %s'a teklif hazırlandı\\n" % f2
+yazilan = []
+_rt, _wt = pathlib.Path.read_text, pathlib.Path.write_text
+def _oku(self, *a, **k):
+    return llms_ad if self.name == "llms.txt" and self.resolve().parent == site_harita.KOK.resolve() else _rt(self, *a, **k)
+def _yaz(self, *a, **k):
+    yazilan.append(str(self)); return 0
+pathlib.Path.read_text, pathlib.Path.write_text = _oku, _yaz
+_argv = sys.argv; sys.argv = ["site_harita.py", "--uygula"]
 try:
-    with contextlib.redirect_stdout(io.StringIO()):
-        kur_cevap.uret(d, sessiz=True)
-    cevap = "durmadı"
-except SystemExit as e:
-    cevap = str(e.code)
+    o = io.StringIO()
+    with contextlib.redirect_stdout(o):
+        kod = site_harita.main()
+finally:
+    pathlib.Path.read_text, pathlib.Path.write_text = _rt, _wt; sys.argv = _argv
+cevap = o.getvalue() if kod else "durmadı"
 class M:
     en = {}
     def s(self, tr, en): return tr
@@ -340,13 +349,13 @@ def kosu(baslik):
     return h.split("<summary>", 1)[1].split("</summary>", 1)[0], say.get("igne", 0)
 print(json.dumps({"n": len(ifade), "kucuk": len(kucuk), "ekli": len(ekli), "buyuk": len(buyuk), "alan": len(alan), "gercek": gercek,
                   "llms": llms, "asla": asla, "cevap": cevap, "llms_ayni": lt.read_bytes() == once,
-                  "yazilan": len(set(d.rglob("*")) - dosya), "bolge": bolge,
+                  "yazilan": len(yazilan), "bolge": bolge,
                   "kosu_sirada": kosu("önizleme Üretim Lead lead taraması"), "kosu_ad": kosu("%s'a teklif gitti" % f2)}, ensure_ascii=False))
 `;
 const p7 = spawnSync('python3', ['-c', PY7], { cwd: DEPO, encoding: 'utf8', maxBuffer: 1 << 26 });
 const O7 = p7.status === 0 ? JSON.parse(p7.stdout.trim().split('\n').pop()) : null;
 
-test('7 · küçük harfli ad: satış kaydının çok kelimeli ad ifadeleri N/N yakalanır (küçük · ekli · BÜYÜK İ)', (t) => {
+test('7 · küçük harfli ad: satış kaydının çok kelimeli ad ifadeleri N/N yakalanır (küçük · ekli · BÜYÜK İ)', { skip: OLCUM_YOK }, (t) => {
   assert.equal(p7.status, 0, p7.stderr);
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.ok(O7.n > 0, 'ad ifadesi 0: ölçüm boş');
@@ -355,7 +364,7 @@ test('7 · küçük harfli ad: satış kaydının çok kelimeli ad ifadeleri N/N
   assert.equal(O7.buyuk, O7.n, `BÜYÜK ${O7.buyuk}/${O7.n}`);
 });
 
-test('7 · yanlış isabet 0: gerçek yayın alanları (kalici.topla) · llms.txt · asla örnekleri · M7 kelime ortası çiftleri', (t) => {
+test('7 · yanlış isabet 0: gerçek yayın alanları (kalici.topla) · llms.txt · asla örnekleri · M7 kelime ortası çiftleri', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.ok(O7.alan > 0, 'gerçek alan 0: ölçüm boş');
   // gerçek veride bugün ad geçmiyor; yeni bir isabet çıkarsa elle sınıflanır (ad mı, sıradan kelime mi) ve bu satır güncellenir
@@ -364,24 +373,24 @@ test('7 · yanlış isabet 0: gerçek yayın alanları (kalici.topla) · llms.tx
   for (const [x, n] of Object.entries(O7.asla)) assert.equal(n, 0, `asla örneği maskelendi (${n}): ${x.replace(/[a-zçğıöşü]{4,}/gi, (w) => w[0] + '…')}`);
 });
 
-test('7 · M10b kırmızısı: kur_cevap llms.txt\'ye elle eklenmiş küçük harfli adla DURUR, llms.txt değişmez, sayfa yazılmaz', (t) => {
+test('7 · M10b kırmızısı: site_harita (eski kur_cevap) llms.txt\'ye elle eklenmiş küçük harfli adla DURUR, llms.txt değişmez, sayfa yazılmaz', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
-  assert.ok(O7.cevap.includes('llms.txt: gizli değer'), `kur_cevap: ${O7.cevap}`);
+  assert.ok(O7.cevap.includes('llms.txt: gizli değer'), `site_harita: ${O7.cevap}`);
   assert.equal(O7.llms_ayni, true);
   assert.equal(O7.yazilan, 0, 'kapı yazımdan önce değil');
 });
 
-test('7 · günlük sayfası kapısı, kalıcı koşu bölgesi: sıradan kelime geçer · küçük harfli ad DURUR · çok parçalı düz iğne DURUR', (t) => {
+test('7 · günlük sayfası kapısı, kalıcı koşu bölgesi: sıradan kelime geçer · küçük harfli ad DURUR · çok parçalı düz iğne DURUR', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.deepEqual(O7.bolge, { sirada: 'geçti', ad: 'durdu: ad', ad_ifade: 'durdu: düz', duz: 'durdu: düz' });   // ad ifadesi aynı zamanda slug parçası (düz iğne)
 });
 
-test('7 · günlük sayfası koşu başlığı: sıradan kelime ("önizleme" · "Üretim" · "Lead") kalır, küçük harfli ad ████', (t) => {
+test('7 · günlük sayfası koşu başlığı: sıradan kelime ("önizleme" · "Üretim" · "Lead") kalır, küçük harfli ad ████', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   const [h1, n1] = O7.kosu_sirada, [h2, n2] = O7.kosu_ad;
   assert.ok(n1 === 0 && h1.includes('önizleme Üretim Lead lead') && !h1.includes('████'), h1);
   assert.ok(n2 === 2 && (h2.match(/████/g) || []).length === 2, h2);
-  const k = readFileSync(path.join(DEPO, 'tools/kur/kur_log.py'), 'utf8'), s = readFileSync(path.join(DEPO, 'tools/robot/sayfa.py'), 'utf8');
+  const k = readFileSync(path.join(DEPO, k22Eski('tools/kur/kur_log.py')), 'utf8'), s = readFileSync(path.join(DEPO, k22Eski('tools/robot/sayfa.py')), 'utf8');
   assert.match(k, /KS\.log_bolumu\(m, KS\.kosular\(v\["depo"\], ad\), rob, ad_kumesi\(\), gomulu=True\)/, 'günlük bölümü ad kümesiyle basılmıyor');
   const kh = s.slice(s.indexOf('def kosu_html('), s.indexOf('def log_bolumu('));
   assert.ok(kh.includes('kur_log.ad_maske(baslik, igneler, GIZLI)') && !kh.includes('igne_maske('), 'kosu_html alt dize maskesi');

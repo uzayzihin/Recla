@@ -169,6 +169,9 @@ export function adlarMetinden(metin, kaynaklar = null) {
  * Yapıştırılmış tablodan ad sütunu (ders L/S istemi "in a table that includes the name, …"): satır başına ilk hücre.
  * Biçimler: markdown (| Ad | … |), sekmeli (Ad\t…). Başlık satırı (ad/name/şirket/company) ve ayraç (|---|) atılır; sıra korunur.
  */
+// Ders: 20 + 20 (fG3bMlY9 ASR:6 "20 gyms" · bnMfjCpP ASR:6 "another set of 20" · :29 "the sweet spot … is 20"); fazlası sayılmaz.
+export const LISTE_EN_COK = 40;
+
 export function tabloAdlari(metin) {
   const adlar = [];
   for (const ham of String(metin).split('\n')) {
@@ -196,7 +199,7 @@ export function soruIsle(q, kayit) {
   // Plan: v1 = [ilk, T1, T2, T3] · 'ders' = [ilk, L, S] · 'ders+neden' = [ilk, L, S, T1, T2, T3] (takip.kayitPlani)
   const ders = kayit.plan === 'ders' || kayit.plan === 'ders+neden';
   const nedenBas = kayit.plan === 'ders' ? null : ders ? 3 : 1;
-  const liste = ders ? [...tabloAdlari((ast[1] || {}).metin || ''), ...tabloAdlari((ast[2] || {}).metin || '')].filter((a, i, d) => d.indexOf(a) === i) : null;
+  const liste = ders ? [...tabloAdlari((ast[1] || {}).metin || ''), ...tabloAdlari((ast[2] || {}).metin || '')].filter((a, i, d) => d.indexOf(a) === i).slice(0, LISTE_EN_COK) : null;
   const ilk = ast[0] || { metin: '', kaynaklar: [], varliklar: [] };
   const adKaynagi = (ilk.varliklar || []).length ? 'varlik' : 'metin';
   const adlar = adKaynagi === 'varlik' ? ilk.varliklar : adlarMetinden(ilk.metin, ilk.kaynaklar || []);

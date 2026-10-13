@@ -26,7 +26,7 @@ import vm from 'node:vm';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SW = readFileSync(path.join(KOK, 'sw.js'), 'utf8');
-const APP = readFileSync(path.join(KOK, 'app', 'index.html'), 'utf8');
+const APP = readFileSync(path.join(KOK, 'app', 'uygulama', 'index.html'), 'utf8');
 const MANIFEST = JSON.parse(readFileSync(path.join(KOK, 'manifest.webmanifest'), 'utf8'));
 
 // ---------- 1) sw.js: activate mesajı ----------

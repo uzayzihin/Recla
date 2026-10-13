@@ -1,0 +1,15 @@
+{
+  "kod": "yatirimci",
+  "sayfalar": [
+    {
+      "yol": "/yatirimci",
+      "baslik": "Yatırımcı sayfası · üç adım, ölçülen sayılar · Recla",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false
+    }
+  ],
+  "rewrite": [],
+  "son_adim": "python3 tools/kur/kur_yatirimci_koyu.py",
+  "not": "Sayfa zaten var ve menüde ('Recla'ya yatırım' girdisi, S15 'evet /yatirimci'ye menü ekle'); yeni menü/rewrite/sitemap gerekmez (noindex,nofollow, sitemap'te 0). Birleştiricinin tek işi: SON basımdan sonra (bas.py · kur_pb_v2_site · kur_tek_sahne · kur_kelime · kur_birlestirici --asistan hepsi bittikten sonra) 'python3 tools/kur/kur_yatirimci_koyu.py' koşturmak; tekrar koşturulabilir, --sina 0 = aynı. Yeniden basım katmanı düşürürse test/yatirimci-koyu.test.mjs kırılır. Katman yalnız yatirimci.html'e dokunur: <html data-theme=\"dark\" data-koyu-sabit> + </head> önüne bir betik ve bir stil bloğu (yorumsuz)."
+}

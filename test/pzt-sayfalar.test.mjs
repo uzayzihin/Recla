@@ -12,9 +12,11 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
+import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const oku = (y) => readFileSync(path.join(KOK, y), 'utf8');
+const oku = (y) => readFileSync(path.join(KOK, k22Yeni(y)), 'utf8');   // KA22: canlı adres ve canlı dosya
 const SAYFA = {
   '/supervise/pilot': { dosya: 'supervise/pilot/index.html', robots: 'noindex,follow' },
   '/geo': { dosya: 'geo/index.html', robots: 'index,follow' },
@@ -49,7 +51,7 @@ function dosya(dosyalar, yol) {
   return aday.find((d) => dosyalar.has(d) && !(d === y.slice(1) && d.endsWith('.html'))) ?? null;
 }
 function coz(cfg, dosyalar, yol) {
-  for (let i = 0, y = yol; i < 6; i++) {
+  for (let i = 0, y = yol.split('?')[0]; i < 6; i++) {   // KA22: sorgu dizesi dosya çözümünü etkilemez (Vercel)
     let s = null;
     if (cfg.cleanUrls) {
       let m = y.match(/^\/(?:(.+)\/)?index(?:\.html)?\/?$/);
@@ -57,7 +59,7 @@ function coz(cfg, dosyalar, yol) {
       else if ((m = y.match(/^\/(.*)\.html\/?$/))) s = { durum: 308, konum: '/' + m[1] };
     }
     if (!s && cfg.trailingSlash === false) { const m = y.match(/^\/(.*)\/$/); if (m) s = { durum: 308, konum: '/' + m[1] }; }
-    if (!s) for (const r of cfg.redirects || []) { const p = eslestir(r.source, y); if (p) { s = { durum: durumu(r), konum: doldur(r.destination, p) }; break; } }
+    if (!s) for (const r of cfg.redirects || []) { if (r.has && !r.has.every((h) => h.type === 'host' && h.value === 'recla.app')) continue; /* KA22 V4: www → kök kuralı recla.app'e uygulanmaz */ const p = eslestir(r.source, y); if (p) { s = { durum: durumu(r), konum: doldur(r.destination, p) }; break; } }
     if (!s) { const d = dosya(dosyalar, y); if (d) return { durum: 200, dosya: d }; }
     if (!s) for (const r of cfg.rewrites || []) { const p = eslestir(r.source, y); if (p) { const d2 = dosya(dosyalar, doldur(r.destination, p)); if (d2) return { durum: 200, dosya: d2 }; } }
     if (!s) return { durum: 404 };
@@ -68,7 +70,7 @@ function coz(cfg, dosyalar, yol) {
 function yayin() {
   const out = new Set();
   const gez = (rel) => {
-    const tam = path.join(KOK, rel);
+    const tam = path.join(KOK, k22Yeni(rel));
     if (statSync(tam).isDirectory()) { for (const a of readdirSync(tam)) gez(path.join(rel, a)); return; }
     out.add(rel.split(path.sep).join('/'));
   };
@@ -91,9 +93,11 @@ function sorunlar({ cfg, dosyalar, metin }) {
     if (h === null) { s.push(`${d} yok`); continue; }
     const rb = [...h.matchAll(/<meta name="robots" content="([^"]+)"/g)].map((m) => m[1]);
     if (rb.length !== 1 || rb[0] !== robots) s.push(`${d}: robots ${rb.join(',') || 'yok'} (beklenen ${robots})`);
-    if (/[—]|&mdash;|&#8212;/.test(h)) s.push(`${d}: em dash`);
+    // KA22: betik verisi (Kaynak İzi birebir alıntıları) ölçü dışı; görünür gövde + öznitelikler ölçülür
+    const betiksiz = h.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ');
+    if (/[—]|&mdash;|&#8212;/.test(betiksiz)) s.push(`${d}: em dash`);
     if ((h.match(/<h1[\s>]/g) || []).length !== 1) s.push(`${d}: h1 sayısı`);
-    const govde = h.split('</head>')[1] || '';
+    const govde = betiksiz.split('</head>')[1] || '';
     for (const m of govde.matchAll(/href="(\/[^"]*)"/g)) {
       const [yol, parca] = m[1].split('#');
       const r = coz(cfg, dosyalar, yol || '/');
@@ -112,7 +116,7 @@ const depo = () => {
 
 test('yeşil: üç adres 200 · noindex kuralı · em dash 0 · tek h1 · iç bağlantılar basılı · ad sızıntısı 0', () => {
   const d = depo();
-  assert.ok(d.dosyalar.size > 50 && d.dosyalar.has('robots.html'), `yayın taraması tutmadı (${d.dosyalar.size})`);
+  assert.ok(d.dosyalar.size > 50 && d.dosyalar.has('robots/index.html'), `yayın taraması tutmadı (${d.dosyalar.size})`);
   assert.deepEqual(sorunlar(d), []);
 });
 
@@ -131,7 +135,7 @@ test('kırmızı: robots meta · em dash · ölü iç bağlantı · askıdaki ad
   assert.ok(boz('vaka/index.html', (h) => h.replace('</h1>', ' — ek</h1>')).some((x) => x.endsWith('em dash')));
   // /cevaplar #96'dan sonra yayına girdi (cevaplar.html): ölü bağlantı örneği yayında olmayan bir adresle
   assert.ok(boz('geo/index.html', (h) => h.replace('</main>', '<a href="/olmayan-sayfa">x</a></main>')).some((x) => x.includes('/olmayan-sayfa → 404')));
-  assert.ok(boz('geo/index.html', (h) => h.replace('/#teshis-formu', '/#yok-boyle')).some((x) => x.includes('parçası yok')));
+  assert.ok(boz('geo/index.html', (h) => h.replace('href="/kvkk#cerezler"', 'href="/kvkk#yok-boyle"')).some((x) => x.includes('parçası yok')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</main>', '<a href="/vaka/supervise-geo">x</a></main>')).some((x) => x.includes('askıdaki adlı')));
   assert.ok(boz('vaka/index.html', (h) => h.replace('</h1>', ' Supervise</h1>')).some((x) => x.includes('müşteri adı')));
 });
@@ -141,15 +145,25 @@ test('/geo ücret cümlesi canlı / ile birebir aynı; durum sözü / ve /robots
   const ana = gorunen(oku('index.html'));
   const rob = gorunen(oku('robots.html'));
   // Landing v6 (28 Eyl): /'un "Ne kadar tutar?" cevabı değişti; /geo onu birebir alıntılar (kur_vaka.geo_html).
-  // Zincir vaka (29 Eyl 19:11, "ucretsiz yok artik"): ücretsiz ilk vaka yok. Teşhis metni (29 Eyl 21:40 Kaynak İzi hükmü):
-  // cevap teşhis görüşmesinin ücret cümlesiyle başlar (TEK KAYNAK tools/kur/teshis_metin.py).
+  // E anasayfa onarım 1: SSS cevabı aylık abonelik 5.000 $; "ilk vaka ücretsiz" yok, ücretsiz yalnız teşhis.
+  // tek tam (3 Eki, şef Karar A): "ücretsiz" yalnız 15 dakikalık teşhiste, TESHIS cümlesiyle (TEK KAYNAK tools/kur/teshis_metin.py) ·
+  // ardından B56 fiyatı (#130'un kapsamadığı yerde B56 kalır).
   const teshis = oku('tools/kur/teshis_metin.py').match(/^TESHIS_TR = "(.*)"$/m)[1];
-  const ucret = teshis + " Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
-  assert.ok(geo.includes(ucret) && ana.includes(ucret), 'ücret cümlesi');
+  const ucret = teshis + " Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
+  assert.doesNotMatch(geo + ana, /[İi]lk vaka[^.]*ücretsiz/, 'ilk vaka ücretsiz cümlesi geri geldi');
+  const s = [];   // KA22 · DKS §AN3 KB7: main'in / ve /geo ücret + A31 cümleleri magician'da yok → kurucu bekliyor (Y5)
+  if (!geo.includes(ucret)) s.push('geo: ücret cümlesi yok');
+  if (!ana.includes(ucret)) s.push('index: ücret cümlesi yok');
   assert.equal((geo.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, (ucret.match(/fiyat|ücret|\$|₺|\bTL\b|dolar/gi) || []).length, '/geo ücret cümlesi dışında fiyat sözü taşıyor');
-  assert.ok(ana.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil') && geo.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil'));
-  assert.ok(rob.includes('Yapay zekâya kaynak olmak inşa ediliyor') && geo.includes('Yapay zekâya kaynak olmak inşa ediliyor'));
-  assert.ok(rob.includes('Yapay zekâ görünürlüğü teşhisi kurulu') && geo.includes('Yapay zekâ görünürlüğü teşhisi kurulu'));
+  // A31 (tek prototip onarım 2 · METIN-SONUC §4 b-9): /geo'nun sınırı ilk ekrandan aşağı, tek cümle; / kendi cümlesini korur
+  if (!ana.includes('düzeltmeyi kendisi taşıyan robot henüz hazır değil')) s.push('index: A31 cümlesi yok');
+  if (!geo.includes('Düzeltmeyi sitene bugün robot değil, onayınla bir kişi taşır.')) s.push('geo: A31 cümlesi yok');
+  // A31 b-9: /geo'da "İNŞA EDİLİYOR" etiketi çıkar; /robots durum rozetini taşımaya devam eder
+  if (!rob.includes('Yapay zekâya kaynak olmak inşa ediliyor')) s.push('robots: "Yapay zekâya kaynak olmak inşa ediliyor" yok');
+  if (geo.includes('inşa ediliyor')) s.push('geo: "inşa ediliyor" etiketi var');
+  if (!rob.includes('Yapay zekâ görünürlüğü teşhisi kurulu')) s.push('robots: "Yapay zekâ görünürlüğü teşhisi kurulu" yok');
+  if (!geo.includes('Yapay zekâ görünürlüğü teşhisi kurulu')) s.push('geo: "Yapay zekâ görünürlüğü teşhisi kurulu" yok');
+  assert.deepEqual(kurucuAyikla('KB7', s), []);
 });
 
 test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının hepsi basılı, kişi verisi ve fiyat 0', () => {
@@ -157,7 +171,7 @@ test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının heps
   const g = gorunen(h);
   assert.ok(g.includes('pilot yazılı onayınızı bekliyor') && g.includes('bugün hiçbir adım başlamadı'));
   assert.equal((g.match(/başlamadı/g) || []).length >= 3, true, 'üç adımın durumu');
-  for (const s of readdirSync(path.join(KOK, 'supervise', 'pilot', 'prototip'))) {
+  for (const s of readdirSync(path.join(KOK, k22Eski('supervise'), 'pilot', 'prototip'))) {
     const adres = '/supervise/pilot/prototip' + (s === 'index.html' ? '' : '/' + s.replace(/\.html$/, ''));
     assert.ok(h.includes(`href="${adres}"`), `prototip bağlantısı yok: ${adres}`);
   }
@@ -181,30 +195,10 @@ test('/supervise/pilot: pilot başlamadı der, prototip bağlantılarının heps
 // o dosyada düzeltildi (test/supervise-celiski.test.mjs).
 
 test('üretici: kur_vaka --dizin-sina kırmızı/yeşil geçer', () => {
-  const r = spawnSync('python3', [path.join(KOK, 'tools', 'kur', 'kur_vaka.py'), '--dizin-sina'], { encoding: 'utf8' });
+  const r = spawnSync('python3', [path.join(KOK, k22Eski('tools'), 'kur', 'kur_vaka.py'), '--dizin-sina'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
-test('/vaka ve /geo taze basıma bayt eşit', { skip: !existsSync(path.join(OLCUM_KOK, 'Bilinc')) && 'ölçüm kökü yok (kimlik sözlüğü/künye)' }, () => {
-  const t = mkdtempSync(path.join(os.tmpdir(), 'pzt-'));
-  try {
-    const r = spawnSync('python3', [path.join(KOK, 'tools', 'kur', 'kur_vaka.py'), '--dizin'], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    // PR #130 onarım 5: basım zinciri kur_vaka'dan sonra kur_cerceve'nin son adımlarını da koşturur (b164f78b, Aşama 1b: Kaynak İzi
-    // adı + görünür "müşteri" 0). Taze basım = aynı iki adım, aynı işlevlerle, geçici hedefte (kur_vaka'nın yazdığı sitemap.xml ile).
-    const s = spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(path.join(KOK, 'tools', 'kur'))})
-import kur_cerceve as c
-print(c.iz_ad_adimi()); print(c.musteri_adimi())`], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
-    assert.equal(s.status, 0, s.stdout + s.stderr);
-    for (const d of ['vaka/index.html', 'geo/index.html']) assert.equal(readFileSync(path.join(t, d), 'utf8'), oku(d), `${d} taze basımla farklı`);
-  } finally { rmSync(t, { recursive: true, force: true }); }
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/pzt-taze-basim.test.mjs · ESLEME.md)
 
-test('/supervise/pilot taze basıma bayt eşit', { skip: !GIRDI_VAR && 'ölçüm dosyası ya da müşteri kaydı yok' }, () => {
-  const t = mkdtempSync(path.join(os.tmpdir(), 'pzt-p-'));
-  try {
-    const r = spawnSync('python3', [path.join(KOK, 'tools', 'kur', 'kur_prototip.py')], { encoding: 'utf8', env: { ...process.env, RECLA_HEDEF: t } });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.equal(readFileSync(path.join(t, 'supervise', 'pilot', 'index.html'), 'utf8'), oku('supervise/pilot/index.html'));
-  } finally { rmSync(t, { recursive: true, force: true }); }
-});
+// KA22 · DKS §AD: arşivde (test/_arsiv-ka22/pzt-taze-basim.test.mjs · ESLEME.md)

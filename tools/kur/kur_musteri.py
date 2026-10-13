@@ -1707,7 +1707,7 @@ def isaret():
     """Landing'deki wordmark bloğu, kur_ortak.py kaynağından metin olarak (içe aktarılmadan)."""
     s = (BASE / "kur_ortak.py").read_text(encoding="utf-8")
     m1 = re.search(r"^ISARET='([^']+)'", s, re.M)
-    m2 = re.search(r"^def ust\(m\): return '([^']+)'\+ISARET\+'([^']+)'\+LOGO_ALT\+'([^']+)'", s, re.M)
+    m2 = re.search(r"^def ust(?:_eski)?\(m\): return '([^']+)'\+ISARET\+'([^']+)'\+LOGO_ALT\+'([^']+)'", s, re.M)   # tip prototipi R4: ortak menülü ust() ayrı; portal wordmark'ı ust_eski
     m3 = re.search(r'^LOGO_ALT = "([^"\\]+)"$', s, re.M)   # K59a (29 Eyl): altyazı kur_ortak.LOGO_ALT sabitinde
     if not (m1 and m2 and m3):
         raise OlcumDurdu("wordmark kur_ortak.py içinde bulunamadı; tek marka kapısı kurulamaz")
@@ -3782,7 +3782,7 @@ HUKUM = {"aligned": "bitti", "drifted": "saptı, düzeltildi", "incomplete": "ek
 # Fiş Bilinc/recla/kararlar-25eyl/HAREKET-KAYNAKLARI.md:138 (H2). Kullanıcı 25 Eyl (dökümden, birebir parçalar): "buradaki suruyor 0
 # yazisi beni tilt ediyor" · "ben 7/24 calisiyorum. reader robotu yani sen de oyle". "0 sürüyor" o an yarım kalmış kayıt sayısıydı;
 # sayfa bu yüzden "çalışmıyor" diye okunuyordu. Yerine gerçek veri: son hareketin kaç dakika önce olduğu ve ne olduğu, toplayıcının
-# son yazımı (CANLI_DK dakika yazım yoksa "akış durdu": B8 ve 0078 kuralı) ve bu portalın kendi satırları (sahibe göre: müşterinin
+# son yazımı (CANLI_DK dakika yazım yoksa "son kayıt N önce"; "akış durdu" yazılmaz, 2 Eki B ek: B8 ve 0078 kuralı) ve bu portalın kendi satırları (sahibe göre: müşterinin
 # hareketi yalnız kendi portalında, konuşma satırı yalnız Recla'nın). Veri BASIMDA OKUNMAZ: basım girdisi, girdi envanteri ve iki kilit
 # değişmez; satırlar tarayıcıda /<slug>/hareket.json'dan (aynı köken; vercel.json → 0082 robot_hareket_sahip_oku). Basılı hâl dürüst
 # boş durumdur ("canlı akış bağlanmadı"); "sürüyor" sayısı yalnız sıfırdan büyükken kayıt akışının başlığında yazılır. Sonsuz
@@ -3816,7 +3816,7 @@ CANLI_AJAN_GORUNUR = 10
 JS_CANLI = r"""
 /* Canlı hareket: bu portalın gördüğü satırlar aynı kökenden okunur (data-hk-kaynak). Görünürlük: müşteri portalında Recla'nın
    işi ve bu müşterinin işi; Recla portalında bütün iş, adı izinli olmayan müşterinin satırında "müşteri için". Metin yalnız
-   textContent ile yazılır. Durum son yazımdan: __DK__ dk içinde "canlı", sonra "akış durdu" (liste gizlenmez). Son hareket en yeni
+   textContent ile yazılır. Durum son yazımdan: __DK__ dk içinde "canlı", sonra "son kayıt N önce" (liste gizlenmez). Son hareket en yeni
    satırdan: kaç dakika önce ve ne. Ajan koşuları ayrı listede: açan robotun asistan robotu, tuş, araç adımı, süre, işlenen jeton.
    Cevap yoksa ya da biçimi tanınmazsa basılı metin kalır. Sonsuz animasyon yok; sekme gizliyken istek yok. */
 (function(){
@@ -3893,7 +3893,7 @@ JS_CANLI = r"""
     if(!VERI) return;
     var v=VERI, gecen=Date.now()-T0, simdi=Date.parse(v.simdi)+gecen, d=durum(v,gecen);
     var roz=K.querySelector("[data-hk-durum]");
-    if(roz){ roz.textContent=d.kip==="canli"?"canlı · akış "+once(d.dk)+" güncellendi":(d.kip==="durdu"?"akış durdu · son güncelleme "+once(d.dk):"canlı akış bağlanmadı");
+    if(roz){ roz.textContent=d.kip==="canli"?"canlı · akış "+once(d.dk)+" güncellendi":(d.kip==="durdu"?"son kayıt "+once(d.dk):"canlı akış bağlanmadı");
       roz.classList.toggle("olcum",d.kip==="canli"); }
     var ilk=v.son[0], sat=K.querySelector("[data-hk-son-satir]"), kutu=document.querySelector("[data-hk-son]");
     if(ilk){
@@ -3946,16 +3946,16 @@ def canli_hareket_bolumu(S, kendi):
     # recla app tum musterilerde olur, tum musteriler de /recla da olur, ama bir baska musteri bir baska musteride olmaz."
     if kendi:
         kapsam = ("Bu bölüm bütün hareketi gösterir: Recla'nın kendi işi (robotların kaydı, birleşen değişiklikler, otomasyon akışları, "
-                  "şefin konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları) ve müşteriler için yapılan iş, "
+                  "lider robotun konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları) ve müşteriler için yapılan iş, "
                   "en yenisi üstte. Müşterinin adı, yazılı ad izni kayıtlı değilse yazmaz; o satırda \"müşteri için\" yazar. ")
     else:
         kapsam = ("Bu bölüm bu işe ait hareketi ve Recla'nın kendi işini gösterir: sitenizi ölçen ve bu sayfaları kuran robotların kaydı, "
-                  "Recla'nın robotlarının ve ajanlarının koşuları, şefin konuşmasından yazılan kayıtlar, en yenisi üstte. Başka bir müşteriye "
+                  "Recla'nın robotlarının ve ajanlarının koşuları, lider robotun konuşmasından yazılan kayıtlar, en yenisi üstte. Başka bir müşteriye "
                   "ait hareket burada yok. ")
-    kapsam += ("Liste sayfa açıkken %s dk'da bir yenilenir; hareket kaydı %s dk gelmediyse üstteki satır \"akış durdu\" der, liste gizlenmez."
+    kapsam += ("Liste sayfa açıkken %s dk'da bir yenilenir; hareket kaydı %s dk gelmediyse üstteki satır son kaydın ne zaman olduğunu yazar, liste gizlenmez."
                % (N(CANLI_YENILE_DK), N(CANLI_DK)))
     return ('<section class="bolum" data-hk-portal data-hk-kaynak="/%s/hareket.json"><h2 class="gozetim">Canlı hareket</h2>'
-            # Rozet yalnız canlıyken yeşil ("olcum" sınıfı betikte eklenir); bağlanmadı · okunamadı · akış durdu sayfanın uyarı rozeti.
+            # Rozet yalnız canlıyken yeşil ("olcum" sınıfı betikte eklenir); bağlanmadı · okunamadı · son kayıt eski sayfanın uyarı rozeti.
             '<div class="kosu m-akis acil"><div class="kosu-ust"><span class="rozetli" role="note" aria-label="Canlı akışın durumu"'
             ' data-hk-durum>canlı akış bağlanmadı</span><span data-hk-son-satir></span></div>'
             '<ul class="kosu-liste" data-hk-liste></ul></div>'
@@ -6010,6 +6010,14 @@ def kart_kapisi(kart, N, v, eposta_doc):
     return True
 
 # ——— bas ——————————————————————————————————————————————————————————————————————————————————
+def _yorum_suz(sayfalar):
+    """B15 ortak yorum süzgeci (tools/kur/kur_yorum_suz.py) üreticinin içinde: kilitli sayfa yayına süzülmüş hâliyle gider. Değişen betik
+    parçasının node --check denetimi burada koşmaz (geçici dosya girdi envanterine kök dışı okuma düşer); aynı denetim depo düzeyinde
+    test/yorum-suz (kur_yorum_suz --sina, bozulan 0) bütün yayın dosyalarında koşar."""
+    import kur_yorum_suz as _y
+    return {a: _y.html_suz(d, [])[0] for a, d in sayfalar.items()}
+
+
 def uret(slug, maliyet=False):
     if MUSTERI.get(slug, {}).get("tur") == "kendi":
         return uret_kendi(slug, maliyet)
@@ -6053,6 +6061,7 @@ def uret(slug, maliyet=False):
     if h:
         raise OlcumDurdu("ENVANTER DIŞI OKUMA (uret): %s. Yeni girdi bilinçliyse --girdi-yaz=\"<gerekçe>\" (envanter + kilit AYNI PR'da). "
                          "Sayfa BASILMADI." % " · ".join(h[:6]))
+    sayfalar = _yorum_suz(sayfalar)   # KA22 · B15: yayın kopyası iç iz yorumsuz (çıktı kilidi bu çıktıyla karşılaştırır)
     return sayfalar, N, v, ad_
 
 def iz_kapisi(sayfalar):
@@ -11034,8 +11043,8 @@ def sayfa_index_kendi(S, v):
     a_h, n_h = NS("n-soru", "n-site-son", giris="6")
     adim = [("Teşhis", "bitti", "bitti"), ("Düzeltmeler", "%s/%s karşılandı" % (N(len(kars)), N(len(D))), "simdi"), ("Yeniden ölçüm", "yapılmadı", "")]
     g.append('<section class="m-hero bolum"%s><span class="gozetim" data-giris="1">%s · yapay zekâ görünürlüğü</span>' % (a_h, c["ad"])
-             + '<h1 data-giris="2">Yapay zekâya %s\'nın işiyle ilgili %s soru soruldu: %s motorun %s cevabının hiçbirinde %s yok.</h1>'
-             % (c["ad"], N(n), N.soz(len(M)), N(n * len(M)), c["ad"])
+             + '<h1 data-giris="2">İşiyle ilgili %s soruya %s motorun verdiği %s cevabın hiçbirinde %s yok.</h1>'
+             % (N(n), N.soz(len(M)), N(n * len(M)), c["ad"])
              + '<p class="alt" data-giris="3">%s sorunun %s\'%s ürün seçimi, %s\'%s öğrenme sorusu. Claude\'dan hizmeti veren firmaları adıyla sayması istendi: '
                '%s cevabın %s\'%s firma saydı; %s hiçbirinde yoktu. ChatGPT\'ye ve Perplexity\'ye soru olduğu gibi soruldu. %s</p>'
              % (N(n), N(sh["urun"]), ek(sh["urun"]), N(sh["ogrenme"]), ek(sh["ogrenme"]), N(n), N(v["claude"]["firma_sayan"]),

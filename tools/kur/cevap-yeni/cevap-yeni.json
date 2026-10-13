@@ -1,0 +1,1429 @@
+{
+ "_kaynak": "Bilinc/orkestra/plan-anlik/20261009-CEVAP-YENI · SM yazım robotu · 9 Eki 2026 · şef fişi (kullanıcı 'tamam gerçekleştir') · insider yok [HİPOTEZ+TEST] · kurucu şeması kur_magician_ek.py:58-62 + duzelt():881",
+ "_kamusal_uyari": "KAMUSAL_YASAK (kur_cevap.py:1815) /m/cevaplar dizininde fiyat sözcüklerini durdurur; açıklama dizinde basılıyorsa 113/114 aciklama yerine _aciklama_kamusal kullanılır.",
+ "yeni": [
+  {
+   "no": 113,
+   "dil": "tr",
+   "eksen": "otomasyon",
+   "asama": "degerlendirme",
+   "dizin_bolum": "Yapay zekâ otomasyonu ve pazarlama",
+   "sorgu": "google reklam verme",
+   "slug": "google-reklam-verme",
+   "soru": [
+    "Google reklam verme: ücret, bütçe ve reklamdan sonra kaybolan talep",
+    "Advertising on Google: cost, budget and the demand lost after the ad"
+   ],
+   "baslik": "Google reklam verme: ücret, bütçe, kayıp talep · Recla",
+   "aciklama": "Google reklam verme ücreti seçtiğin kelimelere bağlıdır, bütçe kelime araştırmasından çıkar; talep tıklamadan sonra da kaybolabilir.",
+   "kisa": {
+    "tur": "p",
+    "tr": "Google'da reklam vermek için önce senin bölgende insanların gerçekten aradığı, satın almaya yakın kelimeleri bulursun; bütçe bu kelimelere göre belirlenir. Reklam tıklanınca iş bitmez: tıklayan kişi bir sayfaya gelir, bilgisini bırakır ya da arar ve işletmenin ona dönmesi gerekir. Talep bu adımların herhangi birinde kaybolabilir; bu yüzden reklamı büyütmeden önce kaybın nerede olduğuna bakılır.",
+    "en": "To advertise on Google, you first find the words people in your area actually search when they are close to buying; the budget is set by those words. A click is not the end: the person lands on a page, leaves their details or calls, and the business has to get back to them. Demand can be lost at any of these steps, so before growing the ads you look at where it is being lost.",
+    "iz": [
+     "kETG9fgX",
+     "y7Od6Ha0"
+    ]
+   },
+   "govde": [
+    {
+     "h": [
+      "Google reklamı kendin verirken dört adım",
+      "Four steps when you advertise on Google yourself"
+     ],
+     "bloklar": [
+      {
+       "tur": "liste",
+       "maddeler": [
+        {
+         "tur": "p",
+         "tr": "Önce arama var mı bak: teklif vereceğin kelimeleri gerçekten arayan insanlar yoksa reklamın gösterileceği kimse yoktur.",
+         "en": "First check that there is search: if nobody actually searches the words you will bid on, there is no one to show the ad to.",
+         "iz": []
+        },
+        {
+         "tur": "p",
+         "tr": "Satın almaya yakın kelimeyi seç: yerelde bu çoğunlukla hizmetin adı ile şehir ya da 'yakınımda' kelimesidir. Konuyu yalnızca merak eden birinin araması daha düşük niyetlidir.",
+         "en": "Pick words close to buying: locally that is usually the service name plus the city, or plus 'near me'. A search from someone who is only curious about the topic is lower intent.",
+         "iz": [
+          "kETG9fgX"
+         ]
+        },
+        {
+         "tur": "p",
+         "tr": "Aramayı kendi bölgende ölç: ülke genelinde çok aranan bir kelime senin şehrinde az aranıyor olabilir.",
+         "en": "Measure search in your own area: a word searched a lot nationwide may be searched very little in your city.",
+         "iz": []
+        },
+        {
+         "tur": "p",
+         "tr": "Her kelime grubuna kendi sayfasını ver: açılış sayfası kelimeye ve reklam metnine ne kadar uyarsa, tıklayanın alıcıya dönme olasılığı o kadar artar.",
+         "en": "Give each keyword group its own page: the more the landing page matches the keyword and the ad copy, the more likely a click turns into a customer.",
+         "iz": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "h": [
+      "Reklam bütçesi nasıl belirlenir",
+      "How to set an ad budget"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "Bütçe kelimeden sonra gelir. Önce kelime araştırması yapılır, sonra o kelimeler için gereken bütçe tanımlanır, çünkü gereken asgari bütçe teklif verdiğin kelimelere göre değişir. Tıklama başı maliyeti yüksek bir kelime genellikle değerli bir kelimedir; ama rekabeti çok yüksek kelimelerle başlamak zorunda değilsin.",
+       "en": "The budget comes after the words. First you research keywords, then you set the budget those keywords need, because the minimum budget depends on which keywords you bid on. A keyword with a high cost per click is usually a valuable one; but you do not have to start with the most competitive words.",
+       "iz": [
+        "kETG9fgX"
+       ]
+      },
+      {
+       "tur": "p",
+       "tr": "Bu sayfa sana bir bütçe rakamı vermez: doğru tutar senin kelimene, bölgene ve rekabete bağlıdır ve tahminle değil ölçümle bulunur.",
+       "en": "This page will not give you a budget figure: the right amount depends on your keywords, your area and the competition, and it is found by measuring, not guessing.",
+       "iz": [
+        "y7Od6Ha0"
+       ]
+      }
+     ]
+    },
+    {
+     "h": [
+      "Reklamdan sonra talep nerede kaybolur",
+      "Where demand gets lost after the ad"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "Google arama reklamı şöyle işler: biri bir hizmeti arar, reklamın çıkar, tıklar, açılış sayfasına gelir, bilgisini bırakır ya da randevu alır. Sonra işletmenin o kişiye dönmesi, gelmesini sağlaması ve ödemeyi alması gerekir. Bu zincirde kopuk bir halka varsa reklama daha çok para koymak kaybı büyütür: sızan bir işe daha çok trafik, daha hızlı sızar.",
+       "en": "A Google search ad works like this: someone searches for a service, your ad shows, they click, land on a page, and leave their details or book. Then the business has to get back to them, make sure they show up and get paid. If a link in this chain is broken, more ad money makes the loss bigger: more traffic into a leaky business just leaks faster.",
+       "iz": []
+      },
+      {
+       "tur": "p",
+       "tr": "Bu yüzden hacmi büyütmeden önce talebin nerede kaçtığına bakılır; yoksa aynı iş için iki kez ödemiş olursun.",
+       "en": "That is why, before chasing volume, you look at where the demand is leaking; otherwise you pay twice for the same job.",
+       "iz": [
+        "y7Od6Ha0"
+       ]
+      }
+     ]
+    },
+    {
+     "h": [
+      "Recla bunu senin için nasıl yapar",
+      "How Recla does this for you"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "Recla'nın sitesi işi şöyle tarif eder: Para getiren iş = trafik + o trafiğin alıcıya dönmesi. Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.",
+       "en": "Recla's site describes the work like this: Money in = traffic + a way for that traffic to convert. Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
+       "iz": [
+        "y7Od6Ha0"
+       ]
+      },
+      {
+       "tur": "p",
+       "tr": "Parayı getiren tek proje kurulur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam, ya da bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük. Hangisinin kurulacağı teşhiste önerilir.",
+       "en": "The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search. Which one gets built is recommended in the diagnosis.",
+       "iz": [
+        "y7Od6Ha0"
+       ]
+      },
+      {
+       "tur": "p",
+       "tr": "Teşhisi robot hazırlar, görüşmeyi insan yapar. İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
+       "en": "The robot prepares the diagnosis; a human runs the call. Client results are still zero; the robot records on the site are proxy evidence.",
+       "iz": [
+        "y7Od6Ha0",
+        "XJUqWH34"
+       ]
+      }
+     ]
+    }
+   ],
+   "sss": [
+    {
+     "q": [
+      "Google reklam verme ücreti ne kadar?",
+      "How much does it cost to advertise on Google?"
+     ],
+     "tr": "Tek bir ücret yok: ödeyeceğin tutar, teklif verdiğin kelimelere ve hedef bölgendeki aramaya göre değişir. Kelime araştırmasından önce söylenen her rakam tahmindir.",
+     "en": "There is no single price: what you pay depends on the keywords you bid on and the search in your target area. Any figure given before keyword research is a guess.",
+     "iz": [
+      "y7Od6Ha0",
+      "kETG9fgX"
+     ]
+    },
+    {
+     "q": [
+      "Google reklam vermek istiyorum, nereden başlamalıyım?",
+      "I want to advertise on Google; where do I start?"
+     ],
+     "tr": "Senin hizmetini senin bölgende arayan insan olup olmadığını ölçerek başla; arama yoksa reklam kurulmaz. Arama varsa, tıklayanı karşılayacak sayfayı ve o kişiye kimin döneceğini reklamdan önce hazırla.",
+     "en": "Start by measuring whether people in your area search for your service; with no search, there is no campaign. If there is, prepare the page that receives the click, and who will get back to that person, before the ad goes live.",
+     "iz": [
+      "y7Od6Ha0"
+     ]
+    },
+    {
+     "q": [
+      "Reklam bütçesi ne kadar olmalı?",
+      "How big should an ad budget be?"
+     ],
+     "tr": "Herkese uyan bir tutar yok; bütçe, seçtiğin kelimeler için gereken asgari tutardan başlar. Bütçeyi büyütmeden önce gelen talebin alıcıya dönüp dönmediğini ölç; dönmüyorsa büyüyen bütçe kaybı da büyütür.",
+     "en": "There is no amount that fits everyone; the budget starts from the minimum your chosen keywords need. Before growing it, measure whether incoming demand turns into customers; if it does not, a bigger budget makes the loss bigger too.",
+     "iz": [
+      "y7Od6Ha0"
+     ]
+    },
+    {
+     "q": [
+      "Google reklamı verdim ama telefon çalmıyor, neden?",
+      "I advertise on Google but the phone isn't ringing. Why?"
+     ],
+     "tr": "Tıklama geliyor ama arama gelmiyorsa önce reklamdan sonraki adımlara bak: açılış sayfası arananla uyuşuyor mu, sayfadan aramak kolay mı, gelen talebe dönülüyor mu? Daha çok tıklama genellikle çözüm değildir; görünen belirtidir.",
+     "en": "If clicks come in but calls don't, look first at the steps after the ad: does the landing page match the search, is it easy to call from the page, does anyone get back to incoming requests? More clicks are usually not the fix; they are the visible symptom.",
+     "iz": []
+    },
+    {
+     "q": [
+      "Recla ile çalışmanın ücreti ne kadar?",
+      "What does working with Recla cost?"
+     ],
+     "tr": "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+     "en": "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started. The Starter's price is given in the call, after the scope is written.",
+     "iz": [
+      "Bodmxk4H",
+      "y4NFj4Nv"
+     ]
+    }
+   ],
+   "ilgili": [
+    101,
+    114,
+    116,
+    109
+   ],
+   "_birebir": [
+    "Para getiren iş = trafik + o trafiğin alıcıya dönmesi.",
+    "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.",
+    "Parayı getiren tek proje kurulur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam, ya da bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük.",
+    "Hangisinin kurulacağı teşhiste önerilir.",
+    "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
+    "İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
+    "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
+    "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+    "Money in = traffic + a way for that traffic to convert.",
+    "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
+    "The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search.",
+    "Which one gets built is recommended in the diagnosis.",
+    "The robot prepares the diagnosis; a human runs the call.",
+    "Client results are still zero; the robot records on the site are proxy evidence.",
+    "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.",
+    "The Starter's price is given in the call, after the scope is written."
+   ],
+   "_sayi_kaynak": {},
+   "_aciklama_kamusal": "Google reklam verirken kelime seçimi ve reklamdan sonra kaybolan talep: kısa, rakamsız cevap.",
+   "_eksen_etiket_eski": [
+    "Reklam",
+    "Advertising"
+   ]
+  },
+  {
+   "no": 114,
+   "dil": "tr",
+   "eksen": "otomasyon",
+   "asama": "degerlendirme",
+   "dizin_bolum": "Yapay zekâ otomasyonu ve pazarlama",
+   "sorgu": "instagram reklam verme",
+   "slug": "instagram-reklam-verme",
+   "soru": [
+    "Instagram reklam verme: ücretler, taktikler ve reklamdan sonra gelen mesaj",
+    "Advertising on Instagram: costs, tactics and the messages that come after the ad"
+   ],
+   "baslik": "Instagram reklam verme: ücret, taktik, sonrası · Recla",
+   "aciklama": "Instagram reklam vermenin zor kısmı reklamdan sonra gelir: gelen mesaja hızlı dönmek. Ücret, taktik ve 'reklam verdim gözükmüyor' için kısa cevap.",
+   "kisa": {
+    "tur": "p",
+    "tr": "Instagram reklamının işi dikkat çekmek; satış, reklamı gören kişi sana yazdıktan ya da sayfana geldikten sonra olur. Biri reklamını görüp fiyat sorar da cevabı saatler sonra alırsa, o arada başka yerde randevu almış olabilir. Bu yüzden reklam vermeden önce gelen mesaja kimin, ne kadar hızlı döneceğini belirle.",
+    "en": "An Instagram ad's job is to get attention; the sale happens after the person messages you or visits your page. If someone sees your ad, asks the price and only hears back hours later, they may have booked somewhere else by then. So before you advertise, decide who replies to incoming messages, and how fast.",
+    "iz": []
+   },
+   "govde": [
+    {
+     "h": [
+      "Instagram reklamı kendin verirken",
+      "Running Instagram ads yourself"
+     ],
+     "bloklar": [
+      {
+       "tur": "liste",
+       "maddeler": [
+        {
+         "tur": "p",
+         "tr": "Alıcının kendi kelimesini kullan: metin, kişinin kafasında zaten kullandığı dille konuşursa pazarlama gibi değil, anlaşılmak gibi gelir.",
+         "en": "Use the customer's own words: when the copy matches the language already in their head, it does not feel like marketing; it feels like being understood.",
+         "iz": []
+        },
+        {
+         "tur": "p",
+         "tr": "Kelimeyi tahmin etme, sor: mevcut alıcılarına bu sorunu çözmek için nerede ve hangi kelimelerle aradıklarını sor.",
+         "en": "Don't guess the words, ask: ask your current customers where, and with which words, they searched to solve this problem.",
+         "iz": []
+        },
+        {
+         "tur": "p",
+         "tr": "Reklamın götürdüğü yer reklamın söylediğiyle aynı olsun: sayfa ya da ilk cevap, reklamdaki vaadi karşılamalı.",
+         "en": "Where the ad leads should match what the ad says: the page or the first reply should pick up the ad's promise.",
+         "iz": []
+        },
+        {
+         "tur": "p",
+         "tr": "Gelen mesaja hızlı dön ve dönüşü ölç: kaç mesaj geldi, kaçına dönüldü, kaçı satışa döndü.",
+         "en": "Reply to incoming messages fast and measure it: how many messages came in, how many got a reply, how many became a sale.",
+         "iz": [
+          "y7Od6Ha0"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "h": [
+      "Reklamdan sonra talep nerede kaybolur",
+      "Where demand gets lost after the ad"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "Bir işletmede alıcı birkaç yoldan gelir: içerik, sosyal medya, yerel arama, reklam, tavsiye ve kulaktan kulağa. Geldikten sonra onu tutan işler ayrı bir katmandır: randevu, anında cevap, hatırlatma, tekrar randevu, müşteri listesi ve yorum isteği. Instagram reklamı ilk katmana para koyar; ikinci katman eksikse o para sızar.",
+       "en": "In a business, customers arrive through several routes: content, social media, local search, ads, referrals and word of mouth. What keeps them once they arrive is a separate layer: booking, instant reply, reminders, rebooking, a customer list and review requests. Instagram ads put money into the first layer; if the second layer is missing, that money leaks.",
+       "iz": []
+      },
+      {
+       "tur": "p",
+       "tr": "Bütçeyi büyütmeden önce bu ikinci katmanı ölç: sızan bir işe daha çok trafik, daha hızlı sızar.",
+       "en": "Measure that second layer before growing the budget: more traffic into a leaky business just leaks faster.",
+       "iz": [
+        "y7Od6Ha0"
+       ]
+      }
+     ]
+    },
+    {
+     "h": [
+      "Recla bunu senin için nasıl yapar",
+      "How Recla does this for you"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "Recla'nın sitesi işi şöyle tarif eder: Para getiren iş = trafik + o trafiğin alıcıya dönmesi. Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.",
+       "en": "Recla's site describes the work like this: Money in = traffic + a way for that traffic to convert. Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
+       "iz": [
+        "y7Od6Ha0"
+       ]
+      },
+      {
+       "tur": "p",
+       "tr": "Recla'nın sitesi iki sınırı açıkça yazar: Onayın olmadan dışarı hiçbir mesaj gitmez. Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın.",
+       "en": "Recla's site states two limits plainly: No message goes out without your yes. No passwords. You grant access in your own account and take it back whenever you like.",
+       "iz": []
+      },
+      {
+       "tur": "p",
+       "tr": "Teşhisi robot hazırlar, görüşmeyi insan yapar. Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",
+       "en": "The robot prepares the diagnosis; a human runs the call. We have produced results for no client yet.",
+       "iz": [
+        "y7Od6Ha0",
+        "XJUqWH34"
+       ]
+      }
+     ]
+    }
+   ],
+   "sss": [
+    {
+     "q": [
+      "Instagram reklam verme ücretleri ne kadar?",
+      "How much do Instagram ads cost?"
+     ],
+     "tr": "Bu sayfa bir ücret rakamı vermez, çünkü doğru tutar senin bölgene, alıcına ve gelen talebin ne kadarının satışa döndüğüne bağlıdır. Önce dönüşü ölç, sonra harcamayı büyüt.",
+     "en": "This page gives no price figure, because the right amount depends on your area, your customers and how much of the incoming demand turns into sales. Measure that first, then grow the spend.",
+     "iz": [
+      "y7Od6Ha0"
+     ]
+    },
+    {
+     "q": [
+      "Instagram reklam verme taktikleri nelerdir?",
+      "What are good Instagram ad tactics?"
+     ],
+     "tr": "Taktik seçmeden önce ölçümü kur: her reklamdan kaç mesaj geldiğini ve kaçının satışa döndüğünü yaz; hangi reklamın işe yaradığını ancak böyle ayırırsın. Metinde alıcının kendi kelimelerini kullanmak bunun üstüne gelir.",
+     "en": "Before choosing tactics, set up measurement: write down how many messages each ad brings and how many become sales; that is the only way to tell which ad works. Using the customer's own words in the copy comes on top of that.",
+     "iz": [
+      "y7Od6Ha0"
+     ]
+    },
+    {
+     "q": [
+      "Instagram reklam verdim, gözükmüyor; neden?",
+      "I ran an Instagram ad and it isn't showing. Why?"
+     ],
+     "tr": "Nedeni bu sayfada incelenmedi; reklamın yayında olup olmadığı tahminle değil, reklam hesabının kendisinden okunur. Reklam gösteriliyor ama mesaj gelmiyorsa soru değişir: o zaman kayıp reklamdan sonradır.",
+     "en": "This page did not look into the cause; whether the ad is live is read from the ad account itself, not guessed. If the ad is showing but no messages come in, the question changes: then the loss is after the ad.",
+     "iz": [
+      "y7Od6Ha0"
+     ]
+    },
+    {
+     "q": [
+      "Instagram reklam verdim, para çekmedi ya da fazla para çekti; ne yapmalıyım?",
+      "My Instagram ad didn't charge me, or charged too much. What should I do?"
+     ],
+     "tr": "Bu bir ödeme sorusudur ve Meta'nın kendi reklam hesabında, kendi destek kanalında çözülür; bu sayfa ödeme kurallarını incelemedi. Para doğru çekildiği hâlde reklamdan alıcı gelmiyorsa, o ayrı bir sorudur: kaybın yeri aranır.",
+     "en": "This is a billing question and is resolved in Meta's own ad account, through its own support channel; this page did not review the billing rules. If the charge is right but the ad brings no customers, that is a separate question: you look for where they are lost.",
+     "iz": [
+      "y7Od6Ha0"
+     ]
+    },
+    {
+     "q": [
+      "Instagram reklamı mı, Google reklamı mı?",
+      "Ads on Instagram or ads on Google?"
+     ],
+     "tr": "İkisi farklı dikkat yakalar: Google'da kişi aradığı şeyi kendisi yazar, Instagram'da reklamı onun önüne sen çıkarırsın. Hangisinin kurulacağı teşhiste önerilir. Google tarafı için: [Google reklam verme](/cevap/google-reklam-verme).",
+     "en": "They catch different attention: on Google the person types what they are looking for, on Instagram you put the ad in front of them. Which one gets built is recommended in the diagnosis. For the Google side: [advertising on Google](/cevap/google-reklam-verme).",
+     "iz": [
+      "kETG9fgX",
+      "y7Od6Ha0"
+     ]
+    }
+   ],
+   "ilgili": [
+    113,
+    101,
+    116
+   ],
+   "_birebir": [
+    "Para getiren iş = trafik + o trafiğin alıcıya dönmesi.",
+    "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.",
+    "Onayın olmadan dışarı hiçbir mesaj gitmez.",
+    "Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın.",
+    "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
+    "Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",
+    "Hangisinin kurulacağı teşhiste önerilir.",
+    "Money in = traffic + a way for that traffic to convert.",
+    "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
+    "No message goes out without your yes.",
+    "No passwords. You grant access in your own account and take it back whenever you like.",
+    "The robot prepares the diagnosis; a human runs the call.",
+    "We have produced results for no client yet.",
+    "Which one gets built is recommended in the diagnosis."
+   ],
+   "_sayi_kaynak": {},
+   "_aciklama_kamusal": "Instagram reklam vermenin zor kısmı reklamdan sonra gelir: gelen mesaja hızlı dönmek. 'Reklam verdim gözükmüyor' için kısa cevap.",
+   "_eksen_etiket_eski": [
+    "Reklam",
+    "Advertising"
+   ]
+  },
+  {
+   "no": 115,
+   "dil": "tr",
+   "eksen": "gorunurluk",
+   "asama": "degerlendirme",
+   "dizin_bolum": "Yapay zekâ görünürlüğü",
+   "sorgu": "google işletme profili",
+   "slug": "google-isletme-profili",
+   "soru": [
+    "Google işletme profili: açma, yönetme ve hizmet + şehir aramasında görünmek",
+    "Google Business Profile: setting it up, managing it and showing up for service + city searches"
+   ],
+   "baslik": "Google işletme profili: açma ve yönetme · Recla",
+   "aciklama": "Google işletme profili nasıl açılır ve yönetilir: ana kategori, hizmetler, gerçek yorumlar, sitenle aynı ad, adres ve telefon.",
+   "kisa": {
+    "tur": "p",
+    "tr": "Google işletme profili, insanlar seni haritada ve hizmet + şehir aramasında bulduğunda gördükleri kayıttır. Profil ile web siten aynı şey değildir ama birbirine bağlıdır. Profili güçlendiren şeyler: tek bir doğru ana kategori, eksiksiz bilgiler, hizmet listesi, gerçek müşterilerden gelen yorumlar ve gerçek fotoğraflar.",
+    "en": "A Google Business Profile is the listing people see when they find you on the map or in a service + city search. The profile and your website are not the same thing, but they are linked. What makes the profile strong: one correct main category, complete details, a list of services, reviews from real customers and real photos.",
+    "iz": [
+     "kETG9fgX"
+    ]
+   },
+   "govde": [
+    {
+     "h": [
+      "Profili açarken ve yönetirken beş adım",
+      "Five steps to set up and run the profile"
+     ],
+     "bloklar": [
+      {
+       "tur": "liste",
+       "maddeler": [
+        {
+         "tur": "p",
+         "tr": "Hedef aramayı seç: yerelde insanlar çoğunlukla hizmetin adını şehirle ya da 'yakınımda' ile birlikte yazar. Profilinin karşılayacağı arama budur.",
+         "en": "Pick the target search: locally, people usually type the service name with the city, or with 'near me'. That is the search your profile has to answer.",
+         "iz": [
+          "kETG9fgX"
+         ]
+        },
+        {
+         "tur": "p",
+         "tr": "Tek bir ana kategori seç ve profildeki her alanı doldur: adres, telefon, web sitesi, çalışma saatleri ve randevu bağlantısı.",
+         "en": "Choose one main category and fill in every field on the profile: address, phone, website, opening hours and booking link.",
+         "iz": [
+          "kETG9fgX"
+         ]
+        },
+        {
+         "tur": "p",
+         "tr": "Hizmetlerini tek tek ekle ve her birine kısa bir açıklama yaz.",
+         "en": "Add your services one by one and write a short description for each.",
+         "iz": [
+          "kETG9fgX"
+         ]
+        },
+        {
+         "tur": "p",
+         "tr": "Ad, adres ve telefon profilde ve web sitende harfi harfine aynı olsun.",
+         "en": "Keep the name, address and phone number identical, letter for letter, on the profile and on your website.",
+         "iz": [
+          "kETG9fgX"
+         ]
+        },
+        {
+         "tur": "p",
+         "tr": "Yorumu gerçek müşterilerinden iste: daha önce hizmet verdiğin kişilere ulaş ve yorum bırakmalarını rica et. Yorum satın almak profili spam gibi gösterir ve askıya alınmasına yol açabilir.",
+         "en": "Ask real customers for reviews: reach out to people you have already served and ask them to leave one. Buying reviews makes the profile look like spam and can get it suspended.",
+         "iz": [
+          "kETG9fgX"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "h": [
+      "Profil kimin için işe yarar",
+      "Who the profile works for"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "Profil, işini zaten yapan ve bunu kanıtlayabilen bir yerel işletmeyi görünür kılar: yorumu olan, yaptığı işi gösterebilen işletme. Olmayan bir işi var etmez.",
+       "en": "The profile makes visible a local business that already does the work and can prove it: one with reviews and work it can show. It cannot create a business that is not there.",
+       "iz": [
+        "kETG9fgX"
+       ]
+      },
+      {
+       "tur": "p",
+       "tr": "Görünmek de tek başına yetmez: profilden gelen kişi seni arar ya da sana yazar; ona dönülmezse kayıp oradadır. Sızan bir işe daha çok trafik, daha hızlı sızar.",
+       "en": "Being visible is not enough on its own: the person who finds the profile calls or messages you; if nobody gets back to them, that is where the loss is. More traffic into a leaky business just leaks faster.",
+       "iz": []
+      }
+     ]
+    },
+    {
+     "h": [
+      "Recla bunu senin için nasıl yapar",
+      "How Recla does this for you"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "Recla'nın sitesi, teşhisten sonra kurulabilecek projeleri şöyle sayar: Parayı getiren tek proje kurulur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam, ya da bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük. Hangisinin kurulacağı teşhiste önerilir.",
+       "en": "Recla's site lists the projects that can be built after the diagnosis like this: The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search. Which one gets built is recommended in the diagnosis.",
+       "iz": [
+        "y7Od6Ha0",
+        "kETG9fgX"
+       ]
+      },
+      {
+       "tur": "p",
+       "tr": "Teşhisi robot hazırlar, görüşmeyi insan yapar. İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
+       "en": "The robot prepares the diagnosis; a human runs the call. Client results are still zero; the robot records on the site are proxy evidence.",
+       "iz": [
+        "y7Od6Ha0",
+        "XJUqWH34"
+       ]
+      }
+     ]
+    }
+   ],
+   "sss": [
+    {
+     "q": [
+      "Google işletme profili nasıl açılır?",
+      "How do you open a Google Business Profile?"
+     ],
+     "tr": "Profili Google'ın kendi işletme profili sayfasından açarsın; açarken en önemli iki karar, ana kategori ve hedeflediğin hizmet + şehir aramasıdır. Sonra her alanı doldurur, hizmetleri ekler ve bilgileri web sitenle aynı yazarsın.",
+     "en": "You open it from Google's own Business Profile page; the two most important choices are the main category and the service + city search you are targeting. Then you fill in every field, add your services and keep the details the same as on your website.",
+     "iz": [
+      "kETG9fgX"
+     ]
+    },
+    {
+     "q": [
+      "Google işletme profili yöneticisi nasıl eklenir?",
+      "How do you add a manager to a Google Business Profile?"
+     ],
+     "tr": "Profile başka birini yönetici olarak eklemek, şifreni paylaşmadan yetki vermenin yoludur; adımlar Google'ın kendi yardım sayfasında anlatılır ve bu sayfa o ekranları incelemedi. Recla'nın sitesi bu konuda şunu yazar: Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın.",
+     "en": "Adding someone as a manager is how you give access without sharing your password; the steps are in Google's own help pages and this page did not review those screens. Recla's site says this on the subject: No passwords. You grant access in your own account and take it back whenever you like.",
+     "iz": []
+    },
+    {
+     "q": [
+      "Google işletme profili ile web sitesi aynı şey mi?",
+      "Is a Google Business Profile the same as a website?"
+     ],
+     "tr": "Hayır, ikisi ayrı şeydir ama birbirine bağlıdır: web siten profilde listelenir ve profilin sıralaması için sitede de iş yapmak gerekir.",
+     "en": "No, they are separate, but linked: your website is listed on the profile, and ranking the profile also takes work on the site.",
+     "iz": [
+      "kETG9fgX"
+     ]
+    },
+    {
+     "q": [
+      "Google haritada üst sıralara nasıl çıkılır?",
+      "How do you rank higher on Google Maps?"
+     ],
+     "tr": "Tek bir düğmesi yok; profilin hedef aramayla uyumu, gerçek yorumların sayısı ve içeriği, eksiksiz bilgiler ve web sitenle tutarlılık birlikte çalışır. Bu sayfa bir sıra ya da süre sözü vermez.",
+     "en": "There is no single switch; how well the profile matches the target search, the number and content of real reviews, complete details and consistency with your website work together. This page promises no ranking and no timeline.",
+     "iz": [
+      "kETG9fgX",
+      "XJUqWH34"
+     ]
+    },
+    {
+     "q": [
+      "Yapay zekâ cevaplarında yerel işletme nasıl çıkar?",
+      "How does a local business show up in AI answers?"
+     ],
+     "tr": "İnsanlar yapay zekâya da yerel sorular soruyor, ama tam cümleyle ve soru biçiminde; sitende bu sorulara açık ve kısa cevaplar vermek o tarafın başlangıcıdır. Ayrıntısı: [GEO nedir](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki).",
+     "en": "People ask AI local questions too, but in full sentences and as questions; giving clear, short answers to those questions on your site is where that side starts. More: [what GEO is](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki).",
+     "iz": [
+      "biCkn4qo",
+      "tgbi10vb"
+     ]
+    }
+   ],
+   "ilgili": [
+    105,
+    113,
+    116
+   ],
+   "_birebir": [
+    "Parayı getiren tek proje kurulur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam, ya da bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük.",
+    "Hangisinin kurulacağı teşhiste önerilir.",
+    "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
+    "İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
+    "Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın.",
+    "The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search.",
+    "Which one gets built is recommended in the diagnosis.",
+    "The robot prepares the diagnosis; a human runs the call.",
+    "Client results are still zero; the robot records on the site are proxy evidence.",
+    "No passwords. You grant access in your own account and take it back whenever you like."
+   ],
+   "_sayi_kaynak": {},
+   "_eksen_etiket_eski": [
+    "Yerel görünürlük",
+    "Local visibility"
+   ]
+  },
+  {
+   "no": 116,
+   "dil": "tr",
+   "eksen": "musteri",
+   "asama": "farkindalik",
+   "dizin_bolum": "Yapay zekâ ile alıcı bulma",
+   "sorgu": "müşteri nasıl bulunur",
+   "slug": "musteri-nasil-bulunur",
+   "soru": [
+    "Müşteri nasıl bulunur ve nasıl çekilir: mağaza, lokanta, dükkan için",
+    "How to find customers and draw them in: for shops, restaurants and stores"
+   ],
+   "baslik": "Müşteri nasıl bulunur ve nasıl çekilir · Recla",
+   "aciklama": "Müşteri nasıl bulunur: önce mevcut müşterinin seni nasıl aradığını öğren, o yolda görün, gelen talebi kaçırma. Mağaza, lokanta ve dükkan için.",
+   "kisa": {
+    "tur": "p",
+    "tr": "Yeni müşteri bulmanın ilk adımı, mevcut müşterilerinin seni nasıl ve hangi kelimelerle aradığını öğrenmektir. Sonra o yolda görünürsün: harita ve hizmet + şehir araması, reklam, sosyal medya, içerik ya da tavsiye. Ama gelen kişiye dönülmüyorsa yeni müşteri aramak kaybı büyütür; önce kaçağı kapat.",
+    "en": "The first step in finding new customers is learning how, and with which words, your current customers looked for you. Then you show up on that route: map and service + city search, ads, social media, content or referrals. But if nobody gets back to the people who come in, hunting for new customers makes the loss bigger; close the leak first.",
+    "iz": [
+     "kETG9fgX",
+     "y7Od6Ha0"
+    ]
+   },
+   "govde": [
+    {
+     "h": [
+      "Müşteri bulmanın dört adımı",
+      "Four steps to finding customers"
+     ],
+     "bloklar": [
+      {
+       "tur": "liste",
+       "maddeler": [
+        {
+         "tur": "p",
+         "tr": "Mevcut müşterine sor: seni bulmadan önce neyi denedi, nerede aradı, Google'a ya da yapay zekâya hangi kelimeleri yazdı?",
+         "en": "Ask your current customers: what did they try before finding you, where did they look, which words did they type into Google or an AI?",
+         "iz": []
+        },
+        {
+         "tur": "p",
+         "tr": "Onun kelimesiyle konuş: tabelada, profilde ve reklamda kendi dilini değil, müşterinin kafasındaki dili kullan.",
+         "en": "Speak in their words: on your sign, your profile and your ads, use the language in the customer's head, not your own.",
+         "iz": []
+        },
+        {
+         "tur": "p",
+         "tr": "Arandığın yerde görün: yerel bir işte insanlar çoğunlukla hizmet + şehir ya da 'yakınımda' yazar; bu aramayı Google işletme profilin karşılar. Ayrıntısı: [Google işletme profili](/cevap/google-isletme-profili).",
+         "en": "Show up where you are searched for: for a local business, people usually type service + city or 'near me'; your Google Business Profile answers that search. More: [Google Business Profile](/cevap/google-isletme-profili).",
+         "iz": [
+          "kETG9fgX"
+         ]
+        },
+        {
+         "tur": "p",
+         "tr": "Gelen talebi kaçırma: mesaja hızlı dönüş, randevu, hatırlatma, tekrar randevu, müşteri listesi ve yorum isteği. Bunlar eksikse yeni müşteri aramak, delik bir kovayı doldurmaya benzer.",
+         "en": "Don't lose incoming demand: fast replies to messages, booking, reminders, rebooking, a customer list and review requests. If these are missing, hunting for new customers is like filling a bucket with a hole in it.",
+         "iz": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "h": [
+      "Mağaza, lokanta, dükkan: müşteri nasıl çekilir",
+      "Shop, restaurant, store: how to draw customers in"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "Mağazaya, lokantaya ya da dükkana müşteri çekmenin yolları aynı listeden seçilir: içerik, sosyal medya, yerel arama, reklam, tavsiye ve kulaktan kulağa. Hangisinin sende işe yarayacağını tahmin etme; müşterilerinin hangi yoldan geldiğini say ve oradan başla.",
+       "en": "The ways to draw customers into a shop, restaurant or store come from the same list: content, social media, local search, ads, referrals and word of mouth. Don't guess which one will work for you; count which route your customers came by and start there.",
+       "iz": [
+        "y7Od6Ha0"
+       ]
+      },
+      {
+       "tur": "p",
+       "tr": "Tavsiye ayrı bir yoldur: en iyi müşterilerinin çevresinde aynı ihtiyacı olan insanlar vardır; birini getireni ödüllendiren basit bir düzen kurulabilir.",
+       "en": "Referrals are a route of their own: your best customers know people with the same need; a simple system that rewards someone for bringing a friend can be set up.",
+       "iz": []
+      }
+     ]
+    },
+    {
+     "h": [
+      "Yapay zekâ ile müşteri bulma",
+      "Finding customers with AI"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "İnsanlar artık yapay zekâya da soru soruyor; bu aramalar kısa kelimeler değil, tam cümle ve soru biçiminde. Bu yüzden sitende müşterinin sorduğu sorulara açık ve kısa cevaplar vermek, yapay zekâ cevaplarında anılmanın başlangıcıdır. Ayrıntısı: [GEO nedir](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki).",
+       "en": "People now ask AI questions too; these searches are not a few words but full sentences and questions. So giving clear, short answers on your site to the questions customers ask is where being mentioned in AI answers starts. More: [what GEO is](/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki).",
+       "iz": [
+        "biCkn4qo",
+        "tgbi10vb"
+       ]
+      }
+     ]
+    },
+    {
+     "h": [
+      "Recla bunu senin için nasıl yapar",
+      "How Recla does this for you"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "Recla'nın sitesi işi şöyle tarif eder: Para getiren iş = trafik + o trafiğin alıcıya dönmesi. Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.",
+       "en": "Recla's site describes the work like this: Money in = traffic + a way for that traffic to convert. Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
+       "iz": [
+        "y7Od6Ha0"
+       ]
+      },
+      {
+       "tur": "p",
+       "tr": "Teşhisi robot hazırlar, görüşmeyi insan yapar. Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",
+       "en": "The robot prepares the diagnosis; a human runs the call. We have produced results for no client yet.",
+       "iz": [
+        "y7Od6Ha0",
+        "XJUqWH34"
+       ]
+      }
+     ]
+    }
+   ],
+   "sss": [
+    {
+     "q": [
+      "Yeni müşteri nasıl bulunur?",
+      "How do you find new customers?"
+     ],
+     "tr": "Mevcut müşterilerinin seni nasıl bulduğunu öğrenerek: hangi yoldan geldiklerini ve hangi kelimeyle aradıklarını sor, sonra aynı yolda daha görünür ol.",
+     "en": "By learning how your current customers found you: ask which route they came by and which words they searched with, then be more visible on that same route.",
+     "iz": []
+    },
+    {
+     "q": [
+      "Müşteri nasıl çekilir?",
+      "How do you draw customers in?"
+     ],
+     "tr": "Müşteri, aradığı yerde ve kendi diliyle karşılandığında gelir; gelen kişiye hızlı dönülmezse çekilen müşteri de kaybolur.",
+     "en": "Customers come when they are met where they search and in their own words; if nobody gets back to them quickly, the customer you drew in is lost too.",
+     "iz": []
+    },
+    {
+     "q": [
+      "Yapay zeka ile müşteri bulma mümkün mü?",
+      "Can you find customers with AI?"
+     ],
+     "tr": "Evet, ama yapay zekâ müşteriyi var etmez; görünmeni ve gelen talebe dönmeni kolaylaştırır. Bunun için işini zaten yapan ve yorumu olan bir işletme gerekir.",
+     "en": "Yes, but AI does not create customers; it makes it easier to be seen and to get back to incoming demand. It needs a business that already does the work and has reviews.",
+     "iz": [
+      "biCkn4qo",
+      "kETG9fgX"
+     ]
+    },
+    {
+     "q": [
+      "B2B müşteri bulma nasıl yapılır?",
+      "How do you find B2B customers?"
+     ],
+     "tr": "Yöntem değişmez: başka işletmelere satıyorsan, mevcut alıcılarına bu sorunu çözmek için nerede ve hangi kelimelerle aradıklarını sor; sonra o kelimelerle, o yerde görün.",
+     "en": "The method is the same: if you sell to other businesses, ask your current buyers where, and with which words, they searched to solve this problem; then show up there, in those words.",
+     "iz": []
+    },
+    {
+     "q": [
+      "Müşteri bulmak için reklam şart mı?",
+      "Do you need ads to find customers?"
+     ],
+     "tr": "Hayır; reklam, müşterinin gelebileceği yollardan yalnız biridir, yerel arama ve tavsiye de birer yoldur. Hangisinin kurulacağı teşhiste önerilir.",
+     "en": "No; ads are only one of the routes customers can come by, and local search and referrals are routes too. Which one gets built is recommended in the diagnosis.",
+     "iz": [
+      "y7Od6Ha0"
+     ]
+    }
+   ],
+   "ilgili": [
+    101,
+    115,
+    117,
+    104
+   ],
+   "_birebir": [
+    "Para getiren iş = trafik + o trafiğin alıcıya dönmesi.",
+    "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.",
+    "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
+    "Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",
+    "Hangisinin kurulacağı teşhiste önerilir.",
+    "Money in = traffic + a way for that traffic to convert.",
+    "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
+    "The robot prepares the diagnosis; a human runs the call.",
+    "We have produced results for no client yet.",
+    "Which one gets built is recommended in the diagnosis."
+   ],
+   "_sayi_kaynak": {
+    "2": "B2B kısaltmasının parçası, ölçü değil; aranan ifade 'b2b müşteri bulma' (20261008-ARAMA-KELIME/KELIME-TABLOSU.md #25, Google otomatik tamamlama)"
+   },
+   "_eksen_etiket_eski": [
+    "Alıcı bulma",
+    "Finding customers"
+   ]
+  },
+  {
+   "no": 117,
+   "dil": "tr",
+   "eksen": "otomasyon",
+   "asama": "degerlendirme",
+   "dizin_bolum": "Yapay zekâ otomasyonu ve pazarlama",
+   "sorgu": "müşteri takip programı",
+   "slug": "musteri-takip-programi",
+   "soru": [
+    "Müşteri takip programı: ücretsiz mi, hangisi ve önce neyi takip etmeli",
+    "Customer tracking programs: free or not, which one, and what to track first"
+   ],
+   "baslik": "Müşteri takip programı: ücretsiz mi, hangisi · Recla",
+   "aciklama": "Müşteri takip programı seçmeden önce neyi takip edeceğini bil: gelen talep, dönüş, randevu, hatırlatma, tekrar gelme. CRM programı nedir, kısa cevap.",
+   "kisa": {
+    "tur": "p",
+    "tr": "Müşteri takip programı; kim geldi, kime dönüldü, kim tekrar gelecek sorularının kaydını tutar. Program seçmeden önce neyi takip edeceğini bil: gelen talep, ona dönüş, randevu, hatırlatma, tekrar randevu ve yorum isteği. Kaybın nerede olduğunu bilmeden kurulan program, tahmine kurulmuş olur.",
+    "en": "A customer tracking program keeps the record of who came in, who got a reply and who will come back. Before choosing one, know what you will track: incoming requests, replies to them, bookings, reminders, rebooking and review requests. A program set up without knowing where the loss is, is set up on a guess.",
+    "iz": [
+     "y7Od6Ha0"
+    ]
+   },
+   "govde": [
+    {
+     "h": [
+      "Neyi takip etmeli",
+      "What to track"
+     ],
+     "bloklar": [
+      {
+       "tur": "liste",
+       "maddeler": [
+        {
+         "tur": "p",
+         "tr": "Kim geldi: adı ve ona nasıl ulaşılacağı. Birçok işletmede bu liste hiç yoktur; oysa liste olunca öteki işlerin çoğu kolaylaşır.",
+         "en": "Who came in: their name and how to reach them. Many businesses have no such list at all; yet once the list exists, most of the other jobs get easier.",
+         "iz": []
+        },
+        {
+         "tur": "p",
+         "tr": "Gelen talebe dönüldü mü: mesaj ya da arama geldiğinde ne kadar sürede cevap verildi.",
+         "en": "Was incoming demand answered: when a message or call came in, how long did the reply take.",
+         "iz": []
+        },
+        {
+         "tur": "p",
+         "tr": "Randevu ve hatırlatma: gelmeyen randevu, geri gelmeyen paradır.",
+         "en": "Bookings and reminders: a missed booking is money that does not come back.",
+         "iz": []
+        },
+        {
+         "tur": "p",
+         "tr": "Tekrar gelme ve yorum: hizmet alan kişiye zamanı gelince yeniden ulaşıldı mı, memnun müşteriden yorum istendi mi.",
+         "en": "Coming back and reviews: was the person contacted again when it was time, was a happy customer asked for a review.",
+         "iz": [
+          "kETG9fgX"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "h": [
+      "Ücretsiz program mı, tablo mu, CRM mi",
+      "Free app, spreadsheet or CRM?"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "Başlangıçta hangi aracı kullandığın, neyi takip ettiğinden daha az önemlidir: basit bir tablo da, ücretsiz bir program da yukarıdaki soruları cevaplıyorsa iş görür.",
+       "en": "At the start, which tool you use matters less than what you track: a simple spreadsheet or a free program will do if it answers the questions above.",
+       "iz": []
+      },
+      {
+       "tur": "p",
+       "tr": "Program kaybın yerini kendisi göstermez. Talep reklamdan sonra mı, dönüşte mi, randevuda mı kaçıyor; önce bu bulunur, sonra o adımı takip eden düzen kurulur.",
+       "en": "A program does not show you where the loss is by itself. Is demand leaking after the ad, at the reply, or at the booking? That is found first; then the setup that tracks that step is built.",
+       "iz": [
+        "y7Od6Ha0"
+       ]
+      }
+     ]
+    },
+    {
+     "h": [
+      "Recla bunu senin için nasıl yapar",
+      "How Recla does this for you"
+     ],
+     "bloklar": [
+      {
+       "tur": "p",
+       "tr": "Recla'nın sitesi işi şöyle tarif eder: Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir. Hangisinin kurulacağı teşhiste önerilir.",
+       "en": "Recla's site describes the work like this: Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up. Which one gets built is recommended in the diagnosis.",
+       "iz": [
+        "y7Od6Ha0"
+       ]
+      },
+      {
+       "tur": "p",
+       "tr": "Onayın olmadan dışarı hiçbir mesaj gitmez. Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın. İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
+       "en": "No message goes out without your yes. No passwords. You grant access in your own account and take it back whenever you like. Client results are still zero; the robot records on the site are proxy evidence.",
+       "iz": [
+        "XJUqWH34"
+       ]
+      }
+     ]
+    }
+   ],
+   "sss": [
+    {
+     "q": [
+      "Müşteri takip programı ücretsiz olur mu?",
+      "Can a customer tracking program be free?"
+     ],
+     "tr": "Olur; ücretsiz programlar ve basit tablolar da müşteri listesi tutmaya yeter. Asıl soru ücret değil, programın gelen talebe dönüşü ve tekrar gelmeyi gösterip göstermediğidir.",
+     "en": "Yes; free programs and simple spreadsheets are enough to keep a customer list. The real question is not the price but whether the program shows replies to incoming demand and who comes back.",
+     "iz": []
+    },
+    {
+     "q": [
+      "Müşteri takip programı Excel'de tutulabilir mi?",
+      "Can you keep customer tracking in Excel?"
+     ],
+     "tr": "Evet, müşteri listesi bir tabloda da tutulabilir; ama tablo kendiliğinden hatırlatma göndermez ve mesaja dönmez, bunları biri elle yapmalıdır.",
+     "en": "Yes, a customer list can be kept in a spreadsheet; but a spreadsheet does not send reminders or reply to messages by itself, so someone has to do that by hand.",
+     "iz": []
+    },
+    {
+     "q": [
+      "CRM programı nedir?",
+      "What is a CRM program?"
+     ],
+     "tr": "CRM, müşteri ilişkilerini yönetmek için tutulan kayıttır: kim geldi, ne istedi, kime ne zaman dönüldü, kim tekrar gelecek. Küçük bir işte bu, iyi tutulmuş bir müşteri listesiyle başlar.",
+     "en": "A CRM is the record kept to manage customer relationships: who came in, what they wanted, who got a reply and when, who will come back. In a small business it starts with a well-kept customer list.",
+     "iz": []
+    },
+    {
+     "q": [
+      "Hangi müşteri takip programını seçmeliyim?",
+      "Which customer tracking program should I choose?"
+     ],
+     "tr": "Önce kaybın yerini bul, sonra o adımı takip edeni seç: kayıp dönüşteyse hızlı cevabı, randevudaysa hatırlatmayı gösteren program işine yarar. Bu sayfa belirli bir ürün önermez.",
+     "en": "Find where the loss is first, then pick the one that tracks that step: if the loss is in replies, a program that shows reply speed helps; if it is in bookings, one that shows reminders. This page does not recommend a specific product.",
+     "iz": [
+      "y7Od6Ha0"
+     ]
+    }
+   ],
+   "ilgili": [
+    102,
+    116,
+    101
+   ],
+   "_birebir": [
+    "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.",
+    "Hangisinin kurulacağı teşhiste önerilir.",
+    "Onayın olmadan dışarı hiçbir mesaj gitmez.",
+    "Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın.",
+    "İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
+    "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
+    "Which one gets built is recommended in the diagnosis.",
+    "No message goes out without your yes.",
+    "No passwords. You grant access in your own account and take it back whenever you like.",
+    "Client results are still zero; the robot records on the site are proxy evidence."
+   ],
+   "_sayi_kaynak": {},
+   "_eksen_etiket_eski": [
+    "Takip",
+    "Follow-up"
+   ]
+  }
+ ],
+ "duzeltme": [
+  {
+   "slug": "chatgpt-claude-gemini-perplexity-de-nasil-gorunurum",
+   "h1": {
+    "eski": "ChatGPT, Claude, Gemini ve Perplexity'de işletmem nasıl görünür olur?",
+    "yeni_tr": "ChatGPT SEO: ChatGPT, Claude, Gemini ve Perplexity'de işletmem nasıl görünür olur?",
+    "yeni_en": "ChatGPT SEO: how do I get my business mentioned by ChatGPT, Claude, Gemini and Perplexity?"
+   },
+   "kisa": {
+    "eski": "Dört asistanda görünmenin ortak yolu aynı: asistanın siteleri okuyan robotu (tarayıcısı) siteni okuyabilmeli, siten alıcının sorusuna doğrudan cevap vermeli ve adın başka güvenilir yerlerde de geçmeli. Fark, her asistanın siteni hangi robotla okuduğunda; Gemini ve Google'ın yapay zekâ özeti ise Google aramasının dizininden beslenir. Robotların adları ve ayarları aşağıda motor motor yazılı. Bu robotları robots.txt dosyasında (sitenin hangi robotun nereye girebileceğini söyleyen dosyası) engellersen o asistanın aramasında görünme şansını azaltırsın. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu sayfadaki yöntemi önce kendi sitesinde ölçüyor. 25 Eylül'de Recla'nın sitesine robotların girişi açıktı; yine de 24 ve 25 Eylül ölçümlerinde, soruda adı geçmediğinde altı motorun (dört asistan ve Google aramasının iki yapay zekâ özelliği) hiçbiri Recla'yı anmadı, yani giriş tek başına anılma getirmedi. Yalnız ChatGPT için adım adım cevap [burada](/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim).",
+    "yeni_tr": "ChatGPT SEO ve dört asistanda görünmenin ortak yolu aynı: asistanın siteleri okuyan robotu (tarayıcısı) siteni okuyabilmeli, siten alıcının sorusuna doğrudan cevap vermeli ve adın başka güvenilir yerlerde de geçmeli. Fark, her asistanın siteni hangi robotla okuduğunda; Gemini ve Google'ın yapay zekâ özeti ise Google aramasının dizininden beslenir. Robotların adları ve ayarları aşağıda motor motor yazılı. Bu robotları robots.txt dosyasında (sitenin hangi robotun nereye girebileceğini söyleyen dosyası) engellersen o asistanın aramasında görünme şansını azaltırsın. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu sayfadaki yöntemi önce kendi sitesinde ölçüyor. 25 Eylül'de Recla'nın sitesine robotların girişi açıktı; yine de 24 ve 25 Eylül ölçümlerinde, soruda adı geçmediğinde altı motorun (dört asistan ve Google aramasının iki yapay zekâ özelliği) hiçbiri Recla'yı anmadı, yani giriş tek başına anılma getirmedi. Yalnız ChatGPT için adım adım cevap [burada](/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim).",
+    "yeni_en": "ChatGPT SEO and showing up in all four assistants share the same route: the robot the assistant uses to read sites (its crawler) must be able to read your site, your site must answer the customer's question directly, and your name must appear in other trustworthy places too. The difference is which robot each assistant reads your site with; Gemini and Google's AI Overviews draw on Google's search index. The robots' names and settings are listed engine by engine below. If you block these robots in robots.txt (the file that tells robots where they may go on your site), you reduce your chance of appearing in that assistant's search. Recla (recla.app) is an AI product of PCS Yazılım, and it measures the method on this page on its own site first. On 25 September robots could enter Recla's site; even so, in the 24 and 25 September measurements, when its name was not in the question, none of six engines (four assistants and two AI features of Google Search) mentioned Recla, so access alone did not bring mentions. A step-by-step answer for ChatGPT alone is [here](/cevap/chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim)."
+   },
+   "baslik": "ChatGPT SEO: ChatGPT'de nasıl görünürüm? · Recla",
+   "aciklama": null
+  },
+  {
+   "slug": "llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo",
+   "h1": {
+    "eski": "llms.txt nasıl oluşturulur? Schema, SSS ve tarayıcı erişimiyle teknik GEO",
+    "yeni_tr": "llms.txt nedir, nasıl oluşturulur? Schema, SSS ve tarayıcı erişimiyle teknik GEO",
+    "yeni_en": "What is llms.txt, and how do you create it? Technical GEO with schema, FAQ and crawler access"
+   },
+   "baslik": "llms.txt nedir, nasıl oluşturulur? Teknik GEO · Recla",
+   "aciklama": null,
+   "_not": "kisa değişmez: tanım cümlesini öne taşımak gövdede tekrar bırakır, duzelt() gövdeyi değiştirmiyor"
+  },
+  {
+   "slug": "yapay-zeka-ile-satis-otomasyonu-nasil-kurulur",
+   "h1": {
+    "eski": "Yapay zekâ ile satış otomasyonu nasıl kurulur?",
+    "yeni_tr": "Satış otomasyonu nedir, yapay zekâ ile nasıl kurulur?",
+    "yeni_en": "What is sales automation, and how do you set it up with AI?"
+   },
+   "baslik": "Satış otomasyonu nedir, yapay zekâyla nasıl kurulur? · Recla",
+   "aciklama": null
+  },
+  {
+   "slug": "yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur",
+   "h1": {
+    "eski": "Yapay zekâ otomasyon ajansı nedir, nasıl kurulur?",
+    "yeni_tr": "Yapay zekâ otomasyonu nedir? Otomasyon ajansı nasıl kurulur?",
+    "yeni_en": "What is AI automation, and how do you start an automation agency?"
+   },
+   "kisa": {
+    "eski": "Yapay zekâ otomasyon ajansı, işletmelerin tekrar eden işlerini (alıcıya dönüş, teklif, takip, rapor) yapay zekâ destekli akışlarla kuran hizmet işidir. İyi bir ajans araç değil çözüm satar: önce işi teşhis eder, tek iş için kapsamı yazılı verir, kurar ve sonucu ölçer. Ajans kurmak isteyen için sıra aynı: tek bir sistem seç, kısa bir teklif yaz, ilk işi tanıdık çevrende ücretsiz yapıp sonucunu ölçerek ilk örneğini edin, yaptığın her işin kaydını tut. Recla kendini ajans diye değil, kendi robotlarının inşa ettiği bir yapay zekâ ürünü diye tanıtıyor ve henüz ölçülmüş bir iş ortağı sonucu yok.",
+    "yeni_tr": "Yapay zekâ otomasyonu, tekrar eden işleri (alıcıya dönüş, teklif, takip, rapor) yapay zekâ destekli akışlara devretmektir. Yapay zekâ otomasyon ajansı, işletmelerin tekrar eden işlerini (alıcıya dönüş, teklif, takip, rapor) yapay zekâ destekli akışlarla kuran hizmet işidir. İyi bir ajans araç değil çözüm satar: önce işi teşhis eder, tek iş için kapsamı yazılı verir, kurar ve sonucu ölçer. Ajans kurmak isteyen için sıra aynı: tek bir sistem seç, kısa bir teklif yaz, ilk işi tanıdık çevrende ücretsiz yapıp sonucunu ölçerek ilk örneğini edin, yaptığın her işin kaydını tut. Recla kendini ajans diye değil, kendi robotlarının inşa ettiği bir yapay zekâ ürünü diye tanıtıyor ve henüz ölçülmüş bir iş ortağı sonucu yok.",
+    "yeni_en": "AI automation means handing repeated work (replying to customers, offers, follow-up, reports) to AI-assisted workflows. An AI automation agency is a service business that builds a company's repeating work (replying to customers, offers, follow-up, reporting) into AI-assisted flows. A good agency sells solutions, not tools: it diagnoses the work first, puts the scope for one job in writing, builds it, and measures the result. For someone who wants to start an agency, the order is the same: pick one system, write a short offer, do the first job for free for someone you know and measure the result to get your first example, and keep a record of everything you do. Recla presents itself not as an agency but as an AI product built by its own robots, and it has no measured client results yet."
+   },
+   "baslik": "Yapay zekâ otomasyonu nedir, ajansı nasıl kurulur? · Recla",
+   "aciklama": null
+  },
+  {
+   "slug": "istanbul-yapay-zeka-ajansi",
+   "h1": {
+    "eski": "İstanbul'da yapay zekâ ajansı: kim var, neye bakmalı?",
+    "yeni_tr": "Yapay zekâ ajansı: İstanbul'da kim var, neye bakmalı?",
+    "yeni_en": "AI agency in Istanbul: who is there, and what should you check?"
+   },
+   "baslik": "Yapay zekâ ajansı İstanbul: kim var, neye bakmalı · Recla",
+   "aciklama": null
+  },
+  {
+   "slug": "kucuk-isletmeler-icin-yapay-zeka",
+   "h1": {
+    "eski": "Küçük işletmeler için yapay zekâ: nereden başlanır?",
+    "yeni_tr": "İşletmeler için yapay zekâ: küçük işletme nereden başlar?",
+    "yeni_en": "AI for businesses: where does a small business start?"
+   },
+   "baslik": "İşletmeler için yapay zekâ: nereden başlanır · Recla",
+   "aciklama": null
+  },
+  {
+   "slug": "chatgpt-isletmem-cikmiyor-yapay-zekada-uste-cikmak-icin-ne-yapmaliyim",
+   "h1": {
+    "eski": "ChatGPT'de işletmem çıkmıyor, yapay zekâda üste çıkmak için ne yapmalıyım?",
+    "yeni_tr": "ChatGPT'de işletmem görünmüyor, yapay zekâda üste çıkmak için ne yapmalıyım?",
+    "yeni_en": "My business doesn't show up in ChatGPT. What should I do to come out on top in AI answers?"
+   },
+   "baslik": "ChatGPT'de işletmem görünmüyor, ne yapmalıyım? · Recla",
+   "aciklama": null,
+   "_gerekce": "Arama: 'chatgpt de işletmem çıkmıyor' 0 öneri; 'chatgpt seo' 106'ya verildi (yarışma olmasın). Patron dili K5: görünürlük için patronun fiili 'görünmüyor' (8 cümle, ör. 'sitemin hiçbir yerde görünmediğini'); 'çıkmıyor' 0. EN zaten 'doesn't show up' → değişmez. Ders I8Lbr9v6 'Their words, not yours.'"
+  },
+  {
+   "slug": "musteri-kacagi-teshisi",
+   "h1": {
+    "eski": "Alıcı kaçağı teşhisi nedir, reklamdan sonra kaçan alıcı nasıl bulunur?",
+    "yeni_tr": "Tıklama var, müşteri yok: reklam parası nerede boşa gidiyor?",
+    "yeni_en": "Clicks, no customers: where is your ad money going to waste?"
+   },
+   "baslik": "Tıklama var, müşteri yok: para nerede boşa gidiyor? · Recla",
+   "aciklama": null,
+   "_gerekce": "SM yazım süreci son metni 9 Eki (Patron Dili Ö2 · plan-anlik/20261009-PATRON-DILI-SM-SONUC.md, Kaynak İzi 4/4, [HİPOTEZ+TEST], insider yok): şef 9 Eki 00:5x 'aranan kelimede müşteri olur' → H1/başlık arama yüzünde 'müşteri'; kisa başa tek cümle, bugünkü c7 aynen. Eski gerekçe ('kullanıcının müşteri kuralı geçerli') eskidi.",
+   "kisa": {
+    "eski": "Alıcı kaçağı, reklamın getirdiği ilginin alıcıya dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Alıcı kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar; sonunda başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir iş ortağı sonucu yok.",
+    "yeni_tr": "Reklam tıklanıyor ama müşteri gelmiyorsa, reklama verilen para bir yerde boşa gidiyor. Alıcı kaçağı, reklamın getirdiği ilginin alıcıya dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Alıcı kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar; sonunda başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir iş ortağı sonucu yok.",
+    "yeni_en": "If your ads get clicks but customers don't come, the money spent on ads is going to waste somewhere. A customer leak is interest from your ad that disappears before it turns into a customer: people see the ad and click but don't call, or they call and hear back too late. To find the leak, you look at how many people are left at each step: how many clicked, how many called or filled in a form, how many got a reply. A customer-leak diagnosis looks for the step where that loss happens in a fifteen-minute call; at the end the one project to start with is recommended. Recla (recla.app), an AI product of PCS Yazılım, does this diagnosis; Recla has no measured client result from it yet."
+   }
+  }
+ ],
+ "_dayanak_ek": [
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "124-127",
+   "alinti": "you need search volume. You need people actually searching for the keywords that you're going to be bidding on.",
+   "dayanak": "önce arama var mı (arama hacmi şartı)"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "1476-1485",
+   "alinti": "you super need to do keyword research and define your budget before agreeing to a project because there is a minimum budget you need depending on which keywords you're bidding on.",
+   "dayanak": "bütçe kelime araştırmasından sonra; asgari bütçe kelimeye bağlı"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "1684-1686",
+   "alinti": "we want to make sure we search for keywords in the target location.",
+   "dayanak": "aramayı hedef bölgede ölç"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "1752-1757",
+   "alinti": "When you say high intent keywords, you mean the way, the things that a person who really wants to buy right now is going to search.",
+   "dayanak": "satın almaya yakın (yüksek niyetli) kelime"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "1758-1765",
+   "alinti": "Not like roofs or like what's the difference between an asphalt roof and a metal roof. Like that's lower intent than best roofer near me or whatever.",
+   "dayanak": "merak araması düşük niyet"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "1854-1859",
+   "alinti": "because the more relevant you can make the landing page to the keyword to the ad copy, the higher the conversion rate,",
+   "dayanak": "açılış sayfası kelime ve reklam metniyle uyumlu"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "230-245",
+   "alinti": "when someone searches online for a service, your ad shows up, they click your ad, they go to a landing page, they put in their information or they book an appointment with whatever service you're promoting. And then you're saying that the business owner needs to be able to follow up and ensure those people actually show up and receive the service and actually pay them.",
+   "dayanak": "reklamdan sonraki zincir: sayfa, bilgi, dönüş, gelme, ödeme"
+  },
+  {
+   "kimlik": "CJlRsgNg",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(04) 3. Selling The Future/(03) The Decision Call/(01) Hello, Decision Maker/(09) The Challenge Skill/00-ALTYAZI-en.vtt",
+   "satir": 233,
+   "alinti": "Before we chase volume, I'd like to see where leads are leaking.",
+   "dayanak": "hacimden önce kaçağın yeri"
+  },
+  {
+   "kimlik": "01M4AYG3DXCKGQWAR3FRPYW1YC",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(12) Day 5 - Finding The Bottleneck/00-ALTYAZI-yerel.vtt",
+   "satir": 208,
+   "alinti": "More traffic into a leaky business just leaks faster.",
+   "dayanak": "sızan işe daha çok trafik, daha hızlı sızar"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "124-127",
+   "alinti": "you need search volume. You need people actually searching for the keywords that you're going to be bidding on.",
+   "dayanak": "önce arama var mı (arama hacmi şartı)"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "1476-1485",
+   "alinti": "you super need to do keyword research and define your budget before agreeing to a project because there is a minimum budget you need depending on which keywords you're bidding on.",
+   "dayanak": "bütçe kelime araştırmasından sonra; asgari bütçe kelimeye bağlı"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "1684-1686",
+   "alinti": "we want to make sure we search for keywords in the target location.",
+   "dayanak": "aramayı hedef bölgede ölç"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "1752-1757",
+   "alinti": "When you say high intent keywords, you mean the way, the things that a person who really wants to buy right now is going to search.",
+   "dayanak": "satın almaya yakın (yüksek niyetli) kelime"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "1758-1765",
+   "alinti": "Not like roofs or like what's the difference between an asphalt roof and a metal roof. Like that's lower intent than best roofer near me or whatever.",
+   "dayanak": "merak araması düşük niyet"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "1854-1859",
+   "alinti": "because the more relevant you can make the landing page to the keyword to the ad copy, the higher the conversion rate,",
+   "dayanak": "açılış sayfası kelime ve reklam metniyle uyumlu"
+  },
+  {
+   "kimlik": "jmTJB6AG",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(03) 2 - Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(01) Full Marketing Project Walkthroughs (2026)/(02) FULL GOOGLE SEARCH ADS PROJECT WALKTHROUGH (2026)/02-ALTYAZI-ASR-SES.txt",
+   "satir": "230-245",
+   "alinti": "when someone searches online for a service, your ad shows up, they click your ad, they go to a landing page, they put in their information or they book an appointment with whatever service you're promoting. And then you're saying that the business owner needs to be able to follow up and ensure those people actually show up and receive the service and actually pay them.",
+   "dayanak": "reklamdan sonraki zincir: sayfa, bilgi, dönüş, gelme, ödeme"
+  },
+  {
+   "kimlik": "01M4AYG3DXCKGQWAR3FRPYW1YC",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(12) Day 5 - Finding The Bottleneck/00-ALTYAZI-yerel.vtt",
+   "satir": 208,
+   "alinti": "More traffic into a leaky business just leaks faster.",
+   "dayanak": "sızan işe daha çok trafik, daha hızlı sızar"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": 136,
+   "alinti": "content, social media, local search, ads, referrals, word of mouth.",
+   "dayanak": "alıcının geldiği yollar"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "139-142",
+   "alinti": "booking, instant reply, reminders, rebooking, a customer list, CRM, review requests.",
+   "dayanak": "geldikten sonra tutan katman"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "52-58",
+   "alinti": "Someone messages the barber's Instagram asking how much for a skin fade. The barber sees it four hours later and by then that person already booked somewhere else.",
+   "dayanak": "Instagram mesajına geç dönüş = kayıp"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": 61,
+   "alinti": "And that empty slot is money the barber is not getting back.",
+   "dayanak": "gelmeyen randevu geri gelmeyen para"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "76-82",
+   "alinti": "A customer list. Most barbers have no clue who their customers even are. No names, no numbers. A simple CRM that captures who walks in? That's another offer. And once they've got that list, half the other system got easier.",
+   "dayanak": "müşteri listesi / basit CRM"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "37-40",
+   "alinti": "Let's say referrals. The barber's best customers all have mates who need a haircut. A simple reefer, a mate system that rewards people for bringing someone in.",
+   "dayanak": "tavsiye düzeni"
+  },
+  {
+   "kimlik": "I8Lbr9v6",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(02) 1 - Strategic Marketing Bootcamp/(01) Strategic Marketing Bootcamp/(01) Act 1 - The Gap/(03) The Market Walk/00-SAYFA.json",
+   "satir": 304,
+   "alinti": "When your copy matches the language they already use in their own heads, it does not feel like marketing.",
+   "dayanak": "alıcının kendi kelimesi"
+  },
+  {
+   "kimlik": "XRBKfcUR",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(02) 1 - Strategic Marketing Bootcamp/(01) Strategic Marketing Bootcamp/(02) Act 2 - The Ammunition /(01) The CIA Method/02-ALTYAZI-ASR-SES.txt",
+   "satir": "112-113",
+   "alinti": "You want to know if they did any research, how they search, what keywords they used in Google or AI to try and solve this problem",
+   "dayanak": "alıcıya nasıl, hangi kelimeyle aradığını sor"
+  },
+  {
+   "kimlik": "01M4AYG3DXCKGQWAR3FRPYW1YC",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(12) Day 5 - Finding The Bottleneck/00-ALTYAZI-yerel.vtt",
+   "satir": 208,
+   "alinti": "More traffic into a leaky business just leaks faster.",
+   "dayanak": "sızan işe daha çok trafik, daha hızlı sızar"
+  },
+  {
+   "kimlik": "01M4AYG3DXCKGQWAR3FRPYW1YC",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(12) Day 5 - Finding The Bottleneck/00-ALTYAZI-yerel.vtt",
+   "satir": 208,
+   "alinti": "More traffic into a leaky business just leaks faster.",
+   "dayanak": "sızan işe daha çok trafik, daha hızlı sızar"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": 136,
+   "alinti": "content, social media, local search, ads, referrals, word of mouth.",
+   "dayanak": "alıcının geldiği yollar"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "139-142",
+   "alinti": "booking, instant reply, reminders, rebooking, a customer list, CRM, review requests.",
+   "dayanak": "geldikten sonra tutan katman"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "52-58",
+   "alinti": "Someone messages the barber's Instagram asking how much for a skin fade. The barber sees it four hours later and by then that person already booked somewhere else.",
+   "dayanak": "Instagram mesajına geç dönüş = kayıp"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": 61,
+   "alinti": "And that empty slot is money the barber is not getting back.",
+   "dayanak": "gelmeyen randevu geri gelmeyen para"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "76-82",
+   "alinti": "A customer list. Most barbers have no clue who their customers even are. No names, no numbers. A simple CRM that captures who walks in? That's another offer. And once they've got that list, half the other system got easier.",
+   "dayanak": "müşteri listesi / basit CRM"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "37-40",
+   "alinti": "Let's say referrals. The barber's best customers all have mates who need a haircut. A simple reefer, a mate system that rewards people for bringing someone in.",
+   "dayanak": "tavsiye düzeni"
+  },
+  {
+   "kimlik": "I8Lbr9v6",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(02) 1 - Strategic Marketing Bootcamp/(01) Strategic Marketing Bootcamp/(01) Act 1 - The Gap/(03) The Market Walk/00-SAYFA.json",
+   "satir": 304,
+   "alinti": "When your copy matches the language they already use in their own heads, it does not feel like marketing.",
+   "dayanak": "alıcının kendi kelimesi"
+  },
+  {
+   "kimlik": "XRBKfcUR",
+   "dosya": "Masters/strategic-marketing/Live-Captions&Screens/Strategic Marketing/(02) 1 - Strategic Marketing Bootcamp/(01) Strategic Marketing Bootcamp/(02) Act 2 - The Ammunition /(01) The CIA Method/02-ALTYAZI-ASR-SES.txt",
+   "satir": "112-113",
+   "alinti": "You want to know if they did any research, how they search, what keywords they used in Google or AI to try and solve this problem",
+   "dayanak": "alıcıya nasıl, hangi kelimeyle aradığını sor"
+  },
+  {
+   "kimlik": "CJlRsgNg",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(04) 3. Selling The Future/(03) The Decision Call/(01) Hello, Decision Maker/(09) The Challenge Skill/00-ALTYAZI-en.vtt",
+   "satir": 233,
+   "alinti": "Before we chase volume, I'd like to see where leads are leaking.",
+   "dayanak": "hacimden önce kaçağın yeri"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": 136,
+   "alinti": "content, social media, local search, ads, referrals, word of mouth.",
+   "dayanak": "alıcının geldiği yollar"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "139-142",
+   "alinti": "booking, instant reply, reminders, rebooking, a customer list, CRM, review requests.",
+   "dayanak": "geldikten sonra tutan katman"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "52-58",
+   "alinti": "Someone messages the barber's Instagram asking how much for a skin fade. The barber sees it four hours later and by then that person already booked somewhere else.",
+   "dayanak": "Instagram mesajına geç dönüş = kayıp"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": 61,
+   "alinti": "And that empty slot is money the barber is not getting back.",
+   "dayanak": "gelmeyen randevu geri gelmeyen para"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "76-82",
+   "alinti": "A customer list. Most barbers have no clue who their customers even are. No names, no numbers. A simple CRM that captures who walks in? That's another offer. And once they've got that list, half the other system got easier.",
+   "dayanak": "müşteri listesi / basit CRM"
+  },
+  {
+   "kimlik": "01M3VY7TSGCC1QSFKYE5HAVSZN",
+   "dosya": "Masters/ai-automation/Live-Captions&Screens/AI Automation/(05) 4. Installing The Current AI Awareness Cycle/(08) AI Strategic Bootcamp/(01) The Infinite Opportunity Machine/(06) Day 2 - Before & After The Website/00-ALTYAZI-yerel.vtt",
+   "satir": "37-40",
+   "alinti": "Let's say referrals. The barber's best customers all have mates who need a haircut. A simple reefer, a mate system that rewards people for bringing someone in.",
+   "dayanak": "tavsiye düzeni"
+  }
+ ],
+ "_kalir": [
+  {
+   "slug": "geo-araclari-ve-hizmetleri-karsilastirma",
+   "karar": "KALIR (değişiklik 0)",
+   "gerekce": "Arama: 'geo araçları' 0 öneri, tabloda yakın biçim yok; 'geo hizmeti' 109'da, 'geo nedir' 105'te. Patron dili: GEO/yapay zekâ 0 cümle. Ölçülmüş daha iyi biçim YOK; değiştirmek tahmin olur. Yeniden ölçüm: 'en iyi geo aracı' / 'yapay zeka görünürlük aracı' kökleri."
+  },
+  {
+   "slug": "ogrenciyim-yapay-zeka-ajanlariyla-ilk-musterimi-nasil-bulurum",
+   "karar": "KALIR (değişiklik 0)",
+   "gerekce": "Arama: 'yapay zeka ile ilk müşteri' 0; yakın ölçülen biçimler ('müşteri nasıl bulunur', 'yapay zeka ile müşteri bulma') işletme sahibine konuşan yeni 116'ya verildi; kitle dışı öğrenci sayfası aynı sorguda yarışırsa 116 zayıflar [TÜRETİLDİ]. Patron dilinde 'öğrenci' 1 ilgisiz cümle. 8 Eki 'şu an/henüz' metni ayrı iş (magician.json 8.3)."
+  }
+ ],
+ "_patron_dili": "Bilinc/orkestra/plan-anlik/20261009-PATRON-DILI/kosu/01-elle (648 cümle; 'müşteri' 157 · 'alıcı' 0 · 'yapay zeka' 0)"
+}

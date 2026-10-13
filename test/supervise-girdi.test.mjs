@@ -22,12 +22,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const KUR = path.join(KOK, 'tools', 'kur');
-const KILIT = path.join(KOK, 'test', 'kilit', 'supervise-girdi.sha256');
-const TABLO = path.join(KOK, 'test', 'kilit', 'supervise-girdi-envanter.md');
-const DENETIM = path.join(KOK, 'test', 'kilit', 'supervise-ozet-denetim.txt');
+const KUR = path.join(KOK, k22Eski('tools'), 'kur');
+const KILIT = path.join(KOK, k22Eski('test'), 'kilit', 'supervise-girdi.sha256');
+const TABLO = path.join(KOK, k22Eski('test'), 'kilit', 'supervise-girdi-envanter.md');
+const DENETIM = path.join(KOK, k22Eski('test'), 'kilit', 'supervise-ozet-denetim.txt');
 const ortam = (ek = {}) => { const e = { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...ek }; if (!('RECLA_HEDEF' in ek)) delete e.RECLA_HEDEF; return e; };
 const kos = (args, ek = {}) => spawnSync('python3', [path.join(KUR, 'kur_musteri.py'), ...args], { cwd: KOK, encoding: 'utf8', timeout: 900000, env: ortam(ek) });
 const py = (kod, ek = {}) => spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(KUR)}); import kur_musteri as K\n${kod}`],

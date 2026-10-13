@@ -1,0 +1,41 @@
+{
+  "kod": "karsilastirma",
+  "sayfalar": [
+    {
+      "yol": "/karsilastirma",
+      "baslik": "Karşılaştırma",
+      "dosya": "karsilastirma/index.html",
+      "ust_menu": false,
+      "app_menu": false,
+      "sitemap": false,
+      "alt_bilgi": true
+    }
+  ],
+  "rewrite": [],
+  "vercelignore": {
+    "karar": "çıkar",
+    "satirlar": ["karsilastirma/"],
+    "not": "B34: /karsilastirma yayına girer (telefondan açılır bağlantı, anayasa kural 9). Sayfa durağan: betik 0, seçici 0, ?palet/?alt/?tema 0, iframe 0. #FF0033 · #E0002E yalnız 'Eski prototip rengi' örnek kutusunda (karşılaştırma belgesi; yeni tasarımda 0). Eski 180 görsel ve galeri.json yayın dışına taşındı (tools/kur/_onceki/, zaten .vercelignore kapsamında). palet/ ve pb/ satırları KALIR."
+  },
+  "alt_bilgi": {
+    "metin": "Karşılaştırma",
+    "href": "/karsilastirma",
+    "yer": "her sayfanın alt bilgisi, küçük bağ; üst menü ve /app menüsü 0 (B34)"
+  },
+  "ortak_blok_haric": {
+    "dosya": "karsilastirma/index.html",
+    "not": "Ortak üreticiler (kur_birlesik · kur_pb_v2_site · kur_ppb · kur_beyin_her_yer · asistan) bu sayfaya <!--rc-proto--> ve benzeri blok BASMAZ: o blok /karsilastirma'da ?palet= okur ve şerit seçicilerini getirir (A20, V11). Sayfa kendi sade başlığıyla (logo · Ana sayfa · /app) gezinir. test/kars-duragan.test.mjs 'durağan' sınaması basılırsa KALDI verir."
+  },
+  "renk_kapisi": {
+    "muaf": ".ornek-renk (renk örneği kutuları) ve img (ekran görüntüleri)",
+    "gerekce": "Sayfanın işi eski/mevcut/yeni renkleri yan yana göstermek; kutu ve görsel ölçülen rengi belge olarak taşır. Öteki her görünen renk izinli kümede (test/kars-duragan.test.mjs renk sınaması, 375/1280 × açık/koyu)."
+  },
+  "yeniden_uretim": [
+    "node tools/kur/kars_duragan_cek.mjs            (mevcut = canlı recla.app GET · güncel = bu ağaç · fiyat · zincir)",
+    "python3 test/kanit/karsilastirma/ocr.py test/kanit/karsilastirma/ocr.json karsilastirma/gorsel/*.webp",
+    "python3 tools/kur/kur_tek_kars.py && python3 tools/kur/kur_tek_kars.py --sina",
+    "node --test --test-timeout=300000 test/kars-duragan.test.mjs test/tek-kars.test.mjs"
+  ],
+  "birlestirmeden_sonra": "Güncel sütun birleşik uçtan yeniden çekilir (node tools/kur/kars_duragan_cek.mjs --yalniz guncel ve --yalniz ek), OCR yenilenir, sayfa yeniden basılır; yoksa güncel sütun e-* dallarının birleşiminden önceki prototip/tek'i gösterir.",
+  "not": "kur_tek_onarim.py zinciri kur_tek_kars.py --surum çağırmayı sürdürebilir: --surum kabul edilir ama sürüm kimliği sayfaya yazılmaz (gizlilik). Eski seçicili üretici: tools/kur/kur_tek_kars.py.onceki-20261002-e."
+}

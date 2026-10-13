@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Recla işareti: harfsiz dik üçgen, dik açı sol altta (index.html başlığındaki polygon 2,1 2,4 5,4 biçimi). Kutu ortada, dört kenar boşluğu eşit; köşeler merkezden 0,44 kenar uzaklıkta. Saydam zemin. Renk C85A3A = site vurgusu ve başlık üçgeni (kullanıcı 25 Eyl 19:39 "site vurgusuna dokunma"; kaynak marka/recla-ucgen-1024.svg). Site simgelerinin tek kaynağı: tools/kur/kur_logo.py buradan basar. -->
+  <!-- Recla işareti: harfsiz dik üçgen, dik açı sol altta (index.html başlığındaki polygon 2,1 2,4 5,4 biçimi). Kutu ortada, dört kenar boşluğu eşit; köşeler merkezden 0,44 kenar uzaklıkta. Saydam zemin. Renk C85A3A = başlık üçgeniyle aynı site işareti (P0 paleti; kaynak marka/recla-ucgen-1024.svg). Biçim: kullanıcı 28 Eyl 00:04 "Recla nın logosu bizim üçgen var ya yatay üçgen o olacak". Site simgelerinin tek kaynağı: tools/kur/kur_logo.py buradan basar. -->
   <polygon points="96.7,96.7 96.7,415.3 415.3,415.3" fill="#C85A3A"/>
 </svg>

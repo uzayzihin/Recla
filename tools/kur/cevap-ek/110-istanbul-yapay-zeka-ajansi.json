@@ -104,7 +104,7 @@
        },
        {
         "tur": "p",
-        "tr": "[Tasaahil](https://www.tasaahil.com/): İstanbul merkezli olduğunu yazan yapay zekâ otomasyon ajansı; WhatsApp, randevu ve müşteri hizmeti ajanları kuruyor, Türkiye ve Körfez ülkelerinde çalışıyor. Ondan fazla işletmeyi otomatikleştirdiğini ve bir İstanbul seyahat firmasında destek iş yükünü yaklaşık yarıya indirdiğini yazıyor.",
+        "tr": "[Tasaahil](https://www.tasaahil.com/): İstanbul merkezli olduğunu yazan yapay zekâ otomasyon ajansı; WhatsApp, randevu ve destek hattı ajanları kuruyor, Türkiye ve Körfez ülkelerinde çalışıyor. Ondan fazla işletmeyi otomatikleştirdiğini ve bir İstanbul seyahat firmasında destek iş yükünü yaklaşık yarıya indirdiğini yazıyor.",
         "en": "[Tasaahil](https://www.tasaahil.com/): an AI automation agency that says it is based in Istanbul; it builds WhatsApp, booking and customer-service agents and works in Türkiye and the Gulf countries. It says it has automated more than ten businesses and cut the support workload of an Istanbul travel firm by about half.",
         "iz": []
        },
@@ -240,8 +240,8 @@
      "Ne kadar tutar?",
      "How much does it cost?"
     ],
-    "tr": "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
-    "en": "The price of the Starter and of the subscription is given in the call, after the scope is written. Without the scope a price means nothing, so there are no prices on this page.",
+    "tr": "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.",
+    "en": "The price of the Starter and of the subscription is given in the call, after the scope is written. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -265,8 +265,8 @@
   ]
  },
  "birebir": [
-  "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-  "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
+  "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.",
   "İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
   "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
   "Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",
@@ -274,7 +274,7 @@
   "Tüzel ad: PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (kuruluş 2021)",
   "Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL",
   "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter."
- ],
+],
  "sayi_kaynak": {
   "26": "tarih: rakip/araç sayfalarının okunduğu gün (26 Eyl 2026, curl) · bu taslak",
   "25": "(var) + Google öneri ölçümü 25 Eyl 23:57 (03-HACIM-SECIM.jsonl) + Semrush '25 custom prompts' (semrush.com/pricing/ai)",
@@ -296,7 +296,7 @@
  "k51_alinti": [
   {
    "kaynak": "Tasaahil",
-   "metin": "[Tasaahil](https://www.tasaahil.com/): İstanbul merkezli olduğunu yazan yapay zekâ otomasyon ajansı; WhatsApp, randevu ve müşteri hizmeti ajanları kuruyor, Türkiye ve Körfez ülkelerinde çalışıyor."
+   "metin": "[Tasaahil](https://www.tasaahil.com/): İstanbul merkezli olduğunu yazan yapay zekâ otomasyon ajansı; WhatsApp, randevu ve destek hattı ajanları kuruyor, Türkiye ve Körfez ülkelerinde çalışıyor."
   },
   {
    "kaynak": "Remova Tech",

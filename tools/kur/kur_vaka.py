@@ -24,6 +24,8 @@ KAPILAR (biri düşerse HİÇBİR sayfa yazılmaz, çıkış kodu 0 değil):
 
 Sınama: `python3 tools/kur/kur_vaka.py --sina` kırmızı ve yeşil örnekler, geçici dizinde ($/Bilinc'e yazmaz).
 """
+from kur_ortak import ortak_alt as _ortak_alt, MENU_JS as _MENU_JS   # R4 ortak gezinme
+import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22
 import os, sys, re, json, html, shutil, pathlib, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from kur_ortak import (KAYIT_BASLIK, kayit_yolu, meta, kafa, KIM, HAREKET, k, ust, giris, JS_ISARET, ld, KURUM, Metin, DEPO, _AY,
@@ -452,7 +454,7 @@ def sayfa_html(v, slug, adli, c):
     bas = meta(url, "index,follow", attr(title), attr(desc), attr(ogt)).replace(
         '<meta property="og:locale:alternate" content="en_US">', "")
     doc = (bas + kafa(attr(title), attr(desc), VAKA_CSS) + ld(sayfa=sayfa_d, ekstra=[iz_d])
-      + "</head><body>" + JS_ISARET + '<main class="sayfa">' + ust(m)
+      + "</head><body>" + JS_ISARET + '<main class="sayfa">' + ust(m, tr_en=False)   # R4: vaka TR sayfası, dil betiği yok
       + '<nav class="iz" aria-label="Sayfa yolu"><ol><li><a href="/">recla.app</a></li>'
         '<li><a href="/robots">robotlar</a></li>'
         '<li><a href="' + kayit_yolu("kurulum") + '">' + esc(KAYIT_BASLIK["kurulum"][0]) + '</a></li>'
@@ -466,7 +468,7 @@ def sayfa_html(v, slug, adli, c):
       + "</section>" + bolumler
       + '<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · '
         '<a href="/iletisim">İletişim</a><br>%s</p>' % (KURUM["mail"], kunye())
-      + "</main>"
+      + "</main>" + _ortak_alt(kendi="/vaka") + "<script>\n" + _MENU_JS + "\n</script>\n"
       + "<script>\n" + KIM + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n</body></html>")
     import kur_ortak as _O
     doc, _ = _O.sayfa_ayikla(doc, "vaka")      # ölü CSS 0 (F7 öz-denetim 1. tur K2)
@@ -692,10 +694,10 @@ def _bas(url, title, desc, sayfa_d, iz_d, govde, ek=None):
         '<meta property="og:locale:alternate" content="en_US">', "")
     m = Metin()
     doc = (bas + kafa(attr(title), attr(desc), VAKA_CSS + DIZIN_CSS) + ld(sayfa=sayfa_d, ekstra=[iz_d] + (ek or []))
-           + "</head><body>" + JS_ISARET + '<main class="sayfa">' + ust(m) + govde
+           + "</head><body>" + JS_ISARET + '<main class="sayfa">' + ust(m, tr_en=False, kendi=url if url.startswith("/") else None) + govde
            + '<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · <a href="/iletisim">İletişim</a><br>%s</p>'
              % (KURUM["mail"], kunye())
-           + "</main><script>\n" + KIM + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n</body></html>")
+           + "</main>" + _ortak_alt(kendi=url if url.startswith("/") else None) + "<script>\n" + _MENU_JS + "\n</script>\n<script>\n" + KIM + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n</body></html>")
     import kur_ortak as _O
     return _O.sayfa_ayikla(doc, url)[0]
 
@@ -779,10 +781,10 @@ def geo_html(ana, robots, vaka):
                                        "çıkarılmış vakası yayında.")
     kaynak = _cumle(robots, "/robots", "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında "
                                        "işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.")
-    # Zincir vaka (29 Eyl 19:11, "ucretsiz yok artik"): /'un "Ne kadar tutar?" cevabı değişti; alıntı birebir onu izler.
-    # Teşhis metni (29 Eyl 21:40, "derslerın talimatlari karar versin"): cevap teşhis cümlesiyle başlar (TEK KAYNAK teshis_metin.py).
-    from teshis_metin import TESHIS_TR
-    ucret = _cumle(ana, "/", TESHIS_TR + " Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+    # /'un SSS fiyat cevabı (ücretsiz yalnız teşhis; abonelik kârdan pay, en az 5.000 $/ay).
+    # Onarım 2 (5 Eki): / artık tek fiyat satırını taşıyor (kur_anasayfa_e.FIYAT_TR; C7 · A14 tek kaynak); eski SSS cümlesi sayfada yok → dizin duruyordu
+    import kur_anasayfa_e as ke
+    ucret = _cumle(ana, "/", ke.FIYAT_TR)
     secim = _cumle(ana, "/", "Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde "
                              "birlikte seçilir.")
     for ad, rz in (("Yapay zekâ görünürlüğü teşhisi", "kurulu"), ("Yapay zekâya kaynak olmak", "inşa ediliyor")):
@@ -825,7 +827,7 @@ def geo_html(ana, robots, vaka):
                '<p>%s %s</p>'
                '<p class="vk-cta"><a class="pill" href="/#teshis-formu">%s</a></p>'
                '<p class="not">Bütün vakalar: <a href="/vaka">vakalar</a>. Robotların bugünkü durumu: <a href="/robots">robotlar</a>.</p></section>'
-               % (esc(ucret), k("01M1W064", "Bodmxk4H", "CS Sales L11", "01M2DHQV"), esc(secim), k("ahzoaYx8", "VD3XtFoP"), esc(TESHIS_CTA)))
+               % (esc(ucret), k("01M1W064", "Bodmxk4H", "01M2DHQV"), esc(secim), k("ahzoaYx8", "VD3XtFoP"), esc(TESHIS_CTA)))
     sayfa_d = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc, "inLanguage": "tr",
                "isPartOf": {"@id": SITE + "/#site"}, "publisher": {"@id": SITE + "/#kurum"}, "breadcrumb": {"@id": url + "#iz"},
                "primaryImageOfPage": KURUM["gorsel"], "about": {"@id": url + "#hizmet"}}
@@ -900,10 +902,13 @@ def dizin_uret(hedef=None, kaynak=None, sessiz=False):
     for yol, doc in plan.items():
         dizin_kapilari(doc, kaynak, str(yol), {y.as_posix(): d for y, d in plan.items()})
     xml = dizin_sitemap(kaynak, plan)            # okunan harita kaynaktan, yazılan hedefe (RECLA_HEDEF boş dizin olabilir)
-    for yol, doc in plan.items():
-        (hedef / yol).parent.mkdir(parents=True, exist_ok=True)
-        (hedef / yol).write_text(doc, encoding="utf-8")
-    (hedef / "sitemap.xml").write_text(xml, encoding="utf-8")
+    gercek = hedef.resolve() == pathlib.Path(DEPO).resolve()
+    for yol, doc in plan.items():   # KA22: gerçek kökte dizin ve /geo eski düzende → old/ (kökteki yeni sayfa ezilmez); sahnede eski ad
+        y = K22.yol(hedef, str(yol)) if gercek else hedef / yol
+        y.parent.mkdir(parents=True, exist_ok=True)
+        y.write_text(doc, encoding="utf-8")
+    if not gercek:   # KA22 · DKS §V V1: canlı sitemap yalnız site_harita.py'den; sahne/geçici köke yazılır
+        (hedef / "sitemap.xml").write_text(xml, encoding="utf-8")
     if not sessiz:
         print("kur_vaka --dizin: %s (%d vaka) · %s · sitemap %s" % (DIZIN_CIKTI, len(vakalar), GEO_CIKTI, " ".join(DIZIN_HARITA)))
     return plan
@@ -941,11 +946,20 @@ def dizin_sina():
 
     def kopya(t):
         for a in ("index.html", "robots.html", "kvkk.html", "iletisim.html", "sitemap.xml"):
-            shutil.copy(kok / a, t / a)
+            shutil.copy(K22.yol(kok, a), t / a)   # KA22: eski şablon sayfaları old/'dan, sahnede eski adlarıyla
         shutil.copytree(kok / "vaka", t / "vaka")
         (t / "vaka" / "index.html").unlink(missing_ok=True)
         (t / "geo").mkdir(exist_ok=True)
         (t / "geo" / "index.html").write_text("", encoding="utf-8")
+        # R4: ortak başlık/alt bilgi SITE_HARITA'nın her yoluna bağlanır; ic_baglanti_kapisi hepsinin dosyasını ister
+        from kur_ortak import SITE_HARITA
+        for y, *_ in SITE_HARITA:
+            if y in ("/vaka", "/geo"):                              # sınanan iki sayfa: basımın kendisi yazar
+                continue
+            for a in ([y.strip("/") + ".html", y.strip("/") + "/index.html"] if y.strip("/") else []):
+                if (kok / a).is_file() and not (t / a).exists():
+                    (t / a).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(kok / a, t / a)
 
     def degistir(t, yol, eski, yeni):
         p = t / yol
@@ -962,7 +976,7 @@ def dizin_sina():
 
     kirmizi = [
         ("/ görünürlük cümlesi değişti", "index.html", "kendisi taşıyan robot henüz hazır değil", "kendisi taşıyan robot hazır"),
-        ("/ ücret cümlesi değişti", "index.html", "Teşhis görüşmesi ücretsizdir;", "Teşhis 100 dolar;"),
+        ("/ ücret cümlesi değişti", "index.html", "en az 5.000 $/ay. Ölçülen", "en az 100 $/ay. Ölçülen"),
         ("/robots teşhis rozeti değişti", "robots.html",
          re.compile(r'(<span data-i18n="k\d+">Yapay zekâ görünürlüğü teşhisi</span></div><span class=)"durum kurulu"(><span data-i18n="k\d+">)kurulu</span>'),
          r'\1"durum"\2inşa ediliyor</span>'),
@@ -981,6 +995,8 @@ def dizin_sina():
             sm0 = (t / "sitemap.xml").read_bytes()
             if eski is None:
                 (t / yol).unlink()
+                if yol.endswith(".html") and (t / yol[:-5] / "index.html").is_file():   # KA22: aynı adres kök dizin biçiminde de sunulur
+                    (t / yol[:-5] / "index.html").unlink()
             else:
                 try:
                     degistir(t, yol, eski, yeni)

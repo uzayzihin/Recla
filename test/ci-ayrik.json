@@ -1,0 +1,69 @@
+{
+  "_not": "CI'da koşmayan test dosyaları. Her satırda neden (depo-disi-disk · tarayici) ve ölçülmüş gerekçe. Ölçüm 3 Eki 01:1x: 62/62 yerel koşu + CI koşulu (HOME boş · RECLA_OLCUM_KOK boş · dış ağ kapalı) dosya başına; SONUC: Bilinc/orkestra/plan-anlik/20261002-TEST-SAGLIK-SONUC.md.",
+  "dosyalar": {
+    "app-v2-tarayici.test.mjs": {
+      "neden": "tarayici",
+      "gerekce": "~/Library/Caches/ms-playwright chrome-headless-shell ister; yoksa 2 test atlanır (yerel: 2 atlandı)"
+    },
+    "cevap-sayfalari.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "Masters ham ders kökü ve Robotlar/kurulum/kayit ölçüm dosyası ister (CI koşulu 7 kırmızı, yerel yeşil)"
+    },
+    "k51-tek-anlam.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "bas.py/kur_cerceve.py → kur_ortak.olcum() Documents/$/Robotlar skill sayısını okur (yerel: diskte 19, kayıtlı 16 → 6 kırmızı)"
+    },
+    "kucukler.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "kur_cerceve/kur_vaka basımı kur_ortak.olcum() ister (yerel 2 kırmızı, aynı sebep)"
+    },
+    "portal-uretici.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "üretici sınaması + bayt eşitliği kur_ortak.olcum() ister (yerel 2 kırmızı)"
+    },
+    "pzt-sayfalar.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "kur_vaka/vaka-geo/supervise basımı kur_ortak.olcum() ister (yerel 3 kırmızı)"
+    },
+    "robot-hareket.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "sayfa üreticisi --sina kur_ortak.olcum() ister (yerel temiz klasörde 31 geçti · 1 kırmızı, 4,3 dk)"
+    },
+    "robot-kalici-sayfa.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "sayfa.py kur_log → kur_ortak içe aktarılırken olcum() koşar (yerel 4 ERROR)"
+    },
+    "robots-tanim-sinif.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "envanter.py --sina kur_ortak.olcum() ister (yerel 1 kırmızı)"
+    },
+    "sayfa-tarihi.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "kur_cerceve --tarih-denetle/--tarih-sina kur_ortak.olcum() ister (yerel 2 kırmızı)"
+    },
+    "supervise-defter.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "'ORTAM KIRMIZI (4): RECLA_OLCUM_KOK klasör değil' (CI koşulu 6 kırmızı, yerel yeşil)"
+    },
+    "supervise-girdi.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "'ORTAM KIRMIZI (4): RECLA_OLCUM_KOK klasör değil' (CI koşulu 9 kırmızı, yerel yeşil)"
+    },
+    "supervise-kilit.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "Bilinc/recla/kararlar-22eyl teklif dosyası ister (CI koşulu 15 kırmızı, yerel yeşil)"
+    },
+    "supervise-prototip.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "yerel: üretici kur_ortak.olcum() 'diskte 19, kayıtlı 16' ile 2 kırmızı; CI koşulunda kaynak yok diye 3 test atlanıyor, ölçülen bir şey kalmıyor"
+    },
+    "teshis-metni.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "kur_zincir.py --sina: yerelde 'diskte 19, kayıtlı 16', CI koşulunda 'BEKLEYEN_SKILL bayat … diskte yok' (1 kırmızı)"
+    },
+    "zincir-vaka.test.mjs": {
+      "neden": "depo-disi-disk",
+      "gerekce": "kur_zincir.py --sina, teshis-metni ile aynı (1 kırmızı yerel + CI koşulu)"
+    }
+  }
+}

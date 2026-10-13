@@ -1,0 +1,105 @@
+{
+ "ekran": [
+  "ana-375-acik.png",
+  "developers-375-acik.png",
+  "ana-375-koyu.png",
+  "developers-375-koyu.png",
+  "ana-1280-acik.png",
+  "developers-1280-acik.png",
+  "ana-1280-koyu.png",
+  "developers-1280-koyu.png"
+ ],
+ "renk": [],
+ "bag": [
+  {
+   "ad": "ana",
+   "h": "/vaka/danismanlik-gorunurluk",
+   "s": 200,
+   "not": ""
+  },
+  {
+   "ad": "ana",
+   "h": "/robots/hareket",
+   "s": 200,
+   "not": ""
+  },
+  {
+   "ad": "ana",
+   "h": "/cevaplar",
+   "s": 200,
+   "not": ""
+  },
+  {
+   "ad": "ana",
+   "h": "/vaka/recla-geo",
+   "s": 200,
+   "not": ""
+  },
+  {
+   "ad": "ana",
+   "h": "/developers",
+   "s": 200,
+   "not": ""
+  },
+  {
+   "ad": "developers",
+   "h": "/#teshis-formu",
+   "s": 200,
+   "not": ""
+  },
+  {
+   "ad": "developers",
+   "h": "/#sss",
+   "s": 200,
+   "not": ""
+  },
+  {
+   "ad": "developers",
+   "h": "/llms.txt",
+   "s": 200,
+   "not": ""
+  },
+  {
+   "ad": "developers",
+   "h": "/sitemap.xml",
+   "s": 200,
+   "not": ""
+  },
+  {
+   "ad": "developers",
+   "h": "/cevaplar",
+   "s": 200,
+   "not": ""
+  },
+  {
+   "ad": "developers",
+   "h": "/robots/hareket.json",
+   "s": 200,
+   "not": "rewrite → canlı GET"
+  },
+  {
+   "ad": "developers",
+   "h": "/robots.txt",
+   "s": 200,
+   "not": ""
+  }
+ ],
+ "hata": [],
+ "tasma": [],
+ "en": {
+  "cevap1": "The diagnosis call is free. The monthly subscription is $5,000, paid month to month. In the diagnosis we work out what this amount means for your business, with your own numbers.",
+  "tarih": "2 October 2026",
+  "on": "Last updated: "
+ },
+ "cip": {
+  "ana": {
+   "toplam": 12,
+   "bagsiz": []
+  },
+  "developers": {
+   "toplam": 3,
+   "bagsiz": []
+  }
+ },
+ "bagKotu": 0
+}

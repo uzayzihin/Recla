@@ -3,23 +3,23 @@
 :root {
   --gold: #C85A3A;
   --gold-metin: #A03F24;
-  --gold-dark: #A8482C;
-  --gold-soft: #F3DCD3;
+  --gold-dark: #A03F24;
+  --gold-soft: #F0EFEC;
   --bg: #F6F4EF;
   --surface: #FCFBF8;
   --ink: #1E1D1A;
   --muted: #5B564F;
-  --hairline: rgba(30,23,20,0.10);
-  --hairline-2: rgba(30,23,20,0.06);
+  --hairline: rgba(30,29,26,0.10);
+  --hairline-2: rgba(30,29,26,0.06);
   --green: #1F7A3A;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #262626;
   --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
   --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
 } }
 :root[data-theme="dark"] {
-  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #4A2A20;
+  --gold: #E07A57; --gold-metin: #F0A188; --gold-dark: #C85A3A; --gold-soft: #262626;
   --bg: #1B1A17; --surface: #232220; --ink: #F6F4EF; --muted: #A9A69C;
   --hairline: rgba(246,244,239,0.12); --hairline-2: rgba(246,244,239,0.07); --green: #6FC48A;
 }
@@ -193,7 +193,7 @@ footer.rc-legal__foot {
 }
 
 /* --- Ortak çerçeve: marka işareti + wordmark. Landing ile aynı işaret ve alt metin. --- */
-.rc-mark { width: 16px; height: 23px; flex: none; color: var(--gold); }
+.rc-mark { width: 16px; height: 23px; flex: none; color: var(--ink); }
 .rc-legal__brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
 .rc-legal__brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .rc-legal__brand-text b { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }

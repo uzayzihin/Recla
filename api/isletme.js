@@ -30,7 +30,7 @@
 // Ayrıntı YALNIZ sunucu logunda (console.*); loga ad ve e-posta ASLA basılmaz (gizle()).
 //
 // Zincirin ikinci yarısı: n8n akışı `n8n-workflows/isletme-tanisi.json` (16 düğüm, K47
-// sürümü; üretici `$/Bilinc/recla/kararlar-27eyl/bulut-kapilari/taslak/uret.py`). Günlük
+// sürümü; üretici iç karar dosyasındaki taslak uret.py). Günlük
 // sert tavan (50/gün toplam · IP başına 3/gün, K44) İKİ katmanda:
 //   1. bu dosya (27 Eyl, güvenlik fişi B): `K44_TAVAN` tek sabit; aşan istek n8n'e (dolayısıyla
 //      modele) HİÇ gitmez. Sayaç Vercel örneği başına bellekte: soğuk başlangıçta sıfırlanır,

@@ -1,0 +1,258 @@
+{
+  "_not": "Hukuk sayfalarının veri işleyen / aktarım listesi için TEK kaynak (O25 · 28-OLAY-DEFTERI.md:33). /kvkk tablosu, /kvkk teşhis bölümü ve /gizlilik paylaşım listesi buradan basılır: python3 tools/kur/kur_hukuk.py · denetim: --denetle · kırmızı/yeşil: --sina · test: test/hukuk-isleyenler.test.mjs. Konum yalnız ölçülmüşse yazılır, kaynağı konum_kaynak'ta; ölçülmemiş konum ████. Sayfayı elle düzenleme; önce ölçüm, sonra bu dosya, sonra basım.",
+  "olcum": {
+    "tarih": "2026-10-02",
+    "n8n_aktif": "Robotlar/motor/n8n.sh liste · 2 Eki 21:2x · 95 akış, 17 aktif",
+    "canli_sayfa": "GET https://recla.app/kvkk ve /gizlilik · 2 Eki 21:2x · 200 · origin/main e4ec8c80 ile aynı bayt (sondaki boşluk hariç)"
+  },
+  "isleyenler": [
+    {
+      "kimlik": "supabase",
+      "ad": "Supabase (PostgreSQL)",
+      "kisa": "Supabase",
+      "amac": "Veri saklama, kimlik doğrulama, teşhis formu kayıtları",
+      "konum": "AWS eu-central-1 · Frankfurt / Almanya",
+      "zincir_konum": "Frankfurt",
+      "konum_kaynak": "Bilinc/orkestra/01-DURUM.md:293 · :2113 (supabase.sh projeler, recla-prod eu-central-1)",
+      "kanit": [
+        "n8n-workflows/teshis-formu.json (postgres düğümleri)",
+        "supabase/"
+      ],
+      "imza": [
+        "supabase.co",
+        "n8n-nodes-base.postgres"
+      ]
+    },
+    {
+      "kimlik": "aws-n8n",
+      "ad": "Amazon Web Services (AWS EC2)",
+      "kisa": "Amazon Web Services",
+      "amac": "İş orkestrasyonu sunucusu (n8n)",
+      "konum": "AWS eu-central-1 · Frankfurt / Almanya",
+      "zincir_konum": "AWS Frankfurt",
+      "konum_kaynak": "Bilinc/orkestra/01-DURUM.md:39 (dig -x: ec2-18-196-108-101.eu-central-1.compute.amazonaws.com)",
+      "kanit": [
+        "api/teshis.js (N8N_WEBHOOK_URL)",
+        "api/isletme.js (VARSAYILAN_WEBHOOK)"
+      ],
+      "imza": [
+        "n8n.recla.app"
+      ]
+    },
+    {
+      "kimlik": "vercel",
+      "ad": "Vercel",
+      "kisa": "Vercel",
+      "amac": "Web sayfaları ve form verisini işleyen fonksiyonlar",
+      "konum": "Global CDN · formlar Frankfurt / Almanya",
+      "zincir_konum": "Frankfurt",
+      "konum_kaynak": "vercel.json regions [\"fra1\"] (test/hukuk-altyapi.test.mjs dosyayı kendisi okur)",
+      "kanit": [
+        "vercel.json",
+        "api/"
+      ],
+      "imza": []
+    },
+    {
+      "kimlik": "gemini",
+      "ad": "Google (Gemini API)",
+      "kisa": "Google Gemini",
+      "amac": "Yapay zekâ metin üretimi: teşhis kutusu cevabı ve Recla asistanı",
+      "konum": "████",
+      "zincir_konum": "████",
+      "konum_kaynak": "ölçülmedi",
+      "kanit": [
+        "n8n aktif: Recla - İşletme Teşhisi (/webhook/isletme-tanisi)",
+        "n8n-workflows/isletme-tanisi.json (Gemini: teşhis düğümü)",
+        "supabase/functions/claude-proxy/index.ts (GEMINI_MODEL_FAST)"
+      ],
+      "imza": [
+        "generativelanguage.googleapis.com"
+      ]
+    },
+    {
+      "kimlik": "anthropic",
+      "ad": "Anthropic",
+      "kisa": "Anthropic",
+      "amac": "Recla (Claude API) için yedek yapay zekâ işlemleri",
+      "konum": "████",
+      "zincir_konum": "████",
+      "konum_kaynak": "ölçülmedi (eski sayfa 'AWS' yazıyordu, kaynağı yok)",
+      "kanit": [
+        "supabase/functions/claude-proxy/anthropic-kapi.ts (K41: ANTHROPIC_FALLBACK_ENABLED yoksa çağrı 0)",
+        "n8n-workflows/cron-followup.json (canlıda kapalı)"
+      ],
+      "imza": [
+        "api.anthropic.com"
+      ]
+    },
+    {
+      "kimlik": "resend",
+      "ad": "Resend",
+      "kisa": "Resend",
+      "amac": "E-posta gönderim altyapısı",
+      "konum": "eu-west-1 / İrlanda",
+      "zincir_konum": "İrlanda",
+      "konum_kaynak": "Bilinc/orkestra/01-DURUM.md:3057 (bildirim.recla.app · Ireland eu-west-1, 24 Eyl)",
+      "kanit": [
+        "n8n aktif: Mail Outbound · Mail Inbound · Resend olayları",
+        "n8n-workflows/teshis-formu.json (Operatöre bildirim)"
+      ],
+      "imza": [
+        "api.resend.com"
+      ]
+    },
+    {
+      "kimlik": "meta",
+      "ad": "Meta (WhatsApp/Instagram)",
+      "kisa": "Meta",
+      "amac": "Kullanıcı kendi bağladıysa mesaj kanalı",
+      "konum": "████",
+      "zincir_konum": "████",
+      "konum_kaynak": "ölçülmedi (eski sayfa 'Global' yazıyordu, kaynağı yok)",
+      "kanit": [
+        "n8n aktif: Instagram DM Inbound (Meta webhook) [uyum]"
+      ],
+      "imza": [
+        "graph.facebook.com",
+        "wa.me"
+      ]
+    },
+    {
+      "kimlik": "google-places",
+      "ad": "Google (Places API)",
+      "kisa": "Google Places",
+      "amac": "Kullanıcı kendi anahtarıyla lead arama",
+      "konum": "████",
+      "zincir_konum": "████",
+      "konum_kaynak": "ölçülmedi (eski sayfa 'Global' yazıyordu, kaynağı yok)",
+      "kanit": [
+        "n8n aktif: Lead Search (Google Places BYO)"
+      ],
+      "imza": [
+        "places.googleapis.com",
+        "maps.googleapis.com"
+      ]
+    },
+    {
+      "kimlik": "hunter",
+      "ad": "Hunter.io",
+      "kisa": "Hunter.io",
+      "amac": "Kullanıcı kendi anahtarıyla e-posta zenginleştirme",
+      "konum": "████",
+      "zincir_konum": "████",
+      "konum_kaynak": "ölçülmedi",
+      "kanit": [
+        "n8n aktif: Lead Enrichment (Hunter.io BYO)"
+      ],
+      "imza": [
+        "api.hunter.io"
+      ]
+    },
+    {
+      "kimlik": "vapi",
+      "ad": "Vapi",
+      "kisa": "Vapi",
+      "amac": "Sesli görüşme (robotla konuş sayfası) ve arama özeti",
+      "konum": "████",
+      "zincir_konum": "████",
+      "konum_kaynak": "ölçülmedi",
+      "kanit": [
+        "n8n aktif: Vapi Web Görüşmesi · Vapi Arama Özeti · Vapi Randevu"
+      ],
+      "imza": [
+        "api.vapi.ai"
+      ]
+    },
+    {
+      "kimlik": "calcom",
+      "ad": "Cal.com",
+      "kisa": "Cal.com",
+      "amac": "Randevu kaydı",
+      "konum": "████",
+      "zincir_konum": "████",
+      "konum_kaynak": "ölçülmedi",
+      "kanit": [
+        "n8n aktif: Cal.com Booking (randevu → lead booked + olay)"
+      ],
+      "imza": [
+        "api.cal.com"
+      ]
+    }
+  ],
+  "teshis": {
+    "_not": "Ziyaretçinin ilk temas noktaları. Alanlar sayfadaki form alanlarıyla, zincir isleyenler kimlikleriyle test edilir.",
+    "form": {
+      "sayfa": "index.html",
+      "form_id": "teshis-formu",
+      "alanlar": {
+        "ad": "ad",
+        "telefon": "telefon",
+        "isletme": "işletme adı",
+        "eposta": "e-posta (isteğe bağlı)",
+        "iys_eposta": "e-postayla haber alma tercihi (isteğe bağlı)"
+      },
+      "bal_kupu": [
+        "web"
+      ],
+      "zincir": [
+        "vercel",
+        "aws-n8n",
+        "supabase",
+        "resend"
+      ],
+      "kanit": "api/teshis.js → n8n Teşhis Formu (aktif, /webhook/teshis-formu) → postgres + Resend"
+    },
+    "kutu": {
+      "sayfa": "yatirimci.html",
+      "alan_idleri": {
+        "k-isletme": "işletme adı",
+        "k-sehir": "şehir"
+      },
+      "zincir": [
+        "vercel",
+        "aws-n8n",
+        "gemini"
+      ],
+      "kanit": "tools/kur/kutu.js → api/isletme.js (LEAD_ALANLARI kapalıyken ad/e-posta iletilmez) → n8n İşletme Teşhisi (aktif) → Gemini",
+      "ek": {
+        "metin": "IP adresinizin anahtarlı özeti (günlük kullanım sınırı için)",
+        "kanit": "api/isletme.js:211-213 ipOzeti (HMAC-SHA256, ilk 24 hane) · :325 ip_hash"
+      }
+    }
+  },
+  "kapsam_disi": [
+    {
+      "imza": "recla.app",
+      "neden": "kendi alan adımız"
+    },
+    {
+      "imza": "esm.sh",
+      "neden": "supabase/functions içinde kod paketi import adresi; istek gövdesi yok, kişisel veri gitmez"
+    },
+    {
+      "imza": "platform.claude.com",
+      "neden": "yalnız claude-proxy (main #143): resmi fiyat sayfasının adresi; belge yorumu ve kayıttaki fiyat kaynağı etiketi (model-rol.js FIYAT_KAYNAGI); istek gönderilmez, kişisel veri gitmez"
+    },
+    {
+      "imza": "gmail.googleapis.com",
+      "neden": "yalnız Channel Connect (canlıda aktif değil, n8n.sh liste 2 Eki) ve claude-proxy; proxy canlı dağıtımı bu ölçümde yok · AÇIK"
+    },
+    {
+      "imza": "oauth2.googleapis.com",
+      "neden": "Gmail bağlantısının kimlik adımı; gmail.googleapis.com ile aynı durum · AÇIK"
+    },
+    {
+      "imza": "waba-v2.360dialog.io",
+      "neden": "yalnız claude-proxy; WhatsApp Edge yolu canlıda D360 anahtarı yok (hafıza recla-durum-kaydi) · AÇIK"
+    },
+    {
+      "imza": "api.stripe.com",
+      "neden": "yalnız claude-proxy; Recla çevrim içi ödeme almıyor (/kosullar §5) · AÇIK"
+    },
+    {
+      "imza": "api.search.brave.com",
+      "neden": "yalnız claude-proxy; canlı dağıtım ölçülmedi · AÇIK"
+    }
+  ]
+}

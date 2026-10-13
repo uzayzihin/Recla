@@ -227,8 +227,8 @@
      "Satış otomasyonu ne kadar tutar?",
      "How much does sales automation cost?"
     ],
-    "tr": "Tutarı kapsam belirler: kaç adım, kaç kanal, hangi araç. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir iş ortağı sonucu değil.",
-    "en": "The scope sets the cost: how many steps, how many channels, which tools. Without the scope a price means nothing, so there are no prices on this page. The price of the Starter and of the subscription is given in the call, after the scope is written. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result.",
+    "tr": "Tutarı kapsam belirler: kaç adım, kaç kanal, hangi araç. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir iş ortağı sonucu değil.",
+    "en": "The scope sets the cost: how many steps, how many channels, which tools. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The price of the Starter and of the subscription is given in the call, after the scope is written. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -308,8 +308,8 @@
   ]
  },
  "birebir": [
-  "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
-  "Without the scope a price means nothing, so there are no prices on this page.",
+  "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.",
+  "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.",
   "Onayın olmadan dışarı hiçbir mesaj gitmez.",
   "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
   "Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir. Gönderme işi başka sistemde.",
@@ -317,13 +317,13 @@
   "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
   "The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
   "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
-  "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer.",
+  "Abonelikte teşhis, kurulum ve aday bulma ay ay sürer.",
   "13 hizmet satırından 2’si kurulu",
-  "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-  "The price of the Starter and of the subscription is given in the call, after the scope is written.",
+  "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "The Starter's price is given in the call, after the scope is written.",
   "telefonla arama ve sitedeki konuşma düğmesi henüz açık değil",
   "phone calling and the talk button on the site are not open yet"
- ],
+],
  "sayi_kaynak": {
   "2011": "HBR makalesinin yayın yılı: https://hbr.org/2011/03/the-short-life-of-online-sales-leads (Mart 2011, WebFetch 26 Eyl); birim B de aynı kaynağı ekledi"
  },

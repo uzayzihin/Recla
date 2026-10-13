@@ -11,7 +11,8 @@ import path from 'node:path';
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (y) => fs.readFileSync(path.join(KOK, y), 'utf8');
 const SW = oku('sw.js');
-const APP = oku('app/index.html');
+// tek tam (4 Eki): canlı uygulama tek prototipte /app/uygulama'da (app/uygulama/index.html); /app prototip
+const APP = oku('app/uygulama/index.html');
 const VERCEL = JSON.parse(oku('vercel.json'));
 const require = createRequire(import.meta.url);
 
@@ -146,10 +147,10 @@ test('app: ayarlar kartı kancası ve derin yol biçimi', () => {
   for (const kotu of [`/onay/${ID}`, `/app/onay/${ID}/x`, '/app/onay/1', `/app/onay/${ID}?`.replace('?', '%3F')]) assert.ok(!re.test(kotu), kotu);
 });
 
-test('vercel: /app/onay/:id → /app/index.html', () => {
+test('vercel: /app/onay/:id → canlı uygulama (tek tam: /app/uygulama)', () => {
   const r = VERCEL.rewrites.find((x) => x.source === '/app/onay/:id');
   assert.ok(r, 'rewrite yok');
-  assert.equal(r.destination, '/app/index.html');
+  assert.equal(r.destination, '/app/uygulama');
 });
 
 // ---------- /app · onay sistemi (0095) ----------

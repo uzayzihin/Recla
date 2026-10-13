@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recla · Hesaplar ve roller</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Recla /app: işletmeler ve iki rol (yönetici · işletme sahibi). Örnek kayıtlar; canlı veri okunmaz.">
+<style>
+:root{
+  --golge-rgb:18,17,16;
+  --zemin:#F9F9F7;--kart:#FFFFFF;--cip:#EDEDEC;--cip2:#F0EFEC;--murekkep:#0B0B0B;--soluk:#5B564F;--cizgi:#E6E6E6;
+  --vurgu:#C85A3A;--vurgu-metin:#A03F24;--pil:#34C759;--iyi:#1F7A3A;--kotu:#B3261E;--bekle:#8A5A00;
+  --cta:#0B0B0B;--cta-yazi:#FFFFFF;--bar:rgba(249,249,247,.86);--cekmece:#F3F3F0;color-scheme:light;
+  --golge-kart:0 1px 3px rgba(var(--golge-rgb),.06),0 4px 14px rgba(var(--golge-rgb),.05);--cw:min(300px,84vw);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --zemin:#151515;--kart:#20201F;--cip:#262626;--cip2:#323232;--murekkep:#F0EFEC;--soluk:#A9A69C;--cizgi:#363635;
+  --vurgu:#E07A57;--vurgu-metin:#F0A188;--pil:#34C759;--iyi:#6FC48A;--kotu:#F28B82;--bekle:#E8B45A;
+  --cta:#F0EFEC;--cta-yazi:#111111;--bar:rgba(21,21,21,.86);--cekmece:#111111;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --zemin:#151515;--kart:#20201F;--cip:#262626;--cip2:#323232;--murekkep:#F0EFEC;--soluk:#A9A69C;--cizgi:#363635;
+  --vurgu:#E07A57;--vurgu-metin:#F0A188;--pil:#34C759;--iyi:#6FC48A;--kotu:#F28B82;--bekle:#E8B45A;
+  --cta:#F0EFEC;--cta-yazi:#111111;--bar:rgba(21,21,21,.86);--cekmece:#111111;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--murekkep)}
+body{font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--vurgu-metin)}
+:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+.kabuk{min-height:100vh;overflow-x:clip}
+.yan{position:fixed;top:0;bottom:0;left:0;width:var(--cw);z-index:30;background:var(--cekmece);padding:calc(14px + env(safe-area-inset-top)) 10px 14px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;transform:translateX(-100%);visibility:hidden;transition:transform .28s ease,visibility .28s}
+.kabuk.acik .yan{transform:none;visibility:visible}
+.ana{min-width:0;display:flex;flex-direction:column;min-height:100vh;background:var(--zemin);transition:transform .28s ease,border-radius .28s ease}
+.kabuk.acik .ana{transform:translateX(var(--cw));border-radius:22px;overflow:hidden;height:100vh;box-shadow:0 0 0 .5px var(--cizgi),0 10px 40px rgba(var(--golge-rgb),.18)}
+.marka{display:flex;align-items:center;gap:8px;font-family:ui-serif,"New York","Iowan Old Style",Georgia,serif;font-weight:500;font-size:22px;padding:6px 10px 12px}
+.yan a.oge,.yan button.oge{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:12px;border:0;background:none;text-decoration:none;color:var(--murekkep);font-size:17px;cursor:pointer;text-align:left;min-height:44px}
+.yan a.oge:hover,.yan button.oge:hover{background:var(--cip2)}
+.yan a.oge[aria-current="page"]{background:var(--cip2);font-weight:600}
+.yan .baslik{font-size:13px;color:var(--soluk);padding:14px 12px 4px;letter-spacing:.02em}
+.yan .bos{color:var(--soluk);font-size:13px;padding:2px 12px 6px}
+.isaret{width:6px;height:6px;border-radius:50%;background:var(--vurgu);flex:none}
+.secici{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);cursor:pointer;min-height:44px;font-weight:600}
+.ust{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px;min-height:60px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--cizgi)}
+.ust .sol{justify-self:start}.ust .sag{justify-self:end}
+.ust h1{font-size:17px;line-height:1.25;font-weight:600;margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;min-width:0;max-width:min(240px,56vw)}
+.ust h1 span,.ust h1 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ust h1 small{font-size:15px;font-weight:400;color:var(--soluk)}
+.yuvarlak{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--kart);color:var(--murekkep);border:1px solid var(--cizgi);box-shadow:var(--golge-kart);cursor:pointer;padding:0;flex:none;text-decoration:none}
+.icerik{padding:20px 16px 150px;max-width:820px;width:100%;margin:0 auto}
+.buyuk{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin:8px 0 6px}
+.alt{color:var(--soluk);margin:0 0 18px;font-size:15px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;padding:16px 18px;margin:0 0 12px}
+.liste{background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;overflow:hidden;margin:0 0 14px}
+.satir{display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--cizgi);text-decoration:none;color:inherit;min-height:56px;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer}
+.satir:first-child{border-top:0}
+.satir:hover{background:var(--cip2)}
+.satir .orta{flex:1;min-width:0}
+.satir .ad{font-weight:600;font-size:17px}
+.satir .ac{color:var(--soluk);font-size:15px;overflow-wrap:anywhere}
+.ok{color:var(--soluk);flex:none}
+.etiket{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--cip);color:var(--murekkep);white-space:nowrap}
+.etiket.iyi{color:var(--iyi)} .etiket.kotu{color:var(--kotu)} .etiket.bekle{color:var(--bekle)}
+.nokta{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;display:inline-block}
+.dugme{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:10px 18px;background:var(--cta);color:var(--cta-yazi);font-weight:600;cursor:pointer;min-height:44px;text-decoration:none}
+.dugme.ikincil{background:var(--cip2);color:var(--murekkep)}
+.dugme.tehlike{background:var(--cip2);color:var(--kotu)}
+.dugme:disabled{opacity:.45;cursor:not-allowed}
+.yazma{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--zemin) 30%)}
+.yazma .kutu{max-width:820px;margin:0 auto;background:var(--kart);border:1px solid var(--cizgi);border-radius:28px;padding:12px 12px 12px 18px;box-shadow:var(--golge-kart)}
+.yazma input{width:100%;border:0;background:none;outline:none;font-size:17px;padding:6px 0;min-height:44px}
+.yazma .alt-sira{display:flex;align-items:center;gap:8px;margin-top:6px}
+.yazma .bosluk{flex:1}
+.gonder{width:44px;height:44px;border-radius:50%;border:0;background:var(--cta);color:var(--cta-yazi);cursor:pointer;display:grid;place-items:center}
+.cip-dugme{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--cizgi);background:var(--cip2);border-radius:999px;padding:0 14px;font-size:15px;cursor:pointer;min-height:44px}
+table.tablo{width:100%;border-collapse:collapse;font-size:15px}
+.tablo th{text-align:left;font-weight:600;color:var(--soluk);font-size:13px;padding:10px 18px;border-bottom:1px solid var(--cizgi)}
+.tablo td{padding:13px 18px;border-top:1px solid var(--cizgi);vertical-align:middle}
+.tablo tr:first-child td{border-top:0}
+.tablo tr.tik{cursor:pointer} .tablo tr.tik:hover td{background:var(--cip2)}
+.not{font-size:15px;color:var(--soluk);margin:14px 0}
+.geri{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:var(--vurgu-metin);text-decoration:none}
+.ayrac{height:1px;background:var(--cizgi);margin:16px 0}
+.bildirimler{position:fixed;top:12px;right:12px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 24px))}
+.bildirim{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:12px 14px;font-size:15px;box-shadow:0 6px 24px rgba(var(--golge-rgb),.12)}
+.perde{position:fixed;inset:0;background:rgba(var(--golge-rgb),.35);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.perde.acik{display:flex}
+.pencere{background:var(--kart);width:min(480px,100%);border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+.pencere h2{margin:0 0 6px;font-size:20px}
+.pencere .dugmeler{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.secenek{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--cizgi);border-radius:14px;margin:6px 0;cursor:pointer;min-height:48px;width:100%;background:none;text-align:left}
+.secenek[aria-pressed="true"]{border-color:var(--murekkep)}
+.giris{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:calc(32px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.giris .kutu{width:min(400px,100%);display:flex;flex-direction:column;align-items:center;text-align:center}
+.giris a.marka{flex-direction:column;gap:10px;padding:0 0 20px;font-size:22px}
+.giris a.marka svg{width:56px;height:47px}
+.giris .buyuk{font-size:30px;margin:0 0 8px;text-align:center}
+.giris .alt{font-size:17px;margin:0 0 20px;max-width:340px}
+.giris .alan{min-height:52px;margin:0 0 10px;font-size:17px;text-align:left}
+.giris .alan,.giris .ayrac,.giris .liste{width:100%}
+.giris .liste .satir{text-align:left}
+.giris .gezinme{justify-content:center}
+.alan{width:100%;padding:12px 14px;border:1px solid var(--cizgi);border-radius:14px;background:var(--kart);margin:6px 0;min-height:46px}
+.robot{width:44px;height:44px;flex:none}
+.bant{font-size:13px;color:var(--soluk);text-align:center;padding:8px 16px}
+.bos-sayfa{min-height:60vh}
+a.marka{color:var(--murekkep);text-decoration:none}
+.gezinme{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.gezinme a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep);text-decoration:none;font-size:15px}
+.gezinme a[aria-current="page"]{background:var(--cip2);font-weight:600}
+.gec{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gonder svg,.ok svg,.cip-dugme svg{vertical-align:middle}
+@media (min-width:900px){.pencere{border-radius:22px;margin-bottom:12vh}.perde{align-items:center}}
+@media (max-width:860px){.buyuk{font-size:26px}.gizle-dar{display:none}.tablo th,.tablo td{padding:12px 14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style id="app-kabuk-css">
+html{--ak-bar:rgba(249,249,247,.86);--ak-ayrac:#E6E6E6;--ak-kart:#FFFFFF;--ak-etiket:#0B0B0B;--ak-etiket2:#5B564F;--ak-vurgu:#C85A3A;--ak-cek:#F3F3F0;--ak-h:60px}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]){--ak-bar:rgba(21,21,21,.86);--ak-ayrac:#363635;--ak-kart:#20201F;--ak-etiket:#F0EFEC;--ak-etiket2:#A9A69C;--ak-vurgu:#E07A57;--ak-cek:#111111}}
+html[data-theme="dark"]{--ak-bar:rgba(21,21,21,.86);--ak-ayrac:#363635;--ak-kart:#20201F;--ak-etiket:#F0EFEC;--ak-etiket2:#A9A69C;--ak-vurgu:#E07A57;--ak-cek:#111111}
+header.ust,#yan{display:none!important}
+.kabuk{grid-template-columns:minmax(0,1fr)!important}
+.ak-ust{position:sticky;top:0;z-index:40;background:var(--ak-bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--ak-ayrac);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+.ak-ic{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:8px;box-sizing:border-box;min-height:60px;padding:8px}
+.ak-yuv{box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--ak-kart);border:1px solid var(--ak-ayrac);box-shadow:0 1px 3px rgba(18,17,16,.06),0 4px 14px rgba(18,17,16,.05);color:var(--ak-etiket);cursor:pointer;text-decoration:none}
+.ak-yuv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ak-yuv:active{opacity:.62;transform:scale(.97)}
+.ak-orta{justify-self:center;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;text-decoration:none;color:var(--ak-etiket)}
+.ak-orta>button,.ak-orta>h1{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;min-height:44px;max-width:100%;cursor:pointer;color:var(--ak-etiket)}
+.ak-orta b,.ak-orta .cb-ad,.ak-orta #ustBaslik{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ak-orta small,.ak-orta .cb-alt{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:400;line-height:1.3;color:var(--ak-etiket2);white-space:nowrap;max-width:100%}
+.ak-sag{display:flex;align-items:center;gap:8px}
+:is(h1,h2,h3,.dugme,a.pill,button.pill){text-wrap:balance}
+p.bant{padding:10px 14px}
+.ak-ust :is(a,button,[tabindex]):focus-visible,.ak-sayfa-dugme :is(a,button):focus-visible{outline:2px solid var(--ak-etiket);outline-offset:2px}
+.ak-sayfa-dugme{display:flex;justify-content:flex-end;align-items:center;gap:8px;box-sizing:border-box;width:min(1160px,calc(100vw - 32px));margin:8px auto 0}
+.ak-sag-grup{justify-self:end;display:flex;align-items:center;gap:8px}
+.ak-sol{justify-self:start;display:flex;align-items:center;gap:8px;min-width:0}
+.ak-recla{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;color:var(--ak-etiket);text-decoration:none}
+.ak-recla picture,.ak-recla img{display:block;width:28px;height:28px;flex:none}.ak-recla>span{display:flex;flex-direction:column;min-width:0}
+.ak-recla small{font-size:11px;font-weight:500;line-height:1.25;letter-spacing:.02em;color:var(--ak-etiket2);white-space:nowrap}
+.ak-recla b{font-size:17px;font-weight:600;line-height:1.15;white-space:nowrap}
+.ak-recla:active{opacity:.62}
+.ak-sag .cb-yuv,.ak-sag .yuvarlak,.ak-sayfa-dugme .cb-yuv,.ak-sayfa-dugme .yuvarlak{box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--ak-kart);border:1px solid var(--ak-ayrac);color:var(--ak-etiket)}
+@media (min-width:640px) and (min-height:700px){
+  .ak-sag-grup{gap:12px}.ak-sol{gap:12px}
+  .ak-ic{grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;min-height:72px;padding:12px 0;width:min(1160px,calc(100vw - 32px));margin:0 auto}
+  .ak-yuv,.ak-sag .cb-yuv,.ak-sag .yuvarlak,.ak-sayfa-dugme .cb-yuv,.ak-sayfa-dugme .yuvarlak{width:48px;height:48px}
+  html{--ak-h:72px}
+}
+.ak-yuv:focus-visible{outline:3px solid var(--ak-vurgu);outline-offset:2px}
+@media (max-width:480px){.ak-ic{grid-template-areas:"sol . sag" "orta orta orta";row-gap:2px}.ak-sol{grid-area:sol}.ak-sag-grup{grid-area:sag}.ak-orta{grid-area:orta;justify-self:center;max-width:100%}}
+</style>
+</head>
+<body><header class="ak-ust" data-orta="" data-sag=""><div class="ak-ic"><div class="ak-sol"><a class="ak-recla" href="/" aria-label="Recla · recla.app ana sayfa"><picture><source media="(prefers-color-scheme: dark)" srcset="/prototip/recla-logo-ana.svg"><img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"></picture><span><b>Recla</b><small>MONEY IN engine</small></span></a><button type="button" class="ak-yuv" id="ak-menu" data-app-cekmece aria-label="Menüyü aç" aria-controls="app-cek" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button></div><div class="ak-orta" id="ak-orta"><b>Hesaplar ve roller</b></div><div class="ak-sag-grup"><div class="ak-sag" id="ak-sag"></div><button type="button" class="ak-yuv" data-site-menu aria-controls="site-cek" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button></div></div></header><script id="app-kabuk-js">document.addEventListener("DOMContentLoaded",function(){var d=document;
+d.documentElement.classList.add("ak");
+var u=d.querySelector(".ak-ust"),o=u.getAttribute("data-orta"),s=u.getAttribute("data-sag"),e=d.querySelector("header.ust");
+if(e&&o){var x=e.querySelector(o);if(x){var t=d.getElementById("ak-orta");t.textContent="";t.appendChild(x);}}
+if(e&&s){var y=d.createElement("div");y.className="ak-sayfa-dugme";[].slice.call(e.querySelectorAll(s)).forEach(function(n){if(!n.matches('a[href="/app"]'))y.appendChild(n);});
+if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><script id="app-cek-js" src="/assets/app-cekmece.js" defer></script>
+<div id="kok"></div>
+<div class="bildirimler" id="bildirimler" aria-live="polite"></div>
+<div class="perde" id="perde" role="dialog" aria-modal="true"><div class="pencere" id="pencere"></div></div>
+
+<script>
+const ISLETMELER=[
+  {id:'ch',ad:'CryptoHighway',not:'deneme işi',uyeler:['deneme'],durum:'aktif'},
+  {id:'pcs',ad:'PCS Yazılım',not:'',uyeler:[],durum:'aktif'},
+  {id:'uz',ad:'Uzay Zihin',not:'',uyeler:[],durum:'aktif'},
+  {id:'recla',ad:'Recla',not:'',uyeler:[],durum:'aktif'}
+];
+const KISILER=[
+  {id:'yusuf',ad:'Yusuf',rol:'yonetici',durum:'aktif',isletmeler:[]},
+  {id:'deneme',ad:'Deneme hesabı',rol:'isletme_sahibi',durum:'aktif',isletmeler:['ch']},
+  {id:'yeni',ad:'Yeni hesap',rol:'isletme_sahibi',durum:'aktif',isletmeler:[]},
+  {id:'askida',ad:'Askıdaki hesap',rol:'isletme_sahibi',durum:'askida',isletmeler:['pcs']}
+];
+const ISLER=[
+  {id:'ch-101',isl:'ch',ad:'Aday listesi temizliği',durum:'suruyor',robot:'Satış robotu'},
+  {id:'ch-102',isl:'ch',ad:'Teklif taslağı',durum:'bitti',robot:'Teklif robotu'},
+  {id:'ch-103',isl:'ch',ad:'Site ölçümü',durum:'durdu',robot:'Site robotu'},
+  {id:'pcs-901',isl:'pcs',ad:'Ödeme kaydı kontrolü',durum:'suruyor',robot:'Kayıt robotu'}
+];
+const ONAYLAR=[
+  {id:'o-1',isl:'ch',kaynak:'toplu mesaj',ozet:'12 adaya ilk ileti',durum:'bekliyor'},
+  {id:'o-2',isl:'ch',kaynak:'dış aksiyon kartı',ozet:'Sitede tek sayfa yayını',durum:'bekliyor'}
+];
+const ODEME={};
+ISLETMELER.forEach(i=>ODEME[i.id]='kayit_yok');
+const OLAYLAR=[];
+const ODEME_AD={kayit_yok:'Kayıt yok',bekliyor:'Bekliyor',odendi:'Ödendi'};
+const DURUM_AD={suruyor:['Sürüyor','iyi'],bitti:['Bitti',''],durdu:['Akış durdu','kotu']};
+let OTURUM=null;
+let SECILI=null;
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...cocuk){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='on')for(const[o,f]of Object.entries(v))e.addEventListener(o,f);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const c of cocuk.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+function kisi(){return KISILER.find(k=>k.id===OTURUM)}
+function isl(id){return ISLETMELER.find(i=>i.id===id)}
+function git(h){location.hash=h}
+const BASLIK='Recla · Hesaplar ve roller';
+const IK={menu:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h7"/></svg>',kisi:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>',asagi:'<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg>',yukari:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>'};
+function ikon(h){const s=document.createElement('span');s.style.display='inline-flex';s.innerHTML=h;return s}
+const SAYFALAR=[['/app','Recla /app'],['/app/moduller','Sistemler'],['/app/hesaplar','Hesaplar ve roller'],['/app/ekip','Patron ve çalışan'],['/app/runkeyboard','The Run Keyboard']];
+const burada=location.pathname.replace(/\/$/,'');
+function gezinme(){return el('nav',{class:'gezinme','aria-label':'Recla /app sayfaları'},SAYFALAR.map(([h,t])=>el('a',{href:h,'aria-current':burada===h?'page':false},t)))}
+function bildir(m){const b=el('div',{class:'bildirim'},m);$('#bildirimler').append(b);setTimeout(()=>b.remove(),3800)}
+function olay(olay,ayrinti){OLAYLAR.unshift({zaman:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),yapan:kisi().ad,olay,ayrinti})}
+function etkinIsletme(){const k=kisi();if(!k||k.durum!=='aktif')return null;
+  const uyelik=k.isletmeler.filter(i=>isl(i)&&isl(i).durum==='aktif');if(!uyelik.length)return null;
+  if(SECILI&&!uyelik.includes(SECILI))return null;return SECILI||uyelik[0]}
+function yoneticiMi(){const k=kisi();return !!k&&k.rol==='yonetici'&&k.durum==='aktif'}
+function gorunur(liste){if(yoneticiMi())return liste;const e=etkinIsletme();return e?liste.filter(x=>x.isl===e):[]}
+function logo(){return el('span',{style:'display:inline-flex'},(()=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 5 4');s.setAttribute('width','22');s.setAttribute('height','18');s.setAttribute('aria-hidden','true');s.innerHTML='<polygon points="2,1 2,4 5,4" fill="var(--vurgu)"/>';return s})())}
+function robot(){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 32 32');s.setAttribute('class','robot');s.setAttribute('aria-hidden','true');
+  s.innerHTML='<rect x="3" y="3" width="26" height="26" rx="9" fill="#FFFFFF" stroke="var(--cizgi)"/><rect x="6.5" y="11" width="8.5" height="5" rx="1.6" fill="var(--pil)"/><rect x="17" y="11" width="8.5" height="5" rx="1.6" fill="var(--pil)"/><rect x="12" y="20.5" width="8" height="1.8" rx=".9" fill="#0B0B0B"/>';return s}
+function pencereAc(...icerik){const p=$('#pencere');p.replaceChildren(...icerik);$('#perde').classList.add('acik');const f=p.querySelector('button');f&&f.focus()}
+function pencereKapa(){$('#perde').classList.remove('acik')}
+function menu(ac){const k=$('.kabuk');if(!k)return;ac=ac==null?!k.classList.contains('acik'):ac;k.classList.toggle('acik',ac);const d=$('.menu-dugme');d&&d.setAttribute('aria-expanded',String(ac))}
+$('#perde').addEventListener('click',e=>{if(e.target.id==='perde')pencereKapa()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){pencereKapa();menu(false)}});
+function giris(){
+  const roller=[
+    ['yusuf','Yönetici olarak gir','Yusuf · bütün işletmeleri okur'],
+    ['deneme','İşletme sahibi olarak gir','Deneme hesabı · CryptoHighway'],
+    ['yeni','Yeni hesap olarak gir','İşletme kartı henüz kurulmadı'],
+    ['askida','Askıdaki hesap olarak gir','Yönetici askıya almış']
+  ];
+  return el('div',{class:'giris'},el('div',{class:'kutu'},
+    el('a',{class:'marka',href:'/'},logo(),el('span',{},'Recla')),
+    el('h1',{class:'buyuk'},'Giriş'),
+    el('p',{class:'alt'},'Örnek hesaplar: giriş yapılmaz, parola istenmez. Aşağıdan bir hesap seç.'),
+    el('input',{class:'alan',placeholder:'E-posta',disabled:true,'aria-label':'E-posta (bu sayfada kapalı)'}),
+    el('input',{class:'alan',placeholder:'Parola',disabled:true,type:'password','aria-label':'Parola (bu sayfada kapalı)'}),
+    el('div',{class:'ayrac'}),
+    el('div',{class:'liste'},roller.map(([id,b,a])=>el('button',{class:'satir',on:{click:()=>{OTURUM=id;SECILI=null;git(id==='yusuf'?'#/app/runkeyboard':'#/app')}}},
+      el('div',{class:'orta'},el('div',{class:'ad'},b),el('div',{class:'ac'},a)),el('span',{class:'ok'},'›')))),
+    gezinme(),
+    el('p',{class:'bant'},'Örnek kayıtlar · canlı veri okunmaz')))
+}
+function yanMenu(yol){
+  const k=kisi();const a=(h,t)=>el('a',{class:'oge',href:h,'aria-current':yol===h.slice(1)?'page':false},t);
+  const ogeler=[];
+  if(k.rol==='yonetici'&&k.durum==='aktif'){
+    ogeler.push(el('div',{class:'baslik'},'The Run Keyboard'),a('#/app/runkeyboard','Komut'),
+      el('div',{class:'baslik'},'Yönetici'),a('#/app/yonetici/isletmeler','İşletmeler'),a('#/app/yonetici/kullanicilar','Kullanıcılar'),
+      a('#/app/yonetici/raporlar','Raporlar'),a('#/app/yonetici/ayarlar','Ayarlar'),
+      el('div',{class:'baslik'},'Bütün işletmeler · okuma'),a('#/app/aktif','Aktif İşler'),a('#/app/onay','Onay'));
+  }else{
+    const e=etkinIsletme();
+    ogeler.push(a('#/app','Recla'),
+      el('button',{class:'secici',on:{click:isSecici}},el('span',{},e?isl(e).ad:'İşletme yok'),el('span',{class:'ok'},ikon(IK.asagi))),
+      el('div',{class:'baslik'},''),el('a',{class:'oge',href:'/app/moduller'},'Sistemler'),a('#/app/robot','Robot'),a('#/app/isler','İşler'),
+      a('#/app/onay','Onay'),a('#/app/aktif','Aktif İşler'),a('#/app/yeni','Yeni iş'));
+  }
+  const menudeki=new Set(ogeler.map(o=>o.getAttribute&&o.getAttribute('href')).filter(Boolean));
+  ogeler.push(el('div',{class:'baslik'},'Recla /app'),...SAYFALAR.filter(([h])=>!menudeki.has(h)).map(([h,t])=>el('a',{class:'oge',href:h,'aria-current':burada===h?'page':false},t)));
+  ogeler.push(el('div',{style:'flex:1'}),a('#/app/hesap','Hesap'),
+    el('button',{class:'oge',on:{click:()=>{OTURUM=null;git('#/giris')}}},'Çıkış'));
+  return el('nav',{class:'yan',id:'yan','aria-label':'Ana menü'},el('a',{class:'marka',href:'/'},logo(),'Recla'),...ogeler);
+}
+function isSecici(){
+  const k=kisi();const uyelik=k.isletmeler.map(isl).filter(Boolean);
+  pencereAc(el('h2',{},'İş seçici'),el('p',{class:'alt'},'Yalnız üyesi olduğun işletmeler listelenir. Üye olmadığın bir işletmeyi seçmek kayıt göstermez.'),
+    ...(uyelik.length?uyelik.map(i=>el('button',{class:'secenek','aria-pressed':String(etkinIsletme()===i.id),on:{click:()=>{SECILI=i.id;olay('isletme_secildi',i.ad);pencereKapa();ciz()}}},
+      el('span',{class:'isaret',style:etkinIsletme()===i.id?'':'background:transparent'}),i.ad,i.not?el('span',{class:'etiket'},i.not):null))
+      :[el('p',{},'Üyesi olduğun işletme yok.')]),
+    el('div',{class:'dugmeler'},el('button',{class:'dugme ikincil',on:{click:pencereKapa}},'Kapat')));
+}
+function durumKapisi(){
+  const k=kisi();
+  if(k.durum==='askida')return [el('div',{class:'buyuk'},'Hesabın askıda'),el('p',{class:'alt'},'Yönetici bu hesabı askıya aldı. Kayıtların silinmedi, ama askı kalkana kadar hiçbir kayıt görünmez.')];
+  if(!etkinIsletme())return [el('div',{class:'buyuk'},'Kurulum bekliyor'),el('p',{class:'alt'},'İşletme kartın henüz kurulmadı. Kart kurulunca işlerin ve onayların burada görünür. Şu an görebileceğin kayıt yok.')];
+  return null;
+}
+function komut(){
+  const kapi=durumKapisi();if(kapi)return kapi;
+  const e=isl(etkinIsletme());
+  return [el('div',{style:'display:flex;gap:12px;align-items:center;margin-top:12px'},robot(),el('div',{class:'buyuk',style:'margin:0'},'Ne yapalım?')),
+    el('p',{class:'alt'},e.ad+' için yaz. Örnek kayıtlar; komut bu sayfadan gönderilmez.'),
+    el('div',{class:'kart'},el('div',{class:'ad',style:'font-weight:600'},'Bekleyen onay: '+gorunur(ONAYLAR).filter(o=>o.durum==='bekliyor').length),
+      el('div',{class:'ac',style:'color:var(--soluk);font-size:14px'},'Aktif iş: '+gorunur(ISLER).filter(i=>i.durum==='suruyor').length+' · örnek kayıt')),
+    el('div',{class:'kart'},el('div',{style:'font-weight:600'},'Sistemler'),
+      el('p',{class:'alt',style:'margin:4px 0 0'},'CRM, randevu, takvim, e-posta ve ödeme ayrı sayfada.'),
+      el('div',{class:'gec'},el('a',{class:'dugme ikincil',href:'/app'},'Recla /app'),el('a',{class:'dugme ikincil',href:'/app/moduller'},'Sistemler'),el('a',{class:'dugme ikincil',href:'/app/ekip#davet'},'Çalışan davet et'))),
+    yazmaKutusu('Recla’ya yaz…')];
+}
+function yazmaKutusu(ph){
+  const g=el('input',{placeholder:ph,'aria-label':'Komut'});
+  const gonder=()=>{if(!g.value.trim())return;bildir('Komut gönderilmedi (örnek sayfa).');g.value=''};
+  g.addEventListener('keydown',e=>{if(e.key==='Enter')gonder()});
+  return el('div',{class:'yazma'},el('div',{class:'kutu'},g,el('div',{class:'alt-sira'},
+    el('button',{class:'cip-dugme',on:{click:()=>bildir('select system: bu sayfada seçim yapılmaz.')}},'select system ',ikon(IK.asagi)),
+    el('span',{class:'bosluk'}),el('button',{class:'gonder','aria-label':'Gönder',on:{click:gonder}},ikon(IK.yukari)))));
+}
+function aktifIsler(){
+  const kapi=yoneticiMi()?null:durumKapisi();if(kapi)return kapi;
+  const l=gorunur(ISLER);
+  return [el('div',{class:'buyuk'},'Aktif İşler'),
+    el('p',{class:'alt'},yoneticiMi()?'Bütün işletmeler · yalnız okuma':isl(etkinIsletme()).ad+' · yalnız bu işletme'),
+    el('div',{class:'liste'},l.map(i=>{const[d,c]=DURUM_AD[i.durum];return el('a',{class:'satir',href:'#/app/is/'+i.id},
+      el('div',{class:'orta'},el('div',{class:'ad'},i.ad),el('div',{class:'ac'},i.robot+(yoneticiMi()?' · '+isl(i.isl).ad:''))),
+      el('span',{class:'etiket '+c},el('span',{class:'nokta'}),d),el('span',{class:'ok'},'›'))})),
+    yoneticiMi()?null:el('div',{class:'kart'},el('div',{style:'font-weight:600'},'Sızıntı denemesi'),
+      el('p',{class:'alt',style:'margin:4px 0 10px'},'Başka bir işletmenin işini adresiyle açmayı dene. Veritabanı satırı vermez.'),
+      el('a',{class:'dugme ikincil',href:'#/app/is/pcs-901'},'/app/is/pcs-901 aç'))];
+}
+function isAyrinti(id){
+  const i=gorunur(ISLER).find(x=>x.id===id);
+  if(!i)return [el('div',{class:'buyuk'},'Bu kayıt yok'),el('p',{class:'alt'},'Bu adreste sana açık bir iş yok. Veritabanı 0 satır döndürdü; başka işletmenin kaydı olup olmadığı da söylenmez.'),
+    el('a',{class:'dugme ikincil',href:'#/app/aktif'},'Aktif İşler')];
+  const[d,c]=DURUM_AD[i.durum];
+  return [el('a',{href:'#/app/aktif',class:'geri'},'‹ Aktif İşler'),
+    el('div',{class:'buyuk'},i.ad),el('p',{class:'alt'},isl(i.isl).ad+' · '+i.robot+' · /app/is/'+i.id),
+    el('div',{class:'kart'},el('span',{class:'etiket '+c},el('span',{class:'nokta'}),d),
+      el('p',{style:'margin:10px 0 0'},i.durum==='durdu'?'Akış durdu: robotun son kaydı yok. Sahte canlılık gösterilmez.':'İş geçmişi Kaynak İzi’nden okunur. Burada örnek kayıt.'))];
+}
+function onay(){
+  const kapi=yoneticiMi()?null:durumKapisi();if(kapi)return kapi;
+  const l=gorunur(ONAYLAR);
+  return [el('div',{class:'buyuk'},'Onay'),
+    el('p',{class:'alt'},yoneticiMi()?'Bütün işletmeler · yönetici karar vermez, yalnız okur':'Kaynağı yazılı tek liste'),
+    el('div',{class:'liste'},l.length?l.map(o=>el('button',{class:'satir',on:{click:()=>onayPenceresi(o)}},
+      el('div',{class:'orta'},el('div',{class:'ad'},o.ozet),el('div',{class:'ac'},'kaynak: '+o.kaynak+(yoneticiMi()?' · '+isl(o.isl).ad:''))),
+      el('span',{class:'etiket '+(o.durum==='bekliyor'?'bekle':o.durum==='onaylandi'?'iyi':'kotu')},el('span',{class:'nokta'}),{bekliyor:'Bekliyor',onaylandi:'Onaylandı',reddedildi:'Reddedildi'}[o.durum]),
+      el('span',{class:'ok'},'›'))):el('div',{class:'satir'},'Bekleyen onay yok'))];
+}
+function onayPenceresi(o){
+  const karar=d=>{o.durum=d;pencereKapa();bildir(d==='onaylandi'?'Onaylandı (örnek, gönderim yok).':'Reddedildi.');ciz()};
+  const yon=yoneticiMi();
+  pencereAc(el('h2',{},o.ozet),el('p',{class:'alt'},'Kaynak: '+o.kaynak+' · '+isl(o.isl).ad),
+    yon?el('p',{class:'not'},'Yönetici bu karar düğmelerini görmez: karar işletmenindir.'):null,
+    el('div',{class:'dugmeler'},
+      yon||o.durum!=='bekliyor'?null:el('button',{class:'dugme',on:{click:()=>karar('onaylandi')}},'Onayla'),
+      yon||o.durum!=='bekliyor'?null:el('button',{class:'dugme tehlike',on:{click:()=>karar('reddedildi')}},'Reddet'),
+      el('a',{class:'dugme ikincil',href:'#/app/onay/'+o.id,on:{click:pencereKapa}},'Ayrıntı sayfası'),
+      el('button',{class:'dugme ikincil',on:{click:pencereKapa}},'Kapat')));
+}
+function onayAyrinti(id){
+  const o=gorunur(ONAYLAR).find(x=>x.id===id);
+  if(!o)return [el('div',{class:'buyuk'},'Bu kayıt yok'),el('p',{class:'alt'},'Veritabanı 0 satır döndürdü.')];
+  return [el('a',{href:'#/app/onay',class:'geri'},'‹ Onay'),el('div',{class:'buyuk'},o.ozet),
+    el('p',{class:'alt'},'Kaynak: '+o.kaynak+' · '+isl(o.isl).ad+' · /app/onay/'+o.id),
+    el('div',{class:'kart'},'Karar geçmişi (kim, ne zaman) burada okunur. Bu örnekte: '+({bekliyor:'karar yok',onaylandi:'onaylandı',reddedildi:'reddedildi'}[o.durum])+'.')];
+}
+function hesap(){
+  const k=kisi();const e=etkinIsletme();
+  return [el('div',{class:'buyuk'},'Hesap'),el('div',{class:'liste'},
+    el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ac'},'Ad'),el('div',{class:'ad'},k.ad))),
+    el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ac'},'Rol'),el('div',{class:'ad'},k.rol==='yonetici'?'Yönetici':'İşletme sahibi'))),
+    el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ac'},'Durum'),el('div',{class:'ad'},k.durum==='aktif'?'Aktif':'Askıda'))),
+    k.rol==='yonetici'?null:el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ac'},'İşletme'),el('div',{class:'ad'},e?isl(e).ad:'Kurulum bekliyor')))),
+    k.rol==='yonetici'?null:el('p',{class:'not'},'Ödeme durumu bu ekranda görünmez; onu yalnız yönetici görür ve günceller.'),
+    k.rol==='yonetici'?null:el('div',{class:'kart'},el('div',{style:'font-weight:600'},'Yetki denemesi'),
+      el('p',{class:'alt',style:'margin:4px 0 10px'},'Yönetici sayfalarını açmayı dene. Yetkisiz hesap boş sayfa görür.'),
+      el('div',{class:'dugmeler',style:'display:flex;gap:8px;flex-wrap:wrap'},el('a',{class:'dugme ikincil',href:'#/app/runkeyboard'},'/app/runkeyboard'),
+        el('a',{class:'dugme ikincil',href:'#/app/yonetici/isletmeler'},'/app/yonetici')))];
+}
+const APP_YOL={Sistemler:'/app/moduller',Robot:'/app#a-robotlar','İşler':'/app#a-isler','Yeni iş':'/app#a-konusma'};
+function dokunulmaz(ad){return [el('div',{class:'buyuk'},ad),el('p',{class:'alt'},'Bu ekran Recla /app içinde açılır.'),el('a',{class:'dugme',href:APP_YOL[ad]||'/app'},ad+' ekranına git')]}
+function runkeyboard(){
+  return [el('div',{class:'buyuk'},'The Run Keyboard'),el('p',{class:'alt'},'Yalnız yönetici. Komut bu sayfadan gönderilmez.'),
+    el('div',{class:'kart'},el('div',{style:'font-weight:600'},'Kaynak İzi'),el('p',{class:'not',style:'margin:4px 0 0'},'Kaynak İzi okuyucusu burada. Bu sayfada kayıt okunmaz.')),
+    el('div',{class:'kart'},el('div',{style:'font-weight:600'},'The Run Keyboard'),
+      el('p',{class:'alt',style:'margin:4px 0 0'},'Kendi sayfasında açılır.'),
+      el('div',{class:'gec'},el('a',{class:'dugme ikincil',href:'/app/runkeyboard'},'The Run Keyboard'))),
+    yazmaKutusu('Komut yaz…')];
+}
+function isletmeler(){
+  return [el('div',{class:'buyuk'},'İşletmeler'),el('p',{class:'alt'},'Her işletme ayrı kiracı. Üye ve ödeme durumu yalnız burada.'),
+    el('div',{class:'liste'},el('table',{class:'tablo'},el('thead',{},el('tr',{},el('th',{},'İşletme'),el('th',{class:'gizle-dar'},'Üye'),el('th',{},'Ödeme'),el('th',{class:'gizle-dar'},''))),
+      el('tbody',{},ISLETMELER.map(i=>el('tr',{class:'tik',tabindex:'0',on:{click:()=>git('#/app/yonetici/isletmeler/'+i.id),keydown:e=>{if(e.key==='Enter')git('#/app/yonetici/isletmeler/'+i.id)}}},
+        el('td',{},el('div',{style:'font-weight:600'},i.ad),i.not?el('div',{class:'ac',style:'color:var(--soluk);font-size:12px'},i.not):null),
+        el('td',{class:'gizle-dar'},String(KISILER.filter(k=>k.isletmeler.includes(i.id)).length)),
+        el('td',{},el('span',{class:'etiket '+(ODEME[i.id]==='odendi'?'iyi':ODEME[i.id]==='bekliyor'?'bekle':'')},ODEME_AD[ODEME[i.id]])),
+        el('td',{class:'gizle-dar ok'},'›')))))),
+    el('p',{class:'not'},'Örnek satırlar. Canlı işletme listesi okunmadı; ödeme durumunun hepsi "Kayıt yok" ile başlar.')];
+}
+function isletmeAyrinti(id){
+  const i=isl(id);if(!i)return [el('div',{class:'buyuk'},'Bu kayıt yok')];
+  const uyeler=KISILER.filter(k=>k.isletmeler.includes(id));
+  return [el('a',{href:'#/app/yonetici/isletmeler',class:'geri'},'‹ İşletmeler'),
+    el('div',{class:'buyuk'},i.ad),el('p',{class:'alt'},'/app/yonetici/isletmeler/'+id),
+    el('div',{class:'liste'},el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ac'},'Ödeme durumu (yalnız yönetici)'),el('div',{class:'ad'},ODEME_AD[ODEME[id]])),
+      el('button',{class:'dugme ikincil',on:{click:()=>odemePenceresi(id)}},'Güncelle'))),
+    el('div',{class:'baslik',style:'font-size:13px;color:var(--soluk);margin:16px 0 6px'},'Üyeler'),
+    el('div',{class:'liste'},uyeler.length?uyeler.map(k=>el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ad'},k.ad),el('div',{class:'ac'},k.durum==='aktif'?'Aktif':'Askıda')))):el('div',{class:'satir'},el('span',{class:'ac'},'Üye yok'))),
+    el('div',{class:'baslik',style:'font-size:13px;color:var(--soluk);margin:16px 0 6px'},'İşler (okuma)'),
+    el('div',{class:'liste'},ISLER.filter(x=>x.isl===id).map(x=>el('a',{class:'satir',href:'#/app/is/'+x.id},el('div',{class:'orta'},el('div',{class:'ad'},x.ad)),el('span',{class:'ok'},'›'))).concat(ISLER.some(x=>x.isl===id)?[]:[el('div',{class:'satir'},el('span',{class:'ac'},'İş yok'))]))];
+}
+function odemePenceresi(id){
+  let sec=ODEME[id];
+  const secenekler=Object.keys(ODEME_AD).map(kod=>el('button',{class:'secenek','aria-pressed':String(kod===sec),on:{click:e=>{sec=kod;secenekler.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kod===kod)))}},'data-kod':kod},ODEME_AD[kod]));
+  pencereAc(el('h2',{},'Ödeme durumu · '+isl(id).ad),el('p',{class:'alt'},'Yalnız durum. Tutar ve IBAN buraya yazılmaz.'),...secenekler,
+    el('div',{class:'dugmeler'},el('button',{class:'dugme',on:{click:()=>{const eski=ODEME[id];ODEME[id]=sec;if(eski!==sec)olay('odeme_guncellendi',isl(id).ad+': '+ODEME_AD[eski]+' → '+ODEME_AD[sec]);pencereKapa();bildir('Ödeme durumu güncellendi (örnek).');ciz()}}},'Kaydet'),
+      el('button',{class:'dugme ikincil',on:{click:pencereKapa}},'Vazgeç')));
+}
+function kullanicilar(){
+  return [el('div',{class:'buyuk'},'Kullanıcılar'),el('p',{class:'alt'},'Hesap silinmez, askıya alınır. Rol yalnız sunucu tarafında verilir.'),
+    el('div',{class:'liste'},KISILER.map(k=>el('div',{class:'satir'},
+      el('div',{class:'orta'},el('div',{class:'ad'},k.ad),el('div',{class:'ac'},(k.rol==='yonetici'?'Yönetici':'İşletme sahibi')+' · '+(k.isletmeler.map(i=>isl(i).ad).join(', ')||(k.rol==='yonetici'?'bütün işletmeler':'kurulum bekliyor')))),
+      el('span',{class:'etiket '+(k.durum==='aktif'?'iyi':'kotu')},el('span',{class:'nokta'}),k.durum==='aktif'?'Aktif':'Askıda'),
+      k.id===OTURUM?null:el('button',{class:'cip-dugme',on:{click:()=>askiPenceresi(k)}},k.durum==='aktif'?'Askıya al':'Askıdan çıkar'))))];
+}
+function askiPenceresi(k){
+  const al=k.durum==='aktif';
+  pencereAc(el('h2',{},(al?'Askıya al: ':'Askıdan çıkar: ')+k.ad),
+    el('p',{class:'alt'},al?'Bu hesap askıdayken hiçbir kayıt görmez. Kayıtları silinmez.':'Hesap yeniden kendi işletmesinin kayıtlarını görür.'),
+    el('div',{class:'dugmeler'},el('button',{class:al?'dugme tehlike':'dugme',on:{click:()=>{k.durum=al?'askida':'aktif';olay(al?'askiya_alindi':'askidan_cikti',k.ad);pencereKapa();bildir(k.ad+(al?' askıya alındı.':' askıdan çıktı.'));ciz()}}},al?'Askıya al':'Askıdan çıkar'),
+      el('button',{class:'dugme ikincil',on:{click:pencereKapa}},'Vazgeç')));
+}
+function raporlar(){
+  const s=(t,v)=>el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ac'},t)),el('div',{class:'ad',style:'font-variant-numeric:tabular-nums'},String(v)));
+  return [el('div',{class:'buyuk'},'Raporlar'),el('p',{class:'alt'},'Sayılar bu sayfadaki örnek kayıtlardan sayılır.'),
+    el('div',{class:'liste'},s('İşletme',ISLETMELER.length),s('Kullanıcı',KISILER.length),s('Askıda',KISILER.filter(k=>k.durum==='askida').length),
+      s('Kurulum bekliyor',KISILER.filter(k=>k.rol==='isletme_sahibi'&&!k.isletmeler.length).length),s('Bekleyen onay',ONAYLAR.filter(o=>o.durum==='bekliyor').length)),
+    el('div',{class:'baslik',style:'font-size:13px;color:var(--soluk);margin:16px 0 6px'},'Yetki olayları · yalnız eklenir'),
+    el('div',{class:'liste'},OLAYLAR.length?OLAYLAR.map(o=>el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ad'},o.olay),el('div',{class:'ac'},o.ayrinti+' · '+o.yapan)),el('span',{class:'ac'},o.zaman)))
+      :[el('div',{class:'satir'},el('span',{class:'ac'},'Henüz olay yok. Askıya alma ya da ödeme güncellemesi burada görünür.'))])];
+}
+function ayarlar(){
+  const t=(baslik,satirlar)=>[el('div',{class:'baslik',style:'font-size:13px;color:var(--soluk);margin:16px 0 6px'},baslik),
+    el('div',{class:'liste'},satirlar.map(([k,a])=>el('div',{class:'satir'},el('div',{class:'orta'},el('div',{class:'ad'},a),el('div',{class:'ac'},k)))))];
+  return [el('div',{class:'buyuk'},'Ayarlar'),el('p',{class:'alt'},'Rol, ödeme ve hesap durumu türleri.'),
+    ...t('Rol türleri',[['yonetici','Yönetici'],['isletme_sahibi','İşletme sahibi']]),
+    ...t('Ödeme durumu türleri',Object.entries(ODEME_AD)),
+    ...t('Hesap durumu türleri',[['aktif','Aktif'],['askida','Askıda']])];
+}
+function ciz(){
+  const yol=(location.hash||'#/giris').slice(1);const kok=$('#kok');
+  if(!OTURUM||yol==='/giris'){kok.replaceChildren(giris());document.title=BASLIK;return}
+  const yonetici=yol.startsWith('/app/runkeyboard')||yol.startsWith('/app/yonetici');
+  if(yonetici&&!yoneticiMi()){kok.replaceChildren(el('div',{class:'bos-sayfa'}),el('p',{class:'bant'},el('a',{href:'#/app/hesap',class:'geri','aria-label':'Hesaba dön'},'‹ Hesap')));document.title=BASLIK;return}
+  let govde,baslik;const m=(r)=>yol.match(r);
+  if(yol==='/app'){baslik='Recla';govde=yoneticiMi()?runkeyboard():komut()}
+  else if(yol==='/app/runkeyboard'){baslik='The Run Keyboard';govde=runkeyboard()}
+  else if(yol==='/app/aktif'){baslik='Aktif İşler';govde=aktifIsler()}
+  else if(m(/^\/app\/is\/(.+)$/)){baslik='İş';govde=yoneticiMi()||!durumKapisi()?isAyrinti(m(/^\/app\/is\/(.+)$/)[1]):durumKapisi()}
+  else if(yol==='/app/onay'){baslik='Onay';govde=onay()}
+  else if(m(/^\/app\/onay\/(.+)$/)){baslik='Onay';govde=yoneticiMi()||!durumKapisi()?onayAyrinti(m(/^\/app\/onay\/(.+)$/)[1]):durumKapisi()}
+  else if(yol==='/app/hesap'){baslik='Hesap';govde=hesap()}
+  else if(yol==='/app/sistemler'){baslik='Sistemler';govde=dokunulmaz('Sistemler')}
+  else if(yol==='/app/robot'){baslik='Robot';govde=dokunulmaz('Robot')}
+  else if(yol==='/app/isler'){baslik='İşler';govde=dokunulmaz('İşler')}
+  else if(yol==='/app/yeni'){baslik='Yeni iş';govde=dokunulmaz('Yeni iş')}
+  else if(yol==='/app/yonetici/isletmeler'){baslik='İşletmeler';govde=isletmeler()}
+  else if(m(/^\/app\/yonetici\/isletmeler\/(.+)$/)){baslik='İşletme';govde=isletmeAyrinti(m(/^\/app\/yonetici\/isletmeler\/(.+)$/)[1])}
+  else if(yol==='/app/yonetici/kullanicilar'){baslik='Kullanıcılar';govde=kullanicilar()}
+  else if(yol==='/app/yonetici/raporlar'){baslik='Raporlar';govde=raporlar()}
+  else if(yol==='/app/yonetici/ayarlar'){baslik='Ayarlar';govde=ayarlar()}
+  else{baslik='Bulunamadı';govde=[el('div',{class:'buyuk'},'Bu sayfa yok')]}
+  const k=kisi();
+  const ust=el('header',{class:'ust'},
+    el('div',{class:'sol'},el('button',{class:'menu-dugme yuvarlak','aria-label':'Menüyü aç','aria-controls':'yan','aria-expanded':'false',on:{click:e=>{e.stopPropagation();menu()}}},ikon(IK.menu))),
+    el('h1',{},el('span',{},baslik),el('small',{},(k.rol==='yonetici'?'Yönetici':'İşletme sahibi')+' · '+k.ad)),
+    el('div',{class:'sag'},el('button',{class:'yuvarlak','aria-label':'Başka hesapla gir',title:'Başka hesapla gir',on:{click:()=>{OTURUM=null;git('#/giris')}}},ikon(IK.kisi))));
+  const icerik=el('main',{class:'icerik'},...govde.filter(Boolean),el('p',{class:'bant'},'Örnek kayıtlar · canlı veri okunmaz'));
+  const ana=el('div',{class:'ana'},ust,icerik);
+  ana.addEventListener('click',e=>{if($('.kabuk.acik')){e.preventDefault();e.stopPropagation();menu(false)}},true);
+  kok.replaceChildren(el('div',{class:'kabuk'},yanMenu(yol),ana));
+  document.title=BASLIK+' · '+baslik;window.scrollTo(0,0);
+}
+addEventListener('hashchange',ciz);ciz();
+</script>
+</body>
+</html>

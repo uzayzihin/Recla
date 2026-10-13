@@ -14,9 +14,10 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const KAPI = path.join(KOK, 'tools', 'kur', 'iddia_esle.py');
+const KAPI = path.join(KOK, k22Eski('tools'), 'kur', 'iddia_esle.py');
 const py = (args) => spawnSync('python3', args, { cwd: KOK, encoding: 'utf8', maxBuffer: 1 << 26 });
 
 test('iddia_esle.py --sina: 5 hata yakalanır, karşı örnekler geçer, kalan 0', () => {
@@ -69,10 +70,10 @@ test('basılı cevap sayfaları iddia eşleme kapısından bulgusuz geçer', () 
 });
 
 test('kur_cevap.py kapıyı yazmadan önce çağırır (kaynak)', () => {
-  const kaynak = spawnSync('grep', ['-n', 'iddia_kapisi(', path.join(KOK, 'tools', 'kur', 'kur_cevap.py')], { encoding: 'utf8' }).stdout;
+  const kaynak = spawnSync('grep', ['-n', 'iddia_kapisi(', path.join(KOK, k22Eski('tools'), 'kur', 'kur_cevap.py')], { encoding: 'utf8' }).stdout;
   const satir = kaynak.split('\n').filter(Boolean).map((l) => l.split(':')[0]);
   assert.ok(satir.length >= 2, 'iddia_kapisi tanımı ve çağrısı');
-  const yazim = spawnSync('grep', ['-n', 'for ad, doc, S, bilgi, tipler, faq, cf, pr in plan:', path.join(KOK, 'tools', 'kur', 'kur_cevap.py')], { encoding: 'utf8' }).stdout;
+  const yazim = spawnSync('grep', ['-n', 'for ad, doc, S, bilgi, tipler, faq, cf, pr in plan:', path.join(KOK, k22Eski('tools'), 'kur', 'kur_cevap.py')], { encoding: 'utf8' }).stdout;
   const cagri = kaynak.split('\n').find((l) => /^\d+:\s+iddia_kapisi\(\{/.test(l));
   assert.ok(cagri, 'uret() içinde çağrı');
   assert.ok(Number(cagri.split(':')[0]) < Number(yazim.split(':')[0]), 'çağrı yazım döngüsünden önce');
@@ -80,17 +81,18 @@ test('kur_cevap.py kapıyı yazmadan önce çağırır (kaynak)', () => {
 
 // öz-denetim 6: sayfa içi kısaltma dil- ve özne-duyarlı; tek dilde düşen üç cümle basılı EN'de duruyor
 // 1 Eki (onarim/kur-cevap): musteri-kacagi ve recla-nedir'in eski cümleleri Landing v6 ile siteden kalktı; aynı SSS birimlerinin bugünkü EN cümlesi
+// KA22: eski cevap üreticisinin satır içi sözlüğü arşiv sayfalarında (old/cevap/)
 test('kısaltma kuralı: istanbul EN c20 · musteri-kacagi EN c30 · recla-nedir EN c43 cümlelerini taşıyor', () => {
   const r = py(['-c', `
 import sys; sys.path.insert(0, "tools/kur"); import iddia_esle as IE
-for f, k, cumle in [("cevap/istanbul-yapay-zeka-ajansi.html", "c20", "It gives no result figures and no price."),
-                    ("cevap/musteri-kacagi-teshisi.html", "c30", "Money in = traffic + a way for that traffic to convert."),
-                    ("cevap/recla-nedir-kim-kurdu-nasil-calisir.html", "c43", "What a customer leak is, is explained on")]:
+for f, k, cumle in [("old/cevap/istanbul-yapay-zeka-ajansi.html", "c20", "It gives no result figures and no price."),
+                    ("old/cevap/musteri-kacagi-teshisi.html", "c30", "Money in = traffic + a way for that traffic to convert."),
+                    ("old/cevap/recla-nedir-kim-kurdu-nasil-calisir.html", "c43", "What a customer leak is, is explained on")]:
     TR, EN = IE.sozluk(open(f, encoding="utf-8").read())
     print(f, k, cumle in IE.md(EN[k]))
 `]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.ok(!/ False$/m.test(r.stdout), r.stdout);
-  const k = spawnSync('grep', ['-c', 'kısaltma: dile ve özneye bakmayan eski kural', path.join(KOK, 'tools', 'kur', 'kur_cevap.py')], { encoding: 'utf8' }).stdout.trim();
+  const k = spawnSync('grep', ['-c', 'kısaltma: dile ve özneye bakmayan eski kural', path.join(KOK, k22Eski('tools'), 'kur', 'kur_cevap.py')], { encoding: 'utf8' }).stdout.trim();
   assert.equal(k, '1', 'kur_cevap --sina eski kısaltma kuralı kırmızısı');
 });
