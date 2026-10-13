@@ -115,10 +115,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04060c;overscroll-beh
       var yuklendi = false, tik = performance.now();
       fabrikaYukle(function () { yuklendi = true; });
       if (AZ) { B.hidden = true; B.style.transform = ""; KIP = "fabrika"; mesgul = false; kabukAdres(); return; }
-      // fabrika sahnesi ilk 3B karesini çizene dek beyin yerinde kalır (yükleme takılması dalışa düşmesin; en çok 3 sn)
-      (function bekle() {
+      // fabrika sahnesi ilk 3B karesini çizene dek beyin yerinde kalır (yükleme takılması dalışa düşmesin)
+      // ayrıca fabrika ilk karelerindeki boru hattı derlemesi bitsin: son 12 karede 50 ms'yi aşan aralık kalmasın (en çok 5 sn)
+      var aralik = [], onceki = 0;
+      (function bekle(t) {
+        if (onceki) { aralik.push(t - onceki); if (aralik.length > 12) aralik.shift(); }
+        onceki = t || 0;
         var hz = false; try { hz = !!F.contentDocument.documentElement.dataset.hazir; } catch (e) {}
-        if (!hz && performance.now() - tik < 3000) { requestAnimationFrame(bekle); return; }
+        var durgun = hz && aralik.length >= 12 && Math.max.apply(null, aralik) < 50;
+        if (!durgun && performance.now() - tik < 5000) { requestAnimationFrame(bekle); return; }
         olcum.bekleme_ms = Math.round(performance.now() - tik);
         dal();
       })();
