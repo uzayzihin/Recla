@@ -927,7 +927,8 @@ def duzelt(t, slug):
 # sayfa bazlı onaylı düğme istisnası (şef 9 Eki, rJ8kjd5C "don't create new confusions"): Google işletme profili sayfasında "İşletme profilini aç…"
 # sayfa konusuyla karışır → SM'nin ikinci sıradaki onaylı-aday metni; hedef aynı (/m/app?teshis=1). Ortak son adımın kendi düğme kuralı bu sayfa
 # basılırken bu metinle çalışır (düğmeler · sözlük · sohbet düğmesi adı); EN karşılığı da (SM 9 Eki birebir).
-DUGME_SAYFA = {"m/cevap/google-isletme-profili/index.html": ("Üye ol, ücretsiz teşhisi başlat", "Sign up, start the free diagnosis")}   # (TR, EN) · EN SM 9 Eki ("profile" yok)
+# DKS §AX3 (13 Eki): A3 metni sayfa konusuyla karışmıyor, "Üye ol" hesapsız /teshis akışıyla çelişir → bu sayfa da A3 (ka22_teshis çevirir)
+DUGME_SAYFA = {"m/cevap/google-isletme-profili/index.html": ("On beş dakikalık ücretsiz teşhisi al", "Get the free fifteen-minute diagnosis")}   # (TR, EN) · EN SM 9 Eki ("profile" yok)
 
 
 def duzeltme_seo(h, slug):

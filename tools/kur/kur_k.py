@@ -29,7 +29,7 @@ def teshis_formu(m,S,cta_tr,cta_en,takvim=""):
       '<label for="t-tel">'+S("Telefonun","Your phone")+'</label><input id="t-tel" name="telefon" type="tel" required autocomplete="tel" inputmode="tel" maxlength="24" placeholder="05xx xxx xx xx" enterkeyhint="next">'
       '<label for="t-is">'+S("İşletmenin adı","Your business name")+'</label><input id="t-is" name="isletme" type="text" required autocomplete="organization" maxlength="120" enterkeyhint="next">'
       # DKS §AY-ek AYe1 (13 Eki): web sitesi adresi ya da "Sitem yok" (metin DKS'nin birebir metni, aday; ad `web`/`website` bal küpünündür)
-      '<label for="t-site">'+S("Web sitenizin adresi","Your website address")+'</label><input id="t-site" name="site_adresi" type="text" required autocomplete="url" inputmode="url" maxlength="200" pattern="(https?:\\/\\/)?[^\\s\\/@]+\\.[^\\s\\/@]{2,}(\\/\\S*)?" enterkeyhint="next">'
+      '<label for="t-site">'+S("Web sitenizin adresi","Your website address")+'</label><input id="t-site" name="site_adresi" type="text" required autocomplete="url" inputmode="url" maxlength="200" pattern="(https?:\\/\\/)?([\\p{L}\\p{N}\\-]+\\.)+[\\p{L}\\-]{2,}(\\/\\S*)?" enterkeyhint="next">'
       '<label class="kutu"><input type="checkbox" name="sitem_yok" value="1"><span>'+S("Sitem yok","I don't have a website")+'</span></label>'
       '<label for="t-ep">'+S("E-posta (isteğe bağlı)","Email (optional)")+'</label><input id="t-ep" name="eposta" type="email" autocomplete="email" inputmode="email" maxlength="120" enterkeyhint="send">'
       '<div class="bal" aria-hidden="true"><label for="t-web">Web</label><input id="t-web" name="web" type="text" tabindex="-1" autocomplete="off"></div>'

@@ -15,10 +15,17 @@ sys.path.insert(0, str(K / "tools/kur"))
 
 ESKI_HEDEF, YENI_HEDEF = "/m/app?teshis=1", "/teshis"
 DUGME_ESKI = "İşletme profilini aç, ücretsiz teşhisi başlat"
+# Google işletme profili sayfasının istisnası (kur_magician_ek.DUGME_SAYFA, 9 Eki: "İşletme profilini aç" sayfa konusuyla karışıyordu): A3'te
+# karışma yok, "Üye ol" hesapsız akışla çelişir (denetçi #173 §AX) → aynı A3
+DUGME_ESKILER = [DUGME_ESKI, "Üye ol, ücretsiz teşhisi başlat"]
+EN_ESKILER = ["Open business profile, start free diagnosis", "Sign up, start the free diagnosis"]
 DUGME_TR, DUGME_EN = "On beş dakikalık ücretsiz teşhisi al", "Get the free fifteen-minute diagnosis"
 SITE_TR, SITE_EN = "Web sitenizin adresi", "Your website address"
 YOK_TR, YOK_EN = "Sitem yok", "I don't have a website"
-SITE_DESEN = r"(https?:\/\/)?[^\s\/@]+\.[^\s\/@]{2,}(\/\S*)?"
+# istemci deseni sunucunun (api/teshis.js siteNormalle) alt kümesi: harf/rakam/tire etiketleri, harfli uzantı (IP ve "_" istemcide durur;
+# denetçi #173: önce istemci geçirip sunucu 400 veriyordu). HTML pattern v bayrağıyla derlenir.
+SITE_DESEN_ESKI = r"(https?:\/\/)?[^\s\/@]+\.[^\s\/@]{2,}(\/\S*)?"
+SITE_DESEN = r"(https?:\/\/)?([\p{L}\p{N}\-]+\.)+[\p{L}\-]{2,}(\/\S*)?"
 SITE_BLOK = ('<label for="t-site"><span data-i18n="ksite">' + SITE_TR + '</span></label>'
              '<input id="t-site" name="site_adresi" type="text" required autocomplete="url" inputmode="url" maxlength="200" '
              'pattern="' + SITE_DESEN.replace("\\", "\\") + '" enterkeyhint="next">'
@@ -45,7 +52,10 @@ def js_kucuk(yol):
 def sayfa_cevir(r, h, form_oz=None):
     """Bir kök sayfaya 1-3. Dönüş (yeni, sayım)."""
     n = {"hedef": h.count('href="%s"' % ESKI_HEDEF), "dugme": h.count(DUGME_ESKI), "form": 0, "betik": 0}
-    h = h.replace('href="%s"' % ESKI_HEDEF, 'href="%s"' % YENI_HEDEF).replace(DUGME_ESKI, DUGME_TR)
+    n["dugme"] = sum(h.count(x) for x in DUGME_ESKILER)
+    h = h.replace('href="%s"' % ESKI_HEDEF, 'href="%s"' % YENI_HEDEF).replace('pattern="%s"' % SITE_DESEN_ESKI, 'pattern="%s"' % SITE_DESEN)
+    for x in DUGME_ESKILER:
+        h = h.replace(x, DUGME_TR)
     if r == "teshis/index.html" and 'name="site_adresi"' not in h:
         h, n["form"] = ISLETME_INPUT.subn(lambda m: m.group(1) + SITE_BLOK, h, count=1)
     if form_oz:
@@ -64,11 +74,13 @@ def form_betik_ozleri():
 def sozluk_cevir(tr, en, ad):
     deg = 0
     for k, v in list(tr.items()):
-        if v == DUGME_ESKI:
+        if v in DUGME_ESKILER:
             tr[k] = DUGME_TR; deg += 1
             if k in en: en[k] = DUGME_EN
-        elif DUGME_ESKI in v:
-            tr[k] = v.replace(DUGME_ESKI, DUGME_TR); deg += 1
+        elif any(x in v for x in DUGME_ESKILER):
+            for x in DUGME_ESKILER:
+                v = v.replace(x, DUGME_TR)
+            tr[k] = v; deg += 1
         if ESKI_HEDEF in tr[k]:
             tr[k] = tr[k].replace(ESKI_HEDEF, YENI_HEDEF); deg += 1
         if k in en and ESKI_HEDEF in en[k]:
@@ -134,7 +146,7 @@ def say():
     kalan = []
     for r in kok_sayfalar():
         h = (K / r).read_text(encoding="utf-8")
-        if ESKI_HEDEF in h or DUGME_ESKI in h:
+        if ESKI_HEDEF in h or any(x in h for x in DUGME_ESKILER) or SITE_DESEN_ESKI in h:
             kalan.append(r)
         if r == "teshis/index.html" and ('name="site_adresi"' not in h or 'src="/_js/%s.js"' % oz_yeni not in h):
             kalan.append(r + " (form)")
@@ -162,8 +174,9 @@ def sina():
     c = ':root a.pill[href^="/m/app?teshis=1"]:not(.vurgu){x}'
     if css_cevir(c) != ':root a.pill[href="/teshis"]:not(.vurgu){x}':
         hata.append("css")
-    if not re.fullmatch(SITE_DESEN.replace("\\/", "/"), "ornek.com.tr/hakkimizda") or re.fullmatch(SITE_DESEN.replace("\\/", "/"), "ornek"):
-        hata.append("desen")
+    y2, _ = sayfa_cevir("x.html", '<a href="/teshis">Üye ol, ücretsiz teşhisi başlat</a><input pattern="%s">' % SITE_DESEN_ESKI)
+    if y2 != '<a href="/teshis">%s</a><input pattern="%s">' % (DUGME_TR, SITE_DESEN):
+        hata.append("istisna/desen: " + y2)
     print("sina:", "GEÇTİ" if not hata else "KALDI"); [print("  ", x) for x in hata]
     return not hata
 
