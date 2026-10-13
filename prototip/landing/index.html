@@ -9,8 +9,6 @@
 <meta name="description" content="Reklamı büyütmeden daha çok müşteri. Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/robots/hareket.json" as="fetch" crossorigin="anonymous">
-<link rel="preload" href="/robots/anlik.json" as="fetch" crossorigin="anonymous">
 <style>
 :root{--zemin:#04060c;--yazi:#f2f4f8;--soluk:rgba(226,232,244,.66);--cizgi:rgba(150,170,210,.18);--yesil:#34c759;--altin:#ffc53d;--kapi:#ffd180;--mavi:#5c9eff;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -81,6 +79,9 @@ a{color:inherit}
 .lp-tut{display:none}
 /* kaymaz: sayfa tek ekran; 2. ekranın içeriği sağ üstteki menüde */
 #sb-tuval{touch-action:none}
+/* robot kartı opak; açıkken alt blok gizli (yazılar üst üste binmez, tuş kesilmez) */
+.sb-kart{background:#0e1220}
+.sb-sahne:has(.sb-kart:not([hidden])) .sb-alt-blok{visibility:hidden}
 /* landing: beynin tekrar çubuğu burada açıklamasız ve "Süre" satırının altında yanıltıcıydı; gizli (sahne.js yine yazar) */
 .sb-cubuk{display:none}
 .lp-durum-bag{position:relative;text-decoration:none;color:var(--soluk)}
