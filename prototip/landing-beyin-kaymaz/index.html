@@ -86,11 +86,16 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .lp-menu-d{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);display:flex;align-items:center;justify-content:center;cursor:pointer;
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);position:relative;z-index:8}
 .lp-menu-d svg{width:18px;height:18px}
-#lp-panel{position:fixed;inset:0;z-index:7;background:rgba(4,6,12,.97);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 72px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+#lp-panel{position:fixed;inset:0;z-index:7;background:rgba(4,6,12,.97);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 68px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 #lp-panel[hidden]{display:none}
-#lp-panel .sb-oku-ic{max-width:680px;margin:0 auto}
-#lp-panel h2{font-size:22px;margin:0 0 16px;letter-spacing:-.01em}
-#lp-panel h3{font-size:15px;margin:28px 0 10px;color:var(--soluk);font-weight:600}
+#lp-panel h2{margin:0;font:700 28px/1.1 var(--font);letter-spacing:-.01em}
+#lp-panel h3{margin:24px 0 8px;font-size:13px;font-weight:600;color:var(--soluk)}
+#lp-panel p{margin:8px 0 0;color:var(--soluk);font-size:14px;line-height:1.4}
+.lp-git{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--cizgi)}
+.lp-git a,.lp-git button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:0;border-bottom:1px solid var(--cizgi);background:transparent;padding:0;color:var(--yazi);text-decoration:none;font:600 17px var(--font);text-align:left;cursor:pointer}
+.lp-git a::after,.lp-git button::after{content:"→";color:var(--soluk);font-weight:400}
+#lp-panel .lp-yasal{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 16px;font-size:13px;line-height:normal}
+#lp-panel .lp-yasal a{display:inline-flex;align-items:center;min-height:44px;color:var(--soluk)}
 .lp-aday-k{display:flex;flex-wrap:wrap;gap:8px}
 .lp-aday-k button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--yazi);font:500 14px var(--font);cursor:pointer}
 .lp-aday-k button[aria-pressed=true]{background:var(--yazi);color:var(--zemin)}
@@ -172,20 +177,20 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   </div>
 </section>
 </main>
-<nav id="lp-panel" hidden aria-label="Menü"><div class="sb-oku-ic">
-  <h2 id="lp-oku-b">Nasıl başlanır</h2>
-  <p class="sb-ipucu" style="font-size:15px;line-height:1.5;color:var(--soluk)">Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Otuz Günlük İlk Proje: parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.</p>
-  <h3>Bir teşhisin çıktısı · 22 Eylül 2026</h3>
-  <ul id="lp-lejant" class="lp-lejant"><li><i style="background:var(--mavi)"></i>soru<b>6</b></li><li><i style="background:var(--mavi)"></i>anılma<b>0</b></li><li><i style="background:var(--kapi)"></i>kaynak sayfa<b>191</b></li><li><i style="background:var(--kapi)"></i>firmanın<b>0</b></li><li><i style="background:var(--yesil)"></i>adıyla aramada sıra<b>2.</b></li><li><i style="background:var(--yesil)"></i>teşhis süresi<b>15 dk</b></li></ul>
+<nav id="lp-panel" hidden aria-label="Menü">
+  <h2>Recla</h2>
+  <p>Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.</p>
+  <ul class="lp-git"><li><a href="/app?teshis=1">Ücretsiz teşhisi başlat</a></li><li><a href="/app">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots">Robotlar</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim">İletişim</a></li><li><a href="/yatirimci">Recla'ya yatırım</a></li><li><a href="/geo">GEO robotu</a></li></ul>
   <h3>Yazı adayı · Focus yolu</h3>
   <div class="lp-aday-k" id="lp-adaylar"></div>
-  <h3>Sayfalar</h3>
-  <ul class="lp-liste"><li><a href="/app">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots">Robotlar</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim">İletişim</a></li><li><a href="/yatirimci">Recla'ya yatırım</a></li><li><a href="/geo">GEO robotu</a></li><li><a href="/beyin">Recla Beyni</a></li></ul>
+  <h3>Nasıl başlanır</h3>
+  <p>Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.</p>
+  <p>Otuz Günlük İlk Proje: parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.</p>
   <h3>Yasal</h3>
   <ul class="lp-yasal"><li><a href="/kosullar">Koşullar ve iade</a></li><li><a href="/gizlilik">Gizlilik</a></li><li><a href="/kvkk">KVKK</a></li><li><a href="/kvkk#cerezler">Çerez tercihi</a></li></ul>
-  <div style="font-size:12px;color:rgba(226,232,244,.45);margin-top:20px">Recla · hello@recla.app · PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Küçükçekmece/İSTANBUL</div>
-  <div class="lp-tut"><span id="sb-liste-b"></span><ul id="sb-lejant"></ul><ul id="sb-liste"></ul><ul id="sb-kaynak"></ul><div id="sb-cizici"></div></div>
-</div></nav>
+  <p style="font-size:12px">Recla · hello@recla.app · PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Küçükçekmece/İSTANBUL</p>
+  <div class="lp-tut"><span id="sb-liste-b"></span><ul id="sb-lejant"></ul><ul id="sb-liste"></ul><ul id="sb-kaynak"></ul><div id="sb-cizici"></div>
+</nav>
 <script src="/assets/sahne-beyin/sahne.js" defer></script>
 <script>(function(){var a=document.getElementById("sb-sayi"),b=document.getElementById("sb-bag"),h=document.getElementById("lp-bag");function y(){var n=(a.textContent||"").trim();if(!n||n==="—")return;h.textContent="Recla Beyni · "+n+" hareket · son 7 gün";}new MutationObserver(y).observe(a,{childList:true,characterData:true,subtree:true});new MutationObserver(y).observe(b,{childList:true,characterData:true,subtree:true});})();</script>
 <script id="lp-aday" type="application/json">[{"id": "A1", "durum": "kanıtlı", "f": {"h1": "6 soruda 0 anılma", "ozet": ["6 soru", "0 anılma", "191 kaynak sayfa", "2. sıra adıyla"], "ozet2": "22 Eylül teşhisi: yapay zekâ 6 soruda firma adı saydı, ölçülen firmayı saymadı.", "tus": "İşletme profilini aç"}, "b": {"ust": "22 EYLÜL · BİR TEŞHİS", "buyuk": "0/6", "birim": "soruda yapay zekâ cevabında anılma", "aciklama": "191 kaynak sayfa okundu; biri bile firmanın değildi.", "tus": "İşletme profilini aç"}}, {"id": "A2", "durum": "insider bekler", "f": {"h1": "Bilmeyen bulamıyor", "ozet": ["2. sıra adıyla", "0/6 soruda", "191 kaynak sayfa", "0'ı firmanın"], "ozet2": "Bir firmada ölçüldü: adını yazan siteyi 2. sırada buldu, adı bilmeyen hiç bulamadı.", "tus": "İşletme profilini aç"}, "b": {"ust": "ADINI BİLMEYEN SORUNCA", "buyuk": "0/6", "birim": "yapay zekâ cevabında firmanın adı", "aciklama": "Adıyla aramada site 2. sırada. Sorun bulunmak değil.", "tus": "İşletme profilini aç"}}, {"id": "A3", "durum": "kanıtlı", "f": {"h1": "Aramada 2., cevapta 0", "ozet": ["2. sıra aramada", "0/6 cevapta", "3 yapay zekâ", "191 kaynak sayfa"], "ozet2": "Google'da üst sıra yetti mi? Bir firma adıyla 2. sıradaydı, 3 yapay zekâda 0/6.", "tus": "İşletme profilini aç"}, "b": {"ust": "ARAMADA VAR, CEVAPTA YOK", "buyuk": "2. → 0", "birim": "arama sırası → yapay zekâda adı", "aciklama": "22 Eylül'de bir firmada ölçüldü: 3 yapay zekâ, 6 soru.", "tus": "İşletme profilini aç"}}, {"id": "A4", "durum": "insider bekler", "f": {"h1": "Görünürlüğün ne kadar?", "ozet": ["6 soru sorulur", "3 yapay zekâya", "18 sayfa okunur", "6 rakiple kıyas"], "ozet2": "ChatGPT gibi yapay zekâ cevaplarında adının geçip geçmediği sayıyla yazılır.", "tus": "İşletme profilini aç"}, "b": {"ust": "GÖRÜNÜRLÜK TEŞHİSİ", "buyuk": "6", "birim": "soru, 3 yapay zekâya aynı biçimde", "aciklama": "Ölçülen bir firmada sonuç 0/6. Seninki ölçülmeden bilinmez.", "tus": "İşletme profilini aç"}}, {"id": "A5", "durum": "insider bekler", "f": {"h1": "ChatGPT kimi öneriyor?", "ozet": ["6/6 cevapta firma", "0 kez bu firma", "191 kaynak sayfa", "0'ı firmanın"], "ozet2": "22 Eylül teşhisi: cevaplar 6 soruda firma saydı; ölçülen firma o listede 0 kez.", "tus": "İşletme profilini aç"}, "b": {"ust": "YAPAY ZEKÂ KİMİ SAYIYOR", "buyuk": "6/6", "birim": "soruda cevap başka firmaları saydı", "aciklama": "Ölçülen firma bu adların arasında 0 kez geçti.", "tus": "İşletme profilini aç"}}, {"id": "A6", "durum": "insider bekler", "f": {"h1": "Önce ölç, sonra kur", "ozet": ["0/6 taban", "6 soruya 6 sayfa", "6 soru yeniden", "1 önce/sonra"], "ozet2": "Her soruya bir sayfa kurulur, aynı 6 soru yeniden sorulur. Garanti değil, ölçüdür.", "tus": "İşletme profilini aç"}, "b": {"ust": "ÖNCE ÖLÇÜ, SONRA KURULUM", "buyuk": "0/6", "birim": "bugünkü taban: 6 soruda anılma", "aciklama": "Her soruya sayfa kurulur, aynı 6 soru yeniden sorulur.", "tus": "İşletme profilini aç"}}]</script>
