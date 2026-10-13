@@ -88,7 +88,10 @@ a{color:inherit}
   font:600 15px var(--font);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .lp-satir .sb-i{background:var(--mavi)}
 .sb-ipucu a{color:inherit;display:inline-flex;align-items:center;min-height:44px;margin:-15px 0}
-.lp-teklif{margin:28px 0 0}
+.lp-lejant{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:14px}
+.lp-lejant li{display:flex;align-items:center;gap:8px}
+.lp-lejant i{width:8px;height:8px;border-radius:50%;flex:none}
+.lp-lejant b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
 .lp-teklif h3{margin:0 0 6px;color:var(--yazi)}
 .lp-teklif p{margin:0;font-size:15px;line-height:1.5;color:var(--soluk)}
 .lp-teklif small{display:block;margin-top:6px;font-size:13px;color:var(--soluk)}
@@ -137,12 +140,11 @@ a{color:inherit}
         <div class="sb-cubuk"><div id="sb-tekrar-c"></div></div>
       </div>
       <div class="sb-satirlar">
-        <div class="lp-satir"><span class="sb-i"></span><b>6 soru</b> · 0 anılma</div>
-        <div class="lp-satir"><span class="sb-i"></span><b>191 kaynak sayfa</b> · 0'ı firmanın</div>
-        <div class="lp-satir"><span class="sb-i"></span><b>2. sıra</b> · adıyla aramada</div>
-        <div class="lp-tut"><span id="sb-son60"></span><div id="sb-kapi"><span id="sb-kapi-son"></span></div><div id="sb-para" data-yandi="0"><span id="sb-para-y"></span></div></div>
+        <div><span class="sb-i" style="background:var(--mavi)"></span><b>Son 60 dk</b> · <span id="sb-son60">—</span></div>
+        <div id="sb-kapi"><span class="sb-i"></span><b>Onay kapısı</b> · sen onaylamadan gitmez <span id="sb-kapi-son"></span></div>
+        <div id="sb-para" data-yandi="0"><span class="sb-i"></span><b>MONEY IN</b> · <span id="sb-para-y">—</span></div>
       </div>
-      <div class="sb-ipucu">Bir teşhisin çıktısı · 22 Eylül 2026'da ölçüldü. Sonrası henüz ölçülmedi. · <a href="/vaka/zincir">Vakayı gör →</a></div>
+      <div class="sb-ipucu">bir robota dokun: adı ve son hareketi · sürükle: döndür</div>
     </div>
   </div>
   <div class="sb-kart" id="sb-kart" hidden role="dialog" aria-labelledby="sb-kart-ad">
@@ -155,14 +157,14 @@ a{color:inherit}
 </section>
 <section class="sb-oku" aria-labelledby="lp-oku-b">
   <h2 id="lp-oku-b">Nasıl başlanır</h2>
-  <p style="margin:0;font-size:15px;line-height:1.5;color:var(--soluk)">Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.</p>
-  <div class="lp-teklif"><h3>Müşteri Kaçağı Teşhisi</h3><p>Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.</p><small>Süre · on beş dakika · <a href="/vaka/zincir" style="color:inherit">Vakayı gör</a></small></div>
-  <div class="lp-teklif"><h3>Otuz Günlük İlk Proje</h3><p>Parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.</p><small>Süre · Otuz Günlük · <a href="/vaka/danismanlik-gorunurluk" style="color:inherit">Vakayı gör</a></small></div>
+  <p class="sb-ipucu" style="font-size:15px;line-height:1.5;color:var(--soluk)">Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Otuz Günlük İlk Proje: parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.</p>
+  <h3>Bir teşhisin çıktısı · 22 Eylül 2026</h3>
+  <ul id="lp-lejant" class="lp-lejant"><li><i style="background:var(--mavi)"></i>soru<b>6</b></li><li><i style="background:var(--mavi)"></i>anılma<b>0</b></li><li><i style="background:var(--kapi)"></i>kaynak sayfa<b>191</b></li><li><i style="background:var(--kapi)"></i>firmanın<b>0</b></li><li><i style="background:var(--yesil)"></i>adıyla aramada sıra<b>2.</b></li><li><i style="background:var(--yesil)"></i>teşhis süresi<b>15 dk</b></li></ul>
   <h3>Sayfalar</h3>
-  <ul class="lp-liste"><li><a href="/app">Giriş</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots">Robotlar</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim">İletişim</a></li><li><a href="/yatirimci">Recla'ya yatırım</a></li><li><a href="/geo">GEO robotu</a></li><li><a href="/beyin">Recla Beyni</a></li></ul>
+  <ul class="lp-liste"><li><a href="/app">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots">Robotlar</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim">İletişim</a></li><li><a href="/yatirimci">Recla'ya yatırım</a></li><li><a href="/geo">GEO robotu</a></li><li><a href="/beyin">Recla Beyni</a></li></ul>
   <h3>Yasal</h3>
   <ul class="lp-yasal"><li><a href="/kosullar">Koşullar ve iade</a></li><li><a href="/gizlilik">Gizlilik</a></li><li><a href="/kvkk">KVKK</a></li><li><a href="/kvkk#cerezler">Çerez tercihi</a></li></ul>
-  <div class="sb-ipucu" style="margin-top:20px">Recla · hello@recla.app · PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Küçükçekmece/İSTANBUL</div>
+  <div style="font-size:12px;color:rgba(226,232,244,.45);margin-top:20px">Recla · hello@recla.app · PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Küçükçekmece/İSTANBUL</div>
   <div class="lp-tut"><span id="sb-liste-b"></span><ul id="sb-lejant"></ul><ul id="sb-liste"></ul><ul id="sb-kaynak"></ul><div id="sb-cizici"></div></div>
 </section>
 </main>
