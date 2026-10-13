@@ -45,7 +45,9 @@ EK = """<style id="tf-v6">
 .tf-cipler .tf-alan::before{content:"";position:absolute;z-index:1;left:12px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--yesil);box-shadow:0 0 10px var(--yesil)}   /* seçili "Diğer" = durum çipinin canlı noktası */
 .tf-cipler .tf-alan input{padding-left:28px;height:30px;font-size:13px}
 .tf-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-button.sb-durum{max-width:100%;font-family:var(--font);cursor:pointer;color:var(--soluk)}
+button.sb-durum{max-width:100%;font-family:var(--font);cursor:pointer;color:var(--soluk);position:relative}
+/* DKS §BJ: dokunma alanı ≥44 px — görünen çip 30 px kalır, tıklama alanı üstte/altta 7 px genişler (30+14=44) */
+button.sb-durum::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
 button.sb-durum[data-hal=canli]{color:var(--yazi)}
 .tf-alan{display:grid;gap:3px;font-size:12px;color:var(--soluk);min-width:0}
 .tf-alan input{width:100%;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);

@@ -6,7 +6,8 @@
 //       502 / ok'suz 200 → depo 0, dönüşüm 0, görünür hata · 400 hatalar → alanın kendi adımı
 //   5 · her submit'te preventDefault (geçersiz girişte de) · adres çubuğu değişmez
 //   6 · beyaz dolgulu öğe 1 (statik CSS): beyaz zemin yalnız .lp-cta; seçili çip yeşil nokta
-//   7 · takvim: cal.com yalnız tuşa basınca; Cal("modal") ön dolu config (ad soyad · e-posta · telefon), URL'ye kişisel veri yok
+//   7 · takvim: cal.com yalnız tuşa basınca; Cal("modal") ön dolu config YALNIZ ad soyad + e-posta (DKS §BM; telefon gitmez), URL'ye kişisel veri yok
+//   9 · dokunma alanı (DKS §BJ): durum çipinin tıklama alanı ≥44 px (görünen 30 px + ::after üst/alt 7 px)
 //   8 · KIRMIZI: preventDefault kaldırılmış · ok:false'ta teşekkür · ok'suz 200'de teşekkür · depo fetch'ten önce → denetçi yakalar
 //   node --test test/teshis-v6.test.mjs   (ağ yok; tarayıcı yok: sahte DOM, sayfanın kendi işaretlemesinden kurulur)
 import { test } from 'node:test';
@@ -239,7 +240,9 @@ test('7 · takvim: cal.com yalnız tuşa basınca; Cal("modal") ön dolu config;
   const modal = w.Cal.q.find((a) => a[0] === 'modal'); assert.ok(modal, 'Cal("modal") yok');
   assert.equal(modal[1].calLink, 'recla/teshis-15dk');
   assert.ok(w.Cal.q.some((a) => a[0] === 'on' && a[1].action === 'bookingSuccessful'), 'olcum-donusum randevu dinleyicisi bağlanmadı');
-  assert.deepEqual({ ...modal[1].config, theme: undefined }, { name: 'Ayşe Yılmaz', email: 'ayse@ornek.com', attendeePhoneNumber: '+905352072606', location: '{"value":"phone","optionValue":"+905352072606"}', theme: undefined });
+  assert.deepEqual(Object.keys(modal[1].config).filter((k) => k !== 'theme').sort(), ['email', 'name'], 'DKS §BM: Cal\'a YALNIZ ad + e-posta');
+  assert.ok(!JSON.stringify(modal[1].config).includes('5352072606'), 'telefon Cal\'a gidiyor (DKS §BM)');
+  assert.deepEqual({ ...modal[1].config, theme: undefined }, { name: 'Ayşe Yılmaz', email: 'ayse@ornek.com', theme: undefined });
   assert.ok(!/calLink:[^}]*\?/.test(BETIK) && !/cal\.com\/[^"]*\?(name|email)=/.test(BETIK), 'ön dolu değer bağlantıya yazılıyor');
   assert.equal(w.location.href, 'https://recla.app/teshis');
   assert.ok(gorunur(iyi.s.$('tf-takvim-b')), '"Takvim yükleniyor…" görünmedi');
@@ -266,4 +269,13 @@ test('8 · KIRMIZI: preventDefault kaldırılmış · ok:false teşekkür · ok\
     once: boz('var veri = govde(); gidiyor = true;', 'var veri = govde(); sessionStorage.setItem(ANAHTAR, "1"); gidiyor = true;'),
   };
   for (const [ad, b] of Object.entries(kirmizi)) assert.ok((await denetle(b)).length > 0, ad + ' kırmızısı yakalanmadı');
+});
+
+// ── 9 · DKS §BJ: dokunma alanı ≥ 44 px (görünen çip 30 px kalır; ::after tıklama alanını genişletir) ──
+test('9 · dokunma alanı: button.sb-durum::after üst/alt genişlemesi, görünen 30 px + genişleme ≥ 44 px', () => {
+  const m = SAYFA.match(/button\.sb-durum::after\{([^}]*)\}/);
+  assert.ok(m, 'button.sb-durum::after kuralı yok (dokunma alanı 30 px kalır)');
+  const px = (k) => { const x = m[1].match(new RegExp('(?:^|;)' + k + ':(-?\\d+)px')); return x ? -Number(x[1]) : 0; };
+  assert.ok(30 + px('top') + px('bottom') >= 44, `dokunma alanı ${30 + px('top') + px('bottom')} px < 44`);
+  assert.match(m[1], /position:absolute/); assert.match(SAYFA, /button\.sb-durum\{[^}]*position:relative/);
 });

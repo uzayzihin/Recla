@@ -151,8 +151,7 @@
     takH.innerHTML = ""; takB.hidden = false;   // "hidden" değişimi olcum-donusum'un gözlemcisini uyandırır → Cal tanımlıyken bookingSuccessful bağlanır
     try {
       calKur();
-      w.Cal("modal", { calLink: TAKVIM, config: { name: kisi.ad + " " + kisi.soyad, email: kisi.eposta, attendeePhoneNumber: kisi.tel,
-        location: JSON.stringify({ value: "phone", optionValue: kisi.tel }), theme: "auto" } });
+      w.Cal("modal", { calLink: TAKVIM, config: { name: kisi.ad + " " + kisi.soyad, email: kisi.eposta, theme: "auto" } });   // DKS §BM: YALNIZ ad + e-posta (telefon Cal'a gitmez; vi8KIeQK :45-46) · dil tarayıcıya bırakılır
     } catch (e) { takvimDus(); return; }
     var n = 0, s = setInterval(function () {
       if (d.querySelector("cal-modal-box, iframe[src*='cal.com']")) { calAcildi = true; clearInterval(s); takB.hidden = true; }
