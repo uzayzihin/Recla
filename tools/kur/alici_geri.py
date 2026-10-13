@@ -23,7 +23,9 @@ KORUNAN = [
     "§2.1 alıcı testi", "Alıcı testi: §2.1 hukuk kapısı", "Alıcı tüketiciyse", "tacir/esnaf alıcıyla",
     "her alıcıya özel", "(alıcıya özel)", "0–5.000 alıcı bandında", "Alıcı (${alicilar.length})", "Bu alıcılar veritabanında",
     "alıcı eksik", "Biri eksikse o alıcı değildir", "Biri eksikse bu kişi alıcı değil", "Acı: tek cümle, alıcının kendi diliyle",
-    "Bu iş alıcıya ne yapıyor?", "TL) alıcı ${E(kayit.buyer_role)}",
+    "Bu iş alıcıya ne yapıyor?", "alıcı  ${E(kayit.buyer_role)}",
+    # denetçi (13 Eki): PCS'ye ödeyen taraf PCS'nin iş ortağı (patronun müşterisi değil) → belirsiz, değişmez (liste)
+    "PCS'ye en çok ödeyen ve işten en çok fayda gören alıcıların", "PCS&#x27;ye en çok ödeyen ve işten en çok fayda gören alıcıların",
 ]
 # Belirsiz değil ama şefin açık talimatı (DKS §AV): /app girişli sihirbazda "tek alıcı → acı" → "tek müşteri → acı" (aşağıdaki genel kural yapar)
 

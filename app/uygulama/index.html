@@ -7660,7 +7660,7 @@ function rcTeklifSihirbazi(sb, owner, bitince){
         <div class="rc-tk__ozet">${E(kayit.fifteen_sec_text)}
 
 fiyat  ${(kayit.price_tl||0).toLocaleString('tr-TR')} TL   (taban ${(kayit.operating_cost_tl*3).toLocaleString('tr-TR')} TL)
-müşteri  ${E(kayit.buyer_role)}${kayit.buyer_segment ? ' · ' + E(kayit.buyer_segment) : ''}
+alıcı  ${E(kayit.buyer_role)}${kayit.buyer_segment ? ' · ' + E(kayit.buyer_segment) : ''}
 süre   ${kayit.outcome_deadline_days} gün</div>
         <div class="rc-tk__alt"><span></span><button class="rc-tk__ileri" data-bit type="button">Kapat</button></div>`;
       govde.querySelector('[data-bit]').onclick = () => { ort.remove(); if (bitince) bitince(); };
