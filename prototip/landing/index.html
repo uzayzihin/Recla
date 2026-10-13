@@ -86,8 +86,8 @@ a{color:inherit}
 .lp-durum-bag{position:relative;text-decoration:none;color:var(--soluk)}
 .lp-durum-bag::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .lp-durum-bag{gap:6px;padding-right:10px}
-@media (max-width:420px){.lp-durum-bag{font-size:12px;padding-left:10px}}
-@media (max-width:380px){.sb-ust{gap:6px}.lp-sag{gap:6px}.lp-durum-bag{gap:5px;padding-left:9px;padding-right:9px}.sb-marka{gap:8px}}
+#lp-panel .lp-panel-cip{margin:0 0 4px}
+.lp-panel-cip .sb-durum{max-width:100%}
 .lp-durum-bag #sb-durum-y{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .lp-durum-bag b{flex:none;font-weight:400;color:var(--yazi);font-size:15px;line-height:1}
 .lp-durum-bag:active{opacity:.75}
@@ -97,9 +97,8 @@ a{color:inherit}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .lp-sag{display:flex;align-items:center;gap:8px;min-width:0}
 .lp-sag .sb-durum{max-width:none;min-width:0}
-.lp-menu-d{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);display:flex;align-items:center;justify-content:center;cursor:pointer;
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);position:relative;z-index:8}
-.lp-menu-d svg{width:18px;height:18px}
+.lp-menu-d{flex:none;width:44px;height:44px;margin-right:-11px;border:0;border-radius:0;background:transparent;color:var(--yazi);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;z-index:8}
+.lp-menu-d svg{width:22px;height:22px}
 #lp-panel{position:fixed;inset:0;z-index:7;background:var(--zemin);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 68px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 #lp-panel[hidden]{display:none}
 #lp-panel h2{margin:0;font:700 28px/1.1 var(--font);letter-spacing:-.01em}
@@ -162,7 +161,7 @@ body.lp-menu-acik{overflow:hidden}
     <div>
       <div class="sb-ust">
         <a class="sb-marka" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Recla</span></a>
-        <div class="lp-sag"><a class="sb-durum lp-durum-bag" id="sb-durum" data-hal="yukleniyor" href="/sahne/fabrika" aria-label="Recla Fabrikası: canlı hat"><i></i><span id="sb-durum-y" role="status">kayıtlar okunuyor…</span><b aria-hidden="true">›</b></a><button type="button" class="lp-menu-d" id="lp-menu-d" aria-label="Menü" aria-expanded="false" aria-controls="lp-panel"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button></div>
+        <button type="button" class="lp-menu-d" id="lp-menu-d" aria-label="Menü" aria-expanded="false" aria-controls="lp-panel"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button>
       </div>
       <div class="sb-bas">
         <p class="lp-ust">Müşteri Kaçağı Teşhisi</p>
@@ -198,6 +197,7 @@ body.lp-menu-acik{overflow:hidden}
 </main>
 <nav id="lp-panel" hidden aria-label="Menü">
   <div class="lp-panel-ust"><a class="sb-marka" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Recla</span></a><button type="button" class="lp-menu-d" id="lp-menu-k" aria-label="Kapat" style="margin-left:auto"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div>
+  <p class="lp-panel-cip"><a class="sb-durum lp-durum-bag" id="sb-durum" data-hal="yukleniyor" href="/sahne/fabrika" aria-label="Recla Fabrikası: canlı hat"><i></i><span id="sb-durum-y" role="status">kayıtlar okunuyor…</span><b aria-hidden="true">›</b></a></p>
   <p>Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.</p>
   <ul class="lp-git"><li><a href="/app?teshis=1">Ücretsiz teşhisi başlat</a></li><li><a href="/app">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots">Robotlar</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim">İletişim</a></li><li><a href="/yatirimci">Recla'ya yatırım</a></li><li><a href="/geo">GEO robotu</a></li></ul>
   <h3>Nasıl başlanır</h3>
