@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="tr" data-hal="beyin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04060c">
+<title>Recla</title>
+<meta name="description" content="Reklamı büyütmeden daha çok müşteri. Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="modulepreload" href="/assets/landing-para/para.js">
+<link rel="preload" href="/prototip/recla-logo-ana.svg" as="image">
+<!-- BASILDI: assets/landing-kaydir/_kur/sayfa_bas.py · elle düzenleme; kaynaklar landing-beyin-kaymaz + landing-fabrika -->
+<style>
+/* tek sayfa: kaydırma dalışı sürer. Sahne sabit, iki HUD sabit katman; sayfa yalnız kaydırma yolu (kh-yol). */
+html{background:#04060c;scrollbar-width:none;-webkit-text-size-adjust:100%;scroll-snap-type:y mandatory;overscroll-behavior:none}
+html::-webkit-scrollbar{display:none}
+body{margin:0;background:#04060c}
+*{box-sizing:border-box}
+#sahne{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline:none;z-index:0}
+#kh-yol{position:relative;height:400svh;pointer-events:none}
+.kh-uc{position:absolute;left:0;width:1px;height:100svh;scroll-snap-align:start;scroll-snap-stop:always}
+.kh-b{position:relative;z-index:1;font-family:var(--font);color:var(--yazi);-webkit-font-smoothing:antialiased}
+.kh-f{position:relative;z-index:2;font:400 15px/1.4 var(--font);color:var(--metin);-webkit-font-smoothing:antialiased}
+#kh-menu{position:relative;z-index:3}
+#kh-f{visibility:hidden;opacity:0}
+.kh-b{--zemin:#04060c;--yazi:#f2f4f8;--soluk:rgba(226,232,244,.66);--cizgi:rgba(150,170,210,.18);--yesil:#34c759;--altin:#ffc53d;--kapi:#ffd180;--mavi:#5c9eff;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.kh-b *{box-sizing:border-box}
+.kh-b a{color:inherit}
+.kh-b .sb-sahne{position:relative;height:100svh;min-height:560px;overflow:hidden;isolation:isolate}
+.kh-b #sb-tuval{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline:none}
+.kh-b #sb-tuval:active{cursor:grabbing}
+.kh-b .sb-hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.kh-b .sb-hud a,.kh-b .sb-hud button,.kh-b .sb-kart{pointer-events:auto}
+.kh-b .sb-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.kh-b .sb-marka{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.kh-b .sb-marka img{width:28px;height:28px;display:block}
+.kh-b .sb-durum{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soluk);background:rgba(10,14,26,.55);border:1px solid var(--cizgi);
+  border-radius:999px;padding:6px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kh-b .sb-durum i{width:8px;height:8px;border-radius:50%;background:#6b7280;flex:none}
+.kh-b .sb-durum[data-hal=canli] i{background:var(--yesil);box-shadow:0 0 10px var(--yesil)}
+.kh-b .sb-durum[data-hal=durdu] i{background:#ff9f0a}
+.kh-b .sb-durum[data-hal=okunamadi] i{background:#ff453a}
+.kh-b .sb-bas{margin-top:18px;max-width:340px}
+.kh-b .sb-bas h1{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.kh-b #sb-sayi{display:block;font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:6px;
+  text-shadow:0 0 28px rgba(92,158,255,.35)}
+.kh-b #sb-birim{display:block;font-size:15px;font-weight:600;margin-top:2px}
+.kh-b #sb-bag{display:block;font-size:13px;color:var(--soluk);margin-top:4px}
+.kh-b #sb-alt{margin:8px 0 0;font-size:15px;line-height:1.4;color:var(--soluk);max-width:300px}
+.kh-b .sb-alt-blok{display:flex;flex-direction:column;gap:10px}
+.kh-b .sb-tekrar{font-size:13px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.kh-b .sb-tekrar-s{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
+.kh-b .sb-cubuk{height:2px;background:var(--cizgi);border-radius:2px;overflow:hidden;margin-top:6px}
+.kh-b #sb-tekrar-c{height:100%;background:linear-gradient(90deg,var(--mavi),#9cc4ff);transform:scaleX(0);transform-origin:left}
+.kh-b #sb-tekrar-d{flex:none;min-height:44px;margin:-10px 0;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);
+  font:600 15px var(--font);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.kh-b .sb-satirlar{display:grid;gap:6px;font-size:13px;line-height:1.35;color:var(--soluk)}
+.kh-b .sb-satirlar b{color:var(--yazi);font-weight:600}
+.kh-b .sb-satirlar .sb-i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.kh-b #sb-para .sb-i{border:1.5px solid var(--altin);background:transparent}
+.kh-b #sb-para[data-yandi="1"] .sb-i{background:var(--altin);box-shadow:0 0 12px var(--altin)}
+.kh-b #sb-kapi .sb-i{background:var(--kapi)}
+.kh-b .sb-ipucu{font-size:12px;color:rgba(226,232,244,.45)}
+.kh-b .sb-kart{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;background:rgba(14,18,32,.92);border:1px solid var(--cizgi);
+  border-radius:20px;padding:16px 16px 14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.5);max-width:520px;margin:0 auto}
+.kh-b .sb-kart[hidden]{display:none}
+.kh-b .sb-kart-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.kh-b #sb-kart-ad{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.kh-b #sb-kart-ad::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--yesil);box-shadow:0 0 12px var(--yesil);flex:none}
+.kh-b #sb-kart-kapat{width:44px;height:44px;margin:-10px -10px 0 0;border:0;background:transparent;color:var(--soluk);font-size:22px;cursor:pointer;border-radius:50%}
+.kh-b .sb-kart p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--soluk)}
+.kh-b #sb-kart-canli{color:var(--yazi)}
+.kh-b #sb-kart-iz{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;font-size:14px;font-weight:600;text-decoration:none;color:#9cc4ff}
+.kh-b #sb-kart-iz span{font-weight:400;color:var(--soluk);text-decoration:underline;text-underline-offset:3px}
+.kh-b .sb-yok{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);text-align:center;color:var(--soluk);font-size:15px}
+.kh-b .sb-oku{max-width:680px;margin:0 auto;padding:48px 16px 72px;border-top:1px solid var(--cizgi)}
+.kh-b .sb-oku h2{font-size:22px;margin:0 0 16px;letter-spacing:-.01em}
+.kh-b .sb-oku h3{font-size:15px;margin:28px 0 10px;color:var(--soluk);font-weight:600}
+.kh-b #sb-lejant{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:14px}
+.kh-b #sb-lejant li{display:flex;align-items:center;gap:8px}
+.kh-b #sb-lejant i{width:8px;height:8px;border-radius:50%;flex:none}
+.kh-b #sb-lejant b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+.kh-b #sb-liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.kh-b #sb-liste button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--yazi);font:500 14px var(--font);cursor:pointer}
+.kh-b #sb-kaynak{margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--soluk)}
+.kh-b #sb-kaynak a{display:inline-flex;align-items:center;min-height:44px}
+.kh-b #sb-cizici{font-size:12px;color:rgba(226,232,244,.45);margin-top:20px}
+.kh-b .lp-tut{display:none}
+.kh-b .lp-sag{display:flex;align-items:center;gap:8px;min-width:0}
+.kh-b .lp-sag .sb-durum{max-width:none;min-width:0}
+.kh-b .lp-menu-d{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);position:relative;z-index:8}
+.kh-b .lp-menu-d svg{width:18px;height:18px}
+.kh-b #lp-panel{position:fixed;inset:0;z-index:7;background:rgba(4,6,12,.97);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 68px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+.kh-b #lp-panel[hidden]{display:none}
+.kh-b #lp-panel h2{margin:0;font:700 28px/1.1 var(--font);letter-spacing:-.01em}
+.kh-b #lp-panel h3{margin:24px 0 8px;font-size:13px;font-weight:600;color:var(--soluk)}
+.kh-b #lp-panel p{margin:8px 0 0;color:var(--soluk);font-size:14px;line-height:1.4}
+.kh-b .lp-git{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--cizgi)}
+.kh-b .lp-git a,.kh-b .lp-git button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:0;border-bottom:1px solid var(--cizgi);background:transparent;padding:0;color:var(--yazi);text-decoration:none;font:600 17px var(--font);text-align:left;cursor:pointer}
+.kh-b .lp-git a::after,.kh-b .lp-git button::after{content:"→";color:var(--soluk);font-weight:400}
+.kh-b #lp-panel .lp-yasal{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 16px;font-size:13px;line-height:normal}
+.kh-b #lp-panel .lp-yasal a{display:inline-flex;align-items:center;min-height:44px;color:var(--soluk)}
+.kh-b .lp-aday-k{display:flex;flex-wrap:wrap;gap:8px}
+.kh-b .lp-aday-k button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--yazi);font:500 14px var(--font);cursor:pointer}
+.kh-b .lp-aday-k button[aria-pressed=true]{background:var(--yazi);color:var(--zemin)}
+.kh-b .sb-bas h1.lp-birim{margin:2px 0 0;font-size:15px;font-weight:600;letter-spacing:normal;text-transform:none;color:var(--yazi);line-height:normal}
+.kh-b .lp-ust{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.kh-b .lp-baslik{display:block;margin:6px 0 0;font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-.03em;text-shadow:0 0 28px rgba(92,158,255,.35)}
+.kh-b .lp-birim{display:block;font-size:15px;font-weight:600;margin-top:2px}
+.kh-b .lp-bag{display:block;font-size:13px;color:var(--soluk);margin-top:4px;font-variant-numeric:tabular-nums}
+.kh-b .lp-cta{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);
+  font:600 15px var(--font);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.kh-b .lp-satir .sb-i{background:var(--mavi)}
+.kh-b .sb-ipucu a{color:inherit;display:inline-flex;align-items:center;min-height:44px;margin:-15px 0}
+.kh-b .lp-lejant{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:14px}
+.kh-b .lp-lejant li{display:flex;align-items:center;gap:8px}
+.kh-b .lp-lejant i{width:8px;height:8px;border-radius:50%;flex:none}
+.kh-b .lp-lejant b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+.kh-b .lp-teklif h3{margin:0 0 6px;color:var(--yazi)}
+.kh-b .lp-teklif p{margin:0;font-size:15px;line-height:1.5;color:var(--soluk)}
+.kh-b .lp-teklif small{display:block;margin-top:6px;font-size:13px;color:var(--soluk)}
+.kh-b .lp-liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.kh-b .lp-liste a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);color:var(--yazi);font:500 14px var(--font);text-decoration:none}
+.kh-b .lp-yasal{margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--soluk)}
+.kh-b .lp-yasal a{display:inline-flex;align-items:center;min-height:44px}
+@media (min-width:992px){.kh-b .lp-baslik{font-size:84px}
+.kh-b .sb-hud{padding:24px 40px 32px}
+.kh-b .sb-bas{margin-top:48px;max-width:420px}
+.kh-b #sb-sayi{font-size:84px}
+.kh-b #sb-alt{font-size:17px;max-width:380px}
+.kh-b .sb-alt-blok{max-width:460px}
+.kh-b .sb-kart{left:auto;right:40px;bottom:32px;width:400px}}
+@media (prefers-reduced-motion:reduce){.kh-b *{transition:none!important;animation:none!important}}
+.kh-f{--zemin:#0d0d0c;--metin:#f4efe6;--metin-2:#a8a297;--cizgi:rgba(244,239,230,.14);--yesil:#34c759;--amber:#f0a43a;--sonuk:#5a5852;--para:#c85a3a;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",Arial,sans-serif;--kenar:16px}
+.kh-f *{box-sizing:border-box}
+.kh-f #sahne{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.kh-f #on-tuval{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .5s ease}
+.kh-f .ust{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) var(--kenar) 28px;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(13,13,12,.92) 0,rgba(13,13,12,.6) 60%,rgba(13,13,12,0) 100%)}
+.kh-f .ust a{pointer-events:auto}
+.kh-f .marka{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--metin);text-decoration:none;font-weight:600;font-size:17px}
+.kh-f .marka img{width:22px;height:22px}
+.kh-f h1{margin:4px 0 0;font:700 28px/1.1 var(--font);letter-spacing:-.01em}
+.kh-f .ozet{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--metin-2);font-size:14px}
+.kh-f .ozet.yur{margin-top:4px;font-size:13px}
+.kh-f .ozet b{color:var(--metin);font-weight:600;font-variant-numeric:tabular-nums}
+.kh-f .ozet i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.kh-f .i-var{background:var(--yesil);box-shadow:0 0 8px var(--yesil)}
+.kh-f .i-yarim{background:var(--amber)}
+.kh-f .i-yok{background:var(--sonuk)}
+.kh-f .alt{position:fixed;left:0;right:0;bottom:0;padding:28px var(--kenar) calc(env(safe-area-inset-bottom) + 14px);pointer-events:none;
+  background:linear-gradient(to top,rgba(13,13,12,.94) 0,rgba(13,13,12,.6) 60%,rgba(13,13,12,0) 100%);font-size:13px;color:var(--metin-2)}
+.kh-f #akis{display:flex;align-items:center;gap:8px;color:var(--metin);font-size:14px}
+.kh-f #akis::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sonuk);flex:none}
+.kh-f #akis[data-d=akiyor]::before{background:#fff1d6;box-shadow:0 0 8px #fff1d6}
+.kh-f #akis-olcum{margin-left:auto;color:var(--metin-2);font-variant-numeric:tabular-nums}
+.kh-f .alt p{margin:4px 0 0}
+.kh-f #kart{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);padding:16px;border-radius:16px;
+  background:#1c1b19;border:1px solid var(--cizgi);box-shadow:0 12px 40px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.kh-f #kart[hidden]{display:none}
+.kh-f #kart{pointer-events:none}
+.kh-f #kart-ad{margin:0;font:600 18px/1.25 var(--font)}
+.kh-f #kart-alt{margin:6px 0 0;color:var(--metin-2);font-size:14px}
+.kh-f #kart-durum{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:600}
+.kh-f #kart-durum::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sonuk)}
+.kh-f #kart-durum[data-d=VAR]{color:var(--yesil)}
+.kh-f #kart-durum[data-d=VAR]::before{background:var(--yesil);box-shadow:0 0 8px var(--yesil)}
+.kh-f #kart-durum[data-d=YARIM]{color:var(--amber)}
+.kh-f #kart-durum[data-d=YARIM]::before{background:var(--amber)}
+.kh-f #kart-durum[data-d=YOK]{color:var(--metin-2)}
+.kh-f #kart-yur{margin:6px 0 0;color:var(--metin-2);font-size:13px}
+.kh-f #kart-huni{margin:8px 0 0;font-size:13px;color:var(--metin)}
+.kh-f #kart-iz{margin:6px 0 0;font-size:13px;color:var(--amber)}
+.kh-f #kart-iz[hidden]{display:none}
+.kh-f .lp-tut{display:none}
+.kh-f .lp-aday-k{display:flex;flex-wrap:wrap;gap:8px}
+.kh-f .lp-aday-k button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--metin);font:500 14px var(--font);cursor:pointer}
+.kh-f .lp-aday-k button[aria-pressed=true]{background:var(--metin);color:var(--zemin)}
+.kh-f .lp-menu-d{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:var(--kenar);z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid var(--cizgi);
+  background:rgba(13,13,12,.6);color:var(--metin);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.kh-f .lp-menu-d svg{width:18px;height:18px}
+.kh-f .lp-cta{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;margin:-13px 0;color:var(--amber);font-weight:600;font-size:14px;text-decoration:none}
+.kh-f #lp-panel{position:fixed;inset:0;z-index:5;background:rgba(13,13,12,.97);overflow:auto;overscroll-behavior:contain;
+  padding:calc(env(safe-area-inset-top) + 68px) var(--kenar) calc(env(safe-area-inset-bottom) + 24px)}
+.kh-f #lp-panel[hidden]{display:none}
+.kh-f #lp-panel h2{margin:0;font:700 28px/1.1 var(--font);letter-spacing:-.01em}
+.kh-f #lp-panel h3{margin:24px 0 8px;font-size:13px;font-weight:600;color:var(--metin-2)}
+.kh-f #lp-panel p{margin:8px 0 0;color:var(--metin-2);font-size:14px}
+.kh-f .lp-git{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--cizgi)}
+.kh-f .lp-git a{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid var(--cizgi);color:var(--metin);text-decoration:none;font-weight:600;font-size:17px}
+.kh-f .lp-git a::after{content:"→";color:var(--metin-2);font-weight:400}
+.kh-f .lp-yasal{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 16px;font-size:13px}
+.kh-f .lp-yasal a{display:inline-flex;align-items:center;min-height:44px;color:var(--metin-2)}
+.kh-f #durum{position:fixed;left:var(--kenar);right:var(--kenar);top:50%;text-align:center;color:var(--metin-2)}
+html[data-hazir] .kh-f #durum,html[data-on-kare] .kh-f #durum{display:none}
+@media (min-width:992px){.kh-f{--kenar:32px}
+.kh-f h1{font-size:40px}
+.kh-f #kart{left:auto;right:32px;bottom:32px;width:380px}}
+/* ortak sahne: beyin sahnesi sabit katman, olayları ortak tuvale bırakır */
+.kh-b .sb-sahne{position:fixed;inset:0;pointer-events:none}
+#kh-kapat{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:16px;z-index:9}
+/* MONEY IN ucu: beyin HUD'unun yapı taşları (sb-ust · sb-alt-blok · sb-satirlar · lp-cta); yeni metin yok */
+#kh-p{visibility:hidden;opacity:0;z-index:2}
+#kh-p .sb-hud{position:fixed}
+#kh-para .sb-i{border:1.5px solid var(--altin);background:transparent}
+#kh-para[data-yandi="1"] .sb-i{background:var(--altin);box-shadow:0 0 12px var(--altin)}
+#kh-kapat[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="sahne" aria-label="Recla Beyni ve Recla Fabrikası: aşağı kaydırınca beyin bir robot düğümünden fabrikaya dalar, yukarı kaydırınca geri gelir"></canvas>
+<div class="kh-b" id="kh-b">
+<main>
+<section class="sb-sahne" aria-label="Recla Beyni">
+  <div class="sb-hud" id="sb-hud">
+    <div>
+      <div class="sb-ust">
+        <a class="sb-marka" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Recla</span></a>
+        <div class="lp-sag"><span class="sb-durum" id="sb-durum" data-hal="yukleniyor" role="status"><i></i><span id="sb-durum-y">kayıtlar okunuyor…</span></span><button type="button" class="lp-menu-d" id="kh-menu-b" aria-label="Menü" aria-expanded="false" aria-controls="lp-panel"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button></div>
+      </div>
+      <div class="sb-bas">
+        <p class="lp-ust">Müşteri Kaçağı Teşhisi</p>
+        <span class="lp-baslik" aria-hidden="true">15 dk</span>
+        <h1 class="lp-birim" style="margin:2px 0 0">Reklamı büyütmeden daha çok müşteri.</h1>
+        <span class="lp-bag" id="lp-bag">Recla Beyni · kayıtlar okunuyor…</span>
+        <p id="lp-alt" style="margin:8px 0 0;font-size:15px;line-height:1.4;color:var(--soluk);max-width:300px">Reklama ya da teklife verdiğin para boşa mı gidiyor?</p>
+        <div class="lp-tut"><span id="sb-sayi">—</span><span id="sb-birim">hareket · son 7 gün</span><span id="sb-bag"></span><p id="sb-alt"></p></div>
+      </div>
+    </div>
+    <div class="sb-alt-blok">
+      <div>
+        <div class="sb-tekrar-s"><div class="sb-tekrar">Süre · on beş dakika</div><a class="lp-cta" href="/app?teshis=1">Ücretsiz teşhisi başlat</a></div>
+        <div class="lp-tut"><div id="sb-tekrar-y"></div><button type="button" id="sb-tekrar-d" hidden></button></div>
+        <div class="sb-cubuk"><div id="sb-tekrar-c"></div></div>
+      </div>
+      <div class="sb-satirlar">
+        <div><span class="sb-i" style="background:var(--mavi)"></span><b>Son 60 dk</b> · <span id="sb-son60">—</span></div>
+        <div id="sb-kapi"><span class="sb-i"></span><b>Onay kapısı</b> · sen onaylamadan gitmez <span id="sb-kapi-son"></span></div>
+        <div id="sb-para" data-yandi="0"><span class="sb-i"></span><b>MONEY IN</b> · <span id="sb-para-y">—</span></div>
+      </div>
+      <div class="sb-ipucu">bir robota dokun: adı ve son hareketi · sürükle: döndür</div>
+    </div>
+  </div>
+  <div class="sb-kart" id="sb-kart" hidden role="dialog" aria-labelledby="sb-kart-ad">
+    <div class="sb-kart-ust"><h2 id="sb-kart-ad"></h2><button type="button" id="sb-kart-kapat" aria-label="Kapat">×</button></div>
+    <p id="sb-kart-kosu"></p>
+    <p id="sb-kart-canli"></p>
+    <p id="sb-kart-kosu-son"></p>
+    <a id="sb-kart-iz" href="#" hidden>Kaynak İzi <span></span></a>
+  </div>
+</section>
+</main>
+</div>
+<div class="kh-f" id="kh-f">
+<p id="durum" role="status">Fabrika kuruluyor…</p>
+<header class="ust">
+  <a class="marka" href="/"><img src="/icon.svg" alt="" width="22" height="22">Recla</a>
+  <h1>Müşteri Kaçağı Teşhisi</h1>
+  <p class="ozet"><span><b>15</b> dk ücretsiz</span><span><i class="i-var"></i><b>6</b> soru</span><span><i class="i-yarim"></i><b>191</b> kaynak sayfa</span><span><i class="i-yok"></i><b>0</b> anılma</span></p>
+  <p class="ozet yur">Reklamı büyütmeden daha çok müşteri. Reklama ya da teklife verdiğin para boşa mı gidiyor?</p>
+  <div class="lp-tut"><b id="s-toplam"></b><b id="s-var"></b><b id="s-yarim"></b><b id="s-yok"></b><p id="s-yur"></p></div>
+</header>
+<footer class="alt">
+  <div id="akis" data-d="durdu"><span id="akis-metin">Akış ölçülüyor…</span><span id="akis-olcum"></span></div>
+  <p><a class="lp-cta" href="/app?teshis=1">Ücretsiz teşhisi başlat →</a></p>
+  <div class="lp-tut"><span id="sayac"></span><span id="hat-surum"></span></div>
+  <p>Noktalar: son 60 dk çağrıları (1 dk = 1 sn), kırmızı = hata/ret · dokun: kalem</p>
+</footer>
+<button type="button" class="lp-menu-d" id="kh-menu-f" aria-label="Menü" aria-expanded="false" aria-controls="lp-panel"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button>
+<section id="kart" hidden aria-live="polite">
+  <h2 id="kart-ad"></h2>
+  <p id="kart-alt"></p>
+  <span id="kart-durum"></span>
+  <p id="kart-huni"></p>
+  <p id="kart-yur"></p>
+  <p id="kart-iz" hidden></p>
+</section>
+</div>
+<div class="kh-b" id="kh-p">
+<div class="sb-hud"><div><div class="sb-ust"><a class="sb-marka" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Recla</span></a><div class="lp-sag"><button type="button" class="lp-menu-d" id="kh-menu-p" aria-label="Menü" aria-expanded="false" aria-controls="lp-panel"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button></div></div></div>
+<div class="sb-alt-blok"><div class="sb-satirlar"><div id="kh-para" data-yandi="0"><span class="sb-i"></span><b>Gelir defteri</b> · <span id="kh-para-y">—</span></div></div><div class="sb-tekrar-s"><span></span><a class="lp-cta" href="/app?teshis=1">Ücretsiz teşhisi başlat</a></div></div></div>
+</div>
+<div id="kh-menu" class="kh-b">
+<button type="button" class="lp-menu-d" id="kh-kapat" hidden aria-label="Kapat"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
+<nav id="lp-panel" hidden aria-label="Menü">
+  <h2>Recla</h2>
+  <p>Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.</p>
+  <ul class="lp-git"><li><a href="#beyin" data-uc="0">Recla Beyni</a></li><li><a href="#fabrika" data-uc="1">Recla Fabrikası</a></li><li><a href="#para" data-uc="2">MONEY IN</a></li><li><a href="/app?teshis=1">Ücretsiz teşhisi başlat</a></li><li><a href="/app">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots">Robotlar</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim">İletişim</a></li><li><a href="/yatirimci">Recla'ya yatırım</a></li><li><a href="/geo">GEO robotu</a></li></ul>
+  <h3>Yazı adayı · Focus yolu</h3>
+  <div class="lp-aday-k" id="lp-adaylar"></div>
+  <h3>Nasıl başlanır</h3>
+  <p>Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.</p>
+  <p>Otuz Günlük İlk Proje: parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.</p>
+  <h3>Yasal</h3>
+  <ul class="lp-yasal"><li><a href="/kosullar">Koşullar ve iade</a></li><li><a href="/gizlilik">Gizlilik</a></li><li><a href="/kvkk">KVKK</a></li><li><a href="/kvkk#cerezler">Çerez tercihi</a></li></ul>
+  <p style="font-size:12px">Recla · hello@recla.app · PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Küçükçekmece/İSTANBUL</p>
+</nav>
+</div>
+<div id="kh-yol" aria-hidden="true"><i class="kh-uc" style="top:0"></i><i class="kh-uc" style="top:150svh"></i><i class="kh-uc" style="top:300svh"></i></div>
+<script id="hat-veri" type="application/json">{"surum":"2026-10-11 23:08","tohum":2039168717,"kaynak":"Recla fabrika hattı · 2026-10-11 23:08","alanlar":["id","kampus","evre","sira","tur","durum","ad","yurutme","dalga","huni","iz_kalkti"],"huniler":["Aday","Gerçek para","Parayı ölçer","Teslim","Dikkat","Site trafiği ve tıklama","Altyapı","Randevu"],"yurutme":["bekliyor","kosuyor","elle-1","denetlendi","kapida","kapali"],"yurutme_uretim":"2026-10-11T23:09:03+03:00","turler":["robot","tool","skill","engine","loop","system","workflow","swarm","belirsiz"],"durumlar":["VAR","YARIM","YOK"],"kalem":[["R001","SM",1,1,0,0,"",2,1,0,0],["R002","SM",1,2,3,1,"",2,1,0,0],["R003","SM",1,3,8,2,"",0,4,0,0],["R004","SM",1,4,3,2,"",2,1,0,0],["R005","SM",2,5,0,1,"",0,4,0,1],["R006","SM",2,6,4,2,"",0,3,0,0],["R007","SM",2,7,8,2,"",2,2,0,0],["R008","SM",2,8,1,1,"",2,2,0,0],["R009","SM",2,9,0,0,"",0,4,0,0],["R010","SM",2,10,1,2,"",0,2,0,0],["R011","SM",2,11,0,0,"",2,2,0,0],["R012","SM",2,12,3,1,"",2,2,0,0],["R013","SM",2,13,1,0,"",2,2,0,0],["R014","SM",2,14,0,2,"",2,2,0,0],["R015","SM",2,15,0,2,"",0,4,0,0],["R016","SM",3,16,0,0,"",2,2,0,0],["R017","SM",3,17,0,1,"",0,3,0,0],["R018","SM",3,18,0,2,"",0,3,0,0],["R019","SM",3,19,5,1,"",0,3,0,0],["R020","SM",3,20,0,1,"",0,3,0,0],["R021","SM",3,21,4,1,"",2,2,0,0],["R022","SM",4,22,1,0,"",0,4,0,1],["R023","SM",4,23,2,2,"",0,4,0,0],["R024","SM",4,24,0,0,"",0,4,0,0],["R127","SM",4,25,0,0,"",0,3,1,0],["R025","SM",4,26,3,1,"",0,4,2,0],["R026","SM",4,27,1,1,"",0,3,2,0],["R027","SM",5,28,0,0,"",0,4,1,0],["R028","SM",5,28,2,0,"",0,4,1,0],["R029","SM",5,29,2,0,"",0,4,1,0],["R030","SM",6,30,2,0,"",0,4,1,0],["R031","SM",6,30,2,2,"",0,4,1,0],["R032","SM",6,31,3,0,"",0,4,1,0],["R033","SM",6,32,3,0,"",0,4,1,0],["R034","SM",7,33,2,1,"",0,4,1,0],["R035","SM",7,34,2,0,"",0,4,1,0],["R036","SM",7,35,2,1,"",0,4,1,0],["R037","SM",7,35,2,0,"",0,4,1,0],["R038","SM",7,36,3,0,"",0,4,1,0],["R039","SM",8,37,3,2,"",0,4,1,0],["R040","SM",8,38,2,1,"",0,4,1,0],["R041","SM",8,39,2,1,"",0,4,1,0],["R042","SM",8,39,4,2,"",0,4,1,0],["R043","SM",8,40,2,0,"",0,4,1,0],["R044","SM",8,41,1,1,"",0,4,1,0],["R045","SM",8,42,2,2,"",2,4,1,1],["R046","SM",9,43,1,1,"",0,4,1,0],["R047","SM",9,44,3,2,"",0,4,1,0],["R048","SM",9,45,2,1,"",0,3,1,0],["R049","SM",9,46,2,2,"",0,4,1,0],["R050","SM",10,47,2,1,"",0,4,1,0],["R051","SM",10,48,2,0,"",0,4,1,0],["R052","SM",10,49,0,1,"",0,3,1,1],["R053","SM",10,50,4,0,"",0,4,1,0],["R054","SM",11,51,0,0,"",0,5,3,1],["R055","SM",11,52,2,0,"",0,5,3,0],["R056","SM",11,52,2,0,"",0,5,3,0],["R057","SM",11,53,0,1,"",0,5,3,0],["R058","SM",11,53,8,2,"",0,5,3,0],["R059","SM",11,53,0,1,"",0,5,3,0],["R060","SM",11,53,3,2,"",2,5,3,0],["R129","SM",12,54,0,0,"",2,5,4,0],["R061","SM",12,55,0,0,"",0,5,4,0],["R062","SM",12,56,0,1,"",0,5,4,0],["R063","SM",12,57,0,1,"",0,5,4,0],["R064","SM",12,57,0,2,"",2,5,4,0],["R130","SM",12,58,0,2,"",2,5,4,0],["R065","SM",12,59,0,2,"",0,5,4,0],["R066","SM",12,60,0,2,"",2,5,4,0],["R067","SM",12,61,0,2,"",2,5,4,0],["R131","SM",12,62,2,2,"",2,5,4,0],["R132","SM",12,63,2,2,"",2,5,4,0],["R068","SM",13,64,0,1,"",2,5,4,0],["R069","SM",13,65,0,1,"",0,5,4,0],["R070","SM",13,66,0,2,"",0,5,4,0],["R071","SM",13,67,2,2,"",0,5,4,0],["R072","SM",13,67,0,1,"",0,5,4,0],["R073","SM",13,68,4,0,"",0,5,4,0],["R074","SM",13,69,0,1,"",2,5,4,0],["R075","SM",13,70,0,2,"",0,5,4,0],["R076","SM",14,71,2,1,"",0,5,5,0],["R077","SM",14,72,3,0,"",0,5,5,0],["R133","SM",14,73,3,0,"",0,5,4,0],["R134","SM",14,74,2,2,"",0,5,4,0],["R078","SM",14,75,0,1,"",0,5,4,0],["R079","SM",14,76,2,0,"",0,5,4,0],["R080","SM",14,77,2,2,"",0,5,4,0],["R081","SM",14,78,0,2,"",0,5,4,0],["R082","SM",14,79,0,2,"",0,5,4,0],["R083","SM",14,80,0,1,"",0,5,5,0],["R135","SM",14,80,2,2,"",0,5,4,0],["R136","SM",14,80,2,2,"",0,5,4,0],["R137","SM",14,80,2,2,"",0,5,4,0],["R138","SM",14,80,2,2,"",0,5,4,0],["R139","SM",14,80,2,2,"",0,5,4,0],["R140","SM",14,80,2,2,"",0,5,4,0],["R141","SM",14,80,2,2,"",0,5,4,0],["R142","SM",14,80,2,2,"",0,5,4,0],["R143","SM",14,80,2,2,"",0,5,4,0],["R084","SM",14,81,0,2,"",0,5,5,0],["R085","SM",14,82,2,1,"",0,5,4,0],["R086","SM",14,83,2,2,"",0,5,4,0],["R087","SM",14,84,4,0,"",0,5,4,0],["R088","SM",15,85,0,2,"",2,5,4,0],["R089","SM",15,86,0,2,"",0,5,4,0],["R090","SM",15,87,2,2,"",0,5,4,0],["R091","SM",15,88,3,2,"",0,5,4,0],["R092","SM",15,89,0,2,"",0,5,2,0],["R093","SM",15,90,1,1,"",2,5,5,0],["R094","SM",15,91,0,0,"",0,5,5,0],["R095","SM",15,92,4,1,"",0,5,0,0],["R096","SM",15,93,0,1,"",0,5,5,0],["R097","SM",15,94,0,0,"",2,1,5,0],["R098","SM",15,95,0,1,"",0,5,0,0],["R099","SM",15,96,0,1,"",2,5,0,0],["R100","SM",15,97,0,2,"",0,5,5,0],["R101","SM",15,98,0,1,"",2,5,5,0],["R102","SM",15,99,0,2,"",0,5,0,0],["R103","SM",15,100,2,1,"",0,5,0,0],["R104","SM",15,101,1,1,"",0,5,2,0],["R105","SM",15,102,5,1,"",0,5,5,0],["R106","SM",15,103,0,2,"",0,5,5,0],["R107","SM",15,104,3,2,"",5,5,5,0],["R108","SM",15,105,0,2,"",0,5,5,0],["R109","SM",15,106,0,2,"",0,5,1,0],["R110","SM",15,107,3,2,"",2,5,1,0],["R144","SM",15,108,4,2,"",3,5,4,0],["R111","SM",15,109,4,2,"",2,5,0,0],["R112","SM",15,110,4,2,"",2,5,0,0],["R113","SM",15,111,4,2,"",2,5,0,0],["R114","SM",15,112,4,2,"",2,5,0,0],["R115","SM",15,113,4,2,"",0,5,0,0],["R116","SM",15,114,0,2,"",0,5,0,0],["R117","SM",15,115,0,1,"",0,5,2,0],["R118","SM",15,116,0,1,"",0,5,2,0],["R119","SM",15,117,0,1,"",2,5,4,0],["R120","SM",15,118,3,2,"",2,5,4,0],["R145","SM",16,119,0,0,"",2,6,4,0],["R121","SM",16,120,0,2,"",0,6,1,0],["R122","SM",16,121,0,2,"",0,6,0,0],["R123","SM",16,122,3,2,"",0,6,1,0],["R124","SM",16,123,0,1,"",0,6,0,0],["R146","SM",17,124,0,1,"",2,2,1,0],["R147","SM",17,125,2,0,"",0,1,4,0],["R148","SM",17,126,0,0,"",0,1,4,0],["R149","SM",17,127,0,0,"",2,1,4,0],["R150","SM",17,128,2,1,"",2,1,4,0],["R151","SM",17,129,0,2,"",2,1,4,0],["R152","SM",17,130,0,0,"",0,1,4,0],["R153","SM",17,131,5,1,"",2,1,4,0],["R154","SM",17,132,3,2,"",2,1,4,0],["R155","SM",17,133,1,0,"",0,3,2,0],["R157","SM",18,134,0,1,"",2,6,1,0],["R159","SM",18,135,0,0,"",2,6,1,0],["R160","SM",18,136,3,1,"",0,6,1,0],["R161","SM",18,137,1,0,"",2,6,1,0],["R162","SM",18,138,1,0,"",2,6,1,0],["R163","SM",18,139,0,1,"",0,6,1,0],["R164","SM",18,140,4,1,"",0,6,1,0],["R165","SM",18,141,8,1,"",2,6,1,0],["R125","SM",18,142,3,1,"",2,6,1,0],["R126","SM",18,143,3,2,"",2,6,1,0],["A001","AA",1,1,8,1,"",2,2,0,0],["A002","AA",2,2,8,1,"",2,2,1,0],["A003","AA",2,3,0,1,"",0,4,1,0],["A004","AA",2,4,2,0,"",2,1,0,0],["A005","AA",2,5,5,0,"",0,4,0,0],["A006","AA",3,6,0,0,"",0,3,0,0],["A007","AA",3,7,0,0,"",0,4,0,0],["A008","AA",4,8,6,0,"",0,3,0,0],["A009","AA",4,9,1,1,"",0,3,0,0],["A010","AA",4,10,1,1,"",0,3,0,0],["A011","AA",4,11,1,0,"",2,2,0,0],["A012","AA",4,12,1,1,"",0,3,0,0],["A013","AA",4,13,1,1,"",0,3,0,0],["A014","AA",4,14,6,1,"",2,1,0,0],["A015","AA",4,15,6,0,"",0,3,0,0],["A016","AA",4,16,4,2,"",2,1,0,0],["A017","AA",4,17,3,0,"",2,1,0,0],["A018","AA",4,18,2,1,"",3,1,0,0],["A019","AA",5,19,0,0,"",0,4,0,0],["A020","AA",5,20,1,1,"",0,3,0,0],["A021","AA",5,21,5,0,"",2,3,0,0],["A022","AA",5,22,6,0,"",0,1,0,0],["A023","AA",5,23,6,0,"",0,3,0,0],["A024","AA",5,24,4,0,"",0,1,0,0],["A025","AA",5,25,6,1,"",3,3,0,0],["A026","AA",5,26,3,1,"",0,3,0,0],["A027","AA",5,27,3,0,"",0,1,0,0],["A028","AA",5,28,5,1,"",0,3,0,0],["A029","AA",5,29,1,0,"",3,3,0,0],["A030","AA",5,30,5,0,"",5,1,0,0],["A031","AA",5,31,3,0,"",0,1,0,0],["A032","AA",5,32,3,1,"",0,3,0,0],["A033","AA",6,33,1,2,"",0,5,6,0],["A034","AA",6,34,1,1,"",3,5,6,0],["A035","AA",6,35,2,0,"",0,5,0,0],["A036","AA",6,36,1,2,"",0,5,6,1],["A037","AA",7,37,8,2,"",2,2,0,0],["A038","AA",7,38,0,0,"",0,4,1,0],["A137","AA",8,39,2,0,"",3,3,1,0],["A138","AA",8,40,1,1,"",3,4,1,1],["A139","AA",8,41,1,2,"",0,3,1,0],["A140","AA",8,42,1,2,"",0,3,1,0],["A141","AA",8,43,0,1,"",3,2,1,0],["A142","AA",8,44,2,0,"",0,3,1,0],["A143","AA",8,45,2,0,"",2,2,1,0],["A144","AA",8,46,4,0,"",2,2,1,0],["A145","AA",8,47,1,0,"",3,3,1,1],["A146","AA",8,48,3,1,"",3,3,1,0],["A147","AA",8,49,1,1,"",2,2,1,0],["A148","AA",8,50,2,0,"",0,4,1,0],["A149","AA",8,51,1,2,"",3,2,1,0],["A150","AA",8,52,1,2,"",3,3,1,0],["A151","AA",8,53,0,0,"",0,3,1,0],["A152","AA",8,54,2,0,"",0,4,1,0],["A153","AA",8,55,3,0,"",0,3,1,0],["A041","AA",8,56,4,0,"",3,4,1,0],["A154","AA",8,57,0,2,"",0,2,1,0],["A155","AA",8,58,1,0,"",0,3,1,0],["A156","AA",8,59,4,1,"",0,4,1,0],["A157","AA",8,60,1,2,"",3,3,1,0],["A158","AA",8,61,0,0,"",0,3,1,0],["A042","AA",9,62,5,1,"",0,2,1,1],["A043","AA",9,63,2,0,"",2,2,1,0],["A044","AA",9,64,2,1,"",2,2,1,0],["A045","AA",10,65,0,0,"",2,2,1,0],["A046","AA",10,66,0,0,"",2,2,1,0],["A047","AA",10,67,0,0,"",2,2,1,0],["A048","AA",10,68,0,0,"",2,2,1,0],["A049","AA",10,69,0,0,"",2,2,1,0],["A050","AA",10,70,0,0,"",2,2,1,0],["A051","AA",10,71,0,0,"",0,4,1,0],["A052","AA",10,72,3,0,"",0,4,1,0],["A053","AA",10,73,0,0,"",0,4,1,0],["A054","AA",10,74,3,0,"",0,4,1,0],["A055","AA",11,75,0,1,"",0,4,7,0],["A056","AA",11,76,1,0,"",2,2,7,0],["A057","AA",11,77,3,1,"",2,2,7,0],["A159","AA",11,78,3,0,"",3,2,7,0],["A058","AA",11,79,4,1,"",0,3,7,0],["A059","AA",11,80,4,1,"",0,3,7,0],["A060","AA",11,81,4,2,"",0,4,7,0],["A061","AA",11,82,4,2,"",0,4,7,0],["A062","AA",11,83,3,1,"",3,3,7,0],["A063","AA",11,84,4,1,"",0,4,7,0],["A064","AA",12,85,1,0,"",0,3,7,0],["A065","AA",12,86,0,0,"",0,3,7,0],["A066","AA",12,87,0,0,"",0,3,7,0],["A067","AA",12,88,3,0,"",0,3,7,0],["A068","AA",12,89,0,0,"",0,3,7,0],["A069","AA",12,90,0,0,"",0,3,7,0],["A070","AA",12,91,0,1,"",0,3,7,0],["A071","AA",12,92,3,1,"",2,2,7,0],["A072","AA",12,93,3,0,"",3,3,7,0],["A073","AA",12,94,5,1,"",3,3,7,0],["A074","AA",12,95,1,2,"",0,3,7,0],["A075","AA",12,96,1,1,"",2,3,7,1],["A076","AA",12,97,1,1,"",3,3,7,0],["A077","AA",12,98,1,0,"",3,2,7,0],["A078","AA",12,99,5,1,"",3,3,7,0],["A079","AA",12,100,6,2,"",2,3,7,1],["A080","AA",12,101,5,1,"",3,3,7,0],["A081","AA",12,102,2,1,"",3,2,7,0],["A082","AA",12,103,5,1,"",3,3,7,0],["A083","AA",13,104,0,1,"",0,2,7,1],["A084","AA",13,105,0,1,"",0,3,7,1],["A085","AA",13,106,0,1,"",0,3,7,1],["A086","AA",13,107,0,1,"",0,3,7,1],["A087","AA",13,108,1,2,"",0,3,7,1],["A088","AA",13,109,7,2,"",0,3,7,1],["A089","AA",13,110,3,2,"",0,4,7,0],["A090","AA",13,111,2,2,"",0,4,7,0],["A091","AA",13,112,2,2,"",0,4,7,0],["A092","AA",13,113,2,2,"",0,4,7,0],["A093","AA",13,114,2,2,"",0,4,7,0],["A094","AA",13,115,2,2,"",0,4,7,0],["A095","AA",13,116,2,2,"",0,4,7,0],["A096","AA",13,117,2,2,"",0,4,7,0],["A097","AA",13,118,2,2,"",0,4,7,0],["A098","AA",13,119,2,2,"",0,4,7,0],["A099","AA",13,120,2,2,"",0,4,7,0],["A100","AA",14,121,2,2,"",0,4,7,0],["A101","AA",14,122,3,0,"",0,4,7,0],["A102","AA",14,123,2,2,"",0,3,7,0],["A103","AA",14,124,2,2,"",2,3,7,1],["A104","AA",14,125,3,2,"",0,4,7,0],["A105","AA",14,126,3,1,"",0,4,7,0],["A106","AA",14,127,3,2,"",0,3,7,0],["A107","AA",14,128,3,1,"",0,4,7,0],["A108","AA",14,129,3,1,"",0,4,7,0],["A109","AA",14,130,3,2,"",0,4,7,0],["A110","AA",14,131,3,2,"",0,4,7,0],["A111","AA",14,132,3,2,"",0,4,7,0],["A112","AA",14,133,3,2,"",0,4,7,0],["A113","AA",14,134,3,2,"",0,4,7,0],["A114","AA",14,135,3,1,"",4,2,7,0],["A115","AA",14,136,3,2,"",0,4,7,0],["A116","AA",14,137,3,2,"",0,4,7,0],["A117","AA",14,138,3,2,"",0,4,7,0],["A118","AA",14,139,4,0,"",4,2,7,0],["A119","AA",15,140,0,0,"",0,4,1,0],["A120","AA",15,141,2,0,"",0,4,7,0],["A121","AA",15,142,2,0,"",0,4,7,0],["A122","AA",15,143,2,0,"",0,4,7,0],["A123","AA",15,144,3,0,"",0,4,1,0],["A124","AA",15,145,2,0,"",0,4,1,0],["A125","AA",15,146,2,0,"",0,4,7,0],["A126","AA",15,147,2,0,"",0,4,1,0],["A127","AA",15,147,2,0,"",0,4,1,0],["A128","AA",15,148,2,0,"",0,4,1,0],["A129","AA",15,149,3,0,"",0,4,7,0],["A130","AA",15,150,0,1,"",0,3,1,0],["A131","AA",15,151,0,0,"",0,4,1,0],["A132","AA",15,152,3,0,"",0,4,1,0],["A133","AA",15,153,0,0,"",0,3,1,0],["A134","AA",15,154,3,0,"",0,4,1,0],["A135","AA",16,155,5,1,"",0,5,1,0],["A160","AA",17,156,5,1,"",2,5,3,0],["A161","AA",17,157,1,1,"",2,5,3,0],["A162","AA",17,158,1,0,"",4,5,3,0],["A163","AA",17,159,2,1,"",2,5,3,0],["A164","AA",17,160,2,0,"",0,5,3,0],["A165","AA",17,161,1,2,"",0,5,3,0],["A166","AA",17,162,1,2,"",0,5,3,0],["A167","AA",17,163,1,2,"",0,5,3,0],["A168","AA",17,164,6,2,"",2,5,3,0],["A169","AA",18,165,5,1,"",2,5,3,0],["A170","AA",18,166,2,0,"",0,5,3,1],["A171","AA",18,167,1,0,"",3,5,3,1],["A172","AA",18,168,2,1,"",2,5,3,0],["A173","AA",18,169,1,1,"",3,5,3,0],["A174","AA",18,170,0,1,"",3,5,3,0],["A175","AA",18,171,0,1,"",2,5,3,0],["A176","AA",18,172,1,0,"",3,5,3,0],["A177","AA",18,173,1,0,"",3,5,3,0],["A178","AA",18,174,1,1,"",3,5,3,0],["A179","AA",18,175,0,1,"",0,5,3,0],["A180","AA",18,176,0,2,"",2,5,3,0],["A181","AA",18,177,0,2,"",2,5,3,0],["A182","AA",18,178,2,1,"",0,5,3,0],["A183","AA",18,179,0,2,"",2,5,3,0],["A184","AA",18,180,0,2,"",2,5,3,0],["A185","AA",18,181,0,1,"",2,5,3,0],["A186","AA",18,182,5,1,"",0,5,3,0],["A187","AA",18,183,2,1,"",0,5,3,0],["A188","AA",18,184,0,2,"",2,5,3,0],["A189","AA",19,185,1,0,"",0,5,3,0],["A190","AA",20,186,1,0,"",0,5,3,0],["A191","AA",20,187,6,0,"",0,5,3,0],["A192","AA",20,188,6,1,"",3,5,3,0],["A193","AA",20,189,1,0,"",0,5,3,0],["A194","AA",20,190,1,2,"",0,5,3,0],["A195","AA",20,191,6,2,"",0,5,3,0],["A196","AA",20,192,6,1,"",0,5,3,0],["A197","AA",20,193,6,1,"",0,5,3,0],["A198","AA",21,194,1,1,"",0,3,3,0],["A199","AA",21,195,0,1,"",0,3,3,1],["A200","AA",21,196,0,1,"",0,3,3,0],["A201","AA",21,197,6,1,"",0,3,3,0],["A202","AA",21,198,6,0,"",0,3,3,0],["A203","AA",21,199,6,0,"",0,3,3,0],["A204","AA",21,200,1,2,"",0,3,3,0],["A205","AA",21,201,1,2,"",0,3,3,0],["A206","AA",22,202,5,0,"",0,3,4,0],["A207","AA",22,203,0,0,"",2,1,5,0],["A208","AA",22,204,3,0,"",2,1,5,0],["A209","AA",22,205,0,0,"",2,1,5,0],["A210","AA",22,206,1,0,"",0,1,5,0],["A211","AA",22,207,1,0,"",0,3,5,0],["A212","AA",22,208,5,1,"",2,1,5,1],["A213","AA",22,209,0,2,"",0,4,5,1],["A214","AA",22,210,1,2,"",0,4,5,1],["A215","AA",22,211,5,2,"",3,2,5,1],["A216","AA",22,212,1,2,"",2,2,5,1],["A217","AA",22,213,0,1,"",3,1,5,1],["A218","AA",22,214,0,2,"",3,1,5,1],["A219","AA",22,215,3,2,"",0,3,5,1],["A220","AA",22,216,3,2,"",0,3,5,1],["A221","AA",22,217,1,0,"",2,1,5,0],["A222","AA",22,218,0,1,"",2,1,4,0],["A136","AA",23,219,8,0,"",2,6,1,0],["A223","AA",24,220,5,1,"",3,5,7,0],["A224","AA",24,221,0,1,"",0,5,7,1],["A225","AA",24,222,0,1,"",0,5,7,0],["A226","AA",24,223,0,0,"",0,5,7,0],["A227","AA",24,224,1,1,"",0,5,7,0],["A228","AA",25,225,1,2,"",0,3,7,0],["A229","AA",25,226,1,2,"",3,3,7,0],["A230","AA",25,227,5,1,"",0,3,7,1],["A231","AA",25,228,4,0,"",0,3,7,0],["A232","AA",25,229,6,2,"",0,3,7,0],["A233","AA",26,230,1,0,"",0,5,7,0],["A234","AA",26,231,0,0,"",3,5,7,0],["A235","AA",26,232,1,0,"",0,5,7,0],["A236","AA",26,233,4,0,"",3,5,7,0],["A237","AA",26,234,0,2,"",0,5,7,0],["A238","AA",26,235,1,2,"",0,5,7,0],["A239","AA",26,236,6,2,"",0,5,7,0],["A240","AA",26,237,4,2,"",0,5,7,0],["A241","AA",26,238,6,0,"",0,5,7,0],["A242","AA",27,239,1,0,"",2,2,6,0],["A243","AA",27,240,1,0,"",2,2,6,0],["A244","AA",27,241,0,0,"",0,3,6,0],["A245","AA",27,242,0,0,"",0,2,6,0],["A246","AA",27,243,4,0,"",0,3,6,0],["A247","AA",27,244,1,2,"",0,3,6,0],["A248","AA",28,245,5,2,"",0,6,6,0],["A249","AA",29,246,0,2,"",0,6,6,0],["A250","AA",29,247,0,2,"",0,6,6,0],["A251","AA",29,248,1,2,"",0,6,6,0],["A252","AA",29,249,3,2,"",0,6,6,0],["A253","AA",29,250,1,2,"",0,6,6,0],["A254","AA",29,251,4,1,"",0,6,6,0],["A255","AA",30,252,1,2,"",0,3,6,0],["A256","AA",30,253,1,2,"",2,2,6,0],["A257","AA",30,254,1,2,"",3,3,6,0],["A258","AA",30,255,1,2,"",2,2,6,0],["A259","AA",31,256,0,0,"",3,3,6,0],["A260","AA",32,257,0,2,"",3,6,6,0],["A261","AA",32,258,8,1,"",3,6,6,0],["A262","AA",32,259,0,2,"",3,6,6,0],["A263","AA",32,260,0,2,"",3,6,6,0],["A264","AA",33,261,2,0,"",3,4,6,0],["A265","AA",33,262,2,0,"",0,4,6,0],["A266","AA",33,263,4,0,"",2,2,6,0],["A267","AA",34,264,2,2,"",0,6,6,0],["A268","AA",35,265,1,2,"",2,2,6,0],["A269","AA",36,266,0,2,"",0,6,6,0],["A270","AA",36,267,1,2,"",0,6,6,0],["A271","AA",36,268,0,2,"",0,6,6,1],["A272","AA",37,269,1,2,"",0,6,6,0],["A273","AA",38,270,0,2,"",3,5,6,0],["A274","AA",38,271,3,1,"",3,5,6,0],["A275","AA",39,272,1,1,"",0,3,7,0],["A276","AA",39,273,2,0,"",2,2,7,0],["A277","AA",39,274,3,2,"",0,3,7,0],["A278","AA",39,275,1,1,"",2,2,7,0],["A279","AA",39,276,3,1,"",2,2,7,0],["A280","AA",39,277,1,1,"",0,4,7,0],["A281","AA",39,278,3,0,"",0,3,7,0],["A282","AA",39,279,1,2,"",0,2,7,0],["A283","AA",40,280,1,2,"",0,3,6,0],["A284","AA",40,281,1,2,"",0,3,6,0],["A285","AA",40,282,1,2,"",0,2,6,0],["A286","AA",41,283,1,2,"",0,3,7,0],["A287","AA",41,284,4,2,"",0,3,7,0],["A288","AA",42,285,1,2,"",0,3,7,0],["A289","AA",42,286,6,2,"",0,2,7,0],["A290","AA",42,287,6,2,"",0,3,7,0],["A291","AA",43,288,2,1,"",2,2,6,0],["A292","AA",44,289,1,2,"",0,6,6,0],["A293","AA",45,290,2,0,"",0,2,6,0],["A294","AA",46,291,1,1,"",0,3,5,0],["A295","AA",46,292,6,2,"",0,2,7,0],["A296","AA",47,293,1,2,"",0,6,6,0],["A297","AA",48,294,1,1,"",0,6,6,0],["A298","AA",48,295,8,2,"",0,6,7,0],["A299","AA",49,296,1,2,"",0,6,6,1],["A300","AA",50,297,2,0,"",3,3,6,1],["A301","AA",50,298,0,2,"",3,3,6,0],["A302","AA",50,299,0,0,"",3,4,6,0],["A303","AA",51,300,1,2,"",3,5,6,0],["A304","AA",51,301,1,1,"",3,5,6,0],["A305","AA",51,302,6,1,"",3,5,6,0],["A306","AA",51,303,1,1,"",3,5,6,0],["A307","AA",51,304,1,2,"",3,5,6,0],["A308","AA",51,305,0,1,"",3,5,6,0],["A309","AA",51,306,1,1,"",3,5,6,0],["A310","AA",52,307,1,1,"",3,5,5,1],["A311","AA",53,308,1,1,"",3,4,5,0],["A312","AA",53,309,6,1,"",3,3,7,0],["A313","AA",54,310,0,2,"",3,6,6,1],["A314","AA",54,311,0,2,"",3,6,6,1],["A315","AA",54,312,1,2,"",3,6,6,1],["A316","AA",54,313,0,1,"",3,6,6,1],["A317","AA",55,314,5,1,"",0,5,7,0],["A318","AA",55,315,0,0,"",0,5,7,0],["A319","AA",56,316,3,0,"",3,4,6,1],["A320","AA",56,317,4,0,"",3,4,6,1],["A321","AA",56,318,3,0,"",3,1,6,0],["A322","AA",56,319,3,0,"",3,1,6,1],["A323","AA",56,320,3,0,"",2,1,6,1],["A324","AA",56,321,2,0,"",2,1,6,1],["A325","AA",56,322,4,2,"",0,3,6,1],["A326","AA",56,323,4,1,"",2,2,6,1],["A327","AA",56,324,4,2,"",2,3,6,1],["A328","AA",56,325,4,0,"",3,4,6,1],["A329","AA",56,326,4,2,"",0,3,6,1],["A330","AA",57,327,3,1,"",2,1,6,1],["A331","AA",57,328,0,0,"",3,1,6,1],["A332","AA",57,329,7,0,"",0,4,6,1],["A333","AA",57,330,1,1,"",3,2,6,1],["A334","AA",57,331,3,0,"",0,4,6,1],["A335","AA",57,332,1,2,"",3,2,6,0],["A336","AA",57,333,4,1,"",2,4,6,1],["A337","AA",57,334,4,1,"",0,3,6,1],["A338","AA",57,335,7,1,"",0,1,6,1],["A339","AA",57,336,7,1,"",3,4,6,1],["A340","AA",58,337,3,0,"",3,2,6,0],["A341","AA",58,338,2,0,"",3,4,6,0],["A342","AA",58,339,2,0,"",3,2,6,0],["A343","AA",58,340,0,1,"",3,3,6,0],["A344","AA",59,341,3,0,"",2,2,6,1],["A345","AA",59,342,7,0,"",2,2,6,1],["A346","AA",59,343,0,0,"",0,4,6,1],["A347","AA",59,344,7,0,"",0,4,6,1],["A348","AA",59,345,8,1,"",0,3,6,1],["A349","AA",59,346,0,1,"",0,3,6,1],["A350","AA",59,347,0,2,"",0,4,6,1],["A351","AA",59,348,1,1,"",0,2,6,1],["A352","AA",60,349,5,1,"",3,5,6,1],["A353","AA",60,350,5,0,"",2,5,6,1],["A354","AA",60,351,0,1,"",3,5,6,1],["A355","AA",60,352,1,2,"",3,5,6,1],["A356","AA",61,353,1,2,"",3,6,6,1],["A039","AA",61,354,1,2,"",3,6,6,1],["A357","AA",61,355,0,1,"",3,6,6,1],["A040","AA",61,356,0,2,"",3,6,6,1],["A358","AA",61,357,0,2,"",3,6,6,1],["A359","AA",61,358,5,2,"",3,6,6,1]],"bag":[[0,166],[0,167],[0,174],[0,182],[1,438],[1,498],[1,164],[2,199],[2,265],[3,173],[3,174],[3,185],[4,236],[4,240],[4,262],[4,389],[4,244],[5,243],[5,166],[7,511],[7,237],[8,511],[9,170],[9,171],[9,174],[10,164],[10,173],[10,174],[10,177],[10,178],[11,438],[11,498],[12,176],[12,190],[12,191],[12,193],[12,259],[12,264],[12,511],[12,168],[13,260],[13,261],[13,212],[13,265],[13,454],[13,471],[14,243],[14,199],[14,300],[14,282],[14,283],[14,285],[14,286],[14,287],[14,288],[14,289],[14,291],[14,292],[14,293],[14,294],[14,295],[14,297],[14,298],[14,299],[15,166],[15,182],[15,185],[15,176],[15,180],[16,246],[16,247],[16,248],[16,262],[16,387],[16,390],[16,249],[17,271],[17,265],[17,270],[17,398],[17,242],[17,272],[17,273],[17,274],[17,275],[17,276],[17,277],[17,278],[17,279],[17,280],[17,281],[18,185],[18,387],[18,480],[19,347],[19,394],[19,245],[19,476],[19,477],[20,255],[20,262],[20,185],[21,265],[21,266],[21,267],[21,268],[21,270],[22,284],[23,513],[23,260],[23,261],[23,398],[24,224],[24,227],[24,228],[24,198],[25,305],[27,301],[27,513],[28,301],[28,225],[29,302],[30,348],[30,303],[30,513],[31,303],[32,305],[32,306],[32,287],[33,316],[33,296],[33,354],[34,303],[34,228],[35,303],[35,304],[36,304],[37,304],[38,305],[39,311],[39,347],[40,230],[40,308],[41,229],[41,307],[42,309],[43,232],[43,199],[43,381],[44,304],[45,307],[46,233],[46,304],[47,199],[47,232],[47,311],[48,233],[48,312],[49,311],[49,231],[49,234],[50,312],[50,311],[51,310],[51,309],[51,461],[51,314],[52,312],[52,356],[52,359],[52,361],[52,466],[52,358],[52,363],[53,300],[53,400],[54,359],[54,360],[54,313],[54,461],[55,311],[55,347],[56,315],[57,317],[58,231],[59,512],[59,344],[59,325],[59,502],[60,319],[60,511],[61,228],[61,224],[62,303],[62,470],[62,221],[63,505],[63,201],[64,452],[64,517],[64,450],[65,169],[65,450],[66,201],[66,505],[66,515],[67,174],[67,470],[67,517],[68,212],[68,517],[68,518],[69,230],[70,227],[70,228],[70,229],[70,234],[71,224],[71,162],[71,411],[72,201],[76,400],[76,452],[77,203],[77,218],[79,512],[80,201],[80,205],[80,226],[81,238],[81,364],[84,247],[84,311],[84,211],[84,201],[85,225],[85,232],[87,517],[87,518],[87,473],[89,206],[89,436],[89,350],[92,211],[92,232],[93,225],[93,232],[94,213],[94,426],[94,519],[95,211],[96,309],[96,365],[99,203],[99,406],[99,205],[100,445],[100,446],[100,487],[100,490],[102,203],[102,218],[103,309],[104,512],[104,315],[105,310],[106,313],[107,228],[107,231],[108,212],[108,202],[108,201],[108,213],[109,200],[109,206],[109,210],[109,219],[110,221],[110,220],[110,470],[110,207],[111,379],[112,364],[112,365],[112,366],[112,222],[112,368],[115,365],[115,380],[118,490],[118,366],[118,217],[119,221],[119,349],[124,219],[124,317],[125,221],[126,221],[126,470],[131,436],[133,502],[133,221],[133,453],[134,221],[134,379],[135,221],[135,489],[136,500],[136,490],[137,232],[137,381],[138,502],[138,221],[138,512],[139,354],[139,396],[141,511],[141,354],[141,262],[142,198],[142,364],[143,364],[143,370],[143,379],[143,369],[144,379],[145,364],[145,365],[145,366],[145,375],[145,367],[146,365],[146,380],[147,380],[147,497],[147,365],[147,484],[148,379],[149,380],[149,497],[150,497],[150,475],[151,379],[152,447],[152,166],[152,438],[152,441],[153,234],[153,228],[153,230],[153,235],[154,238],[154,236],[155,246],[155,247],[155,248],[155,272],[156,200],[156,206],[156,219],[156,211],[157,262],[157,264],[157,244],[157,253],[157,290],[157,440],[158,250],[158,251],[158,252],[158,262],[158,241],[159,362],[159,361],[159,439],[160,511],[160,319],[161,506],[161,420]],"evre_ad":{"SM4":"Görüşmeden önce ön hesap","SM14":"Plan ve metin","SM15":"Kurulum, yayın ve iyileştirme","SM16":"Ek satış","SM17":"Yapay zekâ cevaplarında görünürlük","AA2":"Aday makinesine giriş","AA3":"Yapay zekâyla işletme bulma","AA4":"Haritadan işletme listesi ve akış kurulumu","AA5":"Karar vericiyi bulma","AA6":"İlk sistemde sorun giderme ve bakım","AA7":"Örnek site hazırlama","AA15":"Karar görüşmesi","AA22":"Siteyi aramada bulunur kılma"}}</script>
+<script id="lp-aday" type="application/json">[{"id": "A1", "durum": "kanıtlı", "f": {"h1": "6 soruda 0 anılma", "ozet": ["6 soru", "0 anılma", "191 kaynak sayfa", "2. sıra adıyla"], "ozet2": "22 Eylül teşhisi: yapay zekâ 6 soruda firma adı saydı, ölçülen firmayı saymadı.", "tus": "İşletme profilini aç"}, "b": {"ust": "22 EYLÜL · BİR TEŞHİS", "buyuk": "0/6", "birim": "soruda yapay zekâ cevabında anılma", "aciklama": "191 kaynak sayfa okundu; biri bile firmanın değildi.", "tus": "İşletme profilini aç"}}, {"id": "A2", "durum": "insider bekler", "f": {"h1": "Bilmeyen bulamıyor", "ozet": ["2. sıra adıyla", "0/6 soruda", "191 kaynak sayfa", "0'ı firmanın"], "ozet2": "Bir firmada ölçüldü: adını yazan siteyi 2. sırada buldu, adı bilmeyen hiç bulamadı.", "tus": "İşletme profilini aç"}, "b": {"ust": "ADINI BİLMEYEN SORUNCA", "buyuk": "0/6", "birim": "yapay zekâ cevabında firmanın adı", "aciklama": "Adıyla aramada site 2. sırada. Sorun bulunmak değil.", "tus": "İşletme profilini aç"}}, {"id": "A3", "durum": "kanıtlı", "f": {"h1": "Aramada 2., cevapta 0", "ozet": ["2. sıra aramada", "0/6 cevapta", "3 yapay zekâ", "191 kaynak sayfa"], "ozet2": "Google'da üst sıra yetti mi? Bir firma adıyla 2. sıradaydı, 3 yapay zekâda 0/6.", "tus": "İşletme profilini aç"}, "b": {"ust": "ARAMADA VAR, CEVAPTA YOK", "buyuk": "2. → 0", "birim": "arama sırası → yapay zekâda adı", "aciklama": "22 Eylül'de bir firmada ölçüldü: 3 yapay zekâ, 6 soru.", "tus": "İşletme profilini aç"}}, {"id": "A4", "durum": "insider bekler", "f": {"h1": "Görünürlüğün ne kadar?", "ozet": ["6 soru sorulur", "3 yapay zekâya", "18 sayfa okunur", "6 rakiple kıyas"], "ozet2": "ChatGPT gibi yapay zekâ cevaplarında adının geçip geçmediği sayıyla yazılır.", "tus": "İşletme profilini aç"}, "b": {"ust": "GÖRÜNÜRLÜK TEŞHİSİ", "buyuk": "6", "birim": "soru, 3 yapay zekâya aynı biçimde", "aciklama": "Ölçülen bir firmada sonuç 0/6. Seninki ölçülmeden bilinmez.", "tus": "İşletme profilini aç"}}, {"id": "A5", "durum": "insider bekler", "f": {"h1": "ChatGPT kimi öneriyor?", "ozet": ["6/6 cevapta firma", "0 kez bu firma", "191 kaynak sayfa", "0'ı firmanın"], "ozet2": "22 Eylül teşhisi: cevaplar 6 soruda firma saydı; ölçülen firma o listede 0 kez.", "tus": "İşletme profilini aç"}, "b": {"ust": "YAPAY ZEKÂ KİMİ SAYIYOR", "buyuk": "6/6", "birim": "soruda cevap başka firmaları saydı", "aciklama": "Ölçülen firma bu adların arasında 0 kez geçti.", "tus": "İşletme profilini aç"}}, {"id": "A6", "durum": "insider bekler", "f": {"h1": "Önce ölç, sonra kur", "ozet": ["0/6 taban", "6 soruya 6 sayfa", "6 soru yeniden", "1 önce/sonra"], "ozet2": "Her soruya bir sayfa kurulur, aynı 6 soru yeniden sorulur. Garanti değil, ölçüdür.", "tus": "İşletme profilini aç"}, "b": {"ust": "ÖNCE ÖLÇÜ, SONRA KURULUM", "buyuk": "0/6", "birim": "bugünkü taban: 6 soruda anılma", "aciklama": "Her soruya sayfa kurulur, aynı 6 soru yeniden sorulur.", "tus": "İşletme profilini aç"}}]</script>
+<script src="/assets/landing-para/sayfa.js"></script>
+<script type="module" src="/assets/landing-para/para.js"></script>
+</body>
+</html>
