@@ -39,10 +39,16 @@ test('3 · korunan "alıcı"lar yerinde; sihirbaz "tek müşteri → acı"', () 
   assert.ok(h.includes('Tek müşteri, tek acı') && h.includes('tek müşteri → acı') && !/[Tt]ek alıcı/.test(h));
 });
 
-test('4 · /bekirzade taze basımı "müşteri" (kur_portal son katmanı) · sözlük adları içerik özetiyle aynı', () => {
-  const o = py(`import kur_portal as P
-print(json.dumps(P._alici_geri("<p>kurumsal alıcının dili</p>")))`);
+test('4 · kur_portal son katmanı (basımsız) · Recla\'nın aday robotu adı · sözlük adları içerik özetiyle aynı', () => {
+  // basımsız (denetçi #173 B1, hermetik CI): kur_portal içe aktarılmaz (ölçüm kökünü okur); son katmanın kaynakta yerinde olduğu metinden,
+  // çevirinin kendisi alici_geri'nin aynı işleviyle ölçülür
+  const kaynak = oku('tools/kur/kur_portal.py');
+  assert.ok(/doc = _alici_geri\(doc\)/.test(kaynak) && /return alici_geri\.cevir\(doc\)\[0\]/.test(kaynak), 'kur_portal son katmanı yok');
+  const o = py(`import alici_geri as A
+print(json.dumps(A.cevir("<p>kurumsal alıcının dili</p>")[0]))`);
   assert.equal(o, '<p>kurumsal müşterinin dili</p>');
+  for (const f of ['tools/kur/kur_hareket.py', 'tools/kur/kur_ortak.py']) assert.ok(oku(f).includes('"musteri-bulma": ("aday bulma robotu"'), f);
+  assert.ok(!/"musteri-bulma": \["(?:müşteri|alıcı) bulma robotu"/.test(oku('robots/index.html')), 'robots ad sözlüğü aday değil');
   const s = py(`import pathlib, ka22_cumle as C
 bad = []
 for p in sorted(pathlib.Path("_dil").glob("*.js")):

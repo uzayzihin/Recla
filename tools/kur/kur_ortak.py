@@ -1575,14 +1575,14 @@ def sayfa_ayikla(doc, ad="sayfa"):
 # aynı toplamı dökümüyle göstermeli, yoksa ziyaretçi "28" diyen düğümden "4" diyen bölüme düşer.
 KAYIT_AD = {"satis": ("satış robotu", "sales robot", False), "organizasyon": ("Lider robot · denetçi", "Lead robot · auditor", True),
             "kurulum": ("kurulum robotu", "setup robot", False), "site": ("Recla · site", "Recla · site", True),
-            "musteri-bulma": ("alıcı bulma robotu", "customer-finding robot", False)}
+            "musteri-bulma": ("aday bulma robotu", "customer-finding robot", False)}
 # Kayıt sayfasının BAŞLIĞI da tek kaynakta (öz-denetim 4. tur Y7/C1): günlük h1'i, /robots ve / bağlantıları buradan.
 KAYIT_BASLIK = {
   "organizasyon":  ("Denetçinin kaydı", "The auditor's record"),
   "site":          ("Sitenin yapım kaydı", "The site's build record"),
   "satis":         ("Satış robotunun kaydı", "The sales robot's record"),
   "kurulum":       ("Kurulum robotunun kaydı", "The setup robot's record"),
-  "musteri-bulma": ("Alıcı bulma robotunun kaydı", "The customer-finding robot's record"),
+  "musteri-bulma": ("Aday bulma robotunun kaydı", "The customer-finding robot's record"),
 }
 # Robot kümesi: diskteki KIMLIK.md dizinleri. Aşağıdaki sözlükler bu kümeyle karşılaştırılır (öz-denetim 5. tur K5).
 def robot_kumesi():

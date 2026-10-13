@@ -42,6 +42,9 @@ def cevir(metin):
     for k in sorted(KORUNAN, key=len, reverse=True):
         metin = re.sub(re.escape(k), sakla, metin)
     degisim = []
+    # denetçi #173 B2: Recla'nın kendi robotunun adı — bulunan kişi henüz ödememiş aday (kur_kelime ADAY kuralı) → "aday bulma robotu"
+    for e, y in (("alıcı bulma robotu", "aday bulma robotu"), ("Alıcı bulma robotu", "Aday bulma robotu")):
+        degisim += [(e, y)] * metin.count(e); metin = metin.replace(e, y)
     def tek(m):
         y = ("M" if m.group(1) == "A" else "m") + "üşteri" + ek_cevir(m.group(2))
         degisim.append((m.group(0), y)); return y + "\x01"
@@ -96,7 +99,8 @@ def sina():
              ("işten en çok fayda gören alıcıların sektörü", "işten en çok fayda gören müşterilerin sektörü"),
              ("Sitesi olan ve alıcısı beklediği kadar", "Sitesi olan ve müşterisi beklediği kadar"),
              ("<b>Alıcı</b> gelmiyor", "<b>Müşteri</b> gelmiyor"), ("alıcı da gelir", "müşteri de gelir"),
-             ("Tek alıcı, tek acı", "Tek müşteri, tek acı"), ("tek alıcı → acı", "tek müşteri → acı")]
+             ("Tek alıcı, tek acı", "Tek müşteri, tek acı"), ("tek alıcı → acı", "tek müşteri → acı"),
+             ('"musteri-bulma": ["alıcı bulma robotu", "customer-finding robot"]', '"musteri-bulma": ["aday bulma robotu", "customer-finding robot"]')]
     korunan = ["§2.1 alıcı testi tüketiciye", "ret bağlantısının sonu her alıcıya özel", "<b>0–5.000 alıcı bandında İYS kaydı 0 TL</b>",
                "<small>alıcı eksik</small>", "Biri eksikse o alıcı değildir.", "kalıcı kayıt", "Alıcı (${alicilar.length})"]
     for a, b in yesil:
