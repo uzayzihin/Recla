@@ -60,7 +60,27 @@ function epostaNormalle(ham) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) ? s : null;
 }
 
+// Web sitesi adresi (DKS §AY-ek AYe1, 13 Eki: teşhis iş ortağının sitesine bakar; BitpU5y9 ASR:5 «add your email address and then
+// your website URL»). Şemasız yazım kabul (başına https şeması eklenir); yalnız http/https, noktalı ana bilgisayar adı.
+// '' = verilmedi · null = verildi ama tanınmadı · aksi = normalize adres. Bal küpü adları (`web`, `website`) bu alan İÇİN KULLANILMAZ.
+function siteNormalle(ham) {
+  let s = metin(ham, 300);
+  if (!s) return '';
+  if (/\s/.test(s)) return null;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'https://' + s.replace(/^\/+/, '');
+  let u;
+  try { u = new URL(s); } catch (_) { return null; }
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password) return null;
+  const host = u.hostname.toLowerCase();
+  if (!/^[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+$/u.test(host) || /\.\d+$/.test(host) && !/[a-z]/i.test(host.replace(/\./g, ''))) return null;
+  const yol = u.pathname === '/' ? '' : u.pathname;
+  return (u.protocol + '//' + u.host + yol + u.search).slice(0, 200);
+}
+
 // Alan kuralları: KARAR §b1 — 3 zorunlu (ad · telefon · işletme) + 1 opsiyonel (e-posta).
+// DKS §AY-ek: + web sitesi adresi ya da "Sitem yok" kutusu. Seçimi FORM zorunlu tutar (teshis/prototip-form.js); burada
+// yalnız biçim denetlenir (eski gövdeler ve sitesiz talepler kırılmasın): verilen adres tanınmazsa hata.
+
 function dogrula(govde) {
   const g = govde && typeof govde === 'object' ? govde : {};
   const hatalar = {};
@@ -73,6 +93,9 @@ function dogrula(govde) {
   if (!telefon) hatalar.telefon = 'Telefon numarası tanınmadı. Örnek: 0535 207 26 06';
   if (isletme.length < 2 || !/[\p{L}\p{N}]/u.test(isletme)) hatalar.isletme = 'İşletmenin adını yaz.';
   if (eposta === null) hatalar.eposta = 'E-posta adresi tanınmadı.';
+  const sitem_yok = g.sitem_yok === true || g.sitem_yok === 'true' || g.sitem_yok === 'on' || g.sitem_yok === 1;
+  const site_adresi = sitem_yok ? '' : siteNormalle(g.site_adresi);
+  if (site_adresi === null) hatalar.site_adresi = 'Web sitesi adresi tanınmadı.';
 
   // İYS kutusu (KARAR §b2): opsiyonel, işaretsiz. Adres yoksa onay yazılamaz.
   const kutu = g.iys_eposta === true || g.iys_eposta === 'true' || g.iys_eposta === 'on' || g.iys_eposta === 1;
@@ -81,7 +104,7 @@ function dogrula(govde) {
   return {
     ok: Object.keys(hatalar).length === 0,
     hatalar,
-    veri: { ad, telefon, isletme, eposta: eposta || '', iys_eposta },
+    veri: { ad, telefon, isletme, eposta: eposta || '', iys_eposta, site_adresi: site_adresi || '', sitem_yok },
   };
 }
 
@@ -228,4 +251,5 @@ module.exports = handler;
 module.exports.telefonNormalle = telefonNormalle;
 module.exports.epostaNormalle = epostaNormalle;
 module.exports.dogrula = dogrula;
+module.exports.siteNormalle = siteNormalle;
 module.exports.govdeyiOku = govdeyiOku;

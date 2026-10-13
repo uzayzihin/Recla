@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tabloDisiMusteri } from './_musteri.mjs';   // DKS §AV: KA23 tablosu dışı "müşteri" (patronun müşterisi izinli)
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const K = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -72,7 +73,7 @@ const KURALLAR = {
 };
 // iki sayfada ortak: görünür kod çipinde kimlik varsa yanında okunur ad (kimlik · Başlık; B63 kampüs adı yok)
 const ADSIZ = s => [...govde(s).matchAll(/<code\b[^>]*>([^<]*)<\/code>/g)].map(m => m[1]).filter(t => /^[A-Za-z0-9]{8}$/.test(t.trim()));
-const ORTAK = { '#FF0033 · #E0002E 0': s => [...(s.match(/#FF0033|#E0002E/gi) || [])], '"müşteri" 0': s => [...(metin(s).match(/[Mm]üşteri|MÜŞTERİ/g) || [])], 'adsız kimlik çipi 0': ADSIZ };
+const ORTAK = { '#FF0033 · #E0002E 0': s => [...(s.match(/#FF0033|#E0002E/gi) || [])], 'tablo dışı "müşteri" 0 (KA23)': s => tabloDisiMusteri(metin(s)), 'adsız kimlik çipi 0': ADSIZ };
 
 test('üç sayfa: bütün kurallar geçer', () => {
   for (const [f, kk] of Object.entries(KURALLAR)) { const s = oku(f);

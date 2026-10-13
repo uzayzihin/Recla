@@ -4637,7 +4637,7 @@ function rcGirisKapisi(anahtar){
 const RC_BASLANGICLAR = [
   { et: 'İşimi tanı',            ik: '🏠', ms: 'İşimi tanı: ne sattığımı, kime sattığımı ve şehrimi sana anlatayım, sen de bana teklifimi netleştirmemde yardım et.' },
   { et: 'Bana müşteri bul',      ik: '🔍', ms: 'Bana hedef listesi çıkar: sektörümde, şehrimde, karar vereni belli olan firmalar. Önce kaç tane bulabildiğini söyle.' },
-  { et: 'Teklifimi kuralım',     ik: '📐', ms: 'Teklifimi sıfırdan kuralım. Tek alıcı, tek acı, ölçülebilir sonuç ve üç adımlık mekanizma: sırayla sor.' },
+  { et: 'Teklifimi kuralım',     ik: '📐', ms: 'Teklifimi sıfırdan kuralım. Tek müşteri, tek acı, ölçülebilir sonuç ve üç adımlık mekanizma: sırayla sor.' },
 ];
 
 // ⚠️ RC_ROBOTLAR bu noktaya TAŞINDI: aşağıdaki robot-seçimi fonksiyonları
@@ -4674,7 +4674,7 @@ const RC_ROBOTLAR = {
     ad: 'AI Automation', motor: 'ai-automation-core',
     ozet: 'Ne satacağını, kime ve nasıl ulaşacağını söyler. Teklif kilidinden karar görüşmesine.',
     adimlar: [
-      ['§3 Teklifimi kur','Sekiz adım: tek alıcı → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15sn kapısı.',
+      ['§3 Teklifimi kur','Sekiz adım: tek müşteri → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15sn kapısı.',
        'ai-automation-core motorunu çalıştır, §3 TEKLİF MOTORU bölümünü uygula. Sekiz adımı sırayla sor, her adımın kabul kriterini kontrol et. Mekanizma TAM ÜÇ ADIM olacak. Fiyat tabanı işletme maliyeti × 3. Sonunda 15 saniye kapısını uygula.'],
       ['§4 Hedef liste','Kaynak sırası, uydurma satır yasağı, DNS ve bounce taraması.',
        'ai-automation-core motorunu çalıştır, §4 HEDEF LİSTE MOTORU bölümünü uygula. Kaynak sırasını izle, her kayda kaynak URL yaz, uydurma e-posta üretme. Kapsama raporu ver.'],
@@ -7725,7 +7725,7 @@ function rcTeklifKartHtml(t){
       </div>
       <p class="rc-uyum__aciklama">
         <b>15 saniye testinden geçmeyen teklifle outreach başlatılmaz.</b>
-        Sekiz adımlık görüşme: tek alıcı → tek acı → sonuç → mekanizma → kapsam →
+        Sekiz adımlık görüşme: tek müşteri → tek acı → sonuç → mekanizma → kapsam →
         fiyat → kanıt → 15 saniye. Kapıyı veritabanı tutuyor, atlanamaz.
       </p>
       <div class="rc-uyum__kaydet-row">
