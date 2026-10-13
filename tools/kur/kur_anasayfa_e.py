@@ -368,7 +368,7 @@ def main(argv):
             "ilk ekran yok": s.replace('<div class="ilk-ekran">', '<div class="ilk-ekran-x">'),
             "hero'ya ikinci çağrı": s.replace('<div class="eylem" data-giris="4"><details', '<div class="eylem" data-giris="4"><a class="pill vurgu" href="#teshis-formu">x</a><details'),
             "ilk vaka ücretsiz geri gelir": s.replace("başlatıldığında başlar. Aylık", "başlatıldığında başlar. İlk vaka bir firma için bir kez ücretsiz. Aylık", 1),   # tek tam: karar A cümlesi
-            "fiyat cümlesi kullanıcı sözünden sapar": s.replace("en az 5.000 $/ay", "en az 4.000 $/ay", 1),
+            "fiyat cümlesi kullanıcı sözünden sapar": s.replace("kârın %10-20", "kârın %10-30", 1),   # DKS §BU6: taban düştü, mutasyon canlı cümlede
             "uzun başlık": re.sub(r'(<h1><span data-i18n="ke1">)[^<]+(</span></h1>)', r"\1Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.\2", s, count=1),   # onarım 2 A9: h1 metni kur_onarim1 yamasıyla değişti; iğne metne değil yapıya
             "ikinci h1": s.replace('<h2 class="giris-cumle" data-giris="2">', '<h1 data-giris="2">', 1),   # tek tam: giriş cümlesi h2 (#130 metni)
             "alt çubuk eski izleyici": s.replace(ALT_JS[1], ALT_JS[0]),

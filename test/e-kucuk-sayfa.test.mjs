@@ -19,8 +19,8 @@ const tabandan = f => { const r = spawnSync('git', ['-C', K, 'show', `${TABAN}:$
 const py = (args, opt = {}) => spawnSync('python3', args, { cwd: K, encoding: 'utf8', ...opt });
 const govde = s => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, ' ');
 const metin = s => govde(s).replace(/<[^>]+>/g, ' ');
-const FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.";
-const FIYAT_EN = 'The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business; at least $5,000/month. Plus a 10% performance share of the measured new profit.';
+const FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.";
+const FIYAT_EN = 'The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business. Plus a 10% performance share of the measured new profit.';
 const KAR = 'karsilastirma/index.html', TK = 'teshis/takip/index.html', SA = 'satin-al/index.html';
 // Onarım 1 (şef 2 Eki 23:5x): eski "aylık 5.000 $" dili meta ve /karsilastirma Fiyat bölümünde de B56'ya geçer; kırmızı örnek bu uçta
 const ONARIM1_TABAN = 'e4eee6f1';

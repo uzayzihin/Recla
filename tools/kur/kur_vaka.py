@@ -976,7 +976,7 @@ def dizin_sina():
 
     kirmizi = [
         ("/ görünürlük cümlesi değişti", "index.html", "kendisi taşıyan robot henüz hazır değil", "kendisi taşıyan robot hazır"),
-        ("/ ücret cümlesi değişti", "index.html", "en az 5.000 $/ay. Ölçülen", "en az 100 $/ay. Ölçülen"),
+        ("/ ücret cümlesi değişti", "index.html", "kârın %10-20&#x27;si. Ölçülen", "kârın %10-30&#x27;si. Ölçülen"),   # DKS §BU6: taban düştü
         ("/robots teşhis rozeti değişti", "robots.html",
          re.compile(r'(<span data-i18n="k\d+">Yapay zekâ görünürlüğü teşhisi</span></div><span class=)"durum kurulu"(><span data-i18n="k\d+">)kurulu</span>'),
          r'\1"durum"\2inşa ediliyor</span>'),
