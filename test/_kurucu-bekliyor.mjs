@@ -214,7 +214,7 @@ export const KURUCU_BEKLIYOR = [
   "terim": "\"MONEY IN engine\" (/app üst çubuk marka alt satırı): B52 (kur_kelime IC_TERIM) tablosunda yok → değişmez; görünür ad kararı kurucuda (DKS §AS4)",
   "copy": "C10",
   "sorun": [
-   "app/uygulama/index.html: MONEY IN engine 1"
+   "app/index.html: MONEY IN engine 2"
   ]
  }
 ];

@@ -33,10 +33,11 @@ function yayin() {
 
 // KA22 · DKS §AS/§AT + denetçi #162 r4 (13 Eki): /app kabuk prototipi (app/index.html) ve kardeşleri .vercelignore ile yayın dışı (kullanıcı kabuk
 // kararına dek). Tek kopya kuralı aynı: depoda çekmece işaretlemesi yalnız app/index.html'de; yayımlanan kümede 0 (prototip sunulmaz).
-test('çekmece işaretlemesi depoda tek yerde (app/index.html) · yayımlanan kümede 0 (prototip yayın dışı)', () => {
+// app/kabuk-gercek (13 Eki): kabuk girişli ve gerçek veriyle yeniden yayında → yayımlanan kümede de tek kopya: app/index.html
+test('çekmece işaretlemesi depoda tek yerde (app/index.html) · yayımlanan kümede de yalnız o (kapılı kabuk)', () => {
   const bul = (liste) => liste.filter((f) => { let s; try { s = oku(f); } catch { return false; } return imza(s).length > 0; });
   const Y = yayin();
-  assert.deepEqual(bul(Y), []);
+  assert.deepEqual(bul(Y), ['app/index.html']);
   const depo = execSync('git ls-files -co --exclude-standard', { cwd: K, maxBuffer: 1 << 28 }).toString().split('\n').filter((f) => /\.(html|js|mjs|json|txt|xml|css)$/.test(f) && (/^app\//.test(f) || Y.includes(f)));   // yayın ∪ §AT ile yayın dışı app/ prototipleri
   assert.deepEqual(bul(depo), ['app/index.html']);
 });

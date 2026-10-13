@@ -81,7 +81,8 @@ for (const [ad, yol] of Object.entries(SAYFALAR)) {
 }
 
 test('kırmızı örnek: yeni sayfaya #FF0033 · şerit · müşteri · 32 px düğme eklenince denetleyici durur', () => {
-  const k = oku(SAYFALAR.mentor).replace('</style>', '.cip{min-height:32px}\n.x{color:#FF0033}</style>').replace('<main id="ekran">', '<div class="proto-bant">Prototip · örnek</div><main id="ekran"><p>müşteri</p>');
+  // app/kabuk-gercek: ilk <style> oturum kapısının bloğu (kabuk-oturum-css); kırmızı örnek sayfanın kendi stil bloğuna eklenir
+  const k = oku(SAYFALAR.mentor).replace(/(<style(?! id="kabuk-oturum-css")[^>]*>[\s\S]*?)<\/style>/, '$1.cip{min-height:32px}\n.x{color:#FF0033}</style>').replace('<main id="ekran">', '<div class="proto-bant">Prototip · örnek</div><main id="ekran"><p>müşteri</p>');
   const b = denetle(k, 'mentor');
   for (const x of ['#FF0033 ailesi', 'prototip şeridi', 'müşteri', 'dokunma <44: .cip']) assert.ok(b.includes(x), x + ' yakalanmadı → ' + b.join(' | '));
 });

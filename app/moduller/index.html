@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style id="kabuk-oturum-css">html[data-oturum="yok"] body{visibility:hidden}</style>
+<script src="/assets/app-oturum.js"></script><script>RC_OTURUM.kapi();</script><script src="/assets/app-kabuk-veri.js"></script>
 <meta name="robots" content="noindex">
 <title>Recla · Sistemler</title>
 <style>
@@ -169,7 +171,7 @@ p.bant{padding:10px 14px}
 @media (max-width:480px){.ak-ic{grid-template-areas:"sol . sag" "orta orta orta";row-gap:2px}.ak-sol{grid-area:sol}.ak-sag-grup{grid-area:sag}.ak-orta{grid-area:orta;justify-self:center;max-width:100%}}
 </style>
 </head>
-<body><header class="ak-ust" data-orta="h1" data-sag=".sag &gt; *"><div class="ak-ic"><div class="ak-sol"><a class="ak-recla" href="/" aria-label="Recla · recla.app ana sayfa"><picture><source media="(prefers-color-scheme: dark)" srcset="/prototip/recla-logo-ana.svg"><img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"></picture><span><b>Recla</b><small>MONEY IN engine</small></span></a><button type="button" class="ak-yuv" id="ak-menu" data-app-cekmece aria-label="Menüyü aç" aria-controls="app-cek" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button></div><div class="ak-orta" id="ak-orta"><b>Sistemler</b><small>CryptoHighway</small></div><div class="ak-sag-grup"><div class="ak-sag" id="ak-sag"></div><button type="button" class="ak-yuv" data-site-menu aria-controls="site-cek" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button></div></div></header><script id="app-kabuk-js">document.addEventListener("DOMContentLoaded",function(){var d=document;
+<body><header class="ak-ust" data-orta="h1" data-sag=".sag &gt; *"><div class="ak-ic"><div class="ak-sol"><a class="ak-recla" href="/" aria-label="Recla · recla.app ana sayfa"><picture><source media="(prefers-color-scheme: dark)" srcset="/prototip/recla-logo-ana.svg"><img src="/prototip/recla-logo-ana-acik.svg" alt="" width="28" height="28"></picture><span><b>Recla</b><small>MONEY IN engine</small></span></a><button type="button" class="ak-yuv" id="ak-menu" data-app-cekmece aria-label="Menüyü aç" aria-controls="app-cek" aria-expanded="false"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button></div><div class="ak-orta" id="ak-orta"><b>Sistemler</b><small></small></div><div class="ak-sag-grup"><div class="ak-sag" id="ak-sag"></div><button type="button" class="ak-yuv" data-site-menu aria-controls="site-cek" aria-expanded="false" aria-label="Menü"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 6.5h14M4 11h10.5M4 15.5h6.5"/></svg></button></div></div></header><script id="app-kabuk-js">document.addEventListener("DOMContentLoaded",function(){var d=document;
 d.documentElement.classList.add("ak");
 var u=d.querySelector(".ak-ust"),o=u.getAttribute("data-orta"),s=u.getAttribute("data-sag"),e=d.querySelector("header.ust");
 if(e&&o){var x=e.querySelector(o);if(x){var t=d.getElementById("ak-orta");t.textContent="";t.appendChild(x);}}
@@ -178,7 +180,7 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
 <div class="kabuk">
   <nav class="yan" id="yan" aria-label="Recla menüsü">
     <a class="marka" href="/"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="var(--vurgu)"/></svg>Recla</a>
-    <div class="secici" title="İş seçici · tek iş">CryptoHighway <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></div>
+    <div class="secici" title="İş seçici · tek iş"><span data-isletme-ad></span> <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></div>
     <span class="grup">Sistemler</span>
     <a href="#/" data-yol="genel">Genel bakış</a>
     <a class="alt" href="#/crm" data-yol="crm">CRM</a>
@@ -197,7 +199,7 @@ if(y.children.length)u.parentNode.insertBefore(y,u.nextSibling);}});</script><sc
   <div class="ana" id="ana">
     <header class="ust">
       <div class="sol"><button class="menu-dugme yuvarlak" id="menuDugme" aria-label="Menüyü aç" aria-controls="yan" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h7"/></svg></button></div>
-      <h1><span id="ustBaslik">Sistemler</span><small>CryptoHighway</small></h1>
+      <h1><span id="ustBaslik">Sistemler</span><small data-isletme-ad></small></h1>
       <div class="sag"><button class="zil yuvarlak" id="zil" aria-label="Bildirimler"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="zilNokta" hidden></i></button></div>
     </header>
 
@@ -489,5 +491,6 @@ window.addEventListener('hashchange', yonlen);
 $('#genelKisi').textContent = kisiler.length + ' kişi'; $('#genelSablon').textContent = sablonlar.length + ' şablon';
 crmCiz(); randevuCiz(); takvimCiz(); odemeCiz(); yonlen();
 </script>
+<script id="kabuk-isletme-ad">(function(){var K=window.RC_KABUK;if(!K||!K.yukle)return;K.yukle().then(function(k){var a=k&&k.owner?k.owner.ad:"";[].forEach.call(document.querySelectorAll("[data-isletme-ad]"),function(e){e.textContent=a;});},function(h){console.warn("[kabuk] isletme: "+(h&&h.message?h.message:h));});})();</script>
 </body>
 </html>

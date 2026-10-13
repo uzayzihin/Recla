@@ -11,7 +11,7 @@
 // (cache-first) eski ikon sunulmaya devam eder.
 // atlanmazsa önbellekten (cache-first) eski renkli simge sunulur.
 // istekleri önbellek dışı (push-anahtar yanıtı cache-first'te donmasın). Sürüm atlanmazsa eski SW push'u işlemez.
-const CACHE = 'recla-shell-v402';   // KA22 · DKS §AS: beyin-katman.js (hata yalnız loga) eski kopyası geri dönen ziyaretçide kalmasın
+const CACHE = 'recla-shell-v403';   // app/kabuk-gercek: /app artık girişli kabuk (app/index.html), gerçek uygulama /app/uygulama · eski kopya kalmasın
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 // Canlı veri (aynı kökenden .json: /robots/hareket.json, /robots/hareket-tam.json, /beyin/odul.json,
 // /<ad>/hareket.json …) NETWORK-FIRST. Ağ cevabı varsa o döner ve önbellek tazelenir; ağ düşer ya da
