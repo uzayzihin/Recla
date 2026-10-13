@@ -420,7 +420,8 @@
     var dl = el("dl", "a-h-dl"); ["Giriş", "Ödeme", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); var dd = el("dd"); dd.appendChild(yer()); dl.appendChild(dd); }); k.appendChild(dl);
     // Üye değil → aynı akıştaki üye ol adımı. Ödeme yeri copy gelene kadar açık gri yer tutucu (rakam 0, sahte 0).
     if (akisUye()) { ss(AKIS_BAS, id); var dr = el("p", "a-h-durumlar"); dr.appendChild(durumCip("in review")); k.appendChild(dr); return; }
-    var g = el("button", "a-koyu-dugme a-kapi-dugme", "Google ile devam et"); g.type = "button"; g.setAttribute("data-akis-uyeye", ""); k.appendChild(g);   // tekrar denetimi X9: Başlat sayfasında boş durum cümlesi yok (proje ekranı söylüyor)
+    // DKS §AX2 (13 Eki): "Google ile devam et" gerçek oturum açmıyordu (yanıltıcı üyelik adımı) → hesapsız /teshis opt-in formu, A3 metni
+    var g = el("a", "a-koyu-dugme a-kapi-dugme", "On beş dakikalık ücretsiz teşhisi al"); g.href = "/teshis"; k.appendChild(g);   // tekrar denetimi X9: Başlat sayfasında boş durum cümlesi yok (proje ekranı söylüyor)
   }
 
   function icSifirla(s) { if (!s) return; var k = s.querySelector(".a-sayfa-kutu"); if (!k) return; var i = k.querySelector(".a-ic-sayfa"); if (i) k.removeChild(i);
@@ -561,12 +562,12 @@
   var AKIS = "rc-teshis-prototip", AKIS_UYE = "rc-akis-uye", AKIS_BAS = "rc-akis-baslat";
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
   function iysKutu() { return d.querySelector("[data-akis-iys]"); }
-  function akisUye() { return !!ss(AKIS_UYE) || !!ss(AKIS); }
+  function akisUye() { return false; }   // DKS §AX2: üyelik adımı kalktı; teşhis talebi yalnız /teshis formundan (bu ekran ona bağlanır)
   d.addEventListener("click", function (e) {
     if (!e.target.closest("[data-akis-uyeye]")) return; sayfaKapat(true); git("teshis");
   });
   function akisCiz() {
-    var uye = !!ss(AKIS_UYE) || !!ss(AKIS), gitti = !!ss(AKIS);
+    var uye = false, gitti = false;   // DKS §AX2: sahte Google adımı ve gönderimsiz uygulama içi form kalktı; ekran yalnız /teshis bağını gösterir
     [].forEach.call(d.querySelectorAll("[data-akis-adim]"), function (x) { var a = x.getAttribute("data-akis-adim");
       x.hidden = a === "uye" ? uye : a === "form" ? (!uye || gitti) : !gitti; });
     if (gitti) takvimKur();   // takvim yalnız form gönderilince yüklenir (öncesinde cal.com isteği 0)

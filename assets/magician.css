@@ -385,8 +385,8 @@ html:root:root:root .m-log-kanit{margin:12px 0 0;font-weight:600}
 html:root:root:root .m-log-kopru{margin:8px 0 0}
 html:root:root:root .m-log-son{margin-top:32px}
 @media (max-width:480px){
-:root:root:root a.pill[href^="/m/app?teshis=1"]:not(.vurgu){font-size:var(--r-etiket);padding-left:12px;padding-right:12px}
-:root:root:root a.pill.vurgu[href^="/m/app?teshis=1"]{padding-left:12px;padding-right:12px}
+:root:root:root a.pill[href="/teshis"]:not(.vurgu){font-size:var(--r-etiket);padding-left:12px;padding-right:12px}
+:root:root:root a.pill.vurgu[href="/teshis"]{padding-left:12px;padding-right:12px}
 }.m-once-ornek{padding:32px var(--m-kenar) 8px;max-width:var(--m-genislik);margin-inline:auto}
 .m-once-etiket{margin:0;font:600 var(--r-etiket)/18px var(--m-sans);letter-spacing:.02em;color:var(--m-soluk)}
 .m-once-h2{margin:8px 0 0;font:600 var(--r-h2)/27.6px var(--m-sans);color:var(--m-murekkep)}
