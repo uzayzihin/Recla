@@ -7,10 +7,19 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { diskYok } from './_ortam.mjs';   // site_harita/kur_ortak içe aktarımı depo dışı ölçüm kökünü ister (CI'da yok)
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (r) => readFileSync(path.join(KOK, r), 'utf8');
 
-test('SWP #8: site_harita --denetle sorun 0 (dosya var · kanonik · noindex 0 · beyan = lastmod) ve sitemap\'te log 0', () => {
+test('SWP #8: sitemap\'te /robots/<rol>/log 0 ve her adresin dosyası depoda (saf dosya okuması, CI dahil)', () => {
+  const sm = oku('sitemap.xml');
+  assert.equal((sm.match(/\/robots\/[^<]+\/log/g) || []).length, 0);
+  const yok = [...sm.matchAll(/<loc>https:\/\/recla\.app\/?([^<]*)<\/loc>/g)].map((m) => m[1].replace(/\/$/, ''))
+    .filter((u) => ![u ? `${u}/index.html` : 'index.html', `${u}.html`].some((f) => existsSync(path.join(KOK, f))));
+  assert.deepEqual(yok, []);
+});
+
+test('SWP #8: site_harita --denetle sorun 0 (dosya var · kanonik · noindex 0 · beyan = lastmod)', { skip: diskYok() }, () => {
   const r = spawnSync('python3', ['tools/kur/site_harita.py', '--denetle'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /adres \(aynı\) · llms aynı · tarih beyanı 0 sayfa · sorun 0/);   // üretici yeniden basınca fark 0
@@ -31,7 +40,7 @@ test('SWP #7: /cevap/ her sayfada tek görünür tarih = dateModified = sitemap 
   }
 });
 
-test('SWP #7 kırmızı: tarih satırı (TR/EN) içerik anahtarını değiştirmez; gövde değişirse değiştirir; EN ayrık beyan kapıda görünür', () => {
+test('SWP #7 kırmızı: tarih satırı (TR/EN) içerik anahtarını değiştirmez; gövde değişirse değiştirir; EN ayrık beyan kapıda görünür', { skip: diskYok() }, () => {
   const py = `
 import sys; sys.path.insert(0, 'tools/kur'); import kur_ortak as O, site_harita as S
 a = '<main><p>Cevap.</p></main>'
