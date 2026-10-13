@@ -50,6 +50,9 @@ h1{margin:4px 0 0;font:700 28px/1.1 var(--font);letter-spacing:-.01em}
 #kart-huni{margin:8px 0 0;font-size:13px;color:var(--metin)}
 #kart-iz{margin:6px 0 0;font-size:13px;color:var(--amber)}
 #kart-iz[hidden]{display:none}
+/* 521 kalem: özet satırındaki biçimiyle (14 px; sayı .ozet b, kelime --metin-2) */
+.marka .lp-toplam{font-weight:400;font-size:14px;color:var(--metin-2)}
+.marka .lp-toplam b{color:var(--metin);font-weight:600;font-variant-numeric:tabular-nums}
 .lp-cta{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;margin:-13px 0;color:var(--amber);font-weight:600;font-size:14px;text-decoration:none}
 #durum{position:fixed;left:var(--kenar);right:var(--kenar);top:50%;text-align:center;color:var(--metin-2)}
 html[data-hazir] #durum,html[data-on-kare] #durum{display:none}
@@ -63,7 +66,7 @@ html[data-hazir] #durum,html[data-on-kare] #durum{display:none}
 <canvas id="on-tuval" aria-hidden="true"></canvas>
 <p id="durum" role="status">Fabrika kuruluyor…</p>
 <header class="ust">
-  <a class="marka" href="/" aria-label="Recla · 521 kalem"><img src="/icon.svg" alt="" width="22" height="22"><span><b id="s-toplam">521</b> kalem</span></a>
+  <a class="marka" href="/" aria-label="Recla · 521 kalem"><img src="/icon.svg" alt="" width="22" height="22"><span class="lp-toplam"><b id="s-toplam">521</b> kalem</span></a>
   <h1>Recla Fabrikası</h1>
   <p class="ozet"><a class="lp-cta" href="/app?teshis=1">Ücretsiz teşhisi başlat →</a><span><i class="i-var"></i><b id="s-var">170</b> kurulu</span><span><i class="i-yarim"></i><b id="s-yarim">163</b> yarım</span><span><i class="i-yok"></i><b id="s-yok">188</b> yok</span></p>
   <p class="ozet yur" id="s-yur">Yürütme: 114 elle bir kez yapıldı · 2 kapandı · 86 denetlendi · 3 kapıda</p>
