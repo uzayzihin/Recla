@@ -572,8 +572,8 @@ function fabrikaPozu(u) {
 function hudYaz(u) {
   // ilk yarıda beyin yazıları söner, ikinci yarıda fabrika yazıları belirir (üst üste okunmaz)
   // biri sönerken öteki görünür olur (bindirme 0,45–0,55 ve 1,45–1,55); hiçbir ilerlemede ekran yazısız kalmaz
-  // her ilerlemede bir HUD ≥ %50; ikisi yalnız 0,50–0,55 / 1,50–1,55 arasında, en çok %50'de üst üste (okunur kalır)
-  const ob = 1 - kenet((u - 0.45) / 0.1), of = u <= 1 ? kenet((u - 0.5) / 0.1) : 1 - kenet((u - 1.45) / 0.1), op = kenet((u - 1.5) / 0.1);
+  // her ilerlemede bir HUD ≥ %50 (yazısız kare yok): gelen HUD %50'ye varmadan giden tam kalır; bindirme 0,45–0,55 / 1,45–1,55
+  const ob = 1 - kenet((u - 0.5) / 0.05), of = u <= 1 ? kenet((u - 0.45) / 0.1) : 1 - kenet((u - 1.5) / 0.05), op = kenet((u - 1.45) / 0.1);
   hudB.style.opacity = String(ob); hudB.style.visibility = ob > 0 ? 'visible' : 'hidden';
   hudF.style.opacity = String(of); hudF.style.visibility = of > 0 ? 'visible' : 'hidden';
   hudP.style.opacity = String(op); hudP.style.visibility = op > 0 ? 'visible' : 'hidden';
