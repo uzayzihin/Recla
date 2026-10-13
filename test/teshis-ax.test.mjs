@@ -1,4 +1,4 @@
-// DKS §AX + §AY-ek (13 Eki 2026): teşhis CTA'ları /teshis opt-in formuna · düğme metni main'in A3'ü · /teshis formu GERÇEKTEN gönderir
+// DKS §AX + §AY-ek (13 Eki 2026): teşhis CTA'ları /teshis opt-in formuna · düğme metni "Ücretsiz teşhisi başlat" (DKS §AX-düzeltme) · /teshis formu GERÇEKTEN gönderir
 // (#162'den beri canlı form talebi /api/teshis'e hiç göndermiyordu: _js/403ca9916e.js fetch kilidi + olcum-donusum yakalayıcısı) ·
 // formda web sitesi adresi + "Sitem yok" · m/app'in sahte "Google ile devam et" teşhis adımı yok.
 //   1 · kök sayfalarda /m/app?teshis=1 ve "İşletme profilini aç, ücretsiz teşhisi başlat" 0 (ka22_teshis --say)
@@ -57,7 +57,7 @@ test('1 · kök sayfalarda eski hedef ve eski düğme metni 0; ka22_teshis kendi
     assert.equal(r.status, 0, kip + ': ' + r.stdout + r.stderr);
   }
   const ana = oku('index.html');
-  assert.ok(ana.includes('href="/teshis"') && ana.includes('On beş dakikalık ücretsiz teşhisi al'));
+  assert.ok(ana.includes('href="/teshis"') && ana.includes('Ücretsiz teşhisi başlat'));
   assert.ok(oku('assets/magician.css').includes('a.pill[href="/teshis"]'));
 });
 
@@ -110,7 +110,7 @@ test('5 · m/app: teşhis ekranında sahte Google adımı yok, /teshis bağı va
   const h = oku('m/app/index.html');
   const i = h.indexOf('data-ekran="teshis"'), ekran = h.slice(i, h.indexOf('</section>', i));
   assert.ok(!ekran.includes('Google ile devam et') && !ekran.includes('data-akis-uye'), 'teşhis ekranında Google adımı');
-  assert.ok(ekran.includes('href="/teshis">On beş dakikalık ücretsiz teşhisi al</a>'));
+  assert.ok(ekran.includes('href="/teshis">Ücretsiz teşhisi başlat</a>'));
   assert.ok(!/el\("button", "a-koyu-dugme a-kapi-dugme", "Google ile devam et"\)/.test(oku('assets/magician-app.js')));
 });
 

@@ -11,7 +11,7 @@ Yardımcılar: `test/_ka22.mjs` (`k22Eski` → `old/` arşiv sayfası · `k22Yen
 | sayfa-tarihi · sitemap ↔ sayfa beyanı + 2 kırmızı | aynı test, canlı sayfa (`k22Yeni`) · `<time datetime>` biçimi tanınır · kırmızıda "yanlış alarm 0" şartı | uyarlama |
 | ust-cagri-sss · `/sss → /#sss` + ana sayfada `#sss` (2 test) | `/sss` gerçek sayfa, yönlendirme 0, SSS görünür + FAQPage (plan :3514 h2-ii) | yeni kapı |
 | ust-cagri-sss · çağrı kırmızısı | `old/robots.html` ortak katmanı (pb2) | arşiv sayfası |
-| zincir-vaka · ücretsiz izin tablosu | + izinli düğme (SM-DUGME-TAKVIM :20 · DKS §Y) + takip programı soru başlığı · çıplak "ücretsiz teşhis" kırmızısı KALIR | izin |
+| zincir-vaka · ücretsiz izin tablosu | + izinli düğme "Ücretsiz teşhisi başlat" (DKS §AX-düzeltme 13 Eki; §Y'nin "İşletme profilini aç" kısmı düştü) + takip programı soru başlığı · çıplak "ücretsiz teşhis" kırmızısı KALIR | izin |
 | zincir-vaka · JSON-LD #hizmet · ████ hücre · vakada ücretsiz | birden çok blok · maske sarmalayıcısı · §Y düğmesi dışında 0 | uyarlama |
 | teshis-metni · sayfa listesi | ana sayfa 1 + `/sss` 1 (SSS taşındı) · EN `/_dil/`'de · /yatirimci teşhis örnek bileşeni `old/yatirimci.html` | uyarlama |
 | odeme-cumlesi-esligi · /yatirimci TR sözlüğü + kırmızı 2-3 | sözlük `/_dil/` dosyasında; mutasyon oraya | uyarlama |

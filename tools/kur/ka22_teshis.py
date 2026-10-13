@@ -158,7 +158,7 @@ def sina():
     h = ('<a class="pill" href="/m/app?teshis=1"><span data-i18n="c56">İşletme profilini aç, ücretsiz teşhisi başlat</span></a>'
          '<a href="/m/app">/m/app</a><a href="/teshis/takip">takip</a>')
     y, n = sayfa_cevir("x.html", h)
-    if y != ('<a class="pill" href="/teshis"><span data-i18n="c56">On beş dakikalık ücretsiz teşhisi al</span></a>'
+    if y != ('<a class="pill" href="/teshis"><span data-i18n="c56">' + DUGME_TR + '</span></a>'
              '<a href="/m/app">/m/app</a><a href="/teshis/takip">takip</a>'):
         hata.append("sayfa: " + y)
     f = '<form data-teshis><input id="t-is" name="isletme" type="text" required><input id="t-ep" name="eposta"></form>'
