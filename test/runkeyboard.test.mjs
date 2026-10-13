@@ -48,7 +48,7 @@ test('ayrı gerçek sayfa: dosya var, /app kopyası değil, başlık Run Keyboar
 
 test('veri ve durum yolları mutlak (/app/runkeyboard sonda eğik çizgisiz açılınca da doğru dosya)', () => {
   const s = oku(SAYFA);
-  assert.match(s, /fetch\("\/app\/runkeyboard\/veri\.json"/);
+  assert.doesNotMatch(s, /veri\.json/, 'app/kabuk-gercek: prototip veri.json (kurucunun site verisi) yayın dışı ve okunmaz');
   assert.match(s, /fetch\("\/app\/runkeyboard\/durum\.json"/);
   assert.doesNotMatch(s, /fetch\("(veri|durum)\.json"/);
   assert.doesNotMatch(s, /\/kanit\//, 'yerel /kanit/ yolu canlıda yok');
