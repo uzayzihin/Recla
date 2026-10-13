@@ -12,7 +12,7 @@ Sonraki adım: https://recla.app/teshis#teshis-formu adresindeki formla teşhis.
 
 ## Teşhis
 
-- [Alıcı kaçağı teşhisi](https://recla.app/): Teklif ve teşhis formu. Reklamdan sonra kaçan alıcı ölçülür, parayı getiren tek proje seçilir ve kurulur.
+- [Alıcı kaçağı teşhisi](https://recla.app/teshis): Teklif ve teşhis formu. Reklamdan sonra kaçan alıcı ölçülür, parayı getiren tek proje seçilir ve kurulur.
 
 ## Geliştiriciler ve yapay zekâ ajanları
 

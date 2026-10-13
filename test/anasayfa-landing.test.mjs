@@ -42,6 +42,39 @@ export function landingSorun(h) {
   return s;
 }
 
+// (a) düzeltmeleri (PR #178, 13 Eki · plan-anlik/20261013-LANDING-KANCA/06-PR178-SEO-OLCUM.md)
+// 1 · JSON-LD inLanguage görünür dil düzeniyle tutarlı: sayfada EN yolu (dil düğmesi · /_dil/ sözlüğü · hreflang en) yoksa "en" yok.
+export function dilSorun(h) {
+  const enYolu = /data-dil="en"|\/_dil\/[0-9a-f]{10}\.js|hreflang="en/.test(h);
+  const ld = [...h.matchAll(/"inLanguage":(\[[^\]]*\]|"[^"]*")/g)].map((m) => JSON.parse(m[1]));
+  return enYolu ? [] : ld.filter((v) => [].concat(v).includes('en')).map((v) => `inLanguage ${JSON.stringify(v)} ama EN yolu yok`);
+}
+// 2 · ilk HTML'de boş başlık öğesi (h1-h6) 0 (Focus R149 başlık hiyerarşisi; JS ile dolan kart adı başlık değil).
+export function bosBaslik(h) {
+  const govde = h.split('</head>')[1] || '';
+  return [...govde.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)].filter((m) => !m[2].replace(/<[^>]+>/g, '').trim()).map((m) => `boş h${m[1]}: ${m[0].slice(0, 60)}`);
+}
+// 3 · ana sayfadan bağlanan her iç SAYFA site haritasında (JSON uçları ve çapa hariç). Bilerek indekslenmeyen sayfa (vercel.json
+//     X-Robots-Tag noindex: /app, /yatirimci) haritaya girmez; site_harita.py ile aynı kural.
+const NOINDEX = VERCEL.headers.filter((x) => x.headers.some((k) => k.key === 'X-Robots-Tag' && /noindex/.test(k.value)))
+  .map((x) => new RegExp('^' + x.source.replace(/\/:[a-z]+\*/gi, '(?:/.*)?').replace(/:[a-z]+(\([^)]*\))?/gi, '[^/]+') + '$'));
+const indekssiz = (y) => NOINDEX.some((r) => r.test(y));
+export function haritaSorun(h, xml) {
+  const loc = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim()));
+  const yollar = [...new Set([...h.matchAll(/href="(\/[^"#?]*)/g)].map((m) => m[1]))].filter((y) => y !== '/' && !/\.[a-z0-9]+$/i.test(y) && !indekssiz(y));
+  return yollar.filter((y) => !loc.has('https://recla.app' + y.replace(/\/$/, ''))).map((y) => `site haritasında yok: ${y}`);
+}
+// 4 · llms.txt'te "teşhis formu" diye anılan bağ /teshis'e gider ve karşılığı var (parantez içindeki geçiş anlatım, bağ değil).
+export function llmsSorun(t) {
+  const s = [];
+  for (const m of t.matchAll(/\]\((https:\/\/recla\.app(\/[^)\s]*))\): [^\n(]*teşhis formu/g)) {
+    if (!/^\/teshis(#|$)/.test(m[2])) s.push(`llms teşhis formu bağı ${m[1]}`);
+    else if (!yolVar(m[2])) s.push(`llms teşhis formu bağı karşılıksız ${m[1]}`);
+  }
+  if (!/\]\(https:\/\/recla\.app\/teshis\): [^\n(]*teşhis formu/.test(t)) s.push('llms: teşhis formu satırı yok');
+  return s;
+}
+
 test('ana sayfa landing standartı: indekslenir, kanonik, prototip aracı 0, ölçüm + çerez + sahne çalışır, iç bağ karşılıklı', () => {
   assert.deepEqual(landingSorun(ANA), []);
 });
@@ -62,4 +95,20 @@ test('kırmızı örnekler: noindex · /prototip bağı · aday betiği · ölç
     [ANA.replace('href="/vaka">', 'href="/olmayan-sayfa">'), 'iç bağ karşılıksız: /olmayan-sayfa'],
   ];
   for (const [h, bek] of kirmizi) assert.ok(landingSorun(h).some((x) => x.startsWith(bek)), `${bek} yakalanmadı: ${landingSorun(h).join(' | ')}`);
+});
+
+const XML = readFileSync(path.join(KOK, 'sitemap.xml'), 'utf8');
+const LLMS = readFileSync(path.join(KOK, 'llms.txt'), 'utf8');
+test('(a) dil · boş başlık · site haritası · llms.txt teşhis formu yolu', () => {
+  assert.deepEqual([...dilSorun(ANA), ...bosBaslik(ANA), ...haritaSorun(ANA, XML), ...llmsSorun(LLMS)], []);
+});
+test('(a) kırmızı örnekler: "en" geri gelirse · boş h2 · haritada olmayan bağ · llms formu ana sayfaya giderse durur', () => {
+  assert.equal(dilSorun(ANA.replace('"inLanguage":["tr"]', '"inLanguage":["tr","en"]')).length, 1);
+  assert.equal(dilSorun(ANA.replace('"inLanguage":["tr"]', '"inLanguage":["tr","en"]').replace('</body>', '<button data-dil="en">EN</button></body>')).length, 0);   // EN yolu varsa "en" yerinde
+  assert.equal(bosBaslik(ANA.replace('<div id="sb-kart-ad"></div>', '<h2 id="sb-kart-ad"></h2>')).length, 1);
+  assert.equal(bosBaslik('<head></head><h3> <span></span> </h3><h1>x</h1>').length, 1);
+  assert.ok(indekssiz('/app') && indekssiz('/yatirimci') && !indekssiz('/sahne/fabrika') && !indekssiz('/vaka'));
+  assert.deepEqual(haritaSorun(ANA, XML.replace(/\s*<url>\s*<loc>https:\/\/recla\.app\/sahne\/fabrika<\/loc>[\s\S]*?<\/url>/, '')), ['site haritasında yok: /sahne/fabrika']);
+  assert.deepEqual(llmsSorun(LLMS.replace('](https://recla.app/teshis): Teklif', '](https://recla.app/): Teklif')), ['llms teşhis formu bağı https://recla.app/', 'llms: teşhis formu satırı yok']);
+  assert.equal(llmsSorun(LLMS.replace('](https://recla.app/teshis): Teklif', '](https://recla.app/teshiss): Teklif')).length, 2);
 });
