@@ -48,6 +48,9 @@ EK = """<style id="tf-v6">
 button.sb-durum{max-width:100%;font-family:var(--font);cursor:pointer;color:var(--soluk);position:relative}
 /* DKS §BJ: dokunma alanı ≥44 px — görünen çip 30 px kalır, tıklama alanı üstte/altta 7 px genişler (30+14=44) */
 button.sb-durum::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
+/* landing durum çipinde overflow:hidden (üç nokta için) ::after alanını keser (canlı ölçüm 14 Eki: 30 px) → düğme taşmaya açık, üç nokta yazı span'ında */
+button.sb-durum{overflow:visible}
+button.sb-durum>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button.sb-durum[data-hal=canli]{color:var(--yazi)}
 .tf-alan{display:grid;gap:3px;font-size:12px;color:var(--soluk);min-width:0}
 .tf-alan input{width:100%;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);

@@ -278,4 +278,6 @@ test('9 · dokunma alanı: button.sb-durum::after üst/alt genişlemesi, görün
   const px = (k) => { const x = m[1].match(new RegExp('(?:^|;)' + k + ':(-?\\d+)px')); return x ? -Number(x[1]) : 0; };
   assert.ok(30 + px('top') + px('bottom') >= 44, `dokunma alanı ${30 + px('top') + px('bottom')} px < 44`);
   assert.match(m[1], /position:absolute/); assert.match(SAYFA, /button\.sb-durum\{[^}]*position:relative/);
+  // ::after yalnız düğme kesmiyorsa tıklanır (14 Eki canlı ölçüm: landing çipinin overflow:hidden'ı alanı 30 px'e indirdi)
+  assert.match(SAYFA, /button\.sb-durum\{overflow:visible\}/, 'düğme overflow:visible değil → ::after kesilir');
 });
