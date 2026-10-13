@@ -2,8 +2,8 @@
 // (#162'den beri canlı form talebi /api/teshis'e hiç göndermiyordu: _js/403ca9916e.js fetch kilidi + olcum-donusum yakalayıcısı) ·
 // formda web sitesi adresi + "Sitem yok" · m/app'in sahte "Google ile devam et" teşhis adımı yok.
 //   1 · kök sayfalarda /m/app?teshis=1 ve "İşletme profilini aç, ücretsiz teşhisi başlat" 0 (ka22_teshis --say)
-//   2 · /teshis formu: site alanı (ad `web`/`website` DEĞİL: bal küpü) + "Sitem yok"; yüklenen betik prototip-form.js'in yorumsuz kopyası,
-//       /api/teshis'e gönderir, kilit yok; olcum-donusum formu yakalamaz
+//   2 · /teshis formu (13 Eki: onaylı v6, kur_teshis_form.py): site alanı (ad `web`/`website` DEĞİL: bal küpü) + "Sitem yok" çipi; sayfa içi
+//       betik /api/teshis'e gönderir, kilit yok; olcum-donusum formu yakalamaz (v6 ayrıntısı test/teshis-v6.test.mjs)
 //   3 · gönderim betiği tarayıcısız koşturulur: başarıda /api/teshis gövdesi site alanlarını taşır ve teşekkür sayfasına geçer;
 //       502'de teşekkür YOK, hata yazılır
 //   4 · /api/teshis → n8n Kapı düğümü (akış dosyasının kendi kodu): site_adresi ham kayda (raw) iner
@@ -62,14 +62,16 @@ test('1 · kök sayfalarda eski hedef ve eski düğme metni 0; ka22_teshis kendi
 });
 
 test('2 · /teshis formu: site alanı + "Sitem yok"; betik gerçek gönderim; ölçüm betiği formu yakalamaz', () => {
+  // 13 Eki /teshis v6 KOD: form 8 adımlı (tools/kur/kur_teshis_form.py); site adresi adım 5 (işletme adımından sonra, e-posta adımından önce),
+  // "Sitem yok" = durum çipi düğmesi. Adın `web`/`website` OLMAMASI bal küpü kuralı (api/teshis.js).
   const h = oku('teshis/index.html');
-  assert.match(h, /<input id="t-site" name="site_adresi"[^>]* required[^>]*pattern="[^"]+"/);
-  assert.match(h, /<input type="checkbox" name="sitem_yok"/);
+  assert.match(h, /<div class="tf-yigin" data-adim="5" hidden><label class="tf-alan" data-k="site_adresi">[^<]*<input name="site_adresi"/);
+  assert.match(h, /<button type="button" class="sb-durum" id="tf-sitem-yok" aria-pressed="false"><i><\/i><span>Sitem yok<\/span><\/button>/);
+  assert.ok(!/name="(web|website)"/.test(h), 'site alanı bal küpü adında');
   assert.ok(h.indexOf('name="site_adresi"') > h.indexOf('name="isletme"') && h.indexOf('name="site_adresi"') < h.indexOf('name="eposta"'));
-  const oz = h.match(/src="\/_js\/([0-9a-f]{10})\.js"/g).map((x) => x.slice(10, 20));
-  const form = oz.map((o) => oku(`_js/${o}.js`)).find((t) => t.includes('form[data-teshis]'));
-  assert.ok(form, 'form betiği yüklenmiyor');
+  const form = h.match(/<script id="tf-betik">([\s\S]*?)<\/script>/)[1];
   assert.ok(form.includes('fetch("/api/teshis"') && !form.includes('gönderimi kapalı'), 'form betiği gönderim yapmıyor');
+  assert.ok(form.includes('site_adresi: sitemYok ? "" : v("site_adresi"), sitem_yok: sitemYok'), '"Sitem yok" adresi göndermeme kuralı yok');
   assert.ok(!/addEventListener\("submit"/.test(oku('assets/olcum-donusum.js')), 'olcum-donusum formu yakalıyor');
 });
 

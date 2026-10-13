@@ -18,6 +18,7 @@ python3 tools/kur/kur_cerceve.py              # statik sayfaların ortak çerçe
 python3 tools/kur/kur_logo.py --bas            # site simgeleri = üçgen (icon.svg): favicon.ico + og-cover.png işareti + logo-ucgen.sha256 (--denetle · --sina)
 python3 tools/kur/kimlik_ekle.py <kimlik>...  # baloncuk sözlüğüne eksik kaynak izini KARTTAN ekler (--yenile: adı karttan tazeler; "Lesson" düşer)
 python3 tools/kur/kur_portal.py               # recla.app/<işletme>: kartı olan her işletme, müşteri kartından (kaç portal: --liste; sınama: --sina); kur_musteri'nin kilitli portallarına ve portal-haric.json'daki yollara dokunmaz
+python3 tools/kur/kur_teshis_form.py        # teshis/index.html = teşhis talebi formu (onaylı v6; taban kaynak/landing-kose-04bdd0fc.html · betik teshis_form.src.js · --denetle)
 ```
 
 **Kesitle basım** (yalnız /robots ve günlükler basılacak, / ile /yatirimci basılamıyorsa): üç sayfa aynı sayımı söylemeli,

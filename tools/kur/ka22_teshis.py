@@ -36,8 +36,15 @@ CSS = "assets/magician.css"
 HARIC = ("old/", "m/", "_arsiv/", "tools/", "test/", "supabase/", "docs/", "palet/", "pb/", "node_modules/", "outputs/")
 
 
+# 13 Eki 2026 (/teshis v6 KOD): teshis/index.html artık tools/kur/kur_teshis_form.py'den basılır (onaylı prototip v6; eski tek adımlı
+# form + /_js kopyası yok). Bu dönüştürücü onu eski forma göre değiştirmesin (site alanı ekleme · betik adresi) diye kapsam dışı; bağ ve
+# düğme metni kuralları yeni sayfada da geçerli: test/teshis-v6.test.mjs + üreticinin --denetle'si korur.
+URETILEN = ("teshis/index.html",)
+
+
 def kok_sayfalar():
-    return [r for r in subprocess.check_output(["git", "-C", str(K), "ls-files", "*.html"], text=True).split() if not r.startswith(HARIC)]
+    return [r for r in subprocess.check_output(["git", "-C", str(K), "ls-files", "*.html"], text=True).split()
+            if not r.startswith(HARIC) and r not in URETILEN]
 
 
 def js_kucuk(yol):
