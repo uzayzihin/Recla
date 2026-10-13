@@ -135,10 +135,15 @@ _AY_KISA_EN = {1:"Jan",2:"Feb",3:"Mar",4:"Apr",5:"May",6:"Jun",7:"Jul",8:"Aug",9
 BUGUN = None                                   # sınama için (kur_cerceve --tarih-sina); None = datetime.date.today()
 _TARIH_JSONLD = re.compile(r'("dateModified"\s*:\s*")(\d{4}-\d\d-\d\d)(")')
 _TARIH_SON = re.compile(r"(Son güncelleme: )(\d{1,2} (?:%s) \d{4})" % "|".join(_AY.values()))
+# SWP #7 (13 Eki): maske görünür tarih SATIRININ tamamını (etiket + gün, TR ve EN) siler. Önce yalnız TR günü maskeleniyordu: EN
+#   "Last updated: October 5, 2026" anahtarda kalıyordu (EN sayfada tarih değişince içerik "değişti" sayılır) ve eksik tarih satırını
+#   eklemek "Son güncelleme:" etiketini anahtara katıp sayfayı yeni içerik gösteriyordu (sahte tazelik, scUvUjUp ASR:49).
+_TARIH_SATIR = re.compile(r"\s*(?:Son güncelleme|Last updated):\s*(?:\d{1,2} (?:%s) \d{4}|(?:%s) \d{1,2}, \d{4})"
+                          % ("|".join(_AY.values()), "|".join(_AY_EN.values())))
 class TarihDurdu(SystemExit):
     """Sayfa tarihi ölçülemedi ya da bir sayfanın iki tarih beyanı ayrıştı. Sayfa BASILMAZ."""
 def tarih_maskele(metin):
-    return _TARIH_SON.sub(r"\1", _TARIH_JSONLD.sub(r"\1\3", metin))
+    return _TARIH_SATIR.sub("", _TARIH_JSONLD.sub(r"\1\3", metin))
 # GÖRÜNÜR METİN (3 Eki, PR #130 denetçi DRIFTED ✗1): karşılaştırma bütün dosyaya bakıyordu; kurum JSON-LD'sinin knowsAbout'u
 # değişince kvkk ve gizlilik "Son güncelleme: 3 Ekim 2026" bastı, okunan metinde tarih satırından başka fark 0 (sahte tazelik;
 # scUvUjUp AA-B.md:1114 "Avoid also fake freshness"). iz_ad adımı yalnız <script> içindeki baloncuk sözlüğünü değiştirip 50

@@ -1,5 +1,5 @@
 (function () {
-  // Teşekkür sayfasına YALNIZ sunucu {success:true} dönünce geçilir (CLAUDE.md §3: sessiz "alındı" yok). Dosya adı yönlendirme ve
+  // Teşekkür sayfasına YALNIZ sunucu {ok:true} dönünce geçilir (CLAUDE.md §3: sessiz "alındı" yok). Dosya adı yönlendirme ve
   // sürüm kuralları (vercel.json · kur_magician HIZ_SURUM) için aynı kaldı.
   var ANAHTAR = "rc-teshis-prototip", HEDEF = "/tesekkur";
   var T = {
@@ -22,6 +22,7 @@
     if (!f || !f.matches || !f.matches("form[data-teshis]")) return;
     e.preventDefault(); e.stopImmediatePropagation();
     var d = T[dil()], durum = f.querySelector("[data-durum]"), btn = f.querySelector("[data-gonder]");
+    if (btn && btn.disabled) return;           // gönderim sürüyor: Enter ile ikinci istek yok
     function mesaj(html, hata) { if (!durum) return; durum.innerHTML = html || ""; durum.classList.toggle("hata", !!hata); }
     var ad = (f.ad && f.ad.value || "").trim(), is = (f.isletme && f.isletme.value || "").trim(), tel = telNorm(f.telefon && f.telefon.value), ep = (f.eposta && f.eposta.value || "").trim().toLowerCase();
     var yok = !!(f.sitem_yok && f.sitem_yok.checked), site = f.site_adresi ? f.site_adresi.value.trim() : "";
@@ -38,7 +39,7 @@
     fetch("/api/teshis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(veri), signal: ac ? ac.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) {
-        if (!j || j.success !== true) throw new Error("success yok");
+        if (!j || j.ok !== true) throw new Error("ok yok");   // /api/teshis yalnız n8n başarı işaretiyle {ok:true, success:true} döner
         tamam = true;
         try { sessionStorage.setItem(ANAHTAR, JSON.stringify({ ad: ad, isletme: is, tel: telGoster(tel), eposta: !!ep, iys: veri.iys_eposta })); } catch (x) {}
         location.assign(HEDEF);

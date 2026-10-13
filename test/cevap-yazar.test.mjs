@@ -1,0 +1,57 @@
+// DKS §O (12 Eki) · denetçi #164 r2 B1: /cevap/ sayfalarında JSON-LD WebPage.author = #kurum (robot yazar beyanıyla tutarlı, kişi 0).
+// Üretici: tools/kur/ka22_seo.py (yazar adımı). Saf dosya okuması + stdlib python → CI'da da koşar (depo dışı disk yok).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const KURUM = 'https://recla.app/#kurum';
+
+export function yazarSorunu(h) {
+  const dugum = [];
+  for (const m of h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    const j = JSON.parse(m[1]);
+    for (const n of (j['@graph'] || [j])) if (n['@type'] === 'WebPage') dugum.push(n);
+  }
+  const gorunur = h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const robot = /(?:Yazan|Written by)\s*:?\s*(?:Recla'nın cevap robotu|Recla's answer robot)/.test(gorunur);
+  if (!robot) return 'görünür robot yazar beyanı yok';
+  if (dugum.length !== 1) return `WebPage ${dugum.length}`;
+  const a = dugum[0].author;
+  if (!a) return 'author yok';
+  if (a['@id'] !== KURUM) return `author ${JSON.stringify(a)} (kurum değil)`;
+  if (/"@type"\s*:\s*"Person"[^}]*"@id"\s*:\s*"[^"]*#kurucu"/.test(h)) return 'kişi yazar düğümü var';
+  return null;
+}
+
+test('/cevap/ 28/28: WebPage.author = #kurum, görünür robot yazar beyanı var, kişi yazar 0 (DKS §O)', () => {
+  const ss = readdirSync(path.join(KOK, 'cevap')).filter((d) => existsSync(path.join(KOK, 'cevap', d, 'index.html')));
+  assert.ok(ss.length >= 28, `cevap sayfası ${ss.length}`);
+  const sorun = ss.map((d) => [d, yazarSorunu(readFileSync(path.join(KOK, 'cevap', d, 'index.html'), 'utf8'))]).filter((x) => x[1]);
+  assert.deepEqual(sorun, []);
+});
+
+test('kırmızı: author silinmiş / kişi yapılmış sayfa yakalanır', () => {
+  const h = readFileSync(path.join(KOK, 'cevap/musteri-takip-programi/index.html'), 'utf8');
+  assert.equal(yazarSorunu(h), null);
+  assert.equal(yazarSorunu(h.replace(',"author":{"@id":"https://recla.app/#kurum"}', '')), 'author yok');
+  assert.match(yazarSorunu(h.replace('"author":{"@id":"https://recla.app/#kurum"}', '"author":{"@id":"https://recla.app/#kurucu"}')), /kurum değil/);
+});
+
+test('üretici kırmızı/yeşil: ka22_seo.yazar robot beyanlı sayfaya #kurum yazar, beyansız sayfaya yazmaz, ikinci koşu 0', () => {
+  const py = `
+import sys, json; sys.path.insert(0, 'tools/kur'); import ka22_seo as S
+ld = '<script type="application/ld+json">' + json.dumps({"@graph": [{"@type": "WebPage", "@id": "x#sayfa"}]}) + '</script>'
+robot = '<html><head>' + ld + '</head><body><main><p>Yazan: Recla\\'nın cevap robotu, bir yapay zekâ.</p></main></body></html>'
+h, e, k = S.yazar(robot, 'cevap/x/index.html'); print(e == 1 and k == 0 and '"author":{"@id":"https://recla.app/#kurum"}' in h)
+print(S.yazar(h, 'cevap/x/index.html')[1:] == (0, 0))
+beyansiz = robot.replace("Yazan: Recla\\'nın cevap robotu, bir yapay zekâ.", 'Merhaba.')
+h2, e2, k2 = S.yazar(beyansiz, 'cevap/x/index.html'); print(h2 == beyansiz and e2 == 0 and k2 == 1)
+print(S.yazar(robot, 'vaka/x/index.html') == (robot, 0, 0))
+`;
+  const r = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.stdout.trim().split('\n'), ['True', 'True', 'True', 'True'], r.stdout);
+});
