@@ -104,7 +104,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #lp-panel h2{margin:0;font:700 28px/1.1 var(--font);letter-spacing:-.01em}
 .lp-panel-ust{position:fixed;left:0;right:0;top:0;z-index:7;display:flex;align-items:center;min-height:44px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:var(--zemin)}
 @media (min-width:992px){.lp-panel-ust{padding:24px 40px 12px}}
-#lp-panel{scrollbar-width:none}
+#lp-panel{scrollbar-width:none;outline:none}
 #lp-panel>*:not(.lp-panel-ust){max-width:680px;margin-left:auto;margin-right:auto}
 body.lp-menu-acik{overflow:hidden}
 #lp-panel h3{margin:24px 0 8px;font-size:13px;font-weight:600;color:var(--soluk)}
@@ -195,7 +195,7 @@ body.lp-menu-acik{overflow:hidden}
   </div>
 </section>
 </main>
-<nav id="lp-panel" hidden aria-label="Menü">
+<nav id="lp-panel" hidden aria-label="Menü" tabindex="-1">
   <div class="lp-panel-ust"><a class="sb-marka" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Recla</span></a><button type="button" class="lp-menu-d" id="lp-menu-k" aria-label="Kapat" style="margin-left:auto"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div>
   <p class="lp-panel-cip"><a class="sb-durum lp-durum-bag" id="sb-durum" data-hal="yukleniyor" href="/sahne/fabrika" aria-label="Recla Fabrikası: canlı hat"><i></i><span id="sb-durum-y" role="status">kayıtlar okunuyor…</span><b aria-hidden="true">›</b></a></p>
   <p>Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.</p>
@@ -227,7 +227,7 @@ var sec=document.getElementById("lp-adaylar");if(sec){var h='<button type="butto
  sec.addEventListener("click",function(e){var d=e.target.closest("[data-aday]");if(d)uygula(d.dataset.aday==="0"?null:d.dataset.aday)})}
 uygula(new URLSearchParams(location.search).get("a"));window.lpAday=uygula;})();</script>
 <script>(function(){var d=document.getElementById("lp-menu-d"),p=document.getElementById("lp-panel"),ac='<path d="M2 5h14M2 9h14M2 13h14"/>',kp='<path d="M4 4l10 10M14 4L4 14"/>';
-function k(a){p.hidden=!a;document.body.classList.toggle("lp-menu-acik",a);if(a){var f=document.getElementById("lp-menu-k");if(f)f.focus({preventScroll:true});}d.setAttribute("aria-expanded",a?"true":"false");d.setAttribute("aria-label",a?"Kapat":"Menü");d.querySelector("svg").innerHTML=a?kp:ac;}
+function k(a){p.hidden=!a;document.body.classList.toggle("lp-menu-acik",a);if(a){p.focus({preventScroll:true});}d.setAttribute("aria-expanded",a?"true":"false");d.setAttribute("aria-label",a?"Kapat":"Menü");d.querySelector("svg").innerHTML=a?kp:ac;}
 d.addEventListener("click",function(){k(p.hidden)});addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){k(false);d.focus()}});p.addEventListener("click",function(e){if(e.target.closest("a"))k(false)});document.getElementById("lp-menu-k").addEventListener("click",function(){k(false);d.focus()});window.lpMenu=k;})();</script>
 </body>
 </html>
