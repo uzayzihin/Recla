@@ -1,6 +1,4 @@
 (function () {
-  // /teshis formu → /api/teshis (13 Eki, fix/teshis-gonderim). Önceki sürüm prototip kapısıydı: /api/teshis isteğini reddedip teşekkür sayfasına
-  // geçiyordu; #162 birleşince canlı formun TEK betiği oldu ve talep n8n'e hiç gitmedi (ölçüldü 13 Eki, canlı _js/403ca9916e.js).
   // Teşekkür sayfasına YALNIZ sunucu {ok:true} dönünce geçilir (CLAUDE.md §3: sessiz "alındı" yok). Dosya adı yönlendirme ve
   // sürüm kuralları (vercel.json · kur_magician HIZ_SURUM) için aynı kaldı.
   var ANAHTAR = "rc-teshis-prototip", HEDEF = "/tesekkur";

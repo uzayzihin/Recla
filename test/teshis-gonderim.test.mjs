@@ -3,7 +3,8 @@
 // ziyaretçiye "Teşhis isteğin alındı" sayfası açılıyordu. Bu dal yalnız gönderimi onarır (site alanı, CTA, düğme metni #173'te).
 //   1 · /teshis'i yükleyen betiklerde kilit yok; form betiği /api/teshis'e gönderir; olcum-donusum formu yakalamaz; 6 sayfa aynı kopyayı yükler
 //   2 · betik tarayıcısız koşturulur: {ok:true} → teşekkür; 502 / ok'suz 200 → teşekkür YOK, görünür hata, düğme yeniden açık; bal küpü istek 0
-//   3 · KIRMIZI: main 1fbcfdaf'in betiği aynı koşturmada sunucuya istek 0 iken teşekkür sayfasına geçer
+//   2b · geçersiz girişte de preventDefault: kişisel veri URL'ye düşmez
+//   3 · KIRMIZI: main 1fbcfdaf'in betiği aynı koşturmada sunucuya istek 0 iken teşekkür sayfasına geçer; geçersiz girişte GET'i engellemez
 //   node --test test/teshis-gonderim.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,11 +24,11 @@ async function kostur(betik, { yanit = { status: 200, body: { ok: true, success:
   const durum = { innerHTML: '', classList: { toggle() {} } }, dugme = { disabled: false };
   const kutu = (v) => ({ checked: !!v });
   const f = {
-    ad: { value: deger.ad }, telefon: { value: deger.telefon }, isletme: { value: deger.isletme }, eposta: { value: deger.eposta },
+    ad: { value: deger.ad, focus() {} }, telefon: { value: deger.telefon, focus() {} }, isletme: { value: deger.isletme, focus() {} }, eposta: { value: deger.eposta, focus() {} },
     web: { value: deger.web }, iys_eposta: kutu(false),
     matches: (s) => s === 'form[data-teshis]', querySelector: (s) => (s === '[data-durum]' ? durum : dugme),
   };
-  const dinle = {}, istekler = [], olay = { gidilen: null };
+  const dinle = {}, istekler = [], olay = { gidilen: null, engellendi: false };
   const pencere = {
     document: { addEventListener: (t, fn) => { (dinle[t] = dinle[t] || []).push(fn); }, documentElement: { lang: 'tr' }, querySelector: () => null },
     location: { href: 'https://recla.app/teshis', assign: (u) => { olay.gidilen = u; } },
@@ -38,10 +39,10 @@ async function kostur(betik, { yanit = { status: 200, body: { ok: true, success:
   pencere.fetch = (u, o) => { istekler.push({ u: String(u), govde: o && o.body ? JSON.parse(o.body) : null });
     return Promise.resolve({ ok: yanit.status < 300, status: yanit.status, json: () => Promise.resolve(yanit.body) }); };
   vm.runInNewContext(betik, pencere);
-  const e = { target: f, preventDefault() {}, stopImmediatePropagation() {}, stopPropagation() {} };
+  const e = { target: f, preventDefault() { olay.engellendi = true; }, stopImmediatePropagation() {}, stopPropagation() {} };
   for (const fn of dinle.submit || []) fn(e);
   await new Promise((r) => setTimeout(r, 30));
-  return { istekler, gidilen: olay.gidilen, durum: durum.innerHTML, dugme: dugme.disabled };
+  return { istekler, gidilen: olay.gidilen, durum: durum.innerHTML, dugme: dugme.disabled, engellendi: olay.engellendi };
 }
 
 test('1 · kilit yok, form betiği /api/teshis\'e gönderir, ölçüm betiği formu yakalamaz', () => {
@@ -73,6 +74,16 @@ test('2 · {ok:true} → teşekkür; 502 / ok\'suz 200 → teşekkür yok, gör�
   assert.equal((await kostur(b, { alan: { web: 'http://spam' } })).istekler.length, 0);
 });
 
+test('2b · geçersiz girişte de varsayılan gönderim engellenir: kişisel veri adres çubuğuna (GET ?ad=…&telefon=…) düşmez', async () => {
+  // form novalidate, action/method yok: preventDefault olmazsa tarayıcı /teshis?ad=…&telefon=… adresine gider (S3 huni ölçümü, bb051f42)
+  const b = oku('teshis/prototip-form.js');
+  for (const alan of [{ telefon: '0530' }, { ad: 'A' }, { eposta: 'bozuk@' }]) {
+    const r = await kostur(b, { alan });
+    assert.equal(r.engellendi, true, JSON.stringify(alan) + ': varsayılan gönderim engellenmedi');
+    assert.equal(r.istekler.length, 0); assert.equal(r.gidilen, null); assert.ok(r.durum.length > 0, 'hata metni yok');
+  }
+});
+
 test('3 · KIRMIZI: main\'in betiği sunucuya istek 0 iken teşekkür sayfasına geçer', async (t) => {
   let js;
   try {
@@ -84,4 +95,6 @@ test('3 · KIRMIZI: main\'in betiği sunucuya istek 0 iken teşekkür sayfasına
   const r = await kostur(js);
   assert.equal(r.istekler.length, 0, 'eski betik sunucuya istek attı');
   assert.equal(r.gidilen, '/tesekkur', 'eski betik teşekkür sayfasına geçmedi');
+  const kisa = await kostur(js, { alan: { telefon: '0530' } });
+  assert.equal(kisa.engellendi, false, 'eski betik geçersiz girişte varsayılan GET gönderimini engelliyordu');
 });
