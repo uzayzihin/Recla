@@ -445,6 +445,14 @@ export function beyinKur(S, { azHareket, zemin, girisYaz, tekrarYaz }) {
     sahne, kamera, U, perdeA, dalis, boyut, adim, enYakin, surukle, yeniAnlik, kok, disKoy, disKamera, dinlenik, disMi: () => !!dis,
     odul: (n) => { odulSatir = n | 0; },
     hedefSec: (d) => { S.hedef = d; },
+    yakinlas: (f) => { kam.hUzak = Math.min(6, Math.max(1.6, kam.hUzak * f)); giris = 1; U.giris.value = 1; },
+    // beynin ekrandaki kutusu (dinlenik kadrajda): sapın ucu dahil sınır kutusunun izdüşümü, kenarlardan 8 px pay
+    beyinKutu: () => {
+      kamera.updateMatrixWorld(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const v = new THREE.Vector3();
+      for (const x of [-0.66, 0.66]) for (const y of [-1.0, 0.8]) for (const z of [-0.95, 0.95]) { v.set(x, y, z).project(kamera); const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
+      x0 = Math.max(8, x0); y0 = Math.max(8, y0); x1 = Math.min(innerWidth - 8, x1); y1 = Math.min(innerHeight - 8, y1);
+      return x1 > x0 && y1 > y0 ? { x: Math.round(x0), y: Math.round(y0), w: Math.round(x1 - x0), h: Math.round(y1 - y0) } : null;
+    },
     halka,
     kartSec: (d) => { kartDugum = d; U.kart.value = d ? 1 : 0; if (d) d.nabiz = 1; },
     girisBitti: () => giris >= 1,

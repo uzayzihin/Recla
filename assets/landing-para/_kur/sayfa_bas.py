@@ -109,7 +109,9 @@ html::-webkit-scrollbar{display:none}
 body{margin:0;background:#04060c}
 *{box-sizing:border-box}
 #sahne{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;outline:none;z-index:0}
-#kh-yol{position:relative;height:400svh;pointer-events:none}
+#kh-yol{position:relative;height:1300svh;pointer-events:none}
+/* beynin üstü: tek parmak döndürür, iki parmak yakınlaştırır; sayfa kaymaz, büyümez (touch-action: none) */
+#kh-beyin-alan{position:fixed;left:0;top:0;width:0;height:0;z-index:1;touch-action:none;pointer-events:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .kh-uc{position:absolute;left:0;width:1px;height:100svh;scroll-snap-align:start;scroll-snap-stop:always}
 .kh-b{position:relative;z-index:1;font-family:var(--font);color:var(--yazi);-webkit-font-smoothing:antialiased}
 .kh-f{position:relative;z-index:2;font:400 15px/1.4 var(--font);color:var(--metin);-webkit-font-smoothing:antialiased}
@@ -135,6 +137,7 @@ html:not([data-hazir]) #kh-yukle,html:not([data-derlendi]):not([data-kip=beyin])
 </head>
 <body>
 <canvas id="sahne" aria-label="Recla Beyni ve Recla Fabrikası: aşağı kaydırınca beyin bir robot düğümünden fabrikaya dalar, yukarı kaydırınca geri gelir"></canvas>
+<div id="kh-beyin-alan" aria-hidden="true"></div>
 <div class="kh-b" id="kh-b">
 ''' + mB + '''
 </div>
@@ -150,7 +153,7 @@ html:not([data-hazir]) #kh-yukle,html:not([data-derlendi]):not([data-kip=beyin])
 ''' + nav + '''
 </div>
 <div id="kh-yukle" role="status" aria-label="Yükleniyor"></div>
-<div id="kh-yol" aria-hidden="true"><i class="kh-uc" style="top:0"></i><i class="kh-uc" style="top:150svh"></i><i class="kh-uc" style="top:300svh"></i></div>
+<div id="kh-yol" aria-hidden="true"><i class="kh-uc" style="top:0"></i>''' + ''.join('<i class="kh-uc" style="top:%dsvh"></i>' % (150 * k) for k in range(1, 9)) + '''</div>
 ''' + hatVeri + '\n' + aday + '''
 <script src="/assets/landing-para/sayfa.js"></script>
 <script type="module" src="/assets/landing-para/para.js"></script>
