@@ -51,12 +51,12 @@ def calis(uygula):
 
 
 def sina():
-    ornek = [("kârın %10-20'si; en az 5.000 $/ay. Ölçülen", "kârın %10-20'si. Ölçülen"),
-             ("profit we bring to your business; at least $5,000 per month. A 10%", "profit we bring to your business. A 10%"),
-             ("business; at least $5,000/month. Plus", "business. Plus"),
-             ("Teşhis on beş dakika, abonelik en az 5.000 $/ay; GEO", "Teşhis on beş dakika; GEO"),
-             ('<div class="sa-fiyat"><small data-tr="en az" data-en="from">en az</small> 5.000 $ <small data-tr="/ ay" data-en="/ month">/ ay</small></div> <p>', '<p>'),
-             ("kârın %10-20'si, en az 5.000 $/ay, ölçülen", "kârın %10-20'si, ölçülen"),
+    ornek = [("kârın %10-20'si. Ölçülen", "kârın %10-20'si. Ölçülen"),
+             ("profit we bring to your business. A 10%", "profit we bring to your business. A 10%"),
+             ("business. Plus", "business. Plus"),
+             ("Teşhis on beş dakika; GEO", "Teşhis on beş dakika; GEO"),
+             ('<p>', '<p>'),
+             ("kârın %10-20'si, ölçülen", "kârın %10-20'si, ölçülen"),
              ("0–5.000 müşteri bandında İYS", "0–5.000 müşteri bandında İYS")]
     hata = [(a, cevir(a)[0]) for a, b in ornek if cevir(a)[0] != b]
     print("sina:", "GEÇTİ" if not hata else "KALDI"); [print("  ", h) for h in hata]

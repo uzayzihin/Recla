@@ -781,7 +781,7 @@ def geo_html(ana, robots, vaka):
                                        "çıkarılmış vakası yayında.")
     kaynak = _cumle(robots, "/robots", "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında "
                                        "işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.")
-    # /'un SSS fiyat cevabı (ücretsiz yalnız teşhis; abonelik kârdan pay, en az 5.000 $/ay).
+    # /'un SSS fiyat cevabı (ücretsiz yalnız teşhis; abonelik kârdan pay).
     # Onarım 2 (5 Eki): / artık tek fiyat satırını taşıyor (kur_anasayfa_e.FIYAT_TR; C7 · A14 tek kaynak); eski SSS cümlesi sayfada yok → dizin duruyordu
     import kur_anasayfa_e as ke
     ucret = _cumle(ana, "/", ke.FIYAT_TR)

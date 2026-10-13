@@ -48,8 +48,8 @@ VAKA_P = re.compile(r'<p><span data-i18n="(k\d+)">İlk vaka Başlangıç\'tan ay
 # Fiyat dili (Strategic Marketing: ücret tahmini yeni aylık kârın %10-20'si Bodmxk4H · taban 5.000 $/ay, gider x3 FKndB1AL ·
 # ölçülen yeni kârdan %10 performans payı vnigEOnG; saatlik ücret yok). Demetlerde [0] ilk eski, [1] "ayda 5.000 $" eski, [2] bugünkü dil;
 # eski hâller kırmızı örnek olarak kalır.
-FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı."
-FIYAT_EN = "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit."
+FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı."
+FIYAT_EN = "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit."
 SSS_TR = ("Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
           "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
           # tek tam (şef kararı A, 3 Eki 22:5x): "ücretsiz" yalnız teşhis görüşmesi cümlesinde (tools/kur/teshis_metin.py TESHIS_TR)
