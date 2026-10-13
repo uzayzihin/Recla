@@ -420,7 +420,6 @@
     var dl = el("dl", "a-h-dl"); ["Giriş", "Ödeme", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); var dd = el("dd"); dd.appendChild(yer()); dl.appendChild(dd); }); k.appendChild(dl);
     // Üye değil → aynı akıştaki üye ol adımı. Ödeme yeri copy gelene kadar açık gri yer tutucu (rakam 0, sahte 0).
     if (akisUye()) { ss(AKIS_BAS, id); var dr = el("p", "a-h-durumlar"); dr.appendChild(durumCip("in review")); k.appendChild(dr); return; }
-    // DKS §AX2 (13 Eki): "Google ile devam et" gerçek oturum açmıyordu (yanıltıcı üyelik adımı) → hesapsız /teshis opt-in formu, A3 metni
     var g = el("a", "a-koyu-dugme a-kapi-dugme", "On beş dakikalık ücretsiz teşhisi al"); g.href = "/teshis"; k.appendChild(g);   // tekrar denetimi X9: Başlat sayfasında boş durum cümlesi yok (proje ekranı söylüyor)
   }
 

@@ -14,9 +14,6 @@
     ss(OZ_FORM, o); olay("form"); return true;
   }
 
-  /* ── /teshis gönderimi burada YAKALANMAZ (DKS §AX4, 13 Eki): eski yakalayıcı window aşamasında formu durdurup sunucuya hiç
-     göndermeden teşekkür sayfasına geçiyordu. Gönderimi teshis/prototip-form.js yapar; "form" dönüşümü teşekkür sayfasında,
-     yalnız sunucu başarı dönünce yazılan oturum kaydından sayılır (formDonusum). ── */
 
   /* ── randevu: takvim gömüsü yüklenince bookingSuccessful dinlenir (gömüyü kuran magician-app.js; burada yalnız dinleme) ── */
   var calBagli = false;

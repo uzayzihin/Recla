@@ -61,7 +61,7 @@ function epostaNormalle(ham) {
 }
 
 // Web sitesi adresi (DKS §AY-ek AYe1, 13 Eki: teşhis iş ortağının sitesine bakar; BitpU5y9 ASR:5 «add your email address and then
-// your website URL»). Şemasız yazım kabul ("ornek.com" → "https://ornek.com"); yalnız http/https, noktalı ana bilgisayar adı.
+// your website URL»). Şemasız yazım kabul (başına https şeması eklenir); yalnız http/https, noktalı ana bilgisayar adı.
 // '' = verilmedi · null = verildi ama tanınmadı · aksi = normalize adres. Bal küpü adları (`web`, `website`) bu alan İÇİN KULLANILMAZ.
 function siteNormalle(ham) {
   let s = metin(ham, 300);

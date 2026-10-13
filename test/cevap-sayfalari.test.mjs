@@ -30,7 +30,7 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
-const DUGME_TR = 'İşletme profilini aç, ücretsiz teşhisi başlat';   // DKS §Y izinli düğme (SM-DUGME-TAKVIM :20)
+const DUGME_TR = 'On beş dakikalık ücretsiz teşhisi al';   // DKS §AX3 (13 Eki): §Y'nin izinli düğmesi main'in A3'üne döndü
 const DUGME_EN = 'Get the free fifteen-minute diagnosis';
 const DUGME_EN_M = 'Open business profile, start free diagnosis';
 // tools/kur/ad_kural.py FIRMA: harf → ad kalıbı (tek kaynak)
