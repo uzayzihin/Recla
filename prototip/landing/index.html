@@ -97,9 +97,11 @@ a{color:inherit}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .lp-sag{display:flex;align-items:center;gap:8px;min-width:0}
 .lp-sag .sb-durum{max-width:none;min-width:0}
-.lp-menu-d{flex:none;width:44px;height:44px;margin-right:-11px;border:0;border-radius:0;background:transparent;color:var(--yazi);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;z-index:8}
+.lp-menu-d{flex:none;width:44px;height:44px;border:0;border-radius:0;background:transparent;color:var(--yazi);display:flex;align-items:center;justify-content:center;cursor:pointer;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:5px;z-index:9}
+@media (min-width:992px){.lp-menu-d{top:24px;right:29px}}
+body.lp-menu-acik .lp-menu-d{color:#f4efe6}
 .lp-menu-d svg{width:22px;height:22px}
-#lp-panel{position:fixed;inset:0;z-index:7;background:var(--zemin);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 68px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+#lp-panel{position:fixed;inset:0;z-index:7;background:rgba(13,13,12,.97);--yazi:#f4efe6;--soluk:#a8a297;--cizgi:rgba(244,239,230,.14);color:var(--yazi);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 68px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 #lp-panel[hidden]{display:none}
 #lp-panel h2{margin:0;font:700 28px/1.1 var(--font);letter-spacing:-.01em}
 .lp-panel-ust{position:fixed;left:0;right:0;top:0;z-index:7;display:flex;align-items:center;min-height:44px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:var(--zemin)}
@@ -196,7 +198,7 @@ body.lp-menu-acik{overflow:hidden}
 </section>
 </main>
 <nav id="lp-panel" hidden aria-label="Menü" tabindex="-1">
-  <div class="lp-panel-ust"><a class="sb-marka" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Recla</span></a><button type="button" class="lp-menu-d" id="lp-menu-k" aria-label="Kapat" style="margin-left:auto"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div>
+  <h2>Recla</h2>
   <p class="lp-panel-cip"><a class="sb-durum lp-durum-bag" id="sb-durum" data-hal="yukleniyor" href="/sahne/fabrika" aria-label="Recla Fabrikası: canlı hat"><i></i><span id="sb-durum-y" role="status">kayıtlar okunuyor…</span><b aria-hidden="true">›</b></a></p>
   <p>Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.</p>
   <ul class="lp-git"><li><a href="/app?teshis=1">Ücretsiz teşhisi başlat</a></li><li><a href="/app">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots">Robotlar</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim">İletişim</a></li><li><a href="/yatirimci">Recla'ya yatırım</a></li><li><a href="/geo">GEO robotu</a></li></ul>
@@ -228,6 +230,6 @@ var sec=document.getElementById("lp-adaylar");if(sec){var h='<button type="butto
 uygula(new URLSearchParams(location.search).get("a"));window.lpAday=uygula;})();</script>
 <script>(function(){var d=document.getElementById("lp-menu-d"),p=document.getElementById("lp-panel"),ac='<path d="M2 5h14M2 9h14M2 13h14"/>',kp='<path d="M4 4l10 10M14 4L4 14"/>';
 function k(a){p.hidden=!a;document.body.classList.toggle("lp-menu-acik",a);if(a){p.focus({preventScroll:true});}d.setAttribute("aria-expanded",a?"true":"false");d.setAttribute("aria-label",a?"Kapat":"Menü");d.querySelector("svg").innerHTML=a?kp:ac;}
-d.addEventListener("click",function(){k(p.hidden)});addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){k(false);d.focus()}});p.addEventListener("click",function(e){if(e.target.closest("a"))k(false)});document.getElementById("lp-menu-k").addEventListener("click",function(){k(false);d.focus()});window.lpMenu=k;})();</script>
+d.addEventListener("click",function(){k(p.hidden)});addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){k(false);d.focus()}});p.addEventListener("click",function(e){if(e.target.closest("a"))k(false)});window.lpMenu=k;})();</script>
 </body>
 </html>
