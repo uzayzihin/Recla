@@ -213,6 +213,28 @@ if len(sys.argv) > 1: pathlib.Path(sys.argv[1], "sizinti.txt").write_text("x"); 
     'betiğin dış yazımı kaçtı ya da göreli silme yanlış yere çözüldü');
 });
 
+// Denetçi #169 B1: kancanın rename · remove · mkdir · os.open(flags) dalları tek başına sınanır. Her dış yol YALNIZ bir olayla görünür
+// (ağaç yazımında bir klasörü hem mkdir hem rmdir gördüğü için bu dallardan biri bozulsa da test geçiyordu; mutant yaşıyordu).
+test('2 · yazım kancası dalları tek tek: rename · remove · mkdir · os.open(flags) ayrı ayrı dış yazım sayılır', (t) => {
+  const tmp = yeniTmp(t);
+  const G = mkdtempSync(path.join(os.tmpdir(), 'recla-hareket-dal-')); t.after(() => rmSync(G, { recursive: true, force: true }));
+  writeFileSync(path.join(G, 'silinecek.txt'), 'x');                       // betik yazmaz, yalnız siler → yalnız os.remove görür
+  writeFileSync(path.join(tmp, 'dal.py'), `import os, tempfile, pathlib, sys
+G = sys.argv[1]
+k = pathlib.Path(tempfile.mkdtemp(), "kaynak.txt"); k.write_text("k")       # geçici kökte (iç)
+os.rename(str(k), os.path.join(G, "tasindi.txt"))                            # rename: hedef dış (yalnız os.rename)
+os.remove(os.path.join(G, "silinecek.txt"))                                  # remove (yalnız os.remove)
+os.mkdir(os.path.join(G, "yeni-klasor"))                                     # mkdir (yalnız os.mkdir)
+f = os.open(os.path.join(G, "bayrakli.txt"), os.O_WRONLY | os.O_CREAT, 0o644); os.close(f)   # os.open: kip dizgisi yok, yalnız bayrak
+`);
+  const r = kancali(tmp, path.join(tmp, 'dal.py'), G);
+  assert.equal(r.status, 0, r.stderr);
+  const g = realpathSync(G), y = yazim(r);
+  assert.deepEqual(y.dis, ['bayrakli.txt', 'silinecek.txt', 'tasindi.txt', 'yeni-klasor'].map((x) => path.join(g, x)),
+    'kancanın bir dalı dış yazımı görmedi (rename · remove · mkdir · os.open bayrağı)');
+  assert.ok(y.ic >= 2, 'geçici kökteki yazım sayılmadı');
+});
+
 test('2 · geçici klasör yarışı: başka sürecin hareket-sina-* klasörü bu testin sayımını değiştirmez', (t) => {
   const tmp = yeniTmp(t);
   const ortakOnce = readdirSync(os.tmpdir()).filter((x) => x.startsWith('hareket-sina-')).sort();
