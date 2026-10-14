@@ -3,7 +3,7 @@
 // uzuyor; alt blok aşağıya yaslı olduğu için tuş ~0,5 sn sonra 17-52 px yukarı kayıyordu. Sabit yükseklik (§CE1) tablette ve
 // masaüstünde 18-35 px boşluk bırakıyordu (kırılma kutu genişliğine bağlı, 288-868 px). Onarım: ilk HTML'de sahne.js'in yazacağı
 // metnin aynısı GÖRÜNMEZ (.sb-yt visibility:hidden) yer tutar; sayılar rakam genişliğinde boşluk (U+2007): olay 5 · robot 2 ·
-// süre 2 · satır 1. Veri gelmezse yalnız boşluk görünür, sahte metin yok (§CE2); ekran okuyucu ve kaynağı okuyan sahte sayı görmez.
+// süre 2 · satır 1; ≤340 px'te ilk satıra 2 satır yer (olay sayısının hanesi bilinmez). Veri gelmezse yalnız boşluk görünür, sahte metin yok (§CE2); ekran okuyucu ve kaynağı okuyan sahte sayı görmez.
 //   node --test test/anasayfa-zipla.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,6 +42,8 @@ export function ziplamaSorun(h, js = SAHNE) {
   }
   if (!/\.sb-yt\{visibility:hidden[;}]/.test(h)) s.push('.sb-yt görünmez değil');
   if (/<i class="sb-yt">[^<]*\d/.test(h)) s.push('yer tutucuda rakam var (sahte sayı)');
+  // ≤340 px: olay sayısının hane sayısı bilinmez ("32" ↔ "1.288"), ilk satır 1 ya da 2 satır olur → 2 satır yer
+  if (!/@media \(max-width:340px\)\{\.sb-satirlar>div:first-child\{min-height:2\.7em\}\}/.test(h)) s.push('≤340 px ilk satır payı yok');
   return s;
 }
 
@@ -65,6 +67,10 @@ test('kırmızı örnek: görünür yer tutucu (sahte metin, §CE2) yakalanır',
 test('kırmızı örnek: yer tutucuda rakam (sahte sayı) yakalanır', () => {
   const rakam = ANA.replace(/<i class="sb-yt"> {5}/, '<i class="sb-yt">1.288');
   assert.ok(ziplamaSorun(rakam).some((x) => x.includes('rakam')));
+});
+
+test('kırmızı örnek: 320 px ilk satır payı kalkarsa yakalanır', () => {
+  assert.ok(ziplamaSorun(ANA.replace('@media (max-width:340px){.sb-satirlar>div:first-child{min-height:2.7em}}\n', '')).some((x) => x.includes('340')));
 });
 
 test('kırmızı örnek: sahne.js metni değişirse yer tutucu eski kalır → yakalanır', () => {
