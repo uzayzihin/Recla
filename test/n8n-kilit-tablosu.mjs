@@ -387,6 +387,16 @@ export const PG_BILINEN_KUSUR = {
 
 // ── IF / Switch düğümleri: koşul (parametrelerin tamamı) + sürüm + dallar (çıkış sırasıyla hedef düğümler) ──
 export const KOSUL_DUGUMLERI = {
+  // m1 ders yolu 2-b (14 Eki, DKS §CD · §CF): AA Lean Mean Lead Finder (03) If · If1 (token boşsa dur, Halxx7QP) · If2 (numBusinesses > maxItems dur, zuGOnW1X). Doğru dalı boş = dur.
+  "m1-isletme-bulma.json :: If": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.NextPageToken }}","rightValue":"","operator":{"type":"string","operation":"empty","singleValue":true}}],"combinator":"and"},"options":{}},
+    dallar: [[],["Wait"]] },
+  "m1-isletme-bulma.json :: If1": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.NextPageToken }}","rightValue":"","operator":{"type":"string","operation":"empty","singleValue":true}}],"combinator":"and"},"options":{}},
+    dallar: [[],["Get row(s) in sheet"]] },
+  "m1-isletme-bulma.json :: If2": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.numBusinesses }}","rightValue":"={{ $('Edit Fields').item.json.maxItems }}","operator":{"type":"number","operation":"gt"}}],"combinator":"and"},"options":{}},
+    dallar: [[],["Wait"]] },
   // G20 (6 Eki): izin yoksa Anthropic isteği 0 (false dalı boş); boş metinle taslak yazılmaz.
   "cron-followup.json :: AI koşu izinli mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.izin === true }}","value2":true}]}},
