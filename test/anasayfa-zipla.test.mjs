@@ -2,7 +2,8 @@
 // Ölçüm (canlı ae7e7d2b, 320/390/430 × WebKit+Chromium): canlı satırlar ilk HTML'de "—" iken veri gelince sahne.js metniyle
 // uzuyor (telefonda 18→35 px, iki satır); alt blok aşağıya yaslı olduğu için tuş ~0,5 sn sonra 35 px (masaüstünde 17 px) yukarı
 // kayıyordu. Sabit yükseklik tablette/masaüstünde boşluk bırakıyordu (kutu 358-868 px, kırılma genişliğe bağlı). Onarım: ilk
-// HTML'deki yer tutucu = sahne.js'in yazacağı metnin aynısı, yalnız sayılar "—". Böylece kırılma her genişlikte baştan aynı.
+// HTML'deki yer tutucu = sahne.js'in yazacağı metnin aynısı, yalnız sayılar "—" (süre için en sık birim "sa önce"). Böylece kırılma baştan aynı; kalan risk: onay "az önce"/"gün önce" iken
+// kutu ~398 px civarında bir satır 18 px oynayabilir.
 //   node --test test/anasayfa-zipla.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,11 +20,12 @@ function bekleneni(js) {
   const tr = js.slice(0, js.indexOf('kapi: "Approval gate"'));
   const son60 = tr.match(/son60: function \(c, k\) \{ return c \+ "([^"]+)" \+ k \+ "([^"]+)"; \}/);
   const kapiSon = tr.match(/kapiSon: "([^"]+)"/);
+  const sa = tr.match(/sa: "([^"]+)"/); // once(): en sık durum saat ("14 sa önce")
   const paraYok = tr.match(/paraYok: "([^"]+)"/);
-  if (!son60 || !kapiSon || !paraYok) return null;
+  if (!son60 || !kapiSon || !sa || !paraYok) return null;
   return {
     'sb-son60': '—' + son60[1] + '—' + son60[2],
-    'sb-kapi-son': kapiSon[1] + '— önce',
+    'sb-kapi-son': kapiSon[1] + '—' + sa[1],
     'sb-para-y': paraYok[1].replace(/\b0\b/, '—'),
   };
 }
