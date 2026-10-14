@@ -48,15 +48,21 @@ VAKA_P = re.compile(r'<p><span data-i18n="(k\d+)">İlk vaka Başlangıç\'tan ay
 # Fiyat dili (Strategic Marketing: ücret tahmini yeni aylık kârın %10-20'si Bodmxk4H · taban 5.000 $/ay, gider x3 FKndB1AL ·
 # ölçülen yeni kârdan %10 performans payı vnigEOnG; saatlik ücret yok). Demetlerde [0] ilk eski, [1] "ayda 5.000 $" eski, [2] bugünkü dil;
 # eski hâller kırmızı örnek olarak kalır.
+# DKS §BV1 · §BW (14 Eki): sayfada fiyat sayısı ve fiyat yapısı yazılmaz (fiyat görüşmede). FIYAT_TR/EN fiyat yapısı cümlesi artık
+# yalnız eski hâl (_YAPI demetleri, kırmızı örnek); bugünkü dil yalnız "Başlangıç'ın fiyatı … görüşmede verilir" (yeni copy yok, düşürme).
 FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı."
 FIYAT_EN = "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit."
+BAS_TR, BAS_EN = "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.", "The Starter's price is given in the call, after the scope is written."
+TESHIS_TR = "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. "
+TESHIS_EN = "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started. "
 SSS_TR = ("Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
           "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
           # tek tam (şef kararı A, 3 Eki 22:5x): "ücretsiz" yalnız teşhis görüşmesi cümlesinde (tools/kur/teshis_metin.py TESHIS_TR)
-          "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. " + FIYAT_TR + " Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+          TESHIS_TR + BAS_TR)
 SSS_EN = ("The diagnosis is free. The first case is free, once for one firm. The price of the Starter and of the subscription is given in the call, after the scope is written.",
           "The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.",
-          "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started. " + FIYAT_EN + " The Starter's price is given in the call, after the scope is written.")
+          TESHIS_EN + BAS_EN)
+SSS_TR_YAPI, SSS_EN_YAPI = TESHIS_TR + FIYAT_TR + " " + BAS_TR, TESHIS_EN + FIYAT_EN + " " + BAS_EN
 ALT_JS = ('h=document.querySelector("#hero .pill")', 'h=document.querySelector(".ilk-ekran .pill")')
 
 
@@ -65,12 +71,14 @@ ALT_JS = ('h=document.querySelector("#hero .pill")', 'h=document.querySelector("
 # "ölçülen ek kârdan" çıkar; ikinci yol (fiyat sitede yazmaz) /karsilastirma #fiyat'ta (birleştirici B17). Sayfada seçim sorusu yok.
 K117 = ("Fiyat kapsam yazıldıktan sonra görüşmede verilir. Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok.",
         "Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-        FIYAT_TR + " Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.")
+        BAS_TR)
 K117_EN = ("The price is given in the call, after the scope is written. Without the scope a price means nothing, so there are no prices on this page.",
            "The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.",
-           FIYAT_EN + " The Starter's price is given in the call, after the scope is written.")
+           BAS_EN)
+K117_YAPI, K117_EN_YAPI = FIYAT_TR + " " + BAS_TR, FIYAT_EN + " " + BAS_EN
 K169 = ("Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.", "Ad, telefon, işletme adı. " + SSS_TR[1], "Ad, telefon, işletme adı. " + SSS_TR[2])
 K169_EN = ("Name, phone, business name. Free, once, no obligation.", "Name, phone, business name. " + SSS_EN[1], "Name, phone, business name. " + SSS_EN[2])
+K169_YAPI, K169_EN_YAPI = "Ad, telefon, işletme adı. " + SSS_TR_YAPI, "Name, phone, business name. " + SSS_EN_YAPI
 # yeni k117 cümlesi SSS (k131) cümlesinin içinde de geçer: eşleme anahtarla (görünür span + TR/EN sözlük satırı)
 FIYAT = [
     ("k117 görünür", 'data-i18n="k117">' + K117[0] + '<', 'data-i18n="k117">' + K117[2] + '<', 1),
@@ -79,8 +87,7 @@ FIYAT = [
     ("JSON-LD Başlangıç", '"name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."',
      '"name":"Başlangıç","description":"Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Reklam bütçesi hariç."', 1),
     ("JSON-LD Profesyonel", '"name":"Profesyonel","description":"Aylık abonelik, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."',
-     '"name":"Profesyonel","price":"5000","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"5000",'
-     '"minPrice":"5000","priceCurrency":"USD","unitCode":"MON"},"description":"' + FIYAT_TR + ' Ay-be-ay; reklam bütçesi hariç."', 1),
+     '"name":"Profesyonel","description":"Ay-be-ay; reklam bütçesi hariç."', 1),   # DKS §BW2: price · priceCurrency · priceSpecification düştü
     # teşhis formunun alt satırı (k169): ücretsiz olan yalnız teşhis; fiyat cümlesi SSS ile birebir
     ("k169 görünür", 'data-i18n="k169">' + K169[0] + '<', 'data-i18n="k169">' + K169[2] + '<', 1),
     ("k169 TR sözlük", '"k169": "' + K169[0] + '"', '"k169": "' + K169[2] + '"', 1),
@@ -100,12 +107,28 @@ FIYAT_5000 = [
     ("SSS TR", SSS_TR[1], SSS_TR[2], 3),
     ("SSS EN", SSS_EN[1], SSS_EN[2], 1),
 ]
+# DKS §BV1 · §BW (14 Eki): fiyat yapısı cümlesi + JSON-LD fiyatı olan hâlden bugünkü dile (eski hâl kırmızı örnek; sıra FIYAT_5000 gibi:
+# k169 SSS'den önce, çünkü k169 SSS cümlesini içinde taşır)
+_PRO_YAPI = ('"name":"Profesyonel","price":"5000","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"5000",'
+             '"minPrice":"5000","priceCurrency":"USD","unitCode":"MON"},"description":"' + FIYAT_TR + ' Ay-be-ay; reklam bütçesi hariç."')
+FIYAT_YAPI = [
+    ("k117 görünür", 'data-i18n="k117">' + K117_YAPI + '<', FIYAT[0][2], 1),
+    ("k117 TR sözlük", '"k117": "' + K117_YAPI + '"', FIYAT[1][2], 1),
+    ("k117 EN sözlük", '"k117": "' + K117_EN_YAPI + '"', FIYAT[2][2], 1),
+    ("JSON-LD Profesyonel", _PRO_YAPI, FIYAT[4][2], 1),
+    ("k169 görünür", 'data-i18n="k169">' + K169_YAPI + '<', FIYAT[5][2], 1),
+    ("k169 TR sözlük", '"k169": "' + K169_YAPI + '"', FIYAT[6][2], 1),
+    ("k169 EN sözlük", '"k169": "' + K169_EN_YAPI + '"', FIYAT[7][2], 1),
+    ("SSS TR", SSS_TR_YAPI, SSS_TR[2], 3),
+    ("SSS EN", SSS_EN_YAPI, SSS_EN[2], 1),
+]
 ESKI_5000 = re.compile(r"ayda 5\.000 \$\.|\$5,000 a month\.")
+FIYAT_ANAHTAR = re.compile(r'"(?:price|minPrice|priceSpecification)"\s*:')   # DKS §BW3: JSON-LD fiyat anahtarı 0
 
 
 def fiyat(s):
     """Fiyat dili yaması; uygulanmışsa değişen 0. Kısmen uygulanmışsa DURUR."""
-    for ad, eski, yeni, n in FIYAT_5000:
+    for ad, eski, yeni, n in FIYAT_5000 + FIYAT_YAPI:
         if eski in s: s = s.replace(eski, yeni)
     for ad, eski, yeni, n in FIYAT:
         if s.count(yeni) == n and eski not in s: continue
@@ -326,7 +349,8 @@ def sina(s):
     s_ = s.replace(K169[2], "").replace(K169_EN[2], "")   # k169 alt satırı fiyat cümlesini taşır; SSS sayımı onsuz
     if s_.count(SSS_TR[2]) != 3 or s_.count(SSS_EN[2]) != 1: b.append("SSS fiyat cümlesi ders fiyat kuralıyla değil: TR %d/3 · EN %d/1" % (s_.count(SSS_TR[2]), s_.count(SSS_EN[2])))
     if ESKI_5000.search(s): b.append("fiyat dili: eski 'ayda 5.000 $' cümlesi duruyor")
-    if '"minPrice":"5000"' not in s: b.append("JSON-LD Offer: taban (minPrice 5000) yok")
+    if FIYAT_ANAHTAR.search(s): b.append("JSON-LD fiyat anahtarı (price · minPrice · priceSpecification) duruyor (DKS §BW)")
+    if re.search(r"performans payı|performance share|%10-20|10-20%", s): b.append("fiyat yapısı cümlesi duruyor (DKS §BV1b · §BW2)")
     if 'querySelector("#hero .pill")' in s: b.append("alt çubuk hâlâ #hero .pill izliyor (öğe yok → çubuk hep gizli)")
     if '<a href="/developers">/developers</a>' not in gov or not re.search(r'<p class="aciklama sss-alt">Son güncelleme: \d{1,2} \S+ \d{4}</p>', gov): b.append("SSS altı: /developers bağı ya da Son güncelleme yok")
     if not re.search(r'"@type":"FAQPage","@id":"https://recla.app/#sss","dateModified":"\d{4}-\d\d-\d\d"', s): b.append("FAQPage dateModified yok")
@@ -367,8 +391,8 @@ def main(argv):
         kirmizi = {
             "ilk ekran yok": s.replace('<div class="ilk-ekran">', '<div class="ilk-ekran-x">'),
             "hero'ya ikinci çağrı": s.replace('<div class="eylem" data-giris="4"><details', '<div class="eylem" data-giris="4"><a class="pill vurgu" href="#teshis-formu">x</a><details'),
-            "ilk vaka ücretsiz geri gelir": s.replace("başlatıldığında başlar. Aylık", "başlatıldığında başlar. İlk vaka bir firma için bir kez ücretsiz. Aylık", 1),   # tek tam: karar A cümlesi
-            "fiyat cümlesi kullanıcı sözünden sapar": s.replace("kârın %10-20", "kârın %10-30", 1),   # DKS §BU6: taban düştü, mutasyon canlı cümlede
+            "ilk vaka ücretsiz geri gelir": s.replace("başlatıldığında başlar. Başlangıç", "başlatıldığında başlar. İlk vaka bir firma için bir kez ücretsiz. Başlangıç", 1),   # tek tam: karar A cümlesi
+            "JSON-LD'ye tek fiyat anahtarı girer": s.replace(FIYAT[4][2], FIYAT[4][2].replace('"description"', '"price":"0","description"'), 1),   # DKS §BW3
             "uzun başlık": re.sub(r'(<h1><span data-i18n="ke1">)[^<]+(</span></h1>)', r"\1Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.\2", s, count=1),   # onarım 2 A9: h1 metni kur_onarim1 yamasıyla değişti; iğne metne değil yapıya
             "ikinci h1": s.replace('<h2 class="giris-cumle" data-giris="2">', '<h1 data-giris="2">', 1),   # tek tam: giriş cümlesi h2 (#130 metni)
             "alt çubuk eski izleyici": s.replace(ALT_JS[1], ALT_JS[0]),
@@ -382,7 +406,7 @@ def main(argv):
             "yorumda gün-ay-saat": s.replace("</style>", "/* tip referansı (28 Eyl 04:55) */</style>", 1),
             "k117 eski cümle": s.replace(FIYAT[0][2], FIYAT[0][1], 1),
             **{"%s 'ayda 5.000 $' geri gelir" % ad: s.replace(yeni, eski, 1) for ad, eski, yeni, n in FIYAT_5000},
-            "JSON-LD minPrice düşer": s.replace('"minPrice":"5000",', '', 1),
+            **{"%s fiyat yapısı geri gelir (DKS §BW, kırmızı: main old/index.html:306)" % ad: s.replace(yeni, eski, 1) for ad, eski, yeni, n in FIYAT_YAPI},
             "k117 EN eski cümle": s.replace(FIYAT[2][2], FIYAT[2][1], 1),
             "JSON-LD sonuç primi": s.replace(FIYAT[3][2], FIYAT[3][1], 1),
             "JSON-LD Profesyonel ek kâr": s.replace(FIYAT[4][2], FIYAT[4][1], 1),
