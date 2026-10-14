@@ -55,3 +55,6 @@ pb/
 # yayında: <head>'de oturum kapısı (assets/app-oturum.js · RC_OTURUM.kapi) girişsizi ilk boyamadan önce /app/uygulama#/connect giriş ekranına
 # yollar; gömülü örnek veri 0 (test/app-kabuk-gercek · app-girissiz · app-yayin-rota). Prototip veri dosyası yayın dışı kalır (kurucunun site verisi).
 app/runkeyboard/veri.json
+
+# 13 Eki 2026: landing standartı ana sayfa oldu; önceki ana sayfa arşivde kalır (silinmez), yayınlanmaz.
+_arsiv/index.html.onceki-*
