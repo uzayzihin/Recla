@@ -1,0 +1,987 @@
+{
+  "name": "GET PERSONS - HUNTER",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## TEST EDİLMEDİ (canlı)\nm1 ders yolu 2-c · 14 Eki. Canlı n8n'e içe aktarma, credential, etkinleştirme YOK (fiş 20261014-1851-m1-ders-yolu-2-c). Sınama ağsız: test/m1-kisi-akisi.test.mjs.\n\n**KVKK (DKS §CC · §CD4):** Sheets'e yalnız şirket bilgisi + kurumsal kutu + ünvan. Kişi adı ve sosyal hesap sütunları açık ama BOŞ. Yapay zekâya ve Brave'e kişi adı gitmez.\n\n**Validate Emails (ders (22) hyPcJJpW):** n8n düğümü değil, elle Lumrid CSV yüklemesi; §CC5 süzgeci Sheets'e yazmadan önceki Code düğümünde, yani ondan önce.\n\n**Ders tuvalinde olup eklenmeyen:** 'Edit Fields1' ve 'Replace Me' (ders (20) ekranında görünür, alanları altyazı ve ekranda yok ████) · OpenRouter (ryjrcXJl :22, §CG3/§CJ2 izinli listede yok) · OpenAI (Paid) (§CD5).",
+        "width": 620,
+        "height": 420
+      },
+      "id": "770df48b-5663-50ab-96ab-f7b82d3b1d39",
+      "name": "Not: TEST EDİLMEDİ",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Ders (04) Finding Persons · 23 ders → düğüm/ayar (DKS §CJ1)\n(01) Persons Of Interest RrKYCERP → iki akışın iskeleti · Schedule Trigger 07:00\n(02) An Introduction To Brave Search LyCrx7gN → Brave Search (topluluk düğümü @brave/n8n-nodes-brave-search; hesap + kart kullanıcıda)\n(03) Gemini, Again NtXbGkxC → elle yöntem (düğüm yok); istem kuralları ajan sistem mesajında\n(04) Gemini API e2KAqtTt → Get row(s) in sheet · Limit · Brave sorgu biçimi · Gemini credential (kullanıcı)\n(05) AI Agent Tools yLxfDBlY → AI Agent + Google Gemini Chat Model (0.3) + Brave Search aracı\n(06) Output JSON Parse s1OxGhF7 → Code in JavaScript (+ kisi.py önek onarımı)\n(07) Spreadsheets Are An Automaters Best Friend bWjGOn7s → Append row in sheet (kişi sayfası, KVKK sütunları boş)\n(08) Gemini Node HD5gOdii → kurulmadı: ders bunu AI Agent'a seçenek gösterir, (11)-(15) son tuvali AI Agent ile sürer\n(09) Batch runs cYcwbfsJ → Loop Over Items batch 1 + Wait 17 sn\n(10) Gmail xywUHx7S → Get row(s) in sheet hata çıkışı → Send a message4 (kapalı, §CJ2 alıcı ölçülmedi)\n(11) Multiple Models Part 1 Op5c8c3o → Limit + If (0 öğe) · Switch · AI Agent2 · Stop and Error\n(12) Multiple Models Part 2 HGrVMaJI → Edit Fields max_items\n(13) SerpAPI BRhkHwj5 → SerpAPI aracı (ücretsiz katman, §CJ2)\n(14) Google Sheets Multi Runs huMFdaeg → 'Person Searched?' filtresi + Update row in sheet\n(15) Multi AI Agent Options ryjrcXJl → web_search_count 5 · tek araç düğümü iki ajanda · Aggregate1 (OpenRouter yok, §CJ2)\n(16) OpenAI API (Paid) YV7bVCQO → UYGULANMAZ (§CD5 para)\n(17) An Introduction To Hunter.io fvDX7w77 → elle Bulks (düğüm yok); hesap kullanıcıda, 50 kredi/ay\n(18) Hunter.io & n8n AUsFQtPR → GET PERSONS - HUNTER: Edit Fields · Get row(s) 'Hunter Search' · Limit · Hunter\n(19) Split & Save gXwejwAx → Split Out · Append row in sheet (Hunter sayfası)\n(20) Loop Items nlun6CvF → Loop Over Items · Aggregate · Update row in sheet true · Aggregate1\n(21) No Emails Found! pxc0C958 → If emails.length > 0 · Wait 2 sn · Update row in sheet1 'not found'\n(22) Validate Emails hyPcJJpW → elle Lumrid CSV (düğüm yok); §CC5 KVKK süzgeci Sheets'e yazmadan ÖNCE\n(23) Money Printer Go Brrr HodNXn88 → kapanış dersi (düğüm yok)",
+        "width": 760,
+        "height": 560
+      },
+      "id": "10b4b85c-860d-5642-a0a5-f634a4e71e94",
+      "name": "Ders haritası (04)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        300,
+        -620
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0c4e1489-08f9-577e-a897-688ea4d24d59",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        0
+      ],
+      "notes": "Ders AUsFQtPR (18) Hunter.io & n8n · 02-ALTYAZI-ASR-SES.txt:2 «We can trigger this manually whilst building and set»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "26760343-be3b-56e2-bed6-bc25de356846",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -400,
+        200
+      ],
+      "notes": "Ders AUsFQtPR (18) Hunter.io & n8n · 02-ALTYAZI-ASR-SES.txt:3 «it later to schedule. That is good practice.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "09436d48-d2e1-58c7-a20a-1d53fdb10dda",
+              "name": "spreadsheet_id",
+              "value": "████",
+              "type": "string"
+            },
+            {
+              "id": "78a158f1-4d7e-5ba0-a928-3d4853bfbe29",
+              "name": "sheet_name",
+              "value": "████",
+              "type": "string"
+            },
+            {
+              "id": "51bb9d84-fb91-587c-b648-fa744f441cd9",
+              "name": "sheet_hunter",
+              "value": "Hunter",
+              "type": "string"
+            },
+            {
+              "id": "723704a7-541b-5bc9-b50e-a9ebf8bbe873",
+              "name": "max_items",
+              "value": 1,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c95f9704-f49a-529e-a98d-a06bbd4e59f0",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -180,
+        100
+      ],
+      "notes": "Ders AUsFQtPR (18) Hunter.io & n8n · 02-ALTYAZI-ASR-SES.txt:4 «add an edit field set node at the start.» · :34-36 spreadsheet ID + sheet name · gXwejwAx (19) :18 «Call this sheet Hunter.» · max_items 1: AUsFQtPR :9-10 test limiti (Hunter 50 kredi/ay, fvDX7w77 :7) · ████ = kullanıcının Sheets kimliği",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Edit Fields').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Edit Fields').first().json.sheet_name }}"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Hunter Search",
+              "lookupValue": ""
+            },
+            {
+              "lookupColumn": "site_yok",
+              "lookupValue": ""
+            }
+          ]
+        },
+        "combineFilters": "AND"
+      },
+      "id": "5553e323-e69e-5ea9-a3af-104f0d8f6d28",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        40,
+        100
+      ],
+      "notes": "Ders AUsFQtPR (18) Hunter.io & n8n · 02-ALTYAZI-ASR-SES.txt:8 «Hunter Search. Filter. Hunter Search is empty.» · + site_yok boş (DKS §CK1: sitesiz işletmeye Hunter sorulmaz, işletme aday kalır; site_yok değerini 2-b yazar)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "maxItems": "={{ $('Edit Fields').first().json.max_items }}"
+      },
+      "id": "5e05b386-e396-5e9c-aab3-888f244020a3",
+      "name": "Limit",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        260,
+        100
+      ],
+      "notes": "Ders AUsFQtPR (18) Hunter.io & n8n · 02-ALTYAZI-ASR-SES.txt:9 «Because we are testing, add a limit node and set it»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "2790876e-5de6-5d5b-8939-e9023e2b4ecf",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        480,
+        100
+      ],
+      "notes": "Ders nlun6CvF (20) Loop Items · 02-ALTYAZI-ASR-SES.txt:9 «So use loop over items with a batch size of one.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "domainSearch",
+        "domain": "={{ $json.websiteUri }}",
+        "onlyEmails": false,
+        "limit": 5,
+        "filters": {
+          "department": [
+            "executive",
+            "management"
+          ]
+        }
+      },
+      "id": "6c063e84-e2bb-5698-87a3-5bc2070e1ab4",
+      "name": "Hunter",
+      "type": "n8n-nodes-base.hunter",
+      "typeVersion": 1,
+      "position": [
+        700,
+        80
+      ],
+      "notes": "Ders AUsFQtPR (18) Hunter.io & n8n · 02-ALTYAZI-ASR-SES.txt:12 «Map this to the Business Website field from the sheet.» · :14 Executive + Management · :16 limit 5 · :26 only emails false · dış isteğe giden yalnız alan adı (§CG1) · ders (04) ekranı gXwejwAx/nlun6CvF eski adı gösterir; (03) New API adıyla okunur (m1-hat 14 Eki)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b5c60fbc-a816-5b1f-9ea1-ebf33d484a6e",
+              "leftValue": "={{ ($json.emails || []).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c7946afb-8f05-58bf-83a8-ab0ef25b3e97",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        80
+      ],
+      "notes": "Ders pxc0C958 (21) No Emails Found! · 02-ALTYAZI-ASR-SES.txt:13 «but two of them, $json.emails.length greater than zero,»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "emails",
+        "options": {}
+      },
+      "id": "0e889fb9-7f19-51ba-80b1-f7f2cdd27dc3",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        0
+      ],
+      "notes": "Ders gXwejwAx (19) Split & Save · 02-ALTYAZI-ASR-SES.txt:4 «Add a node called split out.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- §CC5 KVKK SÜZGECİ ÇEKİRDEĞİ (iki akışta BİREBİR aynı; eşitliği ve uyum.js ile aynılığı test/m1-kisi-akisi.test.mjs kilitler) ----\n// DKS §CC1/§CC5 (20261012-DKS-SEF-KARARLARI-VE-SIRA.md): yalnız şirket bilgisi + kurumsal kutu + ünvan. Kişisel e-posta\n// (gmail · hotmail · outlook · yahoo · yandex · icloud …) ya da yerel kısmı ad/soyad içeren adres → RET. Kişi adı ve sosyal\n// hesap Sheets'e YAZILMAZ (§CD4: sütun açık, değer boş). Ad yalnız şirketin kendi sitesinde yayımlanmışsa kaynak URL'si tutulur\n// (adın kendisi değil, §CC2 en az veri). Kapı H dersi ezer: ders (04) kişiye yazmayı öğretir, Türk hukuku derste yok.\n// Kurallar ürünün kanonik kopyası: supabase/functions/claude-proxy/uyum.js KURUMSAL_KUTULAR · kvkkFiltresi · KISISEL_POSTA_ALANLARI.\nconst KURUMSAL_KUTULAR = [\n  \"info\", \"bilgi\", \"iletisim\", \"iletişim\", \"satis\", \"satış\", \"sales\",\n  \"destek\", \"support\", \"contact\", \"merhaba\", \"hello\", \"office\", \"ofis\",\n  \"siparis\", \"sipariş\", \"order\", \"ihracat\", \"export\", \"pazarlama\", \"marketing\",\n  \"muhasebe\", \"finans\", \"admin\", \"kurumsal\", \"toptan\", \"bayi\",\n];\nconst KISISEL_POSTA_ALANLARI = [\n  \"gmail.com\", \"googlemail.com\", \"hotmail.com\", \"hotmail.com.tr\", \"outlook.com\",\n  \"outlook.com.tr\", \"live.com\", \"msn.com\", \"windowslive.com\", \"yahoo.com\",\n  \"yahoo.com.tr\", \"ymail.com\", \"icloud.com\", \"me.com\", \"mac.com\", \"aol.com\",\n  \"yandex.com\", \"yandex.com.tr\", \"yandex.ru\", \"mail.ru\", \"gmx.com\", \"gmx.net\",\n  \"gmx.de\", \"web.de\", \"proton.me\", \"protonmail.com\", \"mynet.com\", \"superonline.com\",\n  \"ttmail.com\",\n];\n// Recla/CLAUDE.md §2: karşılaştırma katlaması; İ · I · i · ı hepsi \"i\", aksan silinir.\nfunction trKatla(metin) {\n  return String(metin ?? \"\").normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\").replace(/ı/g, \"i\").toLowerCase();\n}\nconst KURUMSAL_KATLI = [...new Set(KURUMSAL_KUTULAR.map(trKatla))];\nfunction kvkkFiltresi(email) {\n  const e = trKatla(String(email ?? \"\").trim());\n  if (!e || !e.includes(\"@\")) return { kabul: false, sebep: \"geçersiz adres\", yerel: \"\" };\n  const yerel = e.split(\"@\")[0];\n  const parcali = /^[a-zçğıöşü]+[._-][a-zçğıöşü]+/i.test(yerel);\n  const kurumsal = KURUMSAL_KATLI.some((k) => yerel === k || yerel.startsWith(k + \".\") || yerel.startsWith(k + \"-\") || yerel.startsWith(k + \"_\"));\n  if (kurumsal) return { kabul: true, sebep: \"kurumsal rol kutusu\", yerel };\n  if (parcali) return { kabul: false, sebep: \"kişisel görünüyor (ad.soyad kalıbı) — KVKK\", yerel };\n  return { kabul: false, sebep: \"kurumsal rol kutusu değil — KVKK (kişi adına kayıtlı olabilir)\", yerel };\n}\n// §CC5: ücretsiz posta alan adı → RET (kurumsal önekli olsa bile: info@gmail firmanın kendi kutusu değil);\n// yerel kısım bilinen ad/soyadı içeriyorsa → RET (info.ahmet@ gibi); sonra kvkkFiltresi.\nfunction cc5(email, adlar) {\n  const e = trKatla(String(email ?? \"\").trim());\n  if (!e || e === \"na\" || !e.includes(\"@\")) return { kabul: false, sebep: \"adres yok\" };\n  const [yerel, alan] = [e.slice(0, e.lastIndexOf(\"@\")), e.slice(e.lastIndexOf(\"@\") + 1)];\n  if (KISISEL_POSTA_ALANLARI.includes(alan)) return { kabul: false, sebep: \"ücretsiz posta sağlayıcısı — §CC5\" };\n  for (const ad of (adlar || []).map(trKatla).map((x) => x.replace(/[^a-z]/g, \"\")).filter((x) => x.length >= 3)) {\n    if (yerel.replace(/[^a-z]/g, \"\").includes(ad)) return { kabul: false, sebep: \"yerel kısım kişi adı içeriyor — §CC5\" };\n  }\n  const r = kvkkFiltresi(e);\n  return { kabul: r.kabul, sebep: r.sebep };\n}\n// Ad kaynağı yalnız şirketin KENDİ alan adında (www. ve alt alan adı dahil, nokta sınırıyla) ise tutulur (§CC1).\nconst hostYalin = (h) => String(h ?? \"\").trim().toLowerCase().replace(/^www\\./, \"\");\nfunction kendiSitesi(uri, website) {\n  let h, k;\n  try { h = hostYalin(new URL(uri).hostname); } catch (e) { return false; }\n  try { k = hostYalin(new URL(/^https?:\\/\\//i.test(String(website)) ? website : \"https://\" + website).hostname); } catch (e) { return false; }\n  return k !== \"\" && (h === k || h.endsWith(\".\" + k));\n}\n// İşletme sekmesi Places API (New) adlarıyla (m1-hat kararı 14 Eki · 2-b şema dosyası): displayName nesnedir ({text, languageCode});\n// Sheets hücresine nasıl yazıldığı canlıda ölçülmedi ████ → nesne, JSON metni ya da düz metin kabul edilir.\nfunction adMetni(v) {\n  if (v && typeof v === \"object\") return String(v.text ?? \"\");\n  const s = String(v ?? \"\").trim();\n  if (s.startsWith(\"{\")) { try { const o = JSON.parse(s); return String(o.text ?? s); } catch (e) { return s; } }\n  return s;\n}\nconst bos = (v) => { const s = String(v ?? \"\").trim(); return !s || /^(na|n\\/a|none|null|-|yok)$/i.test(s); };\n// ---- çekirdek sonu ----\n\n// KVKK süzgeci (§CC5) · GET PERSONS - HUNTER · ders dışı düğüm (kapı H): \"Split Out\" ile \"Append row in sheet\" arasında.\n// Ders (19) gXwejwAx ASR:46-50 kişi alanlarını (first name · last name · position · seniority · department · LinkedIn ·\n// Twitter · phone number · email address) Hunter sayfasına yazar; §CD4: ad · sosyal · kişisel telefon sütunları AÇIK ama BOŞ,\n// e-posta yalnız kurumsal kutu (§CC5), ünvan (position · seniority · department) yazılır. Ders (22) Validate Emails elle\n// Lumrid yüklemesidir (hyPcJJpW ASR:23-26); süzgeç Sheets'e yazmadan ÖNCE, dolayısıyla ondan da önce koşar.\n// İşletme alanları Places API (New) adlarıyla okunur (m1-hat 14 Eki); ders (04) ekranı gXwejwAx/nlun6CvF eski adı gösterir\n// (place_id · formatted_address …), Hunter sekmesinin SÜTUN adları dersteki gibi kalır. id · userRatingCount 2-b sekmesinde yoksa boş.\n// Hiç satır kalmazsa tek { kayit: false } döner: iş akışı durmaz, işletme yine işaretlenir (pxc0C958 ASR:4-6).\nconst isletme = $('Loop Over Items').first().json;\nconst org = ($('Hunter').first().json || {}).organization;\nconst tarih = new Date().toISOString().slice(0, 10);\nconst metin = (v) => { const s = String(v ?? \"\").trim(); return /^[=+@-]/.test(s) ? \"'\" + s : s; };\nconst cikti = [];\nlet elenen = 0;\nfor (const it of $input.all()) {\n  const k = it.json || {};\n  const r = cc5(k.value, [k.first_name, k.last_name]);\n  if (!r.kabul) elenen++;\n  const unvan = bos(k.position) ? \"\" : String(k.position).trim();\n  if (!unvan && !r.kabul) continue;\n  const kaynaklar = (Array.isArray(k.sources) ? k.sources : []).filter((s) => s && typeof s.uri === \"string\" && /^https?:\\/\\//i.test(s.uri));\n  const kendi = kaynaklar.find((s) => kendiSitesi(s.uri, isletme.websiteUri));\n  cikti.push({ json: { kayit: true, kvkk_sebep: r.sebep, satir: {\n    \"place_id\": isletme.id ?? \"\", \"name\": bos(org) ? adMetni(isletme.displayName) : org,\n    \"formatted_address\": isletme.formattedAddress ?? \"\", \"formatted_phone_number\": metin(isletme.nationalPhoneNumber),\n    \"website\": isletme.websiteUri ?? \"\", \"rating\": isletme.rating ?? \"\", \"user_ratings_total\": isletme.userRatingCount ?? \"\",\n    \"first name\": \"\", \"last name\": \"\", \"position\": unvan,\n    \"seniority\": bos(k.seniority) ? \"\" : k.seniority, \"department\": bos(k.department) ? \"\" : k.department,\n    \"linkedin\": \"\", \"twitter\": \"\", \"phone number\": \"\", \"email address\": r.kabul ? String(k.value).trim() : \"\",\n    \"confidence\": k.confidence ?? \"\", \"kaynak_url\": kendi ? kendi.uri : \"\", \"toplama_tarihi\": tarih,\n  } } });\n}\nif (!cikti.length) return [{ json: { kayit: false, kvkk_elenen: elenen, sebep: \"yazılacak şirket bilgisi yok (kurumsal kutu 0, ünvan 0)\" } }];\nreturn cikti;\n"
+      },
+      "id": "f75c041e-abdb-5d20-88af-fb3ec654677d",
+      "name": "KVKK süzgeci (§CC5)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        0
+      ],
+      "notes": "DERS DIŞI · kapı H (DKS §CC5 · §CD4): Split Out ile Append arasında; Validate Emails (hyPcJJpW) elle Lumrid adımıdır · ders (04) ekranı gXwejwAx/nlun6CvF eski adı gösterir; (03) New API adıyla okunur (m1-hat 14 Eki)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0e6551cb-b6b9-54c4-9419-aaded300b0ce",
+              "leftValue": "={{ $json.kayit }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b6758f43-dceb-5873-affa-ef7cce77c455",
+      "name": "If1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1580,
+        0
+      ],
+      "notes": "Süzgeç tüm kişileri elerse akış durmaz (pxc0C958 :4-6 dersi); işletme yine işaretlenir [TÜRETİLDİ]",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Edit Fields').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Edit Fields').first().json.sheet_hunter }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "place_id": "={{ $json.satir[\"place_id\"] }}",
+            "name": "={{ $json.satir[\"name\"] }}",
+            "formatted_address": "={{ $json.satir[\"formatted_address\"] }}",
+            "formatted_phone_number": "={{ $json.satir[\"formatted_phone_number\"] }}",
+            "website": "={{ $json.satir[\"website\"] }}",
+            "rating": "={{ $json.satir[\"rating\"] }}",
+            "user_ratings_total": "={{ $json.satir[\"user_ratings_total\"] }}",
+            "first name": "={{ $json.satir[\"first name\"] }}",
+            "last name": "={{ $json.satir[\"last name\"] }}",
+            "position": "={{ $json.satir[\"position\"] }}",
+            "seniority": "={{ $json.satir[\"seniority\"] }}",
+            "department": "={{ $json.satir[\"department\"] }}",
+            "linkedin": "={{ $json.satir[\"linkedin\"] }}",
+            "twitter": "={{ $json.satir[\"twitter\"] }}",
+            "phone number": "={{ $json.satir[\"phone number\"] }}",
+            "email address": "={{ $json.satir[\"email address\"] }}",
+            "confidence": "={{ $json.satir[\"confidence\"] }}",
+            "kaynak_url": "={{ $json.satir[\"kaynak_url\"] }}",
+            "toplama_tarihi": "={{ $json.satir[\"toplama_tarihi\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "place_id",
+              "displayName": "place_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "formatted_address",
+              "displayName": "formatted_address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "formatted_phone_number",
+              "displayName": "formatted_phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rating",
+              "displayName": "rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user_ratings_total",
+              "displayName": "user_ratings_total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first name",
+              "displayName": "first name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last name",
+              "displayName": "last name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "position",
+              "displayName": "position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seniority",
+              "displayName": "seniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedin",
+              "displayName": "linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "twitter",
+              "displayName": "twitter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone number",
+              "displayName": "phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email address",
+              "displayName": "email address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kaynak_url",
+              "displayName": "kaynak_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "toplama_tarihi",
+              "displayName": "toplama_tarihi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f760686f-5c0c-570f-819e-99d7d6c880d4",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1800,
+        -60
+      ],
+      "notes": "Ders gXwejwAx (19) Split & Save · 02-ALTYAZI-ASR-SES.txt:23 «Change the operation from update role to append role.» · :38-50 sütunlar (ad/sosyal/telefon BOŞ, §CD4) + confidence (AUsFQtPR :22) + §CC2 kaynak_url · toplama_tarihi",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "kayit"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "45c956f9-48bb-53d6-a1cf-c3b5372be3b3",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        -60
+      ],
+      "notes": "Ders nlun6CvF (20) Loop Items · 02-ALTYAZI-ASR-SES.txt:22 «So the workflow returns back to one item.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "id": "a7b13de0-5ce9-53e8-8907-717a754b0867",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        0
+      ],
+      "notes": "Ders pxc0C958 (21) No Emails Found! · 02-ALTYAZI-ASR-SES.txt:30 «And we put wait two seconds.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Edit Fields').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Edit Fields').first().json.sheet_name }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Hunter Search": "true",
+            "kurumsal_eposta_yok": "={{ $('KVKK süzgeci (§CC5)').all().some(i => i.json.kayit && i.json.satir['email address']) ? '' : 'true' }}",
+            "row_number": "={{ $('Loop Over Items').first().json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Hunter Search",
+              "displayName": "Hunter Search",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kurumsal_eposta_yok",
+              "displayName": "kurumsal_eposta_yok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "53fce66f-ec3f-5eb9-811c-d14defb1789b",
+      "name": "Update row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2460,
+        0
+      ],
+      "notes": "Ders nlun6CvF (20) Loop Items · 02-ALTYAZI-ASR-SES.txt:30 «Field to update, you want to set Hunter search to true.» · :28-29 row number Loop Over Items'tan · kurumsal_eposta_yok: DKS §CK1 (süzgeçten kurumsal kutu çıkmadıysa)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "id": "2138f045-619b-5444-8c62-aafb6a58cdc3",
+      "name": "Wait1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1140,
+        260
+      ],
+      "notes": "Ders pxc0C958 (21) No Emails Found! · 02-ALTYAZI-ASR-SES.txt:29 «So to fix this, you need to add a wait node before the Google Sheets update step.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Edit Fields').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Edit Fields').first().json.sheet_name }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Hunter Search": "not found",
+            "kurumsal_eposta_yok": "true",
+            "row_number": "={{ $('Loop Over Items').first().json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Hunter Search",
+              "displayName": "Hunter Search",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kurumsal_eposta_yok",
+              "displayName": "kurumsal_eposta_yok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "58b56228-a2a0-5620-be5f-968042320afa",
+      "name": "Update row in sheet1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1360,
+        260
+      ],
+      "notes": "Ders pxc0C958 (21) No Emails Found! · 02-ALTYAZI-ASR-SES.txt:21 «So set hunter search to not found.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "name"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "53a31410-b801-5e4e-a68c-7bf480b00834",
+      "name": "Aggregate1",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -200
+      ],
+      "notes": "Ders nlun6CvF (20) Loop Items · 02-ALTYAZI-ASR-SES.txt:33 «So once the full loop finishes, you want to aggregate one more time.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "sendTo": "",
+        "subject": "n8n get persons hunter complete",
+        "emailType": "text",
+        "message": "n8n get persons hunter complete",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "215cfb64-c150-5a5c-8c8f-6d25830a853f",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        920,
+        -200
+      ],
+      "notes": "Ders nlun6CvF (20) Loop Items · 02-ALTYAZI-ASR-SES.txt:35 «Send one email saying the process is completed.» · KAPALI: tamamlanma iletisi §CJ2 kapsamı dışında (yalnız hata bildirimi)",
+      "notesInFlow": true,
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hunter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hunter": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "KVKK süzgeci (§CC5)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KVKK süzgeci (§CC5)": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "ders": "AA Lean Mean Lead Finder (04)"
+  }
+}
