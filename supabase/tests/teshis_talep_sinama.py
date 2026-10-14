@@ -11,6 +11,8 @@ PREPARE/EXECUTE ile gerçek satırlarla, BEGIN … ROLLBACK içinde koşar (yan 
   6 · aynı uid ikinci teslim → talep yeniden güncellenmez (tekrar kapısı)
   7 · BOOKING_CANCELLED → randevu_zamani null, durum 'talep'
   8 · rızasız satır yazılamaz (riza_zamani NOT NULL) · e-postasız satır yazılamaz (K12)
+  9 · DKS §BM: Cal'a yalnız ad + e-posta gider → randevu TELEFONSUZ gelir; aynı e-posta (büyük/küçük harf farkıyla)
+      form + randevu = TEK lead · TEK talep, talep 'randevu' olur (yeni lead/talep 0)
 
   PGHOST_ARG="-h 127.0.0.1 -p 5499 -U postgres" python3 supabase/tests/teshis_talep_sinama.py recla_test
 Önce supabase/tests/calistir.sh ile şema kurulmuş olmalı.
@@ -51,9 +53,9 @@ def form(ad, tel, eposta, talep_json):
     return f"execute t({lit(ad)},{lit(tel)},{lit('TEST · S3 Kuaför')},{lit(eposta)},false,{lit(HAM)},{lit('https://recla.app/teshis')},{lit(talep_json)});"
 
 
-def cal(durum, olay, uid, start):
-    c = json.dumps({"uid": uid, "start": start, "attendee": {"email": "ayse@ornek.invalid"}})
-    return f"execute c({lit('ayse@ornek.invalid')},{lit('905550001107')},{lit(durum)},{lit(c)},{lit(olay)});"
+def cal(durum, olay, uid, start, eposta="ayse@ornek.invalid", tel="905550001107"):
+    c = json.dumps({"uid": uid, "start": start, "attendee": {"email": eposta}})
+    return f"execute c({lit(eposta)},{lit(tel)},{lit(durum)},{lit(c)},{lit(olay)});"
 
 
 def olc(ad, sql):
@@ -70,6 +72,7 @@ BEKLENEN = {
     "s6_olay": "1", "s6_son_zaman": "2026-10-20 09:00:00+00",
     "s7_son": "talep|NULL",
     "s8_riza": "23502", "s8_eposta": "23502",
+    "s9_lead": "1", "s9_talep": "1", "s9_durum": "randevu|2026-10-21 08:00:00+00",
 }
 
 sql = f"""\\set ON_ERROR_STOP on
@@ -129,6 +132,12 @@ insert into teshis_talepleri (owner_id, ad, soyad, telefon, isletme, sehir, sekt
 rollback to savepoint s8;
 select 's8_riza=' || :'s8a';
 select 's8_eposta=' || :'s8b';
+-- DKS §BM (14 Eki): Cal'a telefon gitmez → randevu yalnız e-postayla eşleşir; form + randevu = tek kayıt
+{form('Zeynep Ak', '+905550001111', 'zeynep@ornek.invalid', talep(ad='Zeynep', soyad='Ak', telefon='+905550001111', eposta='zeynep@ornek.invalid'))}
+{cal('booked', 'BOOKING_CREATED', 'uid-s9-1', '2026-10-21T08:00:00Z', eposta='Zeynep@Ornek.invalid', tel='')}
+{olc('s9_lead', "select count(*) from leads where lower(email)='zeynep@ornek.invalid'")}
+{olc('s9_talep', "select count(*) from teshis_talepleri where lower(eposta)='zeynep@ornek.invalid'")}
+{olc('s9_durum', "select durum || '|' || coalesce(randevu_zamani::text, 'NULL') from teshis_talepleri where lower(eposta)='zeynep@ornek.invalid'")}
 rollback;
 """
 
