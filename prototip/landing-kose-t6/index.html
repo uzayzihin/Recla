@@ -171,8 +171,8 @@ body.lp-menu-acik{overflow:hidden}
 }
 /* T6 bakış prototipi: büyük yuva cümle (aynı yazı ailesi, telefonda en çok 3 satır) · ████ üstünde not · tuş altı · şerit */
 .lp-baslik.lp-cumle{font-size:28px;line-height:1.12;letter-spacing:-.02em;max-width:340px}
-.lp-cumle ruby{ruby-position:over}
-.lp-cumle rt{ruby-align:start;white-space:nowrap;font-size:10px;font-weight:600;letter-spacing:.02em;color:var(--kapi);text-shadow:none}
+.lp-cumle .lp-bos{color:rgba(226,232,244,.18);text-shadow:none;letter-spacing:-.06em}
+.lp-bos-not{margin:4px 0 0;font-size:11px;line-height:1.3;color:var(--kapi)}
 .lp-tus-alt{margin:6px 0 0;font-size:12px;line-height:1.35;color:rgba(226,232,244,.45)}
 .lp-proto{flex:none;margin-right:44px;font-size:11px;line-height:1;color:var(--kapi);border:1px solid rgba(255,209,128,.35);border-radius:999px;padding:5px 9px;white-space:nowrap;pointer-events:none}
 #lp-panel .lp-adim-c{margin:0 0 6px;color:var(--yazi)}
@@ -184,8 +184,9 @@ body.lp-menu-acik{overflow:hidden}
 #lp-panel .lp-sinir li{padding:10px 0;border-bottom:1px solid var(--cizgi);font-size:15px;line-height:1.4;color:var(--yazi)}
 #lp-panel .lp-kimlik{margin-top:20px;color:var(--yazi)}
 #lp-panel .lp-kimlik+.lp-git{margin-top:24px}
-/* tuş 0 px oynasın: canlı satırlar veri gelince satır kırıyor ve tuşu yukarı itiyordu (landing-kose'de 35 px); her satır sabit iki satır yüksekliği */
-.sb-satirlar>div{height:calc(2 * 1.35em);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+/* tuş 0 px oynasın: PR #181 yolu — sahne.js metninin aynısı görünmez yer tutar (sabit yükseklik boş satır bırakıyordu) */
+.sb-yt{visibility:hidden;font-style:normal}
+@media (max-width:340px){.sb-satirlar>div:first-child{min-height:2.7em}}
 @media (min-width:992px){.lp-baslik.lp-cumle{font-size:40px;max-width:560px}.sb-bas:has(.lp-cumle){max-width:560px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* deneme: tuş köşesi iPhone kasası gibi (sürekli eğri; desteklemeyen tarayıcıda 14 px yuvarlak) */
@@ -208,7 +209,8 @@ body.lp-menu-acik{overflow:hidden}
       </div>
       <div class="sb-bas">
         <h1 class="lp-ust">BOŞ TALEP FAZLA MI?</h1>
-        <p class="lp-baslik lp-cumle">30 günde müşterinle <ruby>████<rt>ilk ölçümden sonra</rt></ruby> görüşme hedefi; birlikte ölçeriz.</p>
+        <p class="lp-baslik lp-cumle">30 günde müşterinle <span class="lp-bos">████</span> görüşme hedefi; birlikte ölçeriz.</p>
+        <p class="lp-bos-not">████ = ilk ölçümden sonra gelecek sayı · bakış prototipi</p>
         <p class="lp-birim" style="margin:2px 0 0">Müşterini bulur, yazar, görüştürürüz.</p>
         <span class="lp-bag" id="lp-bag">Recla Beyni · kayıtlar okunuyor…</span>
         <p id="lp-alt" style="margin:8px 0 0;font-size:15px;line-height:1.4;color:var(--soluk);max-width:300px">Talep herkese gider; biz talep beklemeden müşterine yazarız.</p>
@@ -223,9 +225,9 @@ body.lp-menu-acik{overflow:hidden}
         <div class="sb-cubuk"><div id="sb-tekrar-c"></div></div>
       </div>
       <div class="sb-satirlar">
-        <div><span class="sb-i" style="background:var(--mavi)"></span><b>Son 60 dk</b> · <span id="sb-son60">—</span></div>
-        <div id="sb-kapi"><span class="sb-i"></span><b>Onay kapısı</b> · sen onaylamadan gitmez <span id="sb-kapi-son"></span></div>
-        <div id="sb-para" data-yandi="0"><span class="sb-i"></span><b>MONEY IN</b> · <span id="sb-para-y">—</span></div>
+        <div><span class="sb-i" style="background:var(--mavi)"></span><b>Son 60 dk</b> · <span id="sb-son60"><i class="sb-yt">      olay ·    robot şu an koşuyor</i></span></div>
+        <div id="sb-kapi"><span class="sb-i"></span><b>Onay kapısı</b> · sen onaylamadan gitmez <span id="sb-kapi-son"><i class="sb-yt">son insan onayı    sa önce</i></span></div>
+        <div id="sb-para" data-yandi="0"><span class="sb-i"></span><b>MONEY IN</b> · <span id="sb-para-y"><i class="sb-yt">gelir defterinde   satır · ödül ışığı yalnız gerçek ödemede yanar</i></span></div>
       </div>
       <div class="sb-ipucu">bir robota dokun: adı ve son hareketi · sürükle: döndür</div>
     </div>
