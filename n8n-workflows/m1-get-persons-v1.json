@@ -1,0 +1,1409 @@
+{
+  "name": "3. GET PERSONS V1",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## TEST EDİLMEDİ (canlı)\nm1 ders yolu 2-c · 14 Eki. Canlı n8n'e içe aktarma, credential, etkinleştirme YOK (fiş 20261014-1851-m1-ders-yolu-2-c). Sınama ağsız: test/m1-kisi-akisi.test.mjs.\n\n**KVKK (DKS §CC · §CD4):** Sheets'e yalnız şirket bilgisi + kurumsal kutu + ünvan. Kişi adı ve sosyal hesap sütunları açık ama BOŞ. Yapay zekâya ve Brave'e kişi adı gitmez.\n\n**Validate Emails (ders (22) hyPcJJpW):** n8n düğümü değil, elle Lumrid CSV yüklemesi; §CC5 süzgeci Sheets'e yazmadan önceki Code düğümünde, yani ondan önce.\n\n**Ders tuvalinde olup eklenmeyen:** 'Edit Fields1' ve 'Replace Me' (ders (20) ekranında görünür, alanları altyazı ve ekranda yok ████) · OpenRouter (ryjrcXJl :22, §CG3/§CJ2 izinli listede yok) · OpenAI (Paid) (§CD5).",
+        "width": 620,
+        "height": 420
+      },
+      "id": "770df48b-5663-50ab-96ab-f7b82d3b1d39",
+      "name": "Not: TEST EDİLMEDİ",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Ders (04) Finding Persons · 23 ders → düğüm/ayar (DKS §CJ1)\n(01) Persons Of Interest RrKYCERP → iki akışın iskeleti · Schedule Trigger 07:00\n(02) An Introduction To Brave Search LyCrx7gN → Brave Search (topluluk düğümü @brave/n8n-nodes-brave-search; hesap + kart kullanıcıda)\n(03) Gemini, Again NtXbGkxC → elle yöntem (düğüm yok); istem kuralları ajan sistem mesajında\n(04) Gemini API e2KAqtTt → Get row(s) in sheet · Limit · Brave sorgu biçimi · Gemini credential (kullanıcı)\n(05) AI Agent Tools yLxfDBlY → AI Agent + Google Gemini Chat Model (0.3) + Brave Search aracı\n(06) Output JSON Parse s1OxGhF7 → Code in JavaScript (+ kisi.py önek onarımı)\n(07) Spreadsheets Are An Automaters Best Friend bWjGOn7s → Append row in sheet (kişi sayfası, KVKK sütunları boş)\n(08) Gemini Node HD5gOdii → kurulmadı: ders bunu AI Agent'a seçenek gösterir, (11)-(15) son tuvali AI Agent ile sürer\n(09) Batch runs cYcwbfsJ → Loop Over Items batch 1 + Wait 17 sn\n(10) Gmail xywUHx7S → Get row(s) in sheet hata çıkışı → Send a message4 (kapalı, §CJ2 alıcı ölçülmedi)\n(11) Multiple Models Part 1 Op5c8c3o → Limit + If (0 öğe) · Switch · AI Agent2 · Stop and Error\n(12) Multiple Models Part 2 HGrVMaJI → Edit Fields max_items\n(13) SerpAPI BRhkHwj5 → SerpAPI aracı (ücretsiz katman, §CJ2)\n(14) Google Sheets Multi Runs huMFdaeg → 'Person Searched?' filtresi + Update row in sheet\n(15) Multi AI Agent Options ryjrcXJl → web_search_count 5 · tek araç düğümü iki ajanda · Aggregate1 (OpenRouter yok, §CJ2)\n(16) OpenAI API (Paid) YV7bVCQO → UYGULANMAZ (§CD5 para)\n(17) An Introduction To Hunter.io fvDX7w77 → elle Bulks (düğüm yok); hesap kullanıcıda, 50 kredi/ay\n(18) Hunter.io & n8n AUsFQtPR → GET PERSONS - HUNTER: Edit Fields · Get row(s) 'Hunter Search' · Limit · Hunter\n(19) Split & Save gXwejwAx → Split Out · Append row in sheet (Hunter sayfası)\n(20) Loop Items nlun6CvF → Loop Over Items · Aggregate · Update row in sheet true · Aggregate1\n(21) No Emails Found! pxc0C958 → If emails.length > 0 · Wait 2 sn · Update row in sheet1 'not found'\n(22) Validate Emails hyPcJJpW → elle Lumrid CSV (düğüm yok); §CC5 KVKK süzgeci Sheets'e yazmadan ÖNCE\n(23) Money Printer Go Brrr HodNXn88 → kapanış dersi (düğüm yok)",
+        "width": 760,
+        "height": 560
+      },
+      "id": "10b4b85c-860d-5642-a0a5-f634a4e71e94",
+      "name": "Ders haritası (04)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        300,
+        -620
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0c4e1489-08f9-577e-a897-688ea4d24d59",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        0
+      ],
+      "notes": "Ders e2KAqtTt (04) Gemini API · 02-ALTYAZI-ASR-SES.txt:4 «For now, we'll trigger the workflow manually.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "26760343-be3b-56e2-bed6-bc25de356846",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -400,
+        200
+      ],
+      "notes": "Ders RrKYCERP (01) Persons Of Interest · 02-ALTYAZI-ASR-SES.txt:13 «for example every day at 7am.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "723704a7-541b-5bc9-b50e-a9ebf8bbe873",
+              "name": "max_items",
+              "value": 40,
+              "type": "number"
+            },
+            {
+              "id": "b3824466-31e9-5936-b58e-55d52b202227",
+              "name": "web_search_count",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "09436d48-d2e1-58c7-a20a-1d53fdb10dda",
+              "name": "spreadsheet_id",
+              "value": "████",
+              "type": "string"
+            },
+            {
+              "id": "78a158f1-4d7e-5ba0-a928-3d4853bfbe29",
+              "name": "sheet_name",
+              "value": "████",
+              "type": "string"
+            },
+            {
+              "id": "27ab7135-2be4-5030-8521-5abce11353a6",
+              "name": "sheet_persons",
+              "value": "████",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c95f9704-f49a-529e-a98d-a06bbd4e59f0",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -180,
+        100
+      ],
+      "notes": "Ders HGrVMaJI (12) Multiple Models Part 2 · 02-ALTYAZI-ASR-SES.txt:4 «Create a variable called max items.» · web_search_count: ryjrcXJl (15) :39 «Web Search Count equals 5 and the type is number.» · spreadsheet_id/sheet_name: AUsFQtPR (18) :34-36 · ████ = kullanıcının Sheets kimliği (hesap işi)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Edit Fields').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Edit Fields').first().json.sheet_name }}"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Person Searched?",
+              "lookupValue": ""
+            }
+          ]
+        }
+      },
+      "id": "5553e323-e69e-5ea9-a3af-104f0d8f6d28",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        40,
+        100
+      ],
+      "notes": "Ders huMFdaeg (14) Google Sheets Multi Runs · 02-ALTYAZI-ASR-SES.txt:6 «add a filter, person searched is empty.» · sütun ekranda 'Person Searched?' · işletme sayfası ders (03) / 2-b akışı · hata çıkışı: xywUHx7S (10)",
+      "notesInFlow": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "",
+        "subject": "n8n find persons error please check",
+        "emailType": "text",
+        "message": "n8n find persons error please check",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1de5ab3e-30fc-561d-91f8-1fe720815c42",
+      "name": "Send a message4",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        300
+      ],
+      "notes": "Ders xywUHx7S (10) Gmail · 02-ALTYAZI-ASR-SES.txt:4 «Go to settings, under on error, select continue, pass item to error output.» · KAPALI: §CJ2 hata bildirimi izinli, alıcı = Recla'nın kendi kutusu, adres ölçülmedi ████ (§CG2)",
+      "notesInFlow": true,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "maxItems": "={{ $('Edit Fields').first().json.max_items }}"
+      },
+      "id": "5e05b386-e396-5e9c-aab3-888f244020a3",
+      "name": "Limit",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        260,
+        100
+      ],
+      "notes": "Ders Op5c8c3o (11) Multiple Models Part 1 · 02-ALTYAZI-ASR-SES.txt:36 «and set it to max items equals 40.» · değer Edit Fields'tan: HGrVMaJI (12) :8",
+      "notesInFlow": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b5c60fbc-a816-5b1f-9ea1-ebf33d484a6e",
+              "leftValue": "={{ $input.all().filter(i => Object.keys(i.json).length > 0).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c7946afb-8f05-58bf-83a8-ab0ef25b3e97",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        100
+      ],
+      "notes": "Ders Op5c8c3o (11) Multiple Models Part 1 · 02-ALTYAZI-ASR-SES.txt:42 «Condition, length greater than zero.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "sendTo": "",
+        "subject": "n8n find persons no items found after daily limit",
+        "emailType": "text",
+        "message": "n8n find persons no items found after daily limit",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "215cfb64-c150-5a5c-8c8f-6d25830a853f",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        700,
+        300
+      ],
+      "notes": "Ders Op5c8c3o (11) Multiple Models Part 1 · 02-ALTYAZI-ASR-SES.txt:44 «If false, send yourself an email.» · KAPALI: §CJ2 hata bildirimi izinli, alıcı = Recla'nın kendi kutusu, adres ölçülmedi ████ (§CG2)",
+      "notesInFlow": true,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "2790876e-5de6-5d5b-8939-e9023e2b4ecf",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        700,
+        80
+      ],
+      "notes": "Ders Op5c8c3o (11) Multiple Models Part 1 · 02-ALTYAZI-ASR-SES.txt:9 «After the limit node, add a loop node, batch size one.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Company name: {{ (v => (v && typeof v === 'object') ? v.text : (String(v ?? '').startsWith('{') ? (JSON.parse(v).text ?? v) : v))($('Loop Over Items').item.json.displayName) }}\nWebsite: {{ $('Loop Over Items').item.json.websiteUri }}\nDescription: {{ $('Loop Over Items').item.json.formattedAddress }}",
+        "options": {
+          "systemMessage": "You are an expert researcher. The goal is to find the decision makers (owner, founder, CEO, director, partner, general manager) of the business given by the user. You can use the web search tool to research.\nYou have access to multiple web search tools. If one fails, use the next available tool to search the web for the required information. Search queries contain only the company name, its website and role words (owner, CEO, director); never a person's name.\nKVKK rules (Turkish data protection law; these override everything else):\n- name: always NA. Do not output any person's name.\n- title: the decision maker's job title.\n- name_source_url: the URL of a page on the company's OWN website where this person's name and title are published by the company, otherwise NA.\n- email: only a corporate role mailbox of the company on its own domain (info@, sales@, contact@ …), otherwise NA. Never a personal email.\n- linkedin, instagram, twitter, facebook: NA (personal social accounts are not collected).\nOutput must be structured and consistent every time. If any detail is missing, output NA. Always return the same structure. Do not include any extra text. Output JSON only, wrapped in triple backticks with json:\n{\"company_name\": \"...\", \"persons\": [{\"name\": \"NA\", \"title\": \"...\", \"email\": \"...\", \"linkedin\": \"NA\", \"instagram\": \"NA\", \"twitter\": \"NA\", \"facebook\": \"NA\", \"name_source_url\": \"...\"}]}"
+        }
+      },
+      "id": "61216934-cbdb-5f27-b898-b8868476809a",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        920,
+        60
+      ],
+      "notes": "Ders yLxfDBlY (05) AI Agent Tools · 02-ALTYAZI-ASR-SES.txt:30 «The goal is to find decision makers, owners, CEO, director.» · KVKK: ad/kişisel e-posta/sosyal istenmez (§CC1-CC2); kullanıcı istemi ders :26 (şirket adı · site · açıklama; Places'te açıklama yok → adres [TÜRETİLDİ]); onError=continueRegularOutput: Op5c8c3o (11) :60 · ders (04) ekranı gXwejwAx/nlun6CvF eski adı gösterir; (03) New API adıyla okunur (m1-hat 14 Eki)",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "d581905b-0ec7-55cd-aff8-2a3c93a54385",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        880,
+        280
+      ],
+      "notes": "Ders yLxfDBlY (05) AI Agent Tools · 02-ALTYAZI-ASR-SES.txt:22 «Set the temperature to 0.3.» · model: Op5c8c3o (11) :86-87 agent one 2.5 Flash Lite, agent two 2.5 Flash",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Company name: {{ (v => (v && typeof v === 'object') ? v.text : (String(v ?? '').startsWith('{') ? (JSON.parse(v).text ?? v) : v))($('Loop Over Items').item.json.displayName) }}\nWebsite: {{ $('Loop Over Items').item.json.websiteUri }}\nDescription: {{ $('Loop Over Items').item.json.formattedAddress }}",
+        "options": {
+          "systemMessage": "You are an expert researcher. The goal is to find the decision makers (owner, founder, CEO, director, partner, general manager) of the business given by the user. You can use the web search tool to research.\nYou have access to multiple web search tools. If one fails, use the next available tool to search the web for the required information. Search queries contain only the company name, its website and role words (owner, CEO, director); never a person's name.\nKVKK rules (Turkish data protection law; these override everything else):\n- name: always NA. Do not output any person's name.\n- title: the decision maker's job title.\n- name_source_url: the URL of a page on the company's OWN website where this person's name and title are published by the company, otherwise NA.\n- email: only a corporate role mailbox of the company on its own domain (info@, sales@, contact@ …), otherwise NA. Never a personal email.\n- linkedin, instagram, twitter, facebook: NA (personal social accounts are not collected).\nOutput must be structured and consistent every time. If any detail is missing, output NA. Always return the same structure. Do not include any extra text. Output JSON only, wrapped in triple backticks with json:\n{\"company_name\": \"...\", \"persons\": [{\"name\": \"NA\", \"title\": \"...\", \"email\": \"...\", \"linkedin\": \"NA\", \"instagram\": \"NA\", \"twitter\": \"NA\", \"facebook\": \"NA\", \"name_source_url\": \"...\"}]}"
+        }
+      },
+      "id": "9e08db97-6a0d-5c7e-a6aa-97ecdf6f59e2",
+      "name": "AI Agent2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        1580,
+        460
+      ],
+      "notes": "Ders yLxfDBlY (05) AI Agent Tools · 02-ALTYAZI-ASR-SES.txt:30 «The goal is to find decision makers, owners, CEO, director.» · KVKK: ad/kişisel e-posta/sosyal istenmez (§CC1-CC2); kullanıcı istemi ders :26 (şirket adı · site · açıklama; Places'te açıklama yok → adres [TÜRETİLDİ]); onError=continueRegularOutput: Op5c8c3o (11) :60 · ders (04) ekranı gXwejwAx/nlun6CvF eski adı gösterir; (03) New API adıyla okunur (m1-hat 14 Eki)",
+      "notesInFlow": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "a10acb4b-146e-527b-bb2c-d0a9f5185f69",
+      "name": "Google Gemini Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        680
+      ],
+      "notes": "Ders yLxfDBlY (05) AI Agent Tools · 02-ALTYAZI-ASR-SES.txt:22 «Set the temperature to 0.3.» · model: Op5c8c3o (11) :86-87 agent one 2.5 Flash Lite, agent two 2.5 Flash",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "web",
+        "query": "=\"{{ (v => (v && typeof v === 'object') ? v.text : (String(v ?? '').startsWith('{') ? (JSON.parse(v).text ?? v) : v))($('Loop Over Items').item.json.displayName) }}\" owner CEO director",
+        "count": "={{ $('Edit Fields').first().json.web_search_count }}"
+      },
+      "id": "009e0a28-c853-5519-928d-5e4e7865d2eb",
+      "name": "Brave Search",
+      "type": "@brave/n8n-nodes-brave-search.braveSearchTool",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        300
+      ],
+      "notes": "Ders e2KAqtTt (04) Gemini API · 02-ALTYAZI-ASR-SES.txt:15 «Our search format will be the company's name in quotes to force an exact match,» · araç: yLxfDBlY (05) :6 · sorgu modele bırakılmadı (§CC2: dış servise kişi adı gitmez) · count: ryjrcXJl (15) :40-41 · paket @brave/n8n-nodes-brave-search 1.1.8 (ders (02) ekranı; işlem 'web', parametre query/count paketten ölçüldü; araç tipi 'braveSearchTool' n8n usableAsTool adlandırması [TÜRETİLDİ]) · ders (04) ekranı gXwejwAx/nlun6CvF eski adı gösterir; (03) New API adıyla okunur (m1-hat 14 Eki)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "295bff90-03a5-579a-be34-0f11a1336ad2",
+      "name": "SerpAPI",
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        300
+      ],
+      "notes": "Ders BRhkHwj5 (13) SerpAPI · 02-ALTYAZI-ASR-SES.txt:15 «click the plus icon and search for SERP API.» · :5 ücretsiz katman 250/ay (§CJ2) · tek düğüm iki ajanda: ryjrcXJl (15) :51-52 · sorguyu model yazar: kişi adı yasağı sistem mesajında (§CC2), araçta zorlanamaz ████",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4c219076-9260-548b-b92c-1f385e819a9e",
+                    "leftValue": "={{ String($json.output ?? '').trim() }}",
+                    "rightValue": "^(```json|\\{|\\[)",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "all good"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dbbe98c3-21a5-55bc-a2a7-3120a41055a5",
+                    "leftValue": "={{ String($json.output ?? $json.error ?? '') }}",
+                    "rightValue": "too many requests",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "too many"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Fallback"
+        }
+      },
+      "id": "04738aea-aaf5-538a-88ca-604661fa6898",
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1240,
+        60
+      ],
+      "notes": "Ders Op5c8c3o (11) Multiple Models Part 1 · 02-ALTYAZI-ASR-SES.txt:63 «So add a switch node after agent one,» · :65-77 all good · too many · fallback",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cced37a1-3bcd-5d56-bc53-46006d1b6216",
+                    "leftValue": "={{ String($json.output ?? '').trim() }}",
+                    "rightValue": "^(```json|\\{|\\[)",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "all good"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "55670a9e-fd62-5905-8d3a-483fd607495b",
+                    "leftValue": "={{ String($json.output ?? $json.error ?? '') }}",
+                    "rightValue": "too many requests",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "too many"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Fallback"
+        }
+      },
+      "id": "1bd5e51a-16cb-5ea1-ae25-0a60457dd67c",
+      "name": "Switch2",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1900,
+        460
+      ],
+      "notes": "Ders Op5c8c3o (11) Multiple Models Part 1 · 02-ALTYAZI-ASR-SES.txt:84 «Now you want to replicate the exact same structure under agent two.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "sendTo": "",
+        "subject": "n8n find persons agent one failed",
+        "emailType": "text",
+        "message": "n8n find persons agent one failed",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "abf3a6f2-6f90-5e36-8caa-a03dcf7d56c3",
+      "name": "Send a message1",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1460,
+        300
+      ],
+      "notes": "Ders Op5c8c3o (11) Multiple Models Part 1 · 02-ALTYAZI-ASR-SES.txt:80 «Subject, NAN, find persons, agent one failed.» · KAPALI: §CJ2 hata bildirimi izinli, alıcı = Recla'nın kendi kutusu, adres ölçülmedi ████ (§CG2)",
+      "notesInFlow": true,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "errorMessage": "Agent one failed for some reason, please check."
+      },
+      "id": "c0d0047b-016e-543a-90d9-a7c57e122870",
+      "name": "Stop and Error",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        300
+      ],
+      "notes": "Ders Op5c8c3o (11) Multiple Models Part 1 · 02-ALTYAZI-ASR-SES.txt:78 «Agent one failed for some reason, please check.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "sendTo": "",
+        "subject": "n8n find persons agent two failed",
+        "emailType": "text",
+        "message": "n8n find persons agent two failed",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f83a90b5-efba-5046-acbd-e97bb39d5b75",
+      "name": "Send a message2",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2120,
+        660
+      ],
+      "notes": "Ders Op5c8c3o (11) Multiple Models Part 1 · 02-ALTYAZI-ASR-SES.txt:91 «Fallback error, email, and stop.» · KAPALI: §CJ2 hata bildirimi izinli, alıcı = Recla'nın kendi kutusu, adres ölçülmedi ████ (§CG2)",
+      "notesInFlow": true,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "errorMessage": "Agent two failed (too many requests or unexpected output), please check."
+      },
+      "id": "f1594622-e230-5933-b96d-f23f9ec3f0ab",
+      "name": "Stop and Error1",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        660
+      ],
+      "notes": "Ders Op5c8c3o (11) Multiple Models Part 1 · 02-ALTYAZI-ASR-SES.txt:94 «Both models are blocked, so we stop and notify ourselves.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ders (06) Output JSON Parse · s1OxGhF7 ASR:5-9: ajan çıktısı JSON görünümlü metindir, Code düğümü (JavaScript) onu\n// alanlara çevirir; birden çok kişi = birden çok öğe (ASR:32). Biçim her zaman aynı anahtarlar (ASR:24, 40-42).\n// + kisi.py ÖNEK BAĞLAMA ONARIMI taşındı (DKS §CD3 · §CF3; P3-01b SONUC.md:22, Python yedek: kisi.py:123):\n//   Python'da önek yedeği \"yalnız tek aday varsa\" bağlıyordu. Bu akışta her döngü turunda TEK işletme var (ders (11)\n//   Op5c8c3o ASR:9 batch size one), yani önek yedeği her zaman tek adaya düşer ve P3-01b'nin kırmızı örneği\n//   (ortak önekli iki işletme: \"Diş Hekimi Örnek İki\" kişisi \"Diş Hekimi Örnek Bir\" satırına) geri gelir. Bu yüzden burada önek yedeği YOK:\n//   modelin şirket adı ya boştur/NA (tek işletme sorulduğu için bağlanır) ya da katlanmış hâli işletme adına BİREBİR eşittir.\n//   Başka her ad → bağlanmaz [TÜRETİLDİ: tek adaylı bağlamada önek kanıt değildir].\nconst isletme = $('Loop Over Items').first().json;\n// İşletme adı Places API (New) displayName (nesne / JSON metni / düz metin; ders (04) ekranı eski 'name' adını gösterir, (03) New API adıyla okunur)\nconst isletmeAdi = ((v) => { if (v && typeof v === \"object\") return String(v.text ?? \"\"); const s = String(v ?? \"\").trim();\n  if (s.startsWith(\"{\")) { try { return String(JSON.parse(s).text ?? s); } catch (e) { return s; } } return s; })(isletme.displayName);\nconst ham = String(($input.first().json || {}).output ?? \"\");\nfunction jsonCek(s) {\n  const m = s.match(/```(?:json)?\\s*([\\s\\S]*?)```/);\n  const govde = (m ? m[1] : s).trim();\n  const i = govde.search(/[\\[{]/);\n  if (i < 0) return null;\n  const j = Math.max(govde.lastIndexOf(\"}\"), govde.lastIndexOf(\"]\"));\n  try { return JSON.parse(govde.slice(i, j + 1)); } catch (e) { return null; }\n}\nconst norm = (s) => String(s ?? \"\").normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\").replace(/ı/g, \"i\").toLowerCase().replace(/[^a-z0-9]+/g, \"\");\nconst NA = (v) => { const s = String(v ?? \"\").trim(); return (!s || /^(na|n\\/a|none|null|-|yok)$/i.test(s)) ? \"NA\" : s; };\nconst veri = jsonCek(ham);\nconst kayitlar = Array.isArray(veri) ? veri : (veri ? [veri] : []);\nconst cikti = [];\nlet baska = 0;\nfor (const k of kayitlar) {\n  const sirket = NA(k.company_name);\n  const bagli = sirket === \"NA\" || norm(sirket) === norm(isletmeAdi);\n  if (!bagli) { baska++; continue; }\n  for (const p of (Array.isArray(k.persons) ? k.persons : [])) {\n    cikti.push({ json: { company_name: isletmeAdi, name: NA(p.name), title: NA(p.title), email: NA(p.email),\n      linkedin: NA(p.linkedin), instagram: NA(p.instagram), twitter: NA(p.twitter), facebook: NA(p.facebook),\n      name_source_url: NA(p.name_source_url) } });\n  }\n}\nif (!cikti.length) return [{ json: { _bos: true, _sebep: veri === null ? \"json_cozulemedi\" : (baska ? \"baska_isletme\" : \"kisi_yok\") } }];\nreturn cikti;\n"
+      },
+      "id": "bfe51098-cab2-5039-8756-59297e6aeaae",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2120,
+        60
+      ],
+      "notes": "Ders s1OxGhF7 (06) Output JSON Parse · 02-ALTYAZI-ASR-SES.txt:9 «is to use a code node with JavaScript.» · + kisi.py önek bağlama onarımı (P3-01b, DKS §CD3) · ders (04) ekranı gXwejwAx/nlun6CvF eski adı gösterir; (03) New API adıyla okunur (m1-hat 14 Eki)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- §CC5 KVKK SÜZGECİ ÇEKİRDEĞİ (iki akışta BİREBİR aynı; eşitliği ve uyum.js ile aynılığı test/m1-kisi-akisi.test.mjs kilitler) ----\n// DKS §CC1/§CC5 (20261012-DKS-SEF-KARARLARI-VE-SIRA.md): yalnız şirket bilgisi + kurumsal kutu + ünvan. Kişisel e-posta\n// (gmail · hotmail · outlook · yahoo · yandex · icloud …) ya da yerel kısmı ad/soyad içeren adres → RET. Kişi adı ve sosyal\n// hesap Sheets'e YAZILMAZ (§CD4: sütun açık, değer boş). Ad yalnız şirketin kendi sitesinde yayımlanmışsa kaynak URL'si tutulur\n// (adın kendisi değil, §CC2 en az veri). Kapı H dersi ezer: ders (04) kişiye yazmayı öğretir, Türk hukuku derste yok.\n// Kurallar ürünün kanonik kopyası: supabase/functions/claude-proxy/uyum.js KURUMSAL_KUTULAR · kvkkFiltresi · KISISEL_POSTA_ALANLARI.\nconst KURUMSAL_KUTULAR = [\n  \"info\", \"bilgi\", \"iletisim\", \"iletişim\", \"satis\", \"satış\", \"sales\",\n  \"destek\", \"support\", \"contact\", \"merhaba\", \"hello\", \"office\", \"ofis\",\n  \"siparis\", \"sipariş\", \"order\", \"ihracat\", \"export\", \"pazarlama\", \"marketing\",\n  \"muhasebe\", \"finans\", \"admin\", \"kurumsal\", \"toptan\", \"bayi\",\n];\nconst KISISEL_POSTA_ALANLARI = [\n  \"gmail.com\", \"googlemail.com\", \"hotmail.com\", \"hotmail.com.tr\", \"outlook.com\",\n  \"outlook.com.tr\", \"live.com\", \"msn.com\", \"windowslive.com\", \"yahoo.com\",\n  \"yahoo.com.tr\", \"ymail.com\", \"icloud.com\", \"me.com\", \"mac.com\", \"aol.com\",\n  \"yandex.com\", \"yandex.com.tr\", \"yandex.ru\", \"mail.ru\", \"gmx.com\", \"gmx.net\",\n  \"gmx.de\", \"web.de\", \"proton.me\", \"protonmail.com\", \"mynet.com\", \"superonline.com\",\n  \"ttmail.com\",\n];\n// Recla/CLAUDE.md §2: karşılaştırma katlaması; İ · I · i · ı hepsi \"i\", aksan silinir.\nfunction trKatla(metin) {\n  return String(metin ?? \"\").normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\").replace(/ı/g, \"i\").toLowerCase();\n}\nconst KURUMSAL_KATLI = [...new Set(KURUMSAL_KUTULAR.map(trKatla))];\nfunction kvkkFiltresi(email) {\n  const e = trKatla(String(email ?? \"\").trim());\n  if (!e || !e.includes(\"@\")) return { kabul: false, sebep: \"geçersiz adres\", yerel: \"\" };\n  const yerel = e.split(\"@\")[0];\n  const parcali = /^[a-zçğıöşü]+[._-][a-zçğıöşü]+/i.test(yerel);\n  const kurumsal = KURUMSAL_KATLI.some((k) => yerel === k || yerel.startsWith(k + \".\") || yerel.startsWith(k + \"-\") || yerel.startsWith(k + \"_\"));\n  if (kurumsal) return { kabul: true, sebep: \"kurumsal rol kutusu\", yerel };\n  if (parcali) return { kabul: false, sebep: \"kişisel görünüyor (ad.soyad kalıbı) — KVKK\", yerel };\n  return { kabul: false, sebep: \"kurumsal rol kutusu değil — KVKK (kişi adına kayıtlı olabilir)\", yerel };\n}\n// §CC5: ücretsiz posta alan adı → RET (kurumsal önekli olsa bile: info@gmail firmanın kendi kutusu değil);\n// yerel kısım bilinen ad/soyadı içeriyorsa → RET (info.ahmet@ gibi); sonra kvkkFiltresi.\nfunction cc5(email, adlar) {\n  const e = trKatla(String(email ?? \"\").trim());\n  if (!e || e === \"na\" || !e.includes(\"@\")) return { kabul: false, sebep: \"adres yok\" };\n  const [yerel, alan] = [e.slice(0, e.lastIndexOf(\"@\")), e.slice(e.lastIndexOf(\"@\") + 1)];\n  if (KISISEL_POSTA_ALANLARI.includes(alan)) return { kabul: false, sebep: \"ücretsiz posta sağlayıcısı — §CC5\" };\n  for (const ad of (adlar || []).map(trKatla).map((x) => x.replace(/[^a-z]/g, \"\")).filter((x) => x.length >= 3)) {\n    if (yerel.replace(/[^a-z]/g, \"\").includes(ad)) return { kabul: false, sebep: \"yerel kısım kişi adı içeriyor — §CC5\" };\n  }\n  const r = kvkkFiltresi(e);\n  return { kabul: r.kabul, sebep: r.sebep };\n}\n// Ad kaynağı yalnız şirketin KENDİ alan adında (www. ve alt alan adı dahil, nokta sınırıyla) ise tutulur (§CC1).\nconst hostYalin = (h) => String(h ?? \"\").trim().toLowerCase().replace(/^www\\./, \"\");\nfunction kendiSitesi(uri, website) {\n  let h, k;\n  try { h = hostYalin(new URL(uri).hostname); } catch (e) { return false; }\n  try { k = hostYalin(new URL(/^https?:\\/\\//i.test(String(website)) ? website : \"https://\" + website).hostname); } catch (e) { return false; }\n  return k !== \"\" && (h === k || h.endsWith(\".\" + k));\n}\n// İşletme sekmesi Places API (New) adlarıyla (m1-hat kararı 14 Eki · 2-b şema dosyası): displayName nesnedir ({text, languageCode});\n// Sheets hücresine nasıl yazıldığı canlıda ölçülmedi ████ → nesne, JSON metni ya da düz metin kabul edilir.\nfunction adMetni(v) {\n  if (v && typeof v === \"object\") return String(v.text ?? \"\");\n  const s = String(v ?? \"\").trim();\n  if (s.startsWith(\"{\")) { try { const o = JSON.parse(s); return String(o.text ?? s); } catch (e) { return s; } }\n  return s;\n}\nconst bos = (v) => { const s = String(v ?? \"\").trim(); return !s || /^(na|n\\/a|none|null|-|yok)$/i.test(s); };\n// ---- çekirdek sonu ----\n\n// KVKK süzgeci (§CC5) · GET PERSONS V1 · ders dışı düğüm (kapı H): \"Code in JavaScript\" (Output JSON Parse) ile\n// \"Append row in sheet\" arasında. Ders (22) Validate Emails bir n8n düğümü değil (elle Lumrid CSV yüklemesi, hyPcJJpW\n// ASR:23-26); süzgeç bu yüzden Sheets'e yazmadan ÖNCE, yani Validate Emails'ten de önce koşar (DKS §CD4).\n// İşletme alanları Places API (New) adlarıyla: ders (04) ekranı bWjGOn7s eski sekmeyi gösterir; (03) New API adıyla okunur.\n// Çıktı: geçen her kişi için { kayit: true, satir: {Sheets sütunları} }; hiç satır kalmazsa tek { kayit: false } (akış durmasın:\n// ders (21) pxc0C958 ASR:4-6 \"the split out did not run, the workflow stopped, and the spreadsheet was never updated\").\nconst isletme = $('Loop Over Items').first().json;\nconst tarih = new Date().toISOString().slice(0, 10);\n// ders (07) bWjGOn7s ASR:22-24: \"+\" ile başlayan telefon Sheets'te formül sanılır → metin olarak zorla\nconst metin = (v) => { const s = String(v ?? \"\").trim(); return /^[=+@-]/.test(s) ? \"'\" + s : s; };\nconst cikti = [];\nlet elenen = 0;\nfor (const it of $input.all()) {\n  const p = it.json || {};\n  if (p._bos) continue;\n  const adlar = bos(p.name) ? [] : String(p.name).split(/\\s+/);\n  const r = bos(p.email) ? { kabul: false, sebep: \"adres yok\" } : cc5(p.email, adlar);\n  if (!bos(p.email) && !r.kabul) elenen++;\n  const unvan = bos(p.title) ? \"\" : String(p.title).trim();\n  if (!unvan && !r.kabul) continue;            // ne ünvan ne kurumsal kutu: yazılacak şirket bilgisi yok\n  const kaynak = !bos(p.name_source_url) && kendiSitesi(p.name_source_url, isletme.websiteUri) ? String(p.name_source_url).trim() : \"\";\n  cikti.push({ json: { kayit: true, kvkk_sebep: r.sebep, satir: {\n    \"Company Name\": adMetni(isletme.displayName), \"Website URL\": isletme.websiteUri ?? \"\", \"Address\": isletme.formattedAddress ?? \"\",\n    \"Phone Number\": metin(isletme.nationalPhoneNumber), \"Email Address\": \"\", \"Description\": \"\",\n    \"Person Name\": \"\", \"Title\": unvan, \"Person Email Address\": r.kabul ? String(p.email).trim() : \"\",\n    \"LinkedIn\": \"\", \"Instagram\": \"\", \"Twitter\": \"\", \"Facebook\": \"\",\n    \"kaynak_url\": kaynak, \"toplama_tarihi\": tarih,\n  } } });\n}\nif (!cikti.length) return [{ json: { kayit: false, kvkk_elenen: elenen, sebep: \"yazılacak şirket bilgisi yok (kurumsal kutu 0, ünvan 0)\" } }];\nreturn cikti;\n"
+      },
+      "id": "f75c041e-abdb-5d20-88af-fb3ec654677d",
+      "name": "KVKK süzgeci (§CC5)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        60
+      ],
+      "notes": "DERS DIŞI · kapı H (DKS §CC5 · §CD4): Sheets'e yazmadan önce; Validate Emails (hyPcJJpW) elle Lumrid adımıdır · ders (04) ekranı gXwejwAx/nlun6CvF eski adı gösterir; (03) New API adıyla okunur (m1-hat 14 Eki)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0e6551cb-b6b9-54c4-9419-aaded300b0ce",
+              "leftValue": "={{ $json.kayit }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b6758f43-dceb-5873-affa-ef7cce77c455",
+      "name": "If1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2560,
+        60
+      ],
+      "notes": "Ders pxc0C958 (21) No Emails Found! · 02-ALTYAZI-ASR-SES.txt:6 «So in order to help bulletproof this, we need an if condition before split out.» · V1'e uygulandı: süzgeç 0 satır bırakabilir [TÜRETİLDİ]",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Edit Fields').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Edit Fields').first().json.sheet_persons }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company Name": "={{ $json.satir[\"Company Name\"] }}",
+            "Website URL": "={{ $json.satir[\"Website URL\"] }}",
+            "Address": "={{ $json.satir[\"Address\"] }}",
+            "Phone Number": "={{ $json.satir[\"Phone Number\"] }}",
+            "Email Address": "={{ $json.satir[\"Email Address\"] }}",
+            "Description": "={{ $json.satir[\"Description\"] }}",
+            "Person Name": "={{ $json.satir[\"Person Name\"] }}",
+            "Title": "={{ $json.satir[\"Title\"] }}",
+            "Person Email Address": "={{ $json.satir[\"Person Email Address\"] }}",
+            "LinkedIn": "={{ $json.satir[\"LinkedIn\"] }}",
+            "Instagram": "={{ $json.satir[\"Instagram\"] }}",
+            "Twitter": "={{ $json.satir[\"Twitter\"] }}",
+            "Facebook": "={{ $json.satir[\"Facebook\"] }}",
+            "kaynak_url": "={{ $json.satir[\"kaynak_url\"] }}",
+            "toplama_tarihi": "={{ $json.satir[\"toplama_tarihi\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website URL",
+              "displayName": "Website URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Address",
+              "displayName": "Email Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Person Name",
+              "displayName": "Person Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Person Email Address",
+              "displayName": "Person Email Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn",
+              "displayName": "LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram",
+              "displayName": "Instagram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Twitter",
+              "displayName": "Twitter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Facebook",
+              "displayName": "Facebook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kaynak_url",
+              "displayName": "kaynak_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "toplama_tarihi",
+              "displayName": "toplama_tarihi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f760686f-5c0c-570f-819e-99d7d6c880d4",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2780,
+        0
+      ],
+      "notes": "Ders bWjGOn7s (07) Spreadsheets Are An Automaters Best Friend · 02-ALTYAZI-ASR-SES.txt:9 «Select append row in sheet.» · :6 sütunlar + §CC2 kaynak_url · toplama_tarihi; Person Name/LinkedIn/Instagram/Twitter/Facebook BOŞ (§CD4)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "kayit"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "45c956f9-48bb-53d6-a1cf-c3b5372be3b3",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3000,
+        0
+      ],
+      "notes": "Ders nlun6CvF (20) Loop Items · 02-ALTYAZI-ASR-SES.txt:21 «After that, saving people rows, use an aggregate node.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Edit Fields').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Edit Fields').first().json.sheet_name }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Person Searched?": "true",
+            "kurumsal_eposta_yok": "={{ $('KVKK süzgeci (§CC5)').all().some(i => i.json.kayit && i.json.satir['Person Email Address']) ? '' : 'true' }}",
+            "row_number": "={{ $('Loop Over Items').first().json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Person Searched?",
+              "displayName": "Person Searched?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kurumsal_eposta_yok",
+              "displayName": "kurumsal_eposta_yok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "53fce66f-ec3f-5eb9-811c-d14defb1789b",
+      "name": "Update row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3220,
+        0
+      ],
+      "notes": "Ders huMFdaeg (14) Google Sheets Multi Runs · 02-ALTYAZI-ASR-SES.txt:17 «Add a Google Sheets node and select Update Row in She.» · :21 değer true · :26-27 row number Loop'tan",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Edit Fields').first().json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Edit Fields').first().json.sheet_name }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Person Searched?": "not found",
+            "kurumsal_eposta_yok": "true",
+            "row_number": "={{ $('Loop Over Items').first().json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Person Searched?",
+              "displayName": "Person Searched?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kurumsal_eposta_yok",
+              "displayName": "kurumsal_eposta_yok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "58b56228-a2a0-5620-be5f-968042320afa",
+      "name": "Update row in sheet1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3220,
+        200
+      ],
+      "notes": "Ders pxc0C958 (21) No Emails Found! · 02-ALTYAZI-ASR-SES.txt:21 «So set hunter search to not found.» · V1'de 'Person Searched?' sütununa [TÜRETİLDİ] · kurumsal_eposta_yok: DKS §CK1",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "amount": 17
+      },
+      "id": "a7b13de0-5ce9-53e8-8907-717a754b0867",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3440,
+        100
+      ],
+      "notes": "Ders cYcwbfsJ (09) Batch runs · 02-ALTYAZI-ASR-SES.txt:21 «five seconds, then a safe pacing is 17 seconds per item.» · yer: Op5c8c3o (11) :98-100 döngü içinde, sonraki işletmeden önce",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "name"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "53a31410-b801-5e4e-a68c-7bf480b00834",
+      "name": "Aggregate1",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        920,
+        -200
+      ],
+      "notes": "Ders ryjrcXJl (15) Multi AI Agent Options · 02-ALTYAZI-ASR-SES.txt:67 «Add an aggregate node before the final Gmail node.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "sendTo": "",
+        "subject": "n8n find persons daily tasks complete",
+        "emailType": "text",
+        "message": "n8n find persons daily tasks complete",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "63b25dfd-93db-5a1a-b932-0c4260b4920b",
+      "name": "Send a message3",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1140,
+        -200
+      ],
+      "notes": "Ders Op5c8c3o (11) Multiple Models Part 1 · 02-ALTYAZI-ASR-SES.txt:20 «find persons daily tasks complete.» · KAPALI: tamamlanma iletisi §CJ2 kapsamı dışında (yalnız hata bildirimi)",
+      "notesInFlow": true,
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brave Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message2": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "KVKK süzgeci (§CC5)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KVKK süzgeci (§CC5)": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [],
+  "meta": {
+    "ders": "AA Lean Mean Lead Finder (04)"
+  }
+}
