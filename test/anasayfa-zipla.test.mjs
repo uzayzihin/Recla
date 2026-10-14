@@ -2,7 +2,7 @@
 // Ölçüm (canlı ae7e7d2b, 320/390/430 × WebKit+Chromium): canlı satırlar ilk HTML'de "—" iken veri gelince sahne.js metniyle
 // uzuyor (telefonda 18→35 px, iki satır); alt blok aşağıya yaslı olduğu için tuş ~0,5 sn sonra 35 px (masaüstünde 17 px) yukarı
 // kayıyordu. Sabit yükseklik tablette/masaüstünde boşluk bırakıyordu (kutu 358-868 px, kırılma genişliğe bağlı). Onarım: ilk
-// HTML'deki yer tutucu = sahne.js'in yazacağı metnin aynısı, yalnız sayılar "—" (süre için en sık birim "sa önce"). Böylece kırılma baştan aynı; kalan risk: onay "az önce"/"gün önce" iken
+// HTML'deki yer tutucu = sahne.js'in yazacağı metnin aynısı, yalnız sayılar "—" (süre için en sık birim "sa önce"); olay/robot sayısının genişliği görünmez ".000"/"0" ile ayrılır (sahte sayı görünmez). Böylece kırılma baştan aynı; kalan risk: onay "az önce"/"gün önce" iken
 // kutu ~398 px civarında bir satır 18 px oynayabilir.
 //   node --test test/anasayfa-zipla.test.mjs
 import { test } from 'node:test';
@@ -35,9 +35,15 @@ export function ziplamaSorun(h, js = SAHNE) {
   const b = bekleneni(js);
   if (!b) return ['sahne.js metin tablosu okunamadı (son60 · kapiSon · paraYok)'];
   for (const [id, metin] of Object.entries(b)) {
-    const m = h.match(new RegExp(`<span id="${id}">([^<]*)</span>`));
-    if (!m) s.push(`#${id} yok`);
-    else if (m[1] !== metin) s.push(`#${id} yer tutucusu "${m[1]}" ≠ "${metin}"`);
+    const m = h.match(new RegExp(`<span id="${id}">((?:[^<]|<i class="sb-yt">[^<]*</i>)*)</span>`));
+    if (!m) { s.push(`#${id} yok`); continue; }
+    const gorunen = m[1].replace(/<i class="sb-yt">[^<]*<\/i>/g, '');
+    if (gorunen !== metin) s.push(`#${id} yer tutucusu "${gorunen}" ≠ "${metin}"`);
+  }
+  // sayı genişliği: "—" + görünmez ".000" ≈ "1.288" (4 haneli olay sayısı), "—" + "0" ≈ "12" robot
+  if (!/<span id="sb-son60">—<i class="sb-yt">\.000<\/i> olay · —<i class="sb-yt">0<\/i> robot/.test(h)) s.push('#sb-son60 sayı payı (.000 · 0) yok');
+  if (!/\.sb-yt\{visibility:hidden[;}]/.test(h)) s.push('.sb-yt görünmez değil');
+  {
   }
   return s;
 }
@@ -47,10 +53,15 @@ test('ana sayfa: canlı satırların yer tutucusu sahne.js metniyle aynı uzunlu
 });
 
 test('kırmızı örnek: eski "—" yer tutucuları yakalanır', () => {
-  const eski = ANA.replace(/<span id="sb-son60">[^<]*<\/span>/, '<span id="sb-son60">—</span>')
+  const eski = ANA.replace(/<span id="sb-son60">(?:[^<]|<i class="sb-yt">[^<]*<\/i>)*<\/span>/, '<span id="sb-son60">—</span>')
     .replace(/<span id="sb-kapi-son">[^<]*<\/span>/, '<span id="sb-kapi-son"></span>')
     .replace(/<span id="sb-para-y">[^<]*<\/span>/, '<span id="sb-para-y">—</span>');
-  assert.equal(ziplamaSorun(eski).length, 3);
+  assert.ok(ziplamaSorun(eski).length >= 3);
+});
+
+test('kırmızı örnek: sayı payı ya da görünmezlik kalkarsa yakalanır', () => {
+  assert.ok(ziplamaSorun(ANA.replace('<i class="sb-yt">.000</i>', '')).some((x) => x.includes('sayı payı')));
+  assert.ok(ziplamaSorun(ANA.replace('.sb-yt{visibility:hidden;', '.sb-yt{')).some((x) => x.includes('görünmez değil')));
 });
 
 test('kırmızı örnek: sahne.js metni değişirse yer tutucu eski kalır → yakalanır', () => {
