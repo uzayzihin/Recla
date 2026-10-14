@@ -133,6 +133,9 @@ IFADE = [
     #   müşterisine "müşteri"). 3 Eki Aşama 1b'nin "alıcı" artığı geri: ana sayfa sekme başlığı/meta/JSON-LD ("daha çok müşteri" · "Müşteri kaçağı
     #   teşhisi", tabloda zaten) · /app girişsiz başlık, açıklama, paylaşım metni ve h1 (main d80dbc77'nin "Müşterini bulur" hâli).
     ("müşterini bulur", "A"), ("Müşterini Recla bulsun", "A"), ("potansiyel müşterileri", "A"),
+    # landing standartı (13 Eki 2026, şef "landing page standartini etkinlestir"): ana sayfa üst satırı "Müşterin seni arıyor" — patronun KENDİ
+    #   müşterisi (metin aday B2, DKS §BH geçici; plan-anlik/20261013-LANDING-KANCA/03-TASLAK.md).
+    ("müşterin seni arıyor", "A"),
     # DKS §AV (13 Eki 2026): F5 "alıcı" dalı kapandı, basılı "alıcı" artığı geri (tools/kur/alici_geri.py) — patronun müşterisi, A:
     ("müşteri yorumu", "A"), ("Müşteri derdini", "A"), ("Müşteri şu an", "A"), ("müşteriye hatırlatma", "A"),
     ("Müşteri gelmiyor", "A"), ("müşteri gelmedi", "A"), ("müşteriyi riske", "A"), ("müşteri bulan şirket", "A"),
