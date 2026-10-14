@@ -184,6 +184,8 @@ body.lp-menu-acik{overflow:hidden}
 #lp-panel .lp-sinir li{padding:10px 0;border-bottom:1px solid var(--cizgi);font-size:15px;line-height:1.4;color:var(--yazi)}
 #lp-panel .lp-kimlik{margin-top:20px;color:var(--yazi)}
 #lp-panel .lp-kimlik+.lp-git{margin-top:24px}
+/* tuş 0 px oynasın: canlı satırlar veri gelince satır kırıyor ve tuşu yukarı itiyordu (landing-kose'de 35 px); her satır sabit iki satır yüksekliği */
+.sb-satirlar>div{height:calc(2 * 1.35em);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 @media (min-width:992px){.lp-baslik.lp-cumle{font-size:40px;max-width:560px}.sb-bas:has(.lp-cumle){max-width:560px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* deneme: tuş köşesi iPhone kasası gibi (sürekli eğri; desteklemeyen tarayıcıda 14 px yuvarlak) */
