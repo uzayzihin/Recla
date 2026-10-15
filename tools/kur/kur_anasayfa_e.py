@@ -286,8 +286,10 @@ def sss_alt(s):
         s = _bir(s, FAQ_ID, FAQ_ID + '"dateModified":"2000-01-01",', 1, "FAQPage dateModified")
     s = s.replace("Son güncelleme: @@TARIH@@", "Son güncelleme: 1 Ocak 2000")
     sys.path.insert(0, str(K / "tools/kur"))
-    from kur_ortak import sayfa_tarihi, tarih_yaz
-    return tarih_yaz(s, sayfa_tarihi("index.html", s))[0]
+    from kur_ortak import ilk_tarih, sayfa_tarihi, tarih_yaz
+    # KA22: sayfa old/'da; içerik kök index.html geçmişinde yoksa (KA22 sonrası değişiklik, ör. DKS §BW) old/ geçmişine bakılır,
+    # yoksa her koşu "bugün" basar ve tekrar koşu değişen 0 olmaz
+    return tarih_yaz(s, ilk_tarih("index.html", s) or sayfa_tarihi(K22.yol(K, "index.html").relative_to(K).as_posix(), s))[0]
 
 def uygula(s):
     """Yama (uygulanmamışsa) + GİZLİLİK süzgeci (her koşuda). İkinci koşuda değişen 0."""
