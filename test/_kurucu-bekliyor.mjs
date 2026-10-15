@@ -134,10 +134,12 @@ export const KURUCU_BEKLIYOR = [
  {
   "no": "KB10",
   "test": "baslik-uzunlugu · başlık 50-60 · açıklama 150-160",
-  "terim": "/kaynak-izi açıklaması 131 (beş robot günlüğü SWP K1 ile sitemap dışı, 13 Eki: listeden çıktı)",
+  "terim": "/kaynak-izi açıklaması 131 (beş robot günlüğü SWP K1 ile sitemap dışı, 13 Eki: listeden çıktı) · /sahne/fabrika başlık 34 · açıklama 105 (PR #178 (a), 13 Eki: ana sayfadan bağlı sayfa site haritasına girdi; yeni copy yazılmadı, metin kurucuda)",
   "copy": "C4 · C8",
   "sorun": [
-   "kaynak-izi.html: açıklama"
+   "kaynak-izi.html: açıklama",
+   "sahne/fabrika.html: başlık",
+   "sahne/fabrika.html: açıklama"
   ]
  },
  {
@@ -180,9 +182,10 @@ export const KURUCU_BEKLIYOR = [
  {
   "no": "KB15",
   "test": "logo-ucgen · sayfalar: sekme/ana ekran simgesi üçgen, head'de robot izi 0",
-  "terim": "Recla Beyni/Fabrika sahnesi (sahne/*) ve zincir sayfalarında head renk jetonu #34C759 + Fabrika maskot önyüklemesi (logo değil, onaylı sahne tasarımı) · zincir/cryptohighway simgesi CryptoHighway markası → tasarım kararı kurucuda (DKS §AO3 yalnız logoyu kaldırdı)",
+  "terim": "Recla Beyni/Fabrika sahnesi (sahne/* · 13 Eki landing standartı ana sayfası aynı sahne CSS'iyle) ve zincir sayfalarında head renk jetonu #34C759 + Fabrika maskot önyüklemesi (logo değil, onaylı sahne tasarımı) · zincir/cryptohighway simgesi CryptoHighway markası → tasarım kararı kurucuda (DKS §AO3 yalnız logoyu kaldırdı)",
   "copy": "D1 (tasarım)",
   "sorun": [
+   "index.html head robot izi",
    "sahne/fabrika/index.html head robot izi",
    "sahne/beyin/index.html head robot izi",
    "zincir/index.html head robot izi",
@@ -196,6 +199,7 @@ export const KURUCU_BEKLIYOR = [
   "terim": "KB15 ile aynı kalemler",
   "copy": "D1 (tasarım)",
   "sorun": [
+   "index.html: head'de robot başı izi",
    "sahne/fabrika/index.html: head'de robot başı izi",
    "sahne/beyin/index.html: head'de robot başı izi",
    "zincir/index.html: head'de robot başı izi",

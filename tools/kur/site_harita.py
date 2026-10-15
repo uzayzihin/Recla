@@ -147,6 +147,8 @@ def llms_bas(llms, xml):
         pass
     # taşınan çapa: kök ana sayfadaki form artık /teshis'te
     llms = llms.replace("https://recla.app/#teshis-formu", "https://recla.app/teshis#teshis-formu")
+    # landing standartı (13 Eki, PR #178): ana sayfa artık form değil; "Teklif ve teşhis formu" satırının yolu /teshis (yalnız yol, metin aynı)
+    llms = llms.replace("](https://recla.app/): Teklif ve teşhis formu.", "](https://recla.app/teshis): Teklif ve teşhis formu.")
     var = set(re.findall(r"\]\((https://recla\.app/[^)\s]*)\)", llms))
     eksik = []
     for loc in re.findall(r"<loc>(https://recla\.app/cevap/[^<]+)</loc>", xml):
@@ -178,6 +180,9 @@ def denetle(xml, llms):
             if gun != (lm.group(1) if lm else None): s.append("tarih: %s %s %s ↔ lastmod %s" % (rel, alan, gun or "tanınmayan biçim", lm.group(1) if lm else "yok"))
     for loc in locs:
         if "/cevap/" in loc and "](%s)" % loc not in llms: s.append("llms: %s yok" % loc)
+    # landing standartı (13 Eki): llms.txt'te "teşhis formu" diye anılan her bağ /teshis'e gider (form ana sayfada değil)
+    for m in re.finditer(r"\]\((https://recla\.app/[^)\s]*)\): [^\n(]*teşhis formu", llms):
+        if not re.match(r"https://recla\.app/teshis(#|$)", m.group(1)): s.append("llms: teşhis formu bağı %s (/teshis olmalı)" % m.group(1))
     import kur_log   # M10b (eski kur_cevap kapısı, DKS §V V1 ile buraya): llms.txt'de gizli ad (AD KURALI) varsa yazılmaz
     s += ["llms.txt: %s" % x for x in kur_log.ad_metin_sorunlari(llms)]
     for loc in set(re.findall(r"\((https://recla\.app/[^)\s#]*)", llms)):
