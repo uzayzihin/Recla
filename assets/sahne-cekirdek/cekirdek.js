@@ -235,6 +235,10 @@
       var secC = kartSecili === KART.cekirdek;
       koy(CEK[0], CEK[1], CEK[2], 26 + (secC ? 14 : 0), 1, 0.9, 0.62, 0.5 + (secC ? 0.3 : 0));
       var ka = simdi * 0.0009; koy(CEK[0] + Math.cos(ka) * 0.069, CEK[1] + Math.sin(ka) * 0.069 * Math.sin(0.35), CEK[2] + Math.sin(ka) * 0.069 * Math.cos(0.35), 9, 0.62, 0.82, 1, 0.9);
+      // MONEY IN çekirdeği (beyin sahnesindekiyle aynı): gelir defterinde satır varsa yanar, yoksa sönük altın halka çekirdeği sarar
+      var yandi = veri.odul && veri.odul.satir > 0;
+      if (yandi) koy(0, 0.05, 0, 90, 1, 0.77, 0.24, 0.9);
+      else for (var mb = 0; mb < 24; mb++) { var mbb = mb / 24 * Math.PI * 2; koy(Math.cos(mbb) * 0.09, 0.05 + Math.sin(mbb) * 0.09, 0, 4, 1, 0.77, 0.24, 0.22); }
       // düğüm haleleri
       S.dugumler.forEach(function (d) { var c = d.lider ? [0.9, 0.95, 1] : B.YESIL; koy(d.p[0], d.p[1], d.p[2], d.lider ? 26 : 16, c[0], c[1], c[2], 0.35); });
       // Depo, parmak izi, The Reader ışıltıları
