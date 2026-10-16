@@ -311,12 +311,12 @@
   // ortak: üç geçiş · (1) beyin+robot noktaları (statik tampon) (2) bağ çizgileri (statik) (3) ışık spriteları (her kare)
   var GLSL_HASH = "uint hs(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;return x;}float hf(uint x){return float(hs(x))/4294967295.0;}";
   var VS_NOKTA = "#version 300 es\nprecision highp float;" + GLSL_HASH +
-    "in vec3 aP;in float aL;uniform mat4 uM;uniform vec4 uPrm;uniform vec4 uLob[25];out vec4 vC;" +
+    "in vec3 aP;in float aL;uniform mat4 uM;uniform vec4 uPrm;uniform vec4 uLob[32];out vec4 vC;" +
     "void main(){uint id=uint(gl_VertexID);float robot=step(0.5,-aL);" +
     "vec3 s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+1e-4)*(1.6+2.4*hf(id+7u));" +
     "float d=hf(id*5u+11u)*.5;float k=clamp((uPrm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);" +
     "vec4 c=uM*vec4(mix(s,aP,k),1.);gl_Position=c;int li=int(max(aL,0.));vec4 L=uLob[li];" +
-    "float g=L.w;float cek=step(18.5,aL);float sz=mix(mix(1.7+g*1.0,5.0+uPrm.w*3.0,robot),2.0+g*2.4,cek)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,64.);" +
+    "float g=L.w;float cek=step(18.5,aL);float dis=step(24.5,aL);float sz=mix(mix(mix(1.7+g*1.0,5.0+uPrm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,64.);" +
     "vec3 col=mix(L.rgb,vec3(.204,.78,.349),robot);float a=mix(mix(.4+.22*g,1.,robot),.55+.45*g,cek);" +
     "float sis=clamp(1.-(c.w-uPrm.z)*.45,.25,1.);vC=vec4(col*a*sis*(.6+.4*k),1.);}";
   var FS_NOKTA = "#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r),1.);}";
@@ -382,7 +382,7 @@
   }
 
   var WGSL = [
-    "struct U{m:mat4x4<f32>,prm:vec4<f32>,vp:vec4<f32>,hc:vec4<f32>,lob:array<vec4<f32>,25>};",
+    "struct U{m:mat4x4<f32>,prm:vec4<f32>,vp:vec4<f32>,hc:vec4<f32>,lob:array<vec4<f32>,32>};",
     "@group(0)@binding(0) var<uniform> u:U;",
     "fn hs(xi:u32)->u32{var x=xi;x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;x^=x>>16u;return x;}",
     "fn hf(x:u32)->f32{return f32(hs(x))/4294967295.0;}",
@@ -392,8 +392,8 @@
     " let robot=step(0.5,-a.w);",
     " let s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+vec3(1e-4))*(1.6+2.4*hf(id+7u));",
     " let d=hf(id*5u+11u)*.5;var k=clamp((u.prm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);",
-    " var c=u.m*vec4(mix(s,a.xyz,k),1.);let L=u.lob[u32(max(a.w,0.))];let g=L.w;let cek=step(18.5,a.w);",
-    " let sz=clamp(mix(mix(1.7+g*1.0,5.0+u.prm.w*3.0,robot),2.0+g*2.4,cek)*u.prm.x/c.w,1.,64.);",
+    " var c=u.m*vec4(mix(s,a.xyz,k),1.);let L=u.lob[u32(max(a.w,0.))];let g=L.w;let cek=step(18.5,a.w);let dis=step(24.5,a.w);",
+    " let sz=clamp(mix(mix(mix(1.7+g*1.0,5.0+u.prm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*u.prm.x/c.w,1.,64.);",
     " let q=kose(v);c=vec4(c.xy+q*sz/u.vp.xy*c.w,c.zw);",
     " let col=mix(L.rgb,vec3(.204,.78,.349),robot);let al=mix(mix(.4+.22*g,1.,robot),.55+.45*g,cek);let sis=clamp(1.-(c.w-u.prm.z)*.45,.25,1.);",
     " var o:O;o.p=c;o.c=vec4(col*al*sis*(.6+.4*k),1.);o.q=q;return o;}",
@@ -434,9 +434,9 @@
         function tampon(d, k) { var b = dev.createBuffer({ size: Math.max(16, d.byteLength), usage: k | GPUBufferUsage.COPY_DST }); dev.queue.writeBuffer(b, 0, d); return b; }
         var bN = tampon(veri, GPUBufferUsage.VERTEX), hat = hatVerisi(S), bH = tampon(hat, GPUBufferUsage.VERTEX);
         var bI = dev.createBuffer({ size: 4096 * 32, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
-        var uB = dev.createBuffer({ size: 64 + 48 + 25 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+        var uB = dev.createBuffer({ size: 64 + 48 + 32 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
         var bg = dev.createBindGroup({ layout: bgl, entries: [{ binding: 0, resource: { buffer: uB } }] });
-        var uV = new Float32Array((64 + 48 + 25 * 16) / 4);
+        var uV = new Float32Array((64 + 48 + 32 * 16) / 4);
         return {
           ad: "WebGPU", nokta: n,
           ciz: function (M, prm, lob, isik, isikN, hatA) {
@@ -604,7 +604,7 @@
     // kamera
     var yaw = 1.32, pitch = 0.1, uzak = 3.6, hedefYaw = yaw, hedefPitch = pitch, hedefUzak = uzak;
     var giris = HAREKET_AZ ? 1 : 0, girisSure = 1.6, girisBas = performance.now();
-    var lob = new Float32Array(25 * 4);
+    var lob = new Float32Array(32 * 4);
     S.loblar.forEach(function (l) { var i = sinifNo(l.h), c = RENK[l.h]; lob[i * 4] = c[0]; lob[i * 4 + 1] = c[1]; lob[i * 4 + 2] = c[2]; });
     // Reader Core lobları (19-24): altın çekirdek · Essence · modül · Kanca · okuyucu/yanık modül · halka; w = sabit parıltı
     [[1, 0.77, 0.24, 1.0], [1, 0.60, 0.0, 1.0], [0.36, 0.62, 1.0, 0.32], [1, 0.27, 0.23, 0.42], [0.62, 0.82, 1.0, 1.0], [1, 0.82, 0.5, 0.85]].forEach(function (c, i) { var o = (19 + i) * 4; lob[o] = c[0]; lob[o + 1] = c[1]; lob[o + 2] = c[2]; lob[o + 3] = c[3]; });
@@ -813,5 +813,10 @@
     }, 2500);
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
+  // Paylaşılan parçalar: başka sahneler (sahne/cekirdek) aynı biçim formülünü, veri yükleyicisini ve çizicileri kullanır; kopya yok
+  window.ReclaBeyin = { al: al, rnd: rnd, RENK: RENK, SINIF: SINIF, YESIL: YESIL, ALTIN: ALTIN, KOK: KOK, DIL: DIL, HAREKET_AZ: HAREKET_AZ,
+    beyinNoktasi: beyinNoktasi, sahneKur: sahneKur, gl2Cizici: gl2Cizici, gpuCizici: gpuCizici, hatVerisi: hatVerisi,
+    perspektif: perspektif, bak: bak, carp: carp, yansit: yansit, egri: egri, sayi: sayi, sinifNo: sinifNo, tarih: tarih, once: once, LOB_SAYISI: 32 };
+  // beyin sayfası: tuvali varsa kendi başlar; başka sayfa yalnız parçaları alır
+  if (document.getElementById("sb-tuval")) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla(); }
 })();
