@@ -89,12 +89,6 @@
     hareket: "moves · last 7 days", probot: "probots", cizici: "renderer "
   };
   var KK = window.ReclaCekirdekKart, KART = KK.KART, SANAT = KK.SANAT;
-  var AKIS = [
-    ["Lockrule yolu", "The Run Keyboard → Depo, ana dal → Kopya → çekirdek. Altın.", "#ffc53d"],
-    ["Hüküm yolu", "Telefon → iş ortağının sunucusu → Kaynak İzi Karar Sistemi → modül → hüküm geri. Yeşil.", "#34c759"],
-    ["Soru yolu", "Probot → Kaynak İzi Karar Sistemi → modül → hüküm. Reader sorar, yazamaz. Mavi.", "#5c9eff"],
-    ["Kanca", "Probot ana dala yazmaya kalkar; çalışmadan reddedilir, geri döner. Kırmızı.", "#ff453a"]
-  ];
 
   /* ---------- yükle ---------- */
   function durum(hal, metin) { var d = $("#ck-durum"); d.setAttribute("data-hal", hal); $("#ck-durum-y").textContent = metin; }
@@ -132,30 +126,51 @@
   /* ---------- motor ---------- */
   function motor(C, S, veri) {
     var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0;
-    function boyut() { var r = tuval.getBoundingClientRect(); W = r.width; H = r.height; tuval.width = Math.max(1, Math.round(W * dpr)); tuval.height = Math.max(1, Math.round(H * dpr)); uyan(); }
+    function boyut() {
+      var r = tuval.getBoundingClientRect(); W = r.width; H = r.height;
+      var w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr));
+      if (tuval.width !== w) tuval.width = w; if (tuval.height !== h) tuval.height = h;   // telefonda adres çubuğu oynayınca tuval boşuna silinmesin
+      oranK = W / Math.max(1, H) < 0.8 ? 1.56 : 1;   // dik ekranda kamera daha geride (beyin sahnesi uzakTaban 5.0 / 3.2 ile aynı oran)
+      derinlikKur(derinlik); uyan();
+    }
     // lob renkleri
     var lob = new Float32Array(B.LOB_SAYISI * 4);
     S.loblar.forEach(function (l) { var i = B.sinifNo(l.h), c = B.RENK[l.h]; lob[i * 4] = c[0]; lob[i * 4 + 1] = c[1]; lob[i * 4 + 2] = c[2]; lob[i * 4 + 3] = 0.18; });
     Object.keys(LOB_EK).forEach(function (k) { var c = LOB_EK[k], o = k * 4; lob[o] = c[0]; lob[o + 1] = c[1]; lob[o + 2] = c[2]; lob[o + 3] = c[3]; });
     var isik = new Float32Array(4096 * 8), M = null;
-    // kamera ve görünümler
+    // kamera: TEK görünüm. Derinlik = sayfanın kaydırma oranı: 0 çekirdeğin içi → 1 evrenin tamamı.
+    // Kullanıcı 17 Eki: "tek format gorunum istiyorum" · "asagi kaydirdikca cekirdekten disari zoom genislicek" · "ozellikle boyle".
+    // Duraklar arası uzaklık logaritmik geçer (her kaydırma aynı oranda açar); durak adları sabit resmin sözlüğünden.
     var CEK = S.CEKIRDEK.p;
-    var GORUNUM = {
-      ic: { hedef: CEK, uzak: 0.42, pitch: 0.25 },
-      dis: { hedef: [0, 0.0, 0], uzak: 4.6, pitch: 0.22 },
-      evren: { hedef: [0.9, 0.7, 0], uzak: 11.5, pitch: 0.3 },
-      akis: { hedef: [0.3, 0.3, 0], uzak: 7.5, pitch: 0.24 }
-    };
-    var gorunum = Q.get("g") && GORUNUM[Q.get("g")] ? Q.get("g") : "dis";
-    var yaw = 0.9, pitch = 0.22, uzak = 4.6, hedef = [0, 0, 0], hYaw = yaw, hPitch = pitch, hUzak = uzak, hHedef = [0, 0, 0];
+    var DURAK = [
+      { d: 0, hedef: CEK, uzak: 0.30, ad: "Reader Core · Çekirdek", ne: "Recla'nın kural kitabı, beynin tam ortasında. Yalnız The Reader yazar; herkes uyar." },
+      { d: 1 / 3, hedef: [0, 0.02, 0], uzak: 2.8, ad: "Reader (Recla) · beyin", ne: "Claude oturumları ve probotlar. Sorar, uygular, yazamaz." },
+      { d: 2 / 3, hedef: [0, -0.35, 0], uzak: 6.2, ad: "Kopya · MacBook Pro M4 Max", ne: "Max'in diskindeki aynı klasör. Çalışan yer." },
+      { d: 1, hedef: [0.9, 0.7, 0], uzak: 12.5, ad: "Recla evreni", ne: "Altın: Lockrule yolu · yeşil: hüküm yolu · mavi: soru yolu · kırmızı: Kanca." }
+    ];
+    var LN = DURAK.map(function (du) { return Math.log(du.uzak); });
+    var yaw = 0.9, pitch = 0.22, uzak = DURAK[0].uzak, hedef = CEK.slice(), hYaw = yaw, hPitch = pitch, hUzak = uzak, hHedef = CEK.slice();
     var giris = HAREKET_AZ ? 1 : 0, girisBas = performance.now();
-    function gorunumSec(ad) {
-      gorunum = ad; var g = GORUNUM[ad]; hPitch = g.pitch; hUzak = g.uzak; hHedef = g.hedef.slice();
-      ["ic", "dis", "evren", "akis"].forEach(function (k) { $("#ck-s-" + k).setAttribute("aria-pressed", k === ad ? "true" : "false"); });
-      if (ad === "akis") { akisAdim = 0; akisZaman = 0; akisKart(); } else kartKapat();
-      uyan();
+    var derinlik = 0, oranK = 1, durakNo = -1;
+    var cubuk = $("#ck-derinlik"), iz = $("#ck-d-iz"), asagi = $("#ck-asagi"), durakAd = $("#ck-durak-ad"), durakNe = $("#ck-durak-ne"), tikler = [];
+    function kaydirmaBoyu() { return Math.max(1, document.documentElement.scrollHeight - window.innerHeight); }
+    function derinligeGit(d, yumusak) { window.scrollTo({ top: Math.min(1, Math.max(0, d)) * kaydirmaBoyu(), behavior: yumusak && !HAREKET_AZ ? "smooth" : "auto" }); }
+    function derinlikKur(d, hemen) {
+      derinlik = d = Math.min(1, Math.max(0, d || 0));
+      var i = 0; while (i < DURAK.length - 2 && d > DURAK[i + 1].d) i++;
+      var a = DURAK[i], b = DURAK[i + 1], t = (d - a.d) / (b.d - a.d);
+      hUzak = Math.exp(LN[i] + (LN[i + 1] - LN[i]) * t) * oranK;
+      for (var k = 0; k < 3; k++) hHedef[k] = a.hedef[k] + (b.hedef[k] - a.hedef[k]) * t;
+      if (hemen) { uzak = hUzak; hedef = hHedef.slice(); }
+      iz.style.top = (d * 100) + "%";
+      var n = 0; DURAK.forEach(function (du, j) { if (Math.abs(du.d - d) < Math.abs(DURAK[n].d - d)) n = j; });
+      if (n !== durakNo) { durakNo = n; durakAd.textContent = DURAK[n].ad; durakNe.textContent = DURAK[n].ne; tikler.forEach(function (bt, j) { bt.setAttribute("aria-current", j === n ? "true" : "false"); }); }
+      asagi.style.opacity = d < 0.02 ? "1" : "0";
     }
-    ["ic", "dis", "evren", "akis"].forEach(function (k) { $("#ck-s-" + k).addEventListener("click", function () { gorunumSec(k); }); });
+    DURAK.forEach(function (du) {
+      var bt = document.createElement("button"); bt.type = "button"; bt.style.top = (du.d * 100) + "%"; bt.title = du.ad; bt.setAttribute("aria-label", du.ad);
+      bt.addEventListener("click", function () { derinligeGit(du.d, true); }); cubuk.appendChild(bt); tikler.push(bt);
+    });
 
     // kart
     var kartSecili = null;
@@ -179,8 +194,6 @@
     function kartKapat() { $("#ck-kart").hidden = true; kartSecili = null; uyan(); }
     $("#ck-kart-kapat").addEventListener("click", kartKapat);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") kartKapat(); });
-    var akisAdim = 0, akisZaman = 0;
-    function akisKart() { var a = AKIS[akisAdim], kk = {}; for (var kx in KART.akis) kk[kx] = KART.akis[kx]; kk.renk = a[2]; kk.ad = (akisAdim + 1) + " · " + a[0]; kk.ne = a[1]; kartAc(kk); }
 
     // seçilebilir hedefler (ekranda en yakın)
     var hedefler = [];   // dış dünya artık şekillerle (SEKILLER) seçilir
@@ -274,14 +287,15 @@
     tuval.addEventListener("pointerdown", function (e) { tuval.setPointerCapture(e.pointerId); imler[e.pointerId] = [e.clientX, e.clientY]; basX = e.clientX; basY = e.clientY; suruklendi = false; });
     tuval.addEventListener("pointermove", function (e) {
       var p = imler[e.pointerId]; if (!p) return; var ids = Object.keys(imler);
-      if (ids.length === 2) { var o = imler[ids[0] == e.pointerId ? ids[1] : ids[0]]; var d0 = Math.hypot(p[0] - o[0], p[1] - o[1]), d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]); hUzak = Math.min(16, Math.max(0.12, hUzak * d0 / Math.max(1, d1))); }
+      if (ids.length === 2) { var o = imler[ids[0] == e.pointerId ? ids[1] : ids[0]]; var d0 = Math.hypot(p[0] - o[0], p[1] - o[1]), d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]); derinligeGit(derinlik + Math.log(Math.max(1, d0) / Math.max(1, d1)) * 0.3); }   // iki parmak = kaydırma: açınca içeri, kısınca dışarı
       else { hYaw -= (e.clientX - p[0]) * 0.006; hPitch = Math.max(-0.9, Math.min(1.1, hPitch + (e.clientY - p[1]) * 0.004)); }
       if (Math.hypot(e.clientX - basX, e.clientY - basY) > 6) suruklendi = true;
       p[0] = e.clientX; p[1] = e.clientY; giris = 1; uyan();
     });
     function birak(e) { if (imler[e.pointerId] && !suruklendi && Object.keys(imler).length === 1) sec(e.clientX, e.clientY); delete imler[e.pointerId]; }
     tuval.addEventListener("pointerup", birak); tuval.addEventListener("pointercancel", function (e) { delete imler[e.pointerId]; });
-    tuval.addEventListener("wheel", function (e) { e.preventDefault(); hUzak = Math.min(16, Math.max(0.12, hUzak * (1 + e.deltaY * 0.001))); uyan(); }, { passive: false });
+    // tekerlek sayfayı kaydırır (derinlik); dokunmatik yüzeyde sıkıştırma (ctrl+tekerlek) da kaydırmaya çevrilir, sayfa büyümez
+    tuval.addEventListener("wheel", function (e) { if (!e.ctrlKey) return; e.preventDefault(); window.scrollBy(0, e.deltaY * 6); }, { passive: false });
 
     // akış parçacıkları: yollar
     var modulBas = 520 + 300 + 90; // sahne.js çekirdek nokta sırası: çekirdek 520 · Essence 300 · halka 90 · modül 491
@@ -327,24 +341,32 @@
       S.dugumler.forEach(function (d) { var c = d.lider ? [0.9, 0.95, 1] : B.YESIL; koy(d.p[0], d.p[1], d.p[2], d.lider ? 26 : 16, c[0], c[1], c[2], 0.35); });
       // Depo, parmak izi, The Reader ışıltıları
       koy(DEPO[0], DEPO[1], DEPO[2], 60, 1, 0.77, 0.24, 0.35); koy(PARMAK[0], PARMAK[1], PARMAK[2], 22, 1, 0.77, 0.24, 0.6); koy(OKUR[0], OKUR[1], OKUR[2], 40, 0.95, 0.97, 1, 0.3);
-      // akış
-      if (gorunum === "akis" || gorunum === "evren") { if (!HAREKET_AZ) { akisUret(dt); is = true; } }
+      // akış: dış dünya görünmeye başlayınca (derinlik > 0.2)
+      if (derinlik > 0.2 && !HAREKET_AZ) { akisUret(dt); is = true; }
       for (var q = parcaciklar.length - 1; q >= 0; q--) {
         var pc = parcaciklar[q]; pc.t += dt / pc.sure; if (pc.t >= 1) { parcaciklar.splice(q, 1); continue; }
         is = true; for (var s = 0; s < 6; s++) { var tt = pc.t - s * 0.012; if (tt < 0) break; yolda(pc.pts, pc.L, tt, p3); koy(p3[0], p3[1], p3[2], pc.boy * (1 - s / 7), pc.renk[0], pc.renk[1], pc.renk[2], s ? 0.5 * (1 - s / 6) : 1); }
       }
-      if (gorunum === "akis") { akisZaman += dt; if (akisZaman > 6) { akisZaman = 0; akisAdim = (akisAdim + 1) % AKIS.length; akisKart(); } is = true; }
       // kamera
       var asp = W / Math.max(1, H), fov = asp < 0.8 ? 0.95 : 0.7;
       var goz = [hedef[0] + Math.sin(yaw) * Math.cos(pitch) * uzak, hedef[1] + Math.sin(pitch) * uzak, hedef[2] + Math.cos(yaw) * Math.cos(pitch) * uzak];
       M = B.carp(B.perspektif(fov, asp, 0.02, 80), B.bak(goz, hedef, [0, 1, 0]));
+      // kamera beynin içindeyken (uzak < 1.4): çekirdeğin önündeki beyin noktaları söner, beyin noktaları küçük kalır; yakında bulanık leke olmaz
+      var icte = 1 - Math.min(1, Math.max(0, (uzak - 0.7) / 0.7));
+      lob[0] = uzak * 0.9 * icte; lob[1] = icte;
       var hatA = 0.12;
       C.ciz(new Float32Array(M), new Float32Array([Math.min(W, H) * dpr / 400 * (asp < 0.8 ? 1.9 : 1.1), giris, uzak, kartSecili ? 1 : 0]), lob, isik, nI, hatA);
-      olcum.fps = Math.round(1 / Math.max(1e-3, dt));
+      olcum.fps = Math.round(1 / Math.max(1e-3, dt)); olcum.derinlik = derinlik; olcum.uzak = uzak;
       if (is && gorunur) requestAnimationFrame(kare); else calisiyor = false;
     }
     document.addEventListener("visibilitychange", function () { gorunur = !document.hidden; if (gorunur) uyan(); });
+    // açılış derinliği: ?d=0.35 · eski ?g= adresleri yakın durağa · yoksa çekirdeğin içi (yenileyince de baştan)
+    var acilis = parseFloat(Q.get("d"));
+    if (isNaN(acilis)) acilis = { ic: 0.05, dis: 0.54, akis: 0.76, evren: 1 }[Q.get("g")] || 0;
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.addEventListener("scroll", function () { derinlikKur(window.scrollY / kaydirmaBoyu()); uyan(); }, { passive: true });
     window.addEventListener("resize", boyut); boyut();
-    gorunumSec(gorunum);   // kart ve akış tanımlarından sonra: ?g=akis ile açılış akış kartını hemen açar
+    derinligeGit(acilis); derinlikKur(acilis, true);
+    window.__sahneCekirdek.derinlik = function (d, hemen) { derinligeGit(d); derinlikKur(d, hemen); uyan(); };   // ölçüm: hemen = kamera beklemeden yerine
   }
 })();
