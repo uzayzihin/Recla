@@ -162,23 +162,47 @@
 
     // seçilebilir hedefler (ekranda en yakın)
     var hedefler = [
-      { p: CEK, r: 22, b: KART.cekirdek }, { p: DEPO, r: 34, b: KART.depo }, { p: PARMAK, r: 22, b: KART.klavye }, { p: [0, -1.1, 0.3], r: 34, b: KART.kopya }, { p: [0, -0.14, -1.12], r: 40, b: KART.ekran },
+      { p: DEPO, r: 34, b: KART.depo }, { p: PARMAK, r: 22, b: KART.klavye }, { p: [0, -1.1, 0.3], r: 34, b: KART.kopya }, { p: [0, -0.14, -1.12], r: 40, b: KART.ekran },
       { p: OKUR, r: 26, b: KART.okur }, { p: AIR, r: 30, b: KART.air }
     ];
     ORTAK.forEach(function (p, i) { hedefler.push({ p: p, r: 26, b: KART.ortak }); hedefler.push({ p: TELEFON[i], r: 18, b: KART.telefon }); });
-    // çekirdek içi hedefler: yakınken ayrı ayrı seçilir (ekran uzaklığıyla)
-    for (var e0 = 0; e0 < 5; e0++) { var a0 = e0 / 5 * Math.PI * 2; hedefler.push({ p: [CEK[0] + Math.cos(a0) * 0.027, CEK[1] + Math.sin(a0 * 2) * 0.004, CEK[2] + Math.sin(a0) * 0.027], r: 16, b: KART.essence[e0] }); }
-    for (var k0 = 0; k0 < 9; k0++) { var b0 = k0 / 9 * Math.PI * 2; hedefler.push({ p: [CEK[0] + Math.cos(b0) * 0.041, CEK[1], CEK[2] + Math.sin(b0) * 0.041], r: 12, b: KART.isleyis }); }
-    hedefler.push({ p: [CEK[0], CEK[1] + 0.063, CEK[2]], r: 14, b: KART.modulAI });
-    [[0.063, 0, 0], [-0.063, 0, 0], [0, 0, 0.063], [0, 0, -0.063], [0, -0.063, 0]].forEach(function (v) { hedefler.push({ p: [CEK[0] + v[0], CEK[1] + v[1], CEK[2] + v[2]], r: 14, b: KART.modul }); });
-    [[0.082, 0, 0], [-0.082, 0, 0], [0, 0, 0.082], [0, 0, -0.082], [0.05, 0.05, 0.05], [-0.05, -0.05, 0.05]].forEach(function (v) { hedefler.push({ p: [CEK[0] + v[0], CEK[1] + v[1], CEK[2] + v[2]], r: 12, b: KART.kanca }); });
-    [[0.074, 0.03, 0], [-0.074, -0.03, 0], [0, 0, 0.074], [0, 0.045, -0.074]].forEach(function (v) { hedefler.push({ p: [CEK[0] + v[0], CEK[1] + v[1], CEK[2] + v[2]], r: 12, b: KART.muhur }); });
-    [[0.09, 0, 0], [-0.09, 0, 0], [0, 0.09, 0], [0, -0.09, 0], [0.064, 0.064, 0], [-0.064, -0.064, 0]].forEach(function (v) { hedefler.push({ p: [CEK[0] + v[0], CEK[1] + v[1], CEK[2] + v[2]], r: 14, b: KART.authenticity }); });
-    var okuyucuKafa = [CEK[0] + 0.069, CEK[1], CEK[2]]; hedefler.push({ p: okuyucuKafa, r: 16, b: KART.kiks });
+    // çekirdek parçaları: halkalar eğri olarak, kabuklar bant olarak dokunulur (her noktası)
+    function halkaOrnek(r, n, duzlem) { var a = []; for (var i = 0; i < n; i++) { var t = i / n * Math.PI * 2; a.push(duzlem === "xy" ? [CEK[0] + Math.cos(t) * r, CEK[1] + Math.sin(t) * r, CEK[2]] : duzlem === "xz" ? [CEK[0] + Math.cos(t) * r, CEK[1], CEK[2] + Math.sin(t) * r] : [CEK[0] + Math.cos(t) * r, CEK[1] + Math.sin(t) * r * Math.sin(0.35), CEK[2] + Math.sin(t) * r * Math.cos(0.35)]); } return a; }
+    var HALKALAR = [
+      { b: KART.authenticity, pts: halkaOrnek(0.09, 260, "xy") },
+      { b: KART.kiks, pts: halkaOrnek(0.069, 220, "egik") },
+      { b: KART.isleyis, pts: halkaOrnek(0.041, 150, "xz") },
+      { b: KART.muhur, pts: (function () { var a = []; for (var i = 0; i <= 520; i++) { var t = i / 520, an = t * Math.PI * 2 * 2.6; a.push([CEK[0] + Math.cos(an) * 0.074, CEK[1] - 0.05 + t * 0.1, CEK[2] + Math.sin(an) * 0.074]); } return a; })() }
+    ];
+    var ESSENCE_P = [0, 1, 2, 3, 4].map(function (e0) { var a0 = e0 / 5 * Math.PI * 2; return [CEK[0] + Math.cos(a0) * 0.027, CEK[1] + Math.sin(a0 * 2) * 0.004, CEK[2] + Math.sin(a0) * 0.027]; });
+    var MODUL_AI = [CEK[0], CEK[1] + 0.063, CEK[2]];
+    var okuyucuKafa = [CEK[0] + 0.069, CEK[1], CEK[2]];
     function ekranda(p) { var c = B.yansit(M, p); if (c[3] <= 0) return null; var r = tuval.getBoundingClientRect(); return [r.left + (c[0] / c[3] * 0.5 + 0.5) * W, r.top + (1 - (c[1] / c[3] * 0.5 + 0.5)) * H, c[3]]; }
     function sec(x, y) {
       if (!M) return;
       var en = null, enD = 1e9;
+      function yakin(p, esik) { var e = ekranda(p); if (!e) return 1e9; var d = Math.hypot(e[0] - x, e[1] - y); return d < esik ? d : 1e9; }
+      // çekirdek ekranda ne kadar büyük: birim başına piksel
+      var c0 = ekranda(CEK), c1 = ekranda([CEK[0] + Math.cos(yaw) * 0.05, CEK[1], CEK[2] - Math.sin(yaw) * 0.05]);
+      var pxu = (c0 && c1) ? Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) / 0.05 : 0;
+      var dMerkez = c0 ? Math.hypot(c0[0] - x, c0[1] - y) : 1e9;
+      if (pxu * 0.09 < 26) { if (dMerkez < 26) { kartAc(KART.cekirdek); return; } }
+      else {
+        var u = dMerkez / pxu;
+        // 1 · iç: altın çekirdek ve Essence kristalleri (üstlerinden geçen halkadan önce gelir; göz önce onları görür)
+        if (u < 0.018) { kartAc(KART.cekirdek); return; }
+        // 2 · halkalar: dokunulan yere en yakın eğri (ince bant); çizgi neredeyse dokunma orada
+        HALKALAR.forEach(function (h) { var m = 1e9; h.pts.forEach(function (p) { var d = yakin(p, 12); if (d < m) m = d; }); if (m < enD) { enD = m; en = h.b; } });
+        var dk = yakin(okuyucuKafa, 16); if (dk < enD) { enD = dk; en = KART.kiks; }
+        var da = yakin(MODUL_AI, 14); if (da < enD) { enD = da; en = KART.modulAI; }
+        if (en) { kartAc(en); return; }
+        // 3 · iç ve kabuklar: merkeze uzaklık bandı (birim)
+        if (u < 0.036) { var ei = 0, ed = 1e9; ESSENCE_P.forEach(function (p, i) { var e = ekranda(p); if (!e) return; var d = Math.hypot(e[0] - x, e[1] - y); if (d < ed) { ed = d; ei = i; } }); kartAc(KART.essence[ei]); return; }
+        if (u < 0.048) { kartAc(KART.isleyis); return; }
+        if (u < 0.070) { kartAc(KART.modul); return; }
+        if (u < 0.090) { kartAc(KART.kanca); return; }
+      }
+      // 4 · dış dünya ve probotlar
       hedefler.forEach(function (h) { var e = ekranda(h.p); if (!e) return; var d = Math.hypot(e[0] - x, e[1] - y); if (d < h.r && d < enD) { enD = d; en = h.b; } });
       S.dugumler.forEach(function (d) { var e = ekranda(d.p); if (!e) return; var dd = Math.hypot(e[0] - x, e[1] - y); if (dd < 24 && dd < enD) { enD = dd; en = KK.probotKarti(d); } });
       if (en) kartAc(en); else kartKapat();
