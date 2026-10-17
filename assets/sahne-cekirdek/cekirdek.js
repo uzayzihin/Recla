@@ -140,33 +140,23 @@
     // kamera: TEK görünüm, TÜM evren (kullanıcı 17 Eki: "tek sayfa tek görüntülenme tüm evren istiyorum") ve Fable'ın sahnesi
     // (kullanıcı: "bozdun fable dan gelen detayli guzelligi"): açılış Fable'ın EVREN açısı (yaw 0.9 · pitch 0.3), uzaklık ekrana
     // sığdırılır; iki parmak (ya da tekerlek) parmağın altındaki parçaya yaklaştırır, tek parmak döndürür, dokunmak kartı açar;
-    // "Tüm evren" düğmesi geri getirir.
+    // "Tüm evren" düğmesi geri getirir. MERKEZ HER ZAMAN ÇEKİRDEK: açılışta ve "Tüm evren"de kamera çekirdeğe bakar ve onun
+    // etrafında döner (kullanıcı 17 Eki: "merkez çekirdek değil mi ki?" · "tamam bozma bir daha"); resmi ortalamak için kaydırılmaz.
     var CEK = S.CEKIRDEK.p;
-    var EVREN_MERKEZ = [0.9, 0.7, 0];   // Fable'ın EVREN hedefi; parçalar kurulunca (aşağıda, EVREN_NOKTA) gerçek ortasına çekilir
-    var yaw = 0.9, pitch = 0.3, uzak = 11.5, hedef = EVREN_MERKEZ.slice(), hYaw = yaw, hPitch = pitch, hUzak = uzak, hHedef = hedef.slice(), tumde = true;
+    var yaw = 0.9, pitch = 0.3, uzak = 11.5, hedef = CEK.slice(), hYaw = yaw, hPitch = pitch, hUzak = uzak, hHedef = hedef.slice(), tumde = true;
     var giris = HAREKET_AZ ? 1 : 0, girisBas = performance.now();
-    function tumEvrenKur() {   // bütün evren ekrana sığsın VE ortalansın (üstte, altta yazı payı): uzaklık + hedef; üç turda oturur
-      var asp = W / Math.max(1, H), fov = asp < 0.8 ? 0.95 : 0.7, PR = B.perspektif(fov, asp, 0.02, 300), limX = 0.94, limY = asp < 0.8 ? 0.7 : 0.8;
+    function tumEvrenUzak() {   // merkez çekirdekte sabit; bütün evren ekrana (üstte, altta yazı payıyla) sığana kadar geri çekil
+      var asp = W / Math.max(1, H), PR = B.perspektif(asp < 0.8 ? 0.95 : 0.7, asp, 0.02, 300), limX = 0.94, limY = asp < 0.8 ? 0.7 : 0.8, D = 3;
       var f = [-Math.sin(hYaw) * Math.cos(hPitch), -Math.sin(hPitch), -Math.cos(hYaw) * Math.cos(hPitch)];
-      var sv = [-f[2], 0, f[0]], sl = Math.hypot(sv[0], sv[2]) || 1; sv = [sv[0] / sl, 0, sv[2] / sl];
-      var uv = [-sv[2] * f[1], sv[2] * f[0] - sv[0] * f[2], sv[0] * f[1]];
-      function kapsam(T, D) {   // izdüşümde en sol, en sağ, en alt, en üst (NDC)
-        var g = [T[0] - f[0] * D, T[1] - f[1] * D, T[2] - f[2] * D], M2 = B.carp(PR, B.bak(g, T, [0, 1, 0])), r = [1e9, -1e9, 1e9, -1e9];
-        for (var i = 0; i < EVREN_NOKTA.length; i++) { var c = B.yansit(M2, EVREN_NOKTA[i]); if (c[3] <= 0) return null; var x = c[0] / c[3], y = c[1] / c[3]; if (x < r[0]) r[0] = x; if (x > r[1]) r[1] = x; if (y < r[2]) r[2] = y; if (y > r[3]) r[3] = y; }
-        return r;
+      for (; D < 150; D *= 1.03) {
+        var g = [CEK[0] - f[0] * D, CEK[1] - f[1] * D, CEK[2] - f[2] * D], M2 = B.carp(PR, B.bak(g, CEK, [0, 1, 0])), sigdi = true;
+        for (var i = 0; i < EVREN_NOKTA.length && sigdi; i++) { var c = B.yansit(M2, EVREN_NOKTA[i]); if (c[3] <= 0 || Math.abs(c[0] / c[3]) > limX || Math.abs(c[1] / c[3]) > limY) sigdi = false; }
+        if (sigdi) return D;
       }
-      var T = EVREN_MERKEZ.slice(), D = 3, r = null;
-      for (var tur = 0; tur < 3; tur++) {
-        for (D = 3; D < 150; D *= 1.03) { r = kapsam(T, D); if (r && Math.max(-r[0], r[1]) <= limX && Math.max(-r[2], r[3]) <= limY) break; }
-        if (!r) break;
-        var th = Math.tan(fov / 2) * D, cx = (r[0] + r[1]) / 2 * th * asp, cy = (r[2] + r[3]) / 2 * th;
-        for (var k = 0; k < 3; k++) T[k] += sv[k] * cx + uv[k] * cy;   // izdüşümün ortası ekranın ortasına
-      }
-      for (D = 3; D < 150; D *= 1.03) { r = kapsam(T, D); if (r && Math.max(-r[0], r[1]) <= limX && Math.max(-r[2], r[3]) <= limY) break; }
-      return { D: D, T: T };
+      return D;
     }
     function tumEvren(hemen) {
-      hYaw = 0.9; hPitch = 0.3; var k = tumEvrenKur(); hUzak = k.D; hHedef = k.T; tumde = true;   // Fable'ın EVREN açısı
+      hYaw = 0.9; hPitch = 0.3; hHedef = CEK.slice(); hUzak = tumEvrenUzak(); tumde = true;   // Fable'ın EVREN açısı; merkez çekirdek
       if (hemen) { yaw = hYaw; pitch = hPitch; uzak = hUzak; hedef = hHedef.slice(); }
       uyan();
     }
@@ -306,10 +296,9 @@
     S.dugumler.forEach(function (d) { CAPA_NOKTA.push(d.p); });
     var KUTULAR = SEKILLER.filter(function (sk) { return sk.tip === "kutu"; }).map(function (sk) { var a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; sk.k.forEach(function (p) { for (var j = 0; j < 3; j++) { a[j] = Math.min(a[j], p[j]); b[j] = Math.max(b[j], p[j]); } }); return [a, b]; });
     KUTULAR.forEach(function (K) { CAPA_NOKTA.push([(K[0][0] + K[1][0]) / 2, (K[0][1] + K[1][1]) / 2, (K[0][2] + K[1][2]) / 2]); });
-    // "Tüm evren" görünümü gerçek parçalara sığar (boş köşelere değil): bütün kutuların köşeleri + beyin; merkez onların ortası
+    // "Tüm evren" görünümü gerçek parçalara sığar (boş köşelere değil): bütün kutuların köşeleri + beyin
     var EVREN_NOKTA = [[0, 0.65, 0], [0, -0.6, 0], [0.7, 0, 0], [-0.7, 0, 0], [0, 0, 0.6], [0, 0, -0.6]];
     KUTULAR.forEach(function (K) { for (var i = 0; i < 8; i++) EVREN_NOKTA.push([K[i & 1][0], K[(i >> 1) & 1][1], K[(i >> 2) & 1][2]]); });
-    (function () { var a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; EVREN_NOKTA.forEach(function (p) { for (var j = 0; j < 3; j++) { a[j] = Math.min(a[j], p[j]); b[j] = Math.max(b[j], p[j]); } }); for (var j = 0; j < 3; j++) EVREN_MERKEZ[j] = (a[j] + b[j]) / 2; })();
     function capa(x, y) {
       var en = null, enD = 70;
       if (M) CAPA_NOKTA.forEach(function (p) { var e = ekranda(p); if (!e) return; var d = Math.hypot(e[0] - x, e[1] - y); if (d < enD) { enD = d; en = p; } });
