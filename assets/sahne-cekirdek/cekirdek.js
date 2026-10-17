@@ -135,7 +135,6 @@
       uyan();
     }
     ["ic", "dis", "evren", "akis"].forEach(function (k) { $("#ck-s-" + k).addEventListener("click", function () { gorunumSec(k); }); });
-    gorunumSec(gorunum);
 
     // kart
     var kartSecili = null;
@@ -262,5 +261,6 @@
     }
     document.addEventListener("visibilitychange", function () { gorunur = !document.hidden; if (gorunur) uyan(); });
     window.addEventListener("resize", boyut); boyut();
+    gorunumSec(gorunum);   // kart ve akış tanımlarından sonra: ?g=akis ile açılış akış kartını hemen açar
   }
 })();
