@@ -69,22 +69,7 @@
     yukleniyor: "loading", okunamadi: "data unavailable", canli: "stream live", durdu: "stream stopped",
     hareket: "moves · last 7 days", probot: "probots", cizici: "renderer "
   };
-  function K(renk, ad, tanim, iz, bugun, nihai) { return { renk: renk, ad: ad, tanim: tanim, iz: iz, bugun: bugun, nihai: nihai }; }
-  var KART = {
-    cekirdek: K("#ffc53d", "Reader Core · Çekirdek", "Recla'nın kural kitabı ve bilgi hafızası; beynin tam ortasında. İçinde: Reader Core Essence (5 madde), işleyiş kuralları (9), Kaynak İzi Modülleri (491), Mühür kaydı. Yalnız The Reader yazar, yalnız \"Lockrule\" diyerek.", "AI Agent Skills 00-ALTYAZI-yerel.vtt:88 — \"Everything that is relevant to that project, and it's always true, always valid, those are the instructions you give to that agent in the cloud.md or the agents.md file.\"", "Taslak, kurulu değil. 5 maddeye Lockrule denmedi; modül 0 tamam, 1 okundu.", "Aslı özel Depo'da, çalışanı Max'teki Kopya'da; her satır mühürlü."),
-    essence: K("#ffc53d", "Reader Core Essence · 5 madde", "Çekirdeğin özü, en içteki beş kristal: yazma yalnız sende · kimse konuşamaz · kural yalnız Lockrule · adlar · Reader'ın kimliği.", "The Reader 15 Eki — \"kök güven ve kimlik kutsal olsun\"", "Beş madde taslakta; Lockrule denmedi.", "Beşi de mühürlü; değişmesi yalnız yeni Lockrule."),
-    isleyis: K("#ffd180", "İşleyiş kuralları · 9", "Çekirdek nasıl büyür, nasıl okunur: kaynak nedir, modül nedir, çakışmada ne olur, kim okur, iş ortağı ne görür.", "AI Graph Engineering 00-ALTYAZI-yerel.vtt:2503 — \"You have to set all of the rules as a starting point.\"", "Taslakta 9 satır.", "Dokuzu mühürlü."),
-    modul: K("#5c9eff", "Kaynak İzi Modülleri · 491", "Kaynak başına bir modül: kural, kaynak izi, metin ve kareler, doğrulama, yoklama listesi. Parlayan nokta: AI Graph Engineering, okunan tek kaynak.", "AI Agent Skills 00-ALTYAZI-yerel.vtt:157 — \"This can live inside of the skill.md file\"", "Tamam 0 · okunan 1 · kalan 490.", "491 modül mühürlü; kapsama giren kampüsler eklenir."),
-    kiks: K("#9cc4ff", "Kaynak İzi Karar Sistemi", "Çekirdeği okuyan program ve içindeki yerel model; dönen okuyucu halka. Soru → ilgili satır → hüküm + kaynak izi. Kural yoksa hüküm yok, The Reader'a sorar.", "Loops For Agentic Systems 00-ALTYAZI-yerel.vtt:1183 — \"verifiers. The verifiers is when you literally check your results\"", "Yok.", "Max'te 7/24; metin dışarı çıkmaz."),
-    kanca: K("#ff6b61", "Kanca", "Kırmızı tel kabuk: Reader'ın (Claude ve probotların) çekirdeğe yazma girişimini daha çalışmadan reddeder. Reader sorar, yazamaz.", "AI Agent Skills 00-ALTYAZI-yerel.vtt:223 — \"this hook lives inside of your code and it can be a simple commands that will deny your agent.\"", "Yok.", "Ana dala yalnız The Reader; kanca her girişimi düşürür."),
-    muhur: K("#ffc53d", "Mühür kaydı", "Altın sarmal: her satırın kim, ne zaman, ne kaydı; her satır öncekinin özetini taşır. Silme yok; değişiklik yeni satır.", "AI Graph Engineering kareler-ocr.jsonl:7567 — \"Log everything - every action auditable\"", "Yok.", "Her Lockrule ve her modül zincirde."),
-    depo: K("#ffc53d", "Depo · GitHub, özel · ana dal", "Çekirdeğin aslı ve bütün değişikliklerin kaydı. Değişiklik ayrı dalda, dış denetçi bakar, ana dala yalnız The Reader birleştirir: bu Lockrule'dur.", "AI Agent Skills 00-ALTYAZI-yerel.vtt:292 — \"Have one source of truth. And that's usually your repo repository that lives on GitHub.\"", "Reader Core deposu yok.", "Özel depo; Max düzenli aralıkla çeker."),
-    kopya: K("#34c759", "Kopya · MacBook Pro M4 Max", "Depo'nun aynısı, Max'in diskinde; çalışan yer. Beyin ve çekirdek burada çalışır; yerel model burada okur, dışarı çıkmaz.", "AI Graph Engineering 00-ALTYAZI-yerel.vtt:3937 — \"keep that contained within a network, local physical location.\"", "Ölçüldü: M4 Max, 128 GB; yerel model yok.", "Max 7/24; kapalıyken iş ortağı son hüküm paketiyle çalışır."),
-    klavye: K("#ffc53d", "The Run Keyboard", "The Reader'ın girişi: Max'in klavyesi, sağ üst tuşta parmak izi; GitHub hesabı. Lockrule yolu buradan Depo'ya çıkar, Kopya'ya iner.", "AI Graph Engineering 00-ALTYAZI-yerel.vtt:2752 — \"That kill switch must be easily accessible for you, for the admin, not for anyone.\"", "Bugünkü pratik: main'e yalnız \"birleştir #N\".", "Yalnız The Reader; istenirse Air de kayıtlı ikinci mühür."),
-    okur: K("#f2f4f8", "The Reader · Yusuf İslam Aydın", "Tek yazar. Reader Core'a yalnız o yazar; Reader'ı o kurar; iş ortaklarıyla anlaşmayı o yapar.", "AI Graph Engineering 00-ALTYAZI-yerel.vtt:3430 — \"me, human, I'm ultimately deciding the path\"", "Her şeyi sohbetten yürütüyor; Lockrule henüz yok.", "Yalnız Lockrule yazar ve ödemeyi alır; kalan her iş Reader'ın."),
-    air: K("#ffc53d", "MacBook Air · Remote Control", "Uzak kol: Max'teki oturumlara uzaktan yazar. İstenirse mühür burada da olur.", "AI Agent Skills 00-ALTYAZI-yerel.vtt:295 — \"You can even work on your phone using cloud code\"", "Kullanılıyor.", "Uzaktan yazma kuyruğu; mühür yeri The Reader'ın kararı."),
-    ortak: K("#34c759", "İş ortağı · sunucu + telefon", "Kendi bulut sunucusunda Recla'nın kod kopyası, kendi anahtarları; telefonda Run Keyboard. Probot \"nasıl davranayım\" diye Max'e sorar, yalnız hüküm alır; çekirdeği göremez.", "AI Agent Skills 00-ALTYAZI-yerel.vtt:154 — \"you can allow or not allow your agent to use these skills.\"", "Reader Core'a bağlı iş ortağı yok.", "Onlarca iş ortağı, aylık abonelik; kimse Recla'nın API'sini kullanmaz.")
-  };
+  var KK = window.ReclaCekirdekKart, KART = KK.KART, SANAT = KK.SANAT;
   var AKIS = [
     ["Lockrule yolu", "The Run Keyboard → Depo, ana dal → Kopya → çekirdek. Altın.", "#ffc53d"],
     ["Hüküm yolu", "Telefon → iş ortağının sunucusu → Kaynak İzi Karar Sistemi → modül → hüküm geri. Yeşil.", "#34c759"],
@@ -154,37 +139,52 @@
 
     // kart
     var kartSecili = null;
+    function liste(ul, arr) { ul.textContent = ""; (arr || []).forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }); ul.hidden = !(arr && arr.length); }
     function kartAc(b) {
-      kartSecili = b; var k = $("#ck-kart"); k.hidden = false;
-      $("#ck-kart-ad").textContent = b.ad; $("#ck-kart-ad").style.setProperty("--renk", b.renk);
-      $("#ck-kart-tanim").textContent = b.tanim; $("#ck-kart-iz").textContent = b.iz ? "Kaynak İzi: " + b.iz : "";
-      $("#ck-kart-bugun").textContent = b.bugun ? "Bugün: " + b.bugun : ""; $("#ck-kart-nihai").textContent = b.nihai ? "Nihai form: " + b.nihai : "";
-      uyan();
+      kartSecili = b; var k = $("#ck-kart"); k.hidden = false; k.style.setProperty("--renk", b.renk || "#ffc53d");
+      $("#ck-pk-sanat").innerHTML = SANAT[b.sanat] || "";
+      $("#ck-pk-ad").textContent = b.ad; $("#ck-pk-tur").textContent = b.tur || "";
+      $("#ck-pk-stat").textContent = b.stat || ""; $("#ck-pk-stat-ad").textContent = b.statAd || "";
+      $("#ck-pk-ne").textContent = b.ne || ""; $("#ck-pk-nerede").textContent = b.nerede ? "Nerede: " + b.nerede : "";
+      liste($("#ck-pk-yapar"), b.yapar); liste($("#ck-pk-yapamaz"), b.yapamaz);
+      var iz = $("#ck-pk-iz");
+      if (b.iz) { iz.hidden = false; iz.textContent = ""; var b1 = document.createElement("b"); b1.textContent = "Kaynak İzi · " + b.iz[0] + " · " + b.iz[1]; iz.appendChild(b1); iz.appendChild(document.createElement("br")); var sp = document.createElement("span"); sp.textContent = "\u201c" + b.iz[2] + "\u201d"; iz.appendChild(sp); }
+      else iz.hidden = true;
+      var du = $("#ck-pk-durum"); du.setAttribute("data-d", b.bugun ? b.bugun[0] : ""); du.textContent = b.bugun ? b.bugun[0] : ""; $("#ck-pk-bugun").textContent = b.bugun ? b.bugun[1] : "";
+      $("#ck-pk-nihai").textContent = b.nihai ? "Nihai form: " + b.nihai : "";
+      var bg = $("#ck-pk-bag"); bg.textContent = ""; (b.bag || []).forEach(function (t) { var sp2 = document.createElement("span"); sp2.textContent = t; bg.appendChild(sp2); });
+      k.scrollTop = 0; uyan();
     }
     function kartKapat() { $("#ck-kart").hidden = true; kartSecili = null; uyan(); }
     $("#ck-kart-kapat").addEventListener("click", kartKapat);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") kartKapat(); });
     var akisAdim = 0, akisZaman = 0;
-    function akisKart() { var a = AKIS[akisAdim]; kartAc({ renk: a[2], ad: (akisAdim + 1) + " · " + a[0], tanim: a[1], iz: "", bugun: "Bu yol kurulu değil; prototip.", nihai: "" }); }
+    function akisKart() { var a = AKIS[akisAdim], kk = {}; for (var kx in KART.akis) kk[kx] = KART.akis[kx]; kk.renk = a[2]; kk.ad = (akisAdim + 1) + " · " + a[0]; kk.ne = a[1]; kartAc(kk); }
 
     // seçilebilir hedefler (ekranda en yakın)
     var hedefler = [
-      { p: CEK, r: 26, b: KART.cekirdek }, { p: DEPO, r: 30, b: KART.depo }, { p: PARMAK, r: 22, b: KART.klavye }, { p: [0, -1.1, -0.2], r: 30, b: KART.kopya },
-      { p: OKUR, r: 26, b: KART.okur }, { p: AIR, r: 26, b: KART.air }
+      { p: CEK, r: 22, b: KART.cekirdek }, { p: DEPO, r: 34, b: KART.depo }, { p: PARMAK, r: 22, b: KART.klavye }, { p: [0, -1.1, 0.3], r: 34, b: KART.kopya }, { p: [0, -0.14, -1.12], r: 40, b: KART.ekran },
+      { p: OKUR, r: 26, b: KART.okur }, { p: AIR, r: 30, b: KART.air }
     ];
-    ORTAK.forEach(function (p) { hedefler.push({ p: p, r: 26, b: KART.ortak }); });
-    // çekirdek içi hedefler (yalnız yakınken anlamlı; ekran uzaklığıyla seçilir)
-    hedefler.push({ p: [CEK[0] + 0.027, CEK[1], CEK[2]], r: 18, b: KART.essence }, { p: [CEK[0], CEK[1], CEK[2] + 0.041], r: 16, b: KART.isleyis },
-      { p: [CEK[0], CEK[1] + 0.063, CEK[2]], r: 16, b: KART.modul }, { p: [CEK[0] - 0.069, CEK[1], CEK[2]], r: 16, b: KART.kiks },
-      { p: [CEK[0], CEK[1] - 0.082, CEK[2]], r: 16, b: KART.kanca }, { p: [CEK[0] + 0.074, CEK[1] + 0.05, CEK[2]], r: 14, b: KART.muhur });
+    ORTAK.forEach(function (p, i) { hedefler.push({ p: p, r: 26, b: KART.ortak }); hedefler.push({ p: TELEFON[i], r: 18, b: KART.telefon }); });
+    // çekirdek içi hedefler: yakınken ayrı ayrı seçilir (ekran uzaklığıyla)
+    for (var e0 = 0; e0 < 5; e0++) { var a0 = e0 / 5 * Math.PI * 2; hedefler.push({ p: [CEK[0] + Math.cos(a0) * 0.027, CEK[1] + Math.sin(a0 * 2) * 0.004, CEK[2] + Math.sin(a0) * 0.027], r: 16, b: KART.essence[e0] }); }
+    for (var k0 = 0; k0 < 9; k0++) { var b0 = k0 / 9 * Math.PI * 2; hedefler.push({ p: [CEK[0] + Math.cos(b0) * 0.041, CEK[1], CEK[2] + Math.sin(b0) * 0.041], r: 12, b: KART.isleyis }); }
+    hedefler.push({ p: [CEK[0], CEK[1] + 0.063, CEK[2]], r: 14, b: KART.modulAI });
+    [[0.063, 0, 0], [-0.063, 0, 0], [0, 0, 0.063], [0, 0, -0.063], [0, -0.063, 0]].forEach(function (v) { hedefler.push({ p: [CEK[0] + v[0], CEK[1] + v[1], CEK[2] + v[2]], r: 14, b: KART.modul }); });
+    [[0.082, 0, 0], [-0.082, 0, 0], [0, 0, 0.082], [0, 0, -0.082], [0.05, 0.05, 0.05], [-0.05, -0.05, 0.05]].forEach(function (v) { hedefler.push({ p: [CEK[0] + v[0], CEK[1] + v[1], CEK[2] + v[2]], r: 12, b: KART.kanca }); });
+    [[0.074, 0.03, 0], [-0.074, -0.03, 0], [0, 0, 0.074], [0, 0.045, -0.074]].forEach(function (v) { hedefler.push({ p: [CEK[0] + v[0], CEK[1] + v[1], CEK[2] + v[2]], r: 12, b: KART.muhur }); });
+    [[0.09, 0, 0], [-0.09, 0, 0], [0, 0.09, 0], [0, -0.09, 0], [0.064, 0.064, 0], [-0.064, -0.064, 0]].forEach(function (v) { hedefler.push({ p: [CEK[0] + v[0], CEK[1] + v[1], CEK[2] + v[2]], r: 14, b: KART.authenticity }); });
+    var okuyucuKafa = [CEK[0] + 0.069, CEK[1], CEK[2]]; hedefler.push({ p: okuyucuKafa, r: 16, b: KART.kiks });
     function ekranda(p) { var c = B.yansit(M, p); if (c[3] <= 0) return null; var r = tuval.getBoundingClientRect(); return [r.left + (c[0] / c[3] * 0.5 + 0.5) * W, r.top + (1 - (c[1] / c[3] * 0.5 + 0.5)) * H, c[3]]; }
     function sec(x, y) {
       if (!M) return;
       var en = null, enD = 1e9;
       hedefler.forEach(function (h) { var e = ekranda(h.p); if (!e) return; var d = Math.hypot(e[0] - x, e[1] - y); if (d < h.r && d < enD) { enD = d; en = h.b; } });
-      S.dugumler.forEach(function (d) { var e = ekranda(d.p); if (!e) return; var dd = Math.hypot(e[0] - x, e[1] - y); if (dd < 24 && dd < enD) { enD = dd; en = { renk: "#34c759", ad: (d.lider ? "Şef · " : "Probot · ") + d.ad, tanim: TR ? "Reader'ın (Recla) probotu; beynin içinde, çekirdeğin çevresinde. Kurala göre çalışır; hükmü Kaynak İzi Karar Sistemi'nden alır." : "Reader's probot.", iz: "Loops For Agentic Systems 00-ALTYAZI-yerel.vtt:1168 — \"the main agent can delegate work to other\"", bugun: d.kosu != null ? B.sayi(d.kosu) + " koşu kayıtlı." : "", nihai: "" }; } });
+      S.dugumler.forEach(function (d) { var e = ekranda(d.p); if (!e) return; var dd = Math.hypot(e[0] - x, e[1] - y); if (dd < 24 && dd < enD) { enD = dd; en = KK.probotKarti(d); } });
       if (en) kartAc(en); else kartKapat();
     }
+    window.__sahneCekirdek.sec = sec; window.__sahneCekirdek.ekranda = function (p) { return ekranda(p); }; window.__sahneCekirdek.hedefler = hedefler;
 
     // etkileşim
     var imler = {}, basX = 0, basY = 0, suruklendi = false;
@@ -234,7 +234,8 @@
       // çekirdek ışıltısı + okuyucu kafası (yalnız döngü koşarken döner)
       var secC = kartSecili === KART.cekirdek;
       koy(CEK[0], CEK[1], CEK[2], 26 + (secC ? 14 : 0), 1, 0.9, 0.62, 0.5 + (secC ? 0.3 : 0));
-      var ka = simdi * 0.0009; koy(CEK[0] + Math.cos(ka) * 0.069, CEK[1] + Math.sin(ka) * 0.069 * Math.sin(0.35), CEK[2] + Math.sin(ka) * 0.069 * Math.cos(0.35), 9, 0.62, 0.82, 1, 0.9);
+      var ka = simdi * 0.0009; okuyucuKafa[0] = CEK[0] + Math.cos(ka) * 0.069; okuyucuKafa[1] = CEK[1] + Math.sin(ka) * 0.069 * Math.sin(0.35); okuyucuKafa[2] = CEK[2] + Math.sin(ka) * 0.069 * Math.cos(0.35);
+      koy(okuyucuKafa[0], okuyucuKafa[1], okuyucuKafa[2], 9, 0.62, 0.82, 1, 0.9);
       // MONEY IN çekirdeği (beyin sahnesindekiyle aynı): gelir defterinde satır varsa yanar, yoksa sönük altın halka çekirdeği sarar
       var yandi = veri.odul && veri.odul.satir > 0;
       if (yandi) koy(0, 0.05, 0, 90, 1, 0.77, 0.24, 0.9);
