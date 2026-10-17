@@ -45,6 +45,12 @@
       ne: m[1], nerede: "Çekirdeğe en yakın beş kristalden biri; READER-CORE-ESSENCE dosyasının " + (i + 1) + ". satırı.",
       yapar: ["Çekirdeğin özünü sabitler", "Çakışmada her sözün üstündedir"], yapamaz: ["Lockrule denmeden kural olamaz", "Silinemez; değişiklik yeni Lockrule"],
       iz: [m[2], m[3], m[4]], bugun: ["YOK", "Lockrule denmedi; taslakta."], nihai: "Mühürlü; yalnız yeni Lockrule ile değişir.", bag: ["Reader Core"] }); }),
+    essenceButun: K({ sanat: "cekirdek", renk: "#ff9a00", tur: "Reader Core Essence · 5 madde", ad: "Reader Core Essence", stat: "0 / 5", statAd: "Lockrule",
+      ne: "Çekirdeğin özü: çekirdeğe en yakın beş kristal. The Reader'ın sözü: \"kök güven ve kimlik kutsal olsun.\" Beşi de The Reader'ın kendi sözlerinden çıktı; hiçbirine henüz Lockrule denmedi.",
+      nerede: "Altın çekirdeğin hemen çevresi; READER-CORE-ESSENCE dosyası, beş satır. Her kristale ayrı dokununca o madde açılır.",
+      yapar: ["Madde 1 · Yazma yalnız sende", "Madde 2 · Kimse konuşamaz", "Madde 3 · Kural yalnız Lockrule", "Madde 4 · Adlar", "Madde 5 · Reader'ın kimliği"], yapamaz: ["Lockrule denmeden kural olamaz", "Silinemez; değişiklik yeni Lockrule"],
+      iz: ["The Reader 15 Eki", "sohbet", "kök güven ve kimlik kutsal olsun"],
+      bugun: ["YOK", "Taslakta; 5 maddeye Lockrule denmedi."], nihai: "Beşi mühürlü; çekirdeğin sarsılmaz özü.", bag: ["Madde 1 · Yazma yalnız sende", "Madde 2 · Kimse konuşamaz", "Madde 3 · Kural yalnız Lockrule", "Madde 4 · Adlar", "Madde 5 · Reader'ın kimliği", "Reader Core"] }),
     isleyis: K({ sanat: "isleyis", renk: KAPI, tur: "Kural · işleyiş", ad: "İşleyiş kuralları · 9 düğüm", stat: "0 / 9", statAd: "Lockrule",
       ne: "Çekirdek nasıl büyür, nasıl okunur: kaynak nedir, modül nedir, iki kural çakışırsa ne olur, kim okur, iş ortağı ne görür.",
       nerede: "Essence'in hemen dışındaki halka; READER-CORE-ISLEYIS-KURALLARI dosyası.",
@@ -164,5 +170,9 @@
       iz: ["Loops For Agentic Systems", "00-ALTYAZI-yerel.vtt:1168", "as an orchestrator or the main agent on top and then the main agent can delegate work to other"],
       bugun: [kosu > 0 ? "VAR" : "YARIM", (son.tarih ? "Son koşu: " + son.tarih.slice(0, 10) + (son.durum ? " · " + son.durum : "") + (son.baslik ? " · " + son.baslik : "") : "Koşu kaydı yok.") + (d.log ? " · " + d.log : "")], nihai: "Reader Core'dan hükümle çalışır; Kanca içeride.", bag: ["Reader Core", "Kaynak İzi Karar Sistemi"] });
   }
-  window.ReclaCekirdekKart = { SANAT: SANAT, KART: KART, probotKarti: probotKarti };
+  var ADLA = {};
+  Object.keys(KART).forEach(function (k) { var v = KART[k]; if (Array.isArray(v)) v.forEach(function (x) { ADLA[x.ad] = x; }); else if (v && v.ad) ADLA[v.ad] = v; });
+  ADLA["Reader Core"] = KART.cekirdek; ADLA["Reader Core Essence"] = KART.essenceButun; ADLA["Kaynak İzi Modülleri"] = KART.modul; ADLA["Kaynak İzi Karar Sistemi"] = KART.kiks;
+  ADLA["Depo"] = KART.depo; ADLA["Kopya · Max"] = KART.kopya; ADLA["The Run Keyboard"] = KART.klavye; ADLA["The Reader"] = KART.okur; ADLA["İş ortağı"] = KART.ortak; ADLA["MONEY IN"] = KART.authenticity; ADLA["Masters"] = KART.modul;
+  window.ReclaCekirdekKart = { SANAT: SANAT, KART: KART, probotKarti: probotKarti, ADLA: ADLA };
 })();

@@ -73,7 +73,8 @@ html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi);font-fa
 .pk-durum[data-d=VAR]::before{background:#34c759;box-shadow:0 0 8px #34c759} .pk-durum[data-d=YARIM]::before{background:#f0a43a} .pk-durum[data-d=YOK]::before{background:#ff453a}
 .pk-nihai{margin:6px 0 0;font-size:12.5px;line-height:1.4;color:var(--altin)} .pk-nihai:empty{display:none}
 .pk-bag{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.pk-bag span{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--cizgi);color:var(--soluk)}
+.pk-bag span,.pk-bag button{font:500 11px var(--font);padding:4px 9px;border-radius:999px;border:1px solid var(--cizgi);color:var(--soluk);background:transparent;min-height:28px}
+.pk-bag button{cursor:pointer;color:var(--yazi);border-color:rgba(92,158,255,.45)} .pk-bag button:hover,.pk-bag button:focus-visible{background:rgba(92,158,255,.18);outline:none}
 .pk-bag:empty{display:none}
 @media (prefers-reduced-motion:no-preference){.ck-kart{animation:pkGel .35s ease}} @keyframes pkGel{from{transform:translateY(12px);opacity:0}}
 .ck-yok{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);text-align:center;color:var(--soluk);font-size:15px}

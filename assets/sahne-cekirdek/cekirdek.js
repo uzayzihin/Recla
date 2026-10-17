@@ -172,7 +172,8 @@
       else iz.hidden = true;
       var du = $("#ck-pk-durum"); du.setAttribute("data-d", b.bugun ? b.bugun[0] : ""); du.textContent = b.bugun ? b.bugun[0] : ""; $("#ck-pk-bugun").textContent = b.bugun ? b.bugun[1] : "";
       $("#ck-pk-nihai").textContent = b.nihai ? "Nihai form: " + b.nihai : "";
-      var bg = $("#ck-pk-bag"); bg.textContent = ""; (b.bag || []).forEach(function (t) { var sp2 = document.createElement("span"); sp2.textContent = t; bg.appendChild(sp2); });
+      var bg = $("#ck-pk-bag"); bg.textContent = "";
+      (b.bag || []).forEach(function (t) { var hedefK = KK.ADLA && KK.ADLA[t]; var sp2 = document.createElement(hedefK ? "button" : "span"); sp2.textContent = t; if (hedefK) { sp2.type = "button"; sp2.addEventListener("click", function () { kartAc(hedefK); }); } bg.appendChild(sp2); });
       k.scrollTop = 0; uyan();
     }
     function kartKapat() { $("#ck-kart").hidden = true; kartSecili = null; uyan(); }
@@ -243,7 +244,7 @@
         var da = yakin(MODUL_AI, 14); if (da < enD) { enD = da; en = KART.modulAI; }
         if (en) { kartAc(en); return; }
         // 3 · iç ve kabuklar: merkeze uzaklık bandı (birim)
-        if (u < 0.036) { var ei = 0, ed = 1e9; ESSENCE_P.forEach(function (p, i) { var e = ekranda(p); if (!e) return; var d = Math.hypot(e[0] - x, e[1] - y); if (d < ed) { ed = d; ei = i; } }); kartAc(KART.essence[ei]); return; }
+        if (u < 0.036) { var ei = 0, ed = 1e9; ESSENCE_P.forEach(function (p, i) { var e = ekranda(p); if (!e) return; var d = Math.hypot(e[0] - x, e[1] - y); if (d < ed) { ed = d; ei = i; } }); kartAc(ed < 0.011 * pxu ? KART.essence[ei] : KART.essenceButun); return; }
         if (u < 0.048) { kartAc(KART.isleyis); return; }
         if (u < 0.070) { kartAc(KART.modul); return; }
         if (u < 0.090) { kartAc(KART.kanca); return; }
