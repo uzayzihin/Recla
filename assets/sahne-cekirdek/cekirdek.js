@@ -152,16 +152,25 @@
     var yaw = 0.9, pitch = 0.22, uzak = DURAK[0].uzak, hedef = CEK.slice(), hYaw = yaw, hPitch = pitch, hUzak = uzak, hHedef = CEK.slice();
     var giris = HAREKET_AZ ? 1 : 0, girisBas = performance.now();
     var derinlik = 0, oranK = 1, durakNo = -1;
+    // yol: kaydırmanın verdiği hedef ve uzaklık · pay: kullanıcının iki parmakla yaklaşması (zk) ve taşıması (ofs)
+    var yH = CEK.slice(), yU = DURAK[0].uzak, ofs = [0, 0, 0], zk = 1;
     var cubuk = $("#ck-derinlik"), iz = $("#ck-d-iz"), asagi = $("#ck-asagi"), durakAd = $("#ck-durak-ad"), durakNe = $("#ck-durak-ne"), tikler = [];
     function kaydirmaBoyu() { return Math.max(1, document.documentElement.scrollHeight - window.innerHeight); }
     function derinligeGit(d, yumusak) { window.scrollTo({ top: Math.min(1, Math.max(0, d)) * kaydirmaBoyu(), behavior: yumusak && !HAREKET_AZ ? "smooth" : "auto" }); }
+    function kameraKur(hemen) {
+      hUzak = Math.min(40, Math.max(0.04, yU * zk)); for (var k = 0; k < 3; k++) hHedef[k] = yH[k] + ofs[k];
+      if (hemen) { uzak = hUzak; hedef = hHedef.slice(); }
+    }
     function derinlikKur(d, hemen) {
-      derinlik = d = Math.min(1, Math.max(0, d || 0));
+      d = Math.min(1, Math.max(0, d || 0));
+      // kaydırdıkça kullanıcının yaklaşma/taşıma payı söner: kaydırma her zaman çekirdek–evren yoluna geri getirir
+      var dd = Math.abs(d - derinlik); if (dd > 0) { var f = Math.exp(-dd * 6); ofs[0] *= f; ofs[1] *= f; ofs[2] *= f; zk = Math.pow(zk, f); }
+      derinlik = d;
       var i = 0; while (i < DURAK.length - 2 && d > DURAK[i + 1].d) i++;
       var a = DURAK[i], b = DURAK[i + 1], t = (d - a.d) / (b.d - a.d);
-      hUzak = Math.exp(LN[i] + (LN[i + 1] - LN[i]) * t) * oranK;
-      for (var k = 0; k < 3; k++) hHedef[k] = a.hedef[k] + (b.hedef[k] - a.hedef[k]) * t;
-      if (hemen) { uzak = hUzak; hedef = hHedef.slice(); }
+      yU = Math.exp(LN[i] + (LN[i + 1] - LN[i]) * t) * oranK;
+      for (var k = 0; k < 3; k++) yH[k] = a.hedef[k] + (b.hedef[k] - a.hedef[k]) * t;
+      kameraKur(hemen);
       iz.style.top = (d * 100) + "%";
       var n = 0; DURAK.forEach(function (du, j) { if (Math.abs(du.d - d) < Math.abs(DURAK[n].d - d)) n = j; });
       if (n !== durakNo) { durakNo = n; durakAd.textContent = DURAK[n].ad; durakNe.textContent = DURAK[n].ne; tikler.forEach(function (bt, j) { bt.setAttribute("aria-current", j === n ? "true" : "false"); }); }
@@ -169,7 +178,7 @@
     }
     DURAK.forEach(function (du) {
       var bt = document.createElement("button"); bt.type = "button"; bt.style.top = (du.d * 100) + "%"; bt.title = du.ad; bt.setAttribute("aria-label", du.ad);
-      bt.addEventListener("click", function () { derinligeGit(du.d, true); }); cubuk.appendChild(bt); tikler.push(bt);
+      bt.addEventListener("click", function () { ofs = [0, 0, 0]; zk = 1; derinligeGit(du.d, true); kameraKur(); uyan(); }); cubuk.appendChild(bt); tikler.push(bt);   // durak = yolun kendisi, pay sıfırlanır
     });
 
     // kart
@@ -212,17 +221,17 @@
     function kutuKose(c, w, h, d) { var K = []; [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sy) { [-1, 1].forEach(function (sz) { K.push([c[0] + sx * w / 2, c[1] + sy * h / 2, c[2] + sz * d / 2]); }); }); }); return K; }
     function halkaP(c, r, n, duzlem) { var a = []; for (var i = 0; i < n; i++) { var t = i / n * Math.PI * 2; a.push(duzlem === "xy" ? [c[0] + Math.cos(t) * r, c[1] + Math.sin(t) * r, c[2]] : [c[0] + Math.cos(t) * r, c[1], c[2] + Math.sin(t) * r]); } return a; }
     function yolP(pts, n) { var a = []; for (var i = 1; i < pts.length; i++) for (var j = 0; j < n; j++) { var t = j / n; a.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t, pts[i - 1][2] + (pts[i][2] - pts[i - 1][2]) * t]); } a.push(pts[pts.length - 1]); return a; }
-    var SEKILLER = [];
+    var SEKILLER = [];   // sıra = öncelik: küçük halkalar → nesneler (telefon, sunucu, Depo; içlerinden geçen yol onları örtmesin) → yollar → büyük yüzeyler
     SEKILLER.push({ tip: "egri", band: 14, pts: halkaP(PARMAK, 0.07, 48, "xz"), b: KART.klavye });
     SEKILLER.push({ tip: "egri", band: 14, pts: halkaP(OKUR, 0.22, 90, "xy"), b: KART.okur });
-    SEKILLER.push({ tip: "egri", band: 10, pts: yolP([PARMAK, LOCK_ARA, DEPO, [0, 0.78, 0]], 60), b: KART.lockYolu });
-    ORTAK.forEach(function (p) { SEKILLER.push({ tip: "egri", band: 10, pts: yolP([p, [0.09, 0.05, 0]], 90), b: KART.hukumYolu }); });
     TELEFON.forEach(function (t) { SEKILLER.push({ tip: "kutu", k: kutuKose(t, 0.17, 0.34, 0.03), b: KART.telefon }); });
     ORTAK.forEach(function (p) { SEKILLER.push({ tip: "kutu", k: kutuKose(p, 0.55, 0.9, 0.45), b: KART.ortak }); });
+    SEKILLER.push({ tip: "kutu", k: (function () { var K = []; for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2; K.push([DEPO[0] + Math.cos(a) * 0.5, DEPO[1] + 0.14, DEPO[2] + Math.sin(a) * 0.5]); K.push([DEPO[0] + Math.cos(a) * 0.5, DEPO[1] - 0.14, DEPO[2] + Math.sin(a) * 0.5]); } return K; })(), b: KART.depo });
+    SEKILLER.push({ tip: "egri", band: 10, pts: yolP([PARMAK, LOCK_ARA, DEPO, [0, 0.78, 0]], 60), b: KART.lockYolu });
+    ORTAK.forEach(function (p) { SEKILLER.push({ tip: "egri", band: 10, pts: yolP([p, [0.09, 0.05, 0]], 90), b: KART.hukumYolu }); });
     SEKILLER.push({ tip: "kutu", k: kutuKose(KLAVYE, 1.9, 0.06, 0.72), b: KART.klavye });
     SEKILLER.push({ tip: "kutu", k: kutuKose(AIR, 1.7, 0.05, 1.2), b: KART.air });
     SEKILLER.push({ tip: "kutu", k: kutuKose([-2.6, -0.6, 1.0], 1.7, 1.15, 0.03), b: KART.air });
-    SEKILLER.push({ tip: "kutu", k: (function () { var K = []; for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2; K.push([DEPO[0] + Math.cos(a) * 0.5, DEPO[1] + 0.14, DEPO[2] + Math.sin(a) * 0.5]); K.push([DEPO[0] + Math.cos(a) * 0.5, DEPO[1] - 0.14, DEPO[2] + Math.sin(a) * 0.5]); } return K; })(), b: KART.depo });
     SEKILLER.push({ tip: "beyin" });   // beynin kendisi (Reader kartı); kapak ve gövde beynin arkasında/altında
     SEKILLER.push({ tip: "kutu", k: kutuKose([0, -0.14, -1.12], 3.2, 2.0, 0.03), b: KART.ekran });
     SEKILLER.push({ tip: "kutu", k: kutuKose(MAX, 3.2, 0.08, 2.2), b: KART.kopya });
@@ -249,7 +258,10 @@
       if (pxu * 0.09 < 26) { if (dMerkez < 26) { kartAc(KART.cekirdek); return; } }
       else {
         var u = dMerkez / pxu;
-        // 1 · iç: altın çekirdek ve Essence kristalleri (üstlerinden geçen halkadan önce gelir; göz önce onları görür)
+        // 0 · Reader Core Essence kristalleri: parmak tam üstündeyse önce onlar; yaklaşınca öndeki halka ya da çekirdek merkezi onları örtmesin
+        var ei0 = -1, ed0 = Math.max(16, 0.009 * pxu); ESSENCE_P.forEach(function (p, i) { var e = ekranda(p); if (!e) return; var d = Math.hypot(e[0] - x, e[1] - y); if (d < ed0) { ed0 = d; ei0 = i; } });
+        if (ei0 >= 0) { kartAc(KART.essence[ei0]); return; }
+        // 1 · iç: altın çekirdek (üstünden geçen halkadan önce gelir; göz önce onu görür)
         if (u < 0.018) { kartAc(KART.cekirdek); return; }
         // 2 · halkalar: dokunulan yere en yakın eğri (ince bant); çizgi neredeyse dokunma orada
         HALKALAR.forEach(function (h) { var m = 1e9; h.pts.forEach(function (p) { var d = yakin(p, 12); if (d < m) m = d; }); if (m < enD) { enD = m; en = h.b; } });
@@ -282,20 +294,97 @@
     }
     window.__sahneCekirdek.sec = sec; window.__sahneCekirdek.ekranda = function (p) { return ekranda(p); }; window.__sahneCekirdek.hedefler = hedefler;
 
-    // etkileşim
-    var imler = {}, basX = 0, basY = 0, suruklendi = false;
-    tuval.addEventListener("pointerdown", function (e) { tuval.setPointerCapture(e.pointerId); imler[e.pointerId] = [e.clientX, e.clientY]; basX = e.clientX; basY = e.clientY; suruklendi = false; });
-    tuval.addEventListener("pointermove", function (e) {
-      var p = imler[e.pointerId]; if (!p) return; var ids = Object.keys(imler);
-      if (ids.length === 2) { var o = imler[ids[0] == e.pointerId ? ids[1] : ids[0]]; var d0 = Math.hypot(p[0] - o[0], p[1] - o[1]), d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]); derinligeGit(derinlik + Math.log(Math.max(1, d0) / Math.max(1, d1)) * 0.3); }   // iki parmak = kaydırma: açınca içeri, kısınca dışarı
-      else { hYaw -= (e.clientX - p[0]) * 0.006; hPitch = Math.max(-0.9, Math.min(1.1, hPitch + (e.clientY - p[1]) * 0.004)); }
-      if (Math.hypot(e.clientX - basX, e.clientY - basY) > 6) suruklendi = true;
-      p[0] = e.clientX; p[1] = e.clientY; giris = 1; uyan();
+    // etkileşim (kullanıcı 17 Eki: "zoom yapip tiklayamiyorum"): bütün parmak hareketleri sahnenin (touch-action:none)
+    //   tek parmak yukarı-aşağı = kaydır (çekirdekten dışarı / içeri, bırakınca süzülür) · tek parmak yana = döndür
+    //   iki parmak = parmakların altındaki yere yaklaş / uzaklaş + sahneyi taşı · dokun = kart
+    //   fare: sürükle = döndür · tekerlek = kaydır · ctrl+tekerlek (dokunmatik yüzey sıkıştırma) = imlecin altına yaklaş
+    function eksen() {   // şu anki kameranın sağ (s) ve üst (u) yönü, hedef düzleminde yarım genişlik (tw) ve yükseklik (th)
+      var asp = W / Math.max(1, H), th = Math.tan((asp < 0.8 ? 0.95 : 0.7) / 2) * uzak;
+      var f = [-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
+      var s = [-f[2], 0, f[0]], sl = Math.hypot(s[0], s[2]) || 1; s = [s[0] / sl, 0, s[2] / sl];
+      return { s: s, u: [-s[2] * f[1], s[2] * f[0] - s[0] * f[2], s[0] * f[1]], tw: th * asp, th: th };
+    }
+    function ekranNoktasi(x, y, E) { var r = tuval.getBoundingClientRect(), nx = (x - r.left) / Math.max(1, W) * 2 - 1, ny = 1 - (y - r.top) / Math.max(1, H) * 2; return [0, 1, 2].map(function (k) { return hedef[k] + E.s[k] * nx * E.tw + E.u[k] * ny * E.th; }); }
+    // yaklaşma çapası: parmağın (imlecin) altındaki en yakın gerçek parça. Kamera çapaya doğru gider, onu hiç geçmez;
+    // çapa ekranda yerinde kalır. Parça yoksa hedef düzlemindeki nokta.
+    var CAPA_NOKTA = [CEK, MODUL_AI].concat(ESSENCE_P);
+    HALKALAR.forEach(function (h) { for (var i = 0; i < h.pts.length; i += 4) CAPA_NOKTA.push(h.pts[i]); });
+    SEKILLER.forEach(function (sk) { if (sk.tip === "egri") sk.pts.forEach(function (p) { CAPA_NOKTA.push(p); }); });
+    S.dugumler.forEach(function (d) { CAPA_NOKTA.push(d.p); });
+    var KUTULAR = SEKILLER.filter(function (sk) { return sk.tip === "kutu"; }).map(function (sk) { var a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; sk.k.forEach(function (p) { for (var j = 0; j < 3; j++) { a[j] = Math.min(a[j], p[j]); b[j] = Math.max(b[j], p[j]); } }); return [a, b]; });
+    function capa(x, y) {
+      var E = eksen(), P = ekranNoktasi(x, y, E);
+      var g = [hedef[0] + Math.sin(yaw) * Math.cos(pitch) * uzak, hedef[1] + Math.sin(pitch) * uzak, hedef[2] + Math.cos(yaw) * Math.cos(pitch) * uzak];
+      var d = [P[0] - g[0], P[1] - g[1], P[2] - g[2]], l = Math.hypot(d[0], d[1], d[2]) || 1; d = [d[0] / l, d[1] / l, d[2] / l];
+      var enT = 1e9, en = null;
+      KUTULAR.forEach(function (K) {   // ışın–kutu kesişimi; göz kutunun içindeyse geç
+        var t0 = -1e9, t1 = 1e9;
+        for (var j = 0; j < 3; j++) {
+          if (Math.abs(d[j]) < 1e-9) { if (g[j] < K[0][j] || g[j] > K[1][j]) return; continue; }
+          var a = (K[0][j] - g[j]) / d[j], b = (K[1][j] - g[j]) / d[j]; if (a > b) { var tt = a; a = b; b = tt; }
+          t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return;
+        }
+        if (t0 > 1e-3 && t0 < enT) { enT = t0; en = [g[0] + d[0] * t0, g[1] + d[1] * t0, g[2] + d[2] * t0]; }
+      });
+      if (M) CAPA_NOKTA.forEach(function (p) {   // çekirdek parçaları, halkalar, yollar, probotlar: ekranda parmağa 40 px içinde olanların göze en yakını
+        var e = ekranda(p); if (!e || Math.hypot(e[0] - x, e[1] - y) > 40) return;
+        var t = (p[0] - g[0]) * d[0] + (p[1] - g[1]) * d[1] + (p[2] - g[2]) * d[2]; if (t > 1e-3 && t < enT) { enT = t; en = p.slice(); }
+      });
+      var bc = [0, 0.02, 0], br = 0.55, q = [g[0] - bc[0], g[1] - bc[1], g[2] - bc[2]], qq = q[0] * q[0] + q[1] * q[1] + q[2] * q[2];
+      if (qq > br * br) {   // beyin: göz dışarıdaysa ışının beyin küresine girdiği yer
+        var bb = q[0] * d[0] + q[1] * d[1] + q[2] * d[2], dis = bb * bb - (qq - br * br);
+        if (dis > 0) { var tb = -bb - Math.sqrt(dis); if (tb > 1e-3 && tb < enT) { enT = tb; en = [g[0] + d[0] * tb, g[1] + d[1] * tb, g[2] + d[2] * tb]; } }
+      }
+      return en || P;
+    }
+    function yaklas(x, y, kat, P) {   // kat > 1 yaklaş; çapa P (verilmezse parmağın altındaki parça) ekranda yerinde kalır
+      P = P || capa(x, y);
+      var yeni = Math.min(40, Math.max(0.04, uzak / kat)), o = yeni / uzak;
+      for (var k = 0; k < 3; k++) ofs[k] = P[k] + (hedef[k] - P[k]) * o - yH[k];
+      zk = yeni / yU; kameraKur(true); uyan();
+    }
+    function tasi(dx, dy) {   // iki parmakla sahneyi parmakların peşinden taşı
+      var E = eksen(), mx = -dx / Math.max(1, W) * 2 * E.tw, my = dy / Math.max(1, H) * 2 * E.th;
+      for (var k = 0; k < 3; k++) ofs[k] = hedef[k] + E.s[k] * mx + E.u[k] * my - yH[k];
+      kameraKur(true); uyan();
+    }
+    var imler = {}, basX = 0, basY = 0, suruklendi = false, kip = null, hiz = 0, sonZ = 0, suzul = 0, ikiCapa = null;
+    function suzulDur() { if (suzul) cancelAnimationFrame(suzul); suzul = 0; }
+    function suzulBasla(v) {   // parmak bırakılınca kaydırma süzülür (px/ms; telefonun kendi kaydırmasına benzer yavaşlama)
+      suzulDur(); var son = performance.now();
+      (function adim(t) { var dt = Math.min(32, t - son); son = t; window.scrollBy(0, v * dt); v *= Math.exp(-dt / 325); if (Math.abs(v) > 0.02) suzul = requestAnimationFrame(adim); else suzul = 0; })(son);
+    }
+    tuval.addEventListener("pointerdown", function (e) {
+      try { tuval.setPointerCapture(e.pointerId); } catch (_) { /* sahte ya da kaybolmuş işaretçi: yakalamasız sürer */ } imler[e.pointerId] = [e.clientX, e.clientY]; suzulDur();
+      var ids = Object.keys(imler);
+      if (ids.length === 1) { basX = e.clientX; basY = e.clientY; suruklendi = false; kip = null; hiz = 0; sonZ = e.timeStamp; }
+      else { suruklendi = true; kip = "iki"; var a = imler[ids[0]], b = imler[ids[1]]; ikiCapa = capa((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }   // çapa hareket başında bir kez seçilir
     });
-    function birak(e) { if (imler[e.pointerId] && !suruklendi && Object.keys(imler).length === 1) sec(e.clientX, e.clientY); delete imler[e.pointerId]; }
-    tuval.addEventListener("pointerup", birak); tuval.addEventListener("pointercancel", function (e) { delete imler[e.pointerId]; });
-    // tekerlek sayfayı kaydırır (derinlik); dokunmatik yüzeyde sıkıştırma (ctrl+tekerlek) da kaydırmaya çevrilir, sayfa büyümez
-    tuval.addEventListener("wheel", function (e) { if (!e.ctrlKey) return; e.preventDefault(); window.scrollBy(0, e.deltaY * 6); }, { passive: false });
+    tuval.addEventListener("pointermove", function (e) {
+      var p = imler[e.pointerId]; if (!p) return; var ids = Object.keys(imler), x = e.clientX, y = e.clientY;
+      if (ids.length >= 2) {
+        var o = imler[ids[0] == e.pointerId ? ids[1] : ids[0]];
+        var d0 = Math.hypot(p[0] - o[0], p[1] - o[1]), d1 = Math.hypot(x - o[0], y - o[1]);
+        tasi((x - p[0]) / 2, (y - p[1]) / 2);                              // orta nokta yarım adım kayar; çapa parmakların peşinden gider
+        if (d0 > 4 && d1 > 4) yaklas((x + o[0]) / 2, (y + o[1]) / 2, d1 / d0, ikiCapa);
+      } else if (kip !== "iki") {
+        var dx = x - p[0], dy = y - p[1];
+        if (!suruklendi && Math.hypot(x - basX, y - basY) > 6) { suruklendi = true; kip = e.pointerType !== "mouse" && Math.abs(y - basY) > Math.abs(x - basX) ? "kaydir" : "dondur"; }
+        if (kip === "kaydir") { window.scrollBy(0, -dy); var dt = Math.max(8, e.timeStamp - sonZ); hiz = Math.max(-3, Math.min(3, hiz * 0.6 + (-dy / dt) * 0.4)); sonZ = e.timeStamp; }   // süzülme hızı tavanı 3 px/ms (yol 4 ekran)
+        else if (kip === "dondur") { hYaw -= dx * 0.006; hPitch = Math.max(-0.9, Math.min(1.1, hPitch + dy * 0.004)); }
+      }
+      p[0] = x; p[1] = y; giris = 1; uyan();
+    });
+    function birak(e) {
+      if (!imler[e.pointerId]) return; var tek = Object.keys(imler).length === 1;
+      if (tek && !suruklendi) sec(e.clientX, e.clientY);
+      if (tek && kip === "kaydir" && e.timeStamp - sonZ < 80 && Math.abs(hiz) > 0.05) suzulBasla(hiz);
+      delete imler[e.pointerId]; if (!Object.keys(imler).length) kip = null;
+    }
+    tuval.addEventListener("pointerup", birak); tuval.addEventListener("pointercancel", function (e) { delete imler[e.pointerId]; if (!Object.keys(imler).length) kip = null; });
+    tuval.addEventListener("dblclick", function (e) { yaklas(e.clientX, e.clientY, 2.2); });   // fare: çift tık = oraya yaklaş
+    // tekerlek sayfayı kaydırır (derinlik); ctrl+tekerlek (dokunmatik yüzeyde sıkıştırma) imlecin altındaki yere yaklaştırır, sayfa büyümez
+    tuval.addEventListener("wheel", function (e) { if (!e.ctrlKey) return; e.preventDefault(); yaklas(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.01)); }, { passive: false });
 
     // akış parçacıkları: yollar
     var modulBas = 520 + 300 + 90; // sahne.js çekirdek nokta sırası: çekirdek 520 · Essence 300 · halka 90 · modül 491
@@ -368,5 +457,6 @@
     window.addEventListener("resize", boyut); boyut();
     derinligeGit(acilis); derinlikKur(acilis, true);
     window.__sahneCekirdek.derinlik = function (d, hemen) { derinligeGit(d); derinlikKur(d, hemen); uyan(); };   // ölçüm: hemen = kamera beklemeden yerine
+    window.__sahneCekirdek.yaklas = yaklas; window.__sahneCekirdek.tasi = tasi; window.__sahneCekirdek.kamera = function () { return { uzak: uzak, hedef: hedef.slice(), zk: zk, ofs: ofs.slice(), derinlik: derinlik }; };
   }
 })();
