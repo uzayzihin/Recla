@@ -135,7 +135,25 @@
       yapar: ["Probotlara iş verir", "Sonucu gösterir"], yapamaz: ["Reader Core'a ulaşamaz", "The Run Keyboard değildir"],
       iz: ["The Reader 5 Eki", "31-RECLA-NEDIR", "Recla.app/app, Recla'yı işletmelerin patronlarına ve onların çalışanlarına kendi işletmeleri için kullandırabilmeye yarar."],
       bugun: ["YARIM", "/app var; Reader Core'a bağlı değil."], nihai: "PWA, mağaza yok; her iş ortağı kendi hesabıyla aynı uygulamaya girer.", bag: ["İş ortağı"] }),
-    akis: K({ sanat: "akis", renk: ACIK, tur: "Akış", ad: "Akış", stat: "", statAd: "", ne: "", nerede: "", yapar: [], yapamaz: [], iz: null, bugun: ["YOK", "Bu yol kurulu değil; prototip."], nihai: "", bag: [] })
+    akis: K({ sanat: "akis", renk: ACIK, tur: "Akış", ad: "Akış", stat: "", statAd: "", ne: "", nerede: "", yapar: [], yapamaz: [], iz: null, bugun: ["YOK", "Bu yol kurulu değil; prototip."], nihai: "", bag: [] }),
+    reader: K({ sanat: "sef", renk: MAVI, tur: "İşletim sistemi · Reader", ad: "Reader · Recla · beyin", stat: "—", statAd: "hareket · 7 gün",
+      ne: "Reader, yani Recla: Claude oturumları ve probotlar. Bu beyin onun son yedi gündeki her hareketi; her nokta bir kayıt, her ışık yeni bir satır. Çekirdek beynin ortasında; Reader ona uyar, ona yazamaz.",
+      nerede: "recla.app/sahne/beyin; hareket defteri Max'te, kayıtlar /robots altında.",
+      yapar: ["Stratejik nişan alır", "Makineleri kurar ve yürütür", "Her hareketini deftere yazar", "Hükmü Kaynak İzi Karar Sistemi'nden alır"], yapamaz: ["Reader Core'a yazamaz", "Kendi yorumuyla karar veremez"],
+      iz: ["The Reader 5 Eki", "31-RECLA-NEDIR", "Recla gerçekte Stratejik Nişan alıyor."],
+      bugun: ["VAR", "Beyin canlı; son 7 günde 102.489 hareket, 23 probot düğümü."], nihai: "Üç yüz: hareket (beyin), makine (fabrika), kural (çekirdek).", bag: ["Reader Core", "Kaynak İzi Karar Sistemi", "Authenticity Protocol"] }),
+    lockYolu: K({ sanat: "akis", renk: ALTIN, tur: "Yol · yazma", ad: "Lockrule yolu", stat: "1", statAd: "yazar",
+      ne: "The Reader'ın satırının yolu: The Run Keyboard, parmak izi → Depo, ana dal → Kopya → çekirdek. Satır Mac'ten çıkar, Depo'da birleşir, Max'e Kopya olarak döner; o andan sonra kuraldır.",
+      nerede: "Altın noktalı çizgi: klavyeden sol kenar boyunca yukarı, Depo'ya, oradan çekirdeğe.",
+      yapar: ["Satırı mühürler", "Ana dala yalnız The Reader'ı sokar"], yapamaz: ["Claude bu yoldan geçemez", "Dışarıdan ağla kullanılamaz"],
+      iz: ["AI Graph Engineering", "00-ALTYAZI-yerel.vtt:2653", "if in doubt you get a human in the loop, especially for sensitive and irreversible"],
+      bugun: ["YOK", "Yol kurulu değil; bugün Claude taslağa doğrudan yazıyor."], nihai: "Her Lockrule bu yoldan; kayıt zincirde.", bag: ["The Run Keyboard", "Depo", "Reader Core"] }),
+    hukumYolu: K({ sanat: "akis", renk: YESIL, tur: "Yol · hüküm", ad: "Hüküm yolu", stat: "0", statAd: "hüküm / gün",
+      ne: "İş ortağının probotunun sorusu Max'e gelir, Kaynak İzi Karar Sistemi çekirdekte satırı bulur, hükmü kaynak iziyle geri yollar. Dışarıya yalnız hüküm çıkar; satır, metin, kare çıkmaz.",
+      nerede: "Yeşil noktalı çizgiler: iş ortağı sunucusundan çekirdeğin okuma kapısına.",
+      yapar: ["Her hükmü kayda yazar", "Mac kapalıyken son paketle çalışır (C yolu)"], yapamaz: ["Çekirdeğin içini taşıyamaz", "Kural yoksa hüküm veremez"],
+      iz: ["Cloudflare · What You Get For Free", "02-ALTYAZI-ASR-SES.txt:115", "zero trust access control for sensitive routes"],
+      bugun: ["YOK", "A (canlı sor) ya da C (önceden paket): 2. adımda Lockrule bekliyor."], nihai: "Mühürlü hüküm paketi; her iş ortağına yalnız kendi parçaları.", bag: ["Kaynak İzi Karar Sistemi", "İş ortağı"] })
   };
   function probotKarti(d) {
     var kosu = d.kosu != null ? d.kosu : null, son = d.son || {};

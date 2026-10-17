@@ -316,12 +316,15 @@
     "vec3 s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+1e-4)*(1.6+2.4*hf(id+7u));" +
     "float d=hf(id*5u+11u)*.5;float k=clamp((uPrm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);" +
     "vec4 c=uM*vec4(mix(s,aP,k),1.);gl_Position=c;int li=int(max(aL,0.));vec4 L=uLob[li];" +
-    "float g=L.w;float cek=step(18.5,aL);float dis=step(24.5,aL);float sz=mix(mix(mix(1.7+g*1.0,5.0+uPrm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,64.);" +
+    "float g=L.w;float cek=step(18.5,aL);float dis=step(24.5,aL);float sz=mix(mix(mix(1.7+g*1.0,5.0+uPrm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,mix(64.,10.,cek));" +
     "vec3 col=mix(L.rgb,vec3(.204,.78,.349),robot);float a=mix(mix(.4+.22*g,1.,robot),.55+.45*g,cek);" +
     "float sis=clamp(1.-(c.w-uPrm.z)*.45,.25,1.);vC=vec4(col*a*sis*(.6+.4*k),1.);}";
   var FS_NOKTA = "#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r),1.);}";
   var VS_HAT = "#version 300 es\nprecision highp float;in vec4 aP;uniform mat4 uM;out float vA;void main(){gl_Position=uM*vec4(aP.xyz,1.);vA=aP.w;}";
   var FS_HAT = "#version 300 es\nprecision mediump float;in float vA;uniform vec4 uC;out vec4 o;void main(){o=vec4(uC.rgb*vA*uC.a,1.);}";
+  // renkli çizgi hattı: [x,y,z,alpha, r,g,b,a] · çekirdeğin halkaları, Kanca telleri, dış dünyanın kutuları (sahne/cekirdek); S.H2 yoksa çizilmez
+  var VS_HAT2 = "#version 300 es\nprecision highp float;in vec4 aP;in vec4 aC;uniform mat4 uM;out vec4 vC;void main(){gl_Position=uM*vec4(aP.xyz,1.);vC=vec4(aC.rgb*aP.w*aC.a,1.);}";
+  var FS_HAT2 = "#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){o=vC;}";
   var VS_ISIK = "#version 300 es\nprecision highp float;in vec4 aP;in vec4 aC;uniform mat4 uM;uniform vec4 uPrm;out vec4 vC;" +
     "void main(){vec4 c=uM*vec4(aP.xyz,1.);gl_Position=c;gl_PointSize=clamp(aP.w*uPrm.x/c.w,1.,128.);vC=aC;}";
   var FS_ISIK = "#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;float f=exp(-r*4.)+.35*(1.-r);o=vec4(vC.rgb*vC.a*f,1.);}";
@@ -334,7 +337,7 @@
       var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p;
     }
-    var pN = prog(VS_NOKTA, FS_NOKTA), pH = prog(VS_HAT, FS_HAT), pI = prog(VS_ISIK, FS_ISIK);
+    var pN = prog(VS_NOKTA, FS_NOKTA), pH = prog(VS_HAT, FS_HAT), pI = prog(VS_ISIK, FS_ISIK), pH2 = prog(VS_HAT2, FS_HAT2);
     // nokta tamponu: beyin (lob ≥1) + robot (lob = -1)
     var nC = S.C ? S.C.length / 3 : 0, n = S.N + S.R.length / 3 + nC, veri = new Float32Array(n * 4);
     for (var i = 0; i < S.N; i++) { veri[i * 4] = S.P[i * 3]; veri[i * 4 + 1] = S.P[i * 3 + 1]; veri[i * 4 + 2] = S.P[i * 3 + 2]; veri[i * 4 + 3] = S.Lob[i]; }
@@ -348,6 +351,14 @@
     var hat = hatVerisi(S), vaoH = gl.createVertexArray(); gl.bindVertexArray(vaoH);
     var bH = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bH); gl.bufferData(gl.ARRAY_BUFFER, hat, gl.STATIC_DRAW);
     var hP = gl.getAttribLocation(pH, "aP"); gl.enableVertexAttribArray(hP); gl.vertexAttribPointer(hP, 4, gl.FLOAT, false, 16, 0);
+    var h2 = S.H2 && S.H2.length ? S.H2 : null, vaoH2 = null;
+    if (h2) {
+      vaoH2 = gl.createVertexArray(); gl.bindVertexArray(vaoH2);
+      var bH2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bH2); gl.bufferData(gl.ARRAY_BUFFER, h2, gl.STATIC_DRAW);
+      var h2P = gl.getAttribLocation(pH2, "aP"), h2C = gl.getAttribLocation(pH2, "aC");
+      gl.enableVertexAttribArray(h2P); gl.vertexAttribPointer(h2P, 4, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(h2C); gl.vertexAttribPointer(h2C, 4, gl.FLOAT, false, 32, 16);
+    }
     var vaoI = gl.createVertexArray(); gl.bindVertexArray(vaoI);
     var bI = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bI); gl.bufferData(gl.ARRAY_BUFFER, 4096 * 32, gl.DYNAMIC_DRAW);
     var iP = gl.getAttribLocation(pI, "aP"), iC = gl.getAttribLocation(pI, "aC");
@@ -357,7 +368,7 @@
     var u = {
       nM: gl.getUniformLocation(pN, "uM"), nP: gl.getUniformLocation(pN, "uPrm"), nL: gl.getUniformLocation(pN, "uLob"),
       hM: gl.getUniformLocation(pH, "uM"), hC: gl.getUniformLocation(pH, "uC"),
-      iM: gl.getUniformLocation(pI, "uM"), iP: gl.getUniformLocation(pI, "uPrm")
+      iM: gl.getUniformLocation(pI, "uM"), iP: gl.getUniformLocation(pI, "uPrm"), h2M: gl.getUniformLocation(pH2, "uM")
     };
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     return {
@@ -371,6 +382,7 @@
         }
         gl.useProgram(pN); gl.uniformMatrix4fv(u.nM, false, M); gl.uniform4fv(u.nP, prm); gl.uniform4fv(u.nL, lob);
         gl.bindVertexArray(vaoN); gl.drawArrays(gl.POINTS, 0, n);
+        if (vaoH2) { gl.useProgram(pH2); gl.uniformMatrix4fv(u.h2M, false, M); gl.bindVertexArray(vaoH2); gl.drawArrays(gl.LINES, 0, h2.length / 8); }
         if (isikN > 0) {
           gl.useProgram(pI); gl.uniformMatrix4fv(u.iM, false, M); gl.uniform4fv(u.iP, prm);
           gl.bindVertexArray(vaoI); gl.bindBuffer(gl.ARRAY_BUFFER, bI); gl.bufferSubData(gl.ARRAY_BUFFER, 0, isik, 0, isikN * 8);
@@ -393,7 +405,7 @@
     " let s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+vec3(1e-4))*(1.6+2.4*hf(id+7u));",
     " let d=hf(id*5u+11u)*.5;var k=clamp((u.prm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);",
     " var c=u.m*vec4(mix(s,a.xyz,k),1.);let L=u.lob[u32(max(a.w,0.))];let g=L.w;let cek=step(18.5,a.w);let dis=step(24.5,a.w);",
-    " let sz=clamp(mix(mix(mix(1.7+g*1.0,5.0+u.prm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*u.prm.x/c.w,1.,64.);",
+    " let sz=clamp(mix(mix(mix(1.7+g*1.0,5.0+u.prm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*u.prm.x/c.w,1.,mix(64.,10.,cek));",
     " let q=kose(v);c=vec4(c.xy+q*sz/u.vp.xy*c.w,c.zw);",
     " let col=mix(L.rgb,vec3(.204,.78,.349),robot);let al=mix(mix(.4+.22*g,1.,robot),.55+.45*g,cek);let sis=clamp(1.-(c.w-u.prm.z)*.45,.25,1.);",
     " var o:O;o.p=c;o.c=vec4(col*al*sis*(.6+.4*k),1.);o.q=q;return o;}",
@@ -404,7 +416,10 @@
     "@fragment fn fI(i:O)->@location(0) vec4<f32>{let r=dot(i.q,i.q);if(r>1.){discard;}let f=exp(-r*4.)+.35*(1.-r);return vec4(i.c.rgb*i.c.a*f,1.);}",
     "struct OH{@builtin(position) p:vec4<f32>,@location(0) a:f32};",
     "@vertex fn vH(@location(0) a:vec4<f32>)->OH{var o:OH;o.p=u.m*vec4(a.xyz,1.);o.a=a.w;return o;}",
-    "@fragment fn fH(i:OH)->@location(0) vec4<f32>{return vec4(u.hc.rgb*i.a*u.hc.a,1.);}"
+    "@fragment fn fH(i:OH)->@location(0) vec4<f32>{return vec4(u.hc.rgb*i.a*u.hc.a,1.);}",
+    "struct OH2{@builtin(position) p:vec4<f32>,@location(0) c:vec4<f32>};",
+    "@vertex fn vH2(@location(0) a:vec4<f32>,@location(1) cc:vec4<f32>)->OH2{var o:OH2;o.p=u.m*vec4(a.xyz,1.);o.c=vec4(cc.rgb*a.w*cc.a,1.);return o;}",
+    "@fragment fn fH2(i:OH2)->@location(0) vec4<f32>{return i.c;}"
   ].join("\n");
 
   function gpuCizici(tuval, S) {
@@ -427,12 +442,14 @@
         var pN = boru("vN", "fN", [{ arrayStride: 16, stepMode: "instance", attributes: [{ shaderLocation: 0, offset: 0, format: "float32x4" }] }], "triangle-list");
         var pI = boru("vI", "fI", [{ arrayStride: 32, stepMode: "instance", attributes: [{ shaderLocation: 0, offset: 0, format: "float32x4" }, { shaderLocation: 1, offset: 16, format: "float32x4" }] }], "triangle-list");
         var pH = boru("vH", "fH", [{ arrayStride: 16, attributes: [{ shaderLocation: 0, offset: 0, format: "float32x4" }] }], "line-list");
+        var pH2 = boru("vH2", "fH2", [{ arrayStride: 32, attributes: [{ shaderLocation: 0, offset: 0, format: "float32x4" }, { shaderLocation: 1, offset: 16, format: "float32x4" }] }], "line-list");
         var nC = S.C ? S.C.length / 3 : 0, n = S.N + S.R.length / 3 + nC, veri = new Float32Array(n * 4);
         for (var i = 0; i < S.N; i++) { veri[i * 4] = S.P[i * 3]; veri[i * 4 + 1] = S.P[i * 3 + 1]; veri[i * 4 + 2] = S.P[i * 3 + 2]; veri[i * 4 + 3] = S.Lob[i]; }
         for (var j = 0; j < S.R.length / 3; j++) { var o = (S.N + j) * 4; veri[o] = S.R[j * 3]; veri[o + 1] = S.R[j * 3 + 1]; veri[o + 2] = S.R[j * 3 + 2]; veri[o + 3] = -1; }
     for (var q = 0; q < nC; q++) { var oq = (S.N + S.R.length / 3 + q) * 4; veri[oq] = S.C[q * 3]; veri[oq + 1] = S.C[q * 3 + 1]; veri[oq + 2] = S.C[q * 3 + 2]; veri[oq + 3] = S.CL[q]; }
         function tampon(d, k) { var b = dev.createBuffer({ size: Math.max(16, d.byteLength), usage: k | GPUBufferUsage.COPY_DST }); dev.queue.writeBuffer(b, 0, d); return b; }
         var bN = tampon(veri, GPUBufferUsage.VERTEX), hat = hatVerisi(S), bH = tampon(hat, GPUBufferUsage.VERTEX);
+        var h2 = S.H2 && S.H2.length ? S.H2 : null, bH2 = h2 ? tampon(h2, GPUBufferUsage.VERTEX) : null;
         var bI = dev.createBuffer({ size: 4096 * 32, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
         var uB = dev.createBuffer({ size: 64 + 48 + 32 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
         var bg = dev.createBindGroup({ layout: bgl, entries: [{ binding: 0, resource: { buffer: uB } }] });
@@ -448,6 +465,7 @@
             pas.setBindGroup(0, bg);
             if (hatA > 0 && hat.length) { pas.setPipeline(pH); pas.setVertexBuffer(0, bH); pas.draw(hat.length / 4); }
             pas.setPipeline(pN); pas.setVertexBuffer(0, bN); pas.draw(6, n);
+            if (bH2) { pas.setPipeline(pH2); pas.setVertexBuffer(0, bH2); pas.draw(h2.length / 8); }
             if (isikN > 0) { pas.setPipeline(pI); pas.setVertexBuffer(0, bI); pas.draw(6, isikN); }
             pas.end(); dev.queue.submit([enc.finish()]);
           }

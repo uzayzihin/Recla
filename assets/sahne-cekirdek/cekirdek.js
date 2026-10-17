@@ -21,45 +21,64 @@
     31: [1, 0.27, 0.23, 0.35]       // Kanca çarpma yolu
   };
 
-  /* ---------- dış dünya geometrisi: her şey nokta (beyin ölçeğinde; beyin ≈ 1.2 genişlik, çekirdek yarıçap 0.085) ---------- */
-  var EK = [], EKL = [];
+  /* ---------- dış dünya geometrisi (beyin ölçeğinde; beyin ≈ 1.2 genişlik, çekirdek yarıçap 0.085) ----------
+     Kutular, halkalar ve yollar renkli ÇİZGİ (S.H2, sahne.js'in çizgi hattı); yalnız tuşlar nokta. Çizgi yaklaşınca keskin kalır. */
+  var EK = [], EKL = [], H2 = [];
   function ek(x, y, z, l) { EK.push(x, y, z); EKL.push(l); }
-  function dogru(a, b, l, n) { for (var i = 0; i <= n; i++) { var t = i / n; ek(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, l); } }
-  function kutu(c, w, h, d, l, n) {
+  function cz(a, b, c, al) { H2.push(a[0], a[1], a[2], 1, c[0], c[1], c[2], al, b[0], b[1], b[2], 1, c[0], c[1], c[2], al); }
+  function kutuC(c, w, h, d, col, al) {
     var x0 = c[0] - w / 2, x1 = c[0] + w / 2, y0 = c[1] - h / 2, y1 = c[1] + h / 2, z0 = c[2] - d / 2, z1 = c[2] + d / 2;
     var K = [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]];
-    [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(function (e) { dogru(K[e[0]], K[e[1]], l, n); });
+    [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(function (e) { cz(K[e[0]], K[e[1]], col, al); });
   }
-  function halka(c, r, l, n, egik) { for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2; ek(c[0] + Math.cos(a) * r, c[1] + (egik ? Math.sin(a) * r : 0), c[2] + (egik ? 0 : Math.sin(a) * r), l); } }
-  function altigen(c, r, h, l) {
-    var ust = [], alt = [];
-    for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2; ust.push([c[0] + Math.cos(a) * r, c[1] + h / 2, c[2] + Math.sin(a) * r]); alt.push([c[0] + Math.cos(a) * r, c[1] - h / 2, c[2] + Math.sin(a) * r]); }
-    for (var j = 0; j < 6; j++) { dogru(ust[j], ust[(j + 1) % 6], l, 10); dogru(alt[j], alt[(j + 1) % 6], l, 10); dogru(alt[j], ust[j], l, 5); }
+  function halkaC(c, r, n, duzlem, col, al) {
+    var P = []; for (var i = 0; i < n; i++) { var t = i / n * Math.PI * 2; P.push(duzlem === "xy" ? [c[0] + Math.cos(t) * r, c[1] + Math.sin(t) * r, c[2]] : duzlem === "xz" ? [c[0] + Math.cos(t) * r, c[1], c[2] + Math.sin(t) * r] : [c[0] + Math.cos(t) * r, c[1] + Math.sin(t) * r * Math.sin(0.35), c[2] + Math.sin(t) * r * Math.cos(0.35)]); }
+    for (var j = 0; j < n; j++) cz(P[j], P[(j + 1) % n], col, al);
   }
-  // Kopya · MacBook Pro M4 Max: gövde, kapak, klavye (beynin altında; beyin sapı −1.0'a iner)
+  function kesikC(pts, col, al, dash, gap) {
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), t = 0;
+      while (t < L) { var t2 = Math.min(L, t + dash); cz([a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L, a[2] + (b[2] - a[2]) * t / L], [a[0] + (b[0] - a[0]) * t2 / L, a[1] + (b[1] - a[1]) * t2 / L, a[2] + (b[2] - a[2]) * t2 / L], col, al); t += dash + gap; }
+    }
+  }
+  var C_MAX = [0.46, 0.56, 0.80], C_ALTIN = [1, 0.77, 0.24], C_KAPI = [1, 0.82, 0.5], C_YESIL = [0.204, 0.78, 0.349], C_ACIKY = [0.62, 0.9, 0.69], C_ACIKM = [0.62, 0.82, 1], C_KIRMIZI = [1, 0.27, 0.23], C_BEYAZ = [0.9, 0.95, 1];
+  // Kopya · MacBook Pro M4 Max: gövde, kapak, klavye (beyin sapı −1.0'a iner; gövde altında)
   var MAX = [0, -1.16, 0];
-  kutu(MAX, 3.2, 0.08, 2.2, 25, 56);
-  kutu([0, -0.14, -1.12], 3.2, 2.0, 0.03, 25, 52);                       // kapak (dik)
-  var KLAVYE = [0, -1.1, 0.55]; kutu(KLAVYE, 1.9, 0.02, 0.72, 25, 14);
+  kutuC(MAX, 3.2, 0.08, 2.2, C_MAX, 0.85);
+  kutuC([0, -0.14, -1.12], 3.2, 2.0, 0.03, C_MAX, 0.85);                                   // kapak (dik)
+  cz([-1.5, 0.78, -1.1], [1.5, 0.78, -1.1], C_MAX, 0.35); cz([-1.5, -1.06, -1.1], [1.5, -1.06, -1.1], C_MAX, 0.35); // ekran çerçevesi
+  var KLAVYE = [0, -1.1, 0.55]; kutuC(KLAVYE, 1.9, 0.02, 0.72, C_MAX, 0.7);
   for (var r = 0; r < 6; r++) for (var c = 0; c < 15; c++) ek(KLAVYE[0] - 0.84 + c * 0.12, KLAVYE[1] + 0.02, KLAVYE[2] - 0.3 + r * 0.115, 25);
-  var PARMAK = [KLAVYE[0] + 0.84, KLAVYE[1] + 0.03, KLAVYE[2] - 0.3];       // sağ üst tuş: parmak izi okuyucusu
-  halka(PARMAK, 0.07, 19, 40, false); halka(PARMAK, 0.045, 19, 24, false);
-  // Depo · GitHub: tepede altıgen
-  var DEPO = [0, 3.4, 0]; altigen(DEPO, 0.5, 0.28, 29); altigen(DEPO, 0.36, 0.2, 29);
-  var LOCK_ARA = [-2.4, 1.5, 0.9];                                         // Lockrule yolu: parmak izi → sol kenar → Depo → çekirdek
-  dogru(PARMAK, LOCK_ARA, 29, 40); dogru(LOCK_ARA, DEPO, 29, 44); dogru(DEPO, [0, 0.78, 0], 29, 34);
+  var PARMAK = [KLAVYE[0] + 0.84, KLAVYE[1] + 0.03, KLAVYE[2] - 0.3];                    // sağ üst tuş: parmak izi okuyucusu
+  halkaC(PARMAK, 0.07, 40, "xz", C_ALTIN, 0.95); halkaC(PARMAK, 0.045, 28, "xz", C_ALTIN, 0.7);
+  // Depo · GitHub: tepede altıgen kasa
+  var DEPO = [0, 3.4, 0];
+  (function () { var U = [], A = []; for (var i = 0; i < 6; i++) { var t = i / 6 * Math.PI * 2; U.push([Math.cos(t) * 0.5, 3.54, Math.sin(t) * 0.5]); A.push([Math.cos(t) * 0.5, 3.26, Math.sin(t) * 0.5]); } for (var j = 0; j < 6; j++) { cz(U[j], U[(j + 1) % 6], C_ALTIN, 0.9); cz(A[j], A[(j + 1) % 6], C_ALTIN, 0.9); cz(A[j], U[j], C_ALTIN, 0.6); } })();
+  var LOCK_ARA = [-2.4, 1.5, 0.9];                                                         // Lockrule yolu: parmak izi → sol kenar → Depo → çekirdek
+  kesikC([PARMAK, LOCK_ARA, DEPO, [0, 0.78, 0]], C_ALTIN, 0.7, 0.05, 0.035);
   // İş ortakları: sağda, uzakta; sunucu + telefon
   var ORTAK = [[4.0, -0.62, -1.6], [4.6, -0.5, 0], [4.0, -0.62, 1.6]], TELEFON = [];
   ORTAK.forEach(function (p) {
-    kutu(p, 0.55, 0.9, 0.45, 26, 18);
-    var t = [p[0] + 0.55, p[1] - 0.25, p[2] + 0.25]; TELEFON.push(t); kutu(t, 0.17, 0.34, 0.03, 27, 6);
-    dogru(t, p, 27, 8); dogru(p, [0.09, 0.05, 0], 28, 60);
+    kutuC(p, 0.55, 0.9, 0.45, C_YESIL, 0.9);
+    var t = [p[0] + 0.55, p[1] - 0.25, p[2] + 0.25]; TELEFON.push(t); kutuC(t, 0.17, 0.34, 0.03, C_ACIKY, 0.9);
+    cz(t, p, C_ACIKY, 0.5); kesikC([p, [0.09, 0.05, 0]], C_YESIL, 0.45, 0.06, 0.05);
   });
   // The Reader: Max'in önünde altın halka; Air solda
-  var OKUR = [0, -0.72, 2.1]; halka(OKUR, 0.22, 30, 60, true); halka(OKUR, 0.19, 30, 40, true);
-  dogru(OKUR, PARMAK, 29, 30);
-  var AIR = [-2.6, -1.2, 1.6]; kutu(AIR, 1.7, 0.05, 1.2, 25, 14); kutu([-2.6, -0.6, 1.0], 1.7, 1.15, 0.03, 25, 14);
-  dogru(OKUR, [AIR[0], AIR[1] + 0.3, AIR[2]], 29, 30);
+  var OKUR = [0, -0.72, 2.1]; halkaC(OKUR, 0.22, 72, "xy", C_BEYAZ, 0.9); halkaC(OKUR, 0.19, 60, "xy", C_ALTIN, 0.6);
+  kesikC([OKUR, PARMAK], C_ALTIN, 0.5, 0.05, 0.04);
+  var AIR = [-2.6, -1.2, 1.6]; kutuC(AIR, 1.7, 0.05, 1.2, C_MAX, 0.8); kutuC([-2.6, -0.6, 1.0], 1.7, 1.15, 0.03, C_MAX, 0.8);
+  kesikC([OKUR, [AIR[0], AIR[1] + 0.3, AIR[2]]], C_ALTIN, 0.4, 0.05, 0.05);
+  // Çekirdeğin çizgileri (noktaların üstüne; yaklaşınca keskin): Authenticity Protocol, okuyucu halka, işleyiş halkası, Mühür sarmalı, Kanca telleri
+  (function () {
+    var CK = [0, 0.05, 0];
+    halkaC(CK, 0.09, 120, "xy", C_ALTIN, 0.5);
+    halkaC(CK, 0.069, 120, "egik", C_ACIKM, 0.75);
+    halkaC(CK, 0.041, 90, "xz", C_KAPI, 0.8);
+    var onceki = null; for (var i = 0; i <= 300; i++) { var t = i / 300, an = t * Math.PI * 2 * 2.6, q = [CK[0] + Math.cos(an) * 0.074, CK[1] - 0.05 + t * 0.1, CK[2] + Math.sin(an) * 0.074]; if (onceki) cz(onceki, q, C_ALTIN, 0.55); onceki = q; }
+    var ph = (1 + Math.sqrt(5)) / 2, V = [[-1, ph, 0], [1, ph, 0], [-1, -ph, 0], [1, -ph, 0], [0, -1, ph], [0, 1, ph], [0, -1, -ph], [0, 1, -ph], [ph, 0, -1], [ph, 0, 1], [-ph, 0, -1], [-ph, 0, 1]];
+    var E = [[0, 1], [0, 5], [0, 7], [0, 10], [0, 11], [1, 5], [1, 7], [1, 8], [1, 9], [2, 3], [2, 4], [2, 6], [2, 10], [2, 11], [3, 4], [3, 6], [3, 8], [3, 9], [4, 5], [4, 9], [4, 11], [5, 9], [5, 11], [6, 7], [6, 8], [6, 10], [7, 8], [7, 10], [8, 9], [10, 11]];
+    E.forEach(function (ed) { var A = V[ed[0]], Bq = V[ed[1]], la = Math.hypot(A[0], A[1], A[2]), lb = Math.hypot(Bq[0], Bq[1], Bq[2]); cz([CK[0] + A[0] / la * 0.082, CK[1] + A[1] / la * 0.082, CK[2] + A[2] / la * 0.082], [CK[0] + Bq[0] / lb * 0.082, CK[1] + Bq[1] / lb * 0.082, CK[2] + Bq[2] / lb * 0.082], C_KIRMIZI, 0.5); });
+  })();
 
   /* ---------- metinler ---------- */
   var T = TR ? {
@@ -92,11 +111,13 @@
     // dış dünya noktalarını çekirdek noktalarının arkasına ekle (aynı tampon, aynı shader)
     var C2 = new Float32Array(S.C.length + EK.length), L2 = new Float32Array(S.CL.length + EKL.length);
     C2.set(S.C); C2.set(EK, S.C.length); L2.set(S.CL); L2.set(EKL, S.CL.length); S.C = C2; S.CL = L2;
+    S.H2 = new Float32Array(H2);
     window.__sahneCekirdek = { S: S, veri: veri, olcum: { kare: 0 } };
     var sy = veri.hareket.son_yazim, canli = sy && (Date.now() - Date.parse(sy)) / 60000 <= 20;
     durum(canli ? "canli" : "durdu", (canli ? T.canli : T.durdu) + (sy ? " · " + B.once(sy) : ""));
     var g7 = (veri.hareket.sinif && veri.hareket.sinif.g7) || {}, toplam = 0; for (var h in g7) toplam += g7[h];
     $("#ck-hareket").textContent = B.sayi(toplam) + " " + T.hareket + " · " + S.dugumler.length + " " + T.probot;
+    KART.reader.stat = B.sayi(toplam); KART.reader.bugun = ["VAR", "Beyin canlı; son 7 günde " + B.sayi(toplam) + " hareket, " + S.dugumler.length + " probot düğümü."];
     var zorla = Q.get("gl");
     var gpu = zorla === "webgl2" ? Promise.resolve(null) : Promise.race([B.gpuCizici(tuval, S), new Promise(function (r) { setTimeout(function () { r("sure"); }, 1500); })]);
     return gpu.then(function (c) {
@@ -161,11 +182,7 @@
     function akisKart() { var a = AKIS[akisAdim], kk = {}; for (var kx in KART.akis) kk[kx] = KART.akis[kx]; kk.renk = a[2]; kk.ad = (akisAdim + 1) + " · " + a[0]; kk.ne = a[1]; kartAc(kk); }
 
     // seçilebilir hedefler (ekranda en yakın)
-    var hedefler = [
-      { p: DEPO, r: 34, b: KART.depo }, { p: PARMAK, r: 22, b: KART.klavye }, { p: [0, -1.1, 0.3], r: 34, b: KART.kopya }, { p: [0, -0.14, -1.12], r: 40, b: KART.ekran },
-      { p: OKUR, r: 26, b: KART.okur }, { p: AIR, r: 30, b: KART.air }
-    ];
-    ORTAK.forEach(function (p, i) { hedefler.push({ p: p, r: 26, b: KART.ortak }); hedefler.push({ p: TELEFON[i], r: 18, b: KART.telefon }); });
+    var hedefler = [];   // dış dünya artık şekillerle (SEKILLER) seçilir
     // çekirdek parçaları: halkalar eğri olarak, kabuklar bant olarak dokunulur (her noktası)
     function halkaOrnek(r, n, duzlem) { var a = []; for (var i = 0; i < n; i++) { var t = i / n * Math.PI * 2; a.push(duzlem === "xy" ? [CEK[0] + Math.cos(t) * r, CEK[1] + Math.sin(t) * r, CEK[2]] : duzlem === "xz" ? [CEK[0] + Math.cos(t) * r, CEK[1], CEK[2] + Math.sin(t) * r] : [CEK[0] + Math.cos(t) * r, CEK[1] + Math.sin(t) * r * Math.sin(0.35), CEK[2] + Math.sin(t) * r * Math.cos(0.35)]); } return a; }
     var HALKALAR = [
@@ -177,9 +194,38 @@
     var ESSENCE_P = [0, 1, 2, 3, 4].map(function (e0) { var a0 = e0 / 5 * Math.PI * 2; return [CEK[0] + Math.cos(a0) * 0.027, CEK[1] + Math.sin(a0 * 2) * 0.004, CEK[2] + Math.sin(a0) * 0.027]; });
     var MODUL_AI = [CEK[0], CEK[1] + 0.063, CEK[2]];
     var okuyucuKafa = [CEK[0] + 0.069, CEK[1], CEK[2]];
+    // dış dünya şekilleri: kutular kenarına kadar, halkalar ve yollar çizgi boyunca; sıra = öncelik (küçük önce)
+    function kutuKose(c, w, h, d) { var K = []; [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sy) { [-1, 1].forEach(function (sz) { K.push([c[0] + sx * w / 2, c[1] + sy * h / 2, c[2] + sz * d / 2]); }); }); }); return K; }
+    function halkaP(c, r, n, duzlem) { var a = []; for (var i = 0; i < n; i++) { var t = i / n * Math.PI * 2; a.push(duzlem === "xy" ? [c[0] + Math.cos(t) * r, c[1] + Math.sin(t) * r, c[2]] : [c[0] + Math.cos(t) * r, c[1], c[2] + Math.sin(t) * r]); } return a; }
+    function yolP(pts, n) { var a = []; for (var i = 1; i < pts.length; i++) for (var j = 0; j < n; j++) { var t = j / n; a.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t, pts[i - 1][2] + (pts[i][2] - pts[i - 1][2]) * t]); } a.push(pts[pts.length - 1]); return a; }
+    var SEKILLER = [];
+    SEKILLER.push({ tip: "egri", band: 14, pts: halkaP(PARMAK, 0.07, 48, "xz"), b: KART.klavye });
+    SEKILLER.push({ tip: "egri", band: 14, pts: halkaP(OKUR, 0.22, 90, "xy"), b: KART.okur });
+    SEKILLER.push({ tip: "egri", band: 10, pts: yolP([PARMAK, LOCK_ARA, DEPO, [0, 0.78, 0]], 60), b: KART.lockYolu });
+    ORTAK.forEach(function (p) { SEKILLER.push({ tip: "egri", band: 10, pts: yolP([p, [0.09, 0.05, 0]], 90), b: KART.hukumYolu }); });
+    TELEFON.forEach(function (t) { SEKILLER.push({ tip: "kutu", k: kutuKose(t, 0.17, 0.34, 0.03), b: KART.telefon }); });
+    ORTAK.forEach(function (p) { SEKILLER.push({ tip: "kutu", k: kutuKose(p, 0.55, 0.9, 0.45), b: KART.ortak }); });
+    SEKILLER.push({ tip: "kutu", k: kutuKose(KLAVYE, 1.9, 0.06, 0.72), b: KART.klavye });
+    SEKILLER.push({ tip: "kutu", k: kutuKose(AIR, 1.7, 0.05, 1.2), b: KART.air });
+    SEKILLER.push({ tip: "kutu", k: kutuKose([-2.6, -0.6, 1.0], 1.7, 1.15, 0.03), b: KART.air });
+    SEKILLER.push({ tip: "kutu", k: (function () { var K = []; for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2; K.push([DEPO[0] + Math.cos(a) * 0.5, DEPO[1] + 0.14, DEPO[2] + Math.sin(a) * 0.5]); K.push([DEPO[0] + Math.cos(a) * 0.5, DEPO[1] - 0.14, DEPO[2] + Math.sin(a) * 0.5]); } return K; })(), b: KART.depo });
+    SEKILLER.push({ tip: "beyin" });   // beynin kendisi (Reader kartı); kapak ve gövde beynin arkasında/altında
+    SEKILLER.push({ tip: "kutu", k: kutuKose([0, -0.14, -1.12], 3.2, 2.0, 0.03), b: KART.ekran });
+    SEKILLER.push({ tip: "kutu", k: kutuKose(MAX, 3.2, 0.08, 2.2), b: KART.kopya });
+    var BEYIN_M = [0, 0.02, 0];   // beynin kendisi: dokununca Reader kartı (en son çare)
+    function hullIcinde(P, x, y, pay) { // dışbükey zarf (monoton zincir) + içinde mi (pay: kenardan tolerans, px)
+      P = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+      function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+      var alt = [], ust = [];
+      P.forEach(function (q) { while (alt.length >= 2 && cr(alt[alt.length - 2], alt[alt.length - 1], q) <= 0) alt.pop(); alt.push(q); });
+      for (var i = P.length - 1; i >= 0; i--) { var q = P[i]; while (ust.length >= 2 && cr(ust[ust.length - 2], ust[ust.length - 1], q) <= 0) ust.pop(); ust.push(q); }
+      var H = alt.slice(0, -1).concat(ust.slice(0, -1)); if (H.length < 3) return false;
+      for (var j = 0; j < H.length; j++) { var a = H[j], b = H[(j + 1) % H.length], d = cr(a, b, [x, y]), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (d / L < -pay) return false; }
+      return true;
+    }
     function ekranda(p) { var c = B.yansit(M, p); if (c[3] <= 0) return null; var r = tuval.getBoundingClientRect(); return [r.left + (c[0] / c[3] * 0.5 + 0.5) * W, r.top + (1 - (c[1] / c[3] * 0.5 + 0.5)) * H, c[3]]; }
     function sec(x, y) {
-      if (!M) return;
+      if (!M) return; window.__sahneCekirdek.sonSecim = null;
       var en = null, enD = 1e9;
       function yakin(p, esik) { var e = ekranda(p); if (!e) return 1e9; var d = Math.hypot(e[0] - x, e[1] - y); return d < esik ? d : 1e9; }
       // çekirdek ekranda ne kadar büyük: birim başına piksel
@@ -202,10 +248,23 @@
         if (u < 0.070) { kartAc(KART.modul); return; }
         if (u < 0.090) { kartAc(KART.kanca); return; }
       }
-      // 4 · dış dünya ve probotlar
+      // 4 · probotlar (düğüm noktaları), sonra dış dünya şekilleri (kutu içi / çizgi bandı; küçük şekil önce), en son beynin kendisi
+      S.dugumler.forEach(function (d) { var e = ekranda(d.p); if (!e) return; var dd = Math.hypot(e[0] - x, e[1] - y); if (dd < 20 && dd < enD) { enD = dd; en = KK.probotKarti(d); } });
+      if (en) { kartAc(en); return; }
       hedefler.forEach(function (h) { var e = ekranda(h.p); if (!e) return; var d = Math.hypot(e[0] - x, e[1] - y); if (d < h.r && d < enD) { enD = d; en = h.b; } });
-      S.dugumler.forEach(function (d) { var e = ekranda(d.p); if (!e) return; var dd = Math.hypot(e[0] - x, e[1] - y); if (dd < 24 && dd < enD) { enD = dd; en = KK.probotKarti(d); } });
-      if (en) kartAc(en); else kartKapat();
+      if (en) { kartAc(en); return; }
+      for (var si = 0; si < SEKILLER.length; si++) {
+        var sk = SEKILLER[si];
+        if (sk.tip === "beyin") { var eb0 = ekranda(BEYIN_M); if (eb0 && pxu > 0 && Math.hypot(eb0[0] - x, eb0[1] - y) / pxu < 0.72) { kartAc(KART.reader); return; } continue; }
+        if (sk.tip === "kutu") {
+          var P2 = [], gor = true;
+          for (var ki = 0; ki < sk.k.length; ki++) { var e2 = ekranda(sk.k[ki]); if (!e2) { gor = false; break; } P2.push([e2[0], e2[1]]); }
+          if (gor && hullIcinde(P2, x, y, 6)) { kartAc(sk.b); return; }
+        } else {
+          for (var pi = 0; pi < sk.pts.length; pi++) { if (yakin(sk.pts[pi], sk.band) < 1e9) { kartAc(sk.b); return; } }
+        }
+      }
+      kartKapat();
     }
     window.__sahneCekirdek.sec = sec; window.__sahneCekirdek.ekranda = function (p) { return ekranda(p); }; window.__sahneCekirdek.hedefler = hedefler;
 
