@@ -13,7 +13,7 @@
 :root{--zemin:#04060c;--yazi:#f2f4f8;--soluk:rgba(226,232,244,.66);--cizgi:rgba(150,170,210,.18);--yesil:#34c759;--altin:#ffc53d;--kapi:#ffd180;--mavi:#5c9eff;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
-/* tek sayfa, tek görünüm, tüm evren: sayfa kaymaz; yaklaşma iki parmakla (ya da tekerlekle), dönme tek parmakla */
+/* tek sayfa, tek görünüm (Fable'ın EVREN açısı): sayfa kaymaz; yaklaşma iki parmakla (ya da tekerlekle), dönme tek parmakla */
 html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
 .ck-sahne{position:fixed;inset:0;overflow:hidden;isolation:isolate}
 #ck-tuval{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
@@ -84,7 +84,7 @@ html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi);font-fa
 </head>
 <body>
 <div class="ck-sahne">
-  <canvas id="ck-tuval" tabindex="0" aria-label="Recla evreni: Reader Core beynin ortasında; Max, Depo'lar, recla.app, Supabase, Fabrika, Masters, iş ortakları ve MONEY IN; üç boyutlu sahne. Bir parçaya dokununca kartı açılır."></canvas>
+  <canvas id="ck-tuval" tabindex="0" aria-label="Reader Core: beynin ortasındaki çekirdek, dışı ve akışı; üç boyutlu sahne. Bir parçaya dokununca kartı açılır."></canvas>
   <p class="ck-yok" id="ck-yok" hidden>WebGL2 ya da WebGPU yok, sahne çizilemedi. Reader Core: Recla'nın kural kitabı, beynin tam ortasında; Reader Core Essence 5 madde · işleyiş kuralları 9 · Kaynak İzi Modülleri 491.</p>
   <div class="ck-hud">
     <div class="ck-ust">
@@ -92,8 +92,8 @@ html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi);font-fa
         <a href="/"><img src="/icon.svg" alt="" width="28" height="28">Recla</a>
         <span class="ck-durum" id="ck-durum" data-hal="yukleniyor"><i></i><span id="ck-durum-y">yükleniyor</span></span>
         <div class="ck-bas">
-          <h1>Recla evreni · Reader Core</h1>
-          <p>Recla'nın kural kitabı, beynin tam ortasında. Yalnız The Reader yazar; herkes uyar. Her parçaya dokun, kartı açılır.</p>
+          <h1>Reader Core · Çekirdek</h1>
+          <p>Recla'nın kural kitabı, beynin tam ortasında. Yalnız The Reader yazar; herkes uyar.</p>
         </div>
       </div>
       <button class="ck-tum" id="ck-tum" type="button">Tüm evren</button>

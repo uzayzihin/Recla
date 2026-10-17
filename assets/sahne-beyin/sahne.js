@@ -316,12 +316,9 @@
     "vec3 s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+1e-4)*(1.6+2.4*hf(id+7u));" +
     "float d=hf(id*5u+11u)*.5;float k=clamp((uPrm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);" +
     "vec4 c=uM*vec4(mix(s,aP,k),1.);gl_Position=c;int li=int(max(aL,0.));vec4 L=uLob[li];" +
-    "float g=L.w;float cek=step(18.5,aL);float dis=step(24.5,aL);float sz=mix(mix(mix(1.7+g*1.0,5.0+uPrm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*uPrm.x/c.w;" +
-    // uLob[0] beyin sınıflarında boş: çekirdek sahnesi kamera beynin içindeyken x = yakın solma uzaklığı, y = beyin noktası boy tavanı inişi; beyin sahnesinde 0, etkisiz
-    "vec4 Z=uLob[0];float ic=(1.-cek)*step(1e-4,Z.x);float zf=max(Z.x,1e-3);float yak=mix(1.,smoothstep(zf*.4,zf,c.w),ic);" +
-    "gl_PointSize=clamp(sz,1.,mix(mix(64.,14.,Z.y*(1.-cek)),10.,cek));" +
+    "float g=L.w;float cek=step(18.5,aL);float dis=step(24.5,aL);float sz=mix(mix(mix(1.7+g*1.0,5.0+uPrm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,mix(64.,10.,cek));" +
     "vec3 col=mix(L.rgb,vec3(.204,.78,.349),robot);float a=mix(mix(.4+.22*g,1.,robot),.55+.45*g,cek);" +
-    "float sis=clamp(1.-(c.w-uPrm.z)*.45,.25,1.);vC=vec4(col*a*sis*yak*(.6+.4*k),1.);}";
+    "float sis=clamp(1.-(c.w-uPrm.z)*.45,.25,1.);vC=vec4(col*a*sis*(.6+.4*k),1.);}";
   var FS_NOKTA = "#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r),1.);}";
   var VS_HAT = "#version 300 es\nprecision highp float;in vec4 aP;uniform mat4 uM;out float vA;void main(){gl_Position=uM*vec4(aP.xyz,1.);vA=aP.w;}";
   var FS_HAT = "#version 300 es\nprecision mediump float;in float vA;uniform vec4 uC;out vec4 o;void main(){o=vec4(uC.rgb*vA*uC.a,1.);}";
@@ -408,11 +405,10 @@
     " let s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+vec3(1e-4))*(1.6+2.4*hf(id+7u));",
     " let d=hf(id*5u+11u)*.5;var k=clamp((u.prm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);",
     " var c=u.m*vec4(mix(s,a.xyz,k),1.);let L=u.lob[u32(max(a.w,0.))];let g=L.w;let cek=step(18.5,a.w);let dis=step(24.5,a.w);",
-    " let Z=u.lob[0];let ic=(1.-cek)*step(1e-4,Z.x);let zf=max(Z.x,1e-3);let yak=mix(1.,smoothstep(zf*.4,zf,c.w),ic);",
-    " let sz=clamp(mix(mix(mix(1.7+g*1.0,5.0+u.prm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*u.prm.x/c.w,1.,mix(mix(64.,14.,Z.y*(1.-cek)),10.,cek));",
+    " let sz=clamp(mix(mix(mix(1.7+g*1.0,5.0+u.prm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*u.prm.x/c.w,1.,mix(64.,10.,cek));",
     " let q=kose(v);c=vec4(c.xy+q*sz/u.vp.xy*c.w,c.zw);",
     " let col=mix(L.rgb,vec3(.204,.78,.349),robot);let al=mix(mix(.4+.22*g,1.,robot),.55+.45*g,cek);let sis=clamp(1.-(c.w-u.prm.z)*.45,.25,1.);",
-    " var o:O;o.p=c;o.c=vec4(col*al*sis*yak*(.6+.4*k),1.);o.q=q;return o;}",
+    " var o:O;o.p=c;o.c=vec4(col*al*sis*(.6+.4*k),1.);o.q=q;return o;}",
     "@fragment fn fN(i:O)->@location(0) vec4<f32>{let r=dot(i.q,i.q);if(r>1.){discard;}return vec4(i.c.rgb*(1.-r)*(1.-r),1.);}",
     "@vertex fn vI(@builtin(vertex_index) v:u32,@location(0) a:vec4<f32>,@location(1) cc:vec4<f32>)->O{",
     " var c=u.m*vec4(a.xyz,1.);let sz=clamp(a.w*u.prm.x/c.w,1.,128.);let q=kose(v);c=vec4(c.xy+q*sz/u.vp.xy*c.w,c.zw);",
