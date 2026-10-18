@@ -44,6 +44,8 @@ export function ziplamaSorun(h, js = SAHNE) {
   if (/<i class="sb-yt">[^<]*\d/.test(h)) s.push('yer tutucuda rakam var (sahte sayı)');
   // ≤340 px: olay sayısının hane sayısı bilinmez ("32" ↔ "1.288"), ilk satır 1 ya da 2 satır olur → 2 satır yer
   if (!/@media \(max-width:340px\)\{\.sb-satirlar>div:first-child\{min-height:2\.7em\}\}/.test(h)) s.push('≤340 px ilk satır payı yok');
+  // ≤440 px: onay kapısı satırı insan onayı yokken tek satıra iner (sahne.js #sb-kapi-son boş), MONEY IN satırı da sarar → iki satır yer (denetçi #181, 19 Eki: tuş 16/24'te 17,5 px aşağı)
+  if (!/@media \(max-width:440px\)\{#sb-kapi,#sb-para\{min-height:2\.7em\}\}/.test(h)) s.push('≤440 px onay/para satırı payı yok');
   return s;
 }
 
@@ -76,4 +78,8 @@ test('kırmızı örnek: 320 px ilk satır payı kalkarsa yakalanır', () => {
 test('kırmızı örnek: sahne.js metni değişirse yer tutucu eski kalır → yakalanır', () => {
   const js = SAHNE.replace('paraYok: "gelir defterinde 0 satır', 'paraYok: "gelir defterinde 0 kayıt');
   assert.ok(ziplamaSorun(ANA, js).some((x) => x.includes('sb-para-y')));
+});
+
+test('kırmızı örnek: 440 px onay/para satırı payı kalkarsa yakalanır (boş onay satırı tuşu aşağı kaydırır)', () => {
+  assert.ok(ziplamaSorun(ANA.replace('@media (max-width:440px){#sb-kapi,#sb-para{min-height:2.7em}}\n', '')).some((x) => x.includes('440')));
 });
