@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04060c">
+<title>Reader Core · içten dışa 12 adım</title>
+<meta name="description" content="Reader Core içten dışa: her adımda yalnız o ana kadarki birimler. Çizime dokunulmaz; kartlarda senin sözün, uzmanın Kaynak İzi, bizim ekimiz ve bugünkü durum.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--zemin:#04060c;--yazi:#f2f4f8;--soluk:rgba(226,232,244,.66);--cizgi:rgba(150,170,210,.18);--yesil:#34c759;--altin:#ffc53d;--kapi:#ffd180;--mavi:#5c9eff;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--yazi);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+.ad-ust{max-width:1120px;margin:0 auto 18px}
+.ad-ust a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-weight:600;font-size:17px;min-height:44px}
+.ad-ust a img{width:28px;height:28px;display:block}
+.ad-ust h1{margin:10px 0 0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.ad-ust p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--soluk);max-width:640px}
+.cipler{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cip{font:600 11px var(--font);letter-spacing:.04em;padding:4px 9px;border-radius:999px;border:1px solid var(--cizgi);color:var(--soluk)}
+.cip.K{color:var(--altin);border-color:rgba(255,197,61,.45)} .cip.U{color:#9cc4ff;border-color:rgba(92,158,255,.45)} .cip.E{color:#c9a7ff;border-color:rgba(201,167,255,.4)}
+main{max-width:1120px;margin:0 auto;display:grid;gap:26px}
+.adim{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:18px;border-top:1px solid var(--cizgi)}
+@media (min-width:860px){.adim{grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}}
+.adim-cizim{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#04060c;border:1px solid var(--cizgi);pointer-events:none;user-select:none;-webkit-user-select:none}
+.adim-cizim img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;-webkit-touch-callout:none}
+.adim-yuk{position:absolute;inset:0;display:grid;place-items:center;color:var(--soluk);font-size:14px}
+.adim-yuk[hidden]{display:none}
+.adim-bas{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.adim-no{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.adim-lock{font:600 11px var(--font);letter-spacing:.06em;color:var(--altin);border:1px solid rgba(255,197,61,.45);border-radius:999px;padding:3px 9px}
+.adim-yan h2{margin:8px 0 0;font-size:20px;line-height:1.25;letter-spacing:-.01em}
+.adim-ozet{margin:6px 0 0;font-size:14.5px;line-height:1.45;color:var(--soluk)}
+.adim-kartlar{display:grid;gap:8px;margin-top:12px}
+.birim{display:grid;gap:3px;text-align:left;width:100%;min-height:56px;padding:10px 12px;border-radius:14px;border:1px solid var(--cizgi);background:rgba(10,14,26,.7);color:var(--yazi);font:inherit;cursor:pointer}
+.birim:hover,.birim:focus-visible{border-color:var(--renk);outline:none}
+.birim.yeni{border-color:var(--renk);background:color-mix(in srgb,var(--renk) 12%,rgba(10,14,26,.9));box-shadow:0 0 0 1px var(--renk) inset}
+.birim-ust{display:flex;align-items:center;gap:8px}
+.birim-no{font:700 11px var(--font);color:var(--renk);min-width:16px}
+.birim-yeni{font:700 10px var(--font);letter-spacing:.08em;text-transform:uppercase;color:#04060c;background:var(--renk);border-radius:999px;padding:2px 7px}
+.birim-ad{font-size:15px;font-weight:600;line-height:1.3}
+.birim-tur{font-size:12.5px;color:var(--soluk);line-height:1.35}
+.durum{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:700 10.5px var(--font);letter-spacing:.06em;color:var(--yazi)}
+.durum::before,.pk-durum::before{content:"";width:8px;height:8px;border-radius:50%;background:#5a5852}
+.durum[data-d=VAR]::before,.pk-durum[data-d=VAR]::before{background:#34c759;box-shadow:0 0 8px #34c759}
+.durum[data-d=YARIM]::before,.pk-durum[data-d=YARIM]::before{background:#f0a43a}
+.durum[data-d=YOK]::before,.pk-durum[data-d=YOK]::before{background:#ff453a}
+.adim-akis{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px;line-height:1.4;color:var(--soluk)}
+.adim-akis li{padding-left:14px;position:relative}
+.adim-akis li::before{content:"";position:absolute;left:0;top:8px;width:8px;height:2px;background:var(--renk)}
+/* kart: /sahne/cekirdek ile aynı dil (Pokémon kartı) */
+.ck-kart{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;max-width:460px;margin:0 auto;max-height:82vh;overflow:auto;overscroll-behavior:contain;border-radius:20px;padding:3px;
+  background:conic-gradient(from 200deg,var(--renk,#ffc53d),#5c9eff 30%,#34c759 55%,#ffd180 75%,var(--renk,#ffc53d));box-shadow:0 18px 50px rgba(0,0,0,.6);-webkit-overflow-scrolling:touch}
+.ck-kart[hidden]{display:none}
+@media (min-width:992px){.ck-kart{left:auto;right:32px;bottom:32px;width:460px;margin:0;max-height:calc(100vh - 64px)}}
+@media (prefers-reduced-motion:no-preference){.ck-kart{animation:pkGel .35s ease}} @keyframes pkGel{from{transform:translateY(12px);opacity:0}}
+.pk-ic{border-radius:17px;background:rgba(10,14,26,.98);padding:12px 14px 16px;color:var(--yazi)}
+.pk-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#ck-pk-ad{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.2;text-wrap:balance}
+.pk-tur{display:block;margin-top:3px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.pk-stat{font-size:12px;font-weight:700;color:var(--altin);white-space:nowrap;margin-left:auto;padding-top:3px}
+#ck-kart-kapat{width:40px;height:40px;margin:-8px -10px 0 0;border:0;background:transparent;color:var(--soluk);font-size:22px;cursor:pointer;border-radius:50%;flex:none}
+.pk-sanat{margin:10px 0 0;height:140px;border-radius:12px;border:1px solid var(--cizgi);display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 58%,color-mix(in srgb,var(--renk,#ffc53d) 18%,transparent),rgba(4,6,12,.95) 72%)}
+.pk-sanat svg,.pk-sanat img{width:100%;height:100%;object-fit:contain}
+.pk-sanat:empty{display:none}
+.pk-ne{margin:10px 0 0;font-size:14px;line-height:1.45}
+.pk-satir{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--soluk)}
+.pk-alt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:10px;font-size:13px;line-height:1.4;color:var(--soluk)}
+.pk-durum{display:inline-flex;align-items:center;gap:6px;font-weight:700;letter-spacing:.06em;color:var(--yazi);font-size:11px}
+.pk-blok{margin-top:12px;padding-top:10px;border-top:1px solid var(--cizgi)}
+.pk-blok h3{margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);font-weight:700}
+.pk-blok.K h3{color:var(--altin)} .pk-blok.U h3{color:#9cc4ff} .pk-blok.E h3{color:#c9a7ff} .pk-blok.acik h3{color:#ff9f0a}
+.pk-blok p{margin:6px 0 0;font-size:13px;line-height:1.45}
+.pk-liste{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:5px;font-size:13px;line-height:1.42}
+.pk-liste li{padding-left:14px;position:relative}
+.pk-liste li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--renk,#ffc53d)}
+.pk-liste.yok li{color:var(--soluk)} .pk-liste.yok li::before{background:#ff453a}
+.pk-parca{margin-top:8px} .pk-parca b{font-size:13.5px} .pk-parca p{color:var(--soluk)}
+.pk-iz{color:#9cc4ff !important;font-size:12.5px !important}
+.pk-muhur{margin:14px 0 0;font-size:12px;color:var(--altin)}
+</style>
+</head>
+<body>
+<header class="ad-ust">
+  <a href="/sahne/cekirdek"><img src="/icon.svg" alt="" width="28" height="28">Recla</a>
+  <h1>Reader Core · içten dışa 12 adım</h1>
+  <p>Her adımda yalnız o ana kadarki birimler var; merkez her adımda çekirdek. Çizime dokunulmaz; yanındaki kartlara dokun. Hiçbir satıra Lockrule denmedi: Lockrule 0.</p>
+  <div class="cipler"><span class="cip K">K · senin sözün</span><span class="cip U">U · uzman, Kaynak İzi</span><span class="cip E">E · bizim ekimiz</span><span class="cip">VAR · YARIM · YOK = bugün</span></div>
+</header>
+<main id="adimlar"></main>
+<div class="ck-kart" id="ck-kart" hidden role="dialog" aria-labelledby="ck-pk-ad">
+  <div class="pk-ic">
+    <div class="pk-ust">
+      <div><h2 id="ck-pk-ad">—</h2><span class="pk-tur" id="ck-pk-tur"></span></div>
+      <span class="pk-stat">Lockrule 0</span>
+      <button id="ck-kart-kapat" type="button" aria-label="Kapat">×</button>
+    </div>
+    <div class="pk-sanat" id="ck-pk-sanat"></div>
+    <div id="ck-pk-govde"></div>
+  </div>
+</div>
+<script src="/assets/sahne-beyin/sahne.js" defer></script>
+<script src="/assets/sahne-cekirdek/kartlar.js" defer></script>
+<script src="/assets/sahne-cekirdek/adimlar.js" defer></script>
+</body>
+</html>
