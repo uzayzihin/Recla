@@ -64,86 +64,98 @@
       E.forEach(function (ed) { var A = V[ed[0]], Bq = V[ed[1]], la = Math.hypot(A[0], A[1], A[2]), lb = Math.hypot(Bq[0], Bq[1], Bq[2]); cz(8, [CK[0] + A[0] / la * 0.082, CK[1] + A[1] / la * 0.082, CK[2] + A[2] / la * 0.082], [CK[0] + Bq[0] / lb * 0.082, CK[1] + Bq[1] / lb * 0.082, CK[2] + Bq[2] / lb * 0.082], C_KIRMIZI, 0.5); });
     })();
     // 9 · Kopya · Max: gövde, kapak, ekran çerçevesi, klavye, tuşlar
-    kutuC(9, MAX, 3.2, 0.08, 2.2, C_MAX, 0.85);
-    kutuC(9, [0, -0.14, -1.12], 3.2, 2.0, 0.03, C_MAX, 0.85);
-    cz(9, [-1.5, 0.78, -1.1], [1.5, 0.78, -1.1], C_MAX, 0.35); cz(9, [-1.5, -1.06, -1.1], [1.5, -1.06, -1.1], C_MAX, 0.35);
-    kutuC(9, KLAVYE, 1.9, 0.02, 0.72, C_MAX, 0.7);
-    for (var r = 0; r < 6; r++) for (var c = 0; c < 15; c++) ek(9, KLAVYE[0] - 0.84 + c * 0.12, KLAVYE[1] + 0.02, KLAVYE[2] - 0.3 + r * 0.115, 25);
+    kutuC(10, MAX, 3.2, 0.08, 2.2, C_MAX, 0.85);
+    kutuC(10, [0, -0.14, -1.12], 3.2, 2.0, 0.03, C_MAX, 0.85);
+    cz(10, [-1.5, 0.78, -1.1], [1.5, 0.78, -1.1], C_MAX, 0.35); cz(10, [-1.5, -1.06, -1.1], [1.5, -1.06, -1.1], C_MAX, 0.35);
+    kutuC(10, KLAVYE, 1.9, 0.02, 0.72, C_MAX, 0.7);
+    for (var r = 0; r < 6; r++) for (var c = 0; c < 15; c++) ek(10, KLAVYE[0] - 0.84 + c * 0.12, KLAVYE[1] + 0.02, KLAVYE[2] - 0.3 + r * 0.115, 25);
     // 10 · Yerel model: Max'te küçük kutu; Kopya'yı okur
-    kutuC(10, YEREL, 0.24, 0.12, 0.2, C_ACIKM, 0.85); kesikC(10, [[YEREL[0], YEREL[1] + 0.06, YEREL[2]], [0.05, 0.0, -0.03]], C_ACIKM, 0.3, 0.05, 0.05);
+    kutuC(11, YEREL, 0.24, 0.12, 0.2, C_ACIKM, 0.85); kesikC(11, [[YEREL[0], YEREL[1] + 0.06, YEREL[2]], [0.05, 0.0, -0.03]], C_ACIKM, 0.3, 0.05, 0.05);
     // 11 · Sır kasası: Max'te küçük kasa; anahtarlar adıyla
-    kutuC(11, KASA, 0.2, 0.14, 0.14, C_ALTIN, 0.6); cz(11, [KASA[0] - 0.06, KASA[1], KASA[2] + 0.071], [KASA[0] + 0.06, KASA[1], KASA[2] + 0.071], C_ALTIN, 0.6); cz(11, [KASA[0], KASA[1] - 0.05, KASA[2] + 0.071], [KASA[0], KASA[1] + 0.05, KASA[2] + 0.071], C_ALTIN, 0.6);
+    kutuC(12, KASA, 0.2, 0.14, 0.14, C_ALTIN, 0.6); cz(12, [KASA[0] - 0.06, KASA[1], KASA[2] + 0.071], [KASA[0] + 0.06, KASA[1], KASA[2] + 0.071], C_ALTIN, 0.6); cz(12, [KASA[0], KASA[1] - 0.05, KASA[2] + 0.071], [KASA[0], KASA[1] + 0.05, KASA[2] + 0.071], C_ALTIN, 0.6);
     // 12 · Hareket defteri: Max'te ince defter; her hareket kayıt
-    kutuC(12, DEFTER, 0.26, 0.06, 0.18, C_ACIKY, 0.75);
+    kutuC(13, DEFTER, 0.26, 0.06, 0.18, C_ACIKY, 0.75);
     // 13 · Depo · GitHub: altıgen + Kopya'yı çeker
-    altigenC(13, DEPO, 0.5, 0.28, C_ALTIN, 0.9); isik(13, DEPO, 60, 1, 0.77, 0.24, 0.35);
-    kesikC(13, [DEPO, [0, 0.78, 0]], C_ALTIN, 0.45, 0.05, 0.05);
+    altigenC(14, DEPO, 0.5, 0.28, C_ALTIN, 0.9); isik(14, DEPO, 60, 1, 0.77, 0.24, 0.35);
+    kesikC(14, [DEPO, [0, 0.78, 0]], C_ALTIN, 0.45, 0.05, 0.05);
     // 14 · The Run Keyboard: parmak izi okuyucusu (klavyenin sağ üst tuşu)
-    halkaC(14, PARMAK, 0.07, 40, "xz", C_ALTIN, 0.95); halkaC(14, PARMAK, 0.045, 28, "xz", C_ALTIN, 0.7); isik(14, PARMAK, 22, 1, 0.77, 0.24, 0.6);
+    halkaC(15, PARMAK, 0.07, 40, "xz", C_ALTIN, 0.95); halkaC(15, PARMAK, 0.045, 28, "xz", C_ALTIN, 0.7); isik(15, PARMAK, 22, 1, 0.77, 0.24, 0.6);
     // 15 · Kapı · Lockrule yazma ekranı: Max'te klavyenin solunda dik küçük ekran; parmak izinden beslenir
-    kutuC(15, KAPI_EKRAN, 0.42, 0.3, 0.02, C_KAPI, 0.9); kesikC(15, [PARMAK, [KAPI_EKRAN[0] + 0.21, KAPI_EKRAN[1], KAPI_EKRAN[2]]], C_KAPI, 0.5, 0.05, 0.04);
+    kutuC(16, KAPI_EKRAN, 0.42, 0.3, 0.02, C_KAPI, 0.9); kesikC(16, [PARMAK, [KAPI_EKRAN[0] + 0.21, KAPI_EKRAN[1], KAPI_EKRAN[2]]], C_KAPI, 0.5, 0.05, 0.04);
     // 16 · Durdurma düğmesi: klavyenin sol üst tuşu, kırmızı
-    halkaC(16, DURDUR, 0.055, 36, "xz", C_KIRMIZI, 0.95); halkaC(16, DURDUR, 0.03, 24, "xz", C_KIRMIZI, 0.7); isik(16, DURDUR, 16, 1, 0.27, 0.23, 0.6);
+    halkaC(17, DURDUR, 0.055, 36, "xz", C_KIRMIZI, 0.95); halkaC(17, DURDUR, 0.03, 24, "xz", C_KIRMIZI, 0.7); isik(17, DURDUR, 16, 1, 0.27, 0.23, 0.6);
     // 17 · The Reader: beyaz-altın halka, klavyeye bağlı
-    halkaC(17, OKUR, 0.22, 72, "xy", C_BEYAZ, 0.9); halkaC(17, OKUR, 0.19, 60, "xy", C_ALTIN, 0.6); isik(17, OKUR, 40, 0.95, 0.97, 1, 0.3);
-    kesikC(17, [OKUR, PARMAK], C_ALTIN, 0.5, 0.05, 0.04);
+    halkaC(18, OKUR, 0.22, 72, "xy", C_BEYAZ, 0.9); halkaC(18, OKUR, 0.19, 60, "xy", C_ALTIN, 0.6); isik(18, OKUR, 40, 0.95, 0.97, 1, 0.3);
+    kesikC(18, [OKUR, PARMAK], C_ALTIN, 0.5, 0.05, 0.04);
     // 18 · Air: uzaktan erişim
-    kutuC(18, AIR, 1.7, 0.05, 1.2, C_MAX, 0.8); kutuC(18, [-2.6, -0.6, 1.0], 1.7, 1.15, 0.03, C_MAX, 0.8);
-    kesikC(18, [OKUR, [AIR[0], AIR[1] + 0.3, AIR[2]]], C_ALTIN, 0.4, 0.05, 0.05);
+    kutuC(19, AIR, 1.7, 0.05, 1.2, C_MAX, 0.8); kutuC(19, [-2.6, -0.6, 1.0], 1.7, 1.15, 0.03, C_MAX, 0.8);
+    kesikC(19, [OKUR, [AIR[0], AIR[1] + 0.3, AIR[2]]], C_ALTIN, 0.4, 0.05, 0.05);
     // 19 · Lockrule yolu: Kapı ekranından sol kenar boyunca Depo'ya (ayrı dal → ana dal)
-    kesikC(19, [[KAPI_EKRAN[0], KAPI_EKRAN[1] + 0.15, KAPI_EKRAN[2]], LOCK_ARA, DEPO], C_ALTIN, 0.7, 0.05, 0.035);
+    kesikC(20, [[KAPI_EKRAN[0], KAPI_EKRAN[1] + 0.15, KAPI_EKRAN[2]], LOCK_ARA, DEPO], C_ALTIN, 0.7, 0.05, 0.035);
     // 20 · Dış denetçi: ayrı bağlam, beyaz halka; aday satıra bakar, yazmaz
-    halkaC(20, DENETCI, 0.16, 60, "xy", C_BEYAZ, 0.8); halkaC(20, DENETCI, 0.11, 48, "xy", C_ACIKM, 0.6); isik(20, DENETCI, 26, 0.9, 0.95, 1, 0.3);
-    kesikC(20, [DENETCI, [-1.2, 2.45, 0.45]], C_BEYAZ, 0.4, 0.05, 0.06);
+    halkaC(21, DENETCI, 0.16, 60, "xy", C_BEYAZ, 0.8); halkaC(21, DENETCI, 0.11, 48, "xy", C_ACIKM, 0.6); isik(21, DENETCI, 26, 0.9, 0.95, 1, 0.3);
+    kesikC(21, [DENETCI, [-1.2, 2.45, 0.45]], C_BEYAZ, 0.4, 0.05, 0.06);
     // 21 · Reader (Recla): beyin + probotlar (sahne.js; bu adımdan itibaren)
     // 22 · Bilinç: kutu + Bilinç deposu
-    kutuC(22, BILINC, 0.6, 0.5, 0.6, C_ACIKM, 0.55); altigenC(22, BILINC_DEPO, 0.42, 0.24, C_ACIKM, 0.7);
-    kesikC(22, [BILINC, [BILINC_DEPO[0], BILINC_DEPO[1] - 0.12, BILINC_DEPO[2]]], C_ACIKM, 0.3, 0.06, 0.06);
+    kutuC(23, BILINC, 0.6, 0.5, 0.6, C_ACIKM, 0.55); altigenC(23, BILINC_DEPO, 0.42, 0.24, C_ACIKM, 0.7);
+    kesikC(23, [BILINC, [BILINC_DEPO[0], BILINC_DEPO[1] - 0.12, BILINC_DEPO[2]]], C_ACIKM, 0.3, 0.06, 0.06);
     // 23 · Masters: 491 kaynak duvarı + modül üretim yolu
-    (function () { var n = 0; for (var yy = 0; yy < 23 && n < 491; yy++) for (var zz = 0; zz < 22 && n < 491; zz++, n++) ek(23, MASTERS[0], MASTERS[1] - 1.0 + yy * 0.092, MASTERS[2] - 1.1 + zz * 0.105, 28); })();
-    kutuC(23, MASTERS, 0.06, 2.3, 2.5, C_MAX, 0.6);
-    kesikC(23, [[MASTERS[0] + 0.03, MASTERS[1], MASTERS[2]], [-1.3, 0.35, 0.2], [0.09, 0.05, 0]], C_ACIKM, 0.4, 0.06, 0.05);
+    (function () { var n = 0; for (var yy = 0; yy < 23 && n < 491; yy++) for (var zz = 0; zz < 22 && n < 491; zz++, n++) ek(24, MASTERS[0], MASTERS[1] - 1.0 + yy * 0.092, MASTERS[2] - 1.1 + zz * 0.105, n < 308 ? 28 : 29); })();
+    kutuC(24, MASTERS, 0.06, 2.3, 2.5, C_MAX, 0.6);
+    kesikC(24, [[MASTERS[0] + 0.03, MASTERS[1], MASTERS[2]], [-1.3, 0.35, 0.2], [0.09, 0.05, 0]], C_ACIKM, 0.4, 0.06, 0.05);
     // 24 · Fabrika: 521 kalem bloğu + programlar → probotlar
-    (function () { var n = 0; for (var yy = 0; yy < 23 && n < 521; yy++) for (var xx = 0; xx < 23 && n < 521; xx++, n++) ek(24, FABRIKA[0] - 1.0 + xx * 0.09, FABRIKA[1] - 1.0 + yy * 0.09, FABRIKA[2], 26); })();
-    kutuC(24, FABRIKA, 2.2, 2.2, 0.08, C_YESIL, 0.6);
-    kesikC(24, [[FABRIKA[0], FABRIKA[1], FABRIKA[2] + 0.05], [0.6, 0.2, -0.65]], C_YESIL, 0.35, 0.06, 0.05);
+    (function () { var n = 0; for (var yy = 0; yy < 23 && n < 521; yy++) for (var xx = 0; xx < 23 && n < 521; xx++, n++) ek(25, FABRIKA[0] - 1.0 + xx * 0.09, FABRIKA[1] - 1.0 + yy * 0.09, FABRIKA[2], n < 147 ? 26 : n < 253 ? 28 : n < 342 ? 27 : n < 414 ? 29 : n < 454 ? 24 : n < 480 ? 25 : n < 504 ? 23 : n < 510 ? 30 : 31); })();
+    kutuC(25, FABRIKA, 2.2, 2.2, 0.08, C_YESIL, 0.6);
+    kesikC(25, [[FABRIKA[0], FABRIKA[1], FABRIKA[2] + 0.05], [0.6, 0.2, -0.65]], C_YESIL, 0.35, 0.06, 0.05);
     // 25 · Recla kod deposu: altıgen
-    altigenC(25, KOD_DEPO, 0.42, 0.24, C_MAX, 0.8);
+    altigenC(27, KOD_DEPO, 0.42, 0.24, C_MAX, 0.8);
     // 26 · recla.app · /app paneli: sekiz karo + PR yolu + kod deposundan iner
-    kutuC(26, PANEL, 1.0, 0.66, 0.04, C_YESIL, 0.85);
-    for (var pr = 0; pr < 2; pr++) for (var pc = 0; pc < 4; pc++) ek(26, PANEL[0] - 0.36 + pc * 0.24, PANEL[1] + 0.16 - pr * 0.32, PANEL[2] + 0.03, 27);
-    kesikC(26, [[0.55, 0.3, 0.55], PANEL], C_YESIL, 0.4, 0.06, 0.05);
-    kesikC(26, [[KOD_DEPO[0], KOD_DEPO[1] - 0.12, KOD_DEPO[2]], [PANEL[0], PANEL[1] + 0.33, PANEL[2]]], C_MAX, 0.35, 0.06, 0.06);
+    kutuC(28, PANEL, 1.0, 0.66, 0.04, C_YESIL, 0.85);
+    for (var pr = 0; pr < 2; pr++) for (var pc = 0; pc < 4; pc++) ek(28, PANEL[0] - 0.36 + pc * 0.24, PANEL[1] + 0.16 - pr * 0.32, PANEL[2] + 0.03, 27);
+    kesikC(28, [[0.55, 0.3, 0.55], PANEL], C_YESIL, 0.4, 0.06, 0.05);
+    kesikC(28, [[KOD_DEPO[0], KOD_DEPO[1] - 0.12, KOD_DEPO[2]], [PANEL[0], PANEL[1] + 0.33, PANEL[2]]], C_MAX, 0.35, 0.06, 0.06);
     // 27 · Supabase (+ Vercel kartta): silindir + panele bağ; hareket defteri kopyası
-    halkaC(27, SUPABASE, 0.18, 40, "xz", C_ACIKY, 0.7); halkaC(27, [SUPABASE[0], SUPABASE[1] - 0.22, SUPABASE[2]], 0.18, 40, "xz", C_ACIKY, 0.7);
-    cz(27, [SUPABASE[0] - 0.18, SUPABASE[1], SUPABASE[2]], [SUPABASE[0] - 0.18, SUPABASE[1] - 0.22, SUPABASE[2]], C_ACIKY, 0.6); cz(27, [SUPABASE[0] + 0.18, SUPABASE[1], SUPABASE[2]], [SUPABASE[0] + 0.18, SUPABASE[1] - 0.22, SUPABASE[2]], C_ACIKY, 0.6);
-    cz(27, [PANEL[0], PANEL[1] - 0.33, PANEL[2]], SUPABASE, C_ACIKY, 0.4); kesikC(27, [DEFTER, SUPABASE], C_ACIKY, 0.3, 0.06, 0.06);
+    halkaC(29, SUPABASE, 0.18, 40, "xz", C_ACIKY, 0.7); halkaC(29, [SUPABASE[0], SUPABASE[1] - 0.22, SUPABASE[2]], 0.18, 40, "xz", C_ACIKY, 0.7);
+    cz(29, [SUPABASE[0] - 0.18, SUPABASE[1], SUPABASE[2]], [SUPABASE[0] - 0.18, SUPABASE[1] - 0.22, SUPABASE[2]], C_ACIKY, 0.6); cz(29, [SUPABASE[0] + 0.18, SUPABASE[1], SUPABASE[2]], [SUPABASE[0] + 0.18, SUPABASE[1] - 0.22, SUPABASE[2]], C_ACIKY, 0.6);
+    cz(29, [PANEL[0], PANEL[1] - 0.33, PANEL[2]], SUPABASE, C_ACIKY, 0.4); kesikC(29, [DEFTER, SUPABASE], C_ACIKY, 0.3, 0.06, 0.06);
     // 28 · İş ortağı sunucuları: üç kutu (kendi bulutunda Recla kopyası, kimlik kartı, kendi anahtarları)
-    ORTAK.forEach(function (p) { kutuC(28, p, 0.55, 0.9, 0.45, C_YESIL, 0.9); });
+    ORTAK.forEach(function (p) { kutuC(30, p, 0.55, 0.9, 0.45, C_YESIL, 0.9); });
     // 29 · Lider probot (Recla): her sunucunun tepesinde yeşil ışık + halka
-    ORTAK.forEach(function (p) { var t = [p[0], p[1] + 0.56, p[2]]; halkaC(29, t, 0.09, 36, "xz", C_YESIL, 0.9); isik(29, t, 24, 0.204, 0.78, 0.349, 0.6); });
+    ORTAK.forEach(function (p) { var t = [p[0], p[1] + 0.56, p[2]]; halkaC(31, t, 0.09, 36, "xz", C_YESIL, 0.9); isik(31, t, 24, 0.204, 0.78, 0.349, 0.6); });
     // 30 · Hüküm paketi: sunucudan Max'e "nasıl davranayım" sorusu, yalnız hüküm döner (zarf)
-    kutuC(30, ZARF, 0.2, 0.13, 0.02, C_YESIL, 0.95); cz(30, [ZARF[0] - 0.1, ZARF[1] + 0.065, ZARF[2]], [ZARF[0], ZARF[1], ZARF[2]], C_YESIL, 0.9); cz(30, [ZARF[0] + 0.1, ZARF[1] + 0.065, ZARF[2]], [ZARF[0], ZARF[1], ZARF[2]], C_YESIL, 0.9);
-    ORTAK.forEach(function (p) { kesikC(30, [p, ZARF, [0.09, 0.05, 0]], C_YESIL, 0.45, 0.06, 0.05); });
+    kutuC(32, ZARF, 0.2, 0.13, 0.02, C_YESIL, 0.95); cz(32, [ZARF[0] - 0.1, ZARF[1] + 0.065, ZARF[2]], [ZARF[0], ZARF[1], ZARF[2]], C_YESIL, 0.9); cz(32, [ZARF[0] + 0.1, ZARF[1] + 0.065, ZARF[2]], [ZARF[0], ZARF[1], ZARF[2]], C_YESIL, 0.9);
+    ORTAK.forEach(function (p) { kesikC(32, [p, ZARF, [0.09, 0.05, 0]], C_YESIL, 0.45, 0.06, 0.05); });
     // 31 · İş ortağı telefonları (Run Keyboard): sunucuya ve /app paneline bağlı
-    ORTAK.forEach(function (p) { var t = [p[0] + 0.55, p[1] - 0.25, p[2] + 0.25]; TELEFON.push(t); kutuC(31, t, 0.17, 0.34, 0.03, C_ACIKY, 0.9); cz(31, t, p, C_ACIKY, 0.5); kesikC(31, [t, PANEL], C_ACIKY, 0.3, 0.06, 0.06); });
+    ORTAK.forEach(function (p) { var t = [p[0] + 0.55, p[1] - 0.25, p[2] + 0.25]; TELEFON.push(t); kutuC(33, t, 0.17, 0.34, 0.03, C_ACIKY, 0.9); cz(33, t, p, C_ACIKY, 0.5); kesikC(33, [t, PANEL], C_ACIKY, 0.3, 0.06, 0.06); });
     // 32 · Authenticity Protocol: çekirdeği saran altın halka + sönük ışıklar
-    halkaC(32, CK, 0.09, 120, "xy", C_ALTIN, 0.5);
-    for (var mb = 0; mb < 24; mb++) { var mbb = mb / 24 * Math.PI * 2; isik(32, [CK[0] + Math.cos(mbb) * 0.09, CK[1] + Math.sin(mbb) * 0.09, CK[2]], 4, 1, 0.77, 0.24, 0.22); }
+    halkaC(9, CK, 0.09, 120, "xy", C_ALTIN, 0.5);
+    for (var mb = 0; mb < 24; mb++) { var mbb = mb / 24 * Math.PI * 2; isik(9, [CK[0] + Math.cos(mbb) * 0.09, CK[1] + Math.sin(mbb) * 0.09, CK[2]], 4, 1, 0.77, 0.24, 0.22); }
     // 33 · MONEY IN · aylık abonelik
-    halkaC(33, MONEYIN, 0.35, 90, "xy", C_ALTIN, 0.9); halkaC(33, MONEYIN, 0.27, 72, "xy", C_ALTIN, 0.5); isik(33, MONEYIN, 70, 1, 0.77, 0.24, 0.35);
-    kesikC(33, [ORTAK[1], MONEYIN], C_ALTIN, 0.6, 0.07, 0.05);
-    kesikC(33, [MONEYIN, [MONEYIN[0], -1.4, 0], [1.7, -1.16, 0]], C_ALTIN, 0.4, 0.07, 0.06);
+    halkaC(35, MONEYIN, 0.35, 90, "xy", C_ALTIN, 0.9); halkaC(35, MONEYIN, 0.27, 72, "xy", C_ALTIN, 0.5); isik(35, MONEYIN, 70, 1, 0.77, 0.24, 0.35);
+    kesikC(35, [ORTAK[1], MONEYIN], C_ALTIN, 0.6, 0.07, 0.05);
+      // 22 · C · soru → hüküm: bir probot düğümünden Karar Sistemi'ne (kesik açık mavi)
+    kesikC(22, [[0.52, 0.38, 0.32], [0.12, 0.1, 0.05]], C_ACIKM, 0.45, 0.04, 0.035);
+    // 26 · FOCUS yolu: fabrikanın 88 kalemi (altın) + recla-geo köprüsü → Supabase → /app
+    (function () { var n = 0; for (var yy = 0; yy < 23 && n < 88; yy++) for (var xx = 0; xx < 23 && n < 88; xx++, n++) ek(26, FABRIKA[0] - 1.0 + xx * 0.09, FABRIKA[1] - 1.0 + yy * 0.09, FABRIKA[2] + 0.03, 29); })();
+    kutuC(26, [FABRIKA[0] - 1.0 + 11 * 0.045, FABRIKA[1] - 1.0 + 1.5 * 0.09, FABRIKA[2] + 0.03], 1.05, 0.36, 0.02, C_ALTIN, 0.8);
+    kesikC(26, [[FABRIKA[0] - 0.5, FABRIKA[1] - 0.85, FABRIKA[2] + 0.06], [SUPABASE[0], SUPABASE[1] - 0.3, SUPABASE[2] - 0.4], SUPABASE, PANEL], C_ALTIN, 0.45, 0.06, 0.05);
+    // 34 · MONEY IN yolu: m1 → m8 zinciri, panelden MONEY IN'e sekiz halka
+    (function () { var A = [PANEL[0] + 0.6, PANEL[1] + 0.1, PANEL[2]], Bq = [MONEYIN[0] - 0.45, MONEYIN[1] - 0.05, MONEYIN[2] + 0.2], onceki = null;
+      for (var i = 0; i < 8; i++) { var t = i / 7, q = [A[0] + (Bq[0] - A[0]) * t, A[1] + (Bq[1] - A[1]) * t + Math.sin(t * Math.PI) * 0.6, A[2] + (Bq[2] - A[2]) * t]; halkaC(34, q, 0.07, 28, "xy", C_ALTIN, 0.9); isik(34, q, 10, 1, 0.77, 0.24, 0.35); if (onceki) kesikC(34, [onceki, q], C_ALTIN, 0.5, 0.05, 0.04); onceki = q; } })();
+    // 36 · PCS Yazılım: paranın döndüğü kurum; aylık abonelik buraya gelir
+    var PCS = [2.7, -1.3, 1.3];
+    kutuC(36, PCS, 0.6, 0.34, 0.34, C_ALTIN, 0.8); altigenC(36, [PCS[0], PCS[1] + 0.3, PCS[2]], 0.16, 0.08, C_ALTIN, 0.7);
+    kesikC(36, [MONEYIN, [MONEYIN[0], -1.4, 0.6], PCS], C_ALTIN, 0.45, 0.07, 0.06);
   }
 
   /* ---------- birimler (sıra: merkezden evrene; adlar mevcut, yeni kavram yok) ---------- */
   var BIRIM = [
-{ n: 1, ad: "Reader Core Essence", tur: "çekirdeğin ilk sayfası · 5 kristal", renk: "#ff9a00", durum: "YOK", ozet: "En iç birim tek başına: beş kristal. Başka hiçbir şey yok.",
+    { n: 1, ad: "Reader Core Essence", tur: "çekirdeğin ilk sayfası · 5 kristal", renk: "#ff9a00", durum: "YOK", ozet: "En iç birim tek başına: beş kristal. Başka hiçbir şey yok.",
       kartlar: function () { return [KART.essenceButun].concat(KART.essence); },
       K: ["15 Eki: \"kök güven ve kimlik kutsal olsun\"", "15 Eki 05:08: \"hiç değişmeyen öz ne olacak Reader Core mu? yoksa Reader Core Essence mi?\" (adı sen koydun)", "16 Eki 13:14: \"Reader Core Essence adam gibi planla\"", "18 Eki 13:37: \"niyet, mimari, sınırlar, risk toleransı, kabul ve durma ölçütü diyip geçiştirme\""],
       U: ["Uzmanın karesi 6971: vision · stack · plan", "AI Agent Skills :4072: talimat md dosyaları"], E: ["Dosya adları ve numaraları (1-NIYET … 5-KABUL-DURMA)"],
       bugun: "Lockrule 0/5. Taslak READER-CORE.md v4.", acik: "İşleyiş kuralları ayrı sayfa mı (SABIT-RESIM), 00-OKU.md'nin içi mi (MIMARI-TAM)?" },
-{ n: 2, ad: "Çekirdek · altın küre", tur: "Reader Core'un kendisi", renk: "#ffc53d", durum: "YOK", ozet: "Kristallerin çevresine çekirdeğin kendisi gelir: altın küre. Reader Core klasörü burada doğar.",
+    { n: 2, ad: "Çekirdek · altın küre", tur: "Reader Core'un kendisi", renk: "#ffc53d", durum: "YOK", ozet: "Kristallerin çevresine çekirdeğin kendisi gelir: altın küre. Reader Core klasörü burada doğar.",
       kartlar: function () { return [KART.cekirdek]; },
       K: ["16 Eki 13:37: \"Reader Core En önemli şey.\"", "15 Eki: \"çakışıyorsa benim dediğim olmasın Çekirdek'te yazanlar olsun\"", "15 Eki: \"Cekirdek bu yüzden var kimseye ihtiyaç yok Reader Core var\""],
       U: ["JARVIS :292 · AI Agent Skills :4024: tek kaynak depo"], E: ["Kürenin kendisi çizimdir; klasör = ESSENCE + MODULLER + KAPI + KAYIT + 00-OKU.md"],
@@ -152,129 +164,141 @@
       kartlar: function () { return [OZEL.talimat]; },
       K: ["18 Eki 18:39: \"bu klasörde Reader Core Essence dosyaları olacak doğru mu? … kaynak izi karar sistemi olacak öyle mi?\""], U: ["AI Agent Skills :85 :88 :100: talimat dosyası (CLAUDE.md/agents.md karşılığı) her oturumda yüklenir"], E: ["Dosya adı 00-OKU.md"],
       bugun: "YOK.", acik: "İşleyiş kuralları (9) bu sayfada mı, ayrı mı." },
-{ n: 4, ad: "İşleyiş halkası · 9 kural", tur: "çekirdeğin işleyiş kuralları", renk: "#ffd180", durum: "YOK", ozet: "Kürenin çevresine işleyiş halkası eklenir: dokuz düğüm, dokuz kural.",
+    { n: 4, ad: "İşleyiş halkası · 9 kural", tur: "çekirdeğin işleyiş kuralları", renk: "#ffd180", durum: "YOK", ozet: "Kürenin çevresine işleyiş halkası eklenir: dokuz düğüm, dokuz kural.",
       kartlar: function () { return [KART.isleyis]; },
       K: ["15 Eki: \"Lockrule dediğim kural sayılsın\"", "15 Eki: \"kimse düşünmeyecek artık\"", "15 Eki: \"Kaynak = başında sıra numarası olan güncel klasör\""],
       U: ["AI Agent Skills :85 :88 :100: talimat dosyası"], E: ["Halkanın dokuz düğümü çizimdir"],
       bugun: "9 kural taslakta, Lockrule 0.", acik: "Ayrı sayfa mı, 00-OKU.md'nin içi mi." },
-{ n: 5, ad: "Kaynak İzi Modülleri · 491", tur: "kaynak başına klasör · mavi kabuk", renk: "#5c9eff", durum: "YOK", ozet: "Halkanın dışına 491 modülün kabuğu eklenir; her biri bir kaynağın kuralları, metni, kareleri, doğrulaması.",
+    { n: 5, ad: "Kaynak İzi Modülleri · 491", tur: "kaynak başına klasör · mavi kabuk", renk: "#5c9eff", durum: "YOK", ozet: "Halkanın dışına 491 modülün kabuğu eklenir; her biri bir kaynağın kuralları, metni, kareleri, doğrulaması.",
       kartlar: function () { return [KART.modul, KART.modulAI]; },
       K: ["15 Eki: \"Ders deme, Kaynak İzi Modülleri … Ders Modülü değil\"", "15 Eki: \"metinin kendisi ve ekran kareleri çok önemli\"", "15 Eki: \"10'unu da ayrı çekirdekler yapsak … takip ederiz\"", "15 Eki: \"Derslerin sahipleri söyledi … kaynak izi olarak kullanabilirsin\""],
       U: ["AI Agent Skills :91 :133 :157: modül = beceri klasörü", "AI Graph Eng :2506 :2530: bağımsız doğrulayıcı"], E: ["Alt dosya adları; biçim (≈4,6 GB) Lockrule'suz"],
       bugun: "0/491; 1 okundu (AI Graph Engineering).", acik: "Kaynak metni modülün içinde mi; biçim." },
-{ n: 6, ad: "Kaynak İzi Karar Sistemi", tur: "okuma kapısı · okuyucu halka", renk: "#9cc4ff", durum: "YOK", ozet: "Okuyucu eklenir: açık mavi eğik halka ve parlak kafa; mühürlü satırı bulur, hüküm verir, düşünmez.",
+    { n: 6, ad: "Kaynak İzi Karar Sistemi", tur: "okuma kapısı · okuyucu halka", renk: "#9cc4ff", durum: "YOK", ozet: "Okuyucu eklenir: açık mavi eğik halka ve parlak kafa; mühürlü satırı bulur, hüküm verir, düşünmez.",
       kartlar: function () { return [KART.kiks, KART.hukumYolu]; },
       K: ["15 Eki: \"DKS … ismi değiştirilmeli, Kaynak İzi Karar Sistemi olmalı\"", "15 Eki: \"onların da düşünmesine gerek yok … çekirdeğin dışında hareket etmesinler\""],
       U: ["AI Agent Skills :100 :1144 :1183", "Loops :3928 :3937: yerel model"], E: ["\"Düşünmeyen kapı\"; KAPI/ içindeki yeri"],
       bugun: "Program yok; öncüller yarım.", acik: "\"Reader Core'un içinde\" senin birebir sözün değil (15 Eki sordun, işçi \"kapsar\" dedi)." },
-{ n: 7, ad: "Mühür Kaydı · altın sarmal", tur: "her Lockrule'un tarihçesi", renk: "#ffc53d", durum: "YOK", ozet: "Altın sarmal eklenir: mühürlenen her satırın tarihçesi.",
+    { n: 7, ad: "Mühür Kaydı · altın sarmal", tur: "her Lockrule'un tarihçesi", renk: "#ffc53d", durum: "YOK", ozet: "Altın sarmal eklenir: mühürlenen her satırın tarihçesi.",
       kartlar: function () { return [KART.muhur]; },
       K: ["15 Eki: \"Lockrule dediğim kural sayılsın\""], U: ["JARVIS :292: git tarihçesi"], E: ["İmzalı özet zinciri"],
       bugun: "Kayıt yok; Lockrule 0.", acik: "—" },
-{ n: 8, ad: "Kanca · kırmızı tel kabuk", tur: "ana dala yazma reddi", renk: "#ff453a", durum: "YARIM", ozet: "Kırmızı tel kabuk eklenir: bir ajan ana dala yazmaya kalkarsa çalışmadan reddedilir.",
+    { n: 8, ad: "Kanca · kırmızı tel kabuk", tur: "ana dala yazma reddi", renk: "#ff453a", durum: "YARIM", ozet: "Kırmızı tel kabuk eklenir: bir ajan ana dala yazmaya kalkarsa çalışmadan reddedilir.",
       kartlar: function () { return [KART.kanca]; },
       K: ["15 Eki: \"claude kendi ayar dosyasını değiştirebilir diyorsun da … o zaman bu çekirdek olmuyor ki\" (Kanca dış koruma)"], U: ["AI Agent Skills :202-:256: \"don't push to main\""], E: ["—"],
       bugun: "Yalnız Recla kod deposunda (silme/merge kancaları); Reader Core deposu yok.", acik: "Depo kuralı mı, Claude ayarı mı." },
-{ n: 9, ad: "Kopya · Max", tur: "MacBook Pro M4 Max · çalışan yer", renk: "#7a8fcc", durum: "VAR", ozet: "Çekirdeğin altına Max gelir: gövde, kapak, klavye. Reader Core'un çalışan kopyası ve yerel model burada.",
-      kartlar: function () { return [KART.kopya]; },
-      K: ["15 Eki: \"Recla Core sadece Macbook m4max 128GB içinde çalışacak dış dünyaya bağlı\""], U: ["Loops :3928 :3937: yerel model Max'te, metin dışarı çıkmaz"], E: ["FileVault · ayrı Mac hesabı: senin kararın"],
-      bugun: "Max VAR; kopya yok, yerel model yok, FileVault kapalı.", acik: "Hangi yerel model." },
-    { n: 10, ad: "Yerel model", tur: "Max'te · Reader Core'u okuyan yapay zekâ", renk: "#9cc4ff", durum: "YOK", ozet: "Max'in üstüne yerel model kutusu eklenir: Kopya'yı okur, metin Max'ten çıkmaz; Karar Sistemi onunla okur.",
-      kartlar: function () { return [OZEL.yerelModel]; },
-      K: ["15 Eki: \"Recla Core sadece Macbook m4max 128GB içinde çalışacak\"", "16 Eki: \"yerel model githubta nasıl çalışacak\" (Depo aslı, Max çalışma)"], U: ["Loops :3928 :3937: yerel model, metin dışarı çıkmaz"], E: ["Hangi model olduğu"],
-      bugun: "YOK (ollama yok).", acik: "Hangi yerel model; kurulum The Reader onayıyla." },
-    { n: 11, ad: "Sır kasası", tur: "anahtarlar adıyla · değeri görünmez", renk: "#ffc53d", durum: "YARIM", ozet: "Max'in üstüne sır kasası eklenir: anahtarlar adıyla çağrılır, değeri hiçbir yerde yazılmaz.",
-      kartlar: function () { return [OZEL.sirKasasi]; },
-      K: ["14 Eki: \"kimse benim apimi kullanmayacak\" (iş ortağının anahtarı kendi kasasında)"], U: ["AI Agent Skills :4123 :4129: sır adıyla, değeri hiçbir yerde yazılmaz"], E: ["Disk şifresi (FileVault): uzman söylemiyor"],
-      bugun: "24 sır Mac'te kasa.sh ile; FileVault kapalı.", acik: "FileVault senin kararın." },
-    { n: 12, ad: "Hareket defteri", tur: "her hareket kayıtlı", renk: "#9ee0b0", durum: "VAR", ozet: "Max'in üstüne hareket defteri eklenir: her hareket tek satır; recla.app/robots'a gider.",
-      kartlar: function () { return [OZEL.hareketDefteri]; },
-      K: ["27 Eyl: \"log everything - every action auditable\"", "13 Eki: \"her şey hareket\""], U: ["Kare 7567: log everything"], E: ["sqlite dosyası ve yazıcı sürümü"],
-      bugun: "241 bin kayıtlı çağrı; recla.app/robots/sayac.json.", acik: "—" },
-{ n: 13, ad: "Depo · GitHub", tur: "aslı · özel depo", renk: "#ffc53d", durum: "YOK", ozet: "Tepeye altıgen Depo gelir: çekirdeğin aslı ve bütün değişiklik kaydı; Kopya'yı çeker.",
-      kartlar: function () { return [KART.depo]; },
-      K: ["16 Eki 14:00: \"tamam zaten githubta olmalı, yerel model githubta nasıl çalışacak\""], U: ["JARVIS :292 · AI Agent Skills :4024 · :1366"], E: ["—"],
-      bugun: "Depo yok.", acik: "Depo adı (öneri reader-core)." },
-{ n: 14, ad: "The Run Keyboard · parmak izi", tur: "Reader Core'a tek giriş", renk: "#ffc53d", durum: "YOK", ozet: "Klavyenin sağ üst tuşuna parmak izi okuyucusu eklenir: The Run Keyboard, yalnız The Reader'a açık.",
-      kartlar: function () { return [KART.klavye]; },
-      K: ["15 Eki 04:12: \"The Run Keyboard ile Run keyboard farklı şeyler\"", "15 Eki: \"bu klavye sadece The Reader tarafından ulaşılabilir\"", "16 Eki 19:08 (soru): \"havada uçuyor, bilinçli mi?\""], U: ["Loops :2752 :3364: iki doğrulamalı yönetici girişi"], E: ["Parmak izi halkası · çip mührü"],
-      bugun: "YOK: bugün Claude ile aynı Mac hesabı.", acik: "Fiziksel yer: Max'in klavyesi mi, Air mi, GitHub hesabı mı." },
-    { n: 15, ad: "Kapı · Lockrule yazma ekranı", tur: "yerel program · The Reader yazar", renk: "#ffd180", durum: "YOK", ozet: "Klavyenin soluna Kapı'nın yazma ekranı eklenir: The Reader satırını buraya yazar, satır ayrı dala düşer. Claude bu yolda adım değildir.",
-      kartlar: function () { return [KART.lockYolu]; },
-      K: ["16 Eki: \"Lockrule yolu için claude'a gerek yok yerel program yaparım demiştin unuttun mu?\""], U: ["AI Graph Eng :1936 :3649: insan birleştirir"], E: ["Ekranın Max'teki yeri"],
-      bugun: "YOK.", acik: "Kapı kodunu kim yazar: Claude yazar, The Reader okur ve mühürler (uzman :2503 'then code')." },
-    { n: 16, ad: "Durdurma düğmesi", tur: "her probot anında durur · yalnız The Reader", renk: "#ff453a", durum: "YARIM", ozet: "Klavyenin sol üst tuşuna kırmızı durdurma düğmesi eklenir: bütün probotlar ve koşular anında durur; yalnız The Reader yeniden açar.",
-      kartlar: function () { return [OZEL.durdurma]; },
-      K: ["15 Eki: \"kök güven ve kimlik kutsal olsun\""], U: ["Loops :2746-:2752 :3364: durdurma düğmesi, iki doğrulamalı giriş"], E: ["Tuş yeri"],
-      bugun: "YARIM: BASSIZ-DUR yalnız ücretli başsız koşuları durdurur.", acik: "Bütün probotlara bağlanması." },
-{ n: 17, ad: "The Reader", tur: "Yusuf İslam Aydın · tek yazar", renk: "#f2f4f8", durum: "VAR", ozet: "Max'in önüne beyaz-altın halka gelir: The Reader; klavyeye bağlı.",
-      kartlar: function () { return [KART.okur]; },
-      K: ["15 Eki: The Reader = Yusuf İslam Aydın", "14 Eki: \"her zaman güncelleyeceğim ama kimse değiştiremez\"", "27 Eyl: \"I am The Reader of True Mind Education…\""], U: ["AI Graph Eng :2029 :3430: hedefi insan koyar, insan birleştirir"], E: ["—"],
-      bugun: "VAR.", acik: "—" },
-{ n: 18, ad: "Air · uzaktan erişim", tur: "MacBook Air M4 · Remote Control", renk: "#7a8fcc", durum: "VAR", ozet: "Sola Air eklenir: The Reader'ın Max'e uzaktan eriştiği cihaz.",
-      kartlar: function () { return [KART.air]; },
-      K: ["15 Eki: \"remote control ile Macbook Air M4 16GB ile uzaktan erişiyorum\""], U: ["—"], E: ["Air'in The Run Keyboard olup olmadığı senin sözünle kapanır"],
-      bugun: "VAR.", acik: "The Run Keyboard Air'de olabilir mi (15 Eki sorun)." },
-    { n: 19, ad: "Lockrule yolu", tur: "Kapı → ayrı dal → Depo ana dal → Kopya", renk: "#ffc53d", durum: "YOK", ozet: "Yazma yolu çizilir: Kapı ekranından sol kenar boyunca Depo'ya çıkan altın kesik çizgi; The Reader \"Lockrule\" deyince ana dala girer, Max Kopya'yı çeker.",
-      kartlar: function () { return [KART.lockYolu]; },
-      K: ["15 Eki: \"Lockrule dediğim kural sayılsın\"", "15 Eki: \"The Run Keyboard (parmak izinden) tüm protokolden geçecek\""], U: ["AI Graph Eng :1936 :3649 :2653 · AI Agent Skills :256"], E: ["Parmak izi mührü"],
-      bugun: "Lockrule 0.", acik: "Lockrule'un teknik karşılığının adı." },
-    { n: 20, ad: "Dış denetçi", tur: "ayrı bağlam · bakar, yazmaz", renk: "#f2f4f8", durum: "VAR", ozet: "Yolun üstüne dış denetçi eklenir: ayrı bağlamdan aday satıra bakar, geçerli mi güvenli mi çelişiyor mu der; yalnız rapor eder.",
-      kartlar: function () { return [OZEL.disDenetci]; },
-      K: ["29 Eyl: denetçi kapısı (CLAUDE.md kural: denetçi hükmü aligned olmadan birleşme yok)"], U: ["AI Graph Eng :2506 :2530-:2536: ayrı bağlamdan bakan denetçi; yapan denetlemez"], E: ["—"],
-      bugun: "VAR: Bağımsız Denetçi probotu, 109 koşu; soğuk okur.", acik: "Reader Core deposunda denetçinin yeri (ayar mı, probot mu)." },
-{ n: 21, ad: "Reader · Recla", tur: "beyin · Claude oturumları + probotlar", renk: "#5c9eff", durum: "VAR", ozet: "Beyin gelir: Reader (Recla), Claude oturumları ve probotlar; çekirdek beynin tam ortasında kalır.",
-      kartlar: function () { return [KART.reader, KART.akis]; },
-      K: ["14 Eki: \"robot değil probot … Pre Organized Bots\"", "14 Eki: \"herkese bir lider Probot (Recla) lazım\"", "15 Eki: \"Tamam A diyorum Recla o rolü üstlenecek\""], U: ["Loops :1039-:1183: parça listesi", "Kare 7567: log everything"], E: ["—"],
-      bugun: "18 adlı probot, 241 bin kayıtlı çağrı.", acik: "Reader \"kalemdir\": Lockrule yolunda taslak sunar mı." },
-{ n: 22, ad: "Bilinç · devir · hareket defteri", tur: "işletim sisteminin defteri", renk: "#9cc4ff", durum: "VAR", ozet: "Max'in soluna Bilinç kutusu ve tepeye Bilinç deposu eklenir: plan, devir, hareket defteri. Çekirdek değil.",
-      kartlar: function () { return [OZEL.bilinc]; },
-      K: ["Log everything (27 Eyl)"], U: ["Kare 7567"], E: ["Bilinç ve devir dosyalarının biçimi"],
-      bugun: "Bilinç 11 GB; hareket defteri 241 bin çağrı.", acik: "—" },
-{ n: 23, ad: "Masters · 491 kaynak", tur: "hammadde · duvar", renk: "#9aa3b2", durum: "VAR", ozet: "Sol arkaya Masters duvarı eklenir: 491 numaralı kaynak; modüller buradan üretilir.",
-      kartlar: function () { return [OZEL.masters]; },
-      K: ["15 Eki: \"başında rakam olan (sıralama) klasörler\"", "15 Eki: dört kapsamdan birine yarayan her kaynak girer"], U: ["AI Agent Skills :91"], E: ["Live Call dışarıda"],
-      bugun: "491 klasör; modüle dönüşen 0.", acik: "—" },
-{ n: 24, ad: "Fabrika · 521 kalem", tur: "SM + AA uygulamaları", renk: "#34c759", durum: "YARIM", ozet: "Arkaya Fabrika bloğu eklenir: 521 kalem; probotlar çalıştırır, kuralı çekirdekten alır.",
-      kartlar: function () { return [OZEL.fabrika]; },
-      K: ["4 Eki: \"Recla bir MONEY IN fabrikasıdır … Strategic Marketing ve AI Automation\"", "14 Eki: \"/app üzerinden onlara (B2B) kurulu sistem ve sonuç hizmeti\""], U: ["Loops slayt 5/18 · :1567-:1660"], E: ["\"Fabrika\" adı 4 Eki şef artifact'inde"],
-      bugun: "VAR 170 · YARIM 163 · YOK 188; m1 elle ilk koşu 19 Eki.", acik: "Tur tavanı 3 mü 8 mi." },
-{ n: 25, ad: "Recla kod deposu", tur: "tek kod · uzayzihin/Recla", renk: "#7a8fcc", durum: "VAR", ozet: "Depo'nun yanına Recla kod deposu eklenir: recla.app, /app ve probot kodu; tek kod.",
-      kartlar: function () { return [OZEL.kodDeposu]; },
-      K: ["14 Eki 16:33: \"bütün kodlar aynı olması gerekiyor … kopyalayıp adama özel sunucu\""], U: ["01M0YYWE:272 · 01M080C5:613"], E: ["—"],
-      bugun: "Son birleşme #178 14 Eki; açık PR 4.", acik: "—" },
-{ n: 26, ad: "recla.app · /app paneli", tur: "ekran · PWA · sekiz karo", renk: "#34c759", durum: "VAR", ozet: "Öne recla.app/app paneli eklenir: iş ortağının ekranı; kod deposundan iner, PR ile değişir.",
-      kartlar: function () { return [KART.ekran]; },
-      K: ["14 Eki 16:42: \"tamam pwa olsun\"", "12 Eki 07:57: \"focus yolu işlerini recla.app/app üzerinden yapmayı becermek zorundayım\"", "5 Eki: \"/app, PCS … için B2B MONEY IN yapmaya yarar\""], U: ["XWobK9US:141: kurulu sistem + sonuç"], E: ["—"],
-      bugun: "recla.app 200 · /app 200 (satış robotu kabuğu).", acik: "Ödeme yolu (K94·2)." },
-{ n: 27, ad: "Supabase", tur: "veri · hareket defteri kopyası", renk: "#9ee0b0", durum: "VAR", ozet: "Panelin altına Supabase eklenir: veri, hareket defteri kopyası, claude-proxy.",
-      kartlar: function () { return [OZEL.supabase]; },
-      K: ["—"], U: ["AI Automation: satır yetkisi (RLS), sır sunucuda"], E: ["Yerleşim"],
-      bugun: "VAR (recla-geo köprüsü yerelde yeşil, canlıda koşucu iş almıyor).", acik: "—" },
-{ n: 28, ad: "İş ortağı sunucuları", tur: "kendi bulutunda Recla kopyası", renk: "#34c759", durum: "YOK", ozet: "Sağa üç sunucu eklenir: iş ortağının kendi bulutunda Recla kodunun kopyası, kimlik kartı, kendi anahtarları; Max'e yalnız \"nasıl davranayım\" sorusu gider, yalnız hüküm döner.",
-      kartlar: function () { return [KART.ortak]; },
-      K: ["14 Eki: \"kimse benim apimi kullanmayacak\"", "15 Eki: \"herkes … çekirdeğimizden faydalanacaklar\" (içini göremez)", "19 Eki: \"recla.app ve cryptohighway.app'ı … /app'ın B2B müşterisi gibi … koşturmak istiyorum\""], U: ["AI Agent Skills :154 · :4123 · Loops :3937"], E: ["Hüküm paketi; A/C Lockrule'suz"],
-      bugun: "Kopya yok; ilk adaylar Recla + CryptoHighway.", acik: "A (canlı sor) mı C (önceden paket) mi." },
-    { n: 29, ad: "Lider probot · Recla", tur: "her iş ortağına bir lider", renk: "#34c759", durum: "YOK", ozet: "Her sunucunun tepesine lider probot eklenir: iş ortağının Recla'sı; işi başlatır, Max'e sorar, hükmü uygular.",
-      kartlar: function () { return [OZEL.liderProbot]; },
-      K: ["14 Eki: \"Öncelikle herkese bir lider Probot (Recla) lazım\"", "14 Eki 11:10: \"lider probot nerede yaşayacak? … ücretsiz apilerle olursa onu araştır\""], U: ["Loops :1039-:1183"], E: ["Yeşil halka çizimi"],
-      bugun: "YOK (iş ortağı kopyası yok).", acik: "Nerede yaşar: iş ortağının sunucusu (K); ücretsiz API ile mi." },
-    { n: 30, ad: "Hüküm paketi", tur: "yalnız hüküm gider · modül, metin, kare gitmez", renk: "#34c759", durum: "YOK", ozet: "Sunucularla Max arasına hüküm paketi eklenir: probot \"nasıl davranayım\" diye sorar; A canlı sorar ya da C önceden imzalı paketi kullanır; yalnız hüküm döner.",
-      kartlar: function () { return [OZEL.hukumPaketi]; },
-      K: ["15 Eki: \"herkes … çekirdeğimizden faydalanacaklar\" (içini göremez)", "15 Eki (soru): \"son paket dediğin son hükümle mi çalışır?\""], U: ["AI Agent Skills :154: yalıtım"], E: ["A / C tasarımı bizim; Lockrule'suz"],
-      bugun: "YOK.", acik: "A (canlı sor) mı C (önceden paket) mi." },
-{ n: 31, ad: "İş ortağı telefonları · Run Keyboard", tur: "yalnız ekran", renk: "#9ee0b0", durum: "VAR", ozet: "Sunucuların yanına telefonlar eklenir: iş ortağı /app'i buradan kullanır; Reader Core'a ulaşamaz.",
-      kartlar: function () { return [KART.telefon]; },
-      K: ["15 Eki: Run Keyboard = \"recla.app/app'i kullanırkenki mobil klavyeleri\"", "14 Eki: iş ortağına \"bilgisayarı\" denmez, telefon kullanır"], U: ["—"], E: ["—"],
-      bugun: "/app telefonda açılıyor.", acik: "—" },
-{ n: 32, ad: "Authenticity Protocol", tur: "çekirdeği saran altın halka", renk: "#ffc53d", durum: "YOK", ozet: "Çekirdeği saran altın halka eklenir: Authenticity is True Power. Gelir defterinde satır olunca yanar.",
+    { n: 9, ad: "Authenticity Protocol", tur: "çekirdeği saran altın halka", renk: "#ffc53d", durum: "YOK", ozet: "Kanca'nın dışına çekirdeği saran altın halka eklenir: Authenticity Protocol, eski adıyla MONEY IN halkası. Çekirdeğin sınırıdır; gelir defterinde satır olunca yanar.",
       kartlar: function () { return [KART.authenticity]; },
       K: ["17 Eki 05:14: \"bunun ismi Money in halkası değil, Authenticity Protocol\"", "29 Eyl: \"Authenticity is True Power\""], U: ["—"], E: ["Halkanın çizimi"],
       bugun: "Sönük: gelir defterinde satır 0.", acik: "—" },
-{ n: 33, ad: "MONEY IN · aylık abonelik", tur: "evren · sonuç ve para", renk: "#ffc53d", durum: "YOK", ozet: "En sağa MONEY IN eklenir: sonuç paraya döner, para aylık abonelikle Recla'ya. Evren tamam.",
+    { n: 10, ad: "Kopya · Max", tur: "MacBook Pro M4 Max · çalışan yer", renk: "#7a8fcc", durum: "VAR", ozet: "Çekirdeğin altına Max gelir: gövde, kapak, klavye. Reader Core'un çalışan kopyası ve yerel model burada.",
+      kartlar: function () { return [KART.kopya]; },
+      K: ["15 Eki: \"Recla Core sadece Macbook m4max 128GB içinde çalışacak dış dünyaya bağlı\""], U: ["Loops :3928 :3937: yerel model Max'te, metin dışarı çıkmaz"], E: ["FileVault · ayrı Mac hesabı: senin kararın"],
+      bugun: "Max VAR; kopya yok, yerel model yok, FileVault kapalı.", acik: "Hangi yerel model." },
+    { n: 11, ad: "Yerel model", tur: "Max'te · Reader Core'u okuyan yapay zekâ", renk: "#9cc4ff", durum: "YOK", ozet: "Max'in üstüne yerel model kutusu eklenir: Kopya'yı okur, metin Max'ten çıkmaz; Karar Sistemi onunla okur.",
+      kartlar: function () { return [OZEL.yerelModel]; },
+      K: ["15 Eki: \"Recla Core sadece Macbook m4max 128GB içinde çalışacak\"", "16 Eki: \"yerel model githubta nasıl çalışacak\" (Depo aslı, Max çalışma)"], U: ["Loops :3928 :3937: yerel model, metin dışarı çıkmaz"], E: ["Hangi model olduğu"],
+      bugun: "YOK (ollama yok).", acik: "Hangi yerel model; kurulum The Reader onayıyla." },
+    { n: 12, ad: "Sır kasası", tur: "anahtarlar adıyla · değeri görünmez", renk: "#ffc53d", durum: "YARIM", ozet: "Max'in üstüne sır kasası eklenir: anahtarlar adıyla çağrılır, değeri hiçbir yerde yazılmaz.",
+      kartlar: function () { return [OZEL.sirKasasi]; },
+      K: ["14 Eki: \"kimse benim apimi kullanmayacak\" (iş ortağının anahtarı kendi kasasında)"], U: ["AI Agent Skills :4123 :4129: sır adıyla, değeri hiçbir yerde yazılmaz"], E: ["Disk şifresi (FileVault): uzman söylemiyor"],
+      bugun: "24 sır Mac'te kasa.sh ile; FileVault kapalı.", acik: "FileVault senin kararın." },
+    { n: 13, ad: "Hareket defteri", tur: "her hareket kayıtlı", renk: "#9ee0b0", durum: "VAR", ozet: "Max'in üstüne hareket defteri eklenir: her hareket tek satır; recla.app/robots'a gider.",
+      kartlar: function () { return [OZEL.hareketDefteri]; },
+      K: ["27 Eyl: \"log everything - every action auditable\"", "13 Eki: \"her şey hareket\""], U: ["Kare 7567: log everything"], E: ["sqlite dosyası ve yazıcı sürümü"],
+      bugun: "241 bin kayıtlı çağrı; recla.app/robots/sayac.json.", acik: "—" },
+    { n: 14, ad: "Depo · GitHub", tur: "aslı · özel depo", renk: "#ffc53d", durum: "YOK", ozet: "Tepeye altıgen Depo gelir: çekirdeğin aslı ve bütün değişiklik kaydı; Kopya'yı çeker.",
+      kartlar: function () { return [KART.depo]; },
+      K: ["16 Eki 14:00: \"tamam zaten githubta olmalı, yerel model githubta nasıl çalışacak\""], U: ["JARVIS :292 · AI Agent Skills :4024 · :1366"], E: ["—"],
+      bugun: "Depo yok.", acik: "Depo adı (öneri reader-core)." },
+    { n: 15, ad: "The Run Keyboard · parmak izi", tur: "Reader Core'a tek giriş", renk: "#ffc53d", durum: "YOK", ozet: "Klavyenin sağ üst tuşuna parmak izi okuyucusu eklenir: The Run Keyboard, yalnız The Reader'a açık.",
+      kartlar: function () { return [KART.klavye]; },
+      K: ["15 Eki 04:12: \"The Run Keyboard ile Run keyboard farklı şeyler\"", "15 Eki: \"bu klavye sadece The Reader tarafından ulaşılabilir\"", "16 Eki 19:08 (soru): \"havada uçuyor, bilinçli mi?\""], U: ["Loops :2752 :3364: iki doğrulamalı yönetici girişi"], E: ["Parmak izi halkası · çip mührü"],
+      bugun: "YOK: bugün Claude ile aynı Mac hesabı.", acik: "Fiziksel yer: Max'in klavyesi mi, Air mi, GitHub hesabı mı." },
+    { n: 16, ad: "Kapı · Lockrule yazma ekranı", tur: "yerel program · The Reader yazar", renk: "#ffd180", durum: "YOK", ozet: "Klavyenin soluna Kapı'nın yazma ekranı eklenir: The Reader satırını buraya yazar, satır ayrı dala düşer. Claude bu yolda adım değildir.",
+      kartlar: function () { return [KART.lockYolu]; },
+      K: ["16 Eki: \"Lockrule yolu için claude'a gerek yok yerel program yaparım demiştin unuttun mu?\""], U: ["AI Graph Eng :1936 :3649: insan birleştirir"], E: ["Ekranın Max'teki yeri"],
+      bugun: "YOK.", acik: "Kapı kodunu kim yazar: Claude yazar, The Reader okur ve mühürler (uzman :2503 'then code')." },
+    { n: 17, ad: "Durdurma düğmesi", tur: "her probot anında durur · yalnız The Reader", renk: "#ff453a", durum: "YARIM", ozet: "Klavyenin sol üst tuşuna kırmızı durdurma düğmesi eklenir: bütün probotlar ve koşular anında durur; yalnız The Reader yeniden açar.",
+      kartlar: function () { return [OZEL.durdurma]; },
+      K: ["15 Eki: \"kök güven ve kimlik kutsal olsun\""], U: ["Loops :2746-:2752 :3364: durdurma düğmesi, iki doğrulamalı giriş"], E: ["Tuş yeri"],
+      bugun: "YARIM: BASSIZ-DUR yalnız ücretli başsız koşuları durdurur.", acik: "Bütün probotlara bağlanması." },
+    { n: 18, ad: "The Reader", tur: "Yusuf İslam Aydın · tek yazar", renk: "#f2f4f8", durum: "VAR", ozet: "Max'in önüne beyaz-altın halka gelir: The Reader; klavyeye bağlı.",
+      kartlar: function () { return [KART.okur]; },
+      K: ["15 Eki: The Reader = Yusuf İslam Aydın", "14 Eki: \"her zaman güncelleyeceğim ama kimse değiştiremez\"", "27 Eyl: \"I am The Reader of True Mind Education…\""], U: ["AI Graph Eng :2029 :3430: hedefi insan koyar, insan birleştirir"], E: ["—"],
+      bugun: "VAR.", acik: "—" },
+    { n: 19, ad: "Air · uzaktan erişim", tur: "MacBook Air M4 · Remote Control", renk: "#7a8fcc", durum: "VAR", ozet: "Sola Air eklenir: The Reader'ın Max'e uzaktan eriştiği cihaz.",
+      kartlar: function () { return [KART.air]; },
+      K: ["15 Eki: \"remote control ile Macbook Air M4 16GB ile uzaktan erişiyorum\""], U: ["—"], E: ["Air'in The Run Keyboard olup olmadığı senin sözünle kapanır"],
+      bugun: "VAR.", acik: "The Run Keyboard Air'de olabilir mi (15 Eki sorun)." },
+    { n: 20, ad: "Lockrule yolu", tur: "Kapı → ayrı dal → Depo ana dal → Kopya", renk: "#ffc53d", durum: "YOK", ozet: "Yazma yolu çizilir: Kapı ekranından sol kenar boyunca Depo'ya çıkan altın kesik çizgi; The Reader \"Lockrule\" deyince ana dala girer, Max Kopya'yı çeker.",
+      kartlar: function () { return [KART.lockYolu]; },
+      K: ["15 Eki: \"Lockrule dediğim kural sayılsın\"", "15 Eki: \"The Run Keyboard (parmak izinden) tüm protokolden geçecek\""], U: ["AI Graph Eng :1936 :3649 :2653 · AI Agent Skills :256"], E: ["Parmak izi mührü"],
+      bugun: "Lockrule 0.", acik: "Lockrule'un teknik karşılığının adı." },
+    { n: 21, ad: "Dış denetçi", tur: "ayrı bağlam · bakar, yazmaz", renk: "#f2f4f8", durum: "VAR", ozet: "Yolun üstüne dış denetçi eklenir: ayrı bağlamdan aday satıra bakar, geçerli mi güvenli mi çelişiyor mu der; yalnız rapor eder.",
+      kartlar: function () { return [OZEL.disDenetci]; },
+      K: ["29 Eyl: denetçi kapısı (CLAUDE.md kural: denetçi hükmü aligned olmadan birleşme yok)"], U: ["AI Graph Eng :2506 :2530-:2536: ayrı bağlamdan bakan denetçi; yapan denetlemez"], E: ["—"],
+      bugun: "VAR: Bağımsız Denetçi probotu, 109 koşu; soğuk okur.", acik: "Reader Core deposunda denetçinin yeri (ayar mı, probot mu)." },
+    { n: 22, ad: "Reader · Recla", tur: "beyin · Claude oturumları + probotlar", renk: "#5c9eff", durum: "VAR", ozet: "Beyin gelir: Reader (Recla), Claude oturumları ve probotlar; çekirdek beynin tam ortasında kalır. Bir probottan Karar Sistemi'ne soru-hüküm hattı (C) çizilir.",
+      kartlar: function () { return [KART.reader, KART.akis]; },
+      K: ["14 Eki: \"robot değil probot … Pre Organized Bots\"", "14 Eki: \"herkese bir lider Probot (Recla) lazım\"", "15 Eki: \"Tamam A diyorum Recla o rolü üstlenecek\""], U: ["Loops :1039-:1183: parça listesi", "Kare 7567: log everything"], E: ["—"],
+      bugun: "18 adlı probot, 241 bin kayıtlı çağrı.", acik: "Reader \"kalemdir\": Lockrule yolunda taslak sunar mı." },
+    { n: 23, ad: "Bilinç · devir · hareket defteri", tur: "işletim sisteminin defteri", renk: "#9cc4ff", durum: "VAR", ozet: "Max'in soluna Bilinç kutusu ve tepeye Bilinç deposu eklenir: plan, devir, hareket defteri. Çekirdek değil.",
+      kartlar: function () { return [OZEL.bilinc]; },
+      K: ["Log everything (27 Eyl)"], U: ["Kare 7567"], E: ["Bilinç ve devir dosyalarının biçimi"],
+      bugun: "Bilinç 11 GB; hareket defteri 241 bin çağrı.", acik: "—" },
+    { n: 24, ad: "Masters · 491 kaynak", tur: "hammadde · duvar", renk: "#9aa3b2", durum: "VAR", ozet: "Sol arkaya Masters duvarı eklenir: 491 numaralı kaynak (AA 308 mavi · SM 183 altın); modüller buradan üretilir.",
+      kartlar: function () { return [OZEL.masters]; },
+      K: ["15 Eki: \"başında rakam olan (sıralama) klasörler\"", "15 Eki: dört kapsamdan birine yarayan her kaynak girer"], U: ["AI Agent Skills :91"], E: ["Live Call dışarıda"],
+      bugun: "491 klasör; modüle dönüşen 0.", acik: "—" },
+    { n: 25, ad: "Fabrika · 521 kalem", tur: "SM + AA uygulamaları", renk: "#34c759", durum: "YARIM", ozet: "Arkaya Fabrika bloğu eklenir: 521 kalem, türe göre renkli (robot yeşil · tool mavi · skill açık yeşil · engine altın · loop · system · workflow · swarm); probotlar çalıştırır, kuralı çekirdekten alır.",
+      kartlar: function () { return [OZEL.fabrika]; },
+      K: ["4 Eki: \"Recla bir MONEY IN fabrikasıdır … Strategic Marketing ve AI Automation\"", "14 Eki: \"/app üzerinden onlara (B2B) kurulu sistem ve sonuç hizmeti\""], U: ["Loops slayt 5/18 · :1567-:1660"], E: ["\"Fabrika\" adı 4 Eki şef artifact'inde"],
+      bugun: "VAR 170 · YARIM 163 · YOK 188; m1 elle ilk koşu 19 Eki.", acik: "Tur tavanı 3 mü 8 mi." },
+    { n: 26, ad: "FOCUS yolu · 88 kalem", tur: "fabrikadan çıkan ilk kurulu sistem", renk: "#ffc53d", durum: "YARIM", ozet: "Fabrika bloğunda 88 kalem altınla ayrılır ve köprü çizilir: recla-geo → Supabase → /app. Yapay zekâda önerilmek (WEO · SEO · AEO · GEO) için kurulu sistem.",
+      kartlar: function () { return [OZEL.focusYolu]; },
+      K: ["12 Eki 07:46: \"focus hattını kur kurulu sistem istiyorum … WEO için SEO için AEO için GEO için\"", "12 Eki 07:14: \"2 yol olacak bir Recla yolu bir de bu focus yolu\"", "13 Eki: Recla yolu ≠ Recla Fabrikası; Focus fabrikadan çıkan ilk kurulu sistem adayı"], U: ["AA/SM: 21 zorunlu + 67 destek kalem (FOCUS-21-SPEC)"], E: ["Blok içindeki yer ve renk"],
+      bugun: "recla-geo köprüsü yerelde yeşil (12 Eki); canlıda koşucu iş almıyor; /app'te 'siteni bağla' ekranı yok.", acik: "Hangi 88 kalem (liste planda); canlıya geçiş." },
+    { n: 27, ad: "Recla kod deposu", tur: "tek kod · uzayzihin/Recla", renk: "#7a8fcc", durum: "VAR", ozet: "Depo'nun yanına Recla kod deposu eklenir: recla.app, /app ve probot kodu; tek kod.",
+      kartlar: function () { return [OZEL.kodDeposu]; },
+      K: ["14 Eki 16:33: \"bütün kodlar aynı olması gerekiyor … kopyalayıp adama özel sunucu\""], U: ["01M0YYWE:272 · 01M080C5:613"], E: ["—"],
+      bugun: "Son birleşme #178 14 Eki; açık PR 4.", acik: "—" },
+    { n: 28, ad: "recla.app · /app paneli", tur: "ekran · PWA · sekiz karo", renk: "#34c759", durum: "VAR", ozet: "Öne recla.app/app paneli eklenir: iş ortağının ekranı; kod deposundan iner, PR ile değişir.",
+      kartlar: function () { return [KART.ekran]; },
+      K: ["14 Eki 16:42: \"tamam pwa olsun\"", "12 Eki 07:57: \"focus yolu işlerini recla.app/app üzerinden yapmayı becermek zorundayım\"", "5 Eki: \"/app, PCS … için B2B MONEY IN yapmaya yarar\""], U: ["XWobK9US:141: kurulu sistem + sonuç"], E: ["—"],
+      bugun: "recla.app 200 · /app 200 (satış robotu kabuğu).", acik: "Ödeme yolu (K94·2)." },
+    { n: 29, ad: "Supabase", tur: "veri · hareket defteri kopyası", renk: "#9ee0b0", durum: "VAR", ozet: "Panelin altına Supabase eklenir: veri, hareket defteri kopyası, claude-proxy.",
+      kartlar: function () { return [OZEL.supabase]; },
+      K: ["—"], U: ["AI Automation: satır yetkisi (RLS), sır sunucuda"], E: ["Yerleşim"],
+      bugun: "VAR (recla-geo köprüsü yerelde yeşil, canlıda koşucu iş almıyor).", acik: "—" },
+    { n: 30, ad: "İş ortağı sunucuları", tur: "kendi bulutunda Recla kopyası", renk: "#34c759", durum: "YOK", ozet: "Sağa üç sunucu eklenir: iş ortağının kendi bulutunda Recla kodunun kopyası, kimlik kartı, kendi anahtarları; Max'e yalnız \"nasıl davranayım\" sorusu gider, yalnız hüküm döner.",
+      kartlar: function () { return [KART.ortak]; },
+      K: ["14 Eki: \"kimse benim apimi kullanmayacak\"", "15 Eki: \"herkes … çekirdeğimizden faydalanacaklar\" (içini göremez)", "19 Eki: \"recla.app ve cryptohighway.app'ı … /app'ın B2B müşterisi gibi … koşturmak istiyorum\""], U: ["AI Agent Skills :154 · :4123 · Loops :3937"], E: ["Hüküm paketi; A/C Lockrule'suz"],
+      bugun: "Kopya yok; ilk adaylar Recla + CryptoHighway.", acik: "A (canlı sor) mı C (önceden paket) mi." },
+    { n: 31, ad: "Lider probot · Recla", tur: "her iş ortağına bir lider", renk: "#34c759", durum: "YOK", ozet: "Her sunucunun tepesine lider probot eklenir: iş ortağının Recla'sı; işi başlatır, Max'e sorar, hükmü uygular.",
+      kartlar: function () { return [OZEL.liderProbot]; },
+      K: ["14 Eki: \"Öncelikle herkese bir lider Probot (Recla) lazım\"", "14 Eki 11:10: \"lider probot nerede yaşayacak? … ücretsiz apilerle olursa onu araştır\""], U: ["Loops :1039-:1183"], E: ["Yeşil halka çizimi"],
+      bugun: "YOK (iş ortağı kopyası yok).", acik: "Nerede yaşar: iş ortağının sunucusu (K); ücretsiz API ile mi." },
+    { n: 32, ad: "Hüküm paketi", tur: "yalnız hüküm gider · modül, metin, kare gitmez", renk: "#34c759", durum: "YOK", ozet: "Sunucularla Max arasına hüküm paketi eklenir: probot \"nasıl davranayım\" diye sorar; A canlı sorar ya da C önceden imzalı paketi kullanır; yalnız hüküm döner.",
+      kartlar: function () { return [OZEL.hukumPaketi]; },
+      K: ["15 Eki: \"herkes … çekirdeğimizden faydalanacaklar\" (içini göremez)", "15 Eki (soru): \"son paket dediğin son hükümle mi çalışır?\""], U: ["AI Agent Skills :154: yalıtım"], E: ["A / C tasarımı bizim; Lockrule'suz"],
+      bugun: "YOK.", acik: "A (canlı sor) mı C (önceden paket) mi." },
+    { n: 33, ad: "İş ortağı telefonları · Run Keyboard", tur: "yalnız ekran", renk: "#9ee0b0", durum: "VAR", ozet: "Sunucuların yanına telefonlar eklenir: iş ortağı /app'i buradan kullanır; Reader Core'a ulaşamaz.",
+      kartlar: function () { return [KART.telefon]; },
+      K: ["15 Eki: Run Keyboard = \"recla.app/app'i kullanırkenki mobil klavyeleri\"", "14 Eki: iş ortağına \"bilgisayarı\" denmez, telefon kullanır"], U: ["—"], E: ["—"],
+      bugun: "/app telefonda açılıyor.", acik: "—" },
+    { n: 34, ad: "MONEY IN yolu · m1 → m8", tur: "Recla'nın iç üretim zinciri", renk: "#ffc53d", durum: "YARIM", ozet: "Panelden MONEY IN'e sekiz halka: m1 aday · m2 prototip + teklif + /app · m3 outreach · m4 ödev · m5 görüşme · m6 ödeme · m7 sunucu ve teslim · m8 upsell ve döngü. Evre atlanmaz.",
+      kartlar: function () { return [OZEL.moneyinYolu]; },
+      K: ["9 Eki: \"planlanan m0 dan m8 e kadar aşamaların olduğu plana göre plan yap\"", "14 Eki: \"prospect, outreach, lead, money in.\"", "15 Eki 04:09: \"MONEY IN yolu istiyorum (prospect lead falan filan vardı)\""], U: ["AA jwarKBxg: \"Leads first, prototype second, sales third\" · DKS §BR: zincir = m1-m8, evre atlamadan"], E: ["Halkaların yeri"],
+      bugun: "m1 elle ilk koşu 19 Eki: Recla'da karar verici bulundu, CryptoHighway 0; m2-m8 başlamadı.", acik: "m1 b6 ölçütü §CC4 okumasıyla; plana yazımı 'plana yaz' ister." },
+    { n: 35, ad: "MONEY IN · aylık abonelik", tur: "evren · sonuç ve para", renk: "#ffc53d", durum: "YOK", ozet: "En sağa MONEY IN eklenir: sonuç paraya döner; para aylık abonelikle PCS'e (son adım).",
       kartlar: function () { return [OZEL.moneyin]; },
       K: ["8 Eki 04:52: \"kurulmuş sistem ve sonuç hizmeti veriyoruz onlar da bize para verecek\"", "5 Eki: \"Recla gerçekte Stratejik Nişan alıyor.\""], U: ["SM TIdZTx9l · AA KSM5bWrT · jwarKBxg \"Leads first\""], E: ["—"],
-      bugun: "Ödeyen dış iş ortağı 0; plan S1 13 Kas 1.000 $.", acik: "Ölçülebilir hedef Essence 1-NIYET'e Lockrule ile girer." }
+      bugun: "Ödeyen dış iş ortağı 0; plan S1 13 Kas 1.000 $.", acik: "Ölçülebilir hedef Essence 1-NIYET'e Lockrule ile girer." },
+    { n: 36, ad: "PCS Yazılım · aylık abonelik", tur: "paranın döndüğü kurum", renk: "#ffc53d", durum: "VAR", ozet: "En dışta PCS Yazılım: Recla'nın sahibi; iş ortağının aylık aboneliği MONEY IN'den buraya döner. Evren tamam.",
+      kartlar: function () { return [OZEL.pcs]; },
+      K: ["5 Eki: \"Recla.app/app, Pcs Yazılım Organizasyon Limited Şirketi için B2B MONEY IN yapmaya yarar.\"", "8 Eki: \"hizmet olarak kurulmuş sistem ve sonuç hizmeti veriyoruz onlar da bize para verecek\"", "28 Eyl: PCS Yazılım = şirket (Zaim Teknopark); Recla = PCS ürünü"], U: ["SM: aylık abonelik, 7/24 30 gün"], E: ["Kutunun yeri"],
+      bugun: "Kurum VAR (Zaim Teknopark); ödeyen dış iş ortağı 0.", acik: "Ödeme yolu (K94·2) açık." }
   ];
   // mevcut kart setinde olmayan birimler için kartlar (aynı biçim; sanat mevcut çizimlerden)
   var OZEL = {
@@ -290,6 +314,9 @@
     disDenetci: { sanat: "okur", renk: "#f2f4f8", tur: "Denetçi · ayrı bağlam", ad: "Dış denetçi", stat: "109", statAd: "koşu", ne: "Ayrı bağlamdan bakar: aday satır ya da hüküm geçerli mi, güvenli mi, istenmeyeni yapıyor mu. Yalnız rapor eder; yazmaz, birleştirmez.", nerede: "Ayrı oturum / probot (Bağımsız Denetçi)", yapar: ["Geçti / kaldı der", "Kaynak izini doğrular"], yapamaz: ["Yazamaz, birleştiremez"], iz: ["AI Graph Engineering", "00-ALTYAZI :2506 :2530", "a checker never shares the maker's instructions"], bugun: ["VAR", "Bağımsız Denetçi probotu 109 koşu; soğuk okur."], nihai: "Her Lockrule adayına ve her hükme ayrı bağlamdan bakar." },
     liderProbot: { sanat: "probot", renk: "#34c759", tur: "Probot · lider", ad: "Lider probot · Recla", stat: "1", statAd: "iş ortağı başına", ne: "İş ortağının Recla'sı: işi başlatır, Max'teki Karar Sistemi'ne \"nasıl davranayım\" diye sorar, hükmü uygular; kendi yorumuyla karar vermez.", nerede: "İş ortağının bulut sunucusunda", yapar: ["Fabrika programlarını çalıştırır", "Sonucu telefona götürür"], yapamaz: ["Reader Core'u göremez", "Düşünmez"], iz: ["Loops For Agentic Systems", "00-ALTYAZI :1039-:1183", "pre organized agents"], bugun: ["YOK", "İş ortağı kopyası yok."], nihai: "Her iş ortağına bir lider probot." },
     hukumPaketi: { sanat: "kiks", renk: "#34c759", tur: "Hüküm · imzalı", ad: "Hüküm paketi", stat: "A / C", statAd: "Lockrule'suz", ne: "Sunucudan Max'e giden soru ve dönen hüküm. A: canlı sorar, tek kapı, kimlikli. C: önceden imzalı salt okunur paket, merkez kapalıyken de çalışır. Modül, metin, kare gitmez.", nerede: "Sunucu ↔ Max arası", yapar: ["Yalnız hüküm taşır"], yapamaz: ["Reader Core'u taşımaz"], iz: ["AI Agent Skills", "00-ALTYAZI :154", "isolate the tenant"], bugun: ["YOK", "Tasarım var, karar yok."], nihai: "A ya da C, The Reader'ın Lockrule'uyla." },
+    focusYolu: { sanat: "akis", renk: "#ffc53d", tur: "Kurulu sistem · FOCUS", ad: "FOCUS yolu · 88 kalem", stat: "88", statAd: "21 zorunlu + 67 destek", ne: "Yapay zekâda önerilmek için kurulu sistem: WEO · SEO · AEO · GEO. Fabrikadan çıkan ilk kurulu sistem adayı; iş ortağı /app'ten kendi sitesi için çalıştırır.", nerede: "Fabrika bloğu (altın 88) → recla-geo → Supabase → /app", yapar: ["Siteyi ölçer, cevap sayfaları üretir", "Sonucu /app'te gösterir"], yapamaz: ["Reader Core'a yazamaz"], iz: ["AI Automation", "FOCUS-21-SPEC", "21 zorunlu kalem"], bugun: ["YARIM", "recla-geo köprüsü yerelde yeşil; canlıda koşucu iş almıyor."], nihai: "İş ortağı /app'ten siteyi bağlar, sonuç telefona gelir." },
+    moneyinYolu: { sanat: "akis", renk: "#ffc53d", tur: "Zincir · m1 → m8", ad: "MONEY IN yolu", stat: "m1", statAd: "bugünkü evre", ne: "Recla'nın iç üretim sırası: aday bulma (m1) · prototip + teklif + /app (m2) · outreach (m3) · ödev (m4) · görüşme (m5) · ödeme ve ilk ödeyen (m6) · sunucu + teslim (m7) · upsell + döngü (m8). Evre atlanmaz.", nerede: "Panelden MONEY IN'e giden sekiz halka", yapar: ["Her evre ölçülebilir bitti ile kapanır"], yapamaz: ["Evre atlanmaz"], iz: ["AI Automation", "jwarKBxg", "Leads first, prototype second, sales third"], bugun: ["YARIM", "m1 elle ilk koşu 19 Eki; m2-m8 başlamadı; ödeyen 0."], nihai: "Her iş ortağı için aynı sekiz evre, /app'ten." },
+    pcs: { sanat: "depo", renk: "#ffc53d", tur: "Kurum · Zaim Teknopark", ad: "PCS Yazılım", stat: "0", statAd: "ödeyen dış iş ortağı", ne: "Recla'nın sahibi şirket. İş ortağının aylık aboneliği MONEY IN'den buraya döner; Recla, PCS için B2B MONEY IN yapar.", nerede: "Zaim Teknopark İstanbul", yapar: ["Faturayı keser, aboneliği alır"], yapamaz: ["Reader Core'a dokunmaz"], iz: ["Strategic Marketing", "gelir modeli: kurulum satışı + abonelik", "Recla.app/app, PCS için B2B MONEY IN"], bugun: ["VAR", "Kurum var; ödeyen dış iş ortağı 0; plan S1 13 Kas 1.000 $."], nihai: "Aylık abonelik + kurulum peşin + performans." },
     supabase: { sanat: "kopya", renk: "#9ee0b0", tur: "Veri · bulut", ad: "Supabase", stat: "RLS", statAd: "satır yetkisi", ne: "recla.app verisi, hareket defterinin bulut kopyası, claude-proxy. İş ortağının verisi satır yetkisiyle ayrılır.", nerede: "Bulut; panelin altında.", yapar: ["Hareketi ve iş ortağı verisini tutar"], yapamaz: ["Reader Core'u taşımaz"], iz: ["AI Automation", "koruma beş kapı", "satır yetkisi (RLS) · sır yalnız sunucuda"], bugun: ["VAR", "recla-geo köprüsü yerelde yeşil; canlıda koşucu iş almıyor."], nihai: "İş ortağı başına yalıtılmış veri; Reader Core dışında." },
     moneyin: { sanat: "authenticity", renk: "#ffc53d", tur: "Sonuç ve para", ad: "MONEY IN · aylık abonelik", stat: "0", statAd: "ödeyen dış iş ortağı", ne: "Sattığımız şey kurulu sistem + sonuç; aylık abonelik; iş ortağı para verir. Para = dikkat · aday · randevu · gerçek para.", nerede: "İş ortağının işinde ve hesabında; ölçüm /app ve hareket defterinde.", yapar: ["Sonucu paraya çevirir", "Aylık döner"], yapamaz: ["Reader Core'a dokunmaz"], iz: ["Strategic Marketing", "TIdZTx9l", "paranın akışını anla, konumlan, kontrol et"], bugun: ["YOK", "Ödeyen 0; plan S1 13 Kas 2026 1.000 $."], nihai: "Authenticity is True Power · MONEY IN." }
   };
@@ -383,7 +410,7 @@
     var W = 1400, H = 1050, tuval = document.createElement("canvas"); tuval.width = W; tuval.height = H;
     var isikDizi = new Float32Array(4096 * 8);
     function sahneN(n) {
-      var C = [], CL = [], H2 = [], IS = [], ornek = [], beyin = n >= 21;
+      var C = [], CL = [], H2 = [], IS = [], ornek = [], beyin = n >= 22;
       for (var u = 1; u <= n; u++) { var b = U[u]; if (!b) continue; for (var a = 0; a < b.EK.length; a++) C.push(b.EK[a]); for (var l2 = 0; l2 < b.EKL.length; l2++) CL.push(b.EKL[l2]); for (var q = 0; q < b.H2.length; q++) H2.push(b.H2[q]); b.isik.forEach(function (x) { IS.push(x); }); }
       for (var p = 0; p < C.length; p += 3 * 9) ornek.push([C[p], C[p + 1], C[p + 2]]);
       for (var s = 0; s < H2.length; s += 16) { ornek.push([H2[s], H2[s + 1], H2[s + 2]]); ornek.push([H2[s + 8], H2[s + 9], H2[s + 10]]); }
