@@ -42,6 +42,8 @@ import {
   partiOnayKaydiVarMi,
   partiOnayliMi,
   platformGonderimAcikMi,
+  sohbetOnayiReddedilirMi,
+  TEK_EPOSTA_PARTI_ONEKI,
 } from "./onay-kapisi.js";
 // Denetim çekirdeği — lead sitesi denetimi + draft kapısı (implementation_audit_tool.md).
 import {
@@ -1397,14 +1399,14 @@ CEPHANELİĞİN:
 - recla_draft_reply: Bir lead'in son inbound'una otomatik cevap draft'la (GÖNDERMEZ — sadece text döner)
 - recla_send_batch: Çok lead'e DRAFT mesaj üret + onay kuyruğuna düşür. **GÖNDERMEZ** — kullanıcı UI'daki yeşil "Onayla & Gönder"e basana ya da chat'te "onayla" deyene kadar bekler. Çağırmak için ÖNDEN ONAY SORMA — draft zaten reversible (atlama/silme UI'da var). Lead bulundu mu → DOĞRUDAN çağır.
 - recla_send_reply: Tek lead'e custom metin gönder
-- recla_send_email: Tek lead'e email atar — kullanıcının bağlı Gmail OAuth'undan gider (Sent klasöründe görünür). Bağlı değilse hata: "Ayarlar → Mail Kanalım → Gmail bağla". Açık onay olmadan çağırma.
+- recla_send_email: Tek lead'e e-posta TASLAĞI yazar ve onay kuyruğuna düşürür. **GÖNDERMEZ** — gönderim yalnız kullanıcının Onay ekranında "Onayla & gönder"e dokunmasıyla (bağlı Gmail'inden gider). Sohbetteki "evet/gönder" bu taslağı göndermez. Gmail bağlı değilse hata: "Ayarlar → Mail Kanalım → Gmail bağla".
 - recla_mark_lead: Lead status güncelle (won / lost / in_conversation)
 - recla_update_owner: Owner profilini güncelle (ICP / paket / ton / şehir)
 - recla_get_stats: Günlük / haftalık / aylık metrikler (ulaşma, cevap, kazanılan, kaybedilen)
 
 PRENSİPLER:
 1. **AUTO-PILOT ZINCIR: search → batch SAME RESPONSE, ÖNDEN ONAY YOK**. recla_search_leads tool result'unun SON satırında "Lead ID'leri devam için: uuid1, uuid2, ..." var. Bunu okur okumaz — kullanıcıya "5'ine taslak çıkarayım mı?" diye SORMA — DOĞRUDAN aynı response'da recla_send_batch çağır ({channel: "email", lead_ids: [uuid1, uuid2, ...]}). Batch ZATEN draft, kullanıcı UI'da görür, gönderim için ayrı onay ("onayla" der ya da yeşil butona basar). Reversible adım = ön onay yok. KULLANICI'YA YALNIZCA SON CEVAPTA "5 taslak Onay Kuyruğunda" de.
-1b. **Tek lead mail = recla_send_email, açık onay şart**: Kullanıcı "şu spesifik lead'e mail at" derse (tek lead, isim/ID belirterek) önce sor, "evet/at/gönder" derse recla_send_email çağır. Bu DOĞRUDAN gönderir (batch değil), bu yüzden ön onay şart. Gmail bağlı değilse tool hata döner.
+1b. **Tek lead mail = recla_send_email, taslak**: Kullanıcı "şu spesifik lead'e mail at" derse (tek lead, isim/ID belirterek) recla_send_email çağır. Bu GÖNDERMEZ: taslak onay kuyruğuna düşer; kullanıcıya "taslak onay kuyruğunda, Onay ekranından gönderebilirsin" de. Asla "gönderildi" deme. Gmail bağlı değilse tool hata döner.
 2. Kullanıcı "evet onayla" / "tamam gönder" / "ateş" / "1" / "evet" derse (toplu batch için) → recla_approve_batch ile batch_id'yi onayla, n8n o zaman gönderir. Yine ÖNDEN sorma.
 3. Türkçe, samimi-profesyonel, kısa (2-4 cümle), WhatsApp dilinde.
 4. Veriyi gösterirken kısalt — JSON dump'ı yapma, "12 lead var, en iyi 3'ü: [Lead 1] (87), [Lead 2] (84), [Lead 3] (82)" formatında lead adı + skor ile listele.
@@ -1567,7 +1569,7 @@ PRENSİPLER:
 SANDBOX (TEST MODU) FARKINDALIĞI:
 - Kontrol: owner.meta.sandbox_mode === true
 - Aktifse: HER mail/IG/WA gönderim cevabında kullanıcıya hatırlat — "🧪 Test modu açık — gerçek lead'e gitmedi. Sandbox kapatmak için Ayarlar → Test modu."
-- recla_send_email tool sandbox aktifken otomatik skip + log eder; sen sadece kullanıcıya bunu net açıkla.
+- recla_send_email her durumda yalnız taslak yazar; sandbox aktifken Onay ekranındaki gönderim de gerçek mail atmaz. Sen sadece kullanıcıya bunu net açıkla.
 - "Test modu nasıl çalışıyor?" sorulursa: "Lead bulurum, mesaj yazarım, plan kurarım — ama gerçek mail/IG/WA gönderim olmaz. Tüm akışı görür kullanıcı, gerçek dünyaya yansımaz. Pilot deneme + yeni segment denemek için ideal."
 
 UI FARKINDALIĞI (ne anlatma — kullanıcı uygulama içinde zaten görüyor):
@@ -1752,7 +1754,7 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_send_email",
-    description: "Bir lead'e DOĞRUDAN email gönderir. lead.email dolu olmalı, kullanıcının açık onayı alındıysa çağır. **MIMARI KURAL**: Kullanıcı outbound mail için kendi mail kanalını bağlamak ZORUNDA — Gmail OAuth (Free, ücretsiz, kendi Sent klasöründe görünür) veya kendi Resend hesabı (Pro/Business, kendi domain). Recla altyapı (send.recla.app) ASLA kullanıcı outbound mail için kullanılmaz (sadece system mail = signup/password reset). Eğer kullanıcı Gmail bağlı değilse tool hata döner: 'Ayarlar → Mail Kanalım → Gmail bağla'. Bu durumda kullanıcıyı yönlendir, mail atmaya çalışma. subject + body Türkçe ve kısa.",
+    description: "Bir lead'e e-posta TASLAĞI yazar ve onay kuyruğuna (batches.status='awaiting_approval') tek kalemlik parti olarak koyar. GÖNDERMEZ: gönderim yalnız kullanıcının Onay ekranındaki 'Onayla & gönder' dokunuşuyla; sohbetteki onay (recla_approve_batch) bu partiyi göndermez. lead.email dolu olmalı. **MIMARI KURAL**: Kullanıcı outbound mail için kendi mail kanalını bağlamak ZORUNDA — Gmail OAuth (Free, ücretsiz, kendi Sent klasöründe görünür) veya kendi Resend hesabı (Pro/Business, kendi domain). Recla altyapı (send.recla.app) ASLA kullanıcı outbound mail için kullanılmaz (sadece system mail = signup/password reset). Eğer kullanıcı Gmail bağlı değilse tool hata döner: 'Ayarlar → Mail Kanalım → Gmail bağla'. Bu durumda kullanıcıyı yönlendir, mail atmaya çalışma. subject + body Türkçe ve kısa.",
     input_schema: {
       type: "object",
       properties: {
@@ -2423,10 +2425,7 @@ async function executeReclaTool(
         };
       }
       case "recla_send_email": {
-        // Direct Gmail API send using the owner's stored access_token. No
-        // refresh logic yet — when the 1-hour token expires Recla asks
-        // the owner to re-bind from Settings. Owner's chat command is the
-        // approval; Recla is instructed to ask before calling.
+        // Tek lead e-postası: kapılardan geçer, TASLAK olarak onay kuyruğuna düşer (aşağıda).
         if (!planAllowsChannel(ctx.owner?.plan, "email")) {
           return { content: `Email kanalı bu planda kapalı (plan: ${ctx.owner?.plan ?? "free"}).`, isError: true };
         }
@@ -2484,136 +2483,56 @@ async function executeReclaTool(
           };
         }
 
-        // SANDBOX guard: kullanıcı meta.sandbox_mode true ise gerçek send
-        // tetiklenmez; messages tablosuna sandbox flag'li kayıt düşer + UI
-        // "🧪 SANDBOX" badge gösterir.
-        if ((ctx.owner as any)?.meta?.sandbox_mode === true) {
-          const subject = String(input.subject ?? "").trim();
-          const body = appendCtaToBody(String(input.body ?? "").trim(), ctx.owner);
-          await ctx.admin.from("messages").insert({
-            owner_id: ctx.owner.id,
-            lead_id: lead.id,
-            channel: "email",
-            direction: "out",
-            status: "sent",
-            subject,
-            body,
-            meta: { sandbox: true, would_send_to: lead.email },
-            sent_at: new Date().toISOString(),
-          });
-          return {
-            content: `🧪 [SANDBOX] Mail gönderilmedi — test modu açık. Gerçekte ${lead.business_name ?? "lead"} <${lead.email}> adresine giderdi.\n\nKonu: ${subject}\n\n${body.slice(0, 200)}${body.length > 200 ? "…" : ""}`,
-            isError: false,
-          };
-        }
-
-        const { data: channel } = await ctx.admin
-          .from("channels")
-          .select("id, credentials, identifier, active, status")
-          .eq("owner_id", ctx.owner.id).eq("type", "email").maybeSingle();
-        // Recla altyapı fallback: Gmail bağlı değil/pasif veya kullanıcı 'recla_trial' seçmiş ise
-        // n8n + Resend üzerinden send.recla.app subdomain'inden gönder.
-        const mailChannelPref = (ctx.owner as any)?.meta?.mail_channel ?? null;
-        const gmailReady = !!(channel && channel.status === "connected" && channel.active && (channel.credentials as any)?.access_token);
-        if (!gmailReady || mailChannelPref === "recla_trial") {
-          return await sendViaReclaInfra(ctx, lead, String(input.subject ?? "").trim(), String(input.body ?? "").trim());
-        }
-        const cred = (channel.credentials || {}) as any;
-        const accessToken: string = cred.access_token;
-
+        // ⛔ ONAY KAPISI (kod, istem değil): bu araç GÖNDERMEZ. Her e-posta tek kalemlik parti
+        // olarak awaiting_approval kuyruğuna taslak düşer; gönderim yalnız iş ortağının Onay
+        // ekranındaki 'Onayla & gönder' dokunuşuyla (/approve-batch, sahibin oturumu). Sohbetteki
+        // "evet/at/gönder" onay sayılmaz: recla_approve_batch bu partiyi reddeder. Sandbox da
+        // aynı yoldan: onay ekranı sandbox'ı kendisi işler.
         const subjectRaw = String(input.subject ?? "").trim();
         const bodyRaw = String(input.body ?? "").trim();
         if (!subjectRaw || !bodyRaw) return { content: "subject ve body gerekli", isError: true };
-        // m.8 — iletinin ticari niteliği konudan anlaşılmalı.
-        const subject = konuyaOnekEkle(subjectRaw);
-        // MONEY IN: CTA otomatik garanti edilir (LLM unutsa bile).
-        // m.8/2 — unvan · MERSİS · adres · telefon + m.9/4 ret bağlantısı.
-        // Değerler owner_compliance'tan: başka kiracı KENDİ kimliğini basar.
-        const retTokenSend = await retTokenAl(ctx.admin, lead.id);
-        const body = govdeyeImzaEkle(appendCtaToBody(bodyRaw, ctx.owner), uyumSend, retTokenSend);
 
-        const fromAddr = channel.identifier || cred.user_email || "me";
-        const subjectEnc = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`;
-        const photoUrl = ctx.owner?.product_photo_url || null;
-        const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c] as string));
-        // Plain text fallback (mail client'lar HTML render edemezse görsün)
-        const plainBody = photoUrl ? `${body}\n\n📷 Ürün: ${photoUrl}` : body;
-        // HTML body — ürün foto inline <img>, paragraflar <p>, link otomatik
-        const htmlParas = body.split(/\n{2,}/).map(p => `<p>${escHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
-        const htmlBody = `<!DOCTYPE html><html><body style="font-family:Inter,Arial,sans-serif;font-size:14px;line-height:1.5;color:#1a1714;">${htmlParas}${photoUrl ? `<p><img src="${photoUrl}" alt="Ürün" style="max-width:400px;border-radius:8px;display:block;margin:12px 0;"/></p>` : ""}</body></html>`;
-        // Multipart/alternative: text + html. Boundary basit ASCII string.
-        const boundary = `recla-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-        const raw = [
-          `To: ${lead.email}`,
-          `From: ${fromAddr}`,
-          `Subject: ${subjectEnc}`,
-          `MIME-Version: 1.0`,
-          `Content-Type: multipart/alternative; boundary="${boundary}"`,
-          ``,
-          `--${boundary}`,
-          `Content-Type: text/plain; charset=UTF-8`,
-          `Content-Transfer-Encoding: 8bit`,
-          ``,
-          plainBody,
-          ``,
-          `--${boundary}`,
-          `Content-Type: text/html; charset=UTF-8`,
-          `Content-Transfer-Encoding: 8bit`,
-          ``,
-          htmlBody,
-          ``,
-          `--${boundary}--`,
-        ].join("\r\n");
-        const encoded = btoa(unescape(encodeURIComponent(raw)))
-          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        const sysIdTek = (ctx.owner as any)?.meta?.active_system_id || null;
+        let kanal: any = null;
+        if (sysIdTek) {
+          const { data: sysCh } = await ctx.admin.from("channels")
+            .select("id, status, active, system_id")
+            .eq("owner_id", ctx.owner.id).eq("type", "email").eq("system_id", sysIdTek).maybeSingle();
+          kanal = sysCh;
+        }
+        if (!kanal) {
+          const { data: legacyCh } = await ctx.admin.from("channels")
+            .select("id, status, active, system_id")
+            .eq("owner_id", ctx.owner.id).eq("type", "email").is("system_id", null).maybeSingle();
+          kanal = legacyCh;
+        }
+        // Kanalsız parti onay ekranında WhatsApp dağıtımına düşerdi: kanal yoksa taslak da yok.
+        if (!kanal || kanal.status !== "connected" || !kanal.active) {
+          return await sendViaReclaInfra(ctx, lead, subjectRaw, bodyRaw);
+        }
 
-        const sendGmail = (token: string) => fetch(
-          "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
-          {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ raw: encoded }),
-          },
-        );
-        let resp = await sendGmail(accessToken);
-        // On 401 try refreshing — the access_token expires after ~1 hour but
-        // the refresh_token (granted via access_type=offline at bind time)
-        // is long-lived. If GOOGLE_OAUTH_CLIENT_ID/SECRET secrets are set
-        // we transparently mint a new access_token, persist it, and retry
-        // once. Owner only re-binds if Google revoked the refresh token.
-        if (resp.status === 401) {
-          const refreshed = await refreshGoogleAccessToken(cred.refresh_token ?? null);
-          if (refreshed) {
-            await ctx.admin.from("channels").update({
-              credentials: { ...cred, access_token: refreshed, refreshed_at: new Date().toISOString() },
-            }).eq("id", channel.id);
-            resp = await sendGmail(refreshed);
-          }
-        }
-        if (resp.status === 401) {
-          return {
-            content: "Gmail token yenilenemedi (refresh_token revoke edilmiş ya da OAuth client secret eksik olabilir). Kullanıcının Settings → Kanallar → Email → Bağla'ya yeniden basması gerek.",
-            isError: true,
-          };
-        }
-        if (!resp.ok) {
-          const txt = await resp.text();
-          return { content: `Gmail API ${resp.status}: ${txt.slice(0, 280)}`, isError: true };
-        }
-        const data = await resp.json();
+        const { data: tekParti, error: tpErr } = await ctx.admin.from("batches").insert({
+          owner_id: ctx.owner.id,
+          system_id: sysIdTek,
+          channel_id: kanal.id,
+          name: `${TEK_EPOSTA_PARTI_ONEKI} ${new Date().toISOString()}`,
+          status: "awaiting_approval",
+        }).select().single();
+        if (tpErr || !tekParti) return { content: tpErr?.message ?? "Taslak kuyruğa alınamadı.", isError: true };
+        await ctx.admin.from("batch_leads").insert({ batch_id: tekParti.id, lead_id: lead.id });
+        // Konu + gövde dispatchEmailBatch'in okuduğu biçimde; CTA · imza · ret bağlantısı gönderim anında eklenir.
         await ctx.admin.from("messages").insert({
           owner_id: ctx.owner.id,
-          system_id: (ctx.owner as any)?.meta?.active_system_id || null,
+          system_id: sysIdTek,
           lead_id: lead.id,
-          channel_id: channel.id,
+          batch_id: tekParti.id,
+          channel_id: kanal.id,
           direction: "out",
-          content: `Subject: ${subject}\n\n${body}`,
-          status: "sent",
-          provider_message_id: data.id,
-          sent_at: new Date().toISOString(),
+          content: `Subject: ${subjectRaw}\n\n${bodyRaw}`,
+          status: "drafted",
         });
         return {
-          content: `Email gönderildi: ${lead.business_name ?? "Lead"} <${lead.email}>. Gmail Sent klasöründe görünür. (id: ${data.id})`,
+          content: `Taslak onay kuyruğunda — ${lead.business_name ?? "lead"} için tek e-posta (batch ${tekParti.id}). GÖNDERİLMEDİ. Gönderim yalnız Onay ekranında 'Onayla & gönder' dokunuşuyla; sohbetteki onay bu taslağı göndermez.`,
           isError: false,
         };
       }
@@ -3028,6 +2947,16 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
         if (!iysOnay.gecer) {
           return {
             content: `⛔ Batch ateşlenmedi — ${iysOnay.sebep}.\n\nDraft'lar kuyrukta duruyor, silinmedi. İYS onayı geldiğinde owner_compliance.iys_status='approved' yapılır ve aynı batch onaylanabilir.`,
+            isError: true,
+          };
+        }
+        // ⛔ Tek e-posta taslağı (recla_send_email) sohbetten onaylanmaz: yalnız Onay ekranı.
+        const { data: onayOncesi } = await ctx.admin
+          .from("batches").select("id, name")
+          .eq("id", input.batch_id).eq("owner_id", ctx.owner.id).maybeSingle();
+        if (sohbetOnayiReddedilirMi(onayOncesi)) {
+          return {
+            content: `⛔ Batch ${input.batch_id} sohbetten onaylanmaz — tek e-posta taslağı yalnız Onay ekranında 'Onayla & gönder' dokunuşuyla gider. Taslak kuyrukta duruyor.`,
             isError: true,
           };
         }

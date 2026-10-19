@@ -427,7 +427,7 @@ test("recla_enrich_emails: kayıtlı adres ret yanıtında görünmez; Hunter so
 test("index.ts: gönderim ve taslak yolları kayıtlı adresi yeniden sınar", () => {
   const blok = (bas, son) => { const i = INDEX.indexOf(bas); assert.ok(i > 0, bas); return INDEX.slice(i, INDEX.indexOf(son, i)); };
   const yollar = {
-    "recla_send_email": blok('case "recla_send_email": {', "gmail/v1/users/me/messages/send"),
+    "recla_send_email": blok('case "recla_send_email": {', 'case "recla_send_batch": {'),
     "dispatchEmailBatch": blok("async function dispatchEmailBatch(", "gmail/v1/users/me/messages/send"),
     "taslak (send_batch)": blok('const draftSysFor = (l: any)', "const auditBlock = buildDraftAuditBlock(auditByLead.get(leadId)"),
     "enrich kayıtlı adres": blok('case "recla_enrich_emails": {', "const domain = extractRealCorporateDomain(lead.website);"),
