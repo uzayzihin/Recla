@@ -6,7 +6,9 @@
 //   1 · _js/webmcp.js çalıştığı anda (aynı tik) 3/3 araç kaydolur, o ana dek fetch 0; execute → POST /api/mcp tools/call
 //   2 · gömülü liste = api/mcp.js aracListesi() (ad · açıklama · girdi şeması · notlar birebir)
 //   3 · ana sayfa + /developers: betik <head> içinde, defer/async yok
-//   4 · llms.txt: "yazma ucu" vaadi 0; "Yazan uç yok" diyorsa sunucunun bütün araçları salt okur
+//   4 · llms.txt: "yazma ucu" vaadi 0; çıplak "Yazan uç yok" 0 (/api/teshis insan formundan POST alır); "Ajan için yazan araç yok"
+//       diyorsa sunucunun bütün araçları salt okur; "tek yazan yol (… teşhis formu)" diyorsa depoda POST alan form ucu api/teshis.js
+//       (parantez: anasayfa-landing / site_harita kapısı parantez dışı "teşhis formu"nu /teshis bağı ister; parantez içi anlatımdır)
 // Her ölçücünün kırmızı örneği aynı dosyada.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -90,20 +92,24 @@ test('3 kırmızı · defer ya da gövde sonuna taşınırsa düşer', () => {
 });
 
 // --- 4 · llms.txt yazma vaadi -----------------------------------------------------------------------------------------------------
-export function yazmaSorunlari(llms, araclar = aracListesi()) {
+export function yazmaSorunlari(llms, araclar = aracListesi(), formUcu = /req\.method\s*!==\s*'POST'|method\s*===\s*'POST'/.test(oku('api/teshis.js'))) {
   const s = [];
   for (const m of llms.matchAll(/yazma uç\S*|write endpoints?/gi)) s.push(`llms: "${m[0]}" vaadi`);
-  if (/Yazan uç yok/.test(llms) && !araclar.every((t) => t.annotations?.readOnlyHint === true)) s.push('llms: "Yazan uç yok" ama salt okur olmayan araç var');
+  if (/Yazan uç yok/.test(llms)) s.push('llms: çıplak "Yazan uç yok" (teşhis formu POST alır)');
+  if (/Ajan için yazan araç yok/.test(llms) && !araclar.every((t) => t.annotations?.readOnlyHint === true)) s.push('llms: "Ajan için yazan araç yok" ama salt okur olmayan araç var');
+  if (/tek yazan yol \(insanın doldurduğu teşhis formu\)/.test(llms) && !formUcu) s.push('llms: teşhis formu ucu (api/teshis.js POST) depoda yok');
   return s;
 }
 
-test('4 · llms.txt: yazma ucu vaadi 0; "Yazan uç yok" sunucunun araçlarıyla tutarlı', () => {
+test('4 · llms.txt: yazma ucu vaadi 0; çıplak "Yazan uç yok" 0; ajan araçları salt okur; teşhis formu ucu var', () => {
   assert.deepEqual(yazmaSorunlari(oku('llms.txt')), []);
 });
 
-test('4 kırmızı · eski "yazma uçları" cümlesi ya da yazan araç düşer', () => {
+test('4 kırmızı · eski "yazma uçları" · çıplak "Yazan uç yok" · yazan araç · form ucu yoksa düşer', () => {
   const l = oku('llms.txt');
   assert.ok(yazmaSorunlari(l + '\nhızlı rehber, okuma uçları, yazma uçları.\n').some((x) => /yazma uçları/.test(x)));
   const yazan = aracListesi().map((t, i) => (i ? t : { ...t, annotations: { readOnlyHint: false } }));
   assert.ok(yazmaSorunlari(l, yazan).some((x) => /salt okur olmayan/.test(x)));
+  assert.ok(yazmaSorunlari(l.replace('Ajan için yazan araç yok; tek yazan yol (insanın doldurduğu teşhis formu).', 'Yazan uç yok.')).some((x) => /çıplak/.test(x)));
+  assert.ok(yazmaSorunlari(l, aracListesi(), false).some((x) => /teşhis formu ucu/.test(x)));
 });
