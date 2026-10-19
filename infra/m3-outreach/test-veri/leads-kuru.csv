@@ -1,0 +1,7 @@
+email,first_name,last_name,position,company_name,website_domain,phone
+info@ornek-klinik-a.example,,,Klinik Müdürü,Örnek Klinik A,ornek-klinik-a.example,+90 000 000 00 01
+iletişim@ornek-klinik-b.example,,,,Örnek Klinik B,ornek-klinik-b.example,
+INFO@ornek-klinik-a.example,,,,Örnek Klinik A (tekrar),ornek-klinik-a.example,
+ornek.kisi@hotmail.com,,,,Örnek Klinik C,ornek-klinik-c.example,
+ad.soyad@ornek-klinik-d.example,,,,Örnek Klinik D,ornek-klinik-d.example,
+randevu@ornek-klinik-e.example,Ornek,,,Örnek Klinik E,ornek-klinik-e.example,

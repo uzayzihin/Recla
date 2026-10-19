@@ -1,0 +1,26 @@
+{
+  "_iz": "Alanlar canlı (07) AI Outreach (03) Intro, Setups & Warm-Up Part 3 yapılandırmasından (01-EKRAN.md kare 17 · 00-ALTYAZI-yerel.vtt:163-334). Recla eki: _recla_* alanları. Değerler iş ortağının sunucusunda config.json'a yazılır; bu dosya şemadır, sır ve kişi verisi taşımaz.",
+
+  "sender_name": "",
+  "agency_name": "",
+  "secondary_alert_email": "",
+  "daily_max_outreach_emails": 30,
+  "business_hours_start": "08:00",
+  "business_hours_end": "20:00",
+  "sending_timezone": "",
+  "reply_check_interval_minutes": 60,
+  "send_delay_seconds_min": 240,
+  "send_delay_seconds_max": 420,
+  "test_send_delay_seconds_min": 3,
+  "test_send_delay_seconds_max": 7,
+  "skip_weekends": true,
+  "test_mode": true,
+  "follow_up_delays_minutes": [10, 5, 5],
+  "follow_up_delays_days": [3, 2, 2],
+
+  "_recla_acik": false,
+  "_recla_acilis_sartlari": ["m2 teklif + prototip bitti (DKS §BR2)", "avukat kapısı (DKS §BS)", "The Reader 'evet'"],
+  "_recla_google_istemci_env": "M3_GOOGLE_OAUTH_CLIENT_JSON",
+  "_recla_google_jeton_env": "M3_GOOGLE_OAUTH_TOKEN_JSON",
+  "_recla_veri_dizini_env": "M3_VERI_DIZINI"
+}

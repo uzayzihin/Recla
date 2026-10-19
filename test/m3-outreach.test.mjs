@@ -1,0 +1,128 @@
+// =============================================================================
+// m3 outreach paketi (infra/m3-outreach) · PASİF kapısı + kuru koşu. Ağ 0, gönderim 0, kişi verisi 0.
+// Tarif: canlı AA (07) AI Outreach (DKS §DP). Kırmızı örnekler: açık paket · test_mode false · eski takvim ·
+// kişisel bildirim adresi · sır değeri · ücretsiz sağlayıcı · ad.soyad kutusu · dolu ad sütunu · canlı nabız.
+//   node --test test/m3-outreach.test.mjs
+// =============================================================================
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PAKET = path.join(KOK, 'infra', 'm3-outreach');
+const BETIK = path.join(PAKET, 'bin', 'm3.py');
+const ORNEK = JSON.parse(fs.readFileSync(path.join(PAKET, 'config.ornek.json'), 'utf8'));
+const gecici = fs.mkdtempSync(path.join(os.tmpdir(), 'm3-test-'));
+
+function kos(...arg) {
+  const r = spawnSync('python3', [BETIK, ...arg], { encoding: 'utf8' });
+  let json = null;
+  try { json = JSON.parse(r.stdout.trim().split('\n').pop()); } catch { /* boş */ }
+  return { kod: r.status, json, hata: r.stderr };
+}
+function configYaz(ad, degisim) {
+  const y = path.join(gecici, `${ad}.json`);
+  fs.writeFileSync(y, JSON.stringify({ ...ORNEK, ...degisim }));
+  return y;
+}
+const ORNEK_YOL = path.join(PAKET, 'config.ornek.json');
+
+test('örnek config pasif ve kapıdan geçer; şablon yer tutucuyken gönderim adayı 0', () => {
+  assert.equal(ORNEK._recla_acik, false);
+  assert.equal(ORNEK.test_mode, true);
+  assert.deepEqual(ORNEK.follow_up_delays_days, [3, 2, 2]);
+  const r = kos('dogrula', '--config', ORNEK_YOL);
+  assert.equal(r.kod, 0, r.hata);
+  assert.equal(r.json.config, 'GEÇER');
+  assert.ok(r.json.sablon.includes('yer_tutucu:copy_SM_surecinden_bekleniyor'));
+  assert.equal(r.json.gonderim_adayi, false);
+});
+
+const KIRMIZI = [
+  ['acik', { _recla_acik: true }, 'acik_true:pasif_paket'],
+  ['uretim', { test_mode: false }, 'test_mode_false:pasif_paket'],
+  ['eski-takvim', { follow_up_delays_days: [2, 2, 2] }, 'takvim:3-2-2_degil'],
+  ['tavan', { daily_max_outreach_emails: 31 }, 'gunluk_tavan:1-30'],
+  ['aralik', { send_delay_seconds_min: 60 }, 'aralik:240-420'],
+  ['kisisel-bildirim', { secondary_alert_email: 'ornek.kisi@hotmail.com' }, 'bildirim_adresi:ucretsiz_saglayici'],
+  ['sir', { _recla_google_jeton_env: 'ya29.ornekdegil' }, 'sir_degeri:_recla_google_jeton_env'],
+];
+for (const [ad, degisim, beklenen] of KIRMIZI) {
+  test(`kırmızı: ${ad} → RET (${beklenen})`, () => {
+    const r = kos('dogrula', '--config', configYaz(ad, degisim));
+    assert.equal(r.kod, 2);
+    assert.ok(r.json.config.includes(beklenen), JSON.stringify(r.json));
+    // aynı config ile hiçbir yazma komutu koşmaz
+    const t = kos('takvim', '--config', configYaz(ad, degisim), '--db', path.join(gecici, `${ad}.db`), '--baslangic', '2026-10-22T09:00:00');
+    assert.equal(t.kod, 2);
+    assert.ok(!fs.existsSync(path.join(gecici, `${ad}.db`)), 'RET iken bellek açılmamalı');
+  });
+}
+
+test('şablon: 4 temas, 0/3/2/2 gün, bilinmeyen yer tutucu kırmızı', () => {
+  const s = JSON.parse(fs.readFileSync(path.join(PAKET, 'templates', 'email_templates.json'), 'utf8'));
+  assert.deepEqual(Object.keys(s.templates), ['pitch', 'fu1', 'fu2', 'fu3']);
+  assert.deepEqual(Object.values(s.templates).map((t) => t.delay_days), [0, 3, 2, 2]);
+  const bozuk = path.join(gecici, 'sablon-bozuk.json');
+  s.templates.fu1.body = 'Merhaba {{kisisel_cep}}';
+  fs.writeFileSync(bozuk, JSON.stringify(s));
+  const r = kos('dogrula', '--config', ORNEK_YOL, '--sablon', bozuk);
+  assert.ok(r.json.sablon.includes('bilinmeyen_yer_tutucu:kisisel_cep'));
+});
+
+const DB = path.join(gecici, 'kuru.db');
+test('ice-al: yalnız kurumsal rol kutusu; ücretsiz sağlayıcı · ad.soyad · dolu ad sütunu RET; tekrar atlanır', () => {
+  const r = kos('ice-al', '--config', ORNEK_YOL, '--csv', path.join(PAKET, 'test-veri', 'leads-kuru.csv'), '--db', DB);
+  assert.equal(r.kod, 0, r.hata);
+  assert.deepEqual(r.json, { okunan: 6, alinan: 2, ret: { ucretsiz_saglayici: 1, rol_kutusu_degil: 1, ad_sutunu_dolu: 1 }, tekrar: 1 });
+});
+
+test('takvim: 2 lead × 4 temas, 3-2-2 gün, hafta sonu atlanır, gönderim 0', () => {
+  const r = kos('takvim', '--config', ORNEK_YOL, '--db', DB, '--baslangic', '2026-10-22T09:00:00', '--tohum', '1');
+  assert.deepEqual(r.json, { planlanan_temas: 8, gonderilen: 0 });
+  const q = spawnSync('python3', ['-c', `import sqlite3,json;d=sqlite3.connect(${JSON.stringify(DB)});print(json.dumps(d.execute("select lead_id,adim,planlanan,gonderildi from temas order by lead_id,id").fetchall()))`], { encoding: 'utf8' });
+  const satirlar = JSON.parse(q.stdout);
+  assert.equal(satirlar.length, 8);
+  assert.ok(satirlar.every((s) => s[3] === null), 'pasifte gonderildi hep NULL');
+  const l1 = satirlar.filter((s) => s[0] === 1).map((s) => s[2].slice(0, 10));
+  // 22 Eki Perşembe → +3 gün Pazar → Pazartesi 26 · +2 → 28 · +2 → 30
+  assert.deepEqual(l1, ['2026-10-22', '2026-10-26', '2026-10-28', '2026-10-30']);
+  const gun = (s) => new Date(`${s}T12:00:00Z`).getUTCDay();
+  assert.ok(satirlar.every((s) => ![0, 6].includes(gun(s[2].slice(0, 10)))), 'hafta sonu temas yok');
+  const ikinci = satirlar.find((s) => s[0] === 2 && s[1] === 'pitch')[2];
+  const fark = (new Date(ikinci) - new Date('2026-10-22T09:00:00')) / 1000;
+  assert.ok(fark >= 240 && fark <= 420, `iki gönderim arası ${fark} sn`);
+});
+
+test('nabız: canlı okuma RET; kuru gelen kutusuyla cevap kadansı durdurur, otomatik cevap ayrılır, bildirim kuyrukta', () => {
+  const canli = kos('nabiz', '--config', ORNEK_YOL, '--db', DB);
+  assert.equal(canli.kod, 2);
+  assert.match(canli.json.RET, /pasif/);
+  // gönderilmiş gibi işaretle (yalnız test belleğinde)
+  spawnSync('python3', ['-c', `import sqlite3;d=sqlite3.connect(${JSON.stringify(DB)});d.execute("update temas set thread_id='t-kuru-'||lead_id, gonderildi='2026-10-22T09:00:00' where adim='pitch'");d.execute("update temas set gonderildi='2026-10-30T09:00:00' where adim='fu3' and lead_id=2");d.commit()`]);
+  const r = kos('nabiz', '--config', ORNEK_YOL, '--db', DB, '--kuru', path.join(PAKET, 'test-veri', 'gelen-kuru.json'), '--simdi', '2026-11-02T10:00:00');
+  assert.deepEqual(r.json, { cevap: 1, otomatik: 1, cevapsiz_bitti: 1, bildirim_kuyrukta: 2, gonderilen: 0, durdurulan_temas: 3 });
+});
+
+test('ağ 0: betik ağ modülü içe aktarmaz', () => {
+  const kod = fs.readFileSync(BETIK, 'utf8');
+  for (const m of ['urllib', 'http.client', 'socket', 'requests', 'smtplib', 'imaplib', 'ssl']) {
+    assert.ok(!new RegExp(`^\\s*(import|from)\\s+[^\\n]*\\b${m.replace('.', '\\.')}\\b`, 'm').test(kod), `${m} içe aktarılmış`);
+  }
+});
+
+test('kişi verisi 0: paketteki e-postalar yalnız .example alan adı ya da §CC5 türetilmiş kırmızı örnek', () => {
+  const izinli = /@[a-z0-9.-]+\.example\b|ornek\.kisi@hotmail\.com/i;
+  const dosyalar = [];
+  const gez = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const y = path.join(d, f.name); f.isDirectory() ? gez(y) : dosyalar.push(y); } };
+  gez(PAKET);
+  for (const y of dosyalar) {
+    for (const m of fs.readFileSync(y, 'utf8').matchAll(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g)) {
+      assert.ok(izinli.test(m[0]), `${path.relative(PAKET, y)}: ${m[0]}`);
+    }
+  }
+});
