@@ -1420,7 +1420,6 @@ function isKur(id, t) {
 const VERI = {};
 let db = null;
 let KAYIT = null;
-const SOHBET_BAGLI_DEGIL = "Bu sohbet ekranı robota henüz bağlı değil. Yazdığın kaydedilmedi; Recla ile sohbet gerçek uygulamada sürer.";
 const BAGLI_DEGIL = "Bu iş bu ekrana henüz bağlı değil; gerçek kaydına yazılmadı.";
 function bagliDegil(ne) { console.warn("[kabuk] bağlı değil: " + ne); if (window.__rcApp) window.__rcApp.bildir(BAGLI_DEGIL); const h = new Error(BAGLI_DEGIL); h.bagliDegil = true; return h; }
 addEventListener("unhandledrejection", e => { if (e.reason && e.reason.bagliDegil) e.preventDefault(); });
@@ -1820,8 +1819,24 @@ function Konusma({id, ilk}) {
     const p = panelAc(a, null); if (p.sonraI == null) p.sonraI = (db.mesaj[id] || []).length - 1;
     const gid = arac ? "t" + Date.now() : null; if (gid) gorevEkle(p, gid, aracEtiket(arac));
     setHal(h2); setYz(true); try { await isBekle(a, ms); if (gid) gorevBit(p, gid, false); } finally { setYz(false); setHal("bosta"); } };
+  /* Aşama 1: gerçek işletmede cevap sohbet ucundan akar; araç adımları panelde görünür; sohbet kimliği sohbette saklanır. */
+  const gercekCevap = async metin => {
+    const k = db.sohbet.find(x => x.id === id), a = IS.aktif && IS.aktif.sohbet === id ? IS.aktif : null, p = a ? panelAc(a, null) : null;
+    const m = {kim: "r", metin: ""}; let acik = false;
+    setHal("dusunuyor"); setYz(true);
+    try {
+      await RC_KABUK.sohbet(metin, k && k.proxyOturum, x => {
+        if (x.tur === "oturum") { if (k) k.proxyOturum = x.id; }
+        else if (x.tur === "metin") { if (!acik) { acik = true; setYz(false); setHal("bosta"); goster(m); } m.metin += x.parca; setEk(e => [...e]); }
+        else if (x.tur === "arac") { if (p) gorevEkle(p, x.id, aracEtiket(x.ad)); }
+        else if (x.tur === "arac_bitti") { if (p) gorevBit(p, x.id, x.hata); }
+        else if (x.tur === "hata") goster({kim: "r", metin: "████ " + x.mesaj});
+      }, a ? kes => { a.kes = kes; } : null);
+    } catch (h) { if (!(h && h.name === "AbortError")) goster({kim: "r", metin: "████ " + (h && h.message || h)}); }
+    finally { setYz(false); setHal("bosta"); }
+  };
   const cevapla = async metin => {
-    if (ui.is.gercek) { await dusun(300); ekle({kim: "r", metin: SOHBET_BAGLI_DEGIL}); ekle({kim: "r", kart: {baslik: "Recla ile sohbet", alt: "Uygulamada sürer", dugmeler: [["Uygulamada aç", "uygulama", 1]]}}); return; }
+    if (ui.is.gercek) { if (ui.is.ornek || !window.RC_KABUK || !RC_KABUK.sohbet) { RC_OTURUM.girisAc(); return; } await gercekCevap(metin); return; }   /* KİKS §EH1 · §EH4: gerçek kipte hazır cevap yok */
     if (window.__olcumCevap) { const x = window.__olcumCevap; window.__olcumCevap = null; await dusun(900); ekle({kim: "r", metin: x}); return; }
     const t = katla(metin);
     if (/^Müşteri: "/.test(metin) || t.includes("motorunu calistir")) { await dusun(900, "calisiyor"); ekle({kim: "r", metin: "Aldım, çalıştırıyorum. Taslak çıkarsa Onay'a koyarım; sen bakmadan hiçbir şey gitmez. Bu cevap örnek: gerçek sürümde robotun motoru yazar."}); return; }
@@ -1852,7 +1867,6 @@ function Konusma({id, ilk}) {
     if (ui.dnaKapi(metin, () => gonder0(metin))) { setYazi(""); if (taRef.current) taRef.current.style.height = "auto"; } };
   const eylem = async (ey, dugme) => {
     if (ey.startsWith("git:")) { ui.git(ey.slice(4)); return; }
-    if (ey === "uygulama") { location.href = "/app/uygulama"; return; }
     if (dugme) dugme.disabled = true;
     if (ey === "bul") { gonder("Müşteri bulmaya başla"); return; }
     if (ey === "yaz") { if (IS.mesgul) { kuyrugaAt(dugme ? dugme.textContent : "Taslak yaz"); return; }
