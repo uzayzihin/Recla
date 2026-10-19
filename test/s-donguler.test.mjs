@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { oku } from './n8n-taklit.mjs';
-import { donguDenetle } from './s-dongu-kurali.mjs';
+import { donguDenetle, IZINLI_HOST } from './s-dongu-kurali.mjs';
 import { kos } from './s-dongu-sim.mjs';
 
 const DOSYA = ['s-seo-title-outline.json', 's-fix-until-green.json', 's-speed-monitor.json'];
@@ -152,6 +152,26 @@ test('kırmızı örnek · README tavan_tur 3, akış 4 → RET', () => {
   dugum(wf, 'Config - Scoring Weights').parameters.assignments.assignments.find((x) => x.name === 'tavan_tur').value = 4;
   assert.deepEqual(tavanIddiasi('s-seo-title-outline.json', wf), ['tavan_tur README 3 ≠ akış 4']);
 });
+
+// ── 1d · izinli liste tek kaynak (§DR2): denetçinin aynası ⊆ Robotlar/motor/dis_istek_izinli.json hatlar.S ─────────
+function izinliDosya() {
+  let d = path.dirname(new URL(import.meta.url).pathname);
+  for (let i = 0; i < 6; i++, d = path.dirname(d)) {
+    const y = path.join(d, 'Robotlar', 'motor', 'dis_istek_izinli.json');
+    if (fs.existsSync(y)) return y;
+  }
+  return null;
+}
+const IZ = izinliDosya();
+const IZ_S = IZ ? JSON.parse(fs.readFileSync(IZ, 'utf8')).hatlar?.S : null;
+test('izinli ağ aynası tek kaynakla aynı: IZINLI_HOST ⊆ dis_istek_izinli.json hatlar.S (§DR2)',
+  { skip: !IZ ? 'Robotlar/ bu makinede yok (CI): ayna tek kaynağa yerelde sınanır' : (!IZ_S ? 'hatlar.S henüz yok (§DR2: dosyayı kapı sahibi ekler)' : false) },
+  () => {
+    const alan = new Set(IZ_S.alanlar || []);
+    const eksik = (ayna) => [...ayna].filter((h) => !alan.has(h));
+    assert.deepEqual(eksik(IZINLI_HOST), [], 'aynadaki adres hatlar.S\'de yok: önce kuyruk → hüküm → liste (§DR3)');
+    assert.deepEqual(eksik(new Set([...IZINLI_HOST, 'example.org'])), ['example.org'], 'kırmızı örnek: listede olmayan adres yakalanmalı');
+  });
 
 // ── 1c · AÇILIŞ ÖN ŞARTI: form tetiği kimlik doğrulaması (denetçi #187 B3) ───────────────────────────
 test('A325 · A326: form tetiği kimlik doğrulamasız → akış active:false (açılış ön şartı README\'de)', () => {

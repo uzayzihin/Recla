@@ -20,10 +20,12 @@ const SURE_UST = 900;         // sn
 const TOKEN_UST = 4000;
 
 const KOSUL = ['n8n-nodes-base.if', 'n8n-nodes-base.switch'];
-// İzinli ağ (KİKS §DO1 · §CG3): S hattının HTTP düğümü yalnız bu adreslere gider. www.googleapis.com = PageSpeed Insights
-// (SWP #11, 20261012-SWP/11-psi/SONUC.md:3). Google arama sayfası robotla 0 (SWP §4, 00-BIRLESIK-PLAN.md:112).
-// Model çağrısı HTTP düğümüyle değil, kimlik kasasındaki credential'lı model düğümüyle (api.anthropic.com, isleyenler.json).
-const IZINLI_HOST = new Set(['www.googleapis.com']);
+// İzinli ağ (KİKS §DR · §DO1): izinli liste TEK yerde yaşar → Robotlar/motor/dis_istek_izinli.json `hatlar.S` (§DR2; dosyayı
+// kapı kodunun sahibi değiştirir). Bu sabit yalnız depo içi (CI) AYNASIDIR; s-donguler.test.mjs yerelde aynayı tek kaynağa karşı
+// sınar (ayna ⊆ hatlar.S). www.googleapis.com = PageSpeed Insights, A294 için izinli (§DR1, QVxNjMuR ASR:1 · :15).
+// Yeni adres: kuyruk satırı → hüküm → liste (§DR3), sonra bu ayna. Google arama sayfası robotla 0 (SWP §4).
+// Model çağrısı HTTP düğümüyle değil, n8n kimlik kasasındaki credential'lı model düğümüyle.
+export const IZINLI_HOST = new Set(['www.googleapis.com']);
 const GOOGLE_ARAMA = /(^|\.)google\.[a-z.]+$/;
 
 function grafik(wf) {

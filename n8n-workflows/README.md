@@ -131,7 +131,7 @@ döngüleri bağlantı grafiğinden bulur (geri bağlantı · kendini çağırma
 
 - **Modele veri sınırı (§CG1):** A326 modele yalnız sütun adı + tür gönderir, satır değeri 0 (testte kırmızı örnekle).
 - **Tek kod (KİKS §DO1 · §CQ2 · §CQ7):** akışta sabit adres, tablo kimliği, makine yolu ve anahtar değeri 0; A294'ün sayfa listesi iş ortağının kimlik kartından okunur (Recla'nın satırları depoda değil). Denetçi kırmızı örnekle sınar.
-- **İzinli ağ (§DO1 · §CG3):** HTTP düğümü yalnız `www.googleapis.com` (PageSpeed, SWP #11 yolu); Google arama sayfası robotla 0 (SWP §4). Model çağrısı credential'lı model düğümünden.
+- **İzinli ağ (KİKS §DR · §DO1):** HTTP düğümü yalnız `www.googleapis.com` (PageSpeed, A294 için izinli §DR1); liste TEK yerde `Robotlar/motor/dis_istek_izinli.json` → `hatlar.S`, denetçideki `IZINLI_HOST` yalnız aynası (yerelde tek kaynağa karşı test edilir). Yeni adres: kuyruk satırı → hüküm → liste (§DR3). Google arama sayfası robotla 0 (SWP §4). `tools/kur/isleyenler.json` `kapsam_disi` satırı ağ izni değil, KVKK kaydıdır. Model çağrısı credential'lı model düğümünden.
 - **Gönderim 0:** üç akışta da e-posta/webhook teslim düğümü yok; rapor akışın çıktısında kalır. Denetçi ileti düğümünü ve GET dışı HTTP isteğini RET eder.
 - **AÇILIŞ ÖN ŞARTI: form tetiği kimlik doğrulaması** (n8n Form/Webhook auth, iş ortağının kendi credential'ı) bağlanmadan A325 ve A326 açılmaz. Bu PR'da akışlar PASİF ve credential 0; denetçi açık + kimlik doğrulamasız tetiği RET eder (`test/s-donguler.test.mjs`).
 - **A326 okuma sınırı:** tablo 500 satıra dayanırsa kesik okuma sayılır, model çağrısından önce DUR (cevap doğrulanamaz).
