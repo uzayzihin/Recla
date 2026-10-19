@@ -1395,6 +1395,11 @@ const Rh = ({src, hal, sinif, alt = ""}) => h`<span className=${"rh" + (sinif ? 
 const ETK = {"gerçek": "olcu", "örnek": "ornek-e", "kayıtta yok": "yok-e", "senin": "senin-e"};
 const YOL_BILGI = {id: "path-two", ad: "", metin: "Yol seçmen gerekmez: müşteri bulma işi senin işine göre kurulur, yönü Recla belirler.", bilgi: true};   /* ad/metin boşken hiçbir yerde çizilmez; metin SM sürecinden gelince doldurulur */
 const GENEL_YOL = [YOL_BILGI];
+/* KİKS §EE1 · §DZ1: nişan bilgi satırı kurulum u1'de, Path two satırının yanında aynı biçimle. Nişan çıktısı yoksa durum satırı, varsa hüküm kalıbının
+   yuvaları (████) çıktıyla dolar. İpucu satırı ölü karttan buraya taşındı. Metinler SM yazım sürecinden (§DX), insider onayı bekliyor. */
+const NISAN_BILGI = {durum: "Müşterilerini nerede bulacağını Recla seçiyor; hazır olunca burada yazar.", hukum: "Recla'nın seçimi: müşterin ████; anlatacağımız dert ████. Mesajlar buna göre hazırlanır.", cikti: null};
+const nisanSatiri = () => NISAN_BILGI.cikti ? NISAN_BILGI.hukum.replace("████", NISAN_BILGI.cikti.musteri).replace("████", NISAN_BILGI.cikti.dert) : NISAN_BILGI.durum;
+const ILK_IPUCU = "İpucu: İşini kendi kelimelerinle anlat, tek satır yeter. Müşteri bulma işini Recla kurar; sen yalnız mesajları onaylarsın.";
 const IS_TOHUM = {
   bos: {ad: "İşletme yok", harf: "+", renk: "#5B564F", tur: "", ozet: "", kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Merhaba. Önce bir iş kuralım ya da var olan işini bağlayalım."]},
   ornek: {ad: "Örnek İşletme", harf: "Ö", renk: "#5B564F", tur: "örnek", ozet: "örnek", kaynak: "", durum: "örnek", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Örnek İşletme · örnek"], ornek: true}
@@ -1408,7 +1413,7 @@ function isKur(id, t) {
     sohbet: [{id: "k0", ad: "Sabah özeti", robot: true, onizleme: sabah[0], saat: "", okunmamis: 1}],
     mesaj: {k0: [{gun: "Bugün"}, ...sabah.map(metin => ({kim: "r", metin}))]},
     gun: {onay: 0, hedef: 2, seri: 0, cevaplanan: 0, kazanilan: 0},
-    kurulum: [{id: "u1", ad: "İşletme kaydı", tamam: false, oto: true, bilgi: YOL_BILGI.metin}, {id: "u2", ad: `recla.app/${id} portalını aç`, tamam: false}, {id: "u3", ad: "Gönderen e-posta adresini bağla", tamam: false}, {id: "u5", ad: "İlk taslağı onayla", tamam: false, oto: true}],
+    kurulum: [{id: "u1", ad: "İşletme kaydı", tamam: false, oto: true, bilgi: YOL_BILGI.metin, nisan: nisanSatiri(), ipucu: ILK_IPUCU}, {id: "u2", ad: `recla.app/${id} portalını aç`, tamam: false}, {id: "u3", ad: "Gönderen e-posta adresini bağla", tamam: false}, {id: "u5", ad: "İlk taslağı onayla", tamam: false, oto: true}],
     gecmis: {}, yenilendi: true}};
 }
 const VERI = {};
@@ -1425,7 +1430,7 @@ function isGercek(k) {
   is.db.mesaj.k0 = is.db.mesaj.k0.filter(m => !m.kart); is.ciktilar = k.ciktilar.slice(); is.gercek = true; is.son_hareket = k.sonHareket; is.odeyen = k.gun.kazanilan;
   is.durum = `${k.musteri.length} müşteri · ${k.cevap.length} cevap`;
   Object.assign(is.db, {onay: k.onay, cevap: k.cevap, musteri: k.musteri, gun: k.gun,
-    kurulum: [{id: "u1", ad: "İşletme kaydı", tamam: true, oto: true, bilgi: YOL_BILGI.metin}, {id: "u2", ad: "Mesaj gidecek ilk liste", tamam: k.musteri.length > 0, oto: true}, {id: "u5", ad: "İlk taslağı onayla", tamam: k.ciktilar.some(c => c[2] === "tik"), oto: true}]});
+    kurulum: [{id: "u1", ad: "İşletme kaydı", tamam: true, oto: true, bilgi: YOL_BILGI.metin, nisan: nisanSatiri(), ipucu: ILK_IPUCU}, {id: "u2", ad: "Mesaj gidecek ilk liste", tamam: k.musteri.length > 0, oto: true}, {id: "u5", ad: "İlk taslağı onayla", tamam: k.ciktilar.some(c => c[2] === "tik"), oto: true}]});
   is.db.sohbet = [...is.db.sohbet, ...k.sohbet];
   return is;
 }
@@ -2803,7 +2808,7 @@ function Kurulum() {
         <div className="bugun-metin"><b>${t === n ? "Hazırsın" : "Neredeyse bitti"}</b><span>Hepsi bitince Recla her sabah işe kendisi başlar.</span></div>
       </div>
       <div className="gorevler">${(data || []).map(x => h`<button key=${x.id} className=${"gorev" + (x.tamam ? " tamam" : "")} onClick=${() => degis(x)} style=${{textAlign: "left"}} aria-pressed=${x.tamam} disabled=${!!x.oto}>
-        <span className="cember"><${Ik} ad="tik"/></span><span className="gorev-ad">${x.ad}${x.bilgi && h`<small className="gorev-bilgi" data-yer="dl4-path-two"><span className="etiket-t">Kaynak İzi</span> ${x.bilgi}</small>`}</span>${x.oto && h`<span className="say">otomatik</span>`}</button>`)}</div></div>
+        <span className="cember"><${Ik} ad="tik"/></span><span className="gorev-ad">${x.ad}${x.bilgi && h`<small className="gorev-bilgi" data-yer="dl4-path-two"><span className="etiket-t">Kaynak İzi</span> ${x.bilgi}</small>`}${x.nisan && h`<small className="gorev-bilgi" data-yer="dz1-nisan"><span className="etiket-t">Kaynak İzi</span> ${x.nisan}</small>`}${x.ipucu && h`<small className="gorev-bilgi" data-yer="ee-ipucu">${x.ipucu}</small>`}</span>${x.oto && h`<span className="say">otomatik</span>`}</button>`)}</div></div>
     </div>
   <//>`;
 }
