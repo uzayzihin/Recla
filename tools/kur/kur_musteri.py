@@ -8128,6 +8128,7 @@ def sina_basim_ani(slug, n=10, eski=False):
     out = []
     KURULUM_DENEME = 4      # EK 4 (19 Eki): yükte "kayıt → basım 962 ms" ile ön koşul kurulamadı (send-email işçisi, tam takımda 1 kırmızı);
     #                         kurulamayan örnek hüküm değildir, aynı koşu en çok 4 kez yeniden kurulur; dördünde de kurulamazsa GEÇERSİZ kalır
+    ek_hak = [n]            # #214 B3: bütün çağrıda toplam ek kurulum en çok n (ön koşul hiç kurulamazsa süre 409 sn yerine ~2 kat normal)
     with tempfile.TemporaryDirectory() as td:
         td = pathlib.Path(td)
         kok = kok_aynasi(slug, td / "kok")
@@ -8135,10 +8136,10 @@ def sina_basim_ani(slug, n=10, eski=False):
         betik = depo / "tools" / "kur" / "kur_musteri.py"
         on = "k.basim_ani = lambda v: k.datetime.datetime.now()\n" if eski else ""
         for i_, deneme_ in ((i, d) for i in range(n) for d in range(KURULUM_DENEME)):
-            if deneme_ and out and out[-1][2] is not False:    # bu koşunun örneği kuruldu (ya da basım düştü): yeniden deneme yok
+            if deneme_ and (out[-1][2] is not False or ek_hak[0] <= 0):   # kuruldu (ya da basım düştü) ya da ek hak bitti: yeniden deneme yok
                 continue
             if deneme_:
-                out.pop()                                      # ön koşul kurulamadı: aynı koşu yeni hedef saniyeyle yeniden kurulur
+                out.pop(); ek_hak[0] -= 1                      # ön koşul kurulamadı: aynı koşu yeni hedef saniyeyle yeniden kurulur
             kod = ("import sys, time, math, os, pathlib; sys.path.insert(0, %r); import kur_musteri as k\n%s"
                    "p = pathlib.Path(k.MUSTERI[%r]['skill']) / 'musteri-ozet-telefon.md'\n"
                    "w0 = time.time(); p.write_bytes(p.read_bytes()); os.utime(p, ns=(int(w0 * 1e9), int(w0 * 1e9)))\n"

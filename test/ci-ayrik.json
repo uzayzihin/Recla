@@ -66,12 +66,12 @@
       "gerekce": "kur_zincir.py --sina, teshis-metni ile aynı (1 kırmızı yerel + CI koşulu)"
     },
     "supervise-girdi-ani.test.mjs": {
-      "neden": "depo-disi-disk",
-      "gerekce": "'ORTAM KIRMIZI (4): RECLA_OLCUM_KOK klasör değil' (CI koşulu 9 kırmızı, yerel yeşil) · supervise-girdi.test.mjs'ten taşındı (EK 4)"
+      "gerekce": "sina_basim_ani gerçek ölçüm kökünün (RECLA_OLCUM_KOK) aynasını kurar (kok_aynasi); CI'da kök yok → ayrık küme. supervise-girdi.test.mjs'ten taşındı (EK 4, 19 Eki); bu dosyanın CI kırmızı sayısı ayrıca ölçülmedi",
+      "neden": "depo-disi-disk"
     },
     "supervise-girdi-onarim7.test.mjs": {
-      "neden": "depo-disi-disk",
-      "gerekce": "'ORTAM KIRMIZI (4): RECLA_OLCUM_KOK klasör değil' (CI koşulu 9 kırmızı, yerel yeşil) · supervise-girdi.test.mjs'ten taşındı (EK 4)"
+      "gerekce": "sina_onarim7 gerçek ölçüm kökünün (RECLA_OLCUM_KOK) aynasını kurar (kok_aynasi); CI'da kök yok → ayrık küme. supervise-girdi.test.mjs'ten taşındı (EK 4, 19 Eki); bu dosyanın CI kırmızı sayısı ayrıca ölçülmedi",
+      "neden": "depo-disi-disk"
     }
   }
 }

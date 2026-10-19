@@ -3,7 +3,7 @@
 // Ölçüm (19 Eki, plan-anlik/20261019-TEST-DUZELTME/SONUC.md EK): spawnSync süre sınırı olmadan, çocuk bitse de stdout'u tutan
 // torun yaşadıkça bekler (8,1 sn = torunun ömrü; ömür sonsuzsa asılma). Sınırda status 0 dönebilir (error ETIMEDOUT), bu yüzden
 // süre aşımı burada anlaşılır hata olarak fırlatılır; testin iddiaları ayrıca sonucu okur.
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -27,9 +27,10 @@ export function sinirliSpawnSync(komut, arg, secenek = {}, sureMs = SURE_MS, den
     let r;
     try {
       r = spawnSync(komut, arg, { maxBuffer: 64 * 1024 * 1024, ...secenek, timeout: sureMs, killSignal: 'SIGKILL' });
-    } finally {
-      b.kapat();
+    } catch (e) {
+      b.kapat(); b.temizle(); throw e;                  // #214 B4: istisnada geçici klasör de kalmasın
     }
+    b.kapat();
     if (!(r.error && r.error.code === 'ETIMEDOUT')) { b.temizle(); return r; }
     const iz = b.oku(r.pid);
     process.stderr.write(`ASILMA ${i}/${deneme} · ${komut} ${ad} · ${sureMs / 1000} sn · ${new Date().toISOString()}\n${iz}\n`);
@@ -43,15 +44,18 @@ export function sinirliSpawnSync(komut, arg, secenek = {}, sureMs = SURE_MS, den
 
 function bekci(sureMs) {
   const d = mkdtempSync(path.join(os.tmpdir(), 'recla-asilma-'));
-  const once = Math.max(sureMs / 2, sureMs - 5000) / 1000;
+  // pay ≥ 5 sn (#214 r1: 4 sn sınırda 2 sn pay, yük 102→135'te ps yetişmedi 3/3): sınırın yarısı ya da sınırdan 10 sn önce
+  const once = Math.max(sureMs / 2, sureMs - 10_000) / 1000;
   const sample = sureMs >= 10_000
-    ? `; command -v sample >/dev/null && for c in $(pgrep -P ${process.pid}); do [ "$c" = "$$" ] || sample "$c" 2 -file "${d}/sample.$c" >/dev/null 2>&1; done`
+    ? `; command -v sample >/dev/null && for c in $(pgrep -P ${process.pid}); do sample "$c" 2 -file "${d}/sample.$c" >/dev/null 2>&1; done`
     : '';
-  const w = spawn('/bin/sh', ['-c', `sleep ${once}; ps -axo pid,ppid,stat,wchan,etime,%cpu,command > "${d}/ps.tmp" && mv "${d}/ps.tmp" "${d}/ps"${sample}`],
-    { detached: true, stdio: 'ignore' });
-  w.unref();
+  // #214 B1: bekçi bizim çocuğumuz olmasın (olay döngüsü spawnSync'te bloklu, öldürülen çocuk toplanmıyor → <defunct> birikiyordu).
+  // Dış sh arka plan işini kendi süreç grubunda (set -m) başlatıp hemen çıkar, spawnSync onu toplar; iş launchd'ye (ppid 1) geçer.
+  const w = spawnSync('/bin/sh', ['-c', `set -m; ( sleep ${once}; ps -axo pid,ppid,stat,wchan,etime,%cpu,command > "${d}/ps.tmp" && mv "${d}/ps.tmp" "${d}/ps"${sample} ) </dev/null >/dev/null 2>&1 & echo $!`],
+    { encoding: 'utf8', timeout: 10_000 });
+  const grup = Number((w.stdout || '').trim()) || 0;
   return {
-    kapat() { try { process.kill(-w.pid, 'SIGKILL'); } catch {} },
+    kapat() { if (grup) try { process.kill(-grup, 'SIGKILL'); } catch {} },
     temizle() { rmSync(d, { recursive: true, force: true }); },
     oku(cocuk) {
       let ps = '';

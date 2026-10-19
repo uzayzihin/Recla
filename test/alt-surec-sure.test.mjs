@@ -41,13 +41,15 @@ print("ikinci")`;
 // süreci hiç göstermiyordu. Bekçi kalkarsa ya da iz öldürmeden sonra alınırsa (mutant) asılan komut izde yok → kırmızı.
 test('Ö2 · asılma izi öldürmeden önce alınır: asılan çocuğun kendi satırı izde · zamanında biten çağrıda bekçi kalmaz', () => {
   let e;
-  try { sinirliSpawnSync('python3', ['-c', 'import time; time.sleep(20.4)'], { encoding: 'utf8' }, 4000, 1); } catch (x) { e = x; }
+  // sınır 12 sn → bekçi 6. sn'de (pay 6 sn; #214 r1: 4 sn sınırda pay 2 sn, yük 102→135'te 3/3 yetişmedi)
+  try { sinirliSpawnSync('python3', ['-c', 'import time; time.sleep(40.4)'], { encoding: 'utf8' }, 12_000, 1); } catch (x) { e = x; }
   assert.ok(e, 'asılma hatası yok');
   assert.match(e.iz, /^ps \(öldürmeden önce · çocuk \d+\):/);
   const cocuk = e.iz.match(/çocuk (\d+)/)[1];
-  assert.ok(e.iz.split('\n').some((l) => l.trim().startsWith(cocuk + ' ') && l.includes('time.sleep(20.4)')), 'asılan çocuğun satırı izde yok:\n' + e.iz);
-  const r = sinirliSpawnSync('python3', ['-c', 'print(1)'], { encoding: 'utf8' }, 60_000, 1);
+  assert.ok(e.iz.split('\n').some((l) => l.trim().startsWith(cocuk + ' ') && l.includes('time.sleep(40.4)')), 'asılan çocuğun satırı izde yok:\n' + e.iz);
+  const r = sinirliSpawnSync('python3', ['-c', 'print(1)'], { encoding: 'utf8' }, 60_123, 1);   // bekçisi "sleep 50.123" (adıyla aranır)
   assert.equal(r.stdout.trim(), '1');
-  const ps = spawnSync('ps', ['-axo', 'ppid,command'], { encoding: 'utf8' }).stdout.split('\n');
-  assert.ok(!ps.some((l) => l.trim().startsWith(process.pid + ' ') && /sleep 30|\/bin\/sh -c sleep/.test(l)), 'zamanında biten çağrının bekçisi yaşıyor');
+  const ps = spawnSync('ps', ['-axo', 'ppid,stat,command'], { encoding: 'utf8' }).stdout.split('\n');
+  assert.ok(!ps.some((l) => /sleep 50\.123$/.test(l)), 'zamanında biten çağrının bekçisi yaşıyor');
+  assert.ok(!ps.some((l) => l.trim().startsWith(process.pid + ' ') && /^\d+\s+Z/.test(l.trim())), 'bekçi <defunct> kaldı (#214 B1)');
 });
