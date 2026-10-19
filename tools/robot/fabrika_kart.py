@@ -299,6 +299,34 @@ def kapi_kart(kart, bolum):
     return True
 
 
+# YAZI TİPİ (KİKS §DT a): artifact'in Google Fonts bağı yerine depodaki woff2 (CSP font-src 'self'; çalışma anında dış istek 0).
+# Yüzler ölçülene eşit: Archivo 700 dar (wdth 78 örneği, latin + latin-ext) · IBM Plex Sans 400 + 600 · IBM Plex Mono 400. Plex IBM'in
+# değiştirilmemiş Latin1/Latin2 dosyaları (OFL ayrılmış ad "Plex": kesilmez); artifact'te olduğu gibi 700 isteği 600 yüzüne düşer,
+# italik eğiltilir. Aileleri yalnız bileşen CSS'i adlar, sitenin geri kalanı sistem yazı tipinde kalır. Lisanslar assets/font/*/OFL.txt.
+_L1 = ("U+0000,U+000D,U+0020-007E,U+00A0-00A3,U+00A4-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2013-2014,U+2018-201A,U+201C-201E,"
+       "U+2020-2022,U+2026,U+2030,U+2039-203A,U+2044,U+2074,U+20AC,U+2122,U+2212,U+FB01-FB02")
+_L2 = "U+0100-024F,U+0259,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2C60-2C7F,U+A720-A7FF,U+FB01-FB02"
+_M1 = ("U+0020-007E,U+00A0-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2020-2022,U+2026,U+2030,"
+       "U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+FB01-FB02")
+_M2 = ("U+0100-0101,U+0104-0130,U+0132-0151,U+0154-017F,U+018F,U+0192,U+01A0-01A1,U+01AF-01B0,U+01FA-01FF,U+0218-021B,U+0237,U+0259,"
+       "U+1E80-1E85,U+1E9E,U+20A1,U+20A4,U+20A6,U+20A8-20AA,U+20AD")
+YUZLER = (("Archivo", "archivo/archivo-dar-700.woff2", 700, "78%", None),
+          ("IBM Plex Sans", "ibm-plex-sans/IBMPlexSans-Regular-Latin1.woff2", 400, None, _L1),
+          ("IBM Plex Sans", "ibm-plex-sans/IBMPlexSans-Regular-Latin2.woff2", 400, None, _L2),
+          ("IBM Plex Sans", "ibm-plex-sans/IBMPlexSans-SemiBold-Latin1.woff2", 600, None, _L1),
+          ("IBM Plex Sans", "ibm-plex-sans/IBMPlexSans-SemiBold-Latin2.woff2", 600, None, _L2),
+          ("IBM Plex Mono", "ibm-plex-mono/IBMPlexMono-Regular-Latin1.woff2", 400, None, _M1),
+          ("IBM Plex Mono", "ibm-plex-mono/IBMPlexMono-Regular-Latin2.woff2", 400, None, _M2))
+
+
+def yazi_tipi_css():
+    eksik = [y for _, y, _, _, _ in YUZLER if not (DEPO / "assets" / "font" / y).is_file()]
+    if eksik:
+        raise FabrikaDurdu("fabrika: yazı tipi dosyası yok %s. YAZILMADI" % eksik)
+    return "".join('@font-face{font-family:"%s";src:url(/assets/font/%s) format("woff2");font-weight:%d;font-style:normal;%sfont-display:swap%s}'
+                   % (a, y, w, ("font-stretch:%s;" % s) if s else "", (";unicode-range:" + u) if u else "") for a, y, w, s, u in YUZLER)
+
+
 STIL_ID = "fabrika-robotlar-stil"
 STIL = re.compile(r'<style id="%s">.*?</style>' % STIL_ID, re.S)
 
@@ -308,7 +336,7 @@ def bolum_css():
     ("@media" → "@kullanıcı adı" yasak biçimi, npm test 19 Eki); kur_r sayfa.CSS'ten, yerleştirme yolu STIL_ID'li blokla."""
     js = bilesen_js()
     kullanilan = STATIK | calisma_sinif(js)
-    return ayikla_css(re.sub(r"\.cekmece(?![\w-])", "." + CEKMECE_SINIF, kapsam_css(BILESEN_CSS.read_text(encoding="utf-8"))), kullanilan) + "\n" + KALKAN
+    return yazi_tipi_css() + ayikla_css(re.sub(r"\.cekmece(?![\w-])", "." + CEKMECE_SINIF, kapsam_css(BILESEN_CSS.read_text(encoding="utf-8"))), kullanilan) + "\n" + KALKAN
 
 
 def bolum_html(bolum, kart=None):
@@ -462,6 +490,17 @@ def sina():
         hata.append("kırmızı DURMADI: /app kart eksik")
     except SystemExit:
         pass
+    # kırmızı 7: yazı tipi dosyası depoda yoksa bileşen stili basılmaz
+    global YUZLER
+    asil = YUZLER
+    YUZLER = asil + (("Archivo", "archivo/olmayan.woff2", 800, "78%", None),)
+    try:
+        yazi_tipi_css()
+        hata.append("kırmızı DURMADI: yazı tipi dosyası yok")
+    except SystemExit:
+        pass
+    finally:
+        YUZLER = asil
     # yeniden koşulabilirlik: iki kez yerleştirince tek bölüm
     for yer in SAYFALAR:
         d = (DEPO / yer).read_text(encoding="utf-8")
