@@ -192,8 +192,10 @@ def _dizinler(ad):
 
 # Kamu metni = sitenin yayındaki sayfalarının görünür metni. Günlük ve hareket sayfaları HARİÇ: onlar kayıttan basılır,
 # bir sızıntı kendi basıldığı sayfayla "kamu kelimesi" olup kendini aklayamaz. Yayın dışı klasörler (.vercelignore) de hariç.
-KAMU_HARIC = re.compile(r"^(?:node_modules|\.git|test|tools|supabase|docs|outputs|infra|n8n|geo/system-builder|(?:old/)?robots/[^/]+/log"
-                        r"|(?:old/)?robots/hareket)(?:/|$)")   # KA22: taşınan günlük sayfaları old/ altında da kayıt metnidir, kamu değil
+KAMU_HARIC = re.compile(r"^(?:node_modules|\.git|test|tools|supabase|docs|outputs|infra|n8n|geo/system-builder|_arsiv/old"
+                        r"|(?:old/)?robots/[^/]+/log|(?:old/)?robots/hareket)(?:/|$)")   # KA22: taşınan günlük sayfaları old/ altında da kayıt metnidir, kamu değil
+# KİKS §EI3 (19 Eki): eski /robots alt sayfaları _arsiv/old/ altında (yayınlanmaz) → kamu metni değil; sayılırsa içlerindeki kayıt
+#   adları "sitenin dili" sanılır ve ad iğnesi gevşer (ölçüldü: kur-log-kisa-ad 9 kırmızı)
 _KAMU = None
 # 5 Eki (#139 denetçi ✗, şef da92227b): aynı ilke sayfa İÇİNDEKİ kayıt bölgelerine de uygulanır. /robots'un kalıcı koşular bölümü
 # (sayfa.py KOK_ID "kalici") ve hareket bölümü (kur_hareket, id "hareket") kayıttan basılır: bir koşu özeti ("H9 EN etiketi 'sent'
