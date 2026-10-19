@@ -366,8 +366,10 @@ test("dispatchEmailBatch: kapıdan geçmeyen lead'e Gmail çağrısı 0 (sahte g
     giden.push(to);
     return { ok: true, status: 200, json: async () => ({ id: "g" + giden.length }), text: async () => "" };
   };
+  const UYUM = { legal_name: "Örnek Ltd.", mersis_no: "1", address: "İstanbul", contact_phone: "0212", unsub_base_url: "https://recla.app/ret" };
   const disp = derle(`${blokCikar("async function dispatchEmailBatch(").tam}\nreturn dispatchEmailBatch;`, {
-    uyumKaydiniAl: async () => ({}), iysKapisi: () => ({ gecer: true }), retVerdiMi: async () => false,
+    onayliEpostaAc: U.onayliEpostaAc,
+    uyumKaydiniAl: async () => UYUM, iysKapisi: () => ({ gecer: true }), retVerdiMi: async () => false,
     konuyaOnekEkle: (x) => x, ctaTazele: (m) => ({ degisti: false, metin: m }), appendCtaToBody: (b) => b,
     govdeyeImzaEkle: (b) => b, retTokenAl: async () => "t", refreshGoogleAccessTokenDetayli: async () => ({}),
     fetch: sahteFetch, partiOnayIzni: (r) => r.data[0],
@@ -375,7 +377,7 @@ test("dispatchEmailBatch: kapıdan geçmeyen lead'e Gmail çağrısı 0 (sahte g
   const vt = sahteVt({
     leads: GONDERIM_LEADS,
     batch_leads: GONDERIM_LEADS.map((l) => ({ batch_id: "B1", lead_id: l.id })),
-    messages: GONDERIM_LEADS.map((l) => ({ id: "M-" + l.id, batch_id: "B1", lead_id: l.id, direction: "out", status: "pending", content: "Merhaba" })),
+    messages: GONDERIM_LEADS.map((l) => ({ id: "M-" + l.id, batch_id: "B1", lead_id: l.id, direction: "out", status: "pending", content: U.onayaHazirEposta("Konu", "Merhaba", UYUM) })),
   });
   const kanal = { id: "C1", active: true, status: "connected", credentials: { access_token: "x" }, created_at: new Date().toISOString() };
   const r = await disp(vt.admin, { id: "B1" }, kanal, { id: "O1" });

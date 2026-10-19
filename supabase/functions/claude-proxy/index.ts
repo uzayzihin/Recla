@@ -93,6 +93,9 @@ import {
   tekBulguKapisi,
   tekGozlemKapisi,
   yerTutuculariDoldur,
+  onayaHazirEposta,
+  onayaHazirMi,
+  onayliEpostaAc,
 } from "./uyum.js";
 
 /** owner_compliance satırını okur (yoksa null). Kapı ve imza bunu kullanır. */
@@ -2494,6 +2497,9 @@ async function executeReclaTool(
         const subjectRaw = String(input.subject ?? "").trim();
         const bodyRaw = String(input.body ?? "").trim();
         if (!subjectRaw || !bodyRaw) return { content: "subject ve body gerekli", isError: true };
+        // ⛔ §EP — onay ekranının göstereceği TAM metin: önekli konu + gövde (+CTA) + yasal ek (ret yer tutucusu).
+        const tekMetin = onayaHazirEposta(subjectRaw, appendCtaToBody(bodyRaw, ctx.owner), uyumSend);
+        if (!tekMetin) return { content: "⛔ Taslak yazılmadı — yasal kimlik (unvan · MERSİS · adres · telefon) yok. Ayarlar → Uyum.", isError: true };
 
         const sysIdTek = (ctx.owner as any)?.meta?.active_system_id || null;
         let kanal: any = null;
@@ -2531,7 +2537,7 @@ async function executeReclaTool(
           batch_id: tekParti.id,
           channel_id: kanal.id,
           direction: "out",
-          content: `Subject: ${subjectRaw}\n\n${bodyRaw}`,
+          content: tekMetin,
           status: "drafted",
         });
         return {
@@ -2895,15 +2901,24 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
           }
 
           const draftUyum = await uyumKaydiniAl(ctx.admin, ctx.owner.id);
-          const draftRetToken = await retTokenAl(ctx.admin, leadId);
           // ⭐ ÖZ-KANIT: mesajın kendisi ürünün demosudur — CTA'dan hemen önce
             // tek satır. İdempotent: model promptu izleyip yazdıysa dokunmaz.
             // Owner CTA'sından ÖNCE çalışır, yoksa satır yanlış yere düşer.
-            let draftGovde = govdeyeImzaEkle(appendCtaToBody(ozKanitEkle(kabulEdilenMetin), ctx.owner), draftUyum, draftRetToken);
-          draftGovde = draftGovde.replace(
-            /^Subject:\s*(.+?)(\r?\n)/,
-            (_m: string, k: string, nl: string) => `Subject: ${konuyaOnekEkle(k.trim())}${nl}`,
-          );
+          const ctaliMetin = appendCtaToBody(ozKanitEkle(kabulEdilenMetin), ctx.owner);
+          let draftGovde: string;
+          if (channelType === "email") {
+            // ⛔ §EP — yasal ek (imza + ret yer tutucusu) onaydan ÖNCE metne girer; dağıtıcı sonradan bir şey eklemez.
+            const km = /^Subject:\s*(.+?)\r?\n(?:\r?\n)?([\s\S]*)$/.exec(ctaliMetin);
+            const hazir = onayaHazirEposta(km ? km[1].trim() : `${lead.business_name ?? "İşletme"} — mesaj`, km ? km[2] : ctaliMetin, draftUyum);
+            if (!hazir) { skipped.push(`${lead.business_name ?? leadId}: yasal kimlik (Ayarlar → Uyum) yok — taslak yazılmadı`); continue; }
+            draftGovde = hazir;
+          } else {
+            draftGovde = govdeyeImzaEkle(ctaliMetin, draftUyum, await retTokenAl(ctx.admin, leadId));
+            draftGovde = draftGovde.replace(
+              /^Subject:\s*(.+?)(\r?\n)/,
+              (_m: string, k: string, nl: string) => `Subject: ${konuyaOnekEkle(k.trim())}${nl}`,
+            );
+          }
           drafts.push({
             owner_id: ctx.owner.id,
             system_id: (ctx.owner as any)?.meta?.active_system_id || null,
@@ -4693,38 +4708,24 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
     // Owner skipped this single message in the approval queue UI → don't send.
     if (msg.status === "failed") continue;
 
-    let subject = lead.business_name ? `${lead.business_name} — mesaj` : "Mesaj";
-    let bodyText = msg.content as string;
-    const subjMatch = bodyText.match(/^Subject:\s*(.+?)(?:\r?\n\r?\n|\r?\n)/);
-    if (subjMatch) {
-      subject = subjMatch[1].trim();
-      bodyText = bodyText.replace(/^Subject:\s*.+?(?:\r?\n\r?\n|\r?\n)/, "");
+    // ⛔ §EP — onaylı metin tam o hâliyle gider: konu öneki, gövde ve yasal ek (imza + ret bağlantısı) onaydan
+    // ÖNCE metindedir (onay ekranı tamamını gösterir, mühür tamamını kapsar). Gönderimde YALNIZ ret yer tutucusu
+    // alıcının bağlantısıyla doldurulur; CTA tazeleme/eki, imza eki, ürün fotoğrafı satırı onaydan sonra YOK.
+    // Biçim tutmazsa (eski taslak · yasal ek eksik · yer tutucu dışı fark) gönderim 0, metin yeniden onaylanır.
+    const acik = onayliEpostaAc(msg.content, uyumDisp, await retTokenAl(admin, lead.id));
+    if (!acik.gecer) {
+      errors.push(`${lead.business_name ?? "lead"}: gönderilmedi — ${acik.sebep}; metni Onay ekranında yeniden onayla`);
+      continue;
     }
-    subject = konuyaOnekEkle(subject); // m.8 — ticari nitelik konuda görünür
-    // ⭐ CTA TAZELİĞİ: draft günler önce yazılmış olabilir. Randevu önerisi
-    // GÖNDERİM ANINDA yeniden hesaplanır (+1 iş günü, 11:00) — geçmiş ya da
-    // çok yakın bir slot öneren mesaj "gerçekten bakmış biri" izlenimini yıkar.
-    // §EK(b): sahibin elle yazıp dokunduğu ileti (/owner/manual-send, meta.elle) tam o metinle gider:
-    // randevu tazeleme ve CTA eklemesi atlanır. Yasal kimlik + ret bağlantısı (m.8/2 · m.9/4) yine eklenir.
-    const elle = (msg as any).meta?.elle === true;
-    const ctaSonuc = elle ? { degisti: false, metin: bodyText, yeni: null } : ctaTazele(bodyText);
-    if (ctaSonuc.degisti) {
-      bodyText = ctaSonuc.metin;
-      console.log(`[dispatchEmail] CTA tazelendi → ${ctaSonuc.yeni} (lead ${lead.id})`);
-    }
-    // MONEY IN: eski draft'larda CTA olmayabilir + owner CTA sonradan değişmiş
-    // olabilir → her dispatch'te tekrar enjekte (idempotent — varsa atlar).
-    if (!elle) bodyText = appendCtaToBody(bodyText, owner);
-    // m.8/2 kimlik + m.9/4 ret bağlantısı — owner'ın KENDİ kimliğiyle.
-    bodyText = govdeyeImzaEkle(bodyText, uyumDisp, await retTokenAl(admin, lead.id));
+    const subject = acik.konu;
+    const bodyText = acik.govde;
 
     const fromAddr = channel.identifier || cred.user_email || "me";
     const subjEnc = `=?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`;
-    const photoUrl = owner?.product_photo_url || null;
     const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c] as string));
-    const plainBody = photoUrl ? `${bodyText.trimEnd()}\n\n📷 Ürün: ${photoUrl}` : bodyText;
+    const plainBody = bodyText;
     const htmlParas = bodyText.split(/\n{2,}/).map(p => `<p>${escHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
-    const htmlBody = `<!DOCTYPE html><html><body style="font-family:Inter,Arial,sans-serif;font-size:14px;line-height:1.5;color:#1a1714;">${htmlParas}${photoUrl ? `<p><img src="${photoUrl}" alt="Ürün" style="max-width:400px;border-radius:8px;display:block;margin:12px 0;"/></p>` : ""}</body></html>`;
+    const htmlBody = `<!DOCTYPE html><html><body style="font-family:Inter,Arial,sans-serif;font-size:14px;line-height:1.5;color:#1a1714;">${htmlParas}</body></html>`;
     const boundary = `recla-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     const raw = [
       `To: ${lead.email}`,
@@ -5237,7 +5238,9 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
             cmdReply = `Email kanalı bağlı değil. /pwa ile bağla.`;
           } else {
             // ⛔ WA komutu onay sayılmaz (0108): yalnız taslak parti + Onay ekranı bağlantısı; gönderim 0.
-            const { data: batch } = await admin.from("batches").insert({
+            // §EP: taslak onay ekranının göstereceği TAM metinle yazılır (önekli konu + gövde + yasal ek).
+            const waMetni = onayaHazirEposta(`${lead.business_name ?? "İşletme"} — mesaj`, content, await uyumKaydiniAl(admin, ownerByWa.id));
+            const { data: batch } = !waMetni ? { data: null } : await admin.from("batches").insert({
               owner_id: ownerByWa.id, system_id: sysIdMsg, channel_id: ch.id,
               name: `WA manuel: ${(lead.business_name || lead.email).slice(0, 40)}`,
               status: "awaiting_approval",
@@ -5247,11 +5250,11 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
               await admin.from("messages").insert({
                 owner_id: ownerByWa.id, system_id: sysIdMsg, lead_id: lead.id,
                 batch_id: batch.id, channel_id: ch.id,
-                direction: "out", content, status: "drafted",
+                direction: "out", content: waMetni, status: "drafted",
               });
               cmdReply = `📝 #${sid} ${lead.business_name} — taslak onay kuyruğunda. GÖNDERİLMEDİ. Göndermek için Onay ekranında dokun: ${ONAY_EKRANI_ADRESI}`;
             } else {
-              cmdReply = "Batch oluşturulamadı.";
+              cmdReply = !waMetni ? "Taslak yazılmadı — yasal kimlik (Ayarlar → Uyum) yok." : "Batch oluşturulamadı.";
             }
           }
         }
@@ -6292,9 +6295,12 @@ Deno.serve(async (req) => {
           }
           if (txt && txt.length > 20) {
             // Taslak + batch_leads bağı birlikte (gönderim döngüsü batch_leads'ten okur).
+            // ⛔ §EP — konu + yasal ek onaydan ÖNCE metinde (dağıtıcı sonradan eklemez).
+            const takipMetni = onayaHazirEposta(`${l.business_name ?? "İşletme"} — mesaj`, txt, await uyumKaydiniAl(admin, o.id));
+            if (!takipMetni) { yazimHatasi.push("yasal kimlik yok — taslak yazılmadı"); continue; }
             const yazim = await takipTaslagiYaz(admin, {
               ownerId: o.id, systemId: sysIdNow, leadId: l.id,
-              channelId: emailChan.id, batchId: batch.id, icerik: txt,
+              channelId: emailChan.id, batchId: batch.id, icerik: takipMetni,
             });
             if (yazim.ok) drafts++;
             else yazimHatasi.push(yazim.hata);
@@ -6647,10 +6653,6 @@ Deno.serve(async (req) => {
       if (!leadId || !content) return err("lead_id and content required", 400);
       const maxLen = reqChannel === "whatsapp" ? 4000 : (reqChannel === "instagram" ? 1000 : 4000);
       if (content.length > maxLen) return err(`content too long (max ${maxLen})`, 400);
-      // ⛔ §EK — dokunuş tam ekranda görülen metni gönderir: ekranın mührü bu metnin mührüyle aynı olmalı,
-      // açık "gönder" eylemi olmalı. Değilse taslak da açılmaz, gönderim 0.
-      const elleKapi = elleGonderimKapisi({ eylem: body?.eylem, muhur: body?.muhur }, await metinMuhru(content));
-      if (!elleKapi.gecer) return err(`gönderilmedi — ${elleKapi.sebep} (ekranda görülen metin + Gönder dokunuşu gerekir)`, elleKapi.durum);
 
       const { data: lead } = await admin.from("leads")
         .select("id, email, phone, whatsapp, business_name, status")
@@ -6677,6 +6679,24 @@ Deno.serve(async (req) => {
       if (!channel) return err(`${reqChannel} kanalı yok — Ayarlar → ${reqChannel} bağla`, 400);
       if (channel.status !== "connected" || channel.active === false) {
         return err(`${reqChannel} kanalı bağlı/aktif değil`, 400);
+      }
+      const elleUyum = reqChannel === "email" ? await uyumKaydiniAl(admin, o.id) : null;
+      // §EP önizleme: e-postanın onay penceresinde gösterilecek TAM metni (önekli konu + yazılan gövde + yasal imza +
+      // ret yer tutucusu) sunucu kurar; ekran bunu aynen gösterir ve mühürler. Yazım 0, gönderim 0.
+      if (body?.onizleme === true) {
+        if (reqChannel !== "email") return json({ metin: content });
+        const metin = onayaHazirEposta(`${lead.business_name ?? "İşletme"} — mesaj`, content, elleUyum);
+        if (!metin) return err("yasal kimlik (Ayarlar → Uyum) yok — e-posta gönderilemez", 400);
+        return json({ metin });
+      }
+      // ⛔ §EK — dokunuş tam ekranda görülen metni gönderir: ekranın mührü bu metnin mührüyle aynı olmalı,
+      // açık "gönder" eylemi olmalı. Değilse taslak da açılmaz, gönderim 0.
+      const elleKapi = elleGonderimKapisi({ eylem: body?.eylem, muhur: body?.muhur }, await metinMuhru(content));
+      if (!elleKapi.gecer) return err(`gönderilmedi — ${elleKapi.sebep} (ekranda görülen metin + Gönder dokunuşu gerekir)`, elleKapi.durum);
+      // ⛔ §EP — e-posta metni onaya hazır olmalı: önekli konu + gövde + yasal ek (ret yer tutucusu) ekranda görüldüğü gibi.
+      if (reqChannel === "email") {
+        const hazir = onayaHazirMi(content, elleUyum);
+        if (!hazir.gecer) return err(`gönderilmedi — ${(hazir as any).sebep} (yasal imza ve ret bağlantısı onay penceresinde görünmeli)`, 400);
       }
 
       // Mini batch oluştur (sadece audit + dispatcher tutarlılığı için)
@@ -7094,9 +7114,12 @@ Deno.serve(async (req) => {
               }
               if (txt && txt.length > 20) {
                 // Taslak + batch_leads bağı birlikte (gönderim döngüsü batch_leads'ten okur).
+                // ⛔ §EP — konu + yasal ek onaydan ÖNCE metinde (dağıtıcı sonradan eklemez).
+                const takipMetni = onayaHazirEposta(`${l.business_name ?? "İşletme"} — mesaj`, txt, await uyumKaydiniAl(admin, o.id));
+                if (!takipMetni) { yazimHatasi.push("yasal kimlik yok — taslak yazılmadı"); continue; }
                 const yazim = await takipTaslagiYaz(admin, {
                   ownerId: o.id, systemId: sysIdSched, leadId: l.id,
-                  channelId: emailChan.id, batchId: batch.id, icerik: txt,
+                  channelId: emailChan.id, batchId: batch.id, icerik: takipMetni,
                 });
                 if (yazim.ok) drafts++;
                 else yazimHatasi.push(yazim.hata);

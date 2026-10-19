@@ -107,7 +107,7 @@ export function retLinki(compliance, token) {
  * @param {object} compliance owner_compliance satırı
  * @param {string} token lead'e özel ret token'ı
  */
-export function imzaBlogu(compliance, token) {
+export function imzaBlogu(compliance, token, { yerTutucu = false } = {}) {
   if (!compliance) return null;
   const s = [];
   // İmza unvanla başlar; ayraç satırı yok (görünen metinde em dash yok).
@@ -121,8 +121,50 @@ export function imzaBlogu(compliance, token) {
   if (tel) s.push(`Tel: ${tel}`);
   s.push("");
   s.push("Bu ileti ticari elektronik iletidir.");
-  s.push(`Listeden çıkmak için: ${retLinki(compliance, token)}`);
+  s.push(`Listeden çıkmak için: ${yerTutucu ? RET_YER_TUTUCU : retLinki(compliance, token)}`);
   return s.filter((x) => x !== null && x !== undefined).join("\n");
+}
+
+// ── KİKS §EP · yasal ek onaydan ÖNCE metne girer, gönderimde yalnız ret bağlantısı doldurulur ─────────
+// Onay penceresi gövde + yasal imza + ret bağlantısını TAM gösterir ve mühür tam metni kapsar. Ret bağlantısı
+// alıcıya özel anahtar taşıdığı için ekranda ve mühürde bu sabit yer tutucu durur; gönderimde YALNIZ o doldurulur.
+export const RET_YER_TUTUCU = "[kişiye özel ret bağlantısı]";
+
+/**
+ * Onaya hazır e-posta metni (taslak anı): "Subject: <önekli konu>\n\n<gövde>\n\n<yer tutuculu yasal ek>".
+ * Uyum kaydı (yasal kimlik) yoksa null: yasal eksiz taslak gönderilemez (İYS).
+ */
+export function onayaHazirEposta(konu, govde, compliance) {
+  const blok = imzaBlogu(compliance, null, { yerTutucu: true });
+  if (!blok) return null;
+  const g = String(govde ?? "").trim();
+  return `Subject: ${konuyaOnekEkle(konu)}\n\n${g}\n\n${blok}`;
+}
+
+/**
+ * Onaylı metni gönderime açar (gönderim anı). Tek izinli fark: yer tutucu → alıcının ret bağlantısı.
+ * Konu satırı yok · konu öneki yok · yasal kimlik yok · yasal ek metnin sonunda birebir değil · yer tutucu
+ * tam bir kez değil · ret anahtarı yok → gönderim 0. Varsayılan RET.
+ * @returns {{gecer:true, konu:string, govde:string} | {gecer:false, sebep:string}}
+ */
+export function onayliEpostaAc(icerik, compliance, token) {
+  const m = /^Subject: ([^\r\n]+)\r?\n\r?\n([\s\S]*)$/.exec(String(icerik ?? ""));
+  if (!m) return { gecer: false, sebep: "konu_yok" };
+  const konu = m[1];
+  if (konuyaOnekEkle(konu) !== konu) return { gecer: false, sebep: "konu_oneki_yok" };
+  const blok = imzaBlogu(compliance, null, { yerTutucu: true });
+  if (!blok) return { gecer: false, sebep: "yasal_kimlik_yok" };
+  const govde = m[2];
+  if (!govde.endsWith(`\n\n${blok}`)) return { gecer: false, sebep: "yasal_ek_yok" };
+  if (String(icerik).split(RET_YER_TUTUCU).length !== 2) return { gecer: false, sebep: "yer_tutucu_sayisi" };
+  if (!token || typeof token !== "string") return { gecer: false, sebep: "ret_baglantisi_yok" };
+  return { gecer: true, konu, govde: govde.replace(RET_YER_TUTUCU, retLinki(compliance, token)) };
+}
+
+/** Metin onaya hazır mı (gönderimde açılabilir mi)? Ret anahtarı olmadan biçimi sınar. */
+export function onayaHazirMi(icerik, compliance) {
+  const r = onayliEpostaAc(icerik, compliance, "-");
+  return r.gecer ? { gecer: true } : r;
 }
 
 /** Gövdeye imzayı ekler (zaten varsa tekrar etmez). */
@@ -161,7 +203,9 @@ const YER_TUTUCU_KALIPLARI = [
 
 /** Ret linkini yanlışlıkla yakalamamak için maskele (içinde köşeli parantez yok ama URL güvenliği). */
 function urlleriMaskele(m) {
-  return String(m ?? "").replace(/https?:\/\/\S+/g, (u) => "\u0000".repeat(u.length));
+  // §EP: onaylı metindeki sabit ret yer tutucusu doldurulmamış şablon artığı değildir.
+  return String(m ?? "").split(RET_YER_TUTUCU).join("\u0000".repeat(RET_YER_TUTUCU.length))
+    .replace(/https?:\/\/\S+/g, (u) => "\u0000".repeat(u.length));
 }
 
 /**
