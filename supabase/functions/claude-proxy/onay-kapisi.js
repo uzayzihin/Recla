@@ -66,7 +66,9 @@ export const TEK_EPOSTA_PARTI_ONEKI = "Tek e-posta · yalnız onay ekranı ·";
 // ── 0108 · Parti onayı: tek kanıt approvals, gönderim öncesi metin kapısı ──────
 // Onay = sahibin Onay ekranındaki açık dokunuşu (parti_onay_ver, sahibin oturumu). Sohbetten ya da WA
 // mesajından gelen komut yalnız taslak kurar; bu bağlantıyı döndürür.
-export const ONAY_EKRANI_ADRESI = "https://recla.app/app/uygulama/onay";
+// Adres kabuğun kendi Onay görünümü (/app#onay, KİKS §EH2 · PR #208). Kabuk görünümü canlıda yokken bu adres
+// eski ekrana değil boş sekmeye gider: test/onay-adres.test.mjs #208 gelmeden kırmızıdır (sıra kapısı).
+export const ONAY_EKRANI_ADRESI = "https://recla.app/app#onay";
 
 /**
  * parti_onay_gecerli RPC cevabını kapı kararına çevirir. Varsayılan RET: hata, boş, izin≠true → gönderim 0.
