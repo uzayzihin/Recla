@@ -68,21 +68,47 @@ test('2 kırmızı · metin bir harf değişirse ya da örnek çağrı yerinden 
   assert.ok(setSorunlari(ust).some((x) => /M2: örnek çağrı/.test(x)));
 });
 
-// --- 3 · kamu süzgeci (görünür metin) -------------------------------------------------------------------------------------------
+// --- 3 · kamu süzgeci (görünür metin) · KİKS §EN5 kırmızı seti -----------------------------------------------------------------
+// Ham kimlik · kaynak başlığı · 6+ kelimelik kaynak alıntısı (§EM4/§EE2/§EL4) + fiyat/para + ders/uzman adı → RET.
+// Kaynak haritası depoda: tools/kur/cevap-dayanak.json (kimlik → klasör yolu → alıntılar); CI'da da okunur.
+const DAYANAK = JSON.parse(oku('tools/kur/cevap-dayanak.json')).kimlikler;
+const KIMLIK = new Set(Object.entries(DAYANAK).flatMap(([k, v]) => [k, v.tam_kimlik].filter(Boolean)));
+const kelimeler = (x) => (x.toLocaleLowerCase('en').match(/[\p{L}\p{N}']+/gu) || []);
+const BASLIK = [...new Set(Object.values(DAYANAK).flatMap((v) => (v.klasor || '').split('/').slice(-3)))]
+  .map((b) => b.replace(/^\(\d+\)\s*|^\d+\.\s*/, '').trim()).filter((b) => kelimeler(b).length >= 2 && !/^(AI Automation|Live-Captions&Screens)$/i.test(b));
+const ALTI = new Set(Object.values(DAYANAK).flatMap((v) => (v.alinti || []).flatMap((a) => {
+  const w = kelimeler(a.metin || ''); return w.length < 6 ? [] : w.slice(0, w.length - 5).map((_, i) => w.slice(i, i + 6).join(' '));
+})));
 export function kamuSorunlari(h) {
-  const t = coz(ana(h).replace(/<script[\s\S]*?<\/script>/g, '')), s = [];
-  if (/\b0[0-9A-Z]{7}\b|kareler-ocr|ALTYAZI|\.vtt\b/.test(t)) s.push('kaynak kimliği');
-  if (/(^|[^\p{L}])(ders|dersi|dersin|dersler\p{L}*|uzman\p{L}*)([^\p{L}]|$)/iu.test(t)) s.push('ders/uzman');
-  if (/\d[\d.,]*\s*(₺|TL|USD|\$|€)|(^|[^\p{L}])fiyat/iu.test(t)) s.push('fiyat');
+  const t = coz(ana(h).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ')), s = [];
+  const jeton = t.match(/[A-Za-z0-9]+/g) || [];
+  if (jeton.some((x) => KIMLIK.has(x))
+    || jeton.some((x) => /^[0-9A-HJKMNP-TV-Z]{26}$/.test(x))                                         // 26 harfli ham kimlik (ULID)
+    || jeton.some((x) => x.length === 8 && /\d/.test(x) && /[a-z]/.test(x) && /[A-Z]/.test(x))       // 8 harfli karışık ham kimlik
+    || /kareler-ocr|ALTYAZI|\.vtt(?![\p{L}])/u.test(t)) s.push('ham kimlik');
+  const kucuk = t.toLocaleLowerCase('en');
+  if (BASLIK.some((b) => kucuk.includes(b.toLocaleLowerCase('en')))) s.push('kaynak başlığı');
+  const w = kelimeler(t);
+  if (w.some((_, i) => i + 6 <= w.length && ALTI.has(w.slice(i, i + 6).join(' ')))) s.push('6+ kelime alıntı');
+  if (/\d[\d.,]*\s*(₺|TL|USD|EUR|\$|€)|(^|[^\p{L}])(lira|dolar|euro|fiyat|ücret)\p{L}*/iu.test(t)) s.push('fiyat/para');
+  if (/(^|[^\p{L}])(ders|uzman|kampüs|kampus|campus|lesson|course|masters|trw)\p{L}*|real world/iu.test(t)) s.push('ders/uzman adı');
   if (/@(?!recla\.app)[\w.-]+\.\w+/.test(t)) s.push('kişisel e-posta');
   return s;
 }
-test('3 · görünür metinde kaynak kimliği · ders/uzman · fiyat · kişisel e-posta 0', () => assert.deepEqual(kamuSorunlari(SAYFA), []));
-test('3 kırmızı · kaynak kimliği, ders ya da fiyat sızarsa RET', () => {
+test('3 · görünür metinde §EN5 seti 0 (ham kimlik · kaynak başlığı · 6+ kelime alıntı · fiyat/para · ders/uzman · kişisel e-posta)', () => {
+  assert.ok(KIMLIK.size > 0 && BASLIK.length > 0 && ALTI.size > 0, 'kaynak haritası boş');
+  assert.deepEqual(kamuSorunlari(SAYFA), []);
+});
+test('3 kırmızı · §EN5 seti ve denetçi mutantları (XWobK9US · 26 harf · lira/dolar · dersten) RET; 5 kelimelik alıntı geçer', () => {
   const k = (x) => kamuSorunlari(SAYFA.replace('<h2 id="d-eylem">Tek eylem</h2>', `<h2 id="d-eylem">Tek eylem</h2><p>${x}</p>`));
-  assert.deepEqual(k('kaynak 01M2JG0G'), ['kaynak kimliği']);
-  assert.deepEqual(k('bu dersin sözü'), ['ders/uzman']);
-  assert.deepEqual(k('aylık 5.000 ₺'), ['fiyat']);
+  const ornek = Object.values(DAYANAK).find((v) => kelimeler(v.alinti?.[0]?.metin || '').length >= 7);
+  const ad = BASLIK.find((b) => kelimeler(b).length >= 3) || BASLIK[0];
+  for (const [x, bek] of [['kaynak XWobK9US', 'ham kimlik'], ['iz 01M2JG0GSFXP8C8MCFX5BVW9QR', 'ham kimlik'], ['kod aB3dE5gH burada', 'ham kimlik'],
+    ['bkz. kareler-ocr satırı', 'ham kimlik'], [ad, 'kaynak başlığı'], [kelimeler(ornek.alinti[0].metin).slice(0, 6).join(' '), '6+ kelime alıntı'],
+    ['aylık 5.000 ₺', 'fiyat/para'], ['yalnız 200 lira', 'fiyat/para'], ['on beş dolar', 'fiyat/para'], ['dersten gelir', 'ders/uzman adı'],
+    ['uzmanın sözü', 'ders/uzman adı'], ['the lesson says', 'ders/uzman adı']]) assert.ok(k(x).includes(bek), `${x} → ${k(x)}`);
+  assert.deepEqual(k(kelimeler(ornek.alinti[0].metin).slice(0, 5).join(' ')).filter((x) => x === '6+ kelime alıntı'), []);
+  assert.deepEqual(k('JSON-RPC 2.0 · OpenAPI 3.1 · recla_robot_sayac'), []);   // teknik adlar kimlik sayılmaz
 });
 
 // --- 4 · görünür iç adresler depoda -----------------------------------------------------------------------------------------------
