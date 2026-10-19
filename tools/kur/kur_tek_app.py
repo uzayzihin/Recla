@@ -15,6 +15,7 @@
 # Tekrar koşturulabilir: <head> (palet · rc-proto · beyin katmanları) BUGÜNKÜ dosyadan, React gövdesi TABAN commit'inden alınır.
 # TABAN = ADIM 2 sonu (104ccb0). Gövdeyi başka bir üretici değiştirirse TABAN güncellenir.
 # python3 tools/kur/kur_tek_app.py [--sina] [--surum SHA "29 Eyl 07:10"]
+# KİKS §EJ (19 Eki): kabuk için EMEKLİ, dondurulmuş (yalnız kırık onarımı). app/index.html'e yazmaz; F5 "müşteri → aday" düştü; kapılar testte.
 import json, pathlib, re, subprocess, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -898,11 +899,9 @@ def uyum_yamala(y):
         y.s = y.s.replace(a, b)
 
 
-# F5 (2 Eki · şef fark listesi · T18 "musteri demicez"): /app'in bütün metninde "müşteri" 0. Kelime tools/kur/f5_kelime.json'dan
-#   (kaynak: AD-TABLOSU-SONUC client → iş ortağı · prospect → aday · client'ın alıcısı → alıcı/gelenler [TÜRETİLDİ]); önce özel ifadeler, kalan
-#   her biçim aday'a ekiyle çevrilir; bilinmeyen ek basımı durdurur.
+# F5 kural tablosu yer tutucusu + F14 ("ders" → Kaynak İzi). KİKS §EJ2 (19 Eki): F5'in "müşteri → aday" çevirisi DÜŞTÜ (§EC1: kavramın
+#   kamu adı "müşteri"); f5_kelime.json okunmaz. Ad geçmişle uyum için kaldı. Eski çeviri: git geçmişi (1b1bd160 ve öncesi).
 def musterisiz(s, tam=True):
-    j = json.loads((K / 'tools/kur/f5_kelime.json').read_text())
     if tam:  # onarım turu 2: Kurallar görüntüsü satır satır anlam tablosundan (tools/kur/f5_kurallar.json); tablo motor kopyasının sha'sına bağlı
         kt = json.loads((K / 'tools/kur/f5_kurallar.json').read_text()); mk = json.loads((K / 'prototip/motor-kurallari.json').read_text())
         if kt['motor_sha256'] != mk.get('sha256'): sys.exit('F5: motor-kurallari.json değişmiş, f5_kurallar.json yeniden karar ister')
@@ -910,20 +909,6 @@ def musterisiz(s, tam=True):
         for x in kt['satirlar']: t.setdefault(str(x['satir']), []).append([x['alan'], x['kaynak_kelime'], x['yeni_kelime']])
         if s.count('__F5_KURAL__') != 1: sys.exit('F5: __F5_KURAL__ yer tutucusu 1 değil')
         s = s.replace('__F5_KURAL__', json.dumps({'sha': kt['motor_sha256'], 't': t}, ensure_ascii=True, separators=(',', ':')))
-    for a, b in j['ozel']:
-        if a not in s and tam: sys.exit(f'F5 EŞLEŞME 0: {a!r}')
-        s = s.replace(a, b)
-    def cevir(m):
-        ek = m.group(2)
-        if ek not in j['ek']: sys.exit(f'F5 bilinmeyen ek: {m.group(0)!r}')
-        return ('A' if m.group(1) == 'M' else 'a') + 'day' + j['ek'][ek]
-    s = re.sub(r'([Mm])üşteri(\w*)', cevir, s)
-    def buyuk(m):  # büyük harf (denetçi B12: "§9 MÜŞTERİ BULMA"): ADAY + ekin büyüğü
-        ek = m.group(1).replace('İ', 'i').replace('I', 'ı').lower()
-        if ek not in j['ek']: sys.exit(f'F5 bilinmeyen büyük ek: {m.group(0)!r}')
-        return 'ADAY' + j['ek'][ek].replace('ı', 'I').upper()
-    s = re.sub(r'MÜŞTERİ(\w*)', buyuk, s)
-    assert 'üşteri' not in s and 'ÜŞTERİ' not in s and not re.search(r'(?i)m[üu]şt(?![a-zçğıöşü])', s)  # kesik kök de (C3)
     if not tam: return s
     # F14 (2 Eki · kullanıcı 28 Eyl 17:14 "Kaynak İzi diyecek ders tabiri yerine"): /app'in görünen metninde "ders" 0. Örnek işlerdeki kurs
     #   anlamı (özel ders işi) da "oturum" olur; kaynak anlamı DERS_YAMA'da Kaynak izi oldu.
@@ -1337,7 +1322,9 @@ def kur(kampus):
     if kalan: sys.exit(f'GİZLİLİK: iz kaldı {kalan}')
     if re.search(r'ParaTabaka|paraAc|yolSec|TOKEN_YOK', tam):
         sys.exit('KİKS §DL4: /app yol seçim paneli basılmaz (taban gövdesi paneli taşıyor); /app/index.html yazılmadı')
-    (K / 'app/index.html').write_text(tam)
+    # KİKS §EJ1 · §EJ2 (19 Eki): kabuğun tek kaynağı depodaki app/index.html; üretici kabuğu artık yazmaz (bugünkü kabuğu basamıyor: başlık ·
+    #   A20 · gizlilik kapılarında duruyordu, ara çıktı 939 satır farklı). Kapılar test/app-kabuk-uretici.test.mjs'te app/index.html üzerinde koşar.
+    sys.exit('KİKS §EJ2: /app kabuğunun tek kaynağı app/index.html; kur_tek_app.py yazmaz (app/index.html değişmedi)')
 
 
 # ── Gezin haritası (/prototip/serit.js): /app A·B·C ekranları, kullanıcının adlarıyla ──
@@ -1353,7 +1340,6 @@ def serit(surum=None):
     v = json.loads(VERI.search(yapi.read_text()).group(1))
     a = [list(x) for x in v['harita']['app'][0][1]]
     a = [x for x in a if x[1] != 'a-sohbetler']
-    for x in a: x[0] = musterisiz(x[0], False) if 'üşteri' in x[0] else x[0]  # F5: Gezin haritasında da "müşteri" 0 (Müşteriler → Adaylar)
     i = next(j for j, x in enumerate(a) if x[1] == 'a-konusma')
     if not any(x[1] == 'a-aktifisler' for x in a): a.insert(i + 1, ['Aktif İşler', 'a-aktifisler'])
     if not any(x[1] == 'a-sistemsec' for x in a):
