@@ -43,7 +43,7 @@ Ders (06) yerel:22 ve devamı: Gmail API · Drive API · People API etkinleştir
 | Kart | Parça | Canlı iz |
 |---|---|---|
 | A073 AI automated outreach system | paketin tamamı (yapılandırma → takvim → izleme → bildirim) | (03) yerel:4 · (04) yerel:82 |
-| A078 research system | ████ canlı derste ayrı araştırma akışı yok; Codex siteyi tarayıcıda açıp inceler ((05)). Değişkenler (`page · website_problem · …`) şablonda yer tutucu | (05) yerel (site inceleme) |
+| A078 research system | ████ canlı derste ayrı araştırma akışı yok; Codex siteyi tarayıcıda açıp inceler. Değişkenler (`page · website_problem · …`) şablonda yer tutucu | (05) yerel:91 |
 | A080 outreach system | `takvim` + gönderim (kapalı) | (05) yerel:37 · :52 |
-| A082 notification system | `nabiz` + `bildirim` | (04) yerel:82 |
+| A082 notification system | `nabiz` + `bildirim` | (04) yerel:82 · :85 · (03) yerel:442 |
 | A059 · A062 · A070 · A071 · A114 | takvim · cevapta durma · son takip · (evet akışı ve nurture/close insan + SM metni) | numaralı canlı dersler |
