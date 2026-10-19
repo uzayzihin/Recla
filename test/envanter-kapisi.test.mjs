@@ -159,7 +159,7 @@ export function sabit_sorunlari(kaynaklar) {
 const DOSYALAR = dosyalar();
 const ICERIK = Object.fromEntries(DOSYALAR.map((f) => [f, oku(f)]));
 // KA22: taşınan sayfa old/<ad> anahtarıyla taranır; kırmızı örnekler ve kapsam sınaması eski adı bu çözücüyle bulur
-const A = (f) => (f in ICERIK ? f : `old/${f}`);
+const A = (f) => (f in ICERIK ? f : k22Eski(f));   // EK 14: robots.html → _arsiv/old/robots.html
 const KAYNAK = Object.fromEntries(readdirSync(path.join(KOK, k22Eski('tools/kur'))).filter((f) => f.endsWith('.py'))
   .map((f) => [`tools/kur/${f}`, oku(`tools/kur/${f}`)]));
 

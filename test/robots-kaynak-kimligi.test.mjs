@@ -223,7 +223,7 @@ b = next(K._baglam(h, m.start()) for f, h in yayin for m in K.CIP_HER.finditer(h
 ikiz = ("ikiz.html", "<p>" + b + ' <code class="k">XWobK9US</code></p>')
 kirmizi = [len(K.baglam_coz(sayfalar=yayin + [ikiz])), len(K.baglam_coz(sayfalar=yayin + [ikiz], pencere=12))]
 # ham kaynaklar (gizlenen) yayında olsaydı: denetçi r6 pencere yolu
-ham = [(x, (K.DEPO / x).read_text(encoding="utf-8")) for x in K._yayin_html(K.DEPO)]
+ham = [(x, (K.DEPO / x).read_text(encoding="utf-8")) for x in K._yayin_html(K.DEPO) + ["_arsiv/old/robots.html"]]   # EK 14: eski /robots 20 Eki'ye dek yayındaydı
 print(json.dumps([simdi, kirmizi, len(K.baglam_coz(sayfalar=ham, pencere=12))]))`;
   const r = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8', timeout: 300000 });
   assert.equal(r.status, 0, r.stderr);
