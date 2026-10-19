@@ -24,6 +24,22 @@
 4. **Cevap izleme** `m3.py nabiz` saatlik ((04) yerel:82): cevap gelince kalan takipler durur (A062), otomatik cevap ayrı sayılır. Pasifte yalnız `--kuru` (sabitlenmiş gelen kutusu).
 5. **Bildirim**: cevap geldi · son takipten sonra cevapsız → "telefonla ara" (telefon yalnız bunun için, (03) yerel:442). Pasifte `bildirim` tablosunda kuyrukta, gönderilmez.
 
+## Gönderici (KİLİTLİ · `bin/gonderici.py`)
+Canlı tarif: Gmail API ile pitch + 3 takip **aynı thread'de** ((05) yerel:121-124 · (06) yerel:22), 3-2-2 takvim. Takipler `threadId` + `In-Reply-To`/`References` = pitch Message-ID ile gider; dizinin bir adımı kurulamıyorsa (eksik değişken) pitch de kuyruğa girmez.
+Kilit katmanları, sırayla (her biri tek başına RET; testte tek tek kaldırılıp sınanır):
+1. `PAKET_PASIF = True` (kod sabiti). Açılış = bu satırı değiştiren ayrı fiş + PR + The Reader "evet".
+2. `_recla_acik` true değil.
+3. `test_mode` true.
+4. OAuth jetonu ortamda yok (`M3_GOOGLE_OAUTH_TOKEN_JSON`).
+Ağ modülü yalnız `_gmail_cagir` içinde, dört kilitten sonra yüklenir. `m3.py gonder --kuru` sentetik şablonla (`test-veri/sablon-kuru.json`) kuyruğu kurar: ağ 0, yazma 0. Jeton yenileme ve canlı çağrı **canlıda sınanmadı** (████ açılış fişi).
+
+## Sunucu dağıtım notu (yerel bellek + saatlik nabız · DKS §DP3 · §CZ · §CV1)
+- **Yer:** iş ortağının kendi bulut sunucusu, tek kod paketinin (Docker Compose) bir parçası. Mac'te koşmaz; iş ortağının bilgisayarı yok, telefon yalnız ekran (/app).
+- **Yerel bellek:** SQLite dosyası `$M3_VERI_DIZINI/m3.db` (kalıcı birim, kapsayıcı yeniden kurulunca silinmez). Yedek ve saklama süresi [RESMİ] avukat (§CC2).
+- **Saatlik nabız:** sunucuda zamanlayıcı (kapsayıcı içi cron ya da paketin zamanlayıcısı) `reply_check_interval_minutes` (60) ile `m3.py nabiz` koşar; iş saati dışında da cevap okur, bildirim iş saatinde gider [TÜRETİLDİ]. **Pasifte zamanlayıcı kurulmaz.**
+- **Sırlar:** OAuth istemci ve jeton JSON'u sunucunun sır kasasında, ortam değişkeniyle (`M3_GOOGLE_OAUTH_CLIENT_JSON` · `M3_GOOGLE_OAUTH_TOKEN_JSON`); dosyaya ve depoya yazılmaz.
+- **Codex:** derste inşa aracı; sunucuda çalışma anında yok.
+
 ### Takvim çelişkisi (DKS §DP5)
 A059 "Written First Cadence" gün 1/3/5/7 (kayıt 28 Şub 2026) ↔ (07) AI Outreach 3-2-2 gün (kayıt 21 Eyl 2026). **Yeni olan uygulanır: 3-2-2.** A059 bilgi olarak kartta kalır.
 

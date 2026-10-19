@@ -126,3 +126,82 @@ test('kişi verisi 0: paketteki e-postalar yalnız .example alan adı ya da §CC
     }
   }
 });
+
+// ── EK 2: gönderici modülü (KİLİTLİ) ──
+const GON = path.join(PAKET, 'bin', 'gonderici.py');
+const KURU_C = configYaz('kuru-gonderen', { sender_email: 'outreach@recla-kuru.example', sender_name: 'Kuru' });
+const GDB = path.join(gecici, 'gonder.db');
+
+test('gönderici kuru: pitch + 3 takip aynı thread, In-Reply-To = pitch; eksik değişkenli dizi hiç kuyruğa girmez', () => {
+  kos('ice-al', '--config', KURU_C, '--csv', path.join(PAKET, 'test-veri', 'leads-kuru.csv'), '--db', GDB);
+  kos('takvim', '--config', KURU_C, '--db', GDB, '--baslangic', '2026-10-22T09:00:00');
+  const r = kos('gonder', '--config', KURU_C, '--db', GDB, '--kuru', '--sablon', path.join(PAKET, 'test-veri', 'sablon-kuru.json'));
+  assert.equal(r.kod, 0, r.hata);
+  assert.equal(r.json.gonderilen, 0);
+  const [a, b] = r.json.kuru;
+  assert.deepEqual(a.dizi.map((x) => x.adim), ['pitch', 'fu1', 'fu2', 'fu3']);
+  assert.equal(a.dizi[0].thread, '(yeni)');
+  assert.ok(a.dizi.slice(1).every((x) => x.thread === a.dizi[1].thread && x.thread !== '(yeni)'), 'takipler aynı thread');
+  assert.ok(a.dizi.slice(1).every((x) => x.in_reply_to_pitch === true && x.konu === `Re: ${a.dizi[0].konu}`));
+  assert.deepEqual(b.dizi, []);
+  assert.deepEqual(b.atlanan, { adim: 'fu3', eksik: ['position'] });
+});
+
+test('gönderici: yer tutucu şablonla kuru kuyruk RET; kuru değilse kilit RET (paket_pasif)', () => {
+  const s = kos('gonder', '--config', KURU_C, '--db', GDB, '--kuru');
+  assert.equal(s.kod, 2);
+  assert.ok(s.json.RET.includes('yer_tutucu:copy_SM_surecinden_bekleniyor'));
+  const k = kos('gonder', '--config', KURU_C, '--db', GDB, '--sablon', path.join(PAKET, 'test-veri', 'sablon-kuru.json'));
+  assert.equal(k.kod, 2);
+  assert.match(k.json.RET, /^kilit:paket_pasif/);
+  assert.equal(k.json.gonderilen, 0);
+});
+
+test('kırmızı: gönderen ücretsiz sağlayıcı → RET', () => {
+  const r = kos('dogrula', '--config', configYaz('gonderen-gmail', { sender_email: 'ornek.kisi@hotmail.com' }));
+  assert.equal(r.kod, 2);
+  assert.ok(r.json.config.includes('gonderen:is_alan_adi_degil'));
+});
+
+test('kırmızı: kilit katmanları tek tek kalkınca gönderim denemesi yine RET; ağ çağrısı 0', () => {
+  // _gmail_cagir kaydediciyle değiştirilir: gerçek ağ hiçbir durumda denenmez
+  const py = `
+import json, os, sys
+sys.path.insert(0, ${JSON.stringify(path.join(PAKET, 'bin'))})
+import gonderici as g
+cagri = []
+g._gmail_cagir = lambda c, istek: cagri.append(1) or {"id": "x"}
+m = {"istek": {"raw": "eA"}}
+acik = {"_recla_acik": True, "test_mode": False, "_recla_google_jeton_env": "M3_KURU_JETON"}
+os.environ["M3_KURU_JETON"] = "{}"
+sonuc = {}
+def dene(ad, c, pasif, env=True):
+    g.PAKET_PASIF = pasif
+    if not env: os.environ.pop("M3_KURU_JETON", None)
+    else: os.environ["M3_KURU_JETON"] = "{}"
+    try: g.gonder_bir(c, m); sonuc[ad] = "GECTI"
+    except g.Kilit as e: sonuc[ad] = str(e).split(":")[0]
+dene("paket_pasif", acik, True)
+dene("acik_degil", dict(acik, _recla_acik=False), False)
+dene("test_mode", dict(acik, test_mode=True), False)
+dene("credential", acik, False, env=False)
+n_once = len(cagri)
+dene("hepsi_acik", acik, False)
+print(json.dumps({"sonuc": sonuc, "cagri_kilitliyken": n_once, "cagri_hepsi_acik": len(cagri) - n_once, "urllib": "urllib.request" in sys.modules}))
+`;
+  const r = spawnSync('python3', ['-c', py], { encoding: 'utf8' });
+  const j = JSON.parse(r.stdout);
+  assert.deepEqual(j.sonuc, { paket_pasif: 'paket_pasif', acik_degil: 'acik_degil', test_mode: 'test_mode', credential: 'credential_yok', hepsi_acik: 'GECTI' });
+  assert.equal(j.cagri_kilitliyken, 0, 'kilitliyken ağ çağrısı 0');
+  assert.equal(j.cagri_hepsi_acik, 1, 'kilit katmanları tek engel (taklit çağrı)');
+  assert.equal(j.urllib, false, 'ağ modülü yüklenmedi');
+});
+
+test('gönderici kaynağı: PAKET_PASIF = True · ağ modülü yalnız _gmail_cagir içinde', () => {
+  const kod = fs.readFileSync(GON, 'utf8');
+  assert.match(kod, /^PAKET_PASIF = True$/m);
+  const ithal = [...kod.matchAll(/^(\s*)(import|from)\s+(urllib|http|socket|ssl|smtplib|requests)\b.*$/gm)];
+  assert.equal(ithal.length, 1);
+  const once = kod.slice(0, ithal[0].index);
+  assert.ok(/def _gmail_cagir\([^)]*\):[^\n]*\n$/.test(once), 'ağ içe aktarımı _gmail_cagir gövdesinin ilk satırı olmalı');
+});

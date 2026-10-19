@@ -9,6 +9,8 @@ Alt komutlar (hepsi yerel; ağ modülü içe aktarılmaz):
   dogrula  --config C [--sablon T]           yapılandırma + şablon kapısı
   ice-al   --config C --csv F --db D         Lead Finder CSV → yerel bellek (kişi süzgeci §CC)
   takvim   --config C --db D --baslangic ISO dört temasın planı (gönderim YOK, yalnız 'planlanan')
+  gonder   --config C --db D [--kuru]        gönderici (KİLİTLİ, gonderici.py): --kuru yalnız kuyruk/thread kurar;
+                                             kuru değilse her çağrı kilitte RET (ağ modülü yüklenmez)
   nabiz    --config C --db D --kuru K        saatlik nabız: K = sabitlenmiş gelen kutusu JSON'u
                                              (canlı okuma _recla_acik=false iken koşmaz)
 Çıkış: JSON (stdout). Kapı RET → çıkış kodu 2.
@@ -81,6 +83,9 @@ def config_kapisi(c):
         hatalar.append("gunluk_tavan:1-30")                # (03) vtt:220 "Just leave it at 30."
     if int(c.get("send_delay_seconds_min", 0)) < 240 or int(c.get("send_delay_seconds_max", 0)) < int(c.get("send_delay_seconds_min", 0)):
         hatalar.append("aralik:240-420")                   # (03) vtt:286-289
+    gon = katla(c.get("sender_email") or "")
+    if gon and (not EPOSTA_RE.match(gon) or gon.split("@", 1)[1] in UCRETSIZ):
+        hatalar.append("gonderen:is_alan_adi_degil")        # (01): outreach için alınmış iş e-postası
     uyari = c.get("secondary_alert_email") or ""
     if uyari:
         ok, neden = eposta_kapisi(uyari)
@@ -249,15 +254,40 @@ def nabiz(c, d, gelen, simdi_iso):
     return rapor
 
 
+def gonder(c, d, sablon, kuru):
+    """Gönderici girişi. Kuru: dizideki lead'ler için 4 temasın kuyruğu (ağ 0, yazma 0). Değilse kilit → RET."""
+    import gonderici
+    hs = sablon_kapisi(sablon)
+    if hs:
+        print(json.dumps({"RET": hs}, ensure_ascii=False))
+        return 2
+    leadler = [{"email": r[0], "company": r[1], "company_name": r[1], "website_domain": r[2], "position": r[3]}
+               for r in d.execute("SELECT email, company_name, website_domain, position FROM lead WHERE durum='dizide' ORDER BY id")]
+    gonderen = {"adres": c.get("sender_email") or "", "sender_name": c.get("sender_name") or ""}
+    if kuru:
+        if not gonderen["adres"]:
+            print(json.dumps({"RET": "sender_email bos"}, ensure_ascii=False))
+            return 2
+        print(json.dumps({"kuru": gonderici.kuru_kuyruk(sablon, leadler, gonderen), "gonderilen": 0}, ensure_ascii=False))
+        return 0
+    try:
+        gonderici.kilit_denetle(c)
+    except gonderici.Kilit as e:
+        print(json.dumps({"RET": f"kilit:{e}", "gonderilen": 0}, ensure_ascii=False))
+        return 2
+    print(json.dumps({"RET": "gonderim dongusu acilis fisinde yazilir"}, ensure_ascii=False))  # erişilmez: PAKET_PASIF
+    return 2
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("komut", choices=["dogrula", "ice-al", "takvim", "nabiz"])
+    p.add_argument("komut", choices=["dogrula", "ice-al", "takvim", "gonder", "nabiz"])
     p.add_argument("--config", required=True)
     p.add_argument("--sablon", default=os.path.join(KOK, "templates", "email_templates.json"))
     p.add_argument("--csv")
     p.add_argument("--db")
     p.add_argument("--baslangic")
-    p.add_argument("--kuru", help="nabız: sabitlenmiş gelen kutusu JSON (ağ 0)")
+    p.add_argument("--kuru", nargs="?", const="1", help="nabız: sabitlenmiş gelen kutusu JSON · gonder: bayrak (ağ 0)")
     p.add_argument("--simdi")
     p.add_argument("--tohum", type=int)
     a = p.parse_args(argv)
@@ -276,6 +306,8 @@ def main(argv=None):
         print(json.dumps(ice_al(c, a.csv, d), ensure_ascii=False))
     elif a.komut == "takvim":
         print(json.dumps(takvim(c, d, a.baslangic, a.tohum), ensure_ascii=False))
+    elif a.komut == "gonder":
+        return gonder(c, d, config_oku(a.sablon), bool(a.kuru))
     else:
         if not a.kuru:
             print(json.dumps({"RET": "pasif: canlı gelen kutusu okuma kapalı (_recla_acik=false); --kuru ile koş"}, ensure_ascii=False))

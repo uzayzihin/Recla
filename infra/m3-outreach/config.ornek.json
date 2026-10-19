@@ -2,6 +2,7 @@
   "_iz": "Alanlar canlı (07) AI Outreach (03) Intro, Setups & Warm-Up Part 3 yapılandırmasından (01-EKRAN.md kare 17 · 00-ALTYAZI-yerel.vtt:163-334). Recla eki: _recla_* alanları. Değerler iş ortağının sunucusunda config.json'a yazılır; bu dosya şemadır, sır ve kişi verisi taşımaz.",
 
   "sender_name": "",
+  "sender_email": "",
   "agency_name": "",
   "secondary_alert_email": "",
   "daily_max_outreach_emails": 30,
