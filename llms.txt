@@ -17,6 +17,7 @@ Sonraki adım: https://recla.app/teshis#teshis-formu adresindeki formla teşhis.
 ## Geliştiriciler ve yapay zekâ ajanları
 
 - [Geliştiriciler](https://recla.app/developers): Geliştirici ve yapay zekâ ajanı için tek iniş noktası: makinenin okuduğu dosyalar, yapılandırılmış veri, açık kayıt uçları ve tek eylem (teşhis formu).
+- MCP sunucusu: POST https://recla.app/api/mcp (JSON-RPC 2.0 · salt okur · kimlik yok · araç listesi tools/list) · OpenAPI: https://recla.app/openapi.json · WebMCP: https://recla.app/ ve https://recla.app/developers sayfalarında tarayıcı aracı olarak kayıtlı
 
 ## Cevaplar
 
@@ -74,7 +75,7 @@ Sonraki adım: https://recla.app/teshis#teshis-formu adresindeki formla teşhis.
 - Recla'nın hesabı: Instagram https://www.instagram.com/recla.app/ · PCS Yazılımın kurumsal hesabı: LinkedIn https://www.linkedin.com/company/pcssoft/ (Recla'nın ayrı bir LinkedIn sayfası henüz yok)
 - [Hakkımızda](https://recla.app/hakkimizda): Recla'yı kim kurdu, nasıl çalışır. Recla'yı PCS Yazılım kurdu.
 - [İletişim](https://recla.app/iletisim): Recla ve PCS Yazılıma ulaşın: şirket adresi, genel ve destek e-postaları, acil durum yolu, ölçülmüş sosyal hesaplar ve geri bildirim kanalı bir arada.
-- [Yapay zekâ ajanları ve geliştiriciler için rehber](https://recla.app/developers): Recla'yı okuyan insanlar ve yapay zekâ ajanları için tek giriş: hızlı rehber, okuma uçları, yazma uçları. Açık API belgesi ve MCP sunucusu yok.
+- [Yapay zekâ ajanları ve geliştiriciler için rehber](https://recla.app/developers): Recla'yı okuyan insanlar ve yapay zekâ ajanları için tek giriş: hızlı rehber, okuma uçları, yazma uçları. OpenAPI belgesi ve MCP sunucusu: yukarıda, Geliştiriciler ve yapay zekâ ajanları bölümünde.
 - [Kullanım koşulları](https://recla.app/kosullar): Recla.app'i kullanma koşulları: hesap ve abonelik kuralları, kabul edilebilir kullanım politikası, sorumluluk sınırları, fesih ve uyuşmazlık çözümü tek sayfada.
 - [Gizlilik politikası](https://recla.app/gizlilik): Recla.app hangi veriyi toplar, neden işler, kimlerle paylaşır ve ne kadar saklar. Reklam, analitik ve üçüncü taraf izleyici çerezi kullanılmaz; haklarınız açık.
 - [KVKK aydınlatma metni](https://recla.app/kvkk): Recla.app'te hangi kişisel veri hangi hukuki sebeple işlenir, nereye aktarılır, ne kadar saklanır ve KVKK 11. madde haklarınızı nasıl kullanırsınız: tam metin.
