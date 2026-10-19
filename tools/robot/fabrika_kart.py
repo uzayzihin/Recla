@@ -361,6 +361,22 @@ def yerlestir(doc, bolum_h, yer):
     return doc[:i] + bolum_h + doc[i:]
 
 
+def ilk_tarama_metni(bolum_h):
+    """kapi_sayfa ilk taraması: bölüm başlığının düz metni + kart verisi JSON'u (betik ve stil bu taramada yok)."""
+    bas = re.search(r"<header.*?</header>", bolum_h, re.S).group(0)
+    v = re.search(r'<script id="fabrika-veri" type="application/json">(.*?)</script>', bolum_h, re.S)
+    return html.unescape(re.sub(r"<[^>]+>", " ", bas)) + " " + (v.group(1) if v else "")
+
+
+def betikte_yasak(bolum_h, sozcuk="fiyat"):
+    """Kırmızı örnek: bileşen betiğinin BAŞINA (birimler birebir kalır) kadro yasak sözcüğü taşıyan bir satır ekler. Sona eklenirse
+    etiket silici (<[^>]+>) betikteki ilk '<' ile sonraki '>' arasını yutar, sözcük taramaya hiç girmez (19 Eki ölçümü)."""
+    cap = "</script><script>(function(){"
+    if bolum_h.count(cap) != 1:
+        raise FabrikaDurdu("sina: bileşen betiğinin başı tek değil")
+    return bolum_h.replace(cap, cap + 'var _k="%s";' % sozcuk, 1)
+
+
 def kapi_sayfa(doc, bolum, yer):
     m = BOLUM.findall(doc)
     st = STIL.findall(doc)
@@ -375,8 +391,7 @@ def kapi_sayfa(doc, bolum, yer):
     js = bilesen_js()
     if js not in m[0]:
         raise FabrikaDurdu("%s: bileşen birimleri bölümde birebir değil. YAZILMADI" % yer)
-    bas = re.search(r"<header.*?</header>", m[0], re.S).group(0)
-    duz = html.unescape(re.sub(r"<[^>]+>", " ", bas)) + " " + v.group(1)
+    duz = ilk_tarama_metni(m[0])
     # "müşteri" burada yasak değil: patronun kendi müşterisi "müşteri" (DKS §AV · alici_geri); iş ortağı ayrımı KA23 kapısında (musteri_metin)
     y = re.search(r"(?i)(?<![a-zçğıöşü])ders(?![a-zçğıöşü])|robotlar/|bilinc/", duz)
     if not y:   # kadro kapısı (envanter.YASAK_YENI) etiketi çıkarılmış metni BETİK DAHİL tarar: bölümün tamamı onun deseninden geçer
@@ -446,16 +461,35 @@ def sina():
             hata.append("kırmızı DURMADI: %s" % ad)
         except SystemExit:
             pass
-    # kırmızı 5: sayfa bölümünde eksik kart / yasak iz
+    # kırmızı 5 + 7: sayfa kapısı GERÇEK sayfaya yerleştirilmiş bölümle sınanır; önce temiz bölüm geçmeli, her kırmızı KENDİ sebebiyle
+    # durmalı (19 Eki: yalnız bölümle ve yer="sina" verilince temiz bölüm de "stil sayfa başında değil" diye duruyordu → kırmızılar
+    # yanlış sebeple GEÇTİ sayılıyor, kapi_sayfa'nın kadro deseni satırı mutantı yaşıyordu · denetçi #191 N1)
     bh = bolum_html(b)
-    for ad, h in (("sayfada eksik kart", bh.replace('{"id":"R001"', '{"id":"R999"', 1)),
-                  ("sayfada araç adı", bh.replace('"ad":"Konuşulacak', '"ad":"n8n Konuşulacak', 1)),
-                  ("sayfada bileşen birimi değişti", bh.replace("function istasyon(r){", "function istasyon(r){var _x=1;", 1))):
+    veri = json.loads(re.search(r'<script id="fabrika-veri" type="application/json">(.*?)</script>', bh, re.S).group(1).replace("<\\/", "</"))
+    is_eski = '"is":' + json.dumps(next(r["is"] for r in veri["robotlar"] if r.get("is")), ensure_ascii=False)
+    kirmizi = (("sayfada eksik kart", bh.replace('{"id":"R001"', '{"id":"R999"', 1), "plan listesiyle"),
+               ("kart yüzünde araç adı (ad aynı kalır)", bh.replace(is_eski, is_eski[:-1] + ' · n8n ile"', 1), "araç adı"),
+               ("sayfada bileşen birimi değişti", bh.replace("function istasyon(r){", "function istasyon(r){var _x=1;", 1), "birebir değil"),
+               ("betikte kadro yasak sözcüğü (yalnız kadro deseni görür)", betikte_yasak(bh), "yasak iz"))
+    for yer in SAYFALAR:
+        d = (DEPO / yer).read_text(encoding="utf-8")
         try:
-            kapi_sayfa(h, b, "sina")
-            hata.append("kırmızı DURMADI: %s" % ad)
-        except SystemExit:
-            pass
+            kapi_sayfa(yerlestir(d, bh, yer), b, yer)
+        except SystemExit as e:
+            hata.append("%s: temiz bölüm durdu (%s)" % (yer, e))
+            continue
+        for ad, h, neden in kirmizi:
+            if h == bh:
+                hata.append("kırmızı uygulanmadı: %s" % ad)
+                continue
+            try:
+                kapi_sayfa(yerlestir(d, h, yer), b, yer)
+                hata.append("kırmızı DURMADI: %s · %s" % (yer, ad))
+            except SystemExit as e:
+                if neden not in str(e):
+                    hata.append("kırmızı yanlış sebeple durdu: %s · %s (%s)" % (yer, ad, e))
+    if KK.E.YASAK_YENI.search(KK.E.katla(ilk_tarama_metni(kirmizi[-1][1]))):
+        hata.append("kırmızı 7 yalıtılmadı: sözcük ilk taramada da görünüyor")
     # kırmızı 6: /app kartı eksik
     try:
         kapi_app({"robot_kartlari": {}})
