@@ -39,9 +39,11 @@
 :root:root .m-ek-hukuk .r-yazi :is(td,th){padding:var(--r-s3) var(--r-s3) var(--r-s3) 0;border-bottom:var(--r-cizgi-k) solid var(--r-cizgi);text-align:left;vertical-align:top;font:var(--r-w-normal) var(--r-kucuk)/var(--r-kucuk-lh) var(--r-font);color:var(--r-metin);background:none}
 :root:root .m-ek-hukuk .r-yazi th{font:var(--r-w-yari) var(--r-etiket)/var(--r-etiket-lh) var(--r-font);color:var(--r-metin-2)}
 :root:root .m-ek-hukuk .r-yazi td :is(a,code){overflow-wrap:normal;word-break:normal;white-space:nowrap}
-/* teknik tablo: uzun kod değeri dar ekranda hücre içinde kırılır · araç listesi: araç adı yalnız _ sonrasında (wbr) kırılır; tablo yatay kaymaz */
+/* teknik tablo: uzun kod değeri dar ekranda hücre içinde kırılır · araç listesi yalnız dar ekranda: araç adı _ sonrasında (wbr) kırılır, 360 altı hücre boşluğu daralır; geniş ekranda ad tek satır */
 :root:root .m-ek-hukuk .r-yazi table[data-teknik] td :is(a,code){white-space:normal;overflow-wrap:anywhere}
-:root:root .m-ek-hukuk .r-yazi table[data-arac-tablosu] td code{white-space:normal}
+:root:root .m-ek-hukuk .r-yazi table[data-arac-tablosu] td code wbr{display:none}
+@media (max-width:480px){:root:root .m-ek-hukuk .r-yazi table[data-arac-tablosu] td code{white-space:normal}:root:root .m-ek-hukuk .r-yazi table[data-arac-tablosu] td code wbr{display:inline}}
+@media (max-width:360px){:root:root .m-ek-hukuk .r-yazi table[data-arac-tablosu] :is(td,th){padding-right:var(--r-s2)}}
 /* örnek çağrı (pre): uzun komut dar ekranda satır içinde kırılır, sayfa yatay kaymaz */
 :root:root .m-ek-hukuk .r-yazi pre[data-ornek-cagri]{white-space:pre-wrap;overflow-wrap:anywhere;margin:var(--r-s2) 0 var(--r-s3)}
 /* tablo satırı 12+21+12 = 45: satır içi bağın 44 dokunma kutusu (yazı kutusu 18 + 2×13) komşu satıra taşmaz */

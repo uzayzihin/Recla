@@ -7,6 +7,8 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const oku = (r) => readFileSync(path.join(KOK, r), "utf8");
@@ -70,45 +72,56 @@ test('2 kırmızı · metin bir harf değişirse ya da örnek çağrı yerinden 
 
 // --- 3 · kamu süzgeci (görünür metin) · KİKS §EN5 kırmızı seti -----------------------------------------------------------------
 // Ham kimlik · kaynak başlığı · 6+ kelimelik kaynak alıntısı (§EM4/§EE2/§EL4) + fiyat/para + ders/uzman adı → RET.
-// Kaynak haritası depoda: tools/kur/cevap-dayanak.json (kimlik → klasör yolu → alıntılar); CI'da da okunur.
-const DAYANAK = JSON.parse(oku('tools/kur/cevap-dayanak.json')).kimlikler;
-const KIMLIK = new Set(Object.entries(DAYANAK).flatMap(([k, v]) => [k, v.tam_kimlik].filter(Boolean)));
-const kelimeler = (x) => (x.toLocaleLowerCase('en').match(/[\p{L}\p{N}']+/gu) || []);
-const BASLIK = [...new Set(Object.values(DAYANAK).flatMap((v) => (v.klasor || '').split('/').slice(-3)))]
-  .map((b) => b.replace(/^\(\d+\)\s*|^\d+\.\s*/, '').trim()).filter((b) => kelimeler(b).length >= 2 && !/^(AI Automation|Live-Captions&Screens)$/i.test(b));
-const ALTI = new Set(Object.values(DAYANAK).flatMap((v) => (v.alinti || []).flatMap((a) => {
-  const w = kelimeler(a.metin || ''); return w.length < 6 ? [] : w.slice(0, w.length - 5).map((_, i) => w.slice(i, i + 6).join(' '));
-})));
-export function kamuSorunlari(h) {
+// Depoda ham içerik okunmaz: yalnız sha256 özetleri (ilk 16 hane) —
+//   tools/kur/gizlilik-kimlik-ozet.json  ders haritasındaki 8 harflik kimlikler (tools/kur/kur_kimlik_ozet.py)
+//   tools/kur/kamu-suzgec-ozet.json       kaynak başlıkları + 6 kelimelik alıntı dizileri (tools/kur/kur_kamu_suzgec_ozet.py)
+const ozet = (x) => createHash('sha256').update(x, 'utf8').digest('hex').slice(0, 16);
+const KIMLIK_OZET = new Set(JSON.parse(oku('tools/kur/gizlilik-kimlik-ozet.json')));
+const KAMU = JSON.parse(oku('tools/kur/kamu-suzgec-ozet.json'));
+const BASLIK = new Set(KAMU.baslik), ALTI = new Set(KAMU.alti);
+const kelimeler = (x) => (x.toLocaleLowerCase('en').match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) || []);
+const pencere = (w, n, kume) => w.some((_, i) => i + n <= w.length && kume.has(ozet(w.slice(i, i + n).join(' '))));
+const SURUM_ADI = /^[A-Za-z]+\d+$/;   // iPhone15 · MacBook2: sürüm/model adı, kimlik değil (listede olmadıkça)
+// kamu_kart.py FIYAT deseninin para kısmı + "5 bin TL" · "$99"
+const FIYAT = /\d[\d.,]*\s*(?:(?:bin|milyon|milyar)\s*)?(?:\$|₺|€|£|tl(?![\p{L}])|usd(?![\p{L}])|eur(?![\p{L}])|dolar|lira|euro)|[₺€£$]\s*\d|(?:binlerce|milyon|milyar)\s+(?:dolar|lira|euro|\$)|(?:^|[^\p{L}])(?:lira|dolar|euro)(?![\p{L}])/giu;
+export function kamuSorunlari(h, { baslik = BASLIK, alti = ALTI, baslikKelime = KAMU.baslik_kelime } = {}) {
   const t = coz(ana(h).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ')), s = [];
   const jeton = t.match(/[A-Za-z0-9]+/g) || [];
-  if (jeton.some((x) => KIMLIK.has(x))
-    || jeton.some((x) => /^[0-9A-HJKMNP-TV-Z]{26}$/.test(x))                                         // 26 harfli ham kimlik (ULID)
-    || jeton.some((x) => x.length === 8 && /\d/.test(x) && /[a-z]/.test(x) && /[A-Z]/.test(x))       // 8 harfli karışık ham kimlik
+  if (jeton.some((x) => x.length === 8 && KIMLIK_OZET.has(ozet(x)))                                     // bilinen kimlik (rakamsız dahil)
+    || jeton.some((x) => x.length === 8 && /\d/.test(x) && /[a-z]/.test(x) && /[A-Z]/.test(x) && !SURUM_ADI.test(x))   // 8 harf karışık biçim
+    || jeton.some((x) => x.length === 26 && /\d/.test(x))                                               // 26 harflik uzun kimlik (büyük/küçük)
     || /kareler-ocr|ALTYAZI|\.vtt(?![\p{L}])/u.test(t)) s.push('ham kimlik');
-  const kucuk = t.toLocaleLowerCase('en');
-  if (BASLIK.some((b) => kucuk.includes(b.toLocaleLowerCase('en')))) s.push('kaynak başlığı');
   const w = kelimeler(t);
-  if (w.some((_, i) => i + 6 <= w.length && ALTI.has(w.slice(i, i + 6).join(' ')))) s.push('6+ kelime alıntı');
-  if (/\d[\d.,]*\s*(₺|TL|USD|EUR|\$|€)|(^|[^\p{L}])(lira|dolar|euro|fiyat|ücret)\p{L}*/iu.test(t)) s.push('fiyat/para');
-  if (/(^|[^\p{L}])(ders|uzman|kampüs|kampus|campus|lesson|course|masters|trw)\p{L}*|real world/iu.test(t)) s.push('ders/uzman adı');
+  if (baslikKelime.some((n) => pencere(w, n, baslik))) s.push('kaynak başlığı');
+  if (pencere(w, 6, alti)) s.push('6+ kelime alıntı');
+  if (FIYAT.test(t)) s.push('fiyat/para');
+  FIYAT.lastIndex = 0;
+  if (/(^|[^\p{L}])(ders|uzman|eğitmen|egitmen|kampüs|kampus|campus|lesson|course|masterclass|masters|trw)\p{L}*|real world/iu.test(t)) s.push('ders/uzman adı');
   if (/@(?!recla\.app)[\w.-]+\.\w+/.test(t)) s.push('kişisel e-posta');
   return s;
 }
+test('3 · özet listeleri üreticiyle aynı (kur_kamu_suzgec_ozet --sina) ve ham kaynak metni testte yok', () => {
+  const r = spawnSync('python3', ['tools/kur/kur_kamu_suzgec_ozet.py', '--sina'], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.ok(!new RegExp("oku\\(['\"]tools/kur/cevap-" + 'dayanak').test(oku('test/developers-metin.test.mjs')), 'test ham kaynak dosyasını okumamalı');
+});
 test('3 · görünür metinde §EN5 seti 0 (ham kimlik · kaynak başlığı · 6+ kelime alıntı · fiyat/para · ders/uzman · kişisel e-posta)', () => {
-  assert.ok(KIMLIK.size > 0 && BASLIK.length > 0 && ALTI.size > 0, 'kaynak haritası boş');
+  assert.ok(KIMLIK_OZET.size > 1000 && BASLIK.size > 0 && ALTI.size > 0, 'özet listesi boş');
   assert.deepEqual(kamuSorunlari(SAYFA), []);
 });
-test('3 kırmızı · §EN5 seti ve denetçi mutantları (XWobK9US · 26 harf · lira/dolar · dersten) RET; 5 kelimelik alıntı geçer', () => {
-  const k = (x) => kamuSorunlari(SAYFA.replace('<h2 id="d-eylem">Tek eylem</h2>', `<h2 id="d-eylem">Tek eylem</h2><p>${x}</p>`));
-  const ornek = Object.values(DAYANAK).find((v) => kelimeler(v.alinti?.[0]?.metin || '').length >= 7);
-  const ad = BASLIK.find((b) => kelimeler(b).length >= 3) || BASLIK[0];
-  for (const [x, bek] of [['kaynak XWobK9US', 'ham kimlik'], ['iz 01M2JG0GSFXP8C8MCFX5BVW9QR', 'ham kimlik'], ['kod aB3dE5gH burada', 'ham kimlik'],
-    ['bkz. kareler-ocr satırı', 'ham kimlik'], [ad, 'kaynak başlığı'], [kelimeler(ornek.alinti[0].metin).slice(0, 6).join(' '), '6+ kelime alıntı'],
-    ['aylık 5.000 ₺', 'fiyat/para'], ['yalnız 200 lira', 'fiyat/para'], ['on beş dolar', 'fiyat/para'], ['dersten gelir', 'ders/uzman adı'],
-    ['uzmanın sözü', 'ders/uzman adı'], ['the lesson says', 'ders/uzman adı']]) assert.ok(k(x).includes(bek), `${x} → ${k(x)}`);
-  assert.deepEqual(k(kelimeler(ornek.alinti[0].metin).slice(0, 5).join(' ')).filter((x) => x === '6+ kelime alıntı'), []);
-  assert.deepEqual(k('JSON-RPC 2.0 · OpenAPI 3.1 · recla_robot_sayac'), []);   // teknik adlar kimlik sayılmaz
+test('3 kırmızı · §EN5 seti ve denetçi mutantları RET; 5 kelime, teknik ad, sürüm adı, "ücretsiz" geçer', () => {
+  // başlık/alıntı kırmızısı SENTETİK özet kümesiyle: testte de ham kaynak metni yok; gerçek listelerle aynı mekanizma (pencere + sha256)
+  const SB = 'kirmizi ornek kaynak basligi', SA = 'kirmizi ornek alti kelimelik alinti dizisi';
+  const sentetik = { baslik: new Set([...BASLIK, ozet(SB)]), alti: new Set([...ALTI, ozet(kelimeler(SA).slice(0, 6).join(' '))]), baslikKelime: [...new Set([...KAMU.baslik_kelime, 4])] };
+  const k = (x) => kamuSorunlari(SAYFA.replace('<h2 id="d-eylem">Tek eylem</h2>', `<h2 id="d-eylem">Tek eylem</h2><p>${x}</p>`), sentetik);
+  for (const [x, bek] of [['kaynak XWobK9US', 'ham kimlik'], ['iz fibPdlDw', 'ham kimlik'], ['iz ABpSytoP', 'ham kimlik'], ['iz 01M2JG0GSFXP8C8MCFX5BVW9QR', 'ham kimlik'],
+    ['iz 01m2jg0gsfxp8c8mcfx5bvw9qr', 'ham kimlik'], ['kod aB3dE5gH burada', 'ham kimlik'], ['bkz. kareler-ocr satırı', 'ham kimlik'],
+    ['Kirmizi Ornek Kaynak Basligi', 'kaynak başlığı'], ['Kırmızı: kirmizi ornek alti kelimelik alinti dizisi.', '6+ kelime alıntı'],
+    ['aylık 5.000 ₺', 'fiyat/para'], ['yalnız 200 lira', 'fiyat/para'], ['on beş dolar', 'fiyat/para'], ['$99', 'fiyat/para'], ['5 bin TL', 'fiyat/para'], ['€ 20', 'fiyat/para'],
+    ['dersten gelir', 'ders/uzman adı'], ['uzmanın sözü', 'ders/uzman adı'], ['eğitmen dedi', 'ders/uzman adı'], ['Masterclass kaydı', 'ders/uzman adı'], ['the lesson says', 'ders/uzman adı']])
+    assert.ok(k(x).includes(bek), `${x} → ${k(x)}`);
+  assert.deepEqual(k('kirmizi ornek alti kelimelik alinti'), []);   // 5 kelime: alıntı sayılmaz
+  assert.deepEqual(k('JSON-RPC 2.0 · OpenAPI 3.1 · recla_robot_sayac · iPhone15 · ücretsiz deneme'), []);   // yanlış alarm 0
 });
 
 // --- 4 · görünür iç adresler depoda -----------------------------------------------------------------------------------------------
