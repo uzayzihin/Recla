@@ -163,3 +163,24 @@ test('EN5 kırmızı: ham kimlik · başlık · 6 kelimelik cümle · tuzsuz ad 
   const taban = en5('t', execFileSync('git', ['show', '00924c5f:tools/kur/kimlikler3.js'], { cwd: KOK, encoding: 'utf8' }));
   assert.ok(Number((taban[0] || '').match(/ham kimlik (\d+)/)?.[1]) >= 150, `taban ${taban[0]}`);
 });
+
+// §EE2 EK 14 (denetçi #218 B2): canlı /old/robots'ta görünür «Masters» (ders arşivinin adı) + 324 OCR/altyazı betik adı vardı. /old/robots
+// kamudan kalktı (silinmedi: _arsiv/old/robots.html; adres 308 → /robots); /old altındaki her yayın dosyasında ikisi de 0.
+const BETIK = /(?<![\w.-])[\w.-]*(?:\.(?:py|command|vtt|jsonl|sh)(?![\w])|OCR|ASR)[\w.-]*/g;
+const gorunurMetin = (h) => h.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ');
+export const eskiSorun = (f, h) => {
+  const g = gorunurMetin(h), m = (g.match(/Masters/g) || []).length, b = new Set(g.match(BETIK) || []).size;
+  return m || b ? [`${f}: Masters ${m} · betik ${b}`] : [];
+};
+test('EK 14 · /old/* yayın dosyaları: görünür Masters · OCR/betik adı 0; /old/robots arşivde, 308 → /robots; kırmızı: taban 31d78e95 old/robots.html', () => {
+  const l = kamuListe().filter((f) => /^(?:_yayin\/)?old\//.test(f));
+  assert.ok(l.length >= 20, `/old yayın ${l.length}`);
+  assert.deepEqual(l.filter((f) => /^(?:_yayin\/)?old\/robots\.html?$/.test(f)), []);
+  assert.deepEqual(l.flatMap((f) => eskiSorun(f, oku(f))), []);
+  const v = JSON.parse(oku('vercel.json'));
+  assert.ok(v.redirects.some((r) => r.source === '/old/robots' && r.destination === '/robots' && r.permanent), '308 yok');
+  assert.ok(!v.rewrites.some((r) => r.source === '/old/robots'), 'eski yeniden yazım kalmış');
+  assert.ok(existsSync(path.join(KOK, '_arsiv/old/robots.html')) && !existsSync(path.join(KOK, 'old/robots.html')), 'arşive taşınmadı');
+  const t = (eskiSorun('t', execFileSync('git', ['show', '31d78e95:old/robots.html'], { cwd: KOK, encoding: 'utf8', maxBuffer: 1 << 26 }))[0] || '').match(/Masters (\d+) · betik (\d+)/);
+  assert.ok(t && +t[1] >= 1 && +t[2] >= 300, `kırmızı taban ${t}`);
+});

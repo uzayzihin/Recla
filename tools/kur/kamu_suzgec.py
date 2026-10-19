@@ -192,11 +192,16 @@ def alinti_araliklari(t, kim):
     if len(ks) < ALINTI_N:
         return []
     w = [KH._katla(m.group(0)) for m in ks]
-    yedi = [_yedi_k(k) for k in kim]
+    hs = [hash(" ".join(w[i:i + ALINTI_N])) for i in range(len(ks) - ALINTI_N + 1)]
+    kume = set(hs)
+    hit = kume & soz6()
+    for k in kim:                                      # küme kesişimi (C hızında); pencere başına kimlik döngüsü yok
+        hit |= kume & _yedi_k(k)
+    if not hit:
+        return []
     isaret = [False] * len(ks)
-    for i in range(len(ks) - ALINTI_N + 1):
-        h = hash(" ".join(w[i:i + ALINTI_N]))
-        if h in soz6() or any(h in y for y in yedi):
+    for i, h in enumerate(hs):
+        if h in hit:
             for n in range(i, i + ALINTI_N):
                 isaret[n] = True
     out, i = [], 0
@@ -374,8 +379,26 @@ def baslik_re():
                    key=len, reverse=True)
         if not b:
             raise KH.HukumDurdu("kamu_suzgec: ders haritası yok; başlık süzülemez. YAZILMADI")
-        _BASLIK = re.compile("|".join(re.escape(x) for x in b))
+        _BASLIK = re.compile(_trie(b))
     return _BASLIK
+
+
+def _trie(sozler):
+    """Sözcük listesinden önek ağacı regex'i: aynı eşleşme (en uzun önce, açgözlü), binlerce başlığın düz alternasyonundan çok hızlı
+    (19 Eki profil: --sina'nın ~%60'ı başlık aramasıydı)."""
+    agac = {}
+    for w in sozler:
+        d = agac
+        for c in w:
+            d = d.setdefault(c, {})
+        d[""] = {}
+    def kalip(d):
+        dal = [re.escape(c) + kalip(d[c]) for c in sorted(k for k in d if k)]
+        if not dal:
+            return ""
+        r = dal[0] if len(dal) == 1 else "(?:" + "|".join(dal) + ")"
+        return "(?:%s)?" % r if "" in d else r
+    return kalip(agac)
 
 
 ALINTI_EN = re.compile(r"«([^»]{20,400})»")
@@ -695,6 +718,11 @@ def tuzsuz():
     return _TUZSUZ
 
 
+# §EE2 EK 14 (denetçi #218 B2): eski /old sayfalarında görünür «Masters» (ders arşivinin adı) ve OCR/altyazı betik adı da kaynak izidir
+ESKI_YOL = ("old/", YAYIN + "old/")
+BETIK_AD = re.compile(r"(?<![\w.-])[\w.-]*(?:\.(?:py|command|vtt|jsonl|sh)(?![\w])|OCR|ASR)[\w.-]*")
+
+
 def dosya_sorun(f, h):
     """§EN5 tek dosya: ham kimlik · ders başlığı · ham dosyada birebir 6+ kelimelik dizi · tuzsuz takma ad. Döner: [sorun, …]."""
     s = []
@@ -715,6 +743,11 @@ def dosya_sorun(f, h):
         if r:
             s.append("%s: alıntı «%s»" % (f, " ".join(KH._katla(t[r[0][0]:r[0][1]]).split()[:ALINTI_N])))
             break
+    if f.startswith(ESKI_YOL):
+        g = " ".join(dizgeler(f, h))
+        m, bt = len(re.findall(r"Masters", g)), sorted(set(BETIK_AD.findall(g)))
+        if m or bt:
+            s.append("%s: eski sayfada Masters %d · OCR/betik adı %d (%s)" % (f, m, len(bt), (bt or ["Masters"])[0]))
     z = sorted(set(re.findall(r"kz[0-9a-f]{8}", h)) & set(tuzsuz()))
     if z:
         s.append("%s: tuzsuz takma ad %d (%s)" % (f, len(z), z[0]))
@@ -773,11 +806,12 @@ def sina(depo=DEPO):
                ("JSON başlık", "assets/x.json", json.dumps({"a": "Proof Stack or Proof Proxy dersi"}), "ders başlığı"),
                ("JS 6 kelimelik ham dizi", "assets/x.js", 'var a = "%s"; var k = "%s";' % (o, KK.takma(k)), "alıntı"),
                ("JSON 6 kelimelik ham dizi", "assets/x.json", json.dumps({"k": KK.takma(k), "a": o.capitalize() + "."}), "alıntı"),
-               ("tuzsuz takma ad", "assets/x.js", 'var a = "%s";' % tz, "tuzsuz"))
+               ("tuzsuz takma ad", "assets/x.js", 'var a = "%s";' % tz, "tuzsuz"),
+               ("EK 14 /old Masters", "old/x.html", "<p>Masters klasöründen 00-OCR-VISION.py okundu</p>", "eski sayfada"))
     for ad, f, h, beklenen in kirmizi:
         if not any(beklenen in x for x in dosya_sorun(f, h)):
             hata.append("EN5 kırmızı yakalanmadı: " + ad)
-        if beklenen != "tuzsuz":
+        if beklenen not in ("tuzsuz", "eski sayfada"):
             y = dosya_suz(f, h, etk) or h
             if dosya_sorun(f, y):
                 hata.append("EN5 kırmızı süzülmedi: %s (%s)" % (ad, dosya_sorun(f, y)[0][:60]))

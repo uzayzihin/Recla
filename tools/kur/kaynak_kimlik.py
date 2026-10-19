@@ -360,7 +360,7 @@ def cs_gizle(h):
 
 
 def yayin_dosyalari(depo=DEPO):
-    return sorted(str(p.relative_to(depo)) for p in (depo / "robots").rglob("*.html")) + ["old/robots.html", "kaynak-izi/index.html"]
+    return sorted(str(p.relative_to(depo)) for p in (depo / "robots").rglob("*.html")) + ["_arsiv/old/robots.html", "kaynak-izi/index.html"]
 
 
 KIRMIZI = [

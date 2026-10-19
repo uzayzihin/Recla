@@ -24,7 +24,7 @@ KUR = pathlib.Path(__file__).resolve().parent
 if len(sys.argv) >= 2:
     CIKTI = pathlib.Path(sys.argv[1])
 elif os.environ.get("RECLA_HEDEF"):
-    CIKTI = K22.yol(os.environ["RECLA_HEDEF"], "robots.html")   # KA22: old/robots.html
+    CIKTI = K22.yol(os.environ["RECLA_HEDEF"], "robots.html")   # KA22 + EK 14: _arsiv/old/robots.html
 else:
     raise SystemExit("kullanım: python3 kur_r.py <cikti/robots.html>  ya da  RECLA_HEDEF=<dizin> python3 kur_r.py")
 CSS = (KUR / "ortak.css").read_text(encoding="utf-8")   # sessiz değiştirme yok: kaynak CSS basılan CSS'tir
@@ -973,7 +973,8 @@ KADRO_REL = "robots/kadro/index.html"
 KADRO_URL = "https://recla.app" + _KD.KADRO_YOL
 # KİKS §EI3: CIKTI KA22 yolundaysa (<kök>/old/robots.html) kadro sayfası ka22_yol'un verdiği yere (eski /robots alt sayfaları arşivde:
 #   _arsiv/old/robots/kadro); başka bir çıktı dizininde (sınama) yanına
-KADRO_CIKTI = K22.yol(CIKTI.parent.parent, KADRO_REL) if CIKTI.parent.name == "old" else CIKTI.parent / KADRO_REL
+_KOK = CIKTI.parent.parent.parent if CIKTI.parent.parent.name == "_arsiv" else CIKTI.parent.parent   # EK 14: <kök>/_arsiv/old/robots.html
+KADRO_CIKTI = K22.yol(_KOK, KADRO_REL) if CIKTI.parent.name == "old" else CIKTI.parent / KADRO_REL
 km = _Metin()
 def _kkd(f, *a):
     """_kd'nin alt sayfa eşi: kesme işareti tek biçim (’) görünür metinde ve bu sayfanın TR/EN sözlüğünde."""

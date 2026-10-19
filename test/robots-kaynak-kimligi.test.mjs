@@ -43,7 +43,7 @@ function html(d) {
   }
   return out;
 }
-export const SAYFALAR = [...html('robots'), 'old/robots.html', 'kaynak-izi/index.html', 'sahne/fabrika/index.html',
+export const SAYFALAR = [...html('robots'), '_arsiv/old/robots.html', 'kaynak-izi/index.html', 'sahne/fabrika/index.html',
   'assets/sahne-fabrika/hat.json', 'assets/sahne-fabrika/fabrika-kart.json'].filter((f) => existsSync(path.join(KOK, f)));
 
 test('EE2 · /robots · /kaynak-izi · /sahne/fabrika görünür dizgelerinde ders kaynak kimliği 0 (KİKS §EI1)', () => {

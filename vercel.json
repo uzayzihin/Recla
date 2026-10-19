@@ -5,6 +5,7 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/app/index.html", "destination": "/app", "permanent": false },
+    { "source": "/old/robots", "destination": "/robots", "permanent": true },
     { "source": "/old/robots/:yol*", "destination": "/robots/:yol*", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.recla.app" }], "destination": "https://recla.app/:path*", "permanent": true },
     { "source": "/ret.html/:token", "destination": "/ret/:token", "permanent": true },
@@ -89,7 +90,6 @@
     { "source": "/p/liman-dis", "destination": "/_yayin/p/liman-dis/index.htm" },
     { "source": "/old/yatirimci", "destination": "/_yayin/old/yatirimci.htm" },
     { "source": "/old/vaka", "destination": "/_yayin/old/vaka/index.htm" },
-    { "source": "/old/robots", "destination": "/_yayin/old/robots.htm" },
     { "source": "/old/hakkimizda", "destination": "/_yayin/old/hakkimizda.htm" },
     { "source": "/old/geo", "destination": "/_yayin/old/geo/index.htm" },
     { "source": "/old/cevaplar", "destination": "/_yayin/old/cevaplar.htm" },

@@ -104,7 +104,7 @@ export function sayma_sorunlari(icerik) {
 // KAPI 1c · KADRO SATIRI ALT SAYILARI: "(Recla’nın R, işçi oturumlarının I, başsız robot koşularının B)" → R = reader_kosu, R+I+B =
 // asistan_kosu; Recla'nın asistan robotları (rol · koşu) ve işçi oturumlarının asistan koşusu sayfadaki her geçişte aynı.
 export function kadro_alt_sorunlari(icerik, env) {
-  const s = env.sayilar, sorun = [], t = duz(icerik['robots.html'] || icerik['old/robots.html'] || '');   // KA22: kadro satırı eski /robots arşivinde
+  const s = env.sayilar, sorun = [], t = duz(icerik['robots.html'] || icerik['old/robots.html'] || icerik['_arsiv/old/robots.html'] || '');   // KA22: kadro satırı eski /robots arşivinde
   // tek-son kur_kelime: 'işçi oturumu' → 'ayrı iş oturumu' · 'başsız robot' → 'kendi başına çalışan robot' (iç terim sade Türkçe)
   const dok = [...t.matchAll(/Recla’nın (\d+), (?:işçi|ayrı iş) oturumlarının (\d+), (?:başsız|kendi başına çalışan) robot koşularının (\d+)\)/g),
     ...t.matchAll(/Recla’s (\d+), the worker sessions’ (\d+), the headless robot runs’ (\d+)\)/g)];

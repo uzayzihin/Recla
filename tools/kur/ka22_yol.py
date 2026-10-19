@@ -10,16 +10,17 @@ YENI = dict(_H["yeni"])
 
 
 # KİKS §EI3 (19 Eki): eski /robots alt sayfaları (old/robots/**) yayından kalktı, silinmedi: yayınlanmayan arşivde (.vercelignore
-# _arsiv/old/) durur, adresleri /robots'a yönlenir (vercel.json). Eski üreticiler oraya basar ve oradan okur; old/robots.html yerinde.
+# _arsiv/old/) durur, adresleri /robots'a yönlenir (vercel.json). Eski üreticiler oraya basar ve oradan okur.
+# §EE2 EK 14 (20 Eki, denetçi #218 B2): old/robots.html de (görünür «Masters» + 324 OCR/betik adı) arşive; /old/robots → /robots 308.
 ARSIV = "_arsiv/old/"
 
 
 def rel(r):
-    """Taşınan eski sayfa → 'old/<r>' (robots/** → '_arsiv/old/<r>'); değilse r."""
+    """Taşınan eski sayfa → 'old/<r>' (robots.html · robots/** → '_arsiv/old/<r>'); değilse r."""
     r = str(r).lstrip("/")
     if r not in ESKI:
         return r
-    return (ARSIV if r.startswith("robots/") else "old/") + r
+    return (ARSIV if (r.startswith("robots/") or r == "robots.html") else "old/") + r
 
 
 def yol(kok, r):

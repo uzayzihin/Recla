@@ -9,7 +9,8 @@ const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const H = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/ka22-tasima.json'), 'utf8'));
 const ESKI = new Set(H.eski);
 // KİKS §EI3: eski /robots alt sayfaları yayınlanmayan arşivde (_arsiv/old/robots/**; tools/kur/ka22_yol.py ARSIV ile aynı)
-export const eski = (rel) => (ESKI.has(rel) ? (rel.startsWith('robots/') ? '_arsiv/old/' : 'old/') + rel : rel);
+// §EE2 EK 14: robots.html da (old/robots.html → _arsiv/old/robots.html)
+export const eski = (rel) => (ESKI.has(rel) ? (rel.startsWith('robots/') || rel === 'robots.html' ? '_arsiv/old/' : 'old/') + rel : rel);
 import { existsSync } from 'node:fs';
 export const yeni = (rel) => H.yeni[rel] || (/\.html$/.test(rel) && !rel.endsWith('index.html') && !existsSync(path.join(KOK, rel)) && existsSync(path.join(KOK, rel.slice(0, -5), 'index.html')) ? rel.slice(0, -5) + '/index.html' : rel);
 export const TASINAN = [...ESKI];
