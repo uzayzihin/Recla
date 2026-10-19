@@ -143,7 +143,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Modele YALNIZ sütun adı + tür gider; satır DEĞERİ gitmez (§CG1: dış isteğe kişisel veri yok).\nconst satirlar = $input.all().map((i) => i.json).filter((j) => j && Object.keys(j).length);\nconst sutunlar = {};\nfor (const r of satirlar) for (const [k, v] of Object.entries(r)) {\n  if (v === null || v === undefined || v === '') continue;\n  const t = typeof v === 'number' ? 'sayı' : (typeof v === 'boolean' ? 'mantıksal' : 'metin');\n  sutunlar[k] = sutunlar[k] && sutunlar[k] !== t ? 'karışık' : t;\n}\nconst sema = Object.entries(sutunlar).map(([ad, tur]) => ({ ad, tur }));\nreturn [{ json: { sema, satir_sayisi: satirlar.length, sema_metni: sema.map((c) => `${c.ad} (${c.tur})`).join(', ') } }];\n"
+        "jsCode": "// Modele YALNIZ sütun adı + tür gider; satır DEĞERİ gitmez (§CG1: dış isteğe kişisel veri yok).\nconst satirlar = $input.all().map((i) => i.json).filter((j) => j && Object.keys(j).length);\n// Okuma sınırı 500 satır (Get Real Table Schemas). Sınıra dayandıysa tablo kesik okunmuştur: cevap doğrulanamaz → DUR (model çağrısı 0).\nif (satirlar.length >= 500) throw new Error(`tablo ${satirlar.length}+ satır: kesik okuma, cevap doğrulanamaz (DUR)`);\nif (!satirlar.length) throw new Error('tablo boş ya da okunamadı (DUR)');\nconst sutunlar = {};\nfor (const r of satirlar) for (const [k, v] of Object.entries(r)) {\n  if (v === null || v === undefined || v === '') continue;\n  const t = typeof v === 'number' ? 'sayı' : (typeof v === 'boolean' ? 'mantıksal' : 'metin');\n  sutunlar[k] = sutunlar[k] && sutunlar[k] !== t ? 'karışık' : t;\n}\nconst sema = Object.entries(sutunlar).map(([ad, tur]) => ({ ad, tur }));\nreturn [{ json: { sema, satir_sayisi: satirlar.length, sema_metni: sema.map((c) => `${c.ad} (${c.tur})`).join(', ') } }];\n"
       },
       "id": "s-fix-until-green-06",
       "name": "Build Schema Description",
@@ -261,7 +261,7 @@
         1980,
         0
       ],
-      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Merge & Compute» · «Aggregate»",
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Merge & Compute» · AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Aggregate»",
       "notesInFlow": true
     },
     {

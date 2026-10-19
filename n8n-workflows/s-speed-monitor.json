@@ -61,7 +61,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Kimlik kartı satırları → izlenecek adresler. Yalnız https, tekil. Satır yoksa 0 öğe: istek 0, akış durur.\nconst gor = new Set();\nconst out = [];\nfor (const i of $input.all()) {\n  const u = String(i.json?.deger ?? '').trim();\n  if (!/^https:\\/\\/[^\\s/]+\\.[^\\s]+$/.test(u) || gor.has(u)) continue;\n  gor.add(u);\n  out.push({ json: { url: u } });\n}\nreturn out;\n"
+        "jsCode": "// Kimlik kartı satırları → izlenecek adresler. Yalnız https, sorgusuz, tekil, google.* değil. Satır yoksa 0 öğe: istek 0, akış durur.\nconst gor = new Set();\nconst out = [];\nfor (const i of $input.all()) {\n  const u = String(i.json?.deger ?? '').trim();\n  if (!/^https:\\/\\/[^\\s/?#]+\\.[^\\s?#]+$/.test(u) || gor.has(u)) continue;   // sorgu dizesi / parça 0 (kişisel veri dışarı gitmez)\n  if (/^https:\\/\\/([^/]+\\.)?google\\.[a-z.]+(\\/|$)/i.test(u)) continue;          // Google arama sayfası robotla 0 (SWP §4)\n  gor.add(u);\n  out.push({ json: { url: u } });\n}\nreturn out;\n"
       },
       "id": "s-speed-monitor-03",
       "name": "Sayfalar (kimlik kartı)",

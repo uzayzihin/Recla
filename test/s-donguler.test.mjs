@@ -26,7 +26,8 @@ for (const f of DOSYA) {
     assert.ok(donguler.length >= 1, `${f}: döngü bulunamadı (denetçi boş geçmemeli)`);
   });
   test(`${f}: her düğümde Kaynak İzi notu (dosya:satır)`, () => {
-    for (const n of oku(f).nodes) assert.match(n.notes || '', /:\d+/, `${n.name}: Kaynak İzi notu yok`);
+    // dosya.uzantı:satır — çıplak ':5' yetmez
+    for (const n of oku(f).nodes) assert.match(n.notes || '', /\.(vtt|txt|jsonl|tsv|md):\d+/, `${n.name}: Kaynak İzi notu yok (dosya.uzantı:satır)`);
   });
 }
 
@@ -98,6 +99,10 @@ kirmizi('A294 izinli ağ dışı adres', 's-speed-monitor.json', (wf) => {
 kirmizi('A294 anahtar adreste', 's-speed-monitor.json', (wf) => {
   dugum(wf, 'PageSpeed Insights').parameters.queryParameters.parameters.push({ name: 'key', value: '={{ $json.k }}' });
 }, /anahtar adreste/);
+kirmizi('A325 gönderim düğümü eklendi (Gmail)', 's-seo-title-outline.json', (wf) => {
+  wf.nodes.push({ parameters: {}, name: 'Send a message', type: 'n8n-nodes-base.gmail', typeVersion: 2.1, position: [0, 0], notes: 'x.vtt:1' });
+}, /gönderim 0 — n8n-nodes-base.gmail/);
+kirmizi('A294 POST isteği', 's-speed-monitor.json', (wf) => { dugum(wf, 'PageSpeed Insights').parameters.method = 'POST'; }, /gönderim 0 — HTTP POST/);
 kirmizi('A326 sabit makine yolu', 's-fix-until-green.json', (wf) => {
   dugum(wf, 'Config').parameters.assignments.assignments.find((x) => x.name === 'tablo').value = '/Users/ornek/tablo.csv';
 }, /sabit makine yolu/);
@@ -188,6 +193,14 @@ test('A326 §CG1: modele satır DEĞERİ gitmez (yalnız sütun adı + tür)', a
     for (const s of SATIR) assert.ok(!istem.includes(s.alici) && !istem.includes(s.siparis_no), 'satır değeri modele sızdı');
   }
 });
+test('A326 tablo 500 satıra dayandı (kesik okuma) → model çağrısından ÖNCE DUR', async () => {
+  let cagri = 0;
+  await assert.rejects(kos(kopya(oku('s-fix-until-green.json')), {
+    bas: 'Form: Soru', girdi: [{ json: { Soru: 'x', 'Tablo adı': 'y' } }],
+    taklit: { 'Get Real Table Schemas': () => Array.from({ length: 500 }, (_, i) => ({ json: { no: i, tutar: 1 } })), 'Claude - Generate Query': () => { cagri++; return PLAN_IYI; } },
+  }), /kesik okuma/);
+  assert.equal(cagri, 0);
+});
 test('A326 kırmızı davranış: Config tavanı 9 yapılırsa koşu sınırı RET eder (özyineleme yok)', async () => {
   const wf = kopya(oku('s-fix-until-green.json'));
   dugum(wf, 'Config').parameters.assignments.assignments.find((x) => x.name === 'max_deneme').value = 9;
@@ -226,7 +239,8 @@ test('A294 kuru koşu: hepsi ≥90 → hepsi_yesil', async () => {
 });
 test('A294 kırmızı davranış: kimlik kartında 8 sayfa olsa da Limit 5 ölçer (istek tavanı); tekrar ve https olmayan satır atılır', async () => {
   const sekiz = Array.from({ length: 8 }, (_, i) => `https://ornek-${i}.example/`);
-  const r = await hizKos(Array(8).fill(90), null, [...sekiz, 'https://ornek-0.example/', 'ftp://x.example/', '']);
+  const r = await hizKos(Array(8).fill(90), null, ['https://www.google.com/search', 'https://ornek.example/?e=kisi@example.com', ...sekiz, 'https://ornek-0.example/', 'ftp://x.example/', '']);
+  assert.ok(!r.istenen.some((u) => /google\.|\?/.test(u)), 'google ya da sorgulu adres istendi');
   assert.equal(r.iz.cagri['PageSpeed Insights'], 5);
 });
 test('A294 kimlik kartı boş → PageSpeed isteği 0, özet yok', async () => {

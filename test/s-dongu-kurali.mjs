@@ -130,6 +130,12 @@ export function donguDenetle(wf) {
     const sinir = [...d.govde].map((x) => ad.get(x)).filter((n) => n.type === 'n8n-nodes-base.code' && /\bthrow\b/.test(js(n)) && TAVAN_ALAN.test(js(n)));
     if (!sinir.length) kusurlar.push(`${et}: koşu sınırı düğümü yok (tavanı 'throw' ile uygulayan Code)`);
   }
+  // Gönderim 0 (dış aksiyon kullanıcı 'evet'i): ileti/e-posta düğümü ve POST/PUT/PATCH/DELETE HTTP isteği yok
+  const GONDEREN = /\.(gmail|emailSend|microsoftOutlook|slack|telegram|whatsApp|twilio|discord|mattermost|sendGrid|mailgun|mailchimp|respondToWebhook|webhook)$/i;
+  for (const n of wf.nodes) {
+    if (GONDEREN.test(n.type)) kusurlar.push(`${n.name}: gönderim 0 — ${n.type} düğümü`);
+    if (n.type === 'n8n-nodes-base.httpRequest' && !['GET', undefined].includes(n.parameters?.method)) kusurlar.push(`${n.name}: gönderim 0 — HTTP ${n.parameters.method}`);
+  }
   // Tek kod (§CQ2 · §CQ7): hesap/tablo/adres akışa gömülmez; anahtar değeri ve sabit makine yolu 0
   for (const n of wf.nodes) {
     if (n.type === 'n8n-nodes-base.code' && /https?:\/\//.test(js(n))) kusurlar.push(`${n.name}: tek kod — Code düğümünde sabit adres (kimlik kartından okunmalı)`);
