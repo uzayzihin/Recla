@@ -1328,6 +1328,9 @@ const UCGEN = '<svg viewBox="0 0 100 100"><polygon points="18.9,18.9 18.9,81.1 8
 const azHareket = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const bekle = ms => new Promise(r => setTimeout(r, azHareket ? Math.min(ms, 60) : ms));
 const katla = s => String(s || "").toLocaleLowerCase("tr-TR");
+/* Örnek sohbette yol sorusu: tam sözcük (Türkçe'de \b yok) · "yolla", "kapara", "paralel" bu dala düşmez */
+const YOL_SOZ = /^(?:money|para(?:m|n|yı|ya|nın|sı|lar)?|yol(?:u|um|un|unu|umu|da|a|lar)?)$/u;
+const yolSorusu = t => String(t || "").split(/[^\p{L}\p{N}]+/u).some(w => YOL_SOZ.test(w));
 const haptik = (ms = 8) => { try { const u = navigator.userActivation; if (navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
 function koyuMu() {
   const t = document.documentElement.getAttribute("data-theme");
@@ -1816,7 +1819,7 @@ function Konusma({id, ilk}) {
     if (window.__olcumCevap) { const x = window.__olcumCevap; window.__olcumCevap = null; await dusun(900); ekle({kim: "r", metin: x}); return; }
     const t = katla(metin);
     if (/^Lead: "/.test(metin) || t.includes("motorunu calistir")) { await dusun(900, "calisiyor"); ekle({kim: "r", metin: "Aldım, çalıştırıyorum. Taslak çıkarsa Onay'a koyarım; sen bakmadan hiçbir şey gitmez. Bu cevap örnek: gerçek sürümde robotun motoru yazar."}); return; }
-    if (YOL_BILGI.metin && (t.includes("money") || t.includes("para") || t.includes("yol"))) {
+    if (YOL_BILGI.metin && yolSorusu(t)) {
       await dusun(700); ekle({kim: "r", metin: YOL_BILGI.metin});   /* §DL4: yol sorulmaz; cevap metni SM sürecinden */
     } else if (t.includes("bul") || t.includes("ara") || t.includes("listele")) {
       await dusun(700); ekle({kim: "r", metin: "Haritada ve yorumlarda arıyorum. Adres, çalışma saati ve yorumlardaki dertleri topluyorum."});
