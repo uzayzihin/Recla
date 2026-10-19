@@ -3626,7 +3626,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
     const x = DERIN[d]; if (!x) return;
     setGiris(d === "giris"); setCekmece(false); setTA(false); setTabaka(null);
     if (x.sk) setSekme(x.sk);
-    if (x.v) { const v = typeof x.v === "function" ? x.v() : x.v; if (v) setYigin(y => ({...y, [x.sk]: [{...v, anahtar: Date.now() + Math.random()}]})); }   /* müşteri yokken #musteridetay listede kalır (denetçi #202 B5) */
+    if (x.v) { const v = typeof x.v === "function" ? x.v() : x.v; if (v) setYigin(y => ({...y, [x.sk]: [{...v, anahtar: Date.now() + Math.random()}]})); }   /* müşteri yokken #musteridetay liste görünümünde kalır */
     if (d === "menu") setTimeout(() => setCekmece(true), 30);
     if (d === "prototip") satiraKaydir("Prototip: akış ve renk");
     if (x.kz) { setKzAdim(x.kz[1]); setKarsilama(x.kz[0]); }
