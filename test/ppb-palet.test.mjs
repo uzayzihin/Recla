@@ -92,30 +92,26 @@ test('anahtar · P0-P4 temayı her zaman yazar (cihazdan bir kez); bilinmeyen de
   assert.equal(kos(anahtar('index.html'), { cerceve: true, arama: '?palet=ppb&tema=dark' }).oz['data-theme'], 'dark');
 });
 
-test('anahtar · /app: PPB ve P1-P4 → iç palet ff (#FF0033), P0 → mevcut, taban → /app varsayılanı', () => {
-  const js = anahtar('app/index.html');
-  assert.equal(kos(js, { cerceve: true, yol: '/app', hash: '#a-onay' }).adres, '/app#a-onay-ff');
-  assert.equal(kos(js, { yol: '/app', hash: '#a-onay' }).adres, '/app#a-onay', 'F1: doğrudan açılışta adrese -ff yazılmaz');
-  assert.equal(kos(js, { cerceve: true, yol: '/app', arama: '?palet=p0' }).adres, '/app?palet=p0#a-mevcut');
-  assert.equal(kos(js, { cerceve: true, yol: '/app', arama: '?palet=taban', hash: '#a' }).adres, '/app?palet=taban#a');
+// KİKS §EO · §EQ: /app tek kabuk (claude.ai anatomisi, sahne/beyin rengi); eski prototipin palet anahtarı, iç palet ve /pb kopyası
+// arşivde (_arsiv/app-20261019). Eski /app · /pb anahtar testleri: test/_arsiv/ppb-palet-eski-app.test.mjs.
+test('/app kabuğu palet prototipi taşımaz: rc-proto anahtarı 0, P0-P4 blokları 0, eski kırmızı 0', () => {
+  const app = oku('app/index.html');
+  assert.equal((app.match(/<!--rc-proto-->/g) || []).length, 0);
+  assert.doesNotMatch(app, /data-pp="p[0-4]"\]|data-palet="mevcut"\]/);
+  for (const k of ['#FF0033', '#E0002E', '#AE1B39', '255,0,51', 'RenkSerit']) assert.ok(!app.toUpperCase().includes(k.toUpperCase()), `/app'te ${k}`);
 });
 
-test('anahtar · /pb karşılaştırma kopyası: PPB basılmaz (PB kendi paletiyle kalır)', () => {
-  const r = kos(anahtar('pb/index.html'), { yol: '/pb', hash: '#a' });
-  assert.equal(r.oz['data-pp'], undefined); assert.equal(r.adres, '/pb#a');
-});
-
-test('bütün basılı sayfalarda anahtar aynı (site türü tek, /app + /pb türü tek)', () => {
+test('bütün basılı sayfalarda anahtar aynı (site türü tek; /app + /pb türü KİKS §EO ile arşivde)', () => {
   const tur = new Map();
   const gez = (d) => { for (const a of fs.readdirSync(path.join(KOK, k22Eski(d)), { withFileTypes: true })) {
     const r = path.join(d, a.name);
-    if (a.isDirectory()) { if (!/^(\.git|node_modules|tools|\.claude)$/.test(a.name)) gez(r); continue; }
+    if (a.isDirectory()) { if (!/^(\.git|node_modules|tools|\.claude|_arsiv)$/.test(a.name)) gez(r); continue; }
     if (!r.endsWith('.html')) continue;
     const s = fs.readFileSync(path.join(KOK, k22Eski(r)), 'utf8'); const m = s.match(/<!--rc-proto--><script>([\s\S]*?)<\/script>/); if (!m) continue;
     tur.set(m[1], (tur.get(m[1]) || 0) + 1);
   } };
   gez('.');
-  assert.equal(tur.size, 2, 'anahtar türü: ' + [...tur.values()].join(','));
+  assert.equal(tur.size, 1, 'anahtar türü: ' + [...tur.values()].join(','));
   for (const js of tur.keys()) assert.match(js, /\^\(ppb\|p\[0-4\]\|taban\)\$/);
 });
 
@@ -147,7 +143,7 @@ test('AA · PPB ana çiftleri (F3 05:3x: Claude iPhone yüzeyi + Recla Beyni vur
   assert.ok(oran('#A9A69C', '#323232') >= 4.5 && oran('#97958D', '#323232') < 4.5, 'koyu ikincil Recla Beyni --soluk');
 });
 
-test('basılı CSS · PPB site + /app blokları var, site kuralları html:root + !important', () => {
+test('basılı CSS · PPB site blokları var, site kuralları html:root + !important', () => {
   const site = oku('prototip/palet-site.css');
   assert.match(site, /html:root\[data-pp="ppb"\]\{--zemin:#F9F9F7!important/);
   assert.match(site, /@media \(prefers-color-scheme:dark\)\{html:root\[data-pp="ppb"\]:not\(\[data-theme="light"\]\)\{--zemin:#151515!important/);
@@ -157,20 +153,8 @@ test('basılı CSS · PPB site + /app blokları var, site kuralları html:root +
   assert.equal(eskiKirmizi(site), false, 'palet-site.css: #FF0033 · #E0002E 0');
   assert.equal(eskiKirmizi(oku('prototip/serit.js')), false, 'serit.js: #FF0033 · #E0002E 0');
   assert.equal(eskiKirmizi(site.replace('--pp-isaret:#C85A3A', '--pp-isaret:#FF0033')), true, 'kırmızı örnek: eski P4 yakalanır');
-  const app = oku('app/index.html');
-  assert.match(app, /html:root\[data-pp="ppb"\]\{--bg:#F9F9F7!important[^}]*--kirmizi:#A03F24!important[^}]*--vurgu:#C85A3A!important/);  // F3 05:3x
   const src = oku('tools/kur/pb2_site.src.css');
   assert.equal((src.replace(/\/\*[\s\S]*?\*\//g, '').match(/:#C85A3A[;}]/g) || []).length, 0, 'pb2_site: sabit #C85A3A kalmadı (--pp-* geri dönüşü hariç)');
-});
-
-// F1 + F3 (şef 2 Eki [fc9292]: "kullanılmayan palet tanımları kalksın"): /app'te palet seçimi yok → S11-2 "Mevcut /app" anahtarı, iç 'mevcut'
-// paleti ve P0-P4 blokları /app kaynağında 0; kırmızı tanım (#FF0033 · #E0002E · #AE1B39 · rgba(255,0,51)) 0; PPB hâli #34C759.
-test('basılı CSS · /app yalnız PPB: P0-P4 ve "Mevcut /app" blokları 0, kırmızı tanım 0, PPB CTA #A03F24 (F1 · F3 05:3x)', () => {
-  const app = oku('app/index.html');
-  assert.doesNotMatch(app, /data-pp="p[0-4]"\]/);
-  assert.doesNotMatch(app, /data-palet="mevcut"\]/);
-  for (const k of ['#FF0033', '#E0002E', '#AE1B39', '#E93957', '#DA3250', '255,0,51', 'RenkSerit']) assert.ok(!app.toUpperCase().includes(k.toUpperCase()), `/app'te ${k}`);
-  assert.match(app, /html:root\[data-pp="ppb"\]\{[^}]*--kirmizi:#A03F24!important/);
 });
 
 // KA22 · DKS §AD: arşivde (test/_arsiv-ka22/ppb-palet.test.mjs · ESLEME.md)
@@ -179,7 +163,7 @@ test('kırmızı · bozuk kopya (html öneki / !important düşer) kapıyı DURD
   const once = spawnSync('git', ['status', '--porcelain'], { cwd: KOK, encoding: 'utf8' }).stdout;
   const r = py('--kirmizi');
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal((r.stdout.match(/DURDU ✓/g) || []).length, 4, r.stdout);  // S11-2: + PPB × "Mevcut /app" blokları düşerse değer kapısı
-  assert.match(r.stdout, /kırmızı · \/app PPB "Mevcut \/app" blokları yok: kaybeden [1-9]\d* → DURDU ✓/);
+  assert.equal((r.stdout.match(/DURDU ✓/g) || []).length, 2, r.stdout);   // site: html öneki · !important (/app paleti KİKS §EO ile arşivde)
+  assert.match(r.stdout, /\/app palet bloğu yok \(KİKS §EO tek kabuk\): \/app kırmızıları atlandı/);
   assert.equal(spawnSync('git', ['status', '--porcelain'], { cwd: KOK, encoding: 'utf8' }).stdout, once, 'kırmızı sınama dosya yazdı');
 });

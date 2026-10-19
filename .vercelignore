@@ -58,3 +58,6 @@ app/runkeyboard/veri.json
 
 # 13 Eki 2026: landing standartı ana sayfa oldu; önceki ana sayfa arşivde kalır (silinmez), yayınlanmaz.
 _arsiv/index.html.onceki-*
+
+# KİKS §EQ1 (19 Eki): eski /app kabuğu, eski uygulama (/app/uygulama), kardeş sayfalar, /pb ve /app yayından arşive (silme yok, git geçmişinde ve burada)
+_arsiv/

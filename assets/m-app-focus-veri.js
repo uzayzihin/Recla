@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var KOK = '/m/app/sistem/focus';
+  var KOK = '/app/sistem/focus';
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function iste(yol, govde, yontem) {

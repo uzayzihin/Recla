@@ -845,6 +845,8 @@ def bas(kaynak, isle, hedef):
 
 
 if __name__ == '__main__':
+    # KİKS §EQ (19 Eki 2026): tek /app; bu üreticinin hedefleri (eski /app kardeş sayfaları) arşivde ve 308 ile /app'e yönlenir → yazma 0
+    sys.exit("EMEKLİ · hedef sayfalar arşivde (tek /app, KİKS §EQ); yazma 0")
     bas(E6, moduller, 'app/moduller/index.html')
     bas(E34, hesaplar, 'app/hesaplar/index.html')
     bas(MENTOR / 'app/index.html', mentor, 'app/mentor/index.html')

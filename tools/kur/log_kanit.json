@@ -3,7 +3,7 @@
   "uretici": "plan-anlik/20261008-ROBOT-ADLARI/uret.py",
   "veri_ucu": "origin/prototip/magician fecdbb2f (assets/app-hizmet.json)",
   "tarih": "2026-10-08",
-  "durum": "ÖNERİ [HİPOTEZ + TEST] · insider yapılmadı · uygulamayı K7 (/m/app) ve magician (log) yapar",
+  "durum": "ÖNERİ [HİPOTEZ + TEST] · insider yapılmadı · uygulamayı K7 (/app) ve magician (log) yapar",
   "kurallar": null,
   "onayli_cagri": "İşletme profilini aç, ücretsiz teşhisi başlat",
   "kaynak_izi": [
@@ -87,7 +87,7 @@
    "kopru_bag": {
     "yer": "üst",
     "metin": "Ürünün kendisi",
-    "hedef": "/m/app"
+    "hedef": "/app"
    }
   },
   {

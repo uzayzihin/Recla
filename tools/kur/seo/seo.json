@@ -1,5 +1,5 @@
 {
- "_not": "SEO iskeleti (derin denetim #10) · sürüm 2 (çürütme sonrası) · uç fecdbb2f origin/prototip/magician · 71 sayfa. Anahtar = depodaki çıktı dosyası; 'uretici' alanı o dosyayı basan betik (kur_magician.py: title sabit 'Recla · magician prototipi' / 'Recla · robotlar · magician prototipi' / 'Recla · vaka · magician prototipi' · kur_app.py:311 'Recla · app · magician prototipi' · kur_magician_ek.py:756 title'ı canlıdan kopyalar, 56 sayfada title zaten doğru). <meta name=\"description\"> 71/71 eksik: asıl iş meta. Alanlar: title · meta · h1 (null = dokunma; h2-yukselt = sayfanın ilk görünür h2'si <h1> olur, metin ve i18n işaretleri aynı kalır, H1 stili magician'da) · h1_duzelt (/m/app 7 h1 → 1) · lang (6 EN sayfada 'en') · og (= title/meta; og:image/og:url/twitter canlıdaki gibi magician taşır) · robots (index = canlıya geçişte noindex kalkar · noindex = kalır · karar = magician/K7) · canonical (recla.app karşılığı; yoksa null) · hreflang (canlıdaki 2 çift) · meta_kalip (log). JSON-LD: canlıda 61/62 sayfada var, prototipte 0; taşınırsa description = meta. Kaynak İzi: ders/KAYNAK-IZI.md (23/23 birebir); ogr_iz = kETG9fgX proje kaydında konuşan öğrencinin sözü (gerçek örnek, doktrin değil). Bütün metinler [HİPOTEZ+TEST]: insider incelemesi yapılmadı.",
+ "_not": "SEO iskeleti (derin denetim #10) · sürüm 2 (çürütme sonrası) · uç fecdbb2f origin/prototip/magician · 71 sayfa. Anahtar = depodaki çıktı dosyası; 'uretici' alanı o dosyayı basan betik (kur_magician.py: title sabit 'Recla · magician prototipi' / 'Recla · robotlar · magician prototipi' / 'Recla · vaka · magician prototipi' · kur_app.py:311 'Recla · app · magician prototipi' · kur_magician_ek.py:756 title'ı canlıdan kopyalar, 56 sayfada title zaten doğru). <meta name=\"description\"> 71/71 eksik: asıl iş meta. Alanlar: title · meta · h1 (null = dokunma; h2-yukselt = sayfanın ilk görünür h2'si <h1> olur, metin ve i18n işaretleri aynı kalır, H1 stili magician'da) · h1_duzelt (/app 7 h1 → 1) · lang (6 EN sayfada 'en') · og (= title/meta; og:image/og:url/twitter canlıdaki gibi magician taşır) · robots (index = canlıya geçişte noindex kalkar · noindex = kalır · karar = magician/K7) · canonical (recla.app karşılığı; yoksa null) · hreflang (canlıdaki 2 çift) · meta_kalip (log). JSON-LD: canlıda 61/62 sayfada var, prototipte 0; taşınırsa description = meta. Kaynak İzi: ders/KAYNAK-IZI.md (23/23 birebir); ogr_iz = kETG9fgX proje kaydında konuşan öğrencinin sözü (gerçek örnek, doktrin değil). Bütün metinler [HİPOTEZ+TEST]: insider incelemesi yapılmadı.",
  "uc": "fecdbb2f",
  "dal": "origin/prototip/magician",
  "surum": 2,
@@ -46,13 +46,13 @@
   ],
   "lang_en": 6,
   "title_h1_ortak_yok": [
-   "/m/app/"
+   "/app/"
   ],
   "ogr_iz_kullanan": 70
  },
  "sayfalar": {
   "m/app/index.html": {
-   "url": "/m/app/",
+   "url": "/app/",
    "dosya": "m/app/index.html",
    "lang": "tr",
    "grup": "cekirdek",
@@ -2833,7 +2833,7 @@
     ]
    },
    "etiket": "[HİPOTEZ+TEST] [TÜRETİLDİ]",
-   "not": "Sürüm 1 'yapay zekâ cevabında' ekliyordu, sayfada yok (çürütme S7) → title/meta sayfanın kendi cümleleri birebir. 'Cevapta' neyin cevabı, soğuk okur için belirsiz: sayfa metnini değiştirmek kullanıcı kararı. Sayfa yetim (71 sayfadan bağ 0; teşhis bağları /m/app?teshis=1'e iner) → canlıya çıkacaksa noindex mi canonical mı kararı magician/K7 [TÜRETİLDİ]."
+   "not": "Sürüm 1 'yapay zekâ cevabında' ekliyordu, sayfada yok (çürütme S7) → title/meta sayfanın kendi cümleleri birebir. 'Cevapta' neyin cevabı, soğuk okur için belirsiz: sayfa metnini değiştirmek kullanıcı kararı. Sayfa yetim (71 sayfadan bağ 0; teşhis bağları /app?teshis=1'e iner) → canlıya çıkacaksa noindex mi canonical mı kararı magician/K7 [TÜRETİLDİ]."
   },
   "m/vaka/danismanlik-gorunurluk/index.html": {
    "url": "/vaka/danismanlik-gorunurluk",

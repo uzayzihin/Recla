@@ -38,7 +38,7 @@
     });
   }
 
-  /* ── /m/app: "alındı" adımı açık ve form adımı kapalıyken (gönderim) form dönüşümü; sonra takvim dinleyicisi ── */
+  /* ── /app: "alındı" adımı açık ve form adımı kapalıyken (gönderim) form dönüşümü; sonra takvim dinleyicisi ── */
   function acik(el) { return !!el && !el.closest("[hidden]"); }
   function appBak() {
     var alindi = d.querySelector('[data-akis-adim="alindi"]');

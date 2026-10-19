@@ -1,7 +1,7 @@
 """KA22 · DKS §AX + §AY-ek (13 Eki 2026): sitedeki teşhis CTA'ları /teshis opt-in formuna, düğme metni main'in onaylı A3'üne, formda web
 sitesi adresi. Yeni copy yazılmaz: düğme metni main'in onaylı metni ("On beş dakikalık ücretsiz teşhisi al", 29 Eyl kuralı, zincir-vaka
 testi), alan adı DKS §AY-ek AYe1'in birebir metni ("Web sitenizin adresi" + "Sitem yok"; aday, SM süreci onaylarsa değişir).
-  1 · kök sayfalar: href="/m/app?teshis=1" → href="/teshis" (§AX1; /m/app'in "Google ile devam et" adımı gerçek oturum açmıyordu)
+  1 · kök sayfalar: href="/app?teshis=1" → href="/teshis" (§AX1; /app'in "Google ile devam et" adımı gerçek oturum açmıyordu)
   2 · kök sayfalar + tembel sözlükler: "İşletme profilini aç, ücretsiz teşhisi başlat" → A3 (§AX3, §Y düzeltmesi); EN = A3'ün EN'i
   3 · /teshis formu: site adresi alanı + "Sitem yok" kutusu (§AY-ek AYe1); gönderim betiği teshis/prototip-form.js'in yorumsuz kopyası
       içerik adresli /_js/<özet>.js olarak yenilenir, onu yükleyen bütün kök sayfalarda adres güncellenir
@@ -13,7 +13,7 @@ import hashlib, json, pathlib, re, subprocess, sys
 K = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(K / "tools/kur"))
 
-ESKI_HEDEF, YENI_HEDEF = "/m/app?teshis=1", "/teshis"
+ESKI_HEDEF, YENI_HEDEF = "/app?teshis=1", "/teshis"
 DUGME_ESKI = "İşletme profilini aç, ücretsiz teşhisi başlat"
 # Google işletme profili sayfasının istisnası (kur_magician_ek.DUGME_SAYFA, 9 Eki: "İşletme profilini aç" sayfa konusuyla karışıyordu): A3'te
 # karışma yok, "Üye ol" hesapsız akışla çelişir (denetçi #173 §AX) → aynı A3
@@ -155,11 +155,11 @@ def say():
 
 def sina():
     hata = []
-    h = ('<a class="pill" href="/m/app?teshis=1"><span data-i18n="c56">İşletme profilini aç, ücretsiz teşhisi başlat</span></a>'
-         '<a href="/m/app">/m/app</a><a href="/teshis/takip">takip</a>')
+    h = ('<a class="pill" href="/app?teshis=1"><span data-i18n="c56">İşletme profilini aç, ücretsiz teşhisi başlat</span></a>'
+         '<a href="/app">/app</a><a href="/teshis/takip">takip</a>')
     y, n = sayfa_cevir("x.html", h)
     if y != ('<a class="pill" href="/teshis"><span data-i18n="c56">' + DUGME_TR + '</span></a>'
-             '<a href="/m/app">/m/app</a><a href="/teshis/takip">takip</a>'):
+             '<a href="/app">/app</a><a href="/teshis/takip">takip</a>'):
         hata.append("sayfa: " + y)
     f = '<form data-teshis><input id="t-is" name="isletme" type="text" required><input id="t-ep" name="eposta"></form>'
     y, n = sayfa_cevir("teshis/index.html", f)
@@ -171,7 +171,7 @@ def sina():
     sozluk_cevir(tr, en, True)
     if (tr["c56"], en["c56"], tr["x"], en["x"], tr["ksite"], en["ksiteyok"]) != (DUGME_TR, DUGME_EN, "Başka", "Other", SITE_TR, YOK_EN):
         hata.append("sözlük: %r %r" % (tr, en))
-    c = ':root a.pill[href^="/m/app?teshis=1"]:not(.vurgu){x}'
+    c = ':root a.pill[href^="/app?teshis=1"]:not(.vurgu){x}'
     if css_cevir(c) != ':root a.pill[href="/teshis"]:not(.vurgu){x}':
         hata.append("css")
     y2, _ = sayfa_cevir("x.html", '<a href="/teshis">Üye ol, ücretsiz teşhisi başlat</a><input pattern="%s">' % SITE_DESEN_ESKI)

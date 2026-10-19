@@ -265,6 +265,8 @@ def uyg_bas(s):
 
 
 def main():
+    # KİKS §EQ (19 Eki 2026): tek /app; bu üreticinin hedefleri (eski /app kardeş sayfaları) arşivde ve 308 ile /app'e yönlenir → yazma 0
+    sys.exit("EMEKLİ · hedef sayfalar arşivde (tek /app, KİKS §EQ); yazma 0")
     eski = 0
     for yol, b, k in ((SAYFA, bas, sok), (UYG, uyg_bas, uyg_sok)):
         s = yol.read_text(encoding='utf-8')

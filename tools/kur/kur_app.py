@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Magician K5 · ADIM 4 · /m/app/ = claude.ai mobil web kabuğu (giriş sonrası), Recla metniyle.
+"""Magician K5 · ADIM 4 · /app/ = claude.ai mobil web kabuğu (giriş sonrası), Recla metniyle.
 
 Düzen kaynağı (ölçüldü, 7 Eki): Bilinc/orkestra/plan-anlik/20261007-MAGICIAN-K5/adim0/oturumlu/*.json + ekranlar
 (yeni sohbet · çekmece · sohbet · projeler + profil sayfası) ve claude.ai CSS jetonları (açık/koyu; WebKit'te çözüldü).
@@ -7,7 +7,7 @@ Metin kuralı: her görünür metin ya canlı /app'te (main 4b5f27f8, canlıyla 
 7 Eki videosunda söylediği karşılık (KULLANICI listesi, plan D3 "K"). Başka metin yok; bulunamayan → DUR.
 Yazı tipi: sistem fontu, iOS sabit boyları (kullanıcı kararı, DUR-ONAR). Anthropic/Claude adı ve logosu 0.
 Kullanım: python3 tools/kur/kur_app.py --zorla [--sina]
-KİLİT (şef 8 Eki, devir öncesi): /m/app 8 Eki'den beri m/app/index.html + assets/magician-app.* üzerinde ELLE tutuluyor (K7); bu betik bayat,
+KİLİT (şef 8 Eki, devir öncesi): /app 8 Eki'den beri m/app/index.html + assets/magician-app.* üzerinde ELLE tutuluyor (K7); bu betik bayat,
 çalıştırılırsa K7 işlerini siler. --zorla olmadan hiçbir kipte çalışmaz, yazma 0 (bkz Bilinc/orkestra/plan-anlik/20261008-APP-HIZMET-PROTOTIP-SONUC.md Tur 30).
 """
 import html
@@ -340,6 +340,9 @@ def bas(t):
 
 
 def main():
+    # KİKS §EQ (19 Eki 2026): tek /app = app/index.html, elle tutulur; m/app emekli (arşiv + 308). Bu betik m/app'e yazardı → --zorla ile de yazmaz.
+    print("EMEKLİ · /m/app kaldırıldı (tek /app: app/index.html). Bu üretici ikinci yüzeyi geri getirirdi; yazma 0.", file=sys.stderr)
+    return 2
     if "--zorla" not in sys.argv:   # kilit: önce bu, sonra her şey (yazma 0)
         print("KİLİT · m/app/index.html elle tutulan kaynak; bu betik bayat, K7 işlerini siler — bkz Bilinc/orkestra/plan-anlik/20261008-APP-HIZMET-PROTOTIP-SONUC.md Tur 30. Yine de çalıştırmak için --zorla.", file=sys.stderr)
         return 2

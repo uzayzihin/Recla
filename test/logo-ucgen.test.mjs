@@ -77,7 +77,7 @@ function ico(buf) {
 function siteHtml(d = KOK, kok = true, l = []) {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     // KA22 · DKS §AO3: yayın kapsamı — old/ (site haritası dışı arşiv, hüküm: dokunma) · pb/ (vercel.json /pb → /app, sunulmaz) · tools/ (.vercelignore)
-    if (kok && ['outputs', 'docs', 'node_modules', 'test', '.git', 'app', 'old', 'pb', 'tools'].includes(e.name)) continue;
+    if (kok && ['outputs', 'docs', 'node_modules', 'test', '.git', 'app', 'old', 'pb', 'tools', '_arsiv'].includes(e.name)) continue;
     const p = path.join(d, e.name);
     if (e.isDirectory()) siteHtml(p, false, l); else if (e.name.endsWith('.html')) l.push(p);
   }

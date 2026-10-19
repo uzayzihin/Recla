@@ -128,7 +128,7 @@ class C_Envanter(unittest.TestCase):
 
 class D_Yayin(unittest.TestCase):
     """Basılı (yayına çıkan) dosyalarda kaynak adı 0: üretici yeniden basınca geri gelirse burada KIRMIZI."""
-    DISARI = re.compile(r"^(?:tools|test|docs|supabase|n8n[^/]*|infra|api|design_[^/]*|\.github|palet|pb)/")   # KA22: palet/ pb/ .vercelignore ile yayın dışı (yayin-ic-iz DISARI ile aynı)   # n8n-workflows: .vercelignore, canlıda 404
+    DISARI = re.compile(r"^(?:tools|test|docs|supabase|n8n[^/]*|infra|api|design_[^/]*|\.github|palet|pb|_arsiv)/")   # KA22: palet/ pb/ .vercelignore ile yayın dışı (yayin-ic-iz DISARI ile aynı)   # n8n-workflows: .vercelignore, canlıda 404
 
     def test_yayinda_kaynak_adi_yok(self):
         dosyalar = subprocess.run(["git", "ls-files"], cwd=DEPO, capture_output=True, text=True, check=True).stdout.split("\n")

@@ -26,10 +26,11 @@ test('menü: ilk satır recla.app/app girişi, sonra GEO robotu (05:49)', () => 
   assert.deepEqual(sira.slice(0, 2), ['/app', '/geo']);
 });
 
-test('375 bant: ana sayfa ve /app şeridinde durum satırı kesilmez (iki satır, sığan parça) · dar ekranda RECLA BEYNİ + MONEY IN çizilir', () => {
+// KİKS §EO: /app tek kabuk (claude.ai anatomisi) Recla Beyni şeridi taşımaz; eski /app şeridi arşivdeki eski prototipte kaldı
+test('375 bant: ana sayfa şeridinde durum satırı kesilmez (iki satır, sığan parça) · dar ekranda RECLA BEYNİ + MONEY IN çizilir · /app şeritsiz', () => {
   const k = oku('prototip/beyin-katman.js');
   assert.match(k, /cw = kap \? kap\.clientWidth - 18 : 0;[\s\S]*sinir = Math\.min\(sinir, Math\.floor\(cw \/ \(fs \* \.62\)\) \* sat - 8\)/);
-  assert.match(oku('app/index.html'), /html \.bb-app \.bb-durum span\{white-space:normal;text-overflow:clip/, '/app şeridi de iki satır');
+  assert.doesNotMatch(oku('app/index.html'), /bb-app|beyin-katman\.js/, '/app kabuğunda Recla Beyni şeridi yok');
   assert.match(k, /else \{ cy \+= 6; this\.yazi\(T\(\)\.baslik, 12, 8/);
   const b = blok(oku('index.html'));
   assert.doesNotMatch(b.css, /\.bb-ana \.bb-durum span\{white-space:nowrap/);

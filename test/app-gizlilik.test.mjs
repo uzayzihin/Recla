@@ -8,7 +8,10 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const K = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SAYFA = ['app/index.html', 'app/moduller/index.html', 'app/hesaplar/index.html', 'app/mentor/index.html'];
+// KİKS §EO · §EQ: tek /app kabuğu ve betikleri (eski kardeş sayfalar arşivde, adresleri /app'e yönlenir). Focus sayfalarından
+// Kaynak İzi satırı taşıyan üçü (focus · bagla · erisim) /m/app'ten olduğu gibi taşındı; görünür iz kararı Focus sahibinde, burada sayılmaz.
+const SAYFA = ['app/index.html', 'assets/app-oturum.js', 'assets/app-kabuk-veri.js', 'assets/app-kabuk-claude.js',
+  'app/sistem/focus/degisiklik/index.html', 'app/sistem/focus/kopru/index.html', 'app/sistem/focus/rapor/index.html'];
 // KA22 · denetçi #162 B6: rakamsız ders kimlikleri depoda (tools/kur/gizlilik-rakamsiz-kimlik.json, B1) → kırmızı örnek her kopyada koşar, atlama yok
 const sina = (...f) => spawnSync('python3', [join(K, 'tools/kur/gizlilik.py'), '--sina', ...f], { cwd: K, encoding: 'utf8' });
 
@@ -40,9 +43,9 @@ test('kırmızı: genişletilmiş desenler (onarım 1) sayfaya eklenince kapı d
 
 // Onarım 2 (denetçi E-APP 2. tur): kampüs yolu · numaralı iç belge · iç referans adı · tarihli iç kayıt · ölçüm saati
 const YENI = ['kampüs yolu', 'iç belge adı', 'iç referans adı', 'tarihli iç kayıt', 'ölçüm saat damgası'];
-test('kırmızı: mentor sayfasına onarım 2 izleri eklenince kapı durur', () => {
-  const tmp = join(mkdtempSync(join(tmpdir(), 'gizlilik-')), 'kirmizi-mentor.html');
-  writeFileSync(tmp, readFileSync(join(K, 'app/mentor/index.html'), 'utf8') + '<p>kampüs/Live-Captions&Screens/<Ad> · 02-ALTYAZI.md · TRW uygulamasının ölçümü · (28 Eyl kaynak izi kararları) · ölçülmüş (28 Eyl) · 2026-09-28 23:33</p>');
+test('kırmızı: kabuğa onarım 2 izleri eklenince kapı durur', () => {
+  const tmp = join(mkdtempSync(join(tmpdir(), 'gizlilik-')), 'kirmizi-kabuk.html');
+  writeFileSync(tmp, readFileSync(join(K, 'app/index.html'), 'utf8') + '<p>kampüs/Live-Captions&Screens/<Ad> · 02-ALTYAZI.md · TRW uygulamasının ölçümü · (28 Eyl kaynak izi kararları) · ölçülmüş (28 Eyl) · 2026-09-28 23:33</p>');
   const r = sina(tmp); assert.notStrictEqual(r.status, 0);
   for (const d of YENI) assert.match(r.stdout, new RegExp(`'${d}': [1-9]`), d);
 });

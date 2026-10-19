@@ -162,7 +162,8 @@ def ucgen_pikselleri(yol, alan, hex_, zemin_bekle, ad=None):
 
 def site_html(kok):
     # /app ayrı dalda (R·M robotu) · KA22 · DKS §AO3 yayın kapsamı: old/ (site haritası dışı arşiv) · pb/ (/pb → /app) · tools/ (.vercelignore)
-    atla = {"outputs", "docs", "node_modules", "test", ".git", "app", "old", "pb", "tools"}
+    # · _arsiv/ (KİKS §EO: emekli /app yüzeyleri, .vercelignore ile yayında yok)
+    atla = {"outputs", "docs", "node_modules", "test", ".git", "app", "old", "pb", "tools", "_arsiv"}
     for d, alt, dosyalar in os.walk(kok):
         alt[:] = [a for a in alt if not (d == kok and a in atla)]
         for f in dosyalar:

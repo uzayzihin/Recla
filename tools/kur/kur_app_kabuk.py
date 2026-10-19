@@ -153,6 +153,8 @@ def bas(dosya, s):
 
 
 def main():
+    # KİKS §EQ (19 Eki 2026): tek /app; bu üreticinin hedefleri (eski /app kardeş sayfaları) arşivde ve 308 ile /app'e yönlenir → yazma 0
+    sys.exit("EMEKLİ · hedef sayfalar arşivde (tek /app, KİKS §EQ); yazma 0")
     sina = '--sina' in sys.argv
     eski = 0
     for dosya in SAYFA:
