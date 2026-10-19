@@ -9,6 +9,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, copyFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const oku = (r) => readFileSync(path.join(KOK, r), "utf8");
@@ -84,10 +86,10 @@ const pencere = (w, n, kume) => w.some((_, i) => i + n <= w.length && kume.has(o
 const SURUM_ADI = /^[A-Za-z]+\d+$/;   // iPhone15 · MacBook2: sürüm/model adı, kimlik değil (listede olmadıkça)
 // kamu_kart.py FIYAT deseninin para kısmı + "5 bin TL" · "$99"
 const FIYAT = /\d[\d.,]*\s*(?:(?:bin|milyon|milyar)\s*)?(?:\$|₺|€|£|tl(?![\p{L}])|usd(?![\p{L}])|eur(?![\p{L}])|dolar|lira|euro)|[₺€£$]\s*\d|(?:binlerce|milyon|milyar)\s+(?:dolar|lira|euro|\$)|(?:^|[^\p{L}])(?:lira|dolar|euro)(?![\p{L}])/giu;
-export function kamuSorunlari(h, { baslik = BASLIK, alti = ALTI, baslikKelime = KAMU.baslik_kelime } = {}) {
+export function kamuSorunlari(h, { kimlik = KIMLIK_OZET, baslik = BASLIK, alti = ALTI, baslikKelime = KAMU.baslik_kelime } = {}) {
   const t = coz(ana(h).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ')), s = [];
   const jeton = t.match(/[A-Za-z0-9]+/g) || [];
-  if (jeton.some((x) => x.length === 8 && KIMLIK_OZET.has(ozet(x)))                                     // bilinen kimlik (rakamsız dahil)
+  if (jeton.some((x) => x.length === 8 && kimlik.has(ozet(x)))                                     // bilinen kimlik (rakamsız dahil)
     || jeton.some((x) => x.length === 8 && /\d/.test(x) && /[a-z]/.test(x) && /[A-Z]/.test(x) && !SURUM_ADI.test(x))   // 8 harf karışık biçim
     || jeton.some((x) => x.length === 26 && /\d/.test(x))                                               // 26 harflik uzun kimlik (büyük/küçük)
     || /kareler-ocr|ALTYAZI|\.vtt(?![\p{L}])/u.test(t)) s.push('ham kimlik');
@@ -100,9 +102,15 @@ export function kamuSorunlari(h, { baslik = BASLIK, alti = ALTI, baslikKelime = 
   if (/@(?!recla\.app)[\w.-]+\.\w+/.test(t)) s.push('kişisel e-posta');
   return s;
 }
-test('3 · özet listeleri üreticiyle aynı (kur_kamu_suzgec_ozet --sina) ve ham kaynak metni testte yok', () => {
-  const r = spawnSync('python3', ['tools/kur/kur_kamu_suzgec_ozet.py', '--sina'], { cwd: KOK, encoding: 'utf8' });
+test('3 · özet dosyası sağlam (kur_kamu_suzgec_ozet --sina) ve ham kaynak okunmadan: --sina ham dosyasız klasörde geçer', () => {
+  // üretici + özet dosyası, ham kaynak (tools/kur/cevap-dayanak.json) OLMAYAN geçici klasöre kopyalanır: --sina orada geçer,
+  // --kaynakla (ham kaynakla karşılaştırma, yalnız yerel) orada düşer → --sina ham dosyayı açmıyor
+  const g = mkdtempSync(path.join(tmpdir(), 'kamu-ozet-'));
+  for (const f of ['kur_kamu_suzgec_ozet.py', 'kamu-suzgec-ozet.json']) copyFileSync(path.join(KOK, 'tools/kur', f), path.join(g, f));
+  const r = spawnSync('python3', [path.join(g, 'kur_kamu_suzgec_ozet.py'), '--sina'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /sorun 0/);
+  assert.notEqual(spawnSync('python3', [path.join(g, 'kur_kamu_suzgec_ozet.py'), '--kaynakla'], { encoding: 'utf8' }).status, 0, 'kırmızı: --kaynakla ham dosyasız geçmemeli');
   assert.ok(!new RegExp("oku\\(['\"]tools/kur/cevap-" + 'dayanak').test(oku('test/developers-metin.test.mjs')), 'test ham kaynak dosyasını okumamalı');
 });
 test('3 · görünür metinde §EN5 seti 0 (ham kimlik · kaynak başlığı · 6+ kelime alıntı · fiyat/para · ders/uzman · kişisel e-posta)', () => {
@@ -113,9 +121,14 @@ test('3 kırmızı · §EN5 seti ve denetçi mutantları RET; 5 kelime, teknik a
   // başlık/alıntı kırmızısı SENTETİK özet kümesiyle: testte de ham kaynak metni yok; gerçek listelerle aynı mekanizma (pencere + sha256)
   const SB = 'kirmizi ornek kaynak basligi', SA = 'kirmizi ornek alti kelimelik alinti dizisi';
   const sentetik = { baslik: new Set([...BASLIK, ozet(SB)]), alti: new Set([...ALTI, ozet(kelimeler(SA).slice(0, 6).join(' '))]), baslikKelime: [...new Set([...KAMU.baslik_kelime, 4])] };
+  // kimlik kırmızısı da SENTETİK: biçimi gerçek kimlikle aynı (8 harf, rakamsız karışık) uydurma kimlikler özet kümesine eklenir; testte gerçek kimlik 0
+  const SK = ['QxRvTmKw', 'ZpLqWnBe'];
+  sentetik.kimlik = new Set([...KIMLIK_OZET, ...SK.map(ozet)]);
   const k = (x) => kamuSorunlari(SAYFA.replace('<h2 id="d-eylem">Tek eylem</h2>', `<h2 id="d-eylem">Tek eylem</h2><p>${x}</p>`), sentetik);
-  for (const [x, bek] of [['kaynak XWobK9US', 'ham kimlik'], ['iz fibPdlDw', 'ham kimlik'], ['iz ABpSytoP', 'ham kimlik'], ['iz 01M2JG0GSFXP8C8MCFX5BVW9QR', 'ham kimlik'],
-    ['iz 01m2jg0gsfxp8c8mcfx5bvw9qr', 'ham kimlik'], ['kod aB3dE5gH burada', 'ham kimlik'], ['bkz. kareler-ocr satırı', 'ham kimlik'],
+  const k0 = (x) => kamuSorunlari(SAYFA.replace('<h2 id="d-eylem">Tek eylem</h2>', `<h2 id="d-eylem">Tek eylem</h2><p>${x}</p>`));
+  for (const x of SK) assert.deepEqual(k0(`iz ${x}`), [], `${x} gerçek listede olmamalı (sentetik)`);   // yakalayan yalnız özet kümesi
+  for (const [x, bek] of [[`kaynak ${SK[0]}`, 'ham kimlik'], [`iz ${SK[1]}.`, 'ham kimlik'], ['iz SENTETIKKIMLIK0123ORNEKXYZ', 'ham kimlik'],
+    ['iz sentetikkimlik0123ornekxyz', 'ham kimlik'], ['kod aB3dE5gH burada', 'ham kimlik'], ['bkz. kareler-ocr satırı', 'ham kimlik'],
     ['Kirmizi Ornek Kaynak Basligi', 'kaynak başlığı'], ['Kırmızı: kirmizi ornek alti kelimelik alinti dizisi.', '6+ kelime alıntı'],
     ['aylık 5.000 ₺', 'fiyat/para'], ['yalnız 200 lira', 'fiyat/para'], ['on beş dolar', 'fiyat/para'], ['$99', 'fiyat/para'], ['5 bin TL', 'fiyat/para'], ['€ 20', 'fiyat/para'],
     ['dersten gelir', 'ders/uzman adı'], ['uzmanın sözü', 'ders/uzman adı'], ['eğitmen dedi', 'ders/uzman adı'], ['Masterclass kaydı', 'ders/uzman adı'], ['the lesson says', 'ders/uzman adı']])

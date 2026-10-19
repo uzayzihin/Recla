@@ -6,8 +6,10 @@ Kaynak: tools/kur/cevap-dayanak.json (kimlik → klasör → alıntı). Dosyaya 
   alti    her alıntının ardışık 6 kelimelik dizilerinin özeti
 Kelime = küçük harf (en) harf/rakam/kesme dizisi, aralarında tek boşluk. test/developers-metin.test.mjs aynı normalleştirmeyle sınar.
 
-  python3 tools/kur/kur_kamu_suzgec_ozet.py          # yeniden yazar
-  python3 tools/kur/kur_kamu_suzgec_ozet.py --sina   # dosya kaynakla aynı mı (fark varsa çıkış 1)
+  python3 tools/kur/kur_kamu_suzgec_ozet.py              # kaynaktan yeniden yazar (yalnız yerelde; ham kaynak gerekir)
+  python3 tools/kur/kur_kamu_suzgec_ozet.py --kaynakla    # dosya kaynakla aynı mı (yalnız yerelde; fark varsa çıkış 1)
+  python3 tools/kur/kur_kamu_suzgec_ozet.py --sina        # YALNIZ özet dosyasını sınar (ham kaynak okunmaz; CI/test bunu koşar):
+                                                          # 16 haneli küçük hex · sıralı · tekil · boş değil · kelime sayıları ≥ 2
 """
 import hashlib, json, pathlib, re, sys
 
@@ -40,9 +42,26 @@ def uret():
             'baslik_kelime': sorted(n), 'baslik': sorted(bas), 'alti': sorted(alti)}
 
 
+def sina(d):
+    s = []
+    for ad in ('baslik', 'alti'):
+        x = d.get(ad) or []
+        if not x: s.append(f'{ad} boş')
+        if any(not re.fullmatch(r'[0-9a-f]{16}', h) for h in x): s.append(f'{ad}: 16 haneli hex olmayan satır')
+        if x != sorted(set(x)): s.append(f'{ad}: sırasız ya da yinelenen')
+    n = d.get('baslik_kelime') or []
+    if not n or any(not isinstance(k, int) or k < 2 for k in n) or n != sorted(set(n)): s.append('baslik_kelime bozuk')
+    return s
+
+
 if __name__ == '__main__':
+    if '--sina' in sys.argv:   # ham kaynak açılmaz
+        d = json.loads(DOSYA.read_text(encoding='utf-8'))
+        s = sina(d)
+        print(f"baslik {len(d.get('baslik') or [])} · alti {len(d.get('alti') or [])} · sorun {len(s)}" + ''.join('\n  ' + x for x in s))
+        sys.exit(1 if s else 0)
     yeni = uret()
-    if '--sina' in sys.argv:
+    if '--kaynakla' in sys.argv:
         eski = json.loads(DOSYA.read_text(encoding='utf-8')) if DOSYA.is_file() else {}
         print(f"baslik {len(yeni['baslik'])} · alti {len(yeni['alti'])} · eşit {eski == yeni}")
         sys.exit(0 if eski == yeni else 1)
