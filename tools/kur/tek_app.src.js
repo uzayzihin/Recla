@@ -299,7 +299,7 @@ const LEAD_DURUM = [["yeni", "yeni"], ["kuyruk", "kuyruk"], ["ulasildi", "ulaş�
 const LEAD_ETIKET = Object.fromEntries(LEAD_DURUM);
 const ilkDurum = m => m.asama >= 3 ? "gorusuyor" : m.asama >= 2 ? "cevap" : m.asama >= 1 ? "ulasildi" : "yeni";
 const tlOku = v => { const c = String(v).trim().replace(/[^\d.,]/g, "").replace(",", "."); const n = c ? parseFloat(c) : NaN; return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
-const leadBaglam = m => `Lead: "${(m.ad || "lead").replace(/"/g, "'")}" (id ${m.id}, segment ${m.tur || "-"}, ${m.ilce || "-"}, ${m.site ? "site " + m.site : "site yok"}, ${m.tel ? "tel " + m.tel : ""}${m.eposta ? ", " + m.eposta : ""}).`;
+const leadBaglam = m => `Müşteri: "${(m.ad || "müşteri").replace(/"/g, "'")}" (id ${m.id}, segment ${m.tur || "-"}, ${m.ilce || "-"}, ${m.site ? "site " + m.site : "site yok"}, ${m.tel ? "tel " + m.tel : ""}${m.eposta ? ", " + m.eposta : ""}).`;
 // canlı quickPrompts (app/index.html:7268-7279), metin birebir
 const SOR_ISTEM = {
   research: c => `${c} Bu lead için derinlemesine araştırma yap: web_search + web_fetch ile websitesini, sosyal medyasını, müşteri yorumlarını incele. Ürün/menü/fiyat seviyesi, müşteri profili, güçlü/zayıf noktalar. Sonuçları kısa rapor halinde özetle.`,
@@ -572,7 +572,7 @@ function KarsilaOzet() {
 }
 function LeadThread({m, dur, kaydet, msj}) {
   const ui = useUI(); let gun = "";
-  const ad = String(m.ad || "lead").replace(/"/g, "'");
+  const ad = String(m.ad || "müşteri").replace(/"/g, "'");
   const kopya = async x => { try { await navigator.clipboard.writeText(String(x.metin || "").trim()); ui.bildir("Mesaj panoya kopyalandı", {yesil: true}); } catch (e) { ui.bildir("Kopyalanamadı"); } };
   const yanitla = x => { haptik(6); ui.yeniSohbet(`"${ad}" (id ${m.id}) lead'inin şu inbound mesajına yanıt taslığı çıkar: "${String(x.metin || "").slice(0, 280)}". Bu cevaba uygun, satışa götüren, açık soru ile biten kısa bir mail/mesaj. Onay kuyruğuna bırak.`); };
   const kapanis = x => { kaydet({kapanis: x.id}); ui.bildir("Bu mesaj kapanış olarak işaretlendi", {yesil: true}); };
@@ -604,7 +604,7 @@ function LeadMesajEkle({m, dur, kaydet}) {
 function MusteriNot({m}) {
   const ui = useUI(); const [not, setNot] = useState(m.not || "Bu müşteri için henüz not yok. Sohbette sorarsan yazarım."); const [yz, setYz] = useState(false), [dus, setDus] = useState(false);
   const yeni = async mod => { haptik(6); setYz(true); await bekle(750); setNot(t => DONUSUM[mod](t)); setYz(false); };
-  const ad = String(m.ad || "lead").replace(/"/g, "'");
+  const ad = String(m.ad || "müşteri").replace(/"/g, "'");
   const aktar = () => { const t = String(not || "").trim(); if (!t) return; haptik(6); ui.yeniSohbet(`"${ad}" (id ${m.id}) için Recla tavsiyesi: "${t}". Bu tavsiyeyi uygula: gerekli tool çağrısını yap (mesaj draft, lead update, vs). Kullanıcıya sonucu bildir.`); };
   const yenile = async () => { if (dus) return; haptik(4); setDus(true); await bekle(700); setNot(m.not || not); setDus(false); };
   return h`<section className="rc-not" aria-live="polite">
