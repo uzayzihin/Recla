@@ -19,6 +19,8 @@ const KIMLIK = { exec: (t) => (t.match(/(?<![A-Za-z0-9])(?=[A-Za-z0-9]{0,7}[A-Z]
   || t.match(/(?<![A-Za-z0-9])(?=[0-9A-Z]{0,25}\d)(?=[0-9A-Z]{0,25}[A-Z])[0-9A-Z]{26}(?![A-Za-z0-9])/)) };
 const YARA = /\S\s{2,}\S|\s[,.;:](?:\s|$)|\(\s*\)/;
 // §ER1 kaynak iç ad listesi (kapının tek yeri: tools/robot/kaynak-ic-ad.json); ad_bekleyen = SM yazımını bekleyen TAM kart adı
+// §EV · §EY: askıdaki kart kamu kartı olarak yayımlanmaz (liste tek yerde: tools/robot/kart-aski.json)
+const ASKI = JSON.parse(readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'tools/robot/kart-aski.json'), 'utf8')).aski;
 const IC = JSON.parse(readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'tools/robot/kaynak-ic-ad.json'), 'utf8'));
 const IC_RE = new RegExp('(?<![a-z0-9])(?:' + IC.ad.slice().sort((a, b) => b.length - a.length).map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]+')).join('|') + ')(?![a-z0-9])', 'i');
 
@@ -35,6 +37,8 @@ function sorun(kart, yuz, sayfa, betik) {
     if (t && YARA.test(t)) s.push(`${id} yüzde yarım cümle`);
   });
   for (const r of kart.robotlar) {
+    if (ASKI[r.id]) s.push(`${r.id} askıda ama kamu verisinde (§EY)`);
+    if (JSON.stringify(r).includes('ölçülmedi')) s.push(`${r.id} 'ölçülmedi' (§EY7)`);
     if (r.kaynak && r.kaynak.length) s.push(`${r.id} kaynak izi`);
     if ('para' in r) s.push(`${r.id} para yapısı`);
     if (YARA.test(r.is || '')) s.push(`${r.id} iş alanında yarım cümle`);
@@ -88,6 +92,8 @@ test('kırmızı: kaynak kimliği · yarım cümle · elle yüz · para · gezgi
   assert.notDeepEqual(sorun(ile({ ...r0, nisan: 'aranan: kETG9fgX' }), yuz, sayfa, betik), []);
   assert.notDeepEqual(sorun(ile({ ...r0, nisan: 'aranan: jIrinAUP' }), yuz, sayfa, betik), []);   // rakamsız kimlik (denetçi #212)
   assert.notDeepEqual(sorun(ile({ ...r0, alt_adimlar: ['Prospect Radar ile adayları topla.'] }), yuz, sayfa, betik), []);   // §ER1
+  assert.notDeepEqual(sorun(ile({ ...r0, recla: { ...r0.recla, durum: 'ölçülmedi' } }), yuz, sayfa, betik), []);   // §EY7
+  assert.ok(Object.keys(ASKI).length > 0, 'askı listesi boş');
   assert.notDeepEqual(sorun(ile({ ...r0, ad: 'Challenge Bingo Card doldurur' }), yuz, sayfa, betik), []);   // §ER1 · bekleyen değil
   assert.deepEqual(sorun(ile({ ...r0, is: 'Müşteri adaylarını listeler.' }), yuz, sayfa, betik).filter((x) => /iç adı/.test(x)), []);   // §ER3 GEÇER
   assert.notDeepEqual(sorun(ile({ ...r0, is: 'Pazar seçer,  diye konumu yazar.' }), yuz, sayfa, betik), []);

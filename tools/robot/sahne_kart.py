@@ -35,6 +35,8 @@ CEKMECE_JS = DEPO / "assets" / "sahne-fabrika" / "kart-cekmece.js"
 SAYFA = DEPO / "sahne" / "fabrika" / "index.html"
 KOK = "#sahne-cekmece"
 KIMLIK = re.compile(r"^[RA]\d{3}$")
+ASKI_DOSYA = BURASI / "kart-aski.json"   # §EV · §EY: askıdaki kart (kamu kartı yayımlanmaz, kalem sahnede kalır) · listenin tek yeri
+ASKI = json.loads(ASKI_DOSYA.read_text(encoding="utf-8"))["aski"] if ASKI_DOSYA.is_file() else {}
 # görünür kaynak kimliği (§EE2 · §EI: kamu metninde 0): süzgecin tek kuralı (kamu_kart.KIMLIK_CIPLAK = gizlilik.KIMLIK biçim + bilinen
 # rakamsız kimlikler + 26 harflik biçim)
 KAYNAK_KIMLIK = KK.KIMLIK_CIPLAK
@@ -57,6 +59,8 @@ def kapi_veri(veri, kalem):
     ids = [r.get("id") for r in veri.get("robotlar", [])]
     if any(not KIMLIK.match(str(i)) or i not in kalem for i in ids):
         raise SahneDurdu("sahne: hat.json'da olmayan kart kimliği. YAZILMADI")
+    if any(i in ASKI for i in ids):
+        raise SahneDurdu("sahne: askıdaki kart kamu verisinde (%s). YAZILMADI" % ", ".join(i for i in ids if i in ASKI))
     if ids != [i for i in kalem if i in set(ids)] or len(set(ids)) != len(ids):
         raise SahneDurdu("sahne: kart sırası hat.json sırası değil ya da tekrar. YAZILMADI")
     for r in veri["robotlar"]:
@@ -77,7 +81,8 @@ def yuz_veri(veri, kalem, adlar=None):
     adlar = adlar if adlar is not None else hat_ad()
     return {"surum": veri["surum"], "yuz": [KK.yuz_cumle(by[i].get("is")) if i in by else "" for i in kalem],
             "cekmece": [1 if i in by else 0 for i in kalem],
-            "ad": [by[i]["ad"] if i in by and by[i].get("ad") and by[i]["ad"] != adlar.get(i) else "" for i in kalem]}
+            "ad": [by[i]["ad"] if i in by and by[i].get("ad") and by[i]["ad"] != adlar.get(i) else "" for i in kalem],
+            "aski": [1 if i in ASKI else 0 for i in kalem]}
 
 
 def kapi_yuz(y, veri, kalem):
@@ -229,6 +234,9 @@ def sina():
         except (SahneDurdu, KK.KamuRet):
             pass
     durmali("kartta kaynak kimliği", lambda: kapi_veri(dict(veri, robotlar=[dict(r0, alt_adimlar=["Kaynak XWobK9US ile başla"])] + veri["robotlar"][1:]), kalem))
+    durmali("askıdaki kart kamu verisinde (§EY)", lambda: kapi_veri(dict(veri, robotlar=veri["robotlar"] + [dict(r0, id=next(iter(ASKI)))]), kalem) if ASKI else None)
+    if not ASKI:
+        hata.append("askı listesi (kart-aski.json) boş/yok")
     durmali("hat.json'da olmayan kimlik", lambda: kapi_veri(dict(veri, robotlar=[dict(r0, id="R999")] + veri["robotlar"][1:]), kalem))
     durmali("sıra bozuk", lambda: kapi_veri(dict(veri, robotlar=veri["robotlar"][1:2] + veri["robotlar"][:1] + veri["robotlar"][2:]), kalem))
     durmali("kartta para yapısı", lambda: kapi_veri(dict(veri, robotlar=[dict(r0, para={"fiyat_gelir": "aylık"})] + veri["robotlar"][1:]), kalem))

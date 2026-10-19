@@ -1,0 +1,16 @@
+{
+ "kural": "KİKS §EV · §EY4-EY6 (20261012-DKS-SEF-KARARLARI-VE-SIRA.md): canlı dayanağı olmayan kart askıdadır — kullanılmaz, silinmez. Kamu yüzünde kart askı davranışı: kamu kartı (iş özeti + açılan ayrıntı) yayımlanmaz, sahnedeki kalem yerinde kalır. Askıdan çıkış: canlı iz kapıdan BİREBİR geçince (metin yazım sürecinden gelir).",
+ "aski": {
+  "A262": "§EV3 · canlıda yalnız araç (telefon hattı), rezervasyon akışı yok",
+  "A263": "§EV3 · canlıda yalnız araç (uygulama), taksi akışı yok",
+  "A307": "§EV2 · tek eşleşme canlı görüşme serisi, kartın çıktısı canlıda yok",
+  "A304": "§EY5 · kart üretim hattında yok",
+  "A306": "§EY5 · kart üretim hattında yok",
+  "A076": "§EY4 · kaynak dersi siteden kalkmış; ikiz araması sürüyor",
+  "A079": "§EY4 · kaynak dersi siteden kalkmış; ikiz araması sürüyor",
+  "A157": "§EY4 · kaynak dersi siteden kalkmış; ikiz araması sürüyor",
+  "A352": "§EY4 · kaynak dersi siteden kalkmış; ikiz araması sürüyor",
+  "A353": "§EY4 · kaynak dersi siteden kalkmış; ikiz araması sürüyor",
+  "A309": "§EY6 · ekran yazısı atfı dosya:satıra çözülüyor"
+ }
+}
