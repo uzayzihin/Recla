@@ -17,6 +17,8 @@ Tekrar koşturulabilir (aynı girdi → aynı bayt). Son kapılar: tablo dışı
 import json
 import re
 import sys
+if __name__ == '__main__':   # KİKS §EQ: emekli, ağır içe aktarmalardan önce (Bilinç'siz kopyada da aynı çıkış)
+    sys.exit("EMEKLİ · hedef sayfalar arşivde (tek /app, KİKS §EQ); yazma 0")
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import gizlilik
 import kur_app_kabuk

@@ -1538,6 +1538,7 @@ def okunur_olcum(t):
 if __name__ == '__main__':
     a = sys.argv[1:]
     if '--sina' in a and len(a) == 1: sys.exit(0 if sina() else 1)
+    sys.exit('EMEKLİ · app/index.html tek kabuk (KİKS §EO); eski kabuk üreticisi yazmaz')   # ilk iş: külliyat okunmadan
     surum = (a[a.index('--surum') + 1], a[a.index('--surum') + 2]) if '--surum' in a else None
     kampus = json.loads((K / 'tools/kur/pb2-kampus.json').read_text())
     # bulgu 6: müfredat sayısı recla.app ile aynı formülden (kur_ortak.olcum: Bilinc/kartlar/<alan>/*.md; bitmiş külliyat KAYITLI_KART ile tutmalı).
