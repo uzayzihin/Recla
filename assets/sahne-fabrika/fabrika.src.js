@@ -27,7 +27,7 @@ function rngYap(t) {
 }
 
 const TUR_TR = { robot: 'robot', tool: 'araç', skill: 'beceri', engine: 'motor', loop: 'döngü', system: 'sistem', workflow: 'iş akışı', swarm: 'sürü', belirsiz: 'sınıfsız' };
-const DURUM_TR = { VAR: 'kurulu', YARIM: 'yarım', YOK: 'yok', 'ölçülmedi': 'ölçülmedi' };   // ölçülmedi: KİKS §EU3 (20 Eki), durum yeniden ölçülene kadar
+const DURUM_TR = { VAR: 'kurulu', YARIM: 'yarım', YOK: 'yok', 'ölçülmedi': 'ölçülmedi' };
 const YUR_TR = { bekliyor: 'bekliyor', kosuyor: 'koşuyor', 'elle-1': 'elle bir kez yapıldı', denetlendi: 'denetlendi', kapida: 'kapıda', kapali: 'kapandı' };
 const KAMPUS_TR = { SM: 'Strategic Marketing', AA: 'AI Automation' };
 
