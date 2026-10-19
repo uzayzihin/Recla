@@ -89,7 +89,7 @@ test('/app app-hizmet.json: 18 robotun hepsinde kart; hat.json\'dan basılanın 
 test('kamu kart süzgeci (KİKS §DN): kırmızı örnekler RET (yüzde kimlik · alıntı · fiyat · log yolu · araç · marka …), yayımlanan 18 kart GEÇER', () => {
   const r = spawnSync('python3', ['tools/robot/kamu_kart.py', '--sina'], { cwd: KOK, encoding: 'utf8', timeout: 120000 });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stderr, /GEÇTİ · kırmızı 22 · gerçek kart 18/);   // 16 §DN + 6 §EA kart adı
+  assert.match(r.stderr, /GEÇTİ · kırmızı 34 · gerçek kart 18/);   // §DN · §EA kart adı · yarım cümle · eşleme karşı adı · çıplak kimlik · kaynak adı · §ER (Recla ücretsiz · 4 kaynak iç adı; para sözcüğü artık GEÇER)
 });
 
 // KİKS §EA (kuyruk #72): kart ADI için sözcük listesi değil içerik yasağı. "Ödeme · fiyat · ücret" bir işin adıysa GEÇER; fiyat

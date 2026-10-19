@@ -495,7 +495,7 @@ let secili = null;
 function sec(k) {
   secili = k;
   const kart = $('#kart');
-  if (!k) { kart.hidden = true; secimHalka.visible = false; if (secKablo) { sahne.remove(secKablo); secKablo = null; } ciz(); return; }
+  if (!k) { kart.hidden = true; secimHalka.visible = false; if (secKablo) { sahne.remove(secKablo); secKablo = null; } if (window.__kartCekmece) window.__kartCekmece.kapat(); ciz(); return; }
   secimHalka.visible = true;
   if (secKablo) { sahne.remove(secKablo); secKablo.geometry.dispose(); secKablo = null; }
   if (k.kablo) {
@@ -506,8 +506,12 @@ function sec(k) {
   koy(secimHalka, 0, k.x, 0.3, k.z, 1, 1, 1, 0, Math.PI / 2); secimHalka.instanceMatrix.needsUpdate = true;
   secimHalka.setColorAt(0, C.set(k.durum === 'VAR' ? R.yesil : k.durum === 'YARIM' ? R.amber : 0x8a867d)); secimHalka.instanceColor.needsUpdate = true;
   const evreAd = (window.__evreAd || {})[k.kampus + k.evre];
-  $('#kart-ad').textContent = k.ad || `${evreAd || KAMPUS_TR[k.kampus] + ' · ' + k.evre + '. aşama'} · ${TUR_TR[k.tur]}`;
+  $('#kart-ad').textContent = k.adKamu || k.ad || `${evreAd || KAMPUS_TR[k.kampus] + ' · ' + k.evre + '. aşama'} · ${TUR_TR[k.tur]}`;
   $('#kart-alt').textContent = `${k.id} · ${TUR_TR[k.tur]} · ${KAMPUS_TR[k.kampus]} · ${k.evre}. aşama${evreAd ? ' · ' + evreAd : ''}${k.kablo ? ' · öteki hatta ' + k.kablo.length + ' bağ' : ''}`;
+  // kart yüzü: iş metninin ilk cümlesi (sahne-kart-yuz.json) + tıkla-aç çekmece (kart-cekmece.js)
+  const ki = $('#kart-is'); ki.textContent = k.ozet || ''; ki.hidden = !k.ozet;
+  const ka = $('#kart-ac'); ka.hidden = !k.cekmece; ka.dataset.id = k.id;
+  if (window.__kartCekmece && window.__kartCekmece.acik()) window.__kartCekmece.ac(k.id, false);
   $('#kart-huni').textContent = k.huni ? `Huni: ${k.huni}` : '';
   const iz = $('#kart-iz'); iz.hidden = !k.izKalkti;
   iz.textContent = k.izKalkti ? 'Kaynak İzi: kaynak kalktı · yeniden kaynaklanacak' : '';
@@ -597,6 +601,11 @@ window.__sahne = {
 let ayrintiIstendi = false;
 function ayrintiAl() {
   if (ayrintiIstendi || !DUNYA) return; ayrintiIstendi = true;
+  jsonAl(['/assets/sahne-fabrika/sahne-kart-yuz.json'], false).then((a) => {
+    if (!a || !Array.isArray(a.yuz)) return;
+    a.yuz.forEach((t, i) => { const k = DUNYA.kalem[i]; if (k) { k.ozet = t; k.cekmece = a.cekmece[i] === 1; if (a.ad && a.ad[i]) k.adKamu = a.ad[i]; } });
+    if (secili) sec(secili);
+  });
   if (DUNYA.kalem.every((k) => k.ad)) return;
   jsonAl(['/assets/sahne-fabrika/hat-ayrinti.json'], false).then((a) => {
     if (!a || !Array.isArray(a.ad)) return;
