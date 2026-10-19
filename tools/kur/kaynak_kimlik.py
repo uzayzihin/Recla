@@ -61,6 +61,7 @@ def iz(h):
     return [(x.start(), x.end(), x.group(0)) for x in KIMLIK.finditer(h) if not m[x.start()] and not _kod(h, x.start(), x.end())]
 
 
+CAPA_HAM = re.compile(r'href="[^"#]*#k-(?!kz[0-9a-f]{8}-)[A-Za-z0-9]{4,40}-\d+"')
 CIP = re.compile(r'<code class="k"((?:\s+id="k-[^"]*")?)>\s*([A-Za-z0-9]{4,40})\s*</code>')   # Kaynak İzi çipi; metni kimliktir
 
 
@@ -108,11 +109,16 @@ def takma(k):
     return "kz" + hmac.new(tuz(), k.encode(), hashlib.sha256).hexdigest()[:8]
 
 
+def capa_bag(h):
+    """href="…#k-HAM-n" → "…#k-takma-n" (yalnız çip çapası biçimi; "#k-CS-Sales-L11-1" gibi iç kısaltma biçime uymaz, kalır)."""
+    return re.sub(r'(href="[^"#]*#k-)((?!kz[0-9a-f]{8}-)[A-Za-z0-9]{4,40})(-\d+")', lambda y: y.group(1) + takma(y.group(2)) + y.group(3), h)
+
+
 def gizle(h):
     """Döner: (yeni metin, {kimlik: takma ad}). Kimlik yoksa metin aynen döner."""
     bulunan = [k for _, _, k in iz(h)] + cip_kimlik(h) + sozluk_kimlik(h)
     if not bulunan:
-        return h, {}
+        return (capa_bag(h) if CAPA_HAM.search(h) else h), {}
     ad = {k: takma(k) for k in bulunan}
     alt = "|".join(re.escape(k) for k in sorted(ad, key=len, reverse=True))
     # 1) çip: metin "Kaynak İzi", takma ad data-k'da; id içindeki kimlik de takma ada
@@ -127,6 +133,9 @@ def gizle(h):
     # 2b) çapa: /kaynak-izi'deki id="KİMLİK" ve sayfa içi href="…#KİMLİK" takma ada (balondaki "Kaynak İzi sayfası →" bağı aynı adla çapaya varır)
     h = re.sub(r'(\sid=")(' + alt + r')(")', lambda y: y.group(1) + ad[y.group(2)] + y.group(3), h)
     h = re.sub(r'(href="[^"#]*#)(' + alt + r')(")', lambda y: y.group(1) + ad[y.group(2)] + y.group(3), h)
+    # 2c) çip çapası bağı: href="…#k-HAM-n" (başka sayfanın çipine giden bağ; /kaynak-izi geri bağları) → #k-takma-n. Hedef sayfa da
+    #     aynı araçtan geçtiği için çip id'si aynı takma adı taşır; ham kimlik hiçbir öznitelikte kalmaz (denetçi #206 r2: 665/665)
+    h = capa_bag(h)
     # 3) çip betiği takma adı data-k'dan okur
     if ' data-k="kz' in h:
         h = h.replace(CIP_OKU_ESKI, CIP_OKU_YENI)
@@ -202,7 +211,7 @@ def _sina():
 if __name__ == "__main__":
     if "--sina" in sys.argv:
         h = sina()
-        kalan = {f: (lambda t: len(iz(t)) + len(cip_kimlik(t)) + len(sozluk_kimlik(t)))((DEPO / f).read_text(encoding="utf-8")) for f in yayin_dosyalari()}
+        kalan = {f: (lambda t: len(iz(t)) + len(cip_kimlik(t)) + len(sozluk_kimlik(t)) + len(CAPA_HAM.findall(t)))((DEPO / f).read_text(encoding="utf-8")) for f in yayin_dosyalari()}
         kalan = {f: n for f, n in kalan.items() if n}
         print("kaynak_kimlik --sina: %s · kırmızı %d · yayında kalan %d sayfa %d kimlik" % (
             "GEÇTİ" if not h else "KALDI %s" % h, len(KIRMIZI), len(kalan), sum(kalan.values())), file=sys.stderr)
@@ -213,12 +222,12 @@ if __name__ == "__main__":
         for f in dosyalar:
             p = DEPO / f
             eski = p.read_text(encoding="utf-8")
-            n0 = len(iz(eski)) + len(cip_kimlik(eski)) + len(sozluk_kimlik(eski))
+            n0 = len(iz(eski)) + len(cip_kimlik(eski)) + len(sozluk_kimlik(eski)) + len(CAPA_HAM.findall(eski))
             yeni, ad = gizle(eski)
             if yeni != eski:
                 p.write_text(yeni, encoding="utf-8")
             top += n0
-            print("%-40s %4d → %d · takma ad %d" % (f, n0, len(iz(yeni)) + len(cip_kimlik(yeni)) + len(sozluk_kimlik(yeni)), len(ad)))
+            print("%-40s %4d → %d · takma ad %d" % (f, n0, len(iz(yeni)) + len(cip_kimlik(yeni)) + len(sozluk_kimlik(yeni)) + len(CAPA_HAM.findall(yeni)), len(ad)))
         print("toplam %d → kalan bakınız --sina" % top)
         sys.exit(0)
     print(__doc__)
