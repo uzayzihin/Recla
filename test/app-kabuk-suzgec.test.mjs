@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
@@ -15,6 +16,13 @@ const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
 // rakamsız gerçek kimlik listesi (gizlilik-rakamsiz-kimlik.json) · ayrıca 26 harflik uzun kimlik. Logo yazısı (>KPnYjr42</text>) muaf (gizlilik.MUAF).
 const RAKAMSIZ = JSON.parse(oku('tools/kur/gizlilik-rakamsiz-kimlik.json'));
 const KIMLIK = new RegExp('(?<![\\w$#/.\\\\-])(?:(?=[A-Za-z0-9]{8}(?![\\w$-]))(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*\\d)[A-Za-z0-9]{8}|' + RAKAMSIZ.join('|') + '|[0-9A-Z]{26})(?![\\w$-])', 'g');
+// Bilinen ders kimliği (ders haritasındaki 6248 kimliğin sha256 özeti, tools/kur/kur_kimlik_ozet.py) her biçimde kimliktir: kod biçimi
+// (#X · .X · X-1 · X= · X( · x.X · {X:}) dahil (denetçi #203 r2 B2). Biçimden yakalanan ama listede olmayan ad yalnız kod biçiminde ya da
+// "harf + sonda rakam" sürüm/model adıysa (iPhone15 · MacBook2) kimlik sayılmaz; harita yenilenmeden gelen yeni kimlik biçimden yine yakalanır.
+const KIMLIK_OZET = new Set(JSON.parse(oku('tools/kur/gizlilik-kimlik-ozet.json')));
+const bilinenKimlik = (w) => KIMLIK_OZET.has(createHash('sha256').update(w).digest('hex').slice(0, 16));
+const SEKIZ = /(?<![A-Za-z0-9])[A-Za-z0-9]{8}(?![A-Za-z0-9])/g;
+const SURUM_ADI = /^[A-Za-z]+\d+$/;
 // Kod adı yalnız kod biçiminde: bildirim/özellik erişimi/karşılaştırma öncesi · bitişik çağrı "(" · ".ad" · atama · nesne anahtarı "{x:".
 // Cümle sonu noktalaması ("XWobK9US." · "XWobK9US:" · "XWobK9US (") kimliktir (denetçi #203 B).
 const kimlikKodMu = (h, a, b) => {
@@ -89,7 +97,13 @@ export function kabukSuz(h) {
 }
 export function kimlikIz(h, maske = gorunurAralik(h)) {
   const s = [];
-  for (const m of h.matchAll(KIMLIK)) { const a = m.index, b = a + m[0].length; if (!maske[a] && !kimlikKodMu(h, a, b)) s.push(`kaynak kimliği ${m[0]} · ${h.slice(Math.max(0, a - 30), b + 20).replace(/\s+/g, ' ')}`); }
+  const yaz = (w, a, b) => s.push(`kaynak kimliği ${w} · ${h.slice(Math.max(0, a - 30), b + 20).replace(/\s+/g, ' ')}`);
+  for (const m of h.matchAll(SEKIZ)) if (!maske[m.index] && bilinenKimlik(m[0])) yaz(m[0], m.index, m.index + 8);
+  for (const m of h.matchAll(KIMLIK)) {
+    const a = m.index, b = a + m[0].length;
+    if (maske[a] || (m[0].length === 8 && bilinenKimlik(m[0])) || kimlikKodMu(h, a, b) || SURUM_ADI.test(m[0])) continue;
+    yaz(m[0], a, b);
+  }
   return s;
 }
 
@@ -136,8 +150,42 @@ test('EE2 · /app görünür dizgelerinde ders kaynak kimliği 0 (kabuk + karde�
   assert.equal(KIRMIZI.length, 13);
   for (const x of KIRMIZI) assert.ok(ek(x) >= 1, `${x} yakalanmadı`);
   for (const x of ['WhatsApp', 'LinkedIn', 'Strategic']) assert.equal(ek(x), 0, `${x} yanlış alarm`);
-  assert.equal(kimlikIz('<script>const b64uBayt = 1; x.v2rNabiz(); f = {gw3Zs3Zn: 1}; if (n === \'v2rNabiz\') g()</script>').length, 0, 'kod adı yanlış alarm');
+  assert.equal(kimlikIz('<script>const b64uBayt = 1; x.v2rNabiz(); f = {b64uBayt: 1}; if (n === \'v2rNabiz\') g()</script>').length, 0, 'kod adı yanlış alarm');
+  // denetçi #203 r2 B2: bilinen kimlik kod biçiminde de RET (r2'de 6 kaçış) · listede olmayan sürüm/model adı yanlış alarm 0
+  const KOD_BICIMI = ['#XWobK9US', 'Kaynak.XWobK9US', 'XWobK9US-1', 'XWobK9US=ders', 'ders XWobK9US(1)', 'x.XWobK9US', '{gw3Zs3Zn: 1}', 'VyrcSmS5'];
+  for (const x of KOD_BICIMI) assert.ok(ek(x) >= 1, `${x} yakalanmadı`);
+  assert.equal(kimlikIz('<script>f = {gw3Zs3Zn: 1}; x.XWobK9US(); const iycsZcQC = 1</script>').length, 3, 'bilinen kimlik kodda');
+  for (const x of ['iPhone15', 'MacBook2', 'Galaxy23']) assert.equal(ek(x), 0, `${x} yanlış alarm`);
+  assert.ok(ek('Zq7TkW2x') >= 1, 'listede olmayan kimlik biçimi yine yakalanmalı');
   assert.equal(kimlikIz(oku(SAYFA)).length, 0);
+});
+
+// denetçi #203 r1 ✗ · r2 B1: ekrandaki kaynak kodu çipi (class="k") 0 olunca onu anlatan lejant ve ölü CSS de 0; geri gelirse RET.
+export function lejantIz(u) {
+  const s = [];
+  if (/rc-k-lejant/.test(u)) s.push('rc-k-lejant');
+  if (/küçük kod/.test(u)) s.push('lejant cümlesi «küçük kod»');
+  if (/class(?:Name)?=["']k["']/.test(u)) s.push('kaynak kodu çipi class="k"');
+  if (/(?:^|[\s,}>])\.k(?=[\s{:.,])|\.k-balon|@keyframes k-gir/m.test(u)) s.push('.k / .k-balon / k-gir CSS');
+  return s;
+}
+const LEJANT = '    <div class="rc-k-lejant">Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. Üstüne gel ya da dokun, kaydın adını gör. Balonda “bir daha dokun: kaynak izi” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır.</div>';
+
+test('EE2 · B1: kaynak kodu çipi, onu anlatan lejant ve ölü CSS eski uygulamada 0; kırmızı: biri geri gelirse RET', () => {
+  const u = oku('app/uygulama/index.html');
+  assert.deepEqual(lejantIz(u), []);
+  const stil = u.indexOf('</style>');
+  const ekle = (x) => u.slice(0, stil) + x + '\n' + u.slice(stil);
+  const KIRMIZI = [
+    u.replace('</body>', LEJANT + '\n</body>'),
+    ekle('.rc-k-lejant{font:400 11.5px/1.45 var(--v2-yazi);color:var(--dz-ink2);margin:-4px 0 12px}'),
+    ekle('.k{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px}'),
+    ekle('.k .k-balon{display:none}'),
+    ekle('@keyframes k-gir{from{opacity:0}to{opacity:1}}'),
+    u.replace('</body>', '<div>Genelci olma, niş uzmanı ol. <code class="k">ab</code></div>\n</body>'),
+  ];
+  for (const [i, x] of KIRMIZI.entries()) assert.ok(lejantIz(x).length >= 1, `kırmızı ${i + 1} yakalanmadı`);
+  assert.deepEqual(lejantIz(ekle('.kart{color:red} .k-yok-degil{}')), [], 'benzer sınıf adı yanlış alarm');
 });
 
 test('EE1 · ölü ipucu kartı (rc-onbintro) yok; nişan bilgi satırı ve ipucu kurulum u1\'de, Path two satırıyla aynı biçim', () => {
