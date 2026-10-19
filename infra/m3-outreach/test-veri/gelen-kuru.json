@@ -1,0 +1,6 @@
+[
+ {"thread_id": "t-kuru-1", "from_self": false, "headers": {"Subject": "Re: kuru"}},
+ {"thread_id": "t-kuru-2", "from_self": false, "headers": {"Auto-Submitted": "auto-replied"}},
+ {"thread_id": "t-kuru-1", "from_self": true, "headers": {}},
+ {"thread_id": "t-yok", "from_self": false, "headers": {}}
+]

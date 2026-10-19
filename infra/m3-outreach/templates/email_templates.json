@@ -1,0 +1,11 @@
+{
+  "_iz": "Dört temaslı dizi biçimi (07) AI Outreach (03) 01-EKRAN.md kare 16-24 (email_templates.json: pitch · fu1 · fu2 · fu3, delay_days 0/3/2/2, takipler aynı thread'de 'Re:'). Metin YER TUTUCU: copy SM yazım sürecinden gelir, robot copy yazmaz. Dolmadan kapi.py gönderim adayı üretmez.",
+  "sender": { "sender_name": "{{sender_name}}" },
+  "templates": {
+    "pitch": { "step_name": "Touch 1 - Outreach #1", "delay_days": 0, "subject_options": ["████ SM yazım süreci"], "body": "████ SM yazım süreci" },
+    "fu1":   { "step_name": "Touch 2 - Follow Up #1", "delay_days": 3, "subject": "Re: {{original_subject}}", "in_reply_to": true, "body": "████ SM yazım süreci" },
+    "fu2":   { "step_name": "Touch 3 - Follow Up #2", "delay_days": 2, "subject": "Re: {{original_subject}}", "in_reply_to": true, "body": "████ SM yazım süreci" },
+    "fu3":   { "step_name": "Touch 4 - Follow Up #3", "delay_days": 2, "subject": "Re: {{original_subject}}", "in_reply_to": true, "body": "████ SM yazım süreci" }
+  },
+  "izinli_yer_tutucular": ["first_name", "last_name", "company", "position", "website_domain", "page", "subject_label", "website_problem", "recognizable_reason", "use_consequence", "micro_yes", "sender_name", "original_subject"]
+}
