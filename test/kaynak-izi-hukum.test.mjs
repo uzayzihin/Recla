@@ -53,7 +53,7 @@ test('EL · balon: RC_SOZ değerleri yalnız etiket, RC_KIMLIK değerleri "Kayna
   const sorun = [];
   for (const f of SAYFALAR.filter((x) => x.endsWith('.html'))) {
     const h = oku(f);
-    const soz = h.match(/window\.RC_SOZ = (\{.*?\});/s), kim = h.match(/window\.RC_KIMLIK = (\{.*?\});/s);
+    const soz = h.match(/window\.RC_SOZ\s*=\s*(\{.*?\});/s), kim = h.match(/window\.RC_KIMLIK\s*=\s*(\{.*?\});/s);
     if (soz) for (const [k, v] of Object.entries(JSON.parse(soz[1]))) if (!ETIKET.test(v)) sorun.push(`${f}: RC_SOZ[${k}] ${v.slice(0, 40)}`);
     if (kim) for (const [k, v] of Object.entries(JSON.parse(kim[1]))) if (v !== 'Kaynak İzi') sorun.push(`${f}: RC_KIMLIK[${k}] ${v.slice(0, 40)}`);
     if (soz && h.includes("'<i>\\u201c'+esc(s)+'\\u201d</i>'")) sorun.push(`${f}: balon alıntı tırnağı`);
@@ -86,10 +86,10 @@ print(json.dumps([len(H.alinti_kapisi(h, k)), len(H.alinti_kapisi(ek(alinti), k)
 // alıntı metni üzerinden birleştirme takma adı tuz bilinmeden çözüyordu (58 tek aday). §EL ile alıntı /kaynak-izi'den kalkınca yol kapanır.
 // Ölçü: ham anahtarlı (takma ad olmayan) RC_SOZ değerlerinden /kaynak-izi görünür metninde (sayfa + balon sözlüğü) geçenler. Kırmızı: taban 14330ae6.
 const birlesim = (ki, sayfalar) => {
-  const metin = (h) => duz(h) + ' ' + [...h.matchAll(/window\.RC_(?:KIMLIK|SOZ) = (\{.*?\});/gs)].flatMap((m) => Object.values(JSON.parse(m[1]))).join(' ');
+  const metin = (h) => duz(h) + ' ' + [...h.matchAll(/window\.RC_(?:KIMLIK|SOZ)\s*=\s*(\{.*?\});/gs)].flatMap((m) => Object.values(JSON.parse(m[1]))).join(' ');
   const hedef = metin(ki).replace(/[“”"]/g, '').replace(/\s+/g, ' ');
   const bulunan = new Set();
-  for (const h of sayfalar) for (const m of h.matchAll(/window\.RC_SOZ = (\{.*?\});/gs))
+  for (const h of sayfalar) for (const m of h.matchAll(/window\.RC_SOZ\s*=\s*(\{.*?\});/gs))
     for (const [k, v] of Object.entries(JSON.parse(m[1]))) {
       const a = String(v).replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim();
       if (!/^kz[0-9a-f]{8}$/.test(k) && a.length >= 20 && hedef.includes(a)) bulunan.add(k);

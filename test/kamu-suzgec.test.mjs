@@ -17,9 +17,9 @@ const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
 const DISI = /^(?:tools|test|docs|outputs|infra|n8n|n8n-workflows|supabase|wa-worker|geo\/system-builder|palet|pb|_arsiv\/old|\.github|node_modules|_yayin|app)\//;
 const BLOK = /# KAMU SÜZGECİ · otomatik[^\n]*\n([\s\S]*?)# \/KAMU SÜZGECİ/;
 const gizli = () => new Set((oku('.vercelignore').match(BLOK) || ['', ''])[1].split('\n').map((x) => x.trim().replace(/^\//, '')).filter(Boolean));
-const yayinKopya = (d = '_yayin') => existsSync(path.join(KOK, d)) ? readdirSync(path.join(KOK, d)).flatMap((x) => {
+const yayinKopya = (d = '_yayin', uz = '.htm') => existsSync(path.join(KOK, d)) ? readdirSync(path.join(KOK, d)).flatMap((x) => {
   const p = path.join(d, x);
-  return statSync(path.join(KOK, p)).isDirectory() ? yayinKopya(p) : p.endsWith('.htm') ? [p] : [];   // kopya .htm (tarayıcılar *.html gezer)
+  return statSync(path.join(KOK, p)).isDirectory() ? yayinKopya(p, uz) : p.endsWith(uz) ? [p] : [];   // kopya .htm (tarayıcılar *.html gezer)
 }) : [];
 const url = (rel) => rel === 'index.html' ? '/' : rel.endsWith('/index.html') ? '/' + rel.slice(0, -11) : '/' + rel.replace(/\.html$/, '');
 // çip metni de sayılır: desene uymayan kimlik (RPM72U4M · 01M080C5) çipte görünür
@@ -58,7 +58,17 @@ test('EM2 · düzen: her _yayin kopyasının ham kaynağı depoda + .vercelignor
     if (!g.has(rel)) sorun.push(`${rel}: .vercelignore'da değil (ham yayına gider)`);
     if (!v.some((r) => r.source === url(rel) && r.destination === `/_yayin/${rel.replace(/\.html$/, '.htm')}`)) sorun.push(`${rel}: yeniden yazım yok`);
   }
-  for (const rel of g) if (!k.includes(rel)) sorun.push(`${rel}: gizli ama _yayin kopyası yok (adres 404 olur)`);
+  // HTML dışı kopya (KİKS #85 bekleyen): assets/app-hizmet.json → _yayin/…json.kamu · yeniden yazım · içerik türü başlığı · kaynak özeti
+  const ek = yayinKopya('_yayin', '.kamu').map((f) => f.slice('_yayin/'.length, -'.kamu'.length));
+  const vh = JSON.parse(oku('vercel.json')).headers;
+  for (const rel of ek) {
+    if (!g.has(rel)) sorun.push(`${rel}: .vercelignore'da değil`);
+    if (!v.some((r) => r.source === '/' + rel && r.destination === `/_yayin/${rel}.kamu`)) sorun.push(`${rel}: yeniden yazım yok`);
+    if (!vh.some((h) => h.source === '/' + rel && h.headers.some((x) => x.key === 'Content-Type' && /^application\/json/.test(x.value)))) sorun.push(`${rel}: içerik türü başlığı yok`);
+    const oz = createHash('sha256').update(readFileSync(path.join(KOK, rel))).digest('hex');
+    if (JSON.parse(oku(`_yayin/${rel}.kamu`))._meta?.kamu_kaynak !== oz) sorun.push(`${rel}: kopya bayat`);
+  }
+  for (const rel of g) if (!k.includes(rel) && !ek.includes(rel)) sorun.push(`${rel}: gizli ama _yayin kopyası yok (adres 404 olur)`);
   // bayatlık (tuz gerekmez): kopyadaki kaynak özeti = bugünkü ham kaynağın sha256'sı; kaynak değişip süzgeç koşmazsa kırmızı
   for (const rel of k) {
     const m = oku(`_yayin/${rel.replace(/\.html$/, '.htm')}`).match(/<meta name="recla-kaynak" content="([0-9a-f]{64})">/);
@@ -81,3 +91,23 @@ test('EM · kamu_suzgec --sina: _yayin güncel · başlık 0 · alıntı 0 · k�
     assert.equal(r.status, 0, r.stderr.slice(-1500));
     assert.match(r.stderr, /GEÇTİ/);
   });
+
+// Denetçi #206 r7: boşluksuz yazılmış sözlük (window.RC_SOZ={…}) desene uymadığı için 12 kopyada 174 ham alıntı balonda kalmıştı ve
+// görünür-only sınama CI'da kördü. Haritasız kırmızı (CI'da koşar): yayındaki betik sözlüklerinde (boşluk-esnek) ve JSON kopyanın kaynak
+// satırlarında 7+ kelimelik İngilizce dizi 0; alıntı alanı yalnız etiket. Kırmızı: taban 00924c5f kopyalarında ≥ 150.
+const ING = /(?:[A-Za-z][A-Za-z'’]*[\s,.;:!?—–-]+){6,}[A-Za-z][A-Za-z'’]*/;
+const ETIKET = /^(?:Dayanağı var|Doğrulandı · \d+ dayanak)$/;
+const sozlukIng = (h) => [...h.matchAll(/window\.RC_(?:KIMLIK|SOZ)\s*=\s*(\{.*?\});/gs)]
+  .flatMap((m) => Object.values(JSON.parse(m[1]))).filter((v) => ING.test(String(v))).length;
+test('EK 12 · betik sözlükleri (boşluk-esnek) ve app-hizmet kopyası: 7+ kelimelik İngilizce dizi 0, alıntı alanı etiket; kırmızı: taban 00924c5f ≥ 150', () => {
+  const kopya = yayinKopya();
+  const html = kopya.reduce((n, f) => n + sozlukIng(oku(f)), 0);
+  assert.equal(html, 0, 'sözlükte alıntı');
+  const j = JSON.parse(oku('_yayin/assets/app-hizmet.json.kamu'));
+  const kaynak = Object.values(j.robot_kartlari).flatMap((r) => r.kaynak || []);
+  assert.ok(kaynak.length > 50);
+  assert.deepEqual(kaynak.filter((k) => !ETIKET.test(k.alinti) || k.ad !== 'Kaynak İzi' || !/^kz[0-9a-f]{8}$/.test(k.kimlik) || 'satir' in k).slice(0, 3), []);
+  const t = execFileSync('git', ['ls-tree', '-r', '--name-only', '00924c5f', '_yayin'], { cwd: KOK, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean);
+  const taban = t.reduce((n, f) => n + sozlukIng(execFileSync('git', ['show', `00924c5f:${f}`], { cwd: KOK, encoding: 'utf8' })), 0);
+  assert.ok(taban >= 150, `kırmızı: taban ${taban}`);
+});

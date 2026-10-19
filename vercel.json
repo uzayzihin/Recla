@@ -112,6 +112,7 @@
     { "source": "/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost", "destination": "/_yayin/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost/index.htm" },
     { "source": "/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses", "destination": "/_yayin/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses/index.htm" },
     { "source": "/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers", "destination": "/_yayin/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers/index.htm" },
+    { "source": "/assets/app-hizmet.json", "destination": "/_yayin/assets/app-hizmet.json.kamu" },
     { "source": "/zincir", "destination": "/_yayin/zincir/index.htm" },
     { "source": "/yatirimci", "destination": "/_yayin/yatirimci/index.htm" },
     { "source": "/vaka", "destination": "/_yayin/vaka/index.htm" },
@@ -161,6 +162,7 @@
     { "source": "/app/:yol", "destination": "/app/uygulama" }
   ],
   "headers": [
+    { "source": "/assets/app-hizmet.json", "headers": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },
     {
       "source": "/:yol(assets/magician\\.js|beyin/beyin\\.js|teshis/prototip-form\\.js|beyin/beyin-sahne\\.webp|assets/olcum\\.js)",
       "has": [{ "type": "query", "key": "v" }],

@@ -267,8 +267,8 @@ def sayfa_yaz(h, depo):
     return "".join(parca), etiketler, olc
 
 
-SOZ = re.compile(r"(window\.RC_SOZ = )(\{.*?\})(;)", re.S)
-KIM = re.compile(r"(window\.RC_KIMLIK = )(\{.*?\})(;)", re.S)
+SOZ = re.compile(r"(window\.RC_SOZ\s*=\s*)(\{.*?\})(;)", re.S)
+KIM = re.compile(r"(window\.RC_KIMLIK\s*=\s*)(\{.*?\})(;)", re.S)
 BALON_ESKI = "'<i>\\u201c'+esc(s)+'\\u201d</i>'"
 BALON_YENI = "'<i>'+esc(s)+'</i>'"
 
@@ -292,7 +292,7 @@ def gorunur(h):
     """Sayfanın görünür dizgeleri: etiketsiz metin (betik/stil/JSON-LD hariç) + balonda açılan sözlük değerleri (RC_KIMLIK · RC_SOZ)."""
     t = re.sub(r"<(script|style)\b.*?</\1>", " ", h, flags=re.S)
     t = [html.unescape(re.sub(r"<[^>]+>", " ", t))]
-    for m in re.finditer(r"window\.RC_(?:KIMLIK|SOZ) = (\{.*?\});", h, re.S):
+    for m in re.finditer(r"window\.RC_(?:KIMLIK|SOZ)\s*=\s*(\{.*?\});", h, re.S):
         try:
             t += list(json.loads(m.group(1)).values())
         except ValueError:

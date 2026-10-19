@@ -36,8 +36,57 @@ YAYIN = "_yayin/"
 UZANTI = ".htm"   # kopya .htm: depoyu "*.html" ile gezen tarayıcılar (kaynak kuralları) türev kopyayı görmez; Vercel .htm'i text/html sunar
 
 
+# HTML dışı yayın dosyaları (KİKS #85 hükmü bekleniyor; sızıntısı ölçülen önce): /app kart verisi, magician-app.js fetch ile okur
+EK_DOSYA = ("assets/app-hizmet.json",)
+EK_UZANTI = ".kamu"   # kopya: depo tarayıcıları *.json gezer; Vercel'de içerik türü başlıkla verilir (vercel.json headers)
+
+
 def kopya_yolu(rel):
+    if rel in EK_DOSYA:
+        return rel + EK_UZANTI
     return rel[:-len(".html")] + UZANTI if rel.endswith(".html") else rel + UZANTI
+
+
+_YEDI = {}
+
+
+def yedili(kimlikler):
+    """Ham dosyaların (ders haritası · Masters) 7 kelimelik dizilerinin özet kümesi; alt dize aramasından binlerce kat hızlı."""
+    a = tuple(kimlikler)
+    if a not in _YEDI:
+        w = KH._ham_metin(list(a)).split()
+        _YEDI[a] = {hash(" ".join(w[i:i + 7])) for i in range(len(w) - 6)}
+    return _YEDI[a]
+
+
+def json_suz(metin, etk):
+    """app-hizmet.json: kaynak[] → kimlik takma ad · ad "Kaynak İzi" · alıntı yerine kaydın etiketi · satır no çıkar; iz listeleri
+    (iz_kodlari · yetenek.iz) takma ad; bütün dizgelerde görünür kimlik takma ad, ders başlığı ████, İngilizce «alıntı» ████."""
+    d = json.loads(metin)
+    kimlikler = sorted(set(KH.harita()) & set(re.findall(r"[A-Za-z0-9]{8}|[0-9A-Z]{26}", metin)))
+    yedi = yedili(kimlikler)
+    def ham_mi(t):                                     # §EL4: dizgede ham dosyada birebir 7 kelimelik dizi → dizge kaynağın kendi metni
+        w = KH._katla(t).split()
+        return any(hash(" ".join(w[i:i + 7])) in yedi for i in range(len(w) - 6))
+    def dizge(t):
+        if ham_mi(t):
+            return MASKE
+        t2 = re.sub(KK.KIMLIK.pattern, lambda m: KK.takma(m.group(0)), t)
+        return _alinti_maske(baslik_re().sub(MASKE, t2))
+    def gez(x, anahtar=None):
+        if isinstance(x, dict):
+            if set(x) >= {"kimlik", "alinti"}:                      # kaynak satırı
+                t = KK.takma(str(x["kimlik"]))
+                return {"kimlik": t, "ad": "Kaynak İzi", "alinti": etk.get(t, KH.ETIKET_VAR)}
+            return {k: gez(v, k) for k, v in x.items()}
+        if isinstance(x, list):
+            if anahtar in ("iz_kodlari", "iz") and all(isinstance(v, str) for v in x):
+                return [KK.takma(v) for v in x]
+            return [gez(v, anahtar) for v in x]
+        return dizge(x) if isinstance(x, str) else x
+    y = gez(d)
+    y.setdefault("_meta", {})["kamu_kaynak"] = __import__("hashlib").sha256(metin.encode("utf-8")).hexdigest()
+    return json.dumps(y, ensure_ascii=False, separators=(",", ":"))
 KAPSAM_DISI = KH.YAYIN_DISI + (YAYIN, "app/")
 BLOK_BAS = "# KAMU SÜZGECİ · otomatik (tools/kur/kamu_suzgec.py --uygula; elle düzenleme yok) · ham kaynak yayına gitmez, _yayin/ kopyası gider"
 BLOK_SON = "# /KAMU SÜZGECİ"
@@ -116,7 +165,7 @@ def cs_suz(h):
     if not CS_CIP.search(h):                           # yalnız görünür CS çipi olan sayfa (sözlükteki tek "CS" anahtarı görünmez, izinli)
         return h
     soz = {}
-    m = re.search(r"window\.RC_KIMLIK = (\{.*?\});", h, re.S)
+    m = re.search(r"window\.RC_KIMLIK\s*=\s*(\{.*?\});", h, re.S)
     if m:
         soz = json.loads(m.group(1))
     def anahtar(t):                                    # çip betiğinin bul() kuralı: tam ad · ilk sözcük · "CS"
@@ -131,7 +180,7 @@ def cs_suz(h):
         return '<code class="k"%s data-k="%s">Kaynak İzi</code>' % (oz, KK.takma(t))
     h = CS_CIP.sub(cip, h)
     h = re.sub(r'(href="[^"#]*#k-)(CS[^"]*?)(-\d+")', lambda y: y.group(1) + KK.takma(y.group(2)) + y.group(3), h)
-    for rx in (r"window\.RC_KIMLIK = (\{.*?\});", r"window\.RC_SOZ = (\{.*?\});"):
+    for rx in (r"window\.RC_KIMLIK\s*=\s*(\{.*?\});", r"window\.RC_SOZ\s*=\s*(\{.*?\});"):
         m = re.search(rx, h, re.S)
         if m:
             ham = json.loads(m.group(1))
@@ -178,6 +227,8 @@ def ozet_koy(y, ham):
 
 
 def url(rel):
+    if rel in EK_DOSYA:
+        return "/" + rel
     if rel == "index.html":
         return "/"
     if rel.endswith("/index.html"):
@@ -188,7 +239,7 @@ def url(rel):
 def plan(depo=DEPO):
     """Döner: {rel: süzülmüş} (yalnız süzgeçten değişerek çıkanlar)."""
     etk = etiketler(depo)
-    out = {}
+    out = {f: json_suz((depo / f).read_text(encoding="utf-8"), etk) for f in EK_DOSYA if (depo / f).is_file()}
     for f in kaynak_sayfalar(depo):
         h = (depo / f).read_text(encoding="utf-8")
         y = suz(h, etk)
@@ -206,8 +257,12 @@ def vercelignore_yaz(metin, rels):
 
 def vercel_yaz(metin, rels):
     """rewrites dizisinin başına (genel kurallardan önce) her süzülmüş sayfa için tek satır; eski _yayin satırları çıkar."""
-    satirlar = [s for s in metin.split("\n") if '"/_yayin/' not in s]
+    satirlar = [s for s in metin.split("\n") if '"/_yayin/' not in s and '"kamu-suzgec"' not in s]
     i = next(n for n, s in enumerate(satirlar) if s.strip().startswith('"rewrites": ['))
+    j = next(n for n, s in enumerate(satirlar) if s.strip().startswith('"headers": ['))
+    ek_bas = ['    { "source": "%s", "headers": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },'
+              % url(r) for r in sorted(rels) if r in EK_DOSYA]
+    satirlar = satirlar[:j + 1] + ek_bas + satirlar[j + 1:]
     yeni = ['    { "source": "%s", "destination": "/%s%s" },' % (url(r), YAYIN, kopya_yolu(r)) for r in sorted(rels, key=lambda r: (url(r).count("/"), url(r)), reverse=True)]
     out = "\n".join(satirlar[:i + 1] + yeni + satirlar[i + 1:])
     json.loads(out)
@@ -226,7 +281,8 @@ def kos(yaz, depo=DEPO):
                 hedef.parent.mkdir(parents=True, exist_ok=True)
                 hedef.write_text(y, encoding="utf-8")
     beklenen = {kopya_yolu(r) for r in p}
-    bayat = sorted(str(x.relative_to(kok)) for x in kok.rglob("*" + UZANTI) if str(x.relative_to(kok)) not in beklenen) if kok.is_dir() else []
+    bayat = sorted(str(x.relative_to(kok)) for x in list(kok.rglob("*" + UZANTI)) + list(kok.rglob("*" + EK_UZANTI))
+                   if str(x.relative_to(kok)) not in beklenen) if kok.is_dir() else []
     if yaz:
         for b in bayat:                                                # silme yok: artık süzülmesi gerekmeyen kopya arşive taşınır
             a = depo / "_arsiv" / "yayin-onceki" / b
@@ -247,7 +303,26 @@ def yayin_kumesi(depo=DEPO):
     out = [(f, (depo / f).read_text(encoding="utf-8")) for f in kaynak_sayfalar(depo) if f not in gizli]
     kok = depo / YAYIN.rstrip("/")
     out += [(YAYIN + str(x.relative_to(kok)), x.read_text(encoding="utf-8")) for x in sorted(kok.rglob("*" + UZANTI))] if kok.is_dir() else []
+    out += [(YAYIN + str(x.relative_to(kok)), x.read_text(encoding="utf-8")) for x in sorted(kok.rglob("*" + EK_UZANTI))] if kok.is_dir() else []
     return out
+
+
+def dizgeler(f, h):
+    """Görünür dizgeler: HTML'de sayfa metni + betik sözlükleri (RC_KIMLIK · RC_SOZ, boşluk-esnek); JSON kopyada bütün dizge değerleri."""
+    if f.endswith(EK_UZANTI):
+        out = []
+        def gez(x):
+            if isinstance(x, dict):
+                for v in x.values():
+                    gez(v)
+            elif isinstance(x, list):
+                for v in x:
+                    gez(v)
+            elif isinstance(x, str):
+                out.append(x)
+        gez(json.loads(h))
+        return out
+    return KH.gorunur(h)
 
 
 def denetle(depo=DEPO):
@@ -256,18 +331,19 @@ def denetle(depo=DEPO):
     tum = yayin_kumesi(depo)
     kimlikler = sorted(set(KH.harita()) & {x for _, h in tum for x in re.findall(r"[A-Za-z0-9]{8}|[0-9A-Z]{26}", h)})
     for f, h in tum:
-        n = len(KK.iz(h)) + len(KK.cip_kimlik(h)) + len(KK.sozluk_kimlik(h)) + len(KK.CAPA_HAM.findall(h))
+        n = (len(KK.KIMLIK.findall(h)) if f.endswith(EK_UZANTI) else
+             len(KK.iz(h)) + len(KK.cip_kimlik(h)) + len(KK.sozluk_kimlik(h)) + len(KK.CAPA_HAM.findall(h)))
         if n:
             sorun.append("%s: kimlik %d" % (f, n))
-        b = baslik_re().findall(" ".join(KH.gorunur(h)))
+        b = baslik_re().findall(" ".join(dizgeler(f, h)))
         if b:
             sorun.append("%s: ders başlığı %d (%s)" % (f, len(b), b[0][:30]))
-    korpus = KH._ham_metin(kimlikler)
+    yedi = yedili(kimlikler)
     for f, h in tum:
-        for t in KH.gorunur(h):
+        for t in dizgeler(f, h):
             for run in re.findall(r"(?:[A-Za-z][A-Za-z'’]*[\s,.;:!?—–-]+){6,}[A-Za-z][A-Za-z'’]*", t):
                 w = KH._katla(run).split()
-                if any(" " + " ".join(w[i:i + 7]) + " " in " " + korpus + " " for i in range(len(w) - 6)):
+                if any(hash(" ".join(w[i:i + 7])) in yedi for i in range(len(w) - 6)):
                     sorun.append("%s: alıntı «%s»" % (f, " ".join(w[:7])))
                     break
     return sorun

@@ -69,7 +69,7 @@ CAPA_HAM = re.compile(r'href="[^"#]*#k-(?!kz[0-9a-f]{8}-)[A-Za-z0-9]{4,40}-\d+"'
 CIP = re.compile(r'<code class="k"((?:\s+id="k-[^"]*")?)>\s*([A-Za-z0-9]{4,40})\s*</code>')   # Kaynak İzi çipi; metni kimliktir
 
 
-SOZLUK = re.compile(r"window\.RC_(?:KIMLIK|SOZ) = \{.*?\};", re.S)
+SOZLUK = re.compile(r"window\.RC_(?:KIMLIK|SOZ)\s*=\s*\{.*?\};", re.S)
 SOZLUK_ANAHTAR = re.compile(r'"((?!kz[0-9a-f]{8}")(?!CS")[A-Za-z0-9]{4,40})"\s*:')
 
 
@@ -349,7 +349,7 @@ def cs_gizle(h):
     if not adlar:
         return h, 0
     h = CS_BOLUM.sub(lambda m: '<section class="r-iz-kayit" id="%s"><h2><code class="k" data-k="%s">' % (takma(m.group(2)), takma(m.group(2))), h)
-    for rx in (r"window\.RC_KIMLIK = (\{.*?\});", r"window\.RC_SOZ = (\{.*?\});"):
+    for rx in (r"window\.RC_KIMLIK\s*=\s*(\{.*?\});", r"window\.RC_SOZ\s*=\s*(\{.*?\});"):
         m = re.search(rx, h, re.S)
         if m:
             d = json.loads(m.group(1))

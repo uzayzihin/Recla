@@ -68,7 +68,7 @@ test('EE2 · Kaynak İzi çipi kalır, metni "Kaynak İzi"; RC_KIMLIK · RC_SOZ 
   for (const f of SAYFALAR.filter((x) => x.endsWith('.html'))) {
     const h = oku(f);
     for (const m of h.matchAll(/<code class="k"[^>]*>([^<]*)<\/code>/g)) if (/^[A-Za-z0-9]{4,40}$/.test(m[1].trim())) sorun.push(`${f}: çip metni ${m[1]}`);   // "CS Sales L11" gibi iç kısaltma kimlik değil
-    for (const s of h.matchAll(/window\.RC_(?:KIMLIK|SOZ) = (\{.*?\});/gs))
+    for (const s of h.matchAll(/window\.RC_(?:KIMLIK|SOZ)\s*=\s*(\{.*?\});/gs))
       for (const k of Object.keys(JSON.parse(s[1]))) if (/^[A-Za-z0-9]{4,40}$/.test(k) && !/^kz[0-9a-f]{8}$/.test(k)) sorun.push(`${f}: sözlük anahtarı ${k}`);
     if (/<code class="k"[^>]* data-k="kz/.test(h) && !h.includes('el.getAttribute("data-k")||el.textContent')) sorun.push(`${f}: çip betiği data-k okumuyor`);
   }
@@ -246,7 +246,7 @@ test('EK 10 · EL4 sabit örnek (CI): taban /kaynak-izi alıntıları bugünkü 
   assert.ok(alinti.length >= 50, `örnek alıntı ${alinti.length}`);
   const pencere = new Set(alinti.flatMap((a) => { const w = a.split(' '); return w.slice(0, w.length - 6).map((_, i) => w.slice(i, i + 7).join(' ')); }));
   const tara = (h) => { const w = kat(h.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ') + ' ' +
-      [...h.matchAll(/window\.RC_(?:KIMLIK|SOZ) = (\{.*?\});/gs)].flatMap((m) => Object.values(JSON.parse(m[1]))).join(' ')).split(' ');
+      [...h.matchAll(/window\.RC_(?:KIMLIK|SOZ)\s*=\s*(\{.*?\});/gs)].flatMap((m) => Object.values(JSON.parse(m[1]))).join(' ')).split(' ');
     for (let i = 0; i + 7 <= w.length; i++) if (pencere.has(w.slice(i, i + 7).join(' '))) return w.slice(i, i + 7).join(' ');
     return null; };
   const ki = oku('kaynak-izi/index.html');

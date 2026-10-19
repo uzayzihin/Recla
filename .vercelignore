@@ -61,6 +61,7 @@ _arsiv/index.html.onceki-*
 # KİKS §EI3 (19 Eki): eski /robots alt sayfaları yayından kalktı (silinmedi, taşındı); adresleri /robots'a yönlenir (vercel.json)
 _arsiv/old/
 # KAMU SÜZGECİ · otomatik (tools/kur/kamu_suzgec.py --uygula; elle düzenleme yok) · ham kaynak yayına gitmez, _yayin/ kopyası gider
+/assets/app-hizmet.json
 /calisan/index.html
 /cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers/index.html
 /cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses/index.html
