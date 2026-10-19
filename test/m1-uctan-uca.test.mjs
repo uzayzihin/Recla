@@ -203,3 +203,45 @@ test('KIRMIZI R002: eşik 3.0\'a kayarsa 3.2 puanlı işletme aday olur (kapı y
   const sim = kos(w, { cevapla: IKI_SAYFA() });
   assert.ok(satirlar(sim).some((s) => s.rating === 3.2 && s.kcs_adayi === 'evet'));
 });
+
+// ------------------------------------------------------------- B1 (denetçi PR #182 @27427c21: iki yaşayan mutant)
+test('R002 söz başı: gömülü alt dize marj sayılmaz (liverpool ≠ pool · nescafe ≠ cafe · karşı örnek: "pool cleaner" evet)', () => {
+  const marj = (q) => {
+    const sim = kos(hazirla(oku(), q), { cevapla: TEK_AZ });
+    assert.equal(sim.hata, null, sim.hata);
+    return [...new Set(satirlar(sim).map((s) => s.kcs_marj))];
+  };
+  assert.deepEqual(marj('liverpool muhasebe'), ['bilinmiyor'], 'liverpool → pool eşleşmemeli');
+  assert.deepEqual(marj('nescafe bayisi'), ['bilinmiyor'], 'nescafe → cafe eşleşmemeli');
+  assert.deepEqual(marj('pool cleaner'), ['evet']);
+  assert.deepEqual(marj('Kadıköy cafe'), ['hayır'], 'söz başında cafe → hayır');
+});
+
+test('R002 sınır puanı: rating tam 4.0 → kredibilite evet (≥, > değil); 3.99 → hayır', () => {
+  const sim = kos(hazirla(oku(), 'diş kliniği'), {
+    cevapla: (d) => (d === 'Get Coordinates' ? GEOCODE : { places: [4.0, 3.99].map((r, i) => ({ ...yer(i), rating: r })) }),
+  });
+  assert.equal(sim.hata, null, sim.hata);
+  const r = Object.fromEntries(satirlar(sim).map((s) => [s.rating, s.kcs_kredibilite]));
+  assert.equal(r[4], 'evet');
+  assert.equal(r[3.99], 'hayır');
+});
+
+test('R002 öncelik ve katlama: düşük marj sözü yükseği ezer ("kahve ve yoga" → hayır); "Çatı ustası" (ı) → evet', () => {
+  const marj = (q) => [...new Set(satirlar(kos(hazirla(oku(), q), { cevapla: TEK_AZ })).map((s) => s.kcs_marj))];
+  assert.deepEqual(marj('kahve ve yoga'), ['hayır']);
+  assert.deepEqual(marj('yoga ve kahve'), ['hayır'], 'sıra fark etmemeli');
+  assert.deepEqual(marj('Çatı ustası'), ['evet']);
+  assert.deepEqual(marj('ÇATI USTASI'), ['evet']);
+});
+
+test('B4 credential: dosyada tam 6 yalnız-adlı başvuru (değer 0) ve her biri notta hesap + bağlayanla yazılı', () => {
+  const w = oku();
+  const bas = w.nodes.flatMap((n) => Object.values(n.credentials || {}).map((c) => [n.name, c]));
+  assert.equal(bas.length, 6);
+  for (const [, c] of bas) assert.deepEqual(Object.keys(c), ['name'], 'credential kimliği/değeri dosyada');
+  const not = w.nodes.find((n) => n.name === 'Not · ders ve kurallar').parameters.content;
+  for (const ad of new Set(bas.map(([, c]) => c.name))) assert.ok(not.includes(ad), `notta yok: ${ad}`);
+  assert.match(not, /m1 c1/);
+  assert.match(not, /m1 c2/);
+});
