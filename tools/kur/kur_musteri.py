@@ -8126,13 +8126,19 @@ def sina_basim_ani(slug, n=10, eski=False):
     sürenin iki katı + 1 sn sonrasıdır. Ön koşul yine tutmazsa (kayıt, basım başlangıcı ve eski kuralda basım anı aynı saniyede değil) örnek
     "GEÇERSİZ ÖRNEK" diye işaretlenir: aynı saniye False, kilit hükmü olduğu gibi (değiştirilmez); çağıran aynı saniye sayısını denetler."""
     out = []
+    KURULUM_DENEME = 4      # EK 4 (19 Eki): yükte "kayıt → basım 962 ms" ile ön koşul kurulamadı (send-email işçisi, tam takımda 1 kırmızı);
+    #                         kurulamayan örnek hüküm değildir, aynı koşu en çok 4 kez yeniden kurulur; dördünde de kurulamazsa GEÇERSİZ kalır
     with tempfile.TemporaryDirectory() as td:
         td = pathlib.Path(td)
         kok = kok_aynasi(slug, td / "kok")
         depo = depo_aynasi(slug, td / "depo")
         betik = depo / "tools" / "kur" / "kur_musteri.py"
         on = "k.basim_ani = lambda v: k.datetime.datetime.now()\n" if eski else ""
-        for i_ in range(n):
+        for i_, deneme_ in ((i, d) for i in range(n) for d in range(KURULUM_DENEME)):
+            if deneme_ and out and out[-1][2] is not False:    # bu koşunun örneği kuruldu (ya da basım düştü): yeniden deneme yok
+                continue
+            if deneme_:
+                out.pop()                                      # ön koşul kurulamadı: aynı koşu yeni hedef saniyeyle yeniden kurulur
             kod = ("import sys, time, math, os, pathlib; sys.path.insert(0, %r); import kur_musteri as k\n%s"
                    "p = pathlib.Path(k.MUSTERI[%r]['skill']) / 'musteri-ozet-telefon.md'\n"
                    "w0 = time.time(); p.write_bytes(p.read_bytes()); os.utime(p, ns=(int(w0 * 1e9), int(w0 * 1e9)))\n"

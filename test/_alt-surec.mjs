@@ -3,7 +3,10 @@
 // Ölçüm (19 Eki, plan-anlik/20261019-TEST-DUZELTME/SONUC.md EK): spawnSync süre sınırı olmadan, çocuk bitse de stdout'u tutan
 // torun yaşadıkça bekler (8,1 sn = torunun ömrü; ömür sonsuzsa asılma). Sınırda status 0 dönebilir (error ETIMEDOUT), bu yüzden
 // süre aşımı burada anlaşılır hata olarak fırlatılır; testin iddiaları ayrıca sonucu okur.
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 // 300 sn (EK 3 ölçümü, 19 Eki): 120 sn aşırı yükte YAVAŞ ama asılmamış çağrıyı da kesiyordu — tam takımda robot-hareket --sina
 // (yüksüz 13-26 sn) yük 132'de 125 sn'yi aştı, aynı koşuda sözlük testi 8 → 45 sn. 300 sn ölçülen en kötünün ~2,4 katı; asılmayı
@@ -14,17 +17,55 @@ export const SURE_MS = 300_000;
 // gördüğü 120 sn yavaşlık değil ARA SIRA ASILMA (yeniden üretilemedi, 60/60 sonda temiz). Tavanı büyütmek asılmayı yalnız uzatır;
 // bunun yerine asılan deneme öldürülür ve yeni süreçle bir kez daha denenir. İkisi de asılırsa yine anlaşılır hata (gerçek asılma
 // kırmızı kalır). Her asılmada o anki python3/xcrun süreç satırları stderr'e basılır: kök (████) bir dahaki asılmada ölçülsün.
+// İz ÖLÜMDEN ÖNCE (EK 4, 19 Eki · #204 denetçisi B1): spawnSync süre dolunca çocuğu SIGKILL ile öldürür, ancak sonra döner; o anda
+// alınan ps çocuğu artık göstermez (iz boş). Bu yüzden her denemeden önce ayrı bir bekçi (sh) başlatılır: sınırdan önce ps (ve sınır
+// ≥ 10 sn ise çocuğa sample) alıp geçici dosyaya yazar. Çağrı zamanında biterse bekçi süreç grubuyla kapatılır, dosya kaldırılır.
 export function sinirliSpawnSync(komut, arg, secenek = {}, sureMs = SURE_MS, deneme = 1) {
   const ad = arg.filter((x) => typeof x === 'string' && x.length <= 80).join(' ');
   for (let i = 1; ; i++) {
-    const r = spawnSync(komut, arg, { maxBuffer: 64 * 1024 * 1024, ...secenek, timeout: sureMs, killSignal: 'SIGKILL' });
-    if (!(r.error && r.error.code === 'ETIMEDOUT')) return r;
-    process.stderr.write(`ASILMA ${i}/${deneme} · ${komut} ${ad} · ${sureMs / 1000} sn · ${new Date().toISOString()}\n${surecIzi()}\n`);
-    if (i >= deneme) throw new Error(`alt süreç ${sureMs / 1000} sn süre sınırını aştı (asılma${deneme > 1 ? `, ${deneme} denemede` : ''}): ${komut} ${ad}`.trim());
+    const b = bekci(sureMs);
+    let r;
+    try {
+      r = spawnSync(komut, arg, { maxBuffer: 64 * 1024 * 1024, ...secenek, timeout: sureMs, killSignal: 'SIGKILL' });
+    } finally {
+      b.kapat();
+    }
+    if (!(r.error && r.error.code === 'ETIMEDOUT')) { b.temizle(); return r; }
+    const iz = b.oku(r.pid);
+    process.stderr.write(`ASILMA ${i}/${deneme} · ${komut} ${ad} · ${sureMs / 1000} sn · ${new Date().toISOString()}\n${iz}\n`);
+    if (i >= deneme) {
+      const e = new Error(`alt süreç ${sureMs / 1000} sn süre sınırını aştı (asılma${deneme > 1 ? `, ${deneme} denemede` : ''}): ${komut} ${ad}`.trim());
+      e.iz = iz;
+      throw e;
+    }
   }
 }
 
-function surecIzi() {
-  const p = spawnSync('ps', ['-axo', 'pid,ppid,stat,etime,%cpu,command'], { encoding: 'utf8', timeout: 10_000 });
-  return (p.stdout || '').split('\n').filter((l) => /xcrun|python3?\b|Python /.test(l)).slice(0, 30).map((l) => l.slice(0, 200)).join('\n');
+function bekci(sureMs) {
+  const d = mkdtempSync(path.join(os.tmpdir(), 'recla-asilma-'));
+  const once = Math.max(sureMs / 2, sureMs - 5000) / 1000;
+  const sample = sureMs >= 10_000
+    ? `; command -v sample >/dev/null && for c in $(pgrep -P ${process.pid}); do [ "$c" = "$$" ] || sample "$c" 2 -file "${d}/sample.$c" >/dev/null 2>&1; done`
+    : '';
+  const w = spawn('/bin/sh', ['-c', `sleep ${once}; ps -axo pid,ppid,stat,wchan,etime,%cpu,command > "${d}/ps.tmp" && mv "${d}/ps.tmp" "${d}/ps"${sample}`],
+    { detached: true, stdio: 'ignore' });
+  w.unref();
+  return {
+    kapat() { try { process.kill(-w.pid, 'SIGKILL'); } catch {} },
+    temizle() { rmSync(d, { recursive: true, force: true }); },
+    oku(cocuk) {
+      let ps = '';
+      try { ps = readFileSync(path.join(d, 'ps'), 'utf8'); } catch { ps = ''; }
+      const satir = ps.split('\n');
+      const ust = new Map(satir.map((l) => l.trim().split(/\s+/)).filter((x) => /^\d+$/.test(x[0])).map((x) => [x[0], x[1]]));
+      const soy = (pid) => { for (let p = pid, n = 0; p && n < 20; p = ust.get(p), n++) if (p === String(cocuk)) return true; return false; };
+      const kendi = satir.filter((l) => soy(l.trim().split(/\s+/)[0]));               // asılan çocuk ve soyu önce (yükte onlarca python var)
+      const sec = [...kendi, ...satir.filter((l) => !kendi.includes(l) && /xcrun|python3?\b|Python /.test(l)).slice(0, 25)];
+      const samp = readdirSync(d).filter((f) => f.startsWith('sample.')).map((f) =>
+        `--- ${f}\n` + readFileSync(path.join(d, f), 'utf8').split('\n').slice(0, 60).join('\n')).join('\n');
+      this.temizle();
+      return (ps ? `ps (öldürmeden önce · çocuk ${cocuk}):\n` + sec.map((l) => l.slice(0, 220)).join('\n')
+        : `ps (öldürmeden önce) alınamadı · çocuk ${cocuk}`) + (samp ? '\n' + samp : '');
+    },
+  };
 }

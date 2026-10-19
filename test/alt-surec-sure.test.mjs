@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { sinirliSpawnSync } from './_alt-surec.mjs';
 
 test('Ö2 · asılan alt süreç süre sınırında anlaşılır hatayla durur (torun boruyu tutsa da)', () => {
@@ -34,4 +35,19 @@ print("ikinci")`;
   assert.throws(() => sinirliSpawnSync('python3', ['-c', kod('b2')], { encoding: 'utf8' }, 1000, 1), /alt süreç 1 sn süre sınırını aştı \(asılma\)/);
   assert.throws(() => sinirliSpawnSync('python3', ['-c', 'import time; time.sleep(20)'], { encoding: 'utf8' }, 1000, 2),
     /alt süreç 1 sn süre sınırını aştı \(asılma, 2 denemede\)/);
+});
+
+// EK 4 kırmızı örneği (#204 denetçisi B1): asılmanın izi çocuk ÖLDÜRÜLMEDEN ÖNCE alınır. Eski iz SIGKILL'den sonra alınıyordu ve asılan
+// süreci hiç göstermiyordu. Bekçi kalkarsa ya da iz öldürmeden sonra alınırsa (mutant) asılan komut izde yok → kırmızı.
+test('Ö2 · asılma izi öldürmeden önce alınır: asılan çocuğun kendi satırı izde · zamanında biten çağrıda bekçi kalmaz', () => {
+  let e;
+  try { sinirliSpawnSync('python3', ['-c', 'import time; time.sleep(20.4)'], { encoding: 'utf8' }, 4000, 1); } catch (x) { e = x; }
+  assert.ok(e, 'asılma hatası yok');
+  assert.match(e.iz, /^ps \(öldürmeden önce · çocuk \d+\):/);
+  const cocuk = e.iz.match(/çocuk (\d+)/)[1];
+  assert.ok(e.iz.split('\n').some((l) => l.trim().startsWith(cocuk + ' ') && l.includes('time.sleep(20.4)')), 'asılan çocuğun satırı izde yok:\n' + e.iz);
+  const r = sinirliSpawnSync('python3', ['-c', 'print(1)'], { encoding: 'utf8' }, 60_000, 1);
+  assert.equal(r.stdout.trim(), '1');
+  const ps = spawnSync('ps', ['-axo', 'ppid,command'], { encoding: 'utf8' }).stdout.split('\n');
+  assert.ok(!ps.some((l) => l.trim().startsWith(process.pid + ' ') && /sleep 30|\/bin\/sh -c sleep/.test(l)), 'zamanında biten çağrının bekçisi yaşıyor');
 });
