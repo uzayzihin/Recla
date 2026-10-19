@@ -72,7 +72,9 @@ export function vapidBasligi({ endpoint, publicKey, privateKey, sub, simdi = Mat
 export function anahtarUret() {
   const ecdh = crypto.createECDH('prime256v1');
   ecdh.generateKeys();
-  return { publicKey: b64u(ecdh.getPublicKey()), privateKey: b64u(ecdh.getPrivateKey()) };
+  // getPrivateKey baştaki 0 baytları atar (≈1/256 anahtar 31 bayt) → vapidBasligi "özel 32 bayt" şartında düşüyordu: 32'ye tamamla
+  const ozel = ecdh.getPrivateKey();
+  return { publicKey: b64u(ecdh.getPublicKey()), privateKey: b64u(Buffer.concat([Buffer.alloc(32 - ozel.length), ozel])) };
 }
 
 // İstek parçalarını kurar (ağa çıkmaz) — test edilebilir kısım.
