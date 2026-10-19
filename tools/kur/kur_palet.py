@@ -174,7 +174,7 @@ def app_css(pid, t, c):
 # /app: kırmızı kullanan her şey ikincile döner; kalan: .dg.birincil (tek CTA) + nokta/rozet (okunmadı · sayaç · sekme rozeti · aşama · seri)
 _IK_ZEMIN = ['.gorev.tamam .cember', '.kay-arka.onay', '.m.s .balon', '.hap.dolu-hap', '.gonder', '.gonder2', '.bildirim .ik', '.acilis .simge',
              '.cz.gecti .n', '.cz.simdi .n', '.cip.secili', '.fikir.secik .fikir-bas .secim', '.secim-ciple button[aria-pressed="true"]', '.akis-kart .harf']
-_IK_KENAR = ['.yol-kart.secik', '.fikir.secik', '.akis-kart.secik', '.yan-not .akis-dugmeler button[aria-pressed="true"]', '.yan-not .palet-dugmeler button[aria-pressed="true"]']
+_IK_KENAR = ['.fikir.secik', '.akis-kart.secik', '.yan-not .akis-dugmeler button[aria-pressed="true"]', '.yan-not .palet-dugmeler button[aria-pressed="true"]']
 _IK_DOLGU = ['.xp i', '.kz-ilerleme i::after', '.tarama-cubuk i', '.cz.gecti::before']
 APP_DISIPLIN = '\n'.join([
     ','.join(f':root[data-pp] {s}' for s in _IK_ZEMIN) + '{background:var(--ikincil);border-color:var(--ikincil);color:var(--ikincil-yazi);box-shadow:none}',

@@ -1335,6 +1335,8 @@ def kur(kampus):
     tam = ornek_etiket(son_donusum(gizlilik.metin_gizle(bas_ + gizlilik.blok_gizle(tam[i:]))))
     kalan = {k: v for k, v in gizlilik.tara(tam).items() if v}
     if kalan: sys.exit(f'GİZLİLİK: iz kaldı {kalan}')
+    if re.search(r'ParaTabaka|paraAc|yolSec|TOKEN_YOK', tam):
+        sys.exit('KİKS §DL4: /app yol seçim paneli basılmaz (taban gövdesi paneli taşıyor); /app/index.html yazılmadı')
     (K / 'app/index.html').write_text(tam)
 
 
