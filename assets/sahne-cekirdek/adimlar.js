@@ -150,11 +150,11 @@
 
   /* ---------- birimler (sıra: merkezden evrene; adlar mevcut, yeni kavram yok) ---------- */
   var BIRIM = [
-    { n: 1, ad: "Reader Core Essence", tur: "çekirdeğin ilk sayfası · 5 kristal", renk: "#ff9a00", durum: "YOK", ozet: "En iç birim tek başına: beş kristal. Başka hiçbir şey yok.",
+    { n: 1, ad: "Reader Core Essence", tur: "çekirdeğin ilk sayfası · 5 kristal", renk: "#ff9a00", durum: "YOK", ozet: "En iç birim tek başına: beş kristal = SENİN beş madden (15 Eki): yazma yalnız sende · kimse konuşamaz · kural yalnız Lockrule · adlar · Reader'ın kimliği. Uzmanın beş başlığı (niyet · mimari · sınırlar · risk toleransı · kabul ve durma) BAŞKA bir beştir: dosya iskeleti. Senin beşin onun içine dağılır: 1-2-3 → sınırlar ve kabul · 4 → mimari · 5 → niyet.",
       kartlar: function () { return [KART.essenceButun].concat(KART.essence); },
       K: ["15 Eki: \"kök güven ve kimlik kutsal olsun\"", "15 Eki 05:08: \"hiç değişmeyen öz ne olacak Reader Core mu? yoksa Reader Core Essence mi?\" (adı sen koydun)", "16 Eki 13:14: \"Reader Core Essence adam gibi planla\"", "18 Eki 13:37: \"niyet, mimari, sınırlar, risk toleransı, kabul ve durma ölçütü diyip geçiştirme\""],
       U: ["Uzmanın karesi 6971: vision · stack · plan", "AI Agent Skills :4072: talimat md dosyaları"], E: ["Dosya adları ve numaraları (1-NIYET … 5-KABUL-DURMA)"],
-      bugun: "Lockrule 0/5. Taslak READER-CORE.md v4.", acik: "İşleyiş kuralları ayrı sayfa mı (SABIT-RESIM), 00-OKU.md'nin içi mi (MIMARI-TAM)?" },
+      bugun: "Lockrule 0/5. Taslak READER-CORE.md v4.", acik: "Uzmana göre merkez NİYET (amaç + ölçülebilir hedef + girdi/çıktı; :2434-2440 · :4228-4236); bizde ilk sırada yazma sınırı (madde 1) duruyor. Hangisi önce: Lockrule'suz. Uzmanın iki başlığı bizde boş: risk toleransı, kabul/durma ölçütü." },
     { n: 2, ad: "Çekirdek · altın küre", tur: "Reader Core'un kendisi", renk: "#ffc53d", durum: "YOK", ozet: "Kristallerin çevresine çekirdeğin kendisi gelir: altın küre. Reader Core klasörü burada doğar.",
       kartlar: function () { return [KART.cekirdek]; },
       K: ["16 Eki 13:37: \"Reader Core En önemli şey.\"", "15 Eki: \"çakışıyorsa benim dediğim olmasın Çekirdek'te yazanlar olsun\"", "15 Eki: \"Cekirdek bu yüzden var kimseye ihtiyaç yok Reader Core var\""],
