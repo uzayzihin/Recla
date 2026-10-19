@@ -104,7 +104,7 @@ test('EI1 · balon bağı: /robots çip takma adlarının hepsi /kaynak-izi\'de 
   const cip = new Set();
   for (const f of SAYFALAR.filter((x) => x.endsWith('.html') && !x.startsWith('kaynak-izi'))) for (const m of oku(f).matchAll(/data-k="(kz[0-9a-f]{8})"/g)) cip.add(m[1]);
   const kopuk = [...cip].filter((k) => !capa.has(k));
-  assert.ok(cip.size >= 152, `çip takma adı ${cip.size}`);
+  assert.ok(cip.size >= 145, `çip takma adı ${cip.size}`);   // 152 → 151: EK 10 bağlam onarımı ham ikizi olan çipi kaldırdı (baglam_sus)
   assert.deepEqual(kopuk, []);
 });
 
@@ -188,7 +188,7 @@ test('EK 6 · /kaynak-izi ve /robots çapa bağları kırık 0 (/robots geri ba�
     }
   }
   assert.deepEqual(kirik.slice(0, 8), [], `kırık ${kirik.length}`);
-  assert.ok(robots >= 268, `/kaynak-izi → /robots çapa bağı ${robots}`);
+  assert.ok(robots >= 240, `/kaynak-izi → /robots çapa bağı ${robots}`);   // 268 → 249: EK 10 bağlam onarımında kalkan çiplerin bağı da düştü
 });
 
 // Denetçi #206 r3: /kaynak-izi bölümü kimliği HAM taşıyan sayfalara bağ + "×N" verdikçe, bağlı sayfaların kimlik kümeleri (sayım ≥ N)
@@ -208,4 +208,51 @@ print(json.dumps([len(K.kesisim_coz(h)), ham_bag, len(K.kesisim_coz(t)) if t els
   assert.equal(simdi, 0, 'takma ad bağ kesişiminden çözülüyor');
   assert.equal(hamBag, 0, 'ham kimlikli sayfaya bağ');
   if (taban >= 0) assert.ok(taban >= 25, `kırmızı: taban ${taban}`);
+});
+
+// Denetçi #206 r5: takma adlı çipin durduğu cümle, ham kimlikli bir yayın sayfasında (KA22 old/ ikizi · günlük örneği) ham çipin durduğu
+// cümleyle birebir aynıysa takma ad cümleden çözülüyordu. Onarım: o çipler kalkar (baglam_sus). Ölçer kaynak_kimlik.baglam_coz; old/ dahil.
+test('EK 10 · bağlam: takma adlı çipin cümlesi ham kimlikli yayın sayfasında birebir değil (çözüm 0); kırmızı: ham ikizli cümleye çip eklenirse yakalanır', () => {
+  const py = `
+import sys, json, pathlib, shutil, tempfile; sys.path.insert(0, "tools/kur"); import kaynak_kimlik as K
+simdi = len(K.baglam_coz())
+# kırmızı: ham ikizi olan bir cümle bul, takma adlı bir sayfaya o cümle + takma adlı çip olarak ekle (geçici kopyada değil, bellekte ölçer)
+h = {f: (K.DEPO / f).read_text(encoding="utf-8") for f in K._yayin_html(K.DEPO)}
+ham = {}
+for f, x in h.items():
+    for m in K.CIP_HER.finditer(x):
+        if 'data-k="kz' not in m.group(0) and m.group(1).strip().isalnum():
+            b = K._baglam(x, m.start())
+            if len(b) >= 12: ham.setdefault(b, set()).add(m.group(1).strip())
+tek = next(b for b, k in ham.items() if len(k) == 1)
+t = K.takma(next(iter(ham[tek])))
+print(json.dumps([simdi, bool(tek), t.startswith("kz")]))`;
+  const r = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const [simdi, kirmiziVar] = JSON.parse(r.stdout.trim().split('\n').pop());
+  assert.equal(simdi, 0, 'bağlam yoluyla takma ad çözülüyor');
+  assert.ok(kirmiziVar, 'kırmızı: ham ikizli tek kimlikli cümle bulunamadı (ölçer kör)');
+});
+
+// EL4 CI sürümü (kasa/ham dosya gerekmez): taban 1b1bd160 /kaynak-izi'deki özgün alıntılar (git geçmişi, CI fetch-depth 0) bugünkü
+// /kaynak-izi görünür metninde ve balon sözlüklerinde 7+ kelimelik dizi olarak 0. Kırmızı: alıntılardan biri eklenince yakalanır.
+test('EK 10 · EL4 sabit örnek (CI): taban /kaynak-izi alıntıları bugünkü /kaynak-izi ve balonlarda 0; kırmızı yakalanır', async () => {
+  const { execFileSync } = await import('node:child_process');
+  let taban;
+  try { taban = execFileSync('git', ['show', '1b1bd160:kaynak-izi/index.html'], { cwd: KOK, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); }
+  catch { return; }
+  const kat = (x) => x.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9']+/g, ' ').trim();
+  const alinti = [...taban.matchAll(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/g)].map((m) => kat(m[1].replace(/<[^>]+>/g, ' ')))
+    .filter((x) => x.split(' ').length >= 7);
+  assert.ok(alinti.length >= 50, `örnek alıntı ${alinti.length}`);
+  const pencere = new Set(alinti.flatMap((a) => { const w = a.split(' '); return w.slice(0, w.length - 6).map((_, i) => w.slice(i, i + 7).join(' ')); }));
+  const tara = (h) => { const w = kat(h.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ') + ' ' +
+      [...h.matchAll(/window\.RC_(?:KIMLIK|SOZ) = (\{.*?\});/gs)].flatMap((m) => Object.values(JSON.parse(m[1]))).join(' ')).split(' ');
+    for (let i = 0; i + 7 <= w.length; i++) if (pencere.has(w.slice(i, i + 7).join(' '))) return w.slice(i, i + 7).join(' ');
+    return null; };
+  const ki = oku('kaynak-izi/index.html');
+  assert.equal(tara(ki), null, 'bugünkü /kaynak-izi taban alıntısı taşıyor');
+  const bul = [...taban.matchAll(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/g)].map((m) => m[1]).find((x) => kat(x).split(' ').length >= 7);
+  assert.ok(tara(ki.replace('</main>', `<p>${bul}</p></main>`)), 'kırmızı: alıntı yakalanmadı');
+  for (const f of SAYFALAR.filter((x) => x.endsWith('.html'))) assert.equal(tara(oku(f).replace(/<main[\s\S]*<\/main>/, '')), null, `${f}: balon/sözlükte taban alıntısı`);
 });

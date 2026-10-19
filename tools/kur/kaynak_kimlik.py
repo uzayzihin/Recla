@@ -20,11 +20,14 @@ NE YAPAR (gizle): sayfada görünür konumdaki her kimliğe sayfa içi takma ad 
 """
 import collections
 import hashlib
+import html
 import hmac
+import json
 import os
 import pathlib
 import re
 import secrets
+import subprocess
 import sys
 
 BURASI = pathlib.Path(__file__).resolve().parent
@@ -252,6 +255,101 @@ def yer_sus(h, depo=DEPO):
 
 
 OTEKI = "Öteki sayfalarda"
+BLOK_AC = re.compile(r"<(?:p|li|td|dd|dt|h[1-6]|figcaption|summary|blockquote)\b[^>]*>")
+CIP_HER = re.compile(r'<code class="k"[^>]*>([^<]*)</code>')
+
+
+def _baglam(h, a):
+    """Çipin (a: çip öğesinin başı) durduğu bloğun metni: blok açılışından çipe kadar, çipler çıkarılmış, boşluk katlanmış."""
+    bas = max([x.end() for x in BLOK_AC.finditer(h, max(0, a - 3000), a)] or [max(0, a - 400)])
+    t = CIP_HER.sub(" ", h[bas:a])
+    t = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"^[^<>]*>", "", t)))
+    return re.sub(r"\s+", " ", t).strip(" ·—–-:(")
+
+
+def _yayin_html(depo):
+    dis = ("tools/", "test/", "docs/", "outputs/", "infra/", "n8n/", "n8n-workflows/", "supabase/", "wa-worker/", "geo/system-builder/",
+           "palet/", "pb/", "_arsiv/", ".github/", "node_modules/", "_yayin/")
+    fs = subprocess.run(["git", "ls-files", "*.html"], cwd=depo, capture_output=True, text=True).stdout.split()
+    return [f for f in fs if not f.startswith(dis) and (depo / f).is_file()]
+
+
+def baglam_coz(depo=DEPO):
+    """Denetçi #206 r5 yöntemi (kırmızı ölçer): takma adlı çipin durduğu cümle, ham kimlikli bir yayın sayfasında ham çipin durduğu
+    cümleyle birebir aynıysa (ve o cümle tek bir ham kimliğe gidiyorsa) takma ad çözülür. Döner: {(sayfa, takma): ham}."""
+    ham_bag, takma_bag = collections.defaultdict(set), []
+    for f in _yayin_html(depo):
+        h = (depo / f).read_text(encoding="utf-8")
+        for m in CIP_HER.finditer(h):
+            dk = re.search(r'data-k="([^"]+)"', m.group(0))
+            b = _baglam(h, m.start())
+            if len(b) < 12:
+                continue
+            if dk and re.fullmatch(r"kz[0-9a-f]{8}", dk.group(1)):
+                takma_bag.append((f, dk.group(1), b))
+            elif re.fullmatch(r"[A-Za-z0-9]{4,40}", m.group(1).strip()):
+                ham_bag[b].add(m.group(1).strip())
+    return {(f, t): next(iter(ham_bag[b])) for f, t, b in takma_bag if len(ham_bag.get(b, ())) == 1}
+
+
+def baglam_sus(depo=DEPO):
+    """Onarım: çipli cümlesi ham kimlikli bir yayın sayfasında birebir duran takma adlı çip kalkar (ham taraf KA22/üretici kilidinde;
+    §EM çıktı süzgeci yayına girince geri gelebilir). Döner: kalkan çip sayısı."""
+    cozum = baglam_coz(depo)
+    sayfa = collections.defaultdict(set)
+    for f, t in cozum:
+        sayfa[f].add(t)
+    n = 0
+    for f, ts in sayfa.items():
+        p = depo / f
+        h = p.read_text(encoding="utf-8")
+        ham_b = {b for b in (_baglam_ham(depo))}
+        parca, i = [], 0
+        for m in CIP_HER.finditer(h):
+            dk = re.search(r'data-k="([^"]+)"', m.group(0))
+            if dk and dk.group(1) in ts and _baglam(h, m.start()) in ham_b:
+                parca.append(h[i:m.start()].rstrip(" "))
+                i = m.end()
+                n += 1
+        parca.append(h[i:])
+        p.write_text("".join(parca), encoding="utf-8")
+    return n
+
+
+_HAM_BAGLAM = None
+
+
+def _baglam_ham(depo):
+    global _HAM_BAGLAM
+    if _HAM_BAGLAM is None:
+        c = collections.defaultdict(set)
+        for f in _yayin_html(depo):
+            h = (depo / f).read_text(encoding="utf-8")
+            for m in CIP_HER.finditer(h):
+                if 'data-k="kz' not in m.group(0) and re.fullmatch(r"[A-Za-z0-9]{4,40}", m.group(1).strip()):
+                    c[_baglam(h, m.start())].add(m.group(1).strip())
+        _HAM_BAGLAM = {b for b, k in c.items() if len(k) == 1 and len(b) >= 12}
+    return _HAM_BAGLAM
+
+
+CS_BOLUM = re.compile(r'<section class="r-iz-kayit" id="(CS[^"]*)"><h2><code class="k" data-k="([^"]+)">')
+
+
+def cs_gizle(h):
+    """/kaynak-izi "CS …" kayıtları: kaynak adı öznitelikte de kalmaz (denetçi #206 r5). Bölüm id'si ve çipin data-k'sı takma ada, sayfa
+    sözlüklerinde (RC_KIMLIK · RC_SOZ) aynı anahtar takma ada; bu kayıtların başka sayfadaki ham çipe giden çapası düşer (bağ sayfaya)."""
+    adlar = {m.group(2) for m in CS_BOLUM.finditer(h)}
+    if not adlar:
+        return h, 0
+    h = CS_BOLUM.sub(lambda m: '<section class="r-iz-kayit" id="%s"><h2><code class="k" data-k="%s">' % (takma(m.group(2)), takma(m.group(2))), h)
+    for rx in (r"window\.RC_KIMLIK = (\{.*?\});", r"window\.RC_SOZ = (\{.*?\});"):
+        m = re.search(rx, h, re.S)
+        if m:
+            d = json.loads(m.group(1))
+            d = {(takma(k) if k in adlar else k): v for k, v in d.items()}
+            h = h[:m.start(1)] + json.dumps(d, ensure_ascii=False) + h[m.end(1):]
+    h = re.sub(r'(href="[^"#]*)#k-CS-[^"]*"', r'\1"', h)
+    return h, len(adlar)
 
 
 def yayin_dosyalari(depo=DEPO):
@@ -328,6 +426,7 @@ if __name__ == "__main__":
             yeni, ad = gizle(eski)
             yeni, dusen = capa_dogrula(yeni)
             if f == "kaynak-izi/index.html":
+                yeni, _cs = cs_gizle(yeni)
                 yeni, sus = yer_sus(yeni)
                 print("kaynak-izi: ham kimlikli sayfaya bağ + ×N kalktı %d · kesişim çözümü %d" % (sus, len(kesisim_coz(yeni))))
             if yeni != eski:
@@ -335,5 +434,6 @@ if __name__ == "__main__":
             top += n0
             print("%-40s %4d → %d · takma ad %d · çapa düşen %d" % (f, n0, len(iz(yeni)) + len(cip_kimlik(yeni)) + len(sozluk_kimlik(yeni)) + len(CAPA_HAM.findall(yeni)), len(ad), dusen))
         print("toplam %d → kalan bakınız --sina" % top)
+        print("bağlam eşleşmesi: takma adlı çip kalktı %d · kalan çözüm %d" % (baglam_sus(), len(baglam_coz())))
         sys.exit(0)
     print(__doc__)
