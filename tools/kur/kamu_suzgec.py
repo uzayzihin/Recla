@@ -11,13 +11,17 @@ Ne yapar (süz):
   · B63 çipi "kimlik · başlık" → "Kaynak İzi · doğrulandı" (/kaynak-izi'de doğrulanmışsa) ya da "Kaynak İzi · dayanağı var" (EM1)
   · balon sözlükleri: RC_SOZ alıntı → kaydın etiketi · RC_KIMLIK başlık → "Kaynak İzi" (kaynak_izi_hukum.soz_yaz; §EL)
   · görünür metindeki ders başlığı (ders haritası "baslik") → ████ (EM1: kaynak başlığı kalkar)
-Nereye: süzülen sayfa _yayin/<aynı yol>.htm; ham kaynak .vercelignore'da (yayına gitmez); adres vercel.json'da kopyaya yeniden yazılır.
+  · §EN (19 Eki): HTML dışı her yayın dosyası da (JS · JSON · prototip · SVG · MD; sayfaların çalışırken okuduğu) aynı süzgeçten; ham
+    dosyada ya da sözlükteki kaynak cümlesinde birebir geçen 6+ sözcüklük dizi ████ (EN4); denetim yayına giden BÜTÜN dosyalara bakar (EN5)
+Nereye: süzülen sayfa _yayin/<aynı yol>.htm (HTML dışı: _yayin/<yol>.kamu + içerik türü başlığı); ham kaynak .vercelignore'da (yayına
+gitmez); adres vercel.json'da kopyaya yeniden yazılır. _arsiv/ bütünüyle yayın dışı (EN2).
 Tuz kasada, ders haritası bu makinede: süzgeç YEREL ve deterministik koşar (Vercel'de değil); çıktı depoya girer, CI onu sınar.
 Kapsam dışı: app/** (/app kabuk süzgeci PR #203 · §EH3) · zaten kimliksiz sayfalar (dokunulmaz).
 
   python3 tools/kur/kamu_suzgec.py --kuru      ne değişecek (yazma 0)
   python3 tools/kur/kamu_suzgec.py --uygula    _yayin/ + .vercelignore bloğu + vercel.json yeniden yazımları
   python3 tools/kur/kamu_suzgec.py --sina      _yayin güncel mi + yayın kümesinde kimlik · başlık · alıntı 0 + kırmızı örnekler
+  python3 tools/kur/kamu_suzgec.py --liste     yayına giden (adresi 200 dönen) dosyalar (tuz ve harita gerekmez)
 """
 import html
 import json
@@ -36,57 +40,248 @@ YAYIN = "_yayin/"
 UZANTI = ".htm"   # kopya .htm: depoyu "*.html" ile gezen tarayıcılar (kaynak kuralları) türev kopyayı görmez; Vercel .htm'i text/html sunar
 
 
-# HTML dışı yayın dosyaları (KİKS #85 hükmü bekleniyor; sızıntısı ölçülen önce): /app kart verisi, magician-app.js fetch ile okur
-EK_DOSYA = ("assets/app-hizmet.json",)
-EK_UZANTI = ".kamu"   # kopya: depo tarayıcıları *.json gezer; Vercel'de içerik türü başlıkla verilir (vercel.json headers)
+# KİKS §EN (19 Eki, #85 hükmü): kamu = adresi 200 dönen HER yayın dosyası (HTML · JS · JSON · prototip). HTML dışı dosya aynı tek
+# süzgeçten geçer (EN2): kimlik → tuzlu takma ad · başlık → ████ · ham dosyada birebir 6+ kelimelik dizi → ████ · sözlük değeri → etiket.
+# Kopya _yayin/<yol>.kamu (depo tarayıcıları *.js/*.json gezer); ham kaynak .vercelignore'da, adres vercel.json'da kopyaya yazılır,
+# içerik türü başlıkla verilir. Kaynakta değişmeyen (zaten temiz) dosyaya dokunulmaz.
+EK_UZANTI = ".kamu"
+TUR = {".js": "application/javascript; charset=utf-8", ".mjs": "application/javascript; charset=utf-8",
+       ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8",
+       ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".xml": "application/xml; charset=utf-8",
+       ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8"}
+ALINTI_N = 6      # §EN4: yayında 6+ kelimelik İngilizce dizi ham dosyada birebir geçiyorsa kaynağın kendi cümlesidir
+HAM_TOKEN = re.compile(r"(?<![A-Za-z0-9])(?:[A-Za-z0-9]{8}|[0-9A-Z]{26})(?![A-Za-z0-9])")
+# Recla ana logosu (tek logo dosyası): robotun ağzındaki iz çizimin parçası, atıf değil; kaynak_kimlik.GIZLI'deki istisnanın aynısı
+LOGO = ">KPnYjr42</text>"
+RUN = re.compile(r"(?:[A-Za-z][A-Za-z'’]*[\s,.;:!?—–-]+){%d,}[A-Za-z][A-Za-z'’]*" % (ALINTI_N - 1))
+
+
+def html_mi(rel):
+    return rel.endswith((".html", ".htm"))
+
+
+def uzanti(rel):
+    return "." + rel.rsplit(".", 1)[-1] if "." in rel.rsplit("/", 1)[-1] else ""
 
 
 def kopya_yolu(rel):
-    if rel in EK_DOSYA:
-        return rel + EK_UZANTI
-    return rel[:-len(".html")] + UZANTI if rel.endswith(".html") else rel + UZANTI
+    return rel[:-len(".html")] + UZANTI if rel.endswith(".html") else rel + EK_UZANTI
 
 
-_YEDI = {}
+_BILINEN = None
 
 
-def yedili(kimlikler):
-    """Ham dosyaların (ders haritası · Masters) 7 kelimelik dizilerinin özet kümesi; alt dize aramasından binlerce kat hızlı."""
-    a = tuple(kimlikler)
-    if a not in _YEDI:
-        w = KH._ham_metin(list(a)).split()
-        _YEDI[a] = {hash(" ".join(w[i:i + 7])) for i in range(len(w) - 6)}
-    return _YEDI[a]
+def bilinen():
+    """Ham kimlik kümesi: ders haritası + kaynak izi sözlüğünün (tools/kur/kimlikler3.js) anahtarları. Sözlükte haritada olmayan kısa
+    biçimler de var (01M080C5 · 01KZ7WTX: 26 haneli kimliğin ilk 8'i; desene uymaz, çipte kimliktir)."""
+    global _BILINEN
+    if _BILINEN is None:
+        t = (BURASI / "kimlikler3.js").read_text(encoding="utf-8")
+        a = set()
+        for m in re.finditer(r"window\.RC_(?:KIMLIK|SOZ)\s*=\s*(\{.*?\});", t, re.S):
+            a |= set(json.loads(m.group(1)))
+        _BILINEN = set(KH.harita()) | {k for k in a if HAM_TOKEN.fullmatch(k)}
+        global _EK_AD
+        ek = sorted((k for k in a if len(k) >= 8 and not HAM_TOKEN.fullmatch(k)), key=len, reverse=True)
+        _EK_AD = re.compile(r"(?<![\w-])(?:" + "|".join(re.escape(k) for k in ek) + r")(?![\w-])") if ek else re.compile(r"(?!x)x")
+    return _BILINEN
+
+
+_EK_AD = None
+
+
+def ek_ad():
+    """Sözlükteki öteki kaynak adları (01KZRKNR8F · "CS Triage §2" · "sales-calls.md L11" …): HTML dışı dosyada takma ada."""
+    bilinen()
+    return _EK_AD
+
+
+SOZ_TUM = re.compile(r"(window\.RC_(?:KIMLIK|SOZ)\s*=\s*)(\{.*?\})(;)", re.S)
+
+
+def sozluk_takma(t):
+    """RC_KIMLIK · RC_SOZ anahtarı (kimlik ya da kaynak adı) → takma ad; değerler soz_yaz'a kalır."""
+    def bir(m):
+        d = json.loads(m.group(2))
+        y = {(KK.takma(k) if (k in bilinen() or ek_ad().fullmatch(k)) else k): v for k, v in d.items()}   # "CS" · "PS" kısaltması kimlik değil, kalır
+        return m.group(1) + (json.dumps(y, ensure_ascii=False) if y != d else m.group(2)) + m.group(3)
+    return SOZ_TUM.sub(bir, t)
+
+
+def _logo(t, m):
+    return t[max(0, m.start() - 1):m.end() + 7] == LOGO
+
+
+def ham_kimlik(t):
+    """Ders haritasında olan ham kimlikler (desen biçiminden bağımsız: ⟦V0COES6K⟧ · küçük harfli tgbi10vb da)."""
+    h = bilinen()
+    return [m.group(0) for m in HAM_TOKEN.finditer(t) if m.group(0) in h and not _logo(t, m)]
+
+
+def kimlik_takma(t):
+    h = bilinen()
+    return HAM_TOKEN.sub(lambda m: KK.takma(m.group(0)) if m.group(0) in h and not _logo(t, m) else m.group(0), t)
+
+
+_TERS = None
+
+
+def ters():
+    """takma ad → kimlik (tuz kasada; yalnız bu makinede). Takma adlı dosyanın dayandığı ham dosyalar da taranır (EN4: sonuca bakar)."""
+    global _TERS
+    if _TERS is None:
+        _TERS = {KK.takma(k): k for k in bilinen()}
+    return _TERS
+
+
+def kaynaklar(t):
+    return set(ham_kimlik(t)) | {ters()[a] for a in re.findall(r"kz[0-9a-f]{8}", t) if a in ters()}
+
+
+_YEDI_K = {}
+
+
+def _yedi_k(k):
+    if k not in _YEDI_K:
+        w = KH._ham_metin([k]).split()
+        _YEDI_K[k] = frozenset(hash(" ".join(w[i:i + ALINTI_N])) for i in range(len(w) - ALINTI_N + 1))
+    return _YEDI_K[k]
+
+
+_SOZ6 = None
+
+
+def soz6():
+    """Kaynak izi sözlüğündeki (kimlikler3.js RC_SOZ) bütün kaynak cümlelerinin 6 kelimelik pencereleri: sayfa o kaynağı anmasa da
+    cümlesini taşıyorsa alıntıdır (CI ölçüsünün aynısı; 19 Eki: _dil · old/cevap'ta 4 cümle, kaynağı sayfada yoktu)."""
+    global _SOZ6
+    if _SOZ6 is None:
+        t = (BURASI / "kimlikler3.js").read_text(encoding="utf-8")
+        m = re.search(r"window\.RC_SOZ\s*=\s*(\{.*?\});", t, re.S)
+        _SOZ6 = set()
+        for v in (json.loads(m.group(1)).values() if m else []):
+            w = KH._katla(str(v)).split()
+            _SOZ6 |= {hash(" ".join(w[i:i + ALINTI_N])) for i in range(len(w) - ALINTI_N + 1)}
+    return _SOZ6
+
+
+def ham_dizi(t, kim):
+    """t'de ham dosyada (kim kimliklerinin ders dosyaları) ya da sözlükteki bir kaynak cümlesinde birebir geçen 6 kelimelik pencere var mı."""
+    w = KH._katla(t).split()
+    hs = {hash(" ".join(w[i:i + ALINTI_N])) for i in range(len(w) - ALINTI_N + 1)}
+    return bool(hs) and (not soz6().isdisjoint(hs) or any(not _yedi_k(k).isdisjoint(hs) for k in kim))
+
+
+KELIME = re.compile(r"[A-Za-z0-9'’‘]+")   # _katla'nın sözcükleri (Türkçe harf, noktalama, tırnak sözcüğü böler)
+
+
+def alinti_sus(t, kim):
+    """Ham dosyada ya da sözlükteki kaynak cümlesinde birebir geçen her 6 sözcüklük pencere → ████ (pencereler birleşir). Pencere
+    noktalama ve tırnak üstünden de sayılır («AI, they say “we need a…”» bölünmez): ölçü _katla'nınkiyle aynı (CI ölçüsü de bu)."""
+    ks = list(KELIME.finditer(t))
+    if len(ks) < ALINTI_N:
+        return t
+    w = [KH._katla(m.group(0)) for m in ks]
+    yedi = [_yedi_k(k) for k in kim]
+    isaret = [False] * len(ks)
+    for i in range(len(ks) - ALINTI_N + 1):
+        h = hash(" ".join(w[i:i + ALINTI_N]))
+        if h in soz6() or any(h in y for y in yedi):
+            for n in range(i, i + ALINTI_N):
+                isaret[n] = True
+    if not any(isaret):
+        return t
+    out, son, i = [], 0, 0
+    while i < len(ks):
+        if not isaret[i]:
+            i += 1
+            continue
+        n = i
+        while n + 1 < len(ks) and isaret[n + 1]:
+            n += 1
+        out += [t[son:ks[i].start()], MASKE]
+        son, i = ks[n].end(), n + 1
+    return "".join(out) + t[son:]
 
 
 def json_suz(metin, etk):
-    """app-hizmet.json: kaynak[] → kimlik takma ad · ad "Kaynak İzi" · alıntı yerine kaydın etiketi · satır no çıkar; iz listeleri
-    (iz_kodlari · yetenek.iz) takma ad; bütün dizgelerde görünür kimlik takma ad, ders başlığı ████, İngilizce «alıntı» ████."""
+    """JSON: kaynak[] → kimlik takma ad · ad "Kaynak İzi" · alıntı yerine kaydın etiketi · satır no çıkar; iz listeleri (iz_kodlari · iz)
+    takma ad; anahtar ve dizgelerde ham kimlik takma ad, ders başlığı ████, ham dosyadaki 6+ kelimelik dizi ████. Döner: (metin, değişti)."""
     d = json.loads(metin)
-    kimlikler = sorted(set(KH.harita()) & set(re.findall(r"[A-Za-z0-9]{8}|[0-9A-Z]{26}", metin)))
-    yedi = yedili(kimlikler)
-    def ham_mi(t):                                     # §EL4: dizgede ham dosyada birebir 7 kelimelik dizi → dizge kaynağın kendi metni
-        w = KH._katla(t).split()
-        return any(hash(" ".join(w[i:i + 7])) in yedi for i in range(len(w) - 6))
+    kim = kaynaklar(metin)
     def dizge(t):
-        if ham_mi(t):
-            return MASKE
-        t2 = re.sub(KK.KIMLIK.pattern, lambda m: KK.takma(m.group(0)), t)
-        return _alinti_maske(baslik_re().sub(MASKE, t2))
+        t = ek_ad().sub(lambda m: KK.takma(m.group(0)), kimlik_takma(t))
+        return _alinti_maske(alinti_sus(baslik_re().sub(MASKE, t), kim))
     def gez(x, anahtar=None):
         if isinstance(x, dict):
             if set(x) >= {"kimlik", "alinti"}:                      # kaynak satırı
                 t = KK.takma(str(x["kimlik"]))
                 return {"kimlik": t, "ad": "Kaynak İzi", "alinti": etk.get(t, KH.ETIKET_VAR)}
-            return {k: gez(v, k) for k, v in x.items()}
+            return {(kimlik_takma(k) if isinstance(k, str) else k): gez(v, k) for k, v in x.items()}
         if isinstance(x, list):
             if anahtar in ("iz_kodlari", "iz") and all(isinstance(v, str) for v in x):
-                return [KK.takma(v) for v in x]
+                return [v if re.fullmatch(r"kz[0-9a-f]{8}", v) else KK.takma(v) for v in x]   # "kzmbhxdm" gerçek kimlik, takma ad değil
             return [gez(v, anahtar) for v in x]
         return dizge(x) if isinstance(x, str) else x
     y = gez(d)
-    y.setdefault("_meta", {})["kamu_kaynak"] = __import__("hashlib").sha256(metin.encode("utf-8")).hexdigest()
-    return json.dumps(y, ensure_ascii=False, separators=(",", ":"))
+    if y == d:
+        return metin, False
+    if isinstance(y, dict):
+        y.setdefault("_meta", {})["kamu_kaynak"] = __import__("hashlib").sha256(metin.encode("utf-8")).hexdigest()
+    return json.dumps(y, ensure_ascii=False, separators=(",", ":")), True
+
+
+def metin_suz(metin, etk):
+    """JS · CSS · SVG · MD …: aynı süzgeç bütün metne (dizge, yorum, sözlük). Döner: (metin, değişti)."""
+    kim = kaynaklar(metin)
+    y = ek_ad().sub(lambda m: KK.takma(m.group(0)), sozluk_takma(kimlik_takma(metin)))
+    y, _ = KH.soz_yaz(y, etk)
+    y = _alinti_maske(alinti_sus(baslik_re().sub(MASKE, y), kim))
+    return y, y != metin
+
+
+def ozet_ekle(rel, y, ham):
+    sha = __import__("hashlib").sha256(ham.encode("utf-8")).hexdigest()
+    u = uzanti(rel)
+    if u in (".js", ".mjs", ".css"):
+        return "/* recla-kaynak: %s */\n" % sha + y
+    k = "<!-- recla-kaynak: %s -->" % sha
+    if y.startswith("<?xml"):
+        i = y.index("?>") + 2
+        return y[:i] + k + y[i:]
+    return k + "\n" + y
+
+
+def dogrula(rel, y):
+    """Süzülen kopya çalışır kalmalı: JSON ayrışır · JS sözdizimi (node --check) · SVG/XML ayrışır. Bozulursa DUR (yazılmaz)."""
+    u = uzanti(rel)
+    if u in (".json", ".webmanifest"):
+        json.loads(y)
+    elif u in (".js", ".mjs"):
+        r = subprocess.run(["node", "--check"], input=y, capture_output=True, text=True)
+        if r.returncode:
+            r = subprocess.run(["node", "--check", "--input-type=module"], input=y, capture_output=True, text=True)
+        if r.returncode:
+            raise KH.HukumDurdu("kamu_suzgec: %s süzülünce sözdizimi bozuldu (%s). YAZILMADI" % (rel, r.stderr.strip().splitlines()[-1:]))
+    elif u in (".svg", ".xml"):
+        import xml.etree.ElementTree as ET
+        ET.fromstring(y.encode("utf-8"))
+
+
+def dosya_suz(rel, metin, etk):
+    """HTML dışı yayın dosyası. Döner: süzülmüş kopya (özetli) ya da None (değişmedi · tür süzülmez)."""
+    u = uzanti(rel)
+    if u not in TUR:
+        return None
+    if u in (".json", ".webmanifest"):
+        y, d = json_suz(metin, etk)
+    else:
+        y, d = metin_suz(metin, etk)
+        y = ozet_ekle(rel, y, metin) if d else y
+    if not d:
+        return None
+    dogrula(rel, y)
+    return y
 KAPSAM_DISI = KH.YAYIN_DISI + (YAYIN, "app/")
 BLOK_BAS = "# KAMU SÜZGECİ · otomatik (tools/kur/kamu_suzgec.py --uygula; elle düzenleme yok) · ham kaynak yayına gitmez, _yayin/ kopyası gider"
 BLOK_SON = "# /KAMU SÜZGECİ"
@@ -196,6 +391,7 @@ def cs_suz(h):
 def suz(h, etk):
     """Tek süzgeç. Döner: süzülmüş sayfa (değişiklik yoksa aynısı)."""
     b63 = set()
+    kim = kaynaklar(h)                                                 # §EN4: sayfanın dayandığı ham dosyalar (ham kimlik + takma adın karşılığı)
     def b63_cip(m):
         b63.add(m.group(2))
         return '<code class="k"%s>%s</code>' % (m.group(1), m.group(2))
@@ -206,13 +402,31 @@ def suz(h, etk):
         yazi = "Kaynak İzi · doğrulandı" if str(etk.get(t, "")).startswith("Doğrulandı") else "Kaynak İzi · dayanağı var"
         h = re.sub(r'(<code class="k"[^>]*data-k="%s">)Kaynak İzi(</code>)' % t, r"\g<1>%s\g<2>" % yazi, h)
     h = cs_suz(h)
+    h = sozluk_takma(h)                                                # §EN5: sözlükte kalan ham anahtar ("CS Triage" · 01KZRKNR8F …) da takma ada
     h, _ = KH.soz_yaz(h, etk)
-    fn = lambda t: _alinti_maske(baslik_re().sub(MASKE, t))
+    fn = lambda t: _alinti_maske(alinti_sus(baslik_re().sub(MASKE, t), kim))
     h = _metin_degistir(h, fn)
     # dil düğmesi ve yardımcı metin (data-tr · data-en · title · aria-label · alt) da görünür olur: aynı süzgeç (öznitelik kaçışlı metin)
-    h = OZ_ATTR.sub(lambda m: m.group(1) + html.escape(fn(html.unescape(m.group(2))), quote=True).replace("&#x27;", "'") + m.group(3)
-                    if (baslik_re().search(html.unescape(m.group(2))) or ALINTI_EN.search(html.unescape(m.group(2)))) else m.group(0), h)
-    return h
+    def oz(m):
+        u = html.unescape(m.group(2))
+        y = fn(u)
+        return m.group(1) + html.escape(y, quote=True).replace("&#x27;", "'") + m.group(3) if y != u else m.group(0)
+    h = OZ_ATTR.sub(oz, h)
+    h = "".join(x if i % 2 else alinti_sus(x, kim) for i, x in enumerate(re.split(r"(<[^>]+>)", h)))   # betik/yorum içindeki kaynak cümlesi de
+    return disari_takma(h)
+
+
+ADRES = re.compile(r'((?:src|href|srcset|action)="[^"]*")')
+
+
+def disari_takma(h):
+    """§EN5: çipte/sözlükte olmayan ham kimlik de kalmaz (betik ve stil yorumu · data-k · ⟦…⟧ · dosya adı · "Kaynak İzi · KİMLİK :141"):
+    adres öznitelikleri (src · href · srcset · action) dışındaki her yerde takma ada. Adres bozulmasın diye adrese dokunulmaz; adreste
+    kimlik kalırsa denetim ayrıca sayar."""
+    parca = ADRES.split(h)
+    h = "".join(x if i % 2 else kimlik_takma(x) for i, x in enumerate(parca))
+    return re.sub(r'(\sdata-k=")([^"]+)(")', lambda m: m.group(1) + KK.takma(m.group(2)) + m.group(3)
+                  if (m.group(2) in bilinen() or ek_ad().fullmatch(m.group(2))) else m.group(0), h)   # data-k="CS Triage §2" (boş çip)
 
 
 OZET = re.compile(r'<meta name="recla-kaynak" content="[0-9a-f]{64}">')
@@ -227,7 +441,7 @@ def ozet_koy(y, ham):
 
 
 def url(rel):
-    if rel in EK_DOSYA:
+    if not rel.endswith(".html"):
         return "/" + rel
     if rel == "index.html":
         return "/"
@@ -239,7 +453,15 @@ def url(rel):
 def plan(depo=DEPO):
     """Döner: {rel: süzülmüş} (yalnız süzgeçten değişerek çıkanlar)."""
     etk = etiketler(depo)
-    out = {f: json_suz((depo / f).read_text(encoding="utf-8"), etk) for f in EK_DOSYA if (depo / f).is_file()}
+    out = {}
+    vi = (depo / ".vercelignore").read_text(encoding="utf-8")
+    ds = desenler(re.sub(re.escape(BLOK_BAS) + r".*?" + re.escape(BLOK_SON), "", vi, flags=re.S))   # ham kaynak kümesi: süzgeç bloğu yokmuş gibi
+    for f, t in kamu_dosyalari(depo, ds):                              # §EN2: HTML dışı her yayın dosyası (sayfaların çalışırken okuduğu)
+        if html_mi(f) or f.startswith((YAYIN, "app/")):
+            continue
+        y = dosya_suz(f, t, etk)
+        if y is not None:
+            out[f] = y
     for f in kaynak_sayfalar(depo):
         h = (depo / f).read_text(encoding="utf-8")
         y = suz(h, etk)
@@ -260,8 +482,8 @@ def vercel_yaz(metin, rels):
     satirlar = [s for s in metin.split("\n") if '"/_yayin/' not in s and '"kamu-suzgec"' not in s]
     i = next(n for n, s in enumerate(satirlar) if s.strip().startswith('"rewrites": ['))
     j = next(n for n, s in enumerate(satirlar) if s.strip().startswith('"headers": ['))
-    ek_bas = ['    { "source": "%s", "headers": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },'
-              % url(r) for r in sorted(rels) if r in EK_DOSYA]
+    ek_bas = ['    { "source": "%s", "headers": [{ "key": "Content-Type", "value": "%s" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },'
+              % (url(r), TUR[uzanti(r)]) for r in sorted(rels) if not r.endswith(".html")]
     satirlar = satirlar[:j + 1] + ek_bas + satirlar[j + 1:]
     yeni = ['    { "source": "%s", "destination": "/%s%s" },' % (url(r), YAYIN, kopya_yolu(r)) for r in sorted(rels, key=lambda r: (url(r).count("/"), url(r)), reverse=True)]
     out = "\n".join(satirlar[:i + 1] + yeni + satirlar[i + 1:])
@@ -307,46 +529,164 @@ def yayin_kumesi(depo=DEPO):
     return out
 
 
+# KİKS §EN (19 Eki, #85 hükmü): kamu = adresi 200 dönen HER yayın dosyası (HTML · JS · JSON · prototip). Yayın kümesi .vercelignore'dan
+# hesaplanır (Vercel'in ignore kuralı = .gitignore sözdizimi: son eşleşen desen kazanır, dışlanan klasörün altı geri alınamaz).
+SUNUCU_DISI = ("api/",)   # Vercel işlevleri: kaynak dosyası durağan sunulmaz
+
+
+def _desen(p):
+    neg = p.startswith("!")
+    p = p[1:] if neg else p
+    dizin = p.endswith("/")
+    p = p.rstrip("/")
+    bagli = "/" in p
+    p = p.lstrip("/")
+    rx, i = "", 0
+    while i < len(p):
+        if p[i:i + 3] == "**/":
+            rx, i = rx + "(?:.*/)?", i + 3
+        elif p[i:i + 2] == "**":
+            rx, i = rx + ".*", i + 2
+        elif p[i] == "*":
+            rx, i = rx + "[^/]*", i + 1
+        elif p[i] == "?":
+            rx, i = rx + "[^/]", i + 1
+        else:
+            rx, i = rx + re.escape(p[i]), i + 1
+    return neg, dizin, re.compile(("^" if bagli else r"^(?:.*/)?") + rx + "$")
+
+
+def desenler(metin):
+    return [_desen(s.strip()) for s in metin.splitlines() if s.strip() and not s.strip().startswith("#")]
+
+
+def yok_sayilir(rel, ds):
+    parca = rel.split("/")
+    for n in range(1, len(parca) + 1):
+        yol, d, durum = "/".join(parca[:n]), n < len(parca), None
+        for neg, dizin, rx in ds:
+            if (not dizin or d) and rx.match(yol):
+                durum = not neg
+        if durum:
+            return True
+    return False
+
+
+def metin_mi(p):
+    try:
+        b = p.read_bytes()
+    except OSError:
+        return None
+    if b"\0" in b[:8192]:
+        return None
+    try:
+        return b.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def kamu_dosyalari(depo=DEPO, ds=None):
+    """Yayına giden (adresi 200 dönen) bütün metin dosyaları: [(rel, metin)] · HTML dahil; _yayin kopyaları dahil."""
+    if ds is None:
+        ds = desenler((depo / ".vercelignore").read_text(encoding="utf-8"))
+    fs = subprocess.run(["git", "ls-files"], cwd=depo, capture_output=True, text=True).stdout.split("\n")
+    kok = depo / YAYIN.rstrip("/")
+    fs += [YAYIN + str(x.relative_to(kok)) for x in kok.rglob("*") if x.is_file()] if kok.is_dir() else []
+    out = []
+    for f in sorted(set(x for x in fs if x)):
+        if f.startswith(SUNUCU_DISI) or yok_sayilir(f, ds) or not (depo / f).is_file():
+            continue
+        t = metin_mi(depo / f)
+        if t is not None:
+            out.append((f, t))
+    return out
+
+
 def dizgeler(f, h):
-    """Görünür dizgeler: HTML'de sayfa metni + betik sözlükleri (RC_KIMLIK · RC_SOZ, boşluk-esnek); JSON kopyada bütün dizge değerleri."""
-    if f.endswith(EK_UZANTI):
+    """Okurun (ya da okuyan sayfanın) gördüğü dizgeler: HTML'de sayfa metni + betik sözlükleri (RC_KIMLIK · RC_SOZ, boşluk-esnek);
+    JSON'da (kopya ya da ham) bütün anahtar ve dizge değerleri; öteki metin dosyasında (JS · SVG · MD …) bütün metin."""
+    if html_mi(f):
+        return KH.gorunur(h)
+    if uzanti(f[:-len(EK_UZANTI)] if f.endswith(EK_UZANTI) else f) in (".json", ".webmanifest"):
+        try:
+            d = json.loads(h)
+        except ValueError:
+            return [h]
         out = []
         def gez(x):
             if isinstance(x, dict):
-                for v in x.values():
+                for k, v in x.items():
+                    out.append(str(k))
                     gez(v)
             elif isinstance(x, list):
                 for v in x:
                     gez(v)
             elif isinstance(x, str):
                 out.append(x)
-        gez(json.loads(h))
+        gez(d)
         return out
-    return KH.gorunur(h)
+    return [h]
 
 
-def denetle(depo=DEPO):
-    """Yayın kümesinde kimlik (görünür + çip + sözlük + çapa) · ders başlığı · ham dosyada birebir alıntı. Döner: [sorun, …]."""
-    sorun = []
-    tum = yayin_kumesi(depo)
-    kimlikler = sorted(set(KH.harita()) & {x for _, h in tum for x in re.findall(r"[A-Za-z0-9]{8}|[0-9A-Z]{26}", h)})
-    for f, h in tum:
-        n = (len(KK.KIMLIK.findall(h)) if f.endswith(EK_UZANTI) else
-             len(KK.iz(h)) + len(KK.cip_kimlik(h)) + len(KK.sozluk_kimlik(h)) + len(KK.CAPA_HAM.findall(h)))
-        if n:
-            sorun.append("%s: kimlik %d" % (f, n))
-        b = baslik_re().findall(" ".join(dizgeler(f, h)))
-        if b:
-            sorun.append("%s: ders başlığı %d (%s)" % (f, len(b), b[0][:30]))
-    yedi = yedili(kimlikler)
-    for f, h in tum:
-        for t in dizgeler(f, h):
-            for run in re.findall(r"(?:[A-Za-z][A-Za-z'’]*[\s,.;:!?—–-]+){6,}[A-Za-z][A-Za-z'’]*", t):
-                w = KH._katla(run).split()
-                if any(hash(" ".join(w[i:i + 7])) in yedi for i in range(len(w) - 6)):
-                    sorun.append("%s: alıntı «%s»" % (f, " ".join(w[:7])))
-                    break
-    return sorun
+_TUZSUZ = None
+
+
+def tuzsuz():
+    """Tuzsuz (kimlik listesinden herkesin yeniden üretebileceği, geri çözülen) takma ad biçimleri (EN5): yayında görülürse RET."""
+    global _TUZSUZ
+    if _TUZSUZ is None:
+        import hashlib
+        import hmac
+        _TUZSUZ = {}
+        for k in bilinen():
+            b = k.encode()
+            for x in (hashlib.sha256(b), hashlib.sha1(b), hashlib.md5(b), hmac.new(b"", b, hashlib.sha256)):
+                _TUZSUZ["kz" + x.hexdigest()[:8]] = k
+    return _TUZSUZ
+
+
+def dosya_sorun(f, h):
+    """§EN5 tek dosya: ham kimlik · ders başlığı · ham dosyada birebir 6+ kelimelik dizi · tuzsuz takma ad. Döner: [sorun, …]."""
+    s = []
+    n = len(ham_kimlik(h))
+    if html_mi(f):
+        n += len(KK.iz(h)) + len(KK.cip_kimlik(h)) + len(KK.sozluk_kimlik(h)) + len(KK.CAPA_HAM.findall(h))
+    else:
+        n += len(ek_ad().findall(h)) + sum(1 for m in SOZ_TUM.finditer(h) for k in json.loads(m.group(2)) if k in bilinen() or ek_ad().fullmatch(k))
+    if n:
+        s.append("%s: kimlik %d" % (f, n))
+    d = dizgeler(f, h)
+    b = [x for t in d for x in baslik_re().findall(t)]
+    if b:
+        s.append("%s: ders başlığı %d (%s)" % (f, len(b), b[0][:30]))
+    kim = kaynaklar(h)
+    for t in d:
+        r = next((run for run in RUN.findall(t) if ham_dizi(run, kim)), None)
+        if r:
+            s.append("%s: alıntı «%s»" % (f, " ".join(KH._katla(r).split()[:ALINTI_N])))
+            break
+    z = sorted(set(re.findall(r"kz[0-9a-f]{8}", h)) & set(tuzsuz()))
+    if z:
+        s.append("%s: tuzsuz takma ad %d (%s)" % (f, len(z), z[0]))
+    return s
+
+
+def denetle(depo=DEPO, tum=None):
+    """§EN5 · yayına giden BÜTÜN dosyalar (HTML · JS · JSON · prototip · _yayin kopyaları; /app kabuğu §EH3 süzgecinde, #203). Sonuca bakar:
+    kopyanın kendisi taranır, desen biçimine (RC_SOZ boşluklu/boşluksuz, ⟦…⟧ içinde kimlik) dayanmaz. Döner: [sorun, …]."""
+    if tum is None:
+        tum = [(f, t) for f, t in kamu_dosyalari(depo) if not f.startswith("app/")]
+    return [x for f, h in tum for x in dosya_sorun(f, h)]
+
+
+def _ham_orneği(k):
+    """Kırmızı örnek: k'nin ham dosyasından birebir 6 İngilizce kelime (bellekte; diske/çıktıya yazılmaz)."""
+    w = KH._ham_metin([k]).split()
+    for i in range(len(w) - ALINTI_N):
+        p = w[i:i + ALINTI_N]
+        if all(re.fullmatch(r"[a-z]{3,}", x) for x in p):
+            return " ".join(p)
+    return None
 
 
 def sina(depo=DEPO):
@@ -366,9 +706,31 @@ def sina(depo=DEPO):
                             ("B63", '<p><code class="k" id="k-Bodmxk4H-1">Bodmxk4H · Pricing</code></p>', "Pricing"),
                             ("başlık", "<p>Proof Stack or Proof Proxy dersinde</p>", "Proof Stack or Proof Proxy"),
                             ("sözlük", '<script>window.RC_SOZ = {"kzaaaaaaaa": "Proof is best. Proxies are acceptable. Lying is never allowed."};</script>', "Proof is best"),
+                            ("sözlük bitişik", '<script>window.RC_SOZ={"kzaaaaaaaa":"Proof is best. Proxies are acceptable. Lying is never allowed."};</script>', "Proof is best"),
                             ("CS adı", '<p><code class="k" id="k-CS-Triage-2-1">CS Triage §2</code></p>', "CS Triage")):
         if beklenen in suz(h, etk):
             hata.append("kırmızı süzülmedi: " + ad)
+    # §EN5 kırmızı: HTML dışı dosyada ham kimlik · başlık · 6 kelimelik ham dizi · tuzsuz takma ad → denetim yakalar, süzgeç temizler
+    import hashlib
+    k = "XWobK9US"
+    o = _ham_orneği(k)
+    if not o:
+        hata.append("kırmızı kurulamadı: %s ham dosyası okunmadı" % k)
+        return hata
+    tz = "kz" + hashlib.sha256(k.encode()).hexdigest()[:8]
+    kirmizi = (("JS ham kimlik", "assets/x.js", 'var a = "%s";' % k, "kimlik"),
+               ("JS ⟦⟧ içinde kimlik", "assets/x.js", 'var a = "(⟦%s⟧)";' % k, "kimlik"),
+               ("JSON başlık", "assets/x.json", json.dumps({"a": "Proof Stack or Proof Proxy dersi"}), "ders başlığı"),
+               ("JS 6 kelimelik ham dizi", "assets/x.js", 'var a = "%s"; var k = "%s";' % (o, KK.takma(k)), "alıntı"),
+               ("JSON 6 kelimelik ham dizi", "assets/x.json", json.dumps({"k": KK.takma(k), "a": o.capitalize() + "."}), "alıntı"),
+               ("tuzsuz takma ad", "assets/x.js", 'var a = "%s";' % tz, "tuzsuz"))
+    for ad, f, h, beklenen in kirmizi:
+        if not any(beklenen in x for x in dosya_sorun(f, h)):
+            hata.append("EN5 kırmızı yakalanmadı: " + ad)
+        if beklenen != "tuzsuz":
+            y = dosya_suz(f, h, etk) or h
+            if dosya_sorun(f, y):
+                hata.append("EN5 kırmızı süzülmedi: %s (%s)" % (ad, dosya_sorun(f, y)[0][:60]))
     return hata
 
 
@@ -377,8 +739,12 @@ if __name__ == "__main__":
         h = sina()
         print("kamu_suzgec --sina:", "GEÇTİ" if not h else "KALDI", *h[:20], sep="\n  ", file=sys.stderr)
         sys.exit(1 if h else 0)
+    if "--liste" in sys.argv:                          # yayına giden (adresi 200 dönen) dosyalar; tuz ve ders haritası gerekmez (CI)
+        print("\n".join(f for f, _ in kamu_dosyalari()))
+        sys.exit(0)
     if "--uygula" in sys.argv or "--kuru" in sys.argv:
         p, d, b = kos("--uygula" in sys.argv)
-        print("kamu_suzgec: süzülen %d sayfa · değişen %d · bayat %d" % (len(p), len(d), len(b)))
+        print("kamu_suzgec: süzülen %d dosya (HTML %d · öteki %d) · değişen %d · bayat %d"
+              % (len(p), sum(r.endswith(".html") for r in p), sum(not r.endswith(".html") for r in p), len(d), len(b)))
         sys.exit(0)
     print(__doc__)

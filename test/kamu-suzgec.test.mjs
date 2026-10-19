@@ -8,7 +8,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { kimlikIz } from './robots-kaynak-kimligi.test.mjs';
 import { TUZ_YOK } from './_tuz.mjs';
 
@@ -21,6 +21,8 @@ const yayinKopya = (d = '_yayin', uz = '.htm') => existsSync(path.join(KOK, d)) 
   const p = path.join(d, x);
   return statSync(path.join(KOK, p)).isDirectory() ? yayinKopya(p, uz) : p.endsWith(uz) ? [p] : [];   // kopya .htm (tarayıcılar *.html gezer)
 }) : [];
+const TUR = { '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.md': 'text/markdown; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 const url = (rel) => rel === 'index.html' ? '/' : rel.endsWith('/index.html') ? '/' + rel.slice(0, -11) : '/' + rel.replace(/\.html$/, '');
 // çip metni de sayılır: desene uymayan kimlik (RPM72U4M · 01M080C5) çipte görünür
 const cipHam = (h) => [...h.matchAll(/<code class="k"[^>]*>\s*([A-Za-z0-9]{4,40})(?: · [^<]*)?\s*<\/code>/g)].map((m) => m[1]);
@@ -58,15 +60,18 @@ test('EM2 · düzen: her _yayin kopyasının ham kaynağı depoda + .vercelignor
     if (!g.has(rel)) sorun.push(`${rel}: .vercelignore'da değil (ham yayına gider)`);
     if (!v.some((r) => r.source === url(rel) && r.destination === `/_yayin/${rel.replace(/\.html$/, '.htm')}`)) sorun.push(`${rel}: yeniden yazım yok`);
   }
-  // HTML dışı kopya (KİKS #85 bekleyen): assets/app-hizmet.json → _yayin/…json.kamu · yeniden yazım · içerik türü başlığı · kaynak özeti
+  // HTML dışı kopya (KİKS §EN2): <yol> → _yayin/<yol>.kamu · yeniden yazım · uzantının içerik türü başlığı · kaynak özeti
   const ek = yayinKopya('_yayin', '.kamu').map((f) => f.slice('_yayin/'.length, -'.kamu'.length));
   const vh = JSON.parse(oku('vercel.json')).headers;
   for (const rel of ek) {
     if (!g.has(rel)) sorun.push(`${rel}: .vercelignore'da değil`);
     if (!v.some((r) => r.source === '/' + rel && r.destination === `/_yayin/${rel}.kamu`)) sorun.push(`${rel}: yeniden yazım yok`);
-    if (!vh.some((h) => h.source === '/' + rel && h.headers.some((x) => x.key === 'Content-Type' && /^application\/json/.test(x.value)))) sorun.push(`${rel}: içerik türü başlığı yok`);
+    const tur = TUR[path.extname(rel)];
+    if (!tur || !vh.some((h) => h.source === '/' + rel && h.headers.some((x) => x.key === 'Content-Type' && x.value === tur))) sorun.push(`${rel}: içerik türü başlığı yok`);
     const oz = createHash('sha256').update(readFileSync(path.join(KOK, rel))).digest('hex');
-    if (JSON.parse(oku(`_yayin/${rel}.kamu`))._meta?.kamu_kaynak !== oz) sorun.push(`${rel}: kopya bayat`);
+    const c = oku(`_yayin/${rel}.kamu`);
+    const ko = /\.json$/.test(rel) ? JSON.parse(c)._meta?.kamu_kaynak : (c.match(/recla-kaynak: ([0-9a-f]{64})/) || [])[1];
+    if (ko !== oz) sorun.push(`${rel}: kopya bayat`);
   }
   for (const rel of g) if (!k.includes(rel) && !ek.includes(rel)) sorun.push(`${rel}: gizli ama _yayin kopyası yok (adres 404 olur)`);
   // bayatlık (tuz gerekmez): kopyadaki kaynak özeti = bugünkü ham kaynağın sha256'sı; kaynak değişip süzgeç koşmazsa kırmızı
@@ -95,12 +100,12 @@ test('EM · kamu_suzgec --sina: _yayin güncel · başlık 0 · alıntı 0 · k�
 // Denetçi #206 r7: boşluksuz yazılmış sözlük (window.RC_SOZ={…}) desene uymadığı için 12 kopyada 174 ham alıntı balonda kalmıştı ve
 // görünür-only sınama CI'da kördü. Haritasız kırmızı (CI'da koşar): yayındaki betik sözlüklerinde (boşluk-esnek) ve JSON kopyanın kaynak
 // satırlarında 7+ kelimelik İngilizce dizi 0; alıntı alanı yalnız etiket. Kırmızı: taban 00924c5f kopyalarında ≥ 150.
-const ING = /(?:[A-Za-z][A-Za-z'’]*[\s,.;:!?—–-]+){6,}[A-Za-z][A-Za-z'’]*/;
+const ING = /(?:[A-Za-z][A-Za-z'’]*[\s,.;:!?—–-]+){5,}[A-Za-z][A-Za-z'’]*/;   // §EN4: 6+ kelime
 const ETIKET = /^(?:Dayanağı var|Doğrulandı · \d+ dayanak)$/;
 const sozlukIng = (h) => [...h.matchAll(/window\.RC_(?:KIMLIK|SOZ)\s*=\s*(\{.*?\});/gs)]
   .flatMap((m) => Object.values(JSON.parse(m[1]))).filter((v) => ING.test(String(v))).length;
 test('EK 12 · betik sözlükleri (boşluk-esnek) ve app-hizmet kopyası: 7+ kelimelik İngilizce dizi 0, alıntı alanı etiket; kırmızı: taban 00924c5f ≥ 150', () => {
-  const kopya = yayinKopya();
+  const kopya = [...yayinKopya(), ...yayinKopya('_yayin', '.js.kamu')];
   const html = kopya.reduce((n, f) => n + sozlukIng(oku(f)), 0);
   assert.equal(html, 0, 'sözlükte alıntı');
   const j = JSON.parse(oku('_yayin/assets/app-hizmet.json.kamu'));
@@ -110,4 +115,51 @@ test('EK 12 · betik sözlükleri (boşluk-esnek) ve app-hizmet kopyası: 7+ kel
   const t = execFileSync('git', ['ls-tree', '-r', '--name-only', '00924c5f', '_yayin'], { cwd: KOK, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean);
   const taban = t.reduce((n, f) => n + sozlukIng(execFileSync('git', ['show', `00924c5f:${f}`], { cwd: KOK, encoding: 'utf8' })), 0);
   assert.ok(taban >= 150, `kırmızı: taban ${taban}`);
+});
+
+// KİKS §EN5 (#85 hükmü): §EM4 kırmızısı BÜTÜN yayın dosyalarına (adresi 200 dönen HTML · JS · JSON · prototip · _yayin kopyası). Haritasız ve
+// tuzsuz (CI'da koşar): ölçü depodaki ham sözlük tools/kur/kimlikler3.js (yayında değil; adresi takma adlı kopyaya gider): anahtarı (ham kimlik ·
+// kaynak adı) · RC_KIMLIK değerinin ders başlığı · RC_SOZ değerinden 6 kelimelik pencere · anahtardan tuzsuz türetilen takma ad → RET.
+// Kapsam dışı yalnız app/** (/app kabuk süzgeci §EH3, PR #203) ve Recla ana logosundaki çizim (>KPnYjr42</text>, kaynak_kimlik.GIZLI).
+const S3 = Object.fromEntries([...oku('tools/kur/kimlikler3.js').matchAll(/window\.RC_(KIMLIK|SOZ)\s*=\s*(\{.*?\});/gs)].map((m) => [m[1], JSON.parse(m[2])]));
+const ANAHTAR = [...new Set([...Object.keys(S3.KIMLIK), ...Object.keys(S3.SOZ)])].filter((k) => k.length >= 8).sort((a, b) => b.length - a.length);
+const kac = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const ANAHTAR_RE = new RegExp('(?<![\\w-])(?:' + ANAHTAR.map(kac).join('|') + ')(?![\\w-])', 'g');
+const BASLIK = [...new Set(Object.values(S3.KIMLIK).map((v) => String(v).split(' · ')[0].trim()).filter((v) => v.length >= 14))];
+const katla = (t) => t.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9']+/g, ' ').trim().split(' ').filter(Boolean);
+const pencere = (w) => w.slice(0, Math.max(0, w.length - 5)).map((_, i) => w.slice(i, i + 6).join(' '));
+const ALTI = new Set(Object.values(S3.SOZ).flatMap((v) => pencere(katla(String(v)))));
+const TUZSUZ = new Set(ANAHTAR.flatMap((k) => [...['sha256', 'sha1', 'md5'].map((a) => createHash(a).update(k).digest('hex')), createHmac('sha256', '').update(k).digest('hex')].map((x) => 'kz' + x.slice(0, 8))));
+export function en5(f, h) {
+  const t = h.replaceAll('>KPnYjr42</text>', '><');
+  const s = [];
+  const k = t.match(ANAHTAR_RE);
+  if (k) s.push(`${f}: ham kimlik ${k.length} (${k[0]})`);
+  const b = BASLIK.find((x) => t.includes(x));
+  if (b) s.push(`${f}: ders başlığı (${b.slice(0, 30)})`);
+  const a = pencere(katla(t)).find((x) => ALTI.has(x));
+  if (a) s.push(`${f}: alıntı «${a}»`);
+  const z = (t.match(/kz[0-9a-f]{8}/g) || []).find((x) => TUZSUZ.has(x));
+  if (z) s.push(`${f}: tuzsuz takma ad ${z}`);
+  return s;
+}
+const kamuListe = () => execFileSync('python3', ['tools/kur/kamu_suzgec.py', '--liste'], { cwd: KOK, encoding: 'utf8' }).split('\n').filter((f) => f && !f.startsWith('app/'));
+test('EN5 · bütün yayın dosyaları (HTML · JS · JSON · prototip): ham kimlik · ders başlığı · 6+ kelimelik kaynak cümlesi · tuzsuz takma ad 0', () => {
+  const l = kamuListe();
+  assert.ok(l.length >= 300 && l.includes('_yayin/tools/kur/kimlikler3.js.kamu') && !l.includes('tools/kur/kimlikler3.js') && !l.some((f) => f.startsWith('_arsiv/')),
+    `yayın listesi ${l.length}`);
+  assert.ok(ANAHTAR.length >= 150 && BASLIK.length >= 50 && ALTI.size >= 500, `ölçü ${ANAHTAR.length}/${BASLIK.length}/${ALTI.size}`);
+  const s = l.flatMap((f) => en5(f, readFileSync(path.join(KOK, f), 'utf8')));
+  assert.deepEqual(s.slice(0, 8), [], `toplam ${s.length}`);
+});
+test('EN5 kırmızı: ham kimlik · başlık · 6 kelimelik cümle · tuzsuz ad yakalanır; taban 00924c5f yayındaki ham sözlük ≥ 150 kimlik', () => {
+  const k = Object.keys(S3.SOZ).find((x) => /^[A-Za-z0-9]{8}$/.test(x)), c = String(S3.SOZ[k]).split(/\s+/).slice(0, 8).join(' ');
+  const h = oku('_yayin/assets/olcum.js.kamu');
+  assert.deepEqual(en5('x', h), []);
+  for (const [ad, ek, bek] of [['kimlik', `var a="(⟦${k}⟧)";`, 'ham kimlik'], ['başlık', `/* ${BASLIK[0]} */`, 'ders başlığı'], ['cümle', `var b="${c}";`, 'alıntı'],
+    ['tuzsuz', `var z="kz${createHash('sha256').update(k).digest('hex').slice(0, 8)}";`, 'tuzsuz']]) {
+    assert.ok(en5('x', h + ek).some((x) => x.includes(bek)), `kırmızı yakalanmadı: ${ad}`);
+  }
+  const taban = en5('t', execFileSync('git', ['show', '00924c5f:tools/kur/kimlikler3.js'], { cwd: KOK, encoding: 'utf8' }));
+  assert.ok(Number((taban[0] || '').match(/ham kimlik (\d+)/)?.[1]) >= 150, `taban ${taban[0]}`);
 });

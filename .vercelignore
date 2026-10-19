@@ -60,8 +60,16 @@ app/runkeyboard/veri.json
 _arsiv/index.html.onceki-*
 # KİKS §EI3 (19 Eki): eski /robots alt sayfaları yayından kalktı (silinmedi, taşındı); adresleri /robots'a yönlenir (vercel.json)
 _arsiv/old/
+# KİKS §EN2 (19 Eki): arşiv yayın değildir. 19 Eki ölçümü: _arsiv/** 200 dosya yayındaydı (m/_dil yedekleri · eski sayfa yedeği; içlerinde
+# ham kimlik ve ders başlığı); hiçbir yayın sayfası _arsiv'e bağ vermiyor (git grep 0). Bütün klasör yayın dışı.
+_arsiv/
 # KAMU SÜZGECİ · otomatik (tools/kur/kamu_suzgec.py --uygula; elle düzenleme yok) · ham kaynak yayına gitmez, _yayin/ kopyası gider
+/_dil/4b0cc28551.js
+/_dil/fa9a24496e.js
 /assets/app-hizmet.json
+/assets/magician-app.js
+/assets/olcum.js
+/beyin/README.md
 /calisan/index.html
 /cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers/index.html
 /cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses/index.html
@@ -95,8 +103,12 @@ _arsiv/old/
 /geo/index.html
 /hakkimizda/index.html
 /index.html
+/insider-test.html
+/isletme-test.html
 /karsilastirma/index.html
 /m/app/index.html
+/m/app/sistem/focus/erisim/index.html
+/m/app/sistem/focus/index.html
 /mentor/index.html
 /misyon/index.html
 /old/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers.html
@@ -126,6 +138,7 @@ _arsiv/old/
 /old/geo/index.html
 /old/hakkimizda.html
 /old/index.html
+/old/robots.html
 /old/vaka/danismanlik-gorunurluk/index.html
 /old/vaka/index.html
 /old/vaka/recla-geo/index.html
@@ -134,12 +147,20 @@ _arsiv/old/
 /p/liman-dis/index.html
 /p/pusula-klima/index.html
 /p/recla/index.html
+/prototip/beyin-katman.js
+/prototip/motor-kurallari.json
 /randevu.html
 /recla/index.html
 /recla/musteri-ozet.html
 /recla/next-steps.html
 /recla/working-robots.html
+/robotla-konus.html
 /robots/araclar-listesi/index.html
+/robots/denetci/kosular.json
+/robots/hareket-defter.js
+/robots/hareket/gun/20260928.json
+/robots/index.html
+/robots/site/kosular.json
 /satin-al/index.html
 /satin-al/sirada/index.html
 /sss/index.html
@@ -157,6 +178,7 @@ _arsiv/old/
 /teshis/index.html
 /teshis/takip/index.html
 /teshis/tesekkur/index.html
+/tools/kur/kimlikler3.js
 /vaka/bekirzade-kurtarma/index.html
 /vaka/danismanlik-gorunurluk/index.html
 /vaka/index.html
