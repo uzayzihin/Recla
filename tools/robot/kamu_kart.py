@@ -35,6 +35,7 @@ import arac_sinif as SN   # noqa: E402  K76 araç/teknik/URL saptayıcısı (Bil
 sys.path.insert(0, str(BURASI.parent / "kur"))
 import envanter as E      # noqa: E402  YASAK_YENI: /robots kadro kapısının yasak sözcükleri (ders · kampüs · para sözcükleri) — tek kaynak
 import alici_geri as AG   # noqa: E402  "alıcı" → "müşteri" kural çevirisi (DKS §AV; yeni cümle 0)
+import hareket as HR      # noqa: E402  sitenin tek kaynak adı deseni (KAYNAK_AD: kaynak topluluk/kişi adları; kaynak_adi_test yayında 0 ister)
 import musteri_metin as MM  # noqa: E402  KA23: "müşteri" yalnız izinli ifade tablosunda; tablo dışı → kur_cerceve BASILMADI
 
 VERI = BURASI.parent.parent / "assets" / "sahne-fabrika" / "fabrika-kart.json"
@@ -63,6 +64,7 @@ EA_NOT = "DKS: 20261012-DKS-SEF-KARARLARI-VE-SIRA.md:§EA"
 # "müşteri" → "iş ortağı" ek tablosu (yalnız client kaynağında); tabloda olmayan ek değişmez, kapı RET verir (uydurma çekim 0)
 IS_ORTAGI = (("müşterilerin", "iş ortaklarının"), ("müşteriler", "iş ortakları"), ("müşterinin", "iş ortağının"), ("müşteriyle", "iş ortağıyla"),
              ("müşteriyi", "iş ortağını"), ("müşteriye", "iş ortağına"), ("müşteri", "iş ortağı"))
+KAYNAK_AD_SITE = re.compile(HR.KAYNAK_AD.pattern, re.I)   # §DN1: kaynak adı kamuya çıkmaz (ek_desen'e ek, her zaman)
 say = collections.Counter()
 
 
@@ -93,7 +95,7 @@ def temiz(t, yuz=False, ek_desen=None):
     kal = []
     for p in parcala(t):
         p2 = p.strip(" —-–:,(")
-        neden = ("uzman" if UZMAN.search(p2) else "fiyat" if FIYAT.search(p2) else "yasak_sozcuk" if E.YASAK_YENI.search(E.katla(p2)) else "kaynak_adi" if (ek_desen and ek_desen.search(p2)) else "kimlik" if (KIMLIK.search(p2) or KIMLIK_CIPLAK.search(p2))
+        neden = ("uzman" if UZMAN.search(p2) else "fiyat" if FIYAT.search(p2) else "yasak_sozcuk" if E.YASAK_YENI.search(E.katla(p2)) else "kaynak_adi" if ((ek_desen and ek_desen.search(p2)) or KAYNAK_AD_SITE.search(p2)) else "kimlik" if (KIMLIK.search(p2) or KIMLIK_CIPLAK.search(p2))
                  else "dosya" if DOSYA.search(p2) else "arac" if teknik_mi(p2) else "marka_yuz" if (yuz and TANINAN.search(p2)) else None)
         if neden or not p2:
             say[neden or "bos"] += 1
@@ -233,7 +235,7 @@ def kamu_kapi(k, ek_desen=None):
             for x in (v if isinstance(v, list) else [v]):
                 if isinstance(x, str) and x:
                     yield f, x
-    yuz = [("kimlik", KIMLIK), ("kimlik", KIMLIK_CIPLAK), ("alıntı", ALINTI), ("fiyat", FIYAT), ("yol", DOSYA), ("marka", TANINAN)] + ([("kaynak adı", ek_desen)] if ek_desen else [])
+    yuz = [("kaynak adı", KAYNAK_AD_SITE), ("kimlik", KIMLIK), ("kimlik", KIMLIK_CIPLAK), ("alıntı", ALINTI), ("fiyat", FIYAT), ("yol", DOSYA), ("marka", TANINAN)] + ([("kaynak adı", ek_desen)] if ek_desen else [])
     for f, x in metinler(YUZ):
         if f == "ad":
             ad_kapi(k, x)
@@ -295,6 +297,7 @@ KIRMIZI = (("yüzde kaynak kimliği", {"is": "Aday topla (Ab12Cd34 02-ALTYAZI-AS
            ("iş: yarım cümle", {"is": "Tek bir pazar ve tek bir meslek seçer,  diye tek cümlelik konumu yazar."}),
            ("iş: boş parantez", {"is": "Listeyi () sırala."}),
            ("nişanda çıplak kaynak kimliği", {"nisan": "aranan: kETG9fgX"}),
+           ("ayrıntıda kaynak topluluk adı", {"alt_adimlar": ["The Real World kanalındaki hazır projeyi kopyala."]}),
            ("eşleme karşı ad: fiyat sayısı", {"esleme": {"tur": "TAM", "gerekce": "", "karsi": [{"id": "A001", "ad": "Aylık 5.000 $ alır"}]}}),
            ("eşleme karşı ad: kaynağı bilinmeyen müşteri", {"esleme": {"tur": "TAM", "gerekce": "", "karsi": [{"id": "A001", "ad": "İlk müşteriyi bulur"}]}}))
 GECER_AD = ("Ödemeyi görüşmede alır", "Fiyatı görüşmeden önce koyar", "Ücreti kârın payından belirler", "Dört beş iş ortağıyla dolar",

@@ -27,6 +27,8 @@ KORUNAN = [
     "Bu iş alıcıya ne yapıyor?", "alıcı  ${E(kayit.buyer_role)}",
     # denetçi (13 Eki): PCS'ye ödeyen taraf PCS'nin iş ortağı (patronun müşterisi değil) → belirsiz, değişmez (liste)
     "PCS'ye en çok ödeyen ve işten en çok fayda gören alıcıların", "PCS&#x27;ye en çok ödeyen ve işten en çok fayda gören alıcıların",
+    # KİKS §EA2 iç bayrağı (görünmez): kart adındaki "müşteri"nin kaynağı alıcı mı (assets/sahne-fabrika/sahne-kart.json · kamu_kart.py)
+    '"musteri_kaynak":"alıcı"',
 ]
 # Belirsiz değil ama şefin açık talimatı (DKS §AV): /app girişli sihirbazda "tek alıcı → acı" → "tek müşteri → acı" (aşağıdaki genel kural yapar)
 

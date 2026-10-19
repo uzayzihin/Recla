@@ -508,7 +508,7 @@ function sec(k) {
   const evreAd = (window.__evreAd || {})[k.kampus + k.evre];
   $('#kart-ad').textContent = k.ad || `${evreAd || KAMPUS_TR[k.kampus] + ' · ' + k.evre + '. aşama'} · ${TUR_TR[k.tur]}`;
   $('#kart-alt').textContent = `${k.id} · ${TUR_TR[k.tur]} · ${KAMPUS_TR[k.kampus]} · ${k.evre}. aşama${evreAd ? ' · ' + evreAd : ''}${k.kablo ? ' · öteki hatta ' + k.kablo.length + ' bağ' : ''}`;
-  // artifact özeti (KİKS §DN): iş metninin ilk cümlesi (sahne-kart-yuz.json) + tıkla-aç çekmece (kart-cekmece.js · tools/robot/sahne_kart.py)
+  // kart yüzü: iş metninin ilk cümlesi (sahne-kart-yuz.json) + tıkla-aç çekmece (kart-cekmece.js)
   const ki = $('#kart-is'); ki.textContent = k.ozet || ''; ki.hidden = !k.ozet;
   const ka = $('#kart-ac'); ka.hidden = !k.cekmece; ka.dataset.id = k.id;
   if (window.__kartCekmece && window.__kartCekmece.acik()) window.__kartCekmece.ac(k.id, false);

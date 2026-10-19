@@ -1,5 +1,3 @@
-// /sahne/fabrika kart çekmecesi · /robots ile aynı bileşen (tools/robot/fabrika_bilesen.js · fabrika_kart.py) + sahne başlatması.
-// Basıcı: tools/robot/sahne_kart.py (elle düzenleme yok) · veri sahne-kart.json (kamu_kart süzgeci).
 (function(){
   var V=null, secili=null, Q="";
   var S={tur:"hepsi",recla:"hepsi",esleme:"hepsi",diger:"hepsi"};

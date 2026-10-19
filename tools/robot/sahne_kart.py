@@ -110,9 +110,8 @@ def cekmece_js():
     js = FK.bilesen_js()
     css = FK.ayikla_css(re.sub(r"\.cekmece(?![\w-])", "." + FK.CEKMECE_SINIF, FK.kapsam_css(FK.BILESEN_CSS.read_text(encoding="utf-8"), KOK)),
                         FK.STATIK | FK.calisma_sinif(js)) + "\n" + FK.KALKAN.replace("#fabrika-robotlar", KOK)
-    return ("// /sahne/fabrika kart çekmecesi · /robots ile aynı bileşen (tools/robot/fabrika_bilesen.js · fabrika_kart.py) + sahne başlatması.\n"
-            "// Basıcı: tools/robot/sahne_kart.py (elle düzenleme yok) · veri sahne-kart.json (kamu_kart süzgeci).\n"
-            "(function(){\n  var V=null, secili=null, Q=\"\";\n  var S={tur:\"hepsi\",recla:\"hepsi\",esleme:\"hepsi\",diger:\"hepsi\"};\n"
+    # yayına giden betikte iç iz yorumu yok (kur_yorum_suz kapısı); belgesi bu dosyanın başında
+    return ("(function(){\n  var V=null, secili=null, Q=\"\";\n  var S={tur:\"hepsi\",recla:\"hepsi\",esleme:\"hepsi\",diger:\"hepsi\"};\n"
             "  var CSS=" + json.dumps(css + "\n" + KABUK, ensure_ascii=False) + ";\n" + js + "\n" + FK.BAG + FK.DIL + BASLAT + "})();\n")
 
 
