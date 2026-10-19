@@ -47,7 +47,7 @@ test('1 kırmızı · sinyal eksik, uç yok ya da betik yoksa düşer', () => {
   const h = oku('index.html');
   assert.ok(sinyalSorunlari('x', h.replace('<meta name="webmcp" content="enabled">', '')).some((x) => /meta webmcp yok/.test(x)));
   assert.ok(sinyalSorunlari('x', h.replace('href="https://recla.app/api/mcp"', 'href="https://recla.app/mcp"')).some((x) => /depoda uç değil/.test(x)));
-  assert.ok(sinyalSorunlari('x', h.replace('<script src="/_js/webmcp.js" defer></script>', '')).some((x) => /webmcp\.js yüklenmiyor/.test(x)));
+  assert.ok(sinyalSorunlari('x', h.replace('<script src="/_js/webmcp.js"></script>', '')).some((x) => /webmcp\.js yüklenmiyor/.test(x)));
   assert.ok(sinyalSorunlari('x', h.replace(/<link rel="help"[^>]*>/, '')).some((x) => /rel=help yok/.test(x)));
 });
 
@@ -224,7 +224,7 @@ test('5 kırmızı · teknik tablo bozulursa ya da api/_ adresi geri gelirse dü
   assert.ok(k((x) => x.replace('<code class="m-kod">/_js/webmcp.js</code>', '<code class="m-kod">/_js/yok.js</code>')).some((s) => /betik/.test(s)));
   assert.ok(k((x) => x.replace(/<tr><th scope="row">Kimlik<\/th><td>yok<\/td><\/tr>/, '')).some((s) => /satırlar|kimlik/.test(s)));
   assert.ok(k((x) => x.replace('<a href="/openapi.json"><code class="m-kod">/openapi.json</code></a>', '<code class="m-kod">/api/_mcp-araclar.json</code>')).some((s) => /yayınlanmayan adres: \/api\/_mcp-araclar\.json/.test(s)));
-  const ana = oku('index.html').replace('<script src="/_js/webmcp.js" defer></script>', '');
+  const ana = oku('index.html').replace('<script src="/_js/webmcp.js"></script>', '');
   assert.ok(tabloSorunlari(d, { '/': ana, '/developers': d }).some((s) => /\/ betiği/.test(s)));
 });
 
