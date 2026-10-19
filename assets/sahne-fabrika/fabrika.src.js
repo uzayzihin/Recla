@@ -27,7 +27,7 @@ function rngYap(t) {
 }
 
 const TUR_TR = { robot: 'robot', tool: 'araç', skill: 'beceri', engine: 'motor', loop: 'döngü', system: 'sistem', workflow: 'iş akışı', swarm: 'sürü', belirsiz: 'sınıfsız' };
-const DURUM_TR = { VAR: 'kurulu', YARIM: 'yarım', YOK: 'yok' };
+const DURUM_TR = { VAR: 'kurulu', YARIM: 'yarım', YOK: 'yok', 'ölçülmedi': 'ölçülmedi' };   // ölçülmedi: KİKS §EU3 (20 Eki), durum yeniden ölçülene kadar
 const YUR_TR = { bekliyor: 'bekliyor', kosuyor: 'koşuyor', 'elle-1': 'elle bir kez yapıldı', denetlendi: 'denetlendi', kapida: 'kapıda', kapali: 'kapandı' };
 const KAMPUS_TR = { SM: 'Strategic Marketing', AA: 'AI Automation' };
 
@@ -277,9 +277,9 @@ function kur(hat, logo) {
     }
   }
 
-  // durum lambası + hale: her kalemin tepesinde; VAR yeşil, YARIM amber, YOK sönük (hale yok)
+  // durum lambası + hale: her kalemin tepesinde; VAR yeşil, YARIM amber, YOK ve ölçülmedi sönük (hale yok)
   const lamba = ornek(G.kure, matLamba, kalem.length);
-  const yanan = kalem.filter((k) => k.durum !== 'YOK');
+  const yanan = kalem.filter((k) => k.durum === 'VAR' || k.durum === 'YARIM');
   const hale = ornek(G.duzlem, PARLAK, yanan.length);
   const TEPE = { robot: 2.6, tool: 1.9, skill: 2.0, engine: 4.3, loop: 2.4, system: 2.75, workflow: 1.2, swarm: 1.85, belirsiz: 1.25 };
   kalem.forEach((k, i) => {
@@ -646,12 +646,14 @@ function ayrintiAl() {
 
 function ozetYaz(hat) {
   const n = hat.kalem.length;
-  const say = [0, 0, 0];
+  const say = hat.durumlar.map(() => 0);
   for (const k of hat.kalem) say[k[5]]++;
   $('#s-toplam').textContent = sayi(n);
   $('#s-var').textContent = sayi(say[0]);
   $('#s-yarim').textContent = sayi(say[1]);
   $('#s-yok').textContent = sayi(say[2]);
+  const olc = $('#s-olc');
+  if (olc) olc.textContent = sayi(say[3] || 0);
   if (hat.yurutme) {
     const ys = {}; for (const k of hat.kalem) if (k[7]) ys[hat.yurutme[k[7]]] = (ys[hat.yurutme[k[7]]] || 0) + 1;
     const p = Object.entries(ys).map(([d, n]) => `${sayi(n)} ${YUR_TR[d] || d}`);
