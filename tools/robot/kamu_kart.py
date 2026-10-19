@@ -132,7 +132,9 @@ def temiz(t, yuz=False, ek_desen=None, mk=None):
         if neden or not p2:
             say[neden or "bos"] += 1
             continue
-        y = MM.cevir(AG.cevir(re.sub(r"\(\s*\)", "", p2).strip())[0])[0]
+        y = AG.cevir(re.sub(r"\(\s*\)", "", p2).strip())[0]
+        if mk != "alıcı":                             # §EA2: kaynağı alıcı olan kartta "müşteri" patronun müşterisidir, KA23 çevirisi uygulanmaz
+            y = MM.cevir(y)[0]
         if MM.gorunur_kalan(y)[0] and mk != "alıcı":   # §EA2/§ER2: "müşteri" yalnız kartın kaynağı alıcıysa kalır (client → düşer)
             say["musteri_tablo_disi"] += 1
             continue

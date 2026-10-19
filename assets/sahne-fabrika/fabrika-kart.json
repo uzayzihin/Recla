@@ -226,12 +226,13 @@
    "sira_dayanak": "1. aşama · sıra 4",
    "kaynak": [],
    "is": "İlk anlaşmaları en yakın yakınlık halkasından başlat, yakınlık tükendikçe kasaba → şehir → eyalet → ülke → dil sırasıyla ve en az 25-30 bin nüfuslu yerlerde dışa doğru genişle · nişleri döndür.",
-   "alir": "",
+   "alir": "Kârı yüksek ve pazarı geniş sektörlerden bulunmuş işletme listesi",
    "verir": "Günlük 50'lik gönderim listesi",
    "alt_adimlar": [
     "Kimi tanıdığını, nerede mevcut yakınlığın olduğunu çıkar.",
     "Aile → arkadaşlar/tanıdıklar → kasaba/şehir → bölge/eyalet → ülke → aynı dil/takım sırasıyla genişle.",
     "Yakınlığı kullanarak güveni hızlı kur ve ilk projeyi çalıştırma hakkını kazan.",
+    "Kârı yüksek ve pazarı geniş sektörlerdeki işletmeleri listeye alır.",
     "Yakınlık (affinity) en güçlü yerden başla · şehir tükenince eyalete/ülkeye 'ratchet out' yap ve değişkenleri (örn 'Texas student', 'here in Houston') değiştir.",
     "Tek nişe takılma: örneğin 50 tesisatçı, 50 diş hekimi, 50 med spa · her yerde bir nişten yalnız bir iş yapılabildiği için farklı nişlerde 2-3 starter client hedefle."
    ],

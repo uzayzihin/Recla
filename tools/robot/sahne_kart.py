@@ -48,6 +48,10 @@ def hat_kalem(yol=HAT):
     return [k[0] for k in json.loads(pathlib.Path(yol).read_text(encoding="utf-8"))["kalem"]]
 
 
+def hat_ad(yol=HAT):
+    return {k[0]: k[6] for k in json.loads(pathlib.Path(yol).read_text(encoding="utf-8"))["kalem"]}
+
+
 def kapi_veri(veri, kalem):
     """Her kart §DN kapısından geçer · kimlik hat.json'da · sıra hat.json sırası · görünür kaynak kimliği 0 · kaynak/para alanı 0."""
     ids = [r.get("id") for r in veri.get("robotlar", [])]
@@ -67,16 +71,21 @@ def kapi_veri(veri, kalem):
     return True
 
 
-def yuz_veri(veri, kalem):
+def yuz_veri(veri, kalem, adlar=None):
+    """yüz · çekmece bayrağı · görünür ad (yalnız hat.json adından farklıysa: §EA3/§ER1 açık ad katmanı; 3B kart başlığı bunu okur)."""
     by = {r["id"]: r for r in veri["robotlar"]}
+    adlar = adlar if adlar is not None else hat_ad()
     return {"surum": veri["surum"], "yuz": [KK.yuz_cumle(by[i].get("is")) if i in by else "" for i in kalem],
-            "cekmece": [1 if i in by else 0 for i in kalem]}
+            "cekmece": [1 if i in by else 0 for i in kalem],
+            "ad": [by[i]["ad"] if i in by and by[i].get("ad") and by[i]["ad"] != adlar.get(i) else "" for i in kalem]}
 
 
 def kapi_yuz(y, veri, kalem):
     """yüz: iş metninin ilk cümlesi (elle metin 0) · yarım cümle izi 0 · uzunluk = kalem sayısı."""
     if len(y["yuz"]) != len(kalem) or len(y["cekmece"]) != len(kalem):
         raise SahneDurdu("sahne yüz: kalem sayısı hat.json değil. YAZILMADI")
+    if len(y.get("ad", [])) != len(kalem):
+        raise SahneDurdu("sahne yüz: görünür ad dizisi kalem sayısı değil. YAZILMADI")
     if y != yuz_veri(veri, kalem):
         raise SahneDurdu("sahne yüz: kart iş metninden basılmamış. YAZILMADI")
     for t in y["yuz"]:
