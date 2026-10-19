@@ -306,3 +306,19 @@ test('EQ5-3 · emekli üreticiler (kur_tek_app · kur_app · kur_tek_app_alt · 
   assert.equal(md5(), once, 'app/index.html değişti');
   for (const d of ['m/app', 'app/uygulama', 'app/moduller', 'app/hesaplar', 'app/mentor']) assert.ok(!existsSync(path.join(KOK, d)), d + ' yeniden oluştu');
 });
+
+// EQ5-3 kırmızı (CI 39330610922, Bilinç'siz Linux): kapı külliyat/dosya okumasından SONRA olursa üretici "DURDU" ile çıkar, kapı sınanmamış olur.
+// Kapı __main__'de argüman satırının hemen ardından (yalnız --sina önce) ve kur_tek_app_alt'ta ağır içe aktarmalardan önce olmalı.
+export function kapiSirasi(kaynak, ad) {
+  const m = kaynak.indexOf("if __name__ == '__main__':"), e = kaynak.indexOf('EMEKLİ', m);
+  if (m < 0 || e < 0) return [`${ad}: __main__ kapısı yok`];
+  const ara = kaynak.slice(m, e);
+  return /read_text|json\.loads|open\(|kur\(|import /.test(ara) ? [`${ad}: kapıdan önce okuma/içe aktarma`] : [];
+}
+test('EQ5-3 kırmızı · emekli kapısı okumadan önce (Bilinç\'siz kopyada da EMEKLİ)', () => {
+  for (const u of ['kur_tek_app.py', 'kur_tek_app_alt.py']) assert.deepEqual(kapiSirasi(oku('tools/kur/' + u), u), []);
+  const eski = oku('tools/kur/kur_tek_app.py').replace(/    sys\.exit\('EMEKLİ[^\n]*\n/, '').replace("    kampus = json.loads(", "    kampus = json.loads(");
+  const bozuk = eski.replace("if __name__ == '__main__':\n    a = sys.argv[1:]\n", "if __name__ == '__main__':\n    a = sys.argv[1:]\n    kampus = json.loads((K / 'x').read_text())\n    sys.exit('EMEKLİ')\n");
+  assert.notEqual(bozuk, eski);
+  assert.deepEqual(kapiSirasi(bozuk, 'x'), ['x: kapıdan önce okuma/içe aktarma']);
+});
