@@ -291,3 +291,18 @@ test('§ES · çekmecede «Müşteriler» («İş ortağı» 0) · «Müşteri b
   assert.ok(esIz(h.replace(BOS.B3, 'Girişten sonra bu ekran kendi verinle dolar.'), js).some((x) => x.startsWith('B3')));
   assert.ok(esIz(h.replaceAll('İşletme kaydı', 'İş ortağı'), js).includes('B9-X «İş ortağı» ad'));
 });
+
+// ── EQ5-3 · ikinci yüzeyi geri getirebilecek üreticiler emekli: koşulunca yazma 0 (md5 eşit), çıkış sıfırdan farklı ──
+test('EQ5-3 · emekli üreticiler (kur_tek_app · kur_app · kur_tek_app_alt · kur_app_kabuk · kur_tek_cekmece) yazmaz', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { createHash } = await import('node:crypto');
+  const md5 = () => createHash('md5').update(oku(KABUK)).digest('hex');
+  const once = md5();
+  for (const u of ['kur_tek_app.py', 'kur_app.py', 'kur_tek_app_alt.py', 'kur_app_kabuk.py', 'kur_tek_cekmece.py']) {
+    const r = spawnSync('python3', [path.join(KOK, 'tools/kur', u), '--zorla'], { cwd: KOK, encoding: 'utf8' });
+    assert.notEqual(r.status, 0, u + ' sıfırla çıktı');
+    assert.match(r.stderr + r.stdout, /EMEKLİ/, u);
+  }
+  assert.equal(md5(), once, 'app/index.html değişti');
+  for (const d of ['m/app', 'app/uygulama', 'app/moduller', 'app/hesaplar', 'app/mentor']) assert.ok(!existsSync(path.join(KOK, d)), d + ' yeniden oluştu');
+});

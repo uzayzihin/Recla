@@ -1304,6 +1304,8 @@ def prototip_gorunur(s):
 
 
 def kur(kampus):
+    # KİKS §EO · §EQ (19 Eki 2026): app/index.html artık claude.ai anatomili tek kabuk, elle tutulur; bu üretici eski kabuğu basar → yazma 0
+    sys.exit('EMEKLİ · app/index.html tek kabuk (KİKS §EO); eski kabuk üreticisi yazmaz')
     simdi = ISKELET_RE.sub(KOK_DIV, (K / 'app/index.html').read_text())
     simdi = re.sub(r'<style id="app-ilk-css">.*?</style><script id="app-ilk-js">.*?</script>', '', simdi, flags=re.S)
     taban = git_dosya(TABAN, 'app/index.html')
