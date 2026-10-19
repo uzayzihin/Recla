@@ -79,6 +79,21 @@ export function ornekIz(h, js) {
   return s;
 }
 
+// KİKS §ED2: "sen onaylamadan hiçbir mesaj gitmez" genel vaadi kodda garanti değil (recla_send_email onay kuyruğundan geçmiyor) →
+// /app açıklamasında ve kabukta 0. Onay kuyruğuna özgü doğru cümleler ("Taslaklar Onay'da; …", "Mesaj Onay'a düşer; …") bu desene girmez.
+// KARARLAR kaydı (yalnız çerçeve/karşılaştırma kipinde görünen tasarım karar listesi): ayrı fiş, şefe bildirildi
+const ED2_KARAR_KAYDI = '["Sen onaylamadan hiçbir şey gitmez", "Her taslak onay kartında durur;';
+export function onayVaadiIz(h) {
+  const s = [];
+  // biçimler: gitmez · gönderilmez · hiçbir/hiçbiri/hiçbir mesaj/hiçbir şey/hiçbir ileti (denetçi #200 B2). Kuyruğa özgü iki cümle kapsam dışı (kuyruk kodla kapılı).
+  const desen = /(?<!Onay'a düşer; |Onay'da; )[Ss]en onaylamadan (?:hiçbir(?:i| mesaj| şey| ileti)? )?(?:gitmez|gönderilmez)/g;
+  const g = gorunur(h).replace(ED2_KARAR_KAYDI, ' ');
+  const aciklama = [...h.matchAll(/<meta name="description" content="([^"]*)"|"description": "([^"]*)"/g)].map((m) => m[1] || m[2]).join(' ');
+  const a = (aciklama.match(desen) || []).length; if (a) s.push(`açıklamada onay vaadi ${a}`);
+  const k = (g.replace(/<meta [^>]*>|"description": "[^"]*"/g, ' ').match(desen) || []).length; if (k) s.push(`kabukta onay vaadi ${k}`);
+  return s;
+}
+
 export function hesaplarIz(h) {
   const s = [], g = gorunur(h);
   for (const [k, rx] of [['rol seçici', /olarak gir/g], ['örnek işletme/kişi', /Örnek İşletme|Örnek yönetici/g], ['örnek karar', /\(örnek, gönderim yok\)/g]]) { const n = (g.match(rx) || []).length; if (n) s.push(`hesaplar: ${k} ${n}`); }
@@ -168,6 +183,31 @@ test('EB kırmızı: kurucu adı / CryptoHighway / müfredat / 404 · eski giri�
   assert.ok(ornekIz(h.replace('addEventListener("keydown", e => { if (e.key !== "Tab" && e.key !== "Shift") gir(e); }, true);', ''), js).includes('klavye eylemi girişi açmıyor'));
   assert.ok(ornekIz(h.replace('const DENETIM = "button,a,', 'const DENETIM = "button,'), js).includes('eylem kapsamı eksik: a'));
   assert.ok(ornekIz(h.replace(',[role=button],[tabindex],[contenteditable]";', '";'), js).includes('eylem kapsamı eksik: [role=button] [tabindex] [contenteditable]'));
+});
+
+test('ED2 · /app açıklamasında ve kabukta "sen onaylamadan gitmez" genel vaadi 0; kırmızı örnek eklenince RET (KİKS §ED2)', () => {
+  const h = oku('app/index.html');
+  assert.deepEqual(onayVaadiIz(h), []);
+  assert.deepEqual(onayVaadiIz(h.replace('her birine ne yazacağını hazırlar. Gmail', 'her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Gmail')), ['açıklamada onay vaadi 1']);
+  assert.deepEqual(onayVaadiIz(h.replace('<div className="kutu-alt"><${KaynakIz}/></div>', '<div className="kutu-alt"><span>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div>')), ['kabukta onay vaadi 1']);
+  assert.ok(/Taslaklar Onay'da; sen onaylamadan hiçbiri gitmez\./.test(h), 'onay kuyruğuna özgü doğru cümle korunur');
+  assert.ok(/Mesaj Onay'a düşer; sen onaylamadan gitmez\./.test(h), 'kuyruğa düşen mesaj cümlesi korunur');
+  assert.ok(h.includes(ED2_KARAR_KAYDI), 'karar kaydı istisnası bayat');
+  // denetçi #200 B2 mutantları: her biçim alt satıra eklenince RET
+  for (const v of ['Sen onaylamadan hiçbir şey gitmez', 'Sen onaylamadan hiçbiri gitmez', 'Sen onaylamadan hiçbir ileti gönderilmez', 'sen onaylamadan gönderilmez', 'Sen onaylamadan hiçbir mesaj gitmez'])
+    assert.deepEqual(onayVaadiIz(h.replace('<div className="kutu-alt"><${KaynakIz}/></div>', '<div className="kutu-alt"><span>' + v + '</span> · <${KaynakIz}/></div>')), ['kabukta onay vaadi 1'], v);
+  assert.deepEqual(onayVaadiIz(h.replace('hazırlar. Gmail', 'hazırlar. Sen onaylamadan hiçbir şey gitmez. Gmail')), ['açıklamada onay vaadi 1']);
+});
+
+test('örnek sohbet yol sorusu tam sözcükle tetiklenir: "mesaj yolla" · "kapara" · "paralel" bu dala düşmez (denetçi #200)', () => {
+  const h = oku('app/index.html');
+  const kaynak = h.match(/const YOL_SOZ = [^\n]*\nconst yolSorusu = [^\n]*/);
+  assert.ok(kaynak, 'yolSorusu yok');
+  assert.match(h, /if \(YOL_BILGI\.metin && yolSorusu\(t\)\) \{/);
+  const yolSorusu = new Function(kaynak[0] + '; return yolSorusu;')();
+  const tr = (x) => x.toLocaleLowerCase('tr-TR');
+  for (const x of ['MONEY IN yolu ne?', 'para nereden gelecek', 'yolum ne olacak', 'Paranın yolu', 'money']) assert.ok(yolSorusu(tr(x)), `tetiklenmeli: ${x}`);
+  for (const x of ['mesaj yolla', 'kapara aldım', 'paralel çalış', 'yolla bakalım', 'taslağı gönder', 'en sıcak 3 müşteriye e-posta']) assert.ok(!yolSorusu(tr(x)), `tetiklenmemeli: ${x}`);
 });
 
 test('kırmızı 6: PR ucundaki (2bfe272f) kapı ikinci açılışta sayfayı açık bırakıyordu', (t) => {

@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style id="kabuk-oturum-css">html[data-oturum="yok"] body{visibility:hidden}html[data-oturum="ornek"] .bb[data-bb="app"]{display:none}.ornek-isaret{margin-left:8px;vertical-align:middle}</style>
 <script src="/assets/app-oturum.js"></script><script>RC_OTURUM.kapi({ornek: true});</script><script>if (/[?&]teshis=1(&|$)/.test(location.search) && RC_OTURUM.oku()) { document.documentElement.setAttribute("data-oturum", "yok"); try { sessionStorage.setItem("rc-akis-uye", "1"); } catch (e) {} location.replace("/m/app" + location.search + location.hash); }</script><script src="/assets/app-kabuk-veri.js"></script>
-<meta name="description" content="Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Gmail'ini sonra bağla." />
+<meta name="description" content="Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Gmail'ini sonra bağla." />
 <meta name="author" content="PCS Yazılım Organizasyon Limited Şirketi" />
 <meta name="keywords" content="kurulu sistem ve sonuç hizmeti, AI asistan, lead bulma, işletme, esnaf, Türkiye, Recla" />
 <link rel="canonical" href="https://recla.app/app" />
@@ -93,7 +93,7 @@
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
       "inLanguage": "tr-TR",
-      "description": "Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez.",
+      "description": "Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar.",
       "image": "https://recla.app/public/og-cover.png",
       "publisher": { "@id": "https://recla.app/#kurum" }
     }
@@ -1328,6 +1328,9 @@ const UCGEN = '<svg viewBox="0 0 100 100"><polygon points="18.9,18.9 18.9,81.1 8
 const azHareket = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const bekle = ms => new Promise(r => setTimeout(r, azHareket ? Math.min(ms, 60) : ms));
 const katla = s => String(s || "").toLocaleLowerCase("tr-TR");
+/* Örnek sohbette yol sorusu: tam sözcük (Türkçe'de \b yok) · "yolla", "kapara", "paralel" bu dala düşmez */
+const YOL_SOZ = /^(?:money|para(?:m|n|yı|ya|nın|sı|lar)?|yol(?:u|um|un|unu|umu|da|a|lar)?)$/u;
+const yolSorusu = t => String(t || "").split(/[^\p{L}\p{N}]+/u).some(w => YOL_SOZ.test(w));
 const haptik = (ms = 8) => { try { const u = navigator.userActivation; if (navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(ms); } catch (e) {} };
 function koyuMu() {
   const t = document.documentElement.getAttribute("data-theme");
@@ -1390,7 +1393,7 @@ const CERCEVE = /^\/(karsilastirma|pb)(\/|$)/.test(location.pathname) || window.
 const ETIKET = {aktif: "Aktif İşler", ciktilar: "İşler", yeni: "Yeni iş"};
 const Rh = ({src, hal, sinif, alt = ""}) => h`<span className=${"rh" + (sinif ? " " + sinif : "")} data-hal=${hal || "bosta"} style=${{"--rh-m": `url("${src}")`}}><img src=${src} alt=${alt}/><span className="rh-ic" aria-hidden="true"><i className="rh-tara"></i><i className="rh-dol"></i><i className="rh-dol rh-dol2"></i><i className="rh-kos"></i></span></span>`;
 const ETK = {"gerçek": "olcu", "örnek": "ornek-e", "kayıtta yok": "yok-e", "senin": "senin-e"};
-const YOL_BILGI = {id: "path-two", ad: "", metin: "", bilgi: true};   /* ad/metin boşken hiçbir yerde çizilmez; metin SM sürecinden gelince doldurulur */
+const YOL_BILGI = {id: "path-two", ad: "", metin: "Yol seçmen gerekmez: müşteri bulma işi senin işine göre kurulur, yönü Recla belirler.", bilgi: true};   /* ad/metin boşken hiçbir yerde çizilmez; metin SM sürecinden gelince doldurulur */
 const GENEL_YOL = [YOL_BILGI];
 const IS_TOHUM = {
   bos: {ad: "İşletme yok", harf: "+", renk: "#5B564F", tur: "", ozet: "", kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Merhaba. Önce bir iş kuralım ya da var olan işini bağlayalım."]},
@@ -1816,7 +1819,7 @@ function Konusma({id, ilk}) {
     if (window.__olcumCevap) { const x = window.__olcumCevap; window.__olcumCevap = null; await dusun(900); ekle({kim: "r", metin: x}); return; }
     const t = katla(metin);
     if (/^Lead: "/.test(metin) || t.includes("motorunu calistir")) { await dusun(900, "calisiyor"); ekle({kim: "r", metin: "Aldım, çalıştırıyorum. Taslak çıkarsa Onay'a koyarım; sen bakmadan hiçbir şey gitmez. Bu cevap örnek: gerçek sürümde robotun motoru yazar."}); return; }
-    if (YOL_BILGI.metin && (t.includes("money") || t.includes("para") || t.includes("yol"))) {
+    if (YOL_BILGI.metin && yolSorusu(t)) {
       await dusun(700); ekle({kim: "r", metin: YOL_BILGI.metin});   /* §DL4: yol sorulmaz; cevap metni SM sürecinden */
     } else if (t.includes("bul") || t.includes("ara") || t.includes("listele")) {
       await dusun(700); ekle({kim: "r", metin: "Haritada ve yorumlarda arıyorum. Adres, çalışma saati ve yorumlardaki dertleri topluyorum."});
@@ -1873,7 +1876,7 @@ function Konusma({id, ilk}) {
           onInput=${e => { setYazi(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; yk.yazildi(e); ipuGirdi(e.target.value); }}
           onKeyDown=${e => { if (e.nativeEvent.isComposing) return; if (yk.tus(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gonder(yazi); } }}></textarea>
         <div className="alt-sat"><button type="button" className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle")}><${Ik} ad="arti"/></button><${SistemHap}/><button type="button" className="yuvarlak" aria-label="Sesle yaz" onClick=${() => ui.tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz")}><${Ik} ad="mikrofon"/></button><button type="submit" className=${"gonder" + (yazi.trim() || is7.mesgul ? " hazir" : "")} aria-label="Mesajı ilet" disabled=${is7.mesgul && !yazi.trim()}><${Ik} ad="yukari"/></button></div></div>
-      </form><div className="kutu-alt"><span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div></div></div>`}>
+      </form><div className="kutu-alt"><${KaynakIz}/></div></div></div>`}>
       <div className="mesajlar" aria-live="polite">
         ${liste.map((m, i) => [m.not ? h`<${KuyrukNotu} key=${m.id} m=${m} gonder=${gonder} kaldir=${() => { const l = db.mesaj[id] || []; const j = l.indexOf(m); if (j !== -1) l.splice(j, 1); setEk(e => e.filter(x => x !== m)); }}/>` : m.gun ? h`<div className="gun-ayrac" key=${"g" + i}>${m.gun}</div>`
           : m.kart ? h`<div className="m r" key=${i}><span className="yer-av"><img src=${ui.robot} alt=""/></span><div className="eylem-kart"><b>${m.kart.baslik}</b><span>${m.kart.alt}</span>
@@ -2682,7 +2685,7 @@ function AnaEkran() {
       <div className="alt-sat"><button className="yuvarlak" aria-label="Ekle" onClick=${() => ui.tabakaAc(h`<${BaglamTabaka}/>`, "Bağlam ekle")}><${Ik} ad="arti"/></button><${SistemHap}/>
         <button className="yuvarlak" aria-label="Sesle yaz" onClick=${() => ui.tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz")}><${Ik} ad="mikrofon"/></button>
         <button className="gonder2" aria-label="Mesajı ilet" disabled=${!yazi.trim()} onClick=${gonder}><${Ik} ad="yukari"/></button></div>
-    </div><div className="kutu-alt"><span className="kilit"><${Ik} ad="kilit"/>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div></div>`}>
+    </div><div className="kutu-alt"><${KaynakIz}/></div></div>`}>
     <div className="karsila">
       <img src=${ui.robot} alt="Recla"/>
       <h1>${ui.kisi ? ui.kisi + ", " : ""}${bos ? "hangi işle başlayalım?" : h`<button className="baslik-is" onClick=${() => ui.isSeciciAc()} aria-label=${is.ad + " · iş değiştir"}><em>${is.ad}</em><${Ik} ad="ok" s="asagi"/></button> için bugün ne yapalım?`}</h1>
@@ -2957,7 +2960,7 @@ function KarsilamaB({bitir, kapat, cGec, adim0}) {
         <div><span className="n">2</span><span><b>3 iş fikri getiririm</b><span>Her birinde kime satılır, para nereden gelir, ilk 7 gün.</span></span></div>
         <div><span className="n">3</span><span><b>Seçtiğin işi kurarım</b><span>Aday bulurum, ilk mesajları yazarım. Onayına gelir; test modu açık.</span></span></div>
       </div>
-      <div className="sonra"><${Ik} ad="kalkan"/><span>Sen onaylamadan hiçbir mesaj gitmez. İlk para çoğu işte 2-6 hafta sürer; 7 günün hedefi ilk görüşme.</span></div>
+      <div className="sonra"><${Ik} ad="kalkan"/><span>İlk para çoğu işte 2-6 hafta sürer; 7 günün hedefi ilk görüşme.</span></div>
     </div>`}
     ${adim === 1 && h`<div className="kz-adim" key="1">
       <h1>Neyi <em>iyi yaparsın?</em></h1>
@@ -3193,7 +3196,7 @@ function BaglamTabaka() {
       <div className="pb2-kare pb2-bos"><span>Son görseller</span><small>örnekte okunmaz</small></div>
     </div>
     <div className="liste"><button className="satir" onClick=${() => sonra(() => ui.tabakaAc(h`<${EkleTabaka}/>`, "Ekle"))}><${Ik} ad="dosya" s="pb2-ik"/><span className="orta"><span>Dosya ekle</span></span></button></div>
-    <div className="liste"><button className="satir" onClick=${() => sonra(() => ui.git("onay"))}><${Ik} ad="simsek" s="pb2-ik"/><span className="orta"><span>İzin</span></span><span className="deger">Sen onaylamadan gitmez</span><${Ik} ad="ok" s="ok"/></button></div>
+    <div className="liste"><button className="satir" onClick=${() => sonra(() => ui.git("onay"))}><${Ik} ad="simsek" s="pb2-ik"/><span className="orta"><span>İzin</span></span><${Ik} ad="ok" s="ok"/></button></div>
     <div className="liste"><button className="satir" onClick=${() => sonra(() => ui.acSayfa({tur: "araclar"}))}><${Ik} ad="bag2" s="pb2-ik"/><span className="orta"><span>Bağlantılar</span></span><${Ik} ad="ok" s="ok"/></button></div>
     <div className="ornek">Örnek: dosya yüklenmez, kamera açılmaz; yalnız arayüz.</div>
   </div>`;
@@ -3495,7 +3498,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
           <li>Onay kartını sağa kaydır: onayla. Sola: atla.</li>
           <li>Açılan sayfada sol kenardan sağa sürükle: geri.</li>
         </ul>
-        <span className="kucuk">${ORNEK ? "örnek" : "Adaylar, taslaklar ve cevaplar senin kayıtlarından."} Sen onaylamadan hiçbir mesaj gitmez.</span>
+        <span className="kucuk">${ORNEK ? "örnek" : "Adaylar, taslaklar ve cevaplar senin kayıtlarından."}</span>
       </aside>
       <div className="cihaz">
         <div className="durum-cubugu" aria-hidden="true"><span>${saat}</span><span className="sag"><svg className="i" style=${{width: 18, height: 18}} viewBox="0 0 24 24" dangerouslySetInnerHTML=${{__html: YOL.sinyal}}></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="1.6" fill="currentColor"/><rect x="23" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg></span></div>
