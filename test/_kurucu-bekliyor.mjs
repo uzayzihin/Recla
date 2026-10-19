@@ -182,12 +182,13 @@ export const KURUCU_BEKLIYOR = [
  {
   "no": "KB15",
   "test": "logo-ucgen · sayfalar: sekme/ana ekran simgesi üçgen, head'de robot izi 0",
-  "terim": "Recla Beyni/Fabrika sahnesi (sahne/* · 13 Eki landing standartı ana sayfası aynı sahne CSS'iyle) ve zincir sayfalarında head renk jetonu #34C759 + Fabrika maskot önyüklemesi (logo değil, onaylı sahne tasarımı) · zincir/cryptohighway simgesi CryptoHighway markası → tasarım kararı kurucuda (DKS §AO3 yalnız logoyu kaldırdı)",
+    "terim": "Recla Beyni/Fabrika sahnesi (sahne/* · 13 Eki landing standartı ana sayfası aynı sahne CSS'iyle), landing standartı tabanlı /teshis (13 Eki onaylı v6; aynı sahne jetonu --yesil) ve zincir sayfalarında head renk jetonu #34C759 + Fabrika maskot önyüklemesi (logo değil, onaylı sahne tasarımı) · zincir/cryptohighway simgesi CryptoHighway markası → tasarım kararı kurucuda (DKS §AO3 yalnız logoyu kaldırdı)",
   "copy": "D1 (tasarım)",
   "sorun": [
    "index.html head robot izi",
    "sahne/fabrika/index.html head robot izi",
    "sahne/beyin/index.html head robot izi",
+   "teshis/index.html head robot izi",
    "zincir/index.html head robot izi",
    "zincir/cryptohighway/index.html icon",
    "zincir/cryptohighway/marka/index.html icon"
@@ -202,6 +203,7 @@ export const KURUCU_BEKLIYOR = [
    "index.html: head'de robot başı izi",
    "sahne/fabrika/index.html: head'de robot başı izi",
    "sahne/beyin/index.html: head'de robot başı izi",
+   "teshis/index.html: head'de robot başı izi",
    "zincir/index.html: head'de robot başı izi",
    "zincir/cryptohighway/index.html: icon satır içi simge üçgen değil",
    "zincir/cryptohighway/marka/index.html: icon satır içi simge üçgen değil"

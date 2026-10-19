@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="tr" data-sablon="beyin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04060c">
+<title>Recla</title>
+<meta name="description" content="Reklamı büyütmeden daha çok müşteri. Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--zemin:#04060c;--yazi:#f2f4f8;--soluk:rgba(226,232,244,.66);--cizgi:rgba(150,170,210,.18);--yesil:#34c759;--altin:#ffc53d;--kapi:#ffd180;--mavi:#5c9eff;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--yazi);font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.sb-sahne{position:relative;height:100svh;min-height:560px;overflow:hidden;isolation:isolate}
+#sb-tuval{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline:none}
+#sb-tuval:active{cursor:grabbing}
+.sb-hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.sb-hud a,.sb-hud button,.sb-kart{pointer-events:auto}
+.sb-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.sb-marka{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.sb-marka img{width:28px;height:28px;display:block}
+.sb-durum{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soluk);background:rgba(10,14,26,.55);border:1px solid var(--cizgi);
+  border-radius:999px;padding:6px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-durum i{width:8px;height:8px;border-radius:50%;background:#6b7280;flex:none}
+.sb-durum[data-hal=canli] i{background:var(--yesil);box-shadow:0 0 10px var(--yesil)}
+.sb-durum[data-hal=durdu] i{background:#ff9f0a}
+.sb-durum[data-hal=okunamadi] i{background:#ff453a}
+.sb-bas{margin-top:18px;max-width:340px}
+.sb-bas h1{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+#sb-sayi{display:block;font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:6px;
+  text-shadow:0 0 28px rgba(92,158,255,.35)}
+#sb-birim{display:block;font-size:15px;font-weight:600;margin-top:2px}
+#sb-bag{display:block;font-size:13px;color:var(--soluk);margin-top:4px}
+#sb-alt{margin:8px 0 0;font-size:15px;line-height:1.4;color:var(--soluk);max-width:300px}
+.sb-alt-blok{display:flex;flex-direction:column;gap:10px}
+.sb-tekrar{font-size:13px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.sb-tekrar-s{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
+.sb-cubuk{height:2px;background:var(--cizgi);border-radius:2px;overflow:hidden;margin-top:6px}
+#sb-tekrar-c{height:100%;background:linear-gradient(90deg,var(--mavi),#9cc4ff);transform:scaleX(0);transform-origin:left}
+#sb-tekrar-d{flex:none;min-height:44px;margin:-10px 0;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);
+  font:600 15px var(--font);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sb-satirlar{display:grid;gap:6px;font-size:13px;line-height:1.35;color:var(--soluk)}
+.sb-satirlar b{color:var(--yazi);font-weight:600}
+.sb-satirlar .sb-i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+#sb-para .sb-i{border:1.5px solid var(--altin);background:transparent}
+#sb-para[data-yandi="1"] .sb-i{background:var(--altin);box-shadow:0 0 12px var(--altin)}
+#sb-kapi .sb-i{background:var(--kapi)}
+.sb-ipucu{font-size:12px;color:rgba(226,232,244,.45)}
+.sb-kart{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;background:rgba(14,18,32,.92);border:1px solid var(--cizgi);
+  border-radius:20px;padding:16px 16px 14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.5);max-width:520px;margin:0 auto}
+.sb-kart[hidden]{display:none}
+.sb-kart-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#sb-kart-ad{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+#sb-kart-ad::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--yesil);box-shadow:0 0 12px var(--yesil);flex:none}
+#sb-kart-kapat{width:44px;height:44px;margin:-10px -10px 0 0;border:0;background:transparent;color:var(--soluk);font-size:22px;cursor:pointer;border-radius:50%}
+.sb-kart p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--soluk)}
+#sb-kart-canli{color:var(--yazi)}
+#sb-kart-iz{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;font-size:14px;font-weight:600;text-decoration:none;color:#9cc4ff}
+#sb-kart-iz span{font-weight:400;color:var(--soluk);text-decoration:underline;text-underline-offset:3px}
+.sb-yok{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);text-align:center;color:var(--soluk);font-size:15px}
+.sb-oku{max-width:680px;margin:0 auto;padding:48px 16px 72px;border-top:1px solid var(--cizgi)}
+.sb-oku h2{font-size:22px;margin:0 0 16px;letter-spacing:-.01em}
+.sb-oku h3{font-size:15px;margin:28px 0 10px;color:var(--soluk);font-weight:600}
+#sb-lejant{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:14px}
+#sb-lejant li{display:flex;align-items:center;gap:8px}
+#sb-lejant i{width:8px;height:8px;border-radius:50%;flex:none}
+#sb-lejant b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+#sb-liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#sb-liste button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--yazi);font:500 14px var(--font);cursor:pointer}
+#sb-kaynak{margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--soluk)}
+#sb-kaynak a{display:inline-flex;align-items:center;min-height:44px}
+#sb-cizici{font-size:12px;color:rgba(226,232,244,.45);margin-top:20px}
+/* landing: aynı kurallar, yeni yuvalar (sahne.js'in yazdığı kimlikler gizli tutucuda) */
+.lp-tut{display:none}
+.sb-bas h1.lp-ust{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.sb-bas p.lp-birim{margin:2px 0 0;font-size:15px;font-weight:600;color:var(--yazi)}
+/* DKS §BJ (2): menü = açılır-kapanır ikinci katman (SSS · teşhis çıktısı · kart · son güncelleme) */
+#lp-panel h2.lp-k2{margin:32px 0 10px;font:700 20px/1.25 var(--font);letter-spacing:-.01em}
+.lp-kart{border:1px solid var(--cizgi);border-radius:16px;padding:14px 16px;margin:10px 0 0}
+.lp-kart h3{margin:0 0 4px!important;color:var(--yazi)!important;font-size:16px!important}
+.lp-cikti{list-style:none;margin:0;padding:0}
+.lp-cikti li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--cizgi);font-size:15px}
+.lp-cikti b{font-variant-numeric:tabular-nums}
+#lp-panel details{border-bottom:1px solid var(--cizgi)}
+#lp-panel summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:16px;color:var(--yazi);list-style:none}
+#lp-panel summary::-webkit-details-marker{display:none}
+#lp-panel summary::after{content:"+";margin-left:auto;color:var(--soluk);font-weight:400;font-size:20px}
+#lp-panel details[open] summary::after{content:"−"}
+#lp-panel .cevap{padding:0 0 12px}
+#lp-panel .cevap p{margin:6px 0}
+#lp-panel .cevap a{color:var(--yazi)}
+#lp-panel code.k{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soluk);opacity:.8;white-space:nowrap}
+.lp-guncel{margin-top:24px!important;font-size:12px!important}
+/* kaymaz: sayfa tek ekran; 2. ekranın içeriği sağ üstteki menüde */
+#sb-tuval{touch-action:none}
+/* robot kartı opak; açıkken alt blok gizli (yazılar üst üste binmez, tuş kesilmez) */
+.sb-kart{background:#0e1220}
+.sb-sahne:has(.sb-kart:not([hidden])) .sb-alt-blok{visibility:hidden}
+/* landing: beynin tekrar çubuğu burada açıklamasız ve "Süre" satırının altında yanıltıcıydı; gizli (sahne.js yine yazar) */
+.sb-cubuk{display:none}
+.lp-durum-bag{position:relative;text-decoration:none;color:var(--soluk)}
+.lp-durum-bag::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.lp-durum-bag{gap:6px;padding-right:10px}
+#lp-panel .lp-panel-cip{margin:14px 0 4px}
+.lp-panel-cip .sb-durum{max-width:100%}
+.lp-durum-bag #sb-durum-y{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lp-durum-bag b{flex:none;font-weight:400;color:var(--yazi);font-size:15px;line-height:1}
+.lp-durum-bag:active{opacity:.75}
+.lp-durum-bag:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
+.lp-cta:active{opacity:.85}
+.lp-cta:focus-visible,.lp-menu-d:focus-visible,.lp-git a:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+.lp-sag{display:flex;align-items:center;gap:8px;min-width:0}
+.lp-sag .sb-durum{max-width:none;min-width:0}
+.lp-menu-d{flex:none;width:44px;height:44px;border:0;border-radius:0;background:transparent;color:var(--yazi);display:flex;align-items:center;justify-content:center;cursor:pointer;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:5px;z-index:9}
+@media (min-width:992px){.lp-menu-d{top:24px;right:29px}}
+body.lp-menu-acik .lp-menu-d{color:#f4efe6}
+.lp-menu-d svg{width:22px;height:22px}
+#lp-panel{position:fixed;inset:0;z-index:7;background:rgba(13,13,12,.97);--yazi:#f4efe6;--soluk:#a8a297;--cizgi:rgba(244,239,230,.14);color:var(--yazi);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 68px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+#lp-panel[hidden]{display:none}
+#lp-panel h2{margin:0;font:700 28px/1.1 var(--font);letter-spacing:-.01em}
+.lp-panel-ust{position:fixed;left:0;right:0;top:0;z-index:7;display:flex;align-items:center;min-height:44px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:var(--zemin)}
+@media (min-width:992px){.lp-panel-ust{padding:24px 40px 12px}}
+#lp-panel{scrollbar-width:none;outline:none}
+#lp-panel>*:not(.lp-panel-ust){max-width:680px;margin-left:auto;margin-right:auto}
+body.lp-menu-acik{overflow:hidden}
+#lp-panel h3{margin:24px 0 8px;font-size:13px;font-weight:600;color:var(--soluk)}
+#lp-panel p{margin:8px 0 0;color:var(--soluk);font-size:14px;line-height:1.4}
+.lp-git{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--cizgi)}
+.lp-git a,.lp-git button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:0;border-bottom:1px solid var(--cizgi);background:transparent;padding:0;color:var(--yazi);text-decoration:none;font:600 17px var(--font);text-align:left;cursor:pointer}
+.lp-git a::after,.lp-git button::after{content:"→";color:var(--soluk);font-weight:400}
+#lp-panel .lp-yasal{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 16px;font-size:13px;line-height:normal}
+#lp-panel .lp-yasal a{display:inline-flex;align-items:center;min-height:44px;color:var(--soluk)}
+.lp-aday-k{display:flex;flex-wrap:wrap;gap:8px}
+.lp-aday-k button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--yazi);font:500 14px var(--font);cursor:pointer}
+.lp-aday-k button[aria-pressed=true]{background:var(--yazi);color:var(--zemin)}
+
+.sb-bas h1.lp-birim{margin:2px 0 0;font-size:15px;font-weight:600;letter-spacing:normal;text-transform:none;color:var(--yazi);line-height:normal}
+.lp-ust{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.lp-baslik{display:block;margin:6px 0 0;font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-.03em;text-shadow:0 0 28px rgba(92,158,255,.35)}
+.lp-birim{display:block;font-size:15px;font-weight:600;margin-top:2px}
+.lp-bag{display:block;font-size:13px;color:var(--soluk);margin-top:4px;font-variant-numeric:tabular-nums}
+.lp-cta{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 16px;border-radius:999px;border:1px solid var(--yazi);background:var(--yazi);color:var(--zemin);position:relative;z-index:1;
+  font:600 15px var(--font);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.lp-satir .sb-i{background:var(--mavi)}
+.sb-ipucu a{color:inherit;display:inline-flex;align-items:center;min-height:44px;margin:-15px 0}
+.lp-lejant{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:14px}
+.lp-lejant li{display:flex;align-items:center;gap:8px}
+.lp-lejant i{width:8px;height:8px;border-radius:50%;flex:none}
+.lp-lejant b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+.lp-teklif h3{margin:0 0 6px;color:var(--yazi)}
+.lp-teklif p{margin:0;font-size:15px;line-height:1.5;color:var(--soluk)}
+.lp-teklif small{display:block;margin-top:6px;font-size:13px;color:var(--soluk)}
+.lp-liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.lp-liste a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);color:var(--yazi);font:500 14px var(--font);text-decoration:none}
+.lp-yasal{margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--soluk)}
+.lp-yasal a{display:inline-flex;align-items:center;min-height:44px}
+@media (min-width:992px){
+  .lp-baslik{font-size:84px}
+  .sb-hud{padding:24px 40px 32px}
+  .sb-bas{margin-top:48px;max-width:420px}
+  #sb-sayi{font-size:84px}
+  #sb-alt{font-size:17px;max-width:380px}
+  .sb-alt-blok{max-width:460px}
+  .sb-kart{left:auto;right:40px;bottom:32px;width:400px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* deneme: tuş köşesi iPhone kasası gibi (sürekli eğri; desteklemeyen tarayıcıda 14 px yuvarlak) */
+.lp-cta{border-radius:14px}
+@supports (corner-shape:squircle){.lp-cta{border-radius:22px;corner-shape:squircle}}
+</style>
+<script>(function(){if(/[?&]gom=1/.test(location.search)){document.documentElement.classList.add("gom");if(/[?&]kip=serit/.test(location.search))document.documentElement.classList.add("serit");var b=document.createElement("base");b.target="_top";document.head.appendChild(b);}})();</script>
+<style>/* gömme kipi (site sayfalarında iframe): yalnız sahne + sayaçlar; bağlar üst pencerede açılır */html.gom,html.gom body{background:#04060c}html.gom .sb-oku,html.gom .sb-marka,html.gom .sb-ipucu,html.gom .sb-tekrar-s,html.gom .sb-cubuk{display:none!important}html.gom .sb-sahne{height:100vh;min-height:0}@media (max-width:640px){html.gom #sb-alt,html.gom #sb-bag{display:none!important}html.gom #sb-sayi{font-size:44px!important;line-height:1!important}html.gom .sb-hud{padding:14px!important}html.gom .sb-satirlar{font-size:12px!important;line-height:1.35!important}html.gom .sb-durum{font-size:12px!important}}html.gom .sb-kart{top:auto!important;bottom:10px!important;left:10px!important;right:10px!important;width:auto!important;max-height:52%!important;overflow:auto!important;padding:12px 14px!important;font-size:13px!important}html.gom .sb-kart h2{font-size:17px!important}/* rol kipi (log sayfası): genel sayaçlar gizli, beyin + o robotun kartı */html.gom.rol .sb-satirlar,html.gom.rol .sb-bas{display:none!important}/* ön kare: ilk canlı kare çizilene dek iframe saydam, üst sayfadaki gerçek sahne karesi görünür */html.gom:not(.cizildi),html.gom:not(.cizildi) body,html.gom:not(.cizildi) .sb-sahne{background:transparent!important}html.gom:not(.cizildi) #sb-tuval{opacity:0}html.gom .sb-kart{background:rgba(10,12,20,.96)!important}html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-alt-blok,html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-satirlar,html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-bas{visibility:hidden!important}html.gom .sb-durum{white-space:normal!important;max-width:100%!important}/* şerit kipi (ana sayfa mobil hero): yalnız durum (üst) + sayı·birim (alt, tek satır); beyin ortada */@media (max-width:640px){html.gom.serit .sb-alt-blok,html.gom.serit #sb-alt,html.gom.serit #sb-bag,html.gom.serit .sb-bas h1{display:none!important}html.gom.serit .sb-bas{position:absolute!important;left:14px;bottom:10px;display:flex!important;align-items:baseline;gap:6px;margin:0!important}html.gom.serit #sb-sayi{font-size:22px!important;line-height:1!important}html.gom.serit #sb-birim{font-size:12px!important}}html.gom.rol .sb-kart{max-height:46%!important;background:rgba(10,12,20,.94)!important}html.gom.rol #sb-kart-kosu-son{display:none!important}</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Ne kadar tutar?", "acceptedAnswer": {"@type": "Answer", "text": "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir."}}, {"@type": "Question", "name": "Ne kadar sürer?", "acceptedAnswer": {"@type": "Answer", "text": "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır."}}, {"@type": "Question", "name": "Ölçülmüş bir iş ortağı örneği var mı?", "acceptedAnswer": {"@type": "Answer", "text": "Evet: adı gizli bir danışmanlık firması, taban 0/6 (22 Eylül 2026); sonrası henüz ölçülmedi. İş ortağı sonucu henüz yok."}}, {"@type": "Question", "name": "Garanti veriyor musunuz?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır, sonuç garantisi verilmez."}}, {"@type": "Question", "name": "Hangi yapay zekâyı kullanıyorsunuz?", "acceptedAnswer": {"@type": "Answer", "text": "Ölçüm, soruyu soran kişinin kullandığı yapay zekâ motorlarında yapılır; motorların adı ölçüm tablosunda yazar."}}, {"@type": "Question", "name": "Sitemin şifresini verecek miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın."}}, {"@type": "Question", "name": "Ödemeyi nasıl yaparım?", "acceptedAnswer": {"@type": "Answer", "text": "E-fatura ve banka havalesiyle; kart bilgisi alınmaz."}}, {"@type": "Question", "name": "Aboneliği nasıl iptal ederim?", "acceptedAnswer": {"@type": "Answer", "text": "E-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır."}}, {"@type": "Question", "name": "Beni arayıp sıkıştırır mısınız?", "acceptedAnswer": {"@type": "Answer", "text": "Bir kez aranırsın."}}, {"@type": "Question", "name": "Yaptığınız işin kanıtı nerede?", "acceptedAnswer": {"@type": "Answer", "text": "İş ortağı sonucu henüz sıfır. Robotların yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla hareket defterinde duruyor; geçmeyenler de listede."}}]}</script>
+</head>
+<body>
+<main>
+<section class="sb-sahne" aria-label="Recla Beyni">
+  <canvas id="sb-tuval" tabindex="0" aria-label="Recla Beyni: robotların son 7 gündeki hareketleri, nokta bulutu. Robot listesi aşağıda."></canvas>
+  <p class="sb-yok" id="sb-yok" hidden>WebGL2 ya da WebGPU yok · sahne çizilemedi; sayılar aşağıda.</p>
+  <div class="sb-hud" id="sb-hud">
+    <div>
+      <div class="sb-ust">
+        <a class="sb-marka" href="/" aria-label="Recla"><img src="/icon.svg" alt="" width="28" height="28"></a>
+        
+      </div>
+      <div class="sb-bas">
+        <h1 class="lp-ust">Müşterin seni arıyor</h1>
+        <span class="lp-baslik" aria-hidden="true">Kim?</span>
+        <p class="lp-birim" style="margin:2px 0 0">Seni arayana senin yerine kim çıkıyor?</p>
+        <span class="lp-bag" id="lp-bag">Recla Beyni · kayıtlar okunuyor…</span>
+        <p id="lp-alt" style="margin:8px 0 0;font-size:15px;line-height:1.4;color:var(--soluk);max-width:300px">Google'da ve yapay zekâ cevabında nerede durduğunu gör.</p>
+        <div class="lp-tut"><span id="sb-sayi">—</span><span id="sb-birim">hareket · son 7 gün</span><span id="sb-bag"></span><p id="sb-alt"></p></div>
+      </div>
+    </div>
+    <div class="sb-alt-blok">
+      <div>
+        <div class="sb-tekrar-s"><div class="sb-tekrar lp-yerler">Süre · on beş dakika</div><a class="lp-cta" href="/teshis">Ücretsiz teşhisi başlat</a></div>
+        <div class="lp-tut"><div id="sb-tekrar-y"></div><button type="button" id="sb-tekrar-d" hidden></button></div>
+        <div class="sb-cubuk"><div id="sb-tekrar-c"></div></div>
+      </div>
+      <div class="sb-satirlar">
+        <div><span class="sb-i" style="background:var(--mavi)"></span><b>Son 60 dk</b> · <span id="sb-son60">—</span></div>
+        <div id="sb-kapi"><span class="sb-i"></span><b>Onay kapısı</b> · sen onaylamadan gitmez <span id="sb-kapi-son"></span></div>
+        <div id="sb-para" data-yandi="0"><span class="sb-i"></span><b>MONEY IN</b> · <span id="sb-para-y">—</span></div>
+      </div>
+      <div class="sb-ipucu">bir robota dokun: adı ve son hareketi · sürükle: döndür</div>
+    </div>
+  </div>
+  <div class="sb-kart" id="sb-kart" hidden role="dialog" aria-labelledby="sb-kart-ad">
+    <div class="sb-kart-ust"><h2 id="sb-kart-ad"></h2><button type="button" id="sb-kart-kapat" aria-label="Kapat">×</button></div>
+    <p id="sb-kart-kosu"></p>
+    <p id="sb-kart-canli"></p>
+    <p id="sb-kart-kosu-son"></p>
+    <a id="sb-kart-iz" href="#" hidden>Kaynak İzi <span></span></a>
+  </div>
+</section>
+</main>
+<button type="button" class="lp-menu-d" id="lp-menu-d" aria-label="Menü" aria-expanded="false" aria-controls="lp-panel"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button>
+<nav id="lp-panel" hidden aria-label="Menü" tabindex="-1">
+  <h2>Recla</h2>
+  <p class="lp-panel-cip"><a class="sb-durum lp-durum-bag" id="sb-durum" data-hal="yukleniyor" href="/prototip/fabrika" aria-label="Recla Fabrikası: canlı hat"><i></i><span id="sb-durum-y" role="status">kayıtlar okunuyor…</span><b aria-hidden="true">›</b></a></p>
+  <p>Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.</p>
+  <ul class="lp-git"><li><a href="/teshis">Ücretsiz teşhisi başlat</a></li><li><a href="/app">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots">Robotlar</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim">İletişim</a></li><li><a href="/yatirimci">Recla'ya yatırım</a></li><li><a href="/geo">GEO robotu</a></li></ul>
+  <h3>Nasıl başlanır</h3>
+  <div class="lp-kart"><h3>Müşteri Kaçağı Teşhisi</h3><p>Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. <code class="k">y7Od6Ha0</code> <code class="k">Bodmxk4H</code></p><p>Süre · on beş dakika · <a href="/vaka/zincir" style="color:inherit">Vakayı gör</a></p></div>
+  <div class="lp-kart"><h3>Otuz Günlük İlk Proje</h3><p>Parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme. <code class="k">y4NFj4Nv</code> <code class="k">IcFneFCE</code></p><p>Süre · Otuz Günlük · <a href="/vaka/danismanlik-gorunurluk" style="color:inherit">Vakayı gör</a></p></div>
+  <h2 class="lp-k2">Bir teşhisin çıktısı</h2>
+  <ul class="lp-cikti"><li><span>6 soru</span><b>0 anılma</b></li><li><span>191 kaynak sayfa</span><b>0'ı firmanın</b></li><li><span>2. sıra</span><b>adıyla aramada</b></li></ul>
+  <p>22 Eylül 2026'da ölçüldü. Sonrası henüz ölçülmedi. · <a href="/vaka/zincir" style="color:inherit">Vakayı gör</a></p>
+  <h2 class="lp-k2">Sık sorulan sorular</h2>
+  <details><summary>Ne kadar tutar?</summary><div class="cevap"><p>Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. <code class="k" id="k-01M1A5A5-1">01M1A5A5</code> <code class="k" id="k-vnigEOnG-1">vnigEOnG</code> <code class="k" id="k-y7Od6Ha0-1">y7Od6Ha0</code></p><p><a href="/vaka/zincir">Recla'nın vakası: kendi zinciri →</a></p></div></details>
+  <details><summary>Ne kadar sürer?</summary><div class="cevap"><p>Teşhis on beş dakika. Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.</p></div></details>
+  <details><summary>Ölçülmüş bir iş ortağı örneği var mı?</summary><div class="cevap"><p>Evet: adı gizli bir danışmanlık firması, taban 0/6 (22 Eylül 2026); sonrası henüz ölçülmedi. İş ortağı sonucu henüz yok. <code class="k" id="k-UlyZHxIs-1">UlyZHxIs</code></p><p><a href="/vaka/danismanlik-gorunurluk">Vakayı gör →</a></p></div></details>
+  <details><summary>Garanti veriyor musunuz?</summary><div class="cevap"><p>Hayır, sonuç garantisi verilmez. <code class="k" id="k-NYO8E9eD-1">NYO8E9eD</code></p></div></details>
+  <details><summary>Hangi yapay zekâyı kullanıyorsunuz?</summary><div class="cevap"><p>Ölçüm, soruyu soran kişinin kullandığı yapay zekâ motorlarında yapılır; motorların adı ölçüm tablosunda yazar. <code class="k" id="k-oAsDFGO7-1">oAsDFGO7</code></p></div></details>
+  <details><summary>Sitemin şifresini verecek miyim?</summary><div class="cevap"><p>Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın.</p></div></details>
+  <details><summary>Ödemeyi nasıl yaparım?</summary><div class="cevap"><p>E-fatura ve banka havalesiyle; kart bilgisi alınmaz.</p></div></details>
+  <details><summary>Aboneliği nasıl iptal ederim?</summary><div class="cevap"><p>E-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.</p></div></details>
+  <details><summary>Beni arayıp sıkıştırır mısınız?</summary><div class="cevap"><p>Bir kez aranırsın. <code class="k" id="k-JyW8M2wX-1">JyW8M2wX</code> <code class="k" id="k-xStRR0oy-1">xStRR0oy</code></p></div></details>
+  <details><summary>Yaptığınız işin kanıtı nerede?</summary><div class="cevap"><p>İş ortağı sonucu henüz sıfır. Robotların yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla hareket defterinde duruyor; geçmeyenler de listede. <code class="k" id="k-XJUqWH34-1">XJUqWH34</code> <code class="k" id="k-a0GjG6td-1">a0GjG6td</code></p><p><a href="/robots/hareket">Robotların hareket defteri</a></p></div></details>
+  <p><a href="/sss" style="color:inherit">Bütün sorular →</a></p>
+  <h3>Yasal</h3>
+  <ul class="lp-yasal"><li><a href="/kosullar">Koşullar ve iade</a></li><li><a href="/gizlilik">Gizlilik</a></li><li><a href="/kvkk">KVKK</a></li><li><a href="/kvkk#cerezler">Çerez tercihi</a></li></ul>
+  <p style="font-size:12px">Recla · hello@recla.app · PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Küçükçekmece/İSTANBUL</p>
+  <p class="lp-guncel">Son güncelleme: 13 Ekim 2026</p>
+  <div class="lp-tut"><span id="sb-liste-b"></span><ul id="sb-lejant"></ul><ul id="sb-liste"></ul><ul id="sb-kaynak"></ul><div id="sb-cizici"></div>
+</nav>
+<script src="/assets/sahne-beyin/sahne.js" defer></script>
+<script>(function(){var a=document.getElementById("sb-sayi"),b=document.getElementById("sb-bag"),h=document.getElementById("lp-bag");function y(){var n=(a.textContent||"").trim();if(!n||n==="—")return;h.textContent="Recla Beyni · "+n+" hareket · son 7 gün";}new MutationObserver(y).observe(a,{childList:true,characterData:true,subtree:true});new MutationObserver(y).observe(b,{childList:true,characterData:true,subtree:true});})();</script>
+<script id="lp-aday" type="application/json">[{"id": "A1", "durum": "kanıtlı", "f": {"h1": "6 soruda 0 anılma", "ozet": ["6 soru", "0 anılma", "191 kaynak sayfa", "2. sıra adıyla"], "ozet2": "22 Eylül teşhisi: yapay zekâ 6 soruda firma adı saydı, ölçülen firmayı saymadı.", "tus": "İşletme profilini aç"}, "b": {"ust": "22 EYLÜL · BİR TEŞHİS", "buyuk": "0/6", "birim": "soruda yapay zekâ cevabında anılma", "aciklama": "191 kaynak sayfa okundu; biri bile firmanın değildi.", "tus": "İşletme profilini aç"}}, {"id": "A2", "durum": "insider bekler", "f": {"h1": "Bilmeyen bulamıyor", "ozet": ["2. sıra adıyla", "0/6 soruda", "191 kaynak sayfa", "0'ı firmanın"], "ozet2": "Bir firmada ölçüldü: adını yazan siteyi 2. sırada buldu, adı bilmeyen hiç bulamadı.", "tus": "İşletme profilini aç"}, "b": {"ust": "ADINI BİLMEYEN SORUNCA", "buyuk": "0/6", "birim": "yapay zekâ cevabında firmanın adı", "aciklama": "Adıyla aramada site 2. sırada. Sorun bulunmak değil.", "tus": "İşletme profilini aç"}}, {"id": "A3", "durum": "kanıtlı", "f": {"h1": "Aramada 2., cevapta 0", "ozet": ["2. sıra aramada", "0/6 cevapta", "3 yapay zekâ", "191 kaynak sayfa"], "ozet2": "Google'da üst sıra yetti mi? Bir firma adıyla 2. sıradaydı, 3 yapay zekâda 0/6.", "tus": "İşletme profilini aç"}, "b": {"ust": "ARAMADA VAR, CEVAPTA YOK", "buyuk": "2. → 0", "birim": "arama sırası → yapay zekâda adı", "aciklama": "22 Eylül'de bir firmada ölçüldü: 3 yapay zekâ, 6 soru.", "tus": "İşletme profilini aç"}}, {"id": "A4", "durum": "insider bekler", "f": {"h1": "Görünürlüğün ne kadar?", "ozet": ["6 soru sorulur", "3 yapay zekâya", "18 sayfa okunur", "6 rakiple kıyas"], "ozet2": "ChatGPT gibi yapay zekâ cevaplarında adının geçip geçmediği sayıyla yazılır.", "tus": "İşletme profilini aç"}, "b": {"ust": "GÖRÜNÜRLÜK TEŞHİSİ", "buyuk": "6", "birim": "soru, 3 yapay zekâya aynı biçimde", "aciklama": "Ölçülen bir firmada sonuç 0/6. Seninki ölçülmeden bilinmez.", "tus": "İşletme profilini aç"}}, {"id": "A5", "durum": "insider bekler", "f": {"h1": "ChatGPT kimi öneriyor?", "ozet": ["6/6 cevapta firma", "0 kez bu firma", "191 kaynak sayfa", "0'ı firmanın"], "ozet2": "22 Eylül teşhisi: cevaplar 6 soruda firma saydı; ölçülen firma o listede 0 kez.", "tus": "İşletme profilini aç"}, "b": {"ust": "YAPAY ZEKÂ KİMİ SAYIYOR", "buyuk": "6/6", "birim": "soruda cevap başka firmaları saydı", "aciklama": "Ölçülen firma bu adların arasında 0 kez geçti.", "tus": "İşletme profilini aç"}}, {"id": "A6", "durum": "insider bekler", "f": {"h1": "Önce ölç, sonra kur", "ozet": ["0/6 taban", "6 soruya 6 sayfa", "6 soru yeniden", "1 önce/sonra"], "ozet2": "Her soruya bir sayfa kurulur, aynı 6 soru yeniden sorulur. Garanti değil, ölçüdür.", "tus": "İşletme profilini aç"}, "b": {"ust": "ÖNCE ÖLÇÜ, SONRA KURULUM", "buyuk": "0/6", "birim": "bugünkü taban: 6 soruda anılma", "aciklama": "Her soruya sayfa kurulur, aynı 6 soru yeniden sorulur.", "tus": "İşletme profilini aç"}}]</script>
+<script>(function(){var A=JSON.parse(document.getElementById("lp-aday").textContent),ilk={},K=document.documentElement;
+function $(s){return document.querySelector(s)}
+function yaz(el,t,k){if(!el)return;if(!(k in ilk))ilk[k]=el.innerHTML;el.innerHTML=t==null?ilk[k]:t}
+function bol(t){var m=String(t).match(/^(\S+)\s*(.*)$/);return m?"<b>"+m[1]+"</b> "+m[2]:t}
+function esc(t){return String(t).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function uygula(id){var a=null;A.forEach(function(x){if(x.id===id)a=x});
+ if(K.dataset.sablon==="fabrika"){var f=a&&a.f;yaz($("header.ust h1"),f?esc(f.h1):null,"h1");
+  var s=document.querySelectorAll("header.ust .ozet:not(.yur) > span");for(var i=0;i<s.length;i++){var ic=s[i].querySelector("i");yaz(s[i],f?(ic?ic.outerHTML:"")+bol(esc(f.ozet[i]||"")):null,"oz"+i)}
+  yaz($("header.ust .ozet.yur"),f?esc(f.ozet2):null,"oz2");yaz($(".lp-cta"),f?esc(f.tus)+" →":null,"tus");}
+ else{var b=a&&a.b;yaz($(".lp-ust"),b?esc(b.ust):null,"ust");yaz($(".lp-baslik"),b?esc(b.buyuk):null,"buyuk");yaz($("h1.lp-birim"),b?esc(b.birim):null,"birim");yaz($("#lp-alt"),b?esc(b.aciklama):null,"acik");yaz($(".lp-cta"),b?esc(b.tus):null,"tus");}
+ document.querySelectorAll("[data-aday]").forEach(function(d){d.setAttribute("aria-pressed",d.dataset.aday===(id||"0")?"true":"false")});
+ try{var u=new URL(location.href);id?u.searchParams.set("a",id):u.searchParams.delete("a");history.replaceState(null,"",u)}catch(e){}}
+var sec=document.getElementById("lp-adaylar");if(sec){var h='<button type="button" data-aday="0">Bugünkü</button>';A.forEach(function(x){h+='<button type="button" data-aday="'+x.id+'">'+x.id+(x.durum==="kanıtlı"?" · kanıtlı":"")+'</button>'});sec.innerHTML=h;
+ sec.addEventListener("click",function(e){var d=e.target.closest("[data-aday]");if(d)uygula(d.dataset.aday==="0"?null:d.dataset.aday)})}
+uygula(new URLSearchParams(location.search).get("a"));window.lpAday=uygula;})();</script>
+<script>(function(){var d=document.getElementById("lp-menu-d"),p=document.getElementById("lp-panel"),ac='<path d="M2 5h14M2 9h14M2 13h14"/>',kp='<path d="M4 4l10 10M14 4L4 14"/>';
+function k(a){p.hidden=!a;document.body.classList.toggle("lp-menu-acik",a);if(a){p.focus({preventScroll:true});}d.setAttribute("aria-expanded",a?"true":"false");d.setAttribute("aria-label",a?"Kapat":"Menü");d.querySelector("svg").innerHTML=a?kp:ac;}
+d.addEventListener("click",function(){k(p.hidden)});addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){k(false);d.focus()}});p.addEventListener("click",function(e){if(e.target.closest("a"))k(false)});window.lpMenu=k;})();</script>
+<script>(function(){var q=new URLSearchParams(location.search),u=q.get("ust"),l=q.get("sol"),a=document.querySelector(".lp-ust"),b=document.querySelector(".sb-tekrar-s .sb-tekrar");if(u&&a)a.textContent=u;if(l&&b)b.textContent=l;})();</script>
+</body>
+</html>

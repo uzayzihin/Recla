@@ -120,13 +120,23 @@ test('teshis-formu + insider-test: bildirim gönderen adresi sabit sistem@bildir
   assert.ok(!JSON.stringify(oku('mail-outbound.json')).includes('bildirim.recla.app'), 'Mail Outbound eski yolda kalır');
 });
 
-test('cal-booking.json: paylaşılan anahtar kapısı, tek Postgres, Respond ile biter', () => {
+// 13 Eki (S3 huni onarımı): depo, canlıdaki E6 sürümüne geçti (plan-anlik/20261012-E6 §5/§8, canlıda imza doğrulandı):
+// paylaşılan anahtar ($env CAL_WEBHOOK_SECRET, canlıda $env kapalı → her çağrı reddediliyordu) yerine Cal.com'un kendi
+// X-Cal-Signature-256 imzası; sır n8n credential'ında (Crypto düğümü), Kapı sabit zamanlı karşılaştırır.
+test('cal-booking.json: Cal.com imza kapısı (credential HMAC), tek Postgres, Respond ile biter', () => {
   const d = oku('cal-booking.json');
   const wh = d.nodes.find((n) => n.type === 'n8n-nodes-base.webhook');
   assert.equal(wh.parameters.path, 'cal-booking');
+  const imza = d.nodes.find((n) => n.type === 'n8n-nodes-base.crypto');
+  assert.equal(imza.parameters.action, 'hmac'); assert.equal(imza.parameters.type, 'SHA256');
+  assert.ok(imza.credentials && imza.credentials.crypto, 'sır credential\'da');
+  assert.equal(d.connections[wh.name].main[0][0].node, imza.name, 'webhook → imza');
   const kapi = d.nodes.find((n) => n.name.startsWith('Kapı'));
-  assert.ok(kapi.parameters.jsCode.includes('CAL_WEBHOOK_SECRET'));
-  assert.ok(kapi.parameters.jsCode.includes("red('secret_not_configured', 500)"));
+  assert.equal(d.connections[imza.name].main[0][0].node, kapi.name, 'imza → kapı');
+  assert.ok(kapi.parameters.jsCode.includes("h['x-cal-signature-256']"));
+  assert.ok(kapi.parameters.jsCode.includes("red('signature_not_computed', 500)"));
+  assert.ok(kapi.parameters.jsCode.includes('fark |='), 'sabit zamanlı karşılaştırma');
+  assert.ok(!/\$env\./.test(kapi.parameters.jsCode), '$env okuması yok');
   assert.ok(kapi.parameters.jsCode.includes('BOOKING_CANCELLED'));
   const pg = d.nodes.filter((n) => n.type === 'n8n-nodes-base.postgres');
   assert.equal(pg.length, 1);
