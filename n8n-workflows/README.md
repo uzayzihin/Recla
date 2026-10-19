@@ -133,6 +133,7 @@ döngüleri bağlantı grafiğinden bulur (geri bağlantı · kendini çağırma
 - **Tek kod (KİKS §DO1 · §CQ2 · §CQ7):** akışta sabit adres, tablo kimliği, makine yolu ve anahtar değeri 0; A294'ün sayfa listesi iş ortağının kimlik kartından okunur (Recla'nın satırları depoda değil). Denetçi kırmızı örnekle sınar.
 - **İzinli ağ (§DO1 · §CG3):** HTTP düğümü yalnız `www.googleapis.com` (PageSpeed, SWP #11 yolu); Google arama sayfası robotla 0 (SWP §4). Model çağrısı credential'lı model düğümünden.
 - **Gönderim 0:** üç akışta da e-posta/webhook teslim düğümü yok; rapor akışın çıktısında kalır. Denetçi ileti düğümünü ve GET dışı HTTP isteğini RET eder.
+- **AÇILIŞ ÖN ŞARTI: form tetiği kimlik doğrulaması** (n8n Form/Webhook auth, iş ortağının kendi credential'ı) bağlanmadan A325 ve A326 açılmaz. Bu PR'da akışlar PASİF ve credential 0; denetçi açık + kimlik doğrulamasız tetiği RET eder (`test/s-donguler.test.mjs`).
 - **A326 okuma sınırı:** tablo 500 satıra dayanırsa kesik okuma sayılır, model çağrısından önce DUR (cevap doğrulanamaz).
 - **Kullanıcı bağlar:** `Anthropic API (iş ortağının anahtarı)` (A325 · A326 model düğümü) · `PageSpeed Insights API (X-Goog-Api-Key)`
   (A294, httpHeaderAuth, başlık `X-Goog-Api-Key`; anahtar adreste 0 — SWP #11 ile aynı yol; Google Cloud Console → PageSpeed Insights API

@@ -150,6 +150,18 @@ export function donguDenetle(wf) {
       if (/key=|[?&]key\b/.test(String(n.parameters?.url ?? '')) || qAd.some((q) => /^(key|api_?key)$/.test(q))) kusurlar.push(`${n.name}: anahtar adreste (başlık credential'ı olmalı)`);
     }
   }
+  // Yeniden deneme tavanı (README S tablosu: "yeniden deneme 0"): HTTP düğümünde retryOnFail ve maxTries > 1 yok
+  for (const n of wf.nodes) {
+    if (n.type !== 'n8n-nodes-base.httpRequest') continue;
+    if (n.retryOnFail) kusurlar.push(`${n.name}: yeniden deneme 0 olmalı (retryOnFail açık, maxTries ${n.maxTries ?? 3})`);
+    else if (n.maxTries !== undefined && n.maxTries > 1) kusurlar.push(`${n.name}: yeniden deneme 0 olmalı (maxTries ${n.maxTries})`);
+  }
+  // AÇILIŞ ÖN ŞARTI: dışarıdan çağrılabilen tetik (Form · Webhook) kimlik doğrulamasız ise akış açık olamaz
+  for (const n of wf.nodes) {
+    if (!/\.(formTrigger|webhook)$/.test(n.type)) continue;
+    const auth = n.parameters?.authentication;
+    if ((!auth || auth === 'none') && wf.active !== false) kusurlar.push(`${n.name}: AÇILIŞ ÖN ŞARTI — tetik kimlik doğrulamasız, akış açık olamaz`);
+  }
   if (wf.active !== false) kusurlar.push(`active = ${JSON.stringify(wf.active)} (PASİF içe aktarma: false olmalı)`);
   const sure = wf.settings?.executionTimeout;
   if (!(Number.isInteger(sure) && sure >= 1 && sure <= SURE_UST)) kusurlar.push(`settings.executionTimeout = ${sure} (1..${SURE_UST} sn olmalı)`);

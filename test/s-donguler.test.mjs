@@ -113,6 +113,70 @@ kirmizi('A294 done çıkışı döngüye bağlı (durma yok)', 's-speed-monitor.
 kirmizi('A294 AKTİF zamanlayıcı', 's-speed-monitor.json', (wf) => { wf.active = true; }, /active = true/);
 kirmizi('A294 süre sınırı yok', 's-speed-monitor.json', (wf) => { delete wf.settings.executionTimeout; }, /executionTimeout/);
 
+// ── 1b · README'deki tavan iddiası = akışın kendisi (denetçi #187 B1: maxTries 2→10 mutantı yeşil kalıyordu) ──
+import fs from 'node:fs';
+import path from 'node:path';
+const README = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'n8n-workflows', 'README.md'), 'utf8');
+const readmeSatir = (f) => README.split('\n').find((l) => l.startsWith(`| \`${f}\``)) || '';
+const setDeger = (wf, alan) => wf.nodes.flatMap((n) => n.parameters?.assignments?.assignments || []).find((a) => a.name === alan)?.value;
+function tavanIddiasi(f, wf) {
+  const s = readmeSatir(f);
+  const fark = [];
+  if (!s) return ['README satırı yok'];
+  const m1 = s.match(/`tavan_tur` (\d+)/); if (m1 && setDeger(wf, 'tavan_tur') !== Number(m1[1])) fark.push(`tavan_tur README ${m1[1]} ≠ akış ${setDeger(wf, 'tavan_tur')}`);
+  const m2 = s.match(/`max_deneme` (\d+)/); if (m2 && setDeger(wf, 'max_deneme') !== Number(m2[1])) fark.push(`max_deneme README ${m2[1]} ≠ akış ${setDeger(wf, 'max_deneme')}`);
+  const m3 = s.match(/`Limit` (\d+)/); const lim = wf.nodes.find((n) => n.type === 'n8n-nodes-base.limit');
+  if (m3 && lim?.parameters?.maxItems !== Number(m3[1])) fark.push(`Limit README ${m3[1]} ≠ akış ${lim?.parameters?.maxItems}`);
+  if (/yeniden deneme 0/.test(s)) for (const n of wf.nodes.filter((x) => x.type === 'n8n-nodes-base.httpRequest')) {
+    if (n.retryOnFail || (n.maxTries ?? 1) > 1) fark.push(`${n.name}: README 'yeniden deneme 0', akış retryOnFail=${!!n.retryOnFail} maxTries=${n.maxTries}`);
+  }
+  if (!m1 && !m2 && !m3) fark.push('README satırında ölçülebilir tavan yok');
+  return fark;
+}
+for (const f of DOSYA) {
+  test(`${f}: README'deki tavan iddiası akışla aynı`, () => assert.deepEqual(tavanIddiasi(f, oku(f)), []));
+}
+test('kırmızı örnek · A294 maxTries 2→10 (retryOnFail açık) → README iddiası + denetçi RET', () => {
+  const wf = kopya(oku('s-speed-monitor.json'));
+  Object.assign(dugum(wf, 'PageSpeed Insights'), { retryOnFail: true, maxTries: 10 });
+  assert.ok(tavanIddiasi('s-speed-monitor.json', wf).some((x) => /yeniden deneme 0/.test(x)));
+  assert.ok(donguDenetle(wf).kusurlar.some((k) => /yeniden deneme 0 olmalı/.test(k)));
+});
+test('kırmızı örnek · A294 yalnız maxTries 10 (retryOnFail kapalı) → denetçi RET', () => {
+  const wf = kopya(oku('s-speed-monitor.json'));
+  dugum(wf, 'PageSpeed Insights').maxTries = 10;
+  assert.ok(donguDenetle(wf).kusurlar.some((k) => /maxTries 10/.test(k)));
+});
+test('kırmızı örnek · README tavan_tur 3, akış 4 → RET', () => {
+  const wf = kopya(oku('s-seo-title-outline.json'));
+  dugum(wf, 'Config - Scoring Weights').parameters.assignments.assignments.find((x) => x.name === 'tavan_tur').value = 4;
+  assert.deepEqual(tavanIddiasi('s-seo-title-outline.json', wf), ['tavan_tur README 3 ≠ akış 4']);
+});
+
+// ── 1c · AÇILIŞ ÖN ŞARTI: form tetiği kimlik doğrulaması (denetçi #187 B3) ───────────────────────────
+test('A325 · A326: form tetiği kimlik doğrulamasız → akış active:false (açılış ön şartı README\'de)', () => {
+  for (const f of ['s-seo-title-outline.json', 's-fix-until-green.json']) {
+    const wf = oku(f);
+    const tetik = wf.nodes.filter((n) => n.type === 'n8n-nodes-base.formTrigger');
+    assert.ok(tetik.length >= 1, `${f}: form tetiği yok`);
+    for (const n of tetik) if (!n.parameters.authentication || n.parameters.authentication === 'none') assert.equal(wf.active, false, `${f}: auth'suz tetik + açık akış`);
+  }
+  assert.match(README, /AÇILIŞ ÖN ŞARTI: form tetiği kimlik doğrulaması/);
+});
+test('kırmızı örnek · A325 açık + form tetiği auth\'suz → AÇILIŞ ÖN ŞARTI RET', () => {
+  const wf = kopya(oku('s-seo-title-outline.json'));
+  wf.active = true;
+  assert.ok(donguDenetle(wf).kusurlar.some((k) => /SEO Input Form: AÇILIŞ ÖN ŞARTI/.test(k)));
+});
+test('yeşil örnek · A326 açık + form tetiği basicAuth → AÇILIŞ ÖN ŞARTI kusuru yok (yalnız active kusuru)', () => {
+  const wf = kopya(oku('s-fix-until-green.json'));
+  wf.active = true;
+  dugum(wf, 'Form: Soru').parameters.authentication = 'basicAuth';
+  const k = donguDenetle(wf).kusurlar;
+  assert.ok(!k.some((x) => /AÇILIŞ ÖN ŞARTI/.test(x)));
+  assert.ok(k.some((x) => /active = true/.test(x)));
+});
+
 // ── 2 · kuru koşu: A325 ───────────────────────────────────────────────────────────────────────────
 const FORM = { 'Anahtar kelime / konu': 'diş kliniği randevu otomasyonu', 'Hedef kitle': 'İstanbul diş klinikleri', 'Arama niyeti': 'bilgi', 'Başlık varyant sayısı': 3 };
 const seoCevap = (puanlar) => JSON.stringify({
