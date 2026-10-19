@@ -118,10 +118,10 @@ test('EC2 kırmızı: «Adaylar» RET · «Müşteriler» GEÇER · lead / segme
   assert.ok(kabukSuz(h.replace('Recla\'dan müşteri iste', 'Recla\'dan aday iste')).ret.length >= 1, 'aria-label içindeki aday yakalanmadı');
   // denetçi #202 r2: virgüllü liste · parantez · dizge içi liste · büyük harfle başlayan "nokta + sözcük" metindir (mutant 9/9)
   for (const x of ['Sohbet, aday, sistem', '(aday)', '<p>Bugün: müşteri, lead, mesaj</p>', 'lead.Sayılarla', 'lead', 'Hangi aday?', 'lead = yeni']) assert.ok(kok(x) >= 1, `${x} yakalanmadı`);
-  const yer = 'placeholder="Sohbet, müşteri, sistem, ekran"', istem = '{cmd: "/musteri", label: "Müşteri ara", prompt: "Müşteri bul"}';
+  const yer = 'placeholder="Sohbet, müşteri, sistem, ekran"', istem = '{cmd: "/musteri", label: "Müşteri ara", prompt: "Müşteri bulmaya başla"}';
   assert.ok(h.includes(yer) && h.includes(istem));
   assert.ok(kabukSuz(h.replace(yer, 'placeholder="Sohbet, aday, sistem, ekran"')).ret.length >= 1, 'yer tutucu virgüllü liste yakalanmadı');
-  assert.ok(kabukSuz(h.replace(istem, istem.replace('prompt: "Müşteri bul"', 'prompt: "Sıcak müşteri, lead, takip"'))).ret.length >= 1, 'istem dizgesindeki liste yakalanmadı');
+  assert.ok(kabukSuz(h.replace(istem, istem.replace('prompt: "Müşteri bulmaya başla"', 'prompt: "Sıcak müşteri, lead, takip"'))).ret.length >= 1, 'istem dizgesindeki liste yakalanmadı');
   assert.ok(kabukSuz(h.replace('Recla\'dan müşteri iste', 'Yeni aday, hemen')).ret.length >= 1, 'aria-label virgüllü aday yakalanmadı');
   // kod adları yanlış alarm vermez
   assert.equal(kabukSuz('<script>const lead = 1; x.lead; adayGuncelle(); f(lead, 2); y = {aday: 1}; z("ekle-aday"); lead.id; lead(1); leads[0]; m?.lead?.ad</script>').ret.length, 0);
