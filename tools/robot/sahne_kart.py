@@ -92,6 +92,13 @@ KABUK = (KOK + "{position:fixed;z-index:5;top:0;right:0;bottom:0;width:min(442px
          "@media (max-width:640px){" + KOK + "{top:auto;left:0;width:100%;max-height:88vh;border-radius:16px 16px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.5)}}"
          + KOK + " .kc-kapat{position:sticky;top:0;z-index:1;display:block;margin:0 0 8px auto;min-width:44px;min-height:44px;font:inherit;font-size:22px;"
          "line-height:1;border:1px solid var(--cizgi);border-radius:999px;background:var(--kart);color:var(--murekkep);cursor:pointer}")
+# §ER2 · şef EK 4: boş alan satırı çizilmez, yer tutucu yazılmaz (bileşenin "kaynakta yok"/"uzman söylemiyor" ve "kamuya yazılmaz"
+# satırları dahil); kart kapanmaz. Bileşen birimleri değişmez, katman çekmece çizildikten sonra.
+BOS = r"""  var _cizBos=cizCekmece;cizCekmece=function(){_cizBos();var c=document.getElementById("cekmece"),Y="kamuya yazılmaz";
+    [].forEach.call(c.querySelectorAll(".alan"),function(a){var e=a.querySelector(".etiket"),d=[].slice.call(a.children).filter(function(x){return x!==e});
+      var dolu=d.some(function(x){return !x.classList.contains("bos")&&x.textContent.split(Y).join("").replace(/[\s·]/g,"")!==""});if(!dolu)a.remove()});
+    [].forEach.call(c.querySelectorAll(":scope > p"),function(x){if(x.textContent.trim()===Y||!x.textContent.trim())x.remove()})};
+"""
 BASLAT = r"""  cizHat=function(){};
   var kabuk=document.getElementById("sahne-cekmece"),yuk=null,donus=null;
   function al(){return yuk||(yuk=fetch("/assets/sahne-fabrika/sahne-kart.json").then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(v){V=v;V.robot={};v.robotlar.forEach(function(r){V.robot[r.id]=r})}).catch(function(){yuk=null}))}
@@ -112,7 +119,7 @@ def cekmece_js():
                         FK.STATIK | FK.calisma_sinif(js)) + "\n" + FK.KALKAN.replace("#fabrika-robotlar", KOK)
     # yayına giden betikte iç iz yorumu yok (kur_yorum_suz kapısı); belgesi bu dosyanın başında
     return ("(function(){\n  var V=null, secili=null, Q=\"\";\n  var S={tur:\"hepsi\",recla:\"hepsi\",esleme:\"hepsi\",diger:\"hepsi\"};\n"
-            "  var CSS=" + json.dumps(css + "\n" + KABUK, ensure_ascii=False) + ";\n" + js + "\n" + FK.BAG + FK.DIL + BASLAT + "})();\n")
+            "  var CSS=" + json.dumps(css + "\n" + KABUK, ensure_ascii=False) + ";\n" + js + "\n" + FK.BAG + FK.DIL + BOS + BASLAT + "})();\n")
 
 
 def kapi_js(js):

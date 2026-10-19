@@ -12,6 +12,9 @@ sayfa basıcısı (tools/robot/fabrika_kart.py) aynı kapıyı her basımda yeni
   DN3 araç adı: kart yüzünde 0 · açılan ayrıntıda yalnız tanınan marka
   DN4 para TÜRÜ çıkar · fiyat sayısı ve yapısı çıkmaz (şef 11:4x K1: Para tablosu bileşenden kalkar, para sözcüklü parça düşer;
       kadro kapısına istisna AÇILMAZ → parça kapının kendi deseniyle (envanter.YASAK_YENI) süzülür)
+      → §ER2 (KİKS #89) EZDİ: bütün kamu alanlarında kapı SÖZCÜK LİSTESİ DEĞİL içerik desenleri (icerik_ret: ders · fiyat sayısı/yapısı ·
+      Recla'yı "ücretsiz" gösteren söz · kaynağı alıcı olmayan "müşteri" · kaynak iç adı §ER1); kart kapanmaz. /robots sayfasının kadro
+      kapısı (envanter.YASAK_YENI) ayrı ve değişmedi.
   DN5 log yolu · kanıt · kapı · hesap                                                 → ÇIKMAZ
   Hükümde adı geçmeyen alan (süre · geri dönüş · araçlar · log açıklaması · altı yetenek · sıra dayanağı) → dar okuma: ÇIKMAZ [TÜRETİLDİ].
   DN7 kapı: kart yüzünde kaynak kimliği / alıntı / fiyat sayısı / log yolu (+ araç adı) → RET.
@@ -67,6 +70,31 @@ EA_NOT = "DKS: 20261012-DKS-SEF-KARARLARI-VE-SIRA.md:§EA"
 IS_ORTAGI = (("müşterilerin", "iş ortaklarının"), ("müşteriler", "iş ortakları"), ("müşterinin", "iş ortağının"), ("müşteriyle", "iş ortağıyla"),
              ("müşteriyi", "iş ortağını"), ("müşteriye", "iş ortağına"), ("müşteri", "iş ortağı"))
 KAYNAK_AD_SITE = re.compile(HR.KAYNAK_AD.pattern, re.I)   # §DN1: kaynak adı kamuya çıkmaz (ek_desen'e ek, her zaman)
+# §ER1 · ER3 (KİKS #89): kaynağın kendi ürün/egzersiz/teknik adları kalkar. Liste kapının TEK yerinde: kaynak-ic-ad.json (canlı SM/AA kaynak
+# dosyalarında geçen kaynağa özgü adlar; basıcı Bilinc …/20261019-SAHNE-OZET-PROTOTIP/er/). Genel araç adı (e-posta · tablo · takvim) ve tanınan
+# marka (Gmail · Google Sheets) listede değil. tools/ yayına çıkmaz (.vercelignore), depo özel.
+IC_AD_DOSYA = BURASI / "kaynak-ic-ad.json"
+_IC = json.loads(IC_AD_DOSYA.read_text(encoding="utf-8")) if IC_AD_DOSYA.is_file() else {}
+IC_AD = _IC.get("ad", [])
+IC_AD_BEKLEYEN = _IC.get("ad_bekleyen", {})   # kimlik → TAM kart adı (SM yazımını bekleyen; başka dizgi muaf değil)
+IC_AD_RE = re.compile(r"(?i)(?<![a-z0-9])(?:" + "|".join(re.escape(a).replace(r"\ ", r"[\s-]+") for a in sorted(IC_AD, key=len, reverse=True)) + r")(?![a-z0-9])") if IC_AD else re.compile(r"(?!x)x")
+
+
+def icerik_ret(x, mk=None):
+    """§ER2 · §EA1 içerik desenleri (sözcük listesi DEĞİL): ders/kampüs · fiyat sayısı/yapısı · Recla'yı "ücretsiz" gösteren söz (aracın
+    ücretsiz katmanı geçer) · kaynağı alıcı olmayan "müşteri" (client → müşteri çevirisi) · kaynak iç adı (§ER1). Döner: neden ya da None."""
+    kx = E.katla(x)
+    if AD_DERS.search(kx):
+        return "ders"
+    if FIYAT.search(x) or AD_FIYAT.search(x):
+        return "fiyat"
+    if UCRETSIZ.search(kx) and not ARAC_KATMAN.search(kx):
+        return "ucretsiz"
+    if MM.gorunur_kalan(x)[0] and mk != "alıcı":
+        return "musteri"
+    if IC_AD_RE.search(x):
+        return "ic_ad"
+    return None
 say = collections.Counter()
 
 
@@ -82,7 +110,7 @@ def parcala(t):
     return [p for p in re.split(r"\s+·\s+|;\s+", t) if p.strip()]
 
 
-def temiz(t, yuz=False, ek_desen=None):
+def temiz(t, yuz=False, ek_desen=None, mk=None):
     """Serbest metin: kaynak bölüm öneki · alıntı · kaynak atfı atılır; fiyat · kaynak adı (ek_desen) · kimlik · dosya/yol ·
     teknik araç adı (kart yüzünde tanınan marka da) taşıyan PARÇA düşer. Düşen parça sayılır; kalan Recla'nın kendi cümlesidir."""
     if not isinstance(t, str) or not t.strip():
@@ -97,13 +125,13 @@ def temiz(t, yuz=False, ek_desen=None):
     kal = []
     for p in parcala(t):
         p2 = p.strip(" —-–:,(")
-        neden = ("uzman" if UZMAN.search(p2) else "fiyat" if FIYAT.search(p2) else "yasak_sozcuk" if E.YASAK_YENI.search(E.katla(p2)) else "kaynak_adi" if ((ek_desen and ek_desen.search(p2)) or KAYNAK_AD_SITE.search(p2)) else "kimlik" if (KIMLIK.search(p2) or KIMLIK_CIPLAK.search(p2))
-                 else "dosya" if DOSYA.search(p2) else "arac" if teknik_mi(p2) else "marka_yuz" if (yuz and TANINAN.search(p2)) else None)
+        neden = ("uzman" if UZMAN.search(p2) else icerik_ret(p2, "alıcı") or ("kaynak_adi" if ((ek_desen and ek_desen.search(p2)) or KAYNAK_AD_SITE.search(p2)) else "kimlik" if (KIMLIK.search(p2) or KIMLIK_CIPLAK.search(p2))
+                 else "dosya" if DOSYA.search(p2) else "arac" if teknik_mi(p2) else "marka_yuz" if (yuz and TANINAN.search(p2)) else None))
         if neden or not p2:
             say[neden or "bos"] += 1
             continue
         y = MM.cevir(AG.cevir(re.sub(r"\(\s*\)", "", p2).strip())[0])[0]
-        if MM.gorunur_kalan(y)[0]:                    # KA23 tablosu dışında "müşteri" kalırsa parça düşer (kopya yazılmaz)
+        if MM.gorunur_kalan(y)[0] and mk != "alıcı":   # §EA2/§ER2: "müşteri" yalnız kartın kaynağı alıcıysa kalır (client → düşer)
             say["musteri_tablo_disi"] += 1
             continue
         kal.append(y)
@@ -117,21 +145,21 @@ CUMLE = re.compile(r"(?<=[.!?])\s+")
 YARA = re.compile(r"\S\s{2,}\S|\s[,.;:](?:\s|$)|\(\s*\)")      # silinen parçanın izi: çift boşluk · boşluk+noktalama · boş parantez
 
 
-def tam_cumleler(t, yuz=False, ek_desen=None):
+def tam_cumleler(t, yuz=False, ek_desen=None, mk=None):
     kal = []
     for c in [x.strip() for x in CUMLE.split((t or "").strip()) if x.strip()]:
         once = (say["alinti"], say["atif"])
-        y = temiz(c, yuz, ek_desen)
+        y = temiz(c, yuz, ek_desen, mk)
         if y and (say["alinti"], say["atif"]) == once:
             kal.append(y)
     return kal
 
 
-def is_tam(adaylar, ek_desen=None):
+def is_tam(adaylar, ek_desen=None, mk=None):
     """adaylar: aynı iş alanının metinleri, öncelik sırasıyla (/app arındırılmış metni → envanter metni). İlk tam cümlesi kalan
     aday seçilir. Döner: (metin, aday sırası) · hiç tam cümle yoksa (YAZILMAZ ya da "", None)."""
     for n, a in enumerate(adaylar):
-        kal = tam_cumleler(a, True, ek_desen)
+        kal = tam_cumleler(a, True, ek_desen, mk)
         if kal:
             return " ".join(kal), n
     return (YAZILMAZ if any(str(a or "").strip() for a in adaylar) else ""), None
@@ -143,6 +171,24 @@ def yuz_cumle(t):
     if not t or t == YAZILMAZ:
         return ""
     return CUMLE.split(t)[0].strip()
+
+
+def ic_ad_dus(v):
+    """§ER1 yalnız: metin (ya da liste) içinde kaynak iç adı taşıyan ' · ' / ';' parçası bütün düşer, yeni metin 0; öbür süzgeçler uygulanmaz
+    (yayımlanmış /robots kartında yalnız bu kural yeniden koşar). Liste: boşalan öğe atılır. Döner: (yeni değer, düşen parça sayısı)."""
+    if isinstance(v, list):
+        out, n = [], 0
+        for x in v:
+            y, m = ic_ad_dus(x)
+            n += m
+            if y:
+                out.append(y)
+        return out, n
+    if not isinstance(v, str) or not IC_AD_RE.search(v):
+        return v, 0
+    p = parcala(v)
+    kal = [x for x in p if not IC_AD_RE.search(x)]
+    return " · ".join(kal), len(p) - len(kal)
 
 
 def musteri_kaynak(r):
@@ -185,13 +231,13 @@ def kamu_suz(r, h, ad_sozluk, ek_desen=None):
     """Envanter kartı r (artifact alan adları) + hat.json satırı h {ad, evre, sira} → kamuya açık kart.
     ad_sozluk: kimlik → açık ad (eşleme karşı robotu için). Bileşenin her zaman çizdiği alan, kaynağı varken süzülürse YAZILMAZ alır
     (bileşen boş alana 'uzman söylemiyor' yazar; o yanlış olur)."""
-    mk = musteri_kaynak(r) if MM.gorunur_kalan(h["ad"])[0] else None
-    ad, yeni = kamu_ad(h["ad"], mk)
+    mk = musteri_kaynak(r)                      # §ER2: kartın "müşteri" kaynağı bütün kamu alanları için (önce yalnız ad)
+    ad, yeni = kamu_ad(h["ad"], mk if MM.gorunur_kalan(h["ad"])[0] else None)
     k = {"id": r["id"], "ad": ad, "tur": r.get("tur"), "insan": bool(r.get("insan")),
          "recla": {"durum": (r.get("recla") or {}).get("durum", "ölçülmedi"), "kurgu": (r.get("recla") or {}).get("kurgu"), "kanit": "",
                    "log": YAZILMAZ if (r.get("recla") or {}).get("log") else "",
                    "log_tarih": (r.get("recla") or {}).get("log_tarih") if (r.get("recla") or {}).get("log") else ""},
-         "para_tur": [AG.cevir(p)[0] for p in (r.get("para_tur") or []) if p != "yok" and not E.YASAK_YENI.search(E.katla(p)) and not UZMAN.search(p)],
+         "para_tur": [AG.cevir(p)[0] for p in (r.get("para_tur") or []) if p != "yok" and not icerik_ret(p, "alıcı") and not UZMAN.search(p)],
          "sira_dayanak": "%d. aşama · sıra %d" % (h["evre"], h["sira"]), "kaynak": []}
     if mk:
         k["musteri_kaynak"] = mk
@@ -200,9 +246,9 @@ def kamu_suz(r, h, ad_sozluk, ek_desen=None):
     for f in CIKAR:
         v = r.get(f)
         if isinstance(v, list):
-            k[f] = [y for y in (temiz(x, f in YUZ, ek_desen) for x in v) if y] or ([YAZILMAZ] if v and not all(UZMAN.search(str(x)) for x in v) else [])
+            k[f] = [y for y in (temiz(x, f in YUZ, ek_desen, mk) for x in v) if y] or ([YAZILMAZ] if v and not all(UZMAN.search(str(x)) for x in v) else [])
         elif v is not None:
-            k[f] = temiz(v, f in YUZ, ek_desen) or (YAZILMAZ if str(v).strip() and not UZMAN.search(str(v)) else "")
+            k[f] = temiz(v, f in YUZ, ek_desen, mk) or (YAZILMAZ if str(v).strip() and not UZMAN.search(str(v)) else "")
     for f in ("sure", "log"):
         k[f] = YAZILMAZ if r.get(f) else ""
     k["araclar"] = [YAZILMAZ] if r.get("araclar") else []
@@ -210,7 +256,7 @@ def kamu_suz(r, h, ad_sozluk, ek_desen=None):
     # para yapısı alanı hiç taşınmaz (DN4; bileşenin Para tablosu da kalktı)
     e = r.get("esleme")
     if e:
-        k["esleme"] = {"tur": e.get("tur"), "gerekce": temiz(e.get("gerekce") or "", False, ek_desen),
+        k["esleme"] = {"tur": e.get("tur"), "gerekce": temiz(e.get("gerekce") or "", False, ek_desen, mk),
                        "karsi": [_karsi(x["id"], ad_sozluk) for x in e.get("karsi") or []]}
     return k
 
@@ -241,12 +287,14 @@ def kamu_kapi(k, ek_desen=None):
     for f, x in metinler(YUZ):
         if f == "ad":
             ad_kapi(k, x)
-        elif E.YASAK_YENI.search(E.katla(x)):
-            raise KamuRet("KAMU RET %s kart yüzü %s: yasak sözcük (kadro kapısı)" % (k["id"], f))
+            if IC_AD_RE.search(x) and IC_AD_BEKLEYEN.get(k["id"]) != x:
+                raise KamuRet("KAMU RET %s kart yüzü ad: kaynak iç adı (§ER1)" % k["id"])
+        else:
+            n = icerik_ret(x, k.get("musteri_kaynak"))
+            if n:
+                raise KamuRet("KAMU RET %s kart yüzü %s: %s (§ER2)" % (k["id"], f, n))
         if UZMAN.search(x):
             raise KamuRet("KAMU RET %s kart yüzü %s: 'uzman' (görünür ad kuralı)" % (k["id"], f))
-        if f != "ad" and MM.gorunur_kalan(x)[0]:
-            raise KamuRet("KAMU RET %s kart yüzü %s: tablo dışı 'müşteri' (KA23)" % (k["id"], f))
         for ad, d in yuz:
             if d.search(x):
                 raise KamuRet("KAMU RET %s kart yüzü %s: %s" % (k["id"], f, ad))
@@ -258,18 +306,17 @@ def kamu_kapi(k, ek_desen=None):
         a = x.get("ad") or ""
         if a and a != x.get("id"):
             ad_kapi({"id": k["id"], "musteri_kaynak": x.get("musteri_kaynak")}, a)
-            if UZMAN.search(a) or teknik_mi(a) or any(d.search(a) for _, d in ayr):
+            if UZMAN.search(a) or teknik_mi(a) or (IC_AD_RE.search(a) and IC_AD_BEKLEYEN.get(x.get("id")) != a) or any(d.search(a) for _, d in ayr):
                 raise KamuRet("KAMU RET %s ayrıntı esleme: karşı ad %s" % (k["id"], x.get("id")))
     for f, x in list(metinler(list(CIKAR) + ["sira_dayanak", "para_tur"])) + [("esleme", e.get("gerekce") or "")] + \
             [("recla", k["recla"].get("kanit") or ""), ("log", k["recla"].get("log") or "")]:
         if not x:
             continue
-        if E.YASAK_YENI.search(E.katla(x)):
-            raise KamuRet("KAMU RET %s ayrıntı %s: yasak sözcük (kadro kapısı)" % (k["id"], f))
+        n = icerik_ret(x, k.get("musteri_kaynak"))
+        if n:
+            raise KamuRet("KAMU RET %s ayrıntı %s: %s (§ER2)" % (k["id"], f, n))
         if UZMAN.search(x):
             raise KamuRet("KAMU RET %s ayrıntı %s: 'uzman' (görünür ad kuralı)" % (k["id"], f))
-        if MM.gorunur_kalan(x)[0]:
-            raise KamuRet("KAMU RET %s ayrıntı %s: tablo dışı 'müşteri' (KA23)" % (k["id"], f))
         if f == "is" and YARA.search(x):
             raise KamuRet("KAMU RET %s ayrıntı is: yarım cümle (silinen parça izi)" % k["id"])
         for ad, d in ayr:
@@ -288,13 +335,17 @@ KIRMIZI = (("yüzde kaynak kimliği", {"is": "Aday topla (Ab12Cd34 02-ALTYAZI-AS
            ("yüzde marka", {"is": "Google'dan işletme bul"}), ("ayrıntıda fiyat", {"alt_adimlar": ["20 hasta × 10.000 $"]}),
            ("ayrıntıda teknik ad", {"tetik": "n8n Schedule Trigger"}), ("ayrıntıda kaynak adı", {"bitti_olcutu": "Örnek Kaynak Modülü Adı tamam"}),
            ("kaynak izi", {"kaynak": [{"kimlik": "X"}]}), ("para yapısı", {"para": {"fiyat_gelir": "aylık binlerce dolar"}}),
-           ("ayrıntıda para sözcüğü", {"alt_adimlar": ["Aylık ücret al"]}), ("yüzde para sözcüğü", {"is": "Ödeme topla"}),
-           ("tablo dışı müşteri", {"verir": "İlk proje için müşteri"}), ("ayrıntıda uzman", {"tetik": "uzman söylemiyor"}),
+           ("tablo dışı müşteri (kaynak client)", {"verir": "İlk proje için müşteri", "musteri_kaynak": "iş ortağı"}),
+           ("ayrıntıda Recla teklifi ücretsiz (§ER2)", {"alt_adimlar": ["Ücretsiz teşhis sun"]}),
+           ("kart yüzünde kaynak iç adı (§ER1)", {"is": "Prospect Radar ile adayları topla."}),
+           ("iş özetinde kaynak iç adı (§ER1)", {"is": "Get Paid Get Laid Challenge Bingo Card'ı doldur."}),
+           ("ayrıntıda kaynak iç adı (§ER1)", {"alt_adimlar": ["Lock targets adımını uygula"]}),
+           ("kart adında kaynak iç adı, bekleyen listesinde değil (§ER1)", {"ad": "Prospect Radar'ı kurar"}), ("ayrıntıda uzman", {"tetik": "uzman söylemiyor"}),
            ("para türünde uzman", {"para_tur": ["uzman: retainers"]}),
            # §EA4 kart adı
            ("ad: aylık tutar (§BV1c)", {"ad": "aylık 5.000 $"}), ("ad: §BV1c $/ay (genel fiyat deseni görmez)", {"ad": "Paketi $/ay satar"}), ("ad: Recla teklifi ücretsiz", {"ad": "Ücretsiz teşhis sunar"}),
            ("ad: client'ı müşteri diye çeviren", {"ad": "İlk müşteriyi bulur", "musteri_kaynak": "iş ortağı"}),
-           ("ad: kaynağı bilinmeyen müşteri", {"ad": "İlk müşteriyi bulur"}), ("ad: ders sözcüğü", {"ad": "Dersi özetler"}),
+           ("ad: kaynağı bilinmeyen müşteri", {"ad": "İlk müşteriyi bulur", "musteri_kaynak": None}), ("ad: ders sözcüğü", {"ad": "Dersi özetler"}),
            # şef 13:2x: iş alanında yarım cümle (alıntı cümlenin içinden silinmiş)
            ("iş: yarım cümle", {"is": "Tek bir pazar ve tek bir meslek seçer,  diye tek cümlelik konumu yazar."}),
            ("iş: boş parantez", {"is": "Listeyi () sırala."}),
@@ -304,6 +355,8 @@ KIRMIZI = (("yüzde kaynak kimliği", {"is": "Aday topla (Ab12Cd34 02-ALTYAZI-AS
            ("ayrıntıda kaynak topluluk adı", {"alt_adimlar": ["The Real World kanalındaki hazır projeyi kopyala."]}),
            ("eşleme karşı ad: fiyat sayısı", {"esleme": {"tur": "TAM", "gerekce": "", "karsi": [{"id": "A001", "ad": "Aylık 5.000 $ alır"}]}}),
            ("eşleme karşı ad: kaynağı bilinmeyen müşteri", {"esleme": {"tur": "TAM", "gerekce": "", "karsi": [{"id": "A001", "ad": "İlk müşteriyi bulur"}]}}))
+GECER_ALAN = ({"is": "Müşteri adaylarını listeler.", "musteri_kaynak": "alıcı"}, {"tetik": "Gmail'e yeni yanıt gelince"}, {"alt_adimlar": ["Aylık ücreti görüşmede konuş"]},
+              {"is": "Ödemeyi görüşmede alır."})   # §ER3 kırmızı örneğin GEÇER yarısı + §ER2: para sözcüğü işin adıysa kalır
 GECER_AD = ("Ödemeyi görüşmede alır", "Fiyatı görüşmeden önce koyar", "Ücreti kârın payından belirler", "Dört beş iş ortağıyla dolar",
             "Aracın ücretsiz katmanını kullanır")   # §EA4 + §EA1: işin adı ve aracın ücretsiz katmanı GEÇER
 ORNEK_KAYNAK_AD = re.compile(r"Örnek Kaynak Modülü Adı")   # sınama deseni: gerçek kaynak adı listesi kamuya açık depoya girmez
@@ -318,6 +371,13 @@ def sina(kartlar=None):
             kamu_kapi(dict(taban, **deg), ORNEK_KAYNAK_AD); hata.append("DURMADI: " + ad)
         except KamuRet:
             pass
+    if not IC_AD:
+        hata.append("kaynak iç ad listesi (kaynak-ic-ad.json) boş/yok")
+    for deg in GECER_ALAN:
+        try:
+            kamu_kapi(dict(taban, **deg))
+        except KamuRet as e:
+            hata.append("GEÇMELİYDİ (§ER): %s" % e)
     for ad in GECER_AD:
         try:
             kamu_kapi(dict(taban, ad=ad))

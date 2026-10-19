@@ -18,6 +18,9 @@ const KIMLIK = { exec: (t) => (t.match(/(?<![A-Za-z0-9])(?=[A-Za-z0-9]{0,7}[A-Z]
   || (t.match(/(?<![A-Za-z0-9])[A-Za-z]{8}(?![A-Za-z0-9])/g) || []).filter((w) => RAKAMSIZ.has(w)).map((w) => [w])[0]
   || t.match(/(?<![A-Za-z0-9])(?=[0-9A-Z]{0,25}\d)(?=[0-9A-Z]{0,25}[A-Z])[0-9A-Z]{26}(?![A-Za-z0-9])/)) };
 const YARA = /\S\s{2,}\S|\s[,.;:](?:\s|$)|\(\s*\)/;
+// §ER1 kaynak iç ad listesi (kapının tek yeri: tools/robot/kaynak-ic-ad.json); ad_bekleyen = SM yazımını bekleyen TAM kart adı
+const IC = JSON.parse(readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'tools/robot/kaynak-ic-ad.json'), 'utf8'));
+const IC_RE = new RegExp('(?<![a-z0-9])(?:' + IC.ad.slice().sort((a, b) => b.length - a.length).map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]+')).join('|') + ')(?![a-z0-9])', 'i');
 
 // yayımlanan sahne kart dosyalarını ölçer; sorun listesi döner (boş = yeşil)
 function sorun(kart, yuz, sayfa, betik) {
@@ -40,12 +43,16 @@ function sorun(kart, yuz, sayfa, betik) {
     if (k) s.push(`${r.id} görünür kaynak kimliği ${k[0].slice(0, 3)}…`);
     if (/(^|[^a-zçğıöşü])uzman/i.test(duz)) s.push(`${r.id} 'uzman'`);
     if (/(^|[^a-zçğıöşü])ders([^a-zçğıöşü]|$)/i.test(duz)) s.push(`${r.id} 'ders'`);
+    const icsiz = JSON.stringify({ ...r, ad: IC.ad_bekleyen[r.id] === r.ad ? '' : r.ad, esleme: { ...(r.esleme || {}), karsi: ((r.esleme || {}).karsi || []).filter((x) => IC.ad_bekleyen[x.id] !== x.ad) } });
+    if (IC_RE.test(icsiz)) s.push(`${r.id} kaynak iç adı (§ER1)`);
   }
   for (const iz of ['id="kart-is"', 'id="kart-ac"', 'id="sahne-cekmece"', 'class="kart-cekmece" id="cekmece"', 'src="/assets/sahne-fabrika/kart-cekmece.js"']) {
     if (sayfa.split(iz).length !== 2) s.push(`sayfada ${iz} tek değil`);
   }
   if (/<aside class="cekmece"/.test(sayfa)) s.push('sayfada /app gezgin imzası');
   if (/para-tablo"\)|Kaynak izi/.test(betik)) s.push('betikte para tablosu ya da kaynak izi');
+  if (!betik.includes('_cizBos')) s.push('betikte boş satır katmanı yok (§ER2 · alan boşsa satır çizilmez)');
+  yuz.yuz.forEach((t, i) => { if (t && IC_RE.test(t)) s.push(`yüz ${i} kaynak iç adı`); });
   return s;
 }
 
@@ -80,6 +87,9 @@ test('kırmızı: kaynak kimliği · yarım cümle · elle yüz · para · gezgi
   const ile = (r) => ({ ...kart, robotlar: [r, ...kart.robotlar.slice(1)] });
   assert.notDeepEqual(sorun(ile({ ...r0, nisan: 'aranan: kETG9fgX' }), yuz, sayfa, betik), []);
   assert.notDeepEqual(sorun(ile({ ...r0, nisan: 'aranan: jIrinAUP' }), yuz, sayfa, betik), []);   // rakamsız kimlik (denetçi #212)
+  assert.notDeepEqual(sorun(ile({ ...r0, alt_adimlar: ['Prospect Radar ile adayları topla.'] }), yuz, sayfa, betik), []);   // §ER1
+  assert.notDeepEqual(sorun(ile({ ...r0, ad: 'Challenge Bingo Card doldurur' }), yuz, sayfa, betik), []);   // §ER1 · bekleyen değil
+  assert.deepEqual(sorun(ile({ ...r0, is: 'Müşteri adaylarını listeler.' }), yuz, sayfa, betik).filter((x) => /iç adı/.test(x)), []);   // §ER3 GEÇER
   assert.notDeepEqual(sorun(ile({ ...r0, is: 'Pazar seçer,  diye konumu yazar.' }), yuz, sayfa, betik), []);
   assert.notDeepEqual(sorun(ile({ ...r0, para: { fiyat_gelir: 'aylık' } }), yuz, sayfa, betik), []);
   assert.notDeepEqual(sorun(ile({ ...r0, tetik: 'uzman söylemiyor' }), yuz, sayfa, betik), []);

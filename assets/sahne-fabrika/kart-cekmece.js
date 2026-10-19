@@ -90,6 +90,10 @@
 
   var _cizCekmece=cizCekmece;cizCekmece=function(){_cizCekmece();[].forEach.call(document.querySelectorAll('#cekmece a[href^="#"]'),function(a){var id=a.getAttribute('href').slice(1);if(V.robot[id]){a.removeAttribute('target');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();sec(id,true);var x=document.getElementById('r-'+id);if(x)x.scrollIntoView({block:'center'})})}else{var s=document.createElement('span');s.textContent=a.textContent;a.replaceWith(s)}})};
   var _cizCekmece2=cizCekmece;cizCekmece=function(){_cizCekmece2();var e=document.querySelector('#cekmece > .etiket'),r=secili&&V.robot[secili];if(e&&r&&r.tur&&!/[^a-z]/.test(r.tur)){var p=e.textContent.split(' · '+r.tur);if(p.length===2){e.textContent='';e.append(p[0]+' · ');var s=document.createElement('span');s.lang='en';s.textContent=r.tur;e.append(s);e.append(p[1])}}[].forEach.call(document.querySelectorAll('#cekmece .bos'),function(b){if(/^uzman s.{1,2}ylemiyor/.test(b.textContent)&&b.textContent.length<20)b.textContent='kaynakta yok'})};
+  var _cizBos=cizCekmece;cizCekmece=function(){_cizBos();var c=document.getElementById("cekmece"),Y="kamuya yazılmaz";
+    [].forEach.call(c.querySelectorAll(".alan"),function(a){var e=a.querySelector(".etiket"),d=[].slice.call(a.children).filter(function(x){return x!==e});
+      var dolu=d.some(function(x){return !x.classList.contains("bos")&&x.textContent.split(Y).join("").replace(/[\s·]/g,"")!==""});if(!dolu)a.remove()});
+    [].forEach.call(c.querySelectorAll(":scope > p"),function(x){if(x.textContent.trim()===Y||!x.textContent.trim())x.remove()})};
   cizHat=function(){};
   var kabuk=document.getElementById("sahne-cekmece"),yuk=null,donus=null;
   function al(){return yuk||(yuk=fetch("/assets/sahne-fabrika/sahne-kart.json").then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(v){V=v;V.robot={};v.robotlar.forEach(function(r){V.robot[r.id]=r})}).catch(function(){yuk=null}))}
