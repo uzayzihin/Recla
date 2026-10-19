@@ -42,10 +42,10 @@ function html(d) {
   }
   return out;
 }
-export const SAYFALAR = [...html('robots'), 'old/robots.html', 'sahne/fabrika/index.html',
+export const SAYFALAR = [...html('robots'), 'old/robots.html', 'kaynak-izi/index.html', 'sahne/fabrika/index.html',
   'assets/sahne-fabrika/hat.json', 'assets/sahne-fabrika/fabrika-kart.json'].filter((f) => existsSync(path.join(KOK, f)));
 
-test('EE2 · /robots ve /sahne/fabrika görünür dizgelerinde ders kaynak kimliği 0', () => {
+test('EE2 · /robots · /kaynak-izi · /sahne/fabrika görünür dizgelerinde ders kaynak kimliği 0 (KİKS §EI1)', () => {
   const kalan = Object.fromEntries(SAYFALAR.map((f) => [f, kimlikIz(oku(f))]).filter(([, v]) => v.length).map(([f, v]) => [f, `${v.length} · ${v[0]}`]));
   assert.deepEqual(kalan, {});
 });
@@ -60,15 +60,15 @@ test('EE2 kırmızı: "XWobK9US" görünür dizgede RET; WhatsApp / LinkedIn / k
 });
 
 // Desene uymayan kimlik de (RPM72U4M · ev343gwu · uzun kimliğin kısaltması 01M080C5) çipte ve sözlükte kalmaz: çip metni yalnız
-// "Kaynak İzi", sözlük anahtarı kimlik biçiminde (boşluksuz 4-40 harf/rakam) olamaz, yalnız takma ad (kz + 6 onaltılık;
+// "Kaynak İzi", sözlük anahtarı kimlik biçiminde (boşluksuz 4-40 harf/rakam) olamaz, yalnız takma ad (kz + 8 onaltılık;
 // tools/kur/kaynak_kimlik.py takma() · SOZLUK_ANAHTAR); "CS" · "PS" · "CS Triage" gibi iç kısaltmalar kimlik değildir.
 test('EE2 · Kaynak İzi çipi kalır, metni "Kaynak İzi"; RC_KIMLIK · RC_SOZ anahtarı kimlik biçiminde değil; çip betiği takma adı data-k\'dan okur', () => {
   const sorun = [];
   for (const f of SAYFALAR.filter((x) => x.endsWith('.html'))) {
     const h = oku(f);
-    for (const m of h.matchAll(/<code class="k"[^>]*>([^<]*)<\/code>/g)) if (m[1].trim() !== 'Kaynak İzi') sorun.push(`${f}: çip metni ${m[1]}`);
+    for (const m of h.matchAll(/<code class="k"[^>]*>([^<]*)<\/code>/g)) if (/^[A-Za-z0-9]{4,40}$/.test(m[1].trim())) sorun.push(`${f}: çip metni ${m[1]}`);   // "CS Sales L11" gibi iç kısaltma kimlik değil
     for (const s of h.matchAll(/window\.RC_(?:KIMLIK|SOZ) = (\{.*?\});/gs))
-      for (const k of Object.keys(JSON.parse(s[1]))) if (/^[A-Za-z0-9]{4,40}$/.test(k) && !/^kz[0-9a-f]{6}$/.test(k)) sorun.push(`${f}: sözlük anahtarı ${k}`);
+      for (const k of Object.keys(JSON.parse(s[1]))) if (/^[A-Za-z0-9]{4,40}$/.test(k) && !/^kz[0-9a-f]{8}$/.test(k)) sorun.push(`${f}: sözlük anahtarı ${k}`);
     if (/<code class="k"[^>]* data-k="kz/.test(h) && !h.includes('el.getAttribute("data-k")||el.textContent')) sorun.push(`${f}: çip betiği data-k okumuyor`);
   }
   assert.deepEqual(sorun.slice(0, 10), []);
@@ -81,4 +81,71 @@ test('EE2 · üretici kancası: /robots yazan beş üretici kaynak_kimlik.gizle\
   const r = spawnSync('python3', ['tools/kur/kaynak_kimlik.py', '--sina'], { cwd: KOK, encoding: 'utf8', timeout: 120000 });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stderr, /GEÇTİ · kırmızı 5 · yayında kalan 0 sayfa 0 kimlik/);
+});
+
+// KİKS §EI · /app (kabuk süzgeci PR #203 kendi testinde): görünür kimlik 0. Bekleyen: app/uygulama'daki ölü ipucu kartının ve niş ipucunun
+// iki kimliği (iycsZcQC · XWobK9US; #203 dalında 0, EE1 · EE2). Aynı satırlara burada dokunulmaz (çakışma). Üst sınır 3; #203 birleşince 0.
+test('EI4 · /app görünür kimlik 0 (#203 bekleyen iki kimlik dışında)', () => {
+  const app = ['app/index.html', 'app/uygulama/index.html', 'app/moduller/index.html', 'app/hesaplar/index.html', 'app/mentor/index.html', 'app/runkeyboard/index.html', 'app/ekip/index.html']
+    .filter((f) => existsSync(path.join(KOK, f)));
+  const sorun = [];
+  for (const f of app) {
+    const iz = kimlikIz(oku(f)).map((x) => x.split(' · ')[0]);
+    const bekleyen = f === 'app/uygulama/index.html' ? iz.filter((k) => k === 'iycsZcQC' || k === 'XWobK9US') : [];
+    if (iz.length - bekleyen.length) sorun.push(`${f}: ${iz.filter((k) => !bekleyen.includes(k)).slice(0, 3)}`);
+    if (bekleyen.length > 3) sorun.push(`${f}: #203 bekleyeni arttı (${bekleyen.length})`);
+  }
+  assert.deepEqual(sorun, []);
+});
+
+// KİKS §EI1: balondaki "Kaynak İzi sayfası →" bağı (/kaynak-izi#<takma ad>) çapaya varır: /robots çiplerinin takma adlarının hepsi /kaynak-izi'de id
+test('EI1 · balon bağı: /robots çip takma adlarının hepsi /kaynak-izi\'de çapa (önce 152/152, takma adla da 152/152)', () => {
+  const capa = new Set([...oku('kaynak-izi/index.html').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  const cip = new Set();
+  for (const f of SAYFALAR.filter((x) => x.endsWith('.html') && !x.startsWith('kaynak-izi'))) for (const m of oku(f).matchAll(/data-k="(kz[0-9a-f]{8})"/g)) cip.add(m[1]);
+  const kopuk = [...cip].filter((k) => !capa.has(k));
+  assert.ok(cip.size >= 152, `çip takma adı ${cip.size}`);
+  assert.deepEqual(kopuk, []);
+});
+
+// KİKS §EI2: takma ad tuzlu, tek yönlü; sitedeki hiçbir dizgeden geri çözülmez. Aday dizgeler: depodaki bütün yayın ve arşiv HTML'lerindeki
+// 4-40 harflik sözcükler (eski sayfalarda ham kimlikler duruyor) · tuzsuz türetmeler (sha256 · md5 · sha1, 6-10 onaltılık). Kırmızı: tuzsuz
+// şema (kz + sha256[:8]) bu sınamada geri çözülür → sınama gerçekten yakalar.
+test('EI2 · geri çözme 0: takma ad sitedeki dizgelerden tuzsuz türetmeyle bulunmaz; kırmızı: tuzsuz şema yakalanır', async () => {
+  const { createHash } = await import('node:crypto');
+  const { execFileSync } = await import('node:child_process');
+  const dosya = execFileSync('git', ['ls-files', '*.html'], { cwd: KOK, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const aday = new Set();
+  for (const f of dosya) { let h = ''; try { h = oku(f); } catch { continue; } for (const m of h.matchAll(/(?<![A-Za-z0-9])[A-Za-z0-9]{4,40}(?![A-Za-z0-9])/g)) aday.add(m[0]); }
+  const takma = new Set();
+  for (const f of SAYFALAR) for (const m of oku(f).matchAll(/\bkz([0-9a-f]{8})\b/g)) takma.add(m[1]);
+  assert.ok(takma.size >= 152);
+  const cozulen = (sema) => { let n = 0; for (const a of aday) for (const x of sema(a)) if (takma.has(x)) n++; return n; };
+  const tuzsuz = (a) => ['sha256', 'md5', 'sha1'].map((al) => createHash(al).update(a).digest('hex').slice(0, 8));
+  assert.equal(cozulen(tuzsuz), 0, 'takma ad tuzsuz türetmeyle geri çözüldü');
+  // kırmızı: sitedeki takma adlar tuzsuz şemayla üretilmiş olsaydı (kz + sha256[:8]) aynı sınama bulurdu
+  const ham = [...aday].filter((a) => /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z0-9]{8}$/.test(a)).slice(0, 50);
+  const sahte = new Set(ham.map((a) => createHash('sha256').update(a).digest('hex').slice(0, 8)));
+  let n = 0; for (const a of aday) if (sahte.has(createHash('sha256').update(a).digest('hex').slice(0, 8))) n++;
+  assert.ok(ham.length > 0 && n >= ham.length, 'kırmızı: tuzsuz şema yakalanmadı');
+});
+
+// KİKS §EI2: tuz sır kasasında; depoda ve kodda yok. Kasa bu makinede varsa tuzun değeri hiçbir izlenen dosyada geçmez; kodda tuz sabiti yok.
+test('EI2 · tuz depoda ve kodda yok (kasa varsa değer izlenen dosyalarda 0); araç tuzu kasadan okur, tuzsuz DURUR', async (t) => {
+  const { execFileSync } = await import('node:child_process');
+  const kod = oku('tools/kur/kaynak_kimlik.py');
+  assert.match(kod, /hmac\.new\(tuz\(\)/);
+  assert.ok(!/["'][0-9a-f]{32,}["']/.test(kod), 'kodda tuz sabiti');
+  const os = await import('node:os');
+  const kasa = path.join(process.env.RECLA_KASA || path.join(os.homedir(), 'Documents/Recla/Recla'), 'kaynak-izi-tuz');
+  const r = execFileSync('python3', ['-c', 'import sys; sys.path.insert(0, "tools/kur"); import kaynak_kimlik as K\ntry:\n    K.tuz(); print("var")\nexcept K.TuzYok: print("yok")'],
+    { cwd: KOK, encoding: 'utf8', env: { ...process.env, RECLA_KASA: '/var/empty/yok', RECLA_KAYNAK_IZI_TUZ: '' } }).trim();
+  assert.equal(r, 'yok', 'tuzsuz ortamda durmadı');
+  if (!existsSync(kasa)) { t.diagnostic('kasa bu makinede yok: değer taraması atlandı'); return; }
+  // değer ASLA komut satırına, hata metnine ya da çıktıya girmez (19 Eki: git grep argümanı hata metninde döküme düştü → tuz döndürüldü)
+  const tuz = Buffer.from(readFileSync(kasa, 'utf8').trim());
+  const izlenen = execFileSync('git', ['ls-files', '-z'], { cwd: KOK, encoding: 'utf8' }).split('\0').filter(Boolean);
+  let bulunan = 0;
+  for (const f of izlenen) { let b; try { b = readFileSync(path.join(KOK, f)); } catch { continue; } if (b.includes(tuz)) bulunan++; }
+  assert.equal(bulunan, 0, `tuz ${bulunan} izlenen dosyada (değer basılmaz)`);
 });

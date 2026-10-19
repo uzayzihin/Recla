@@ -15,11 +15,15 @@ NE YAPAR (gizle): sayfada görünür konumdaki her kimliğe sayfa içi takma ad 
   tanım test/robots-kaynak-kimligi.test.mjs ve /app kabuk süzgeciyle aynı (tools/kur/gizlilik.py KIMLIK + 26 harflik).
 
   python3 tools/kur/kaynak_kimlik.py --sina              kırmızı örnekler + yayın dosyalarında kalan sayısı (yazma 0)
-  python3 tools/kur/kaynak_kimlik.py --uygula [dosya…]   yayın dosyalarına uygular (varsayılan: robots/**.html + old/robots.html)
+  python3 tools/kur/kaynak_kimlik.py --uygula [dosya…]   yayın dosyalarına uygular (varsayılan: robots/**.html + old/robots.html + /kaynak-izi)
+  Tuz kasada (KİKS §EI2): kasa.sh kaynak-izi-tuz -- python3 tools/kur/kaynak_kimlik.py --uygula  (ya da kasa dosyasından kendisi okur)
 """
 import hashlib
+import hmac
+import os
 import pathlib
 import re
+import secrets
 import sys
 
 BURASI = pathlib.Path(__file__).resolve().parent
@@ -61,7 +65,7 @@ CIP = re.compile(r'<code class="k"((?:\s+id="k-[^"]*")?)>\s*([A-Za-z0-9]{4,40})\
 
 
 SOZLUK = re.compile(r"window\.RC_(?:KIMLIK|SOZ) = \{.*?\};", re.S)
-SOZLUK_ANAHTAR = re.compile(r'"((?!kz[0-9a-f]{6}")(?!CS")[A-Za-z0-9]{4,40})"\s*:')
+SOZLUK_ANAHTAR = re.compile(r'"((?!kz[0-9a-f]{8}")(?!CS")[A-Za-z0-9]{4,40})"\s*:')
 
 
 def sozluk_kimlik(h):
@@ -74,10 +78,34 @@ def cip_kimlik(h):
     return [x.group(2) for x in CIP.finditer(h)]
 
 
+class TuzYok(SystemExit):
+    pass
+
+
+TUZ_AD = "kaynak-izi-tuz"   # kasadaki dosyanın ADI (değer değil); kasa.sh eşlemesi: kaynak-izi-tuz → RECLA_KAYNAK_IZI_TUZ
+_TUZ = None
+
+
+def tuz():
+    """KİKS §EI2: tuz sır kasasında; çalışma anında okunur (önce kasa.sh'in verdiği ortam değişkeni, yoksa kasa dosyası). Depoda,
+    kodda, üretim sabitinde yok. Yoksa DURUR: tuzsuz takma ad aynı sitedeki dizgelerden geri çözülüyordu (denetçi #206: 78/152)."""
+    global _TUZ
+    if _TUZ is None:
+        t = os.environ.get("RECLA_KAYNAK_IZI_TUZ", "").strip()
+        if not t:
+            p = pathlib.Path(os.environ.get("RECLA_KASA", pathlib.Path.home() / "Documents/Recla/Recla")) / TUZ_AD
+            t = p.read_text(encoding="utf-8").strip() if p.is_file() else ""
+        if len(t) < 32:
+            raise TuzYok("kaynak_kimlik: kasada '%s' yok (kasa.sh --var %s). Takma ad tuzsuz üretilmez. YAZILMADI" % (TUZ_AD, TUZ_AD))
+        _TUZ = t.encode()
+    return _TUZ
+
+
 def takma(k):
-    """Kararlı takma ad: aynı kimlik her sayfada ve her koşuda aynı ad (bölüm yerleştiren üretici ham kimlikli çip eklese de sayfanın
-    zaten çevrilmiş sözlüğüyle bağlanır). Yalnız küçük harf + rakam → kimlik desenine uymaz; kimlik geri okunmaz (tek yönlü özet)."""
-    return "kz" + hashlib.sha256(k.encode()).hexdigest()[:6]
+    """Kararlı, tuzlu, tek yönlü takma ad: kz + HMAC-SHA256(tuz, kimlik)'in 8 onaltılığı. Aynı kimlik her sayfada ve her koşuda aynı ad
+    (bölüm yerleştiren üreticinin ham çipi sayfanın çevrilmiş sözlüğüyle, /robots çipi /kaynak-izi çapasıyla bağlanır); tuz bilinmeden
+    sitedeki hiçbir dizgeden geri çözülmez. Küçük harf + rakam → kimlik desenine uymaz."""
+    return "kz" + hmac.new(tuz(), k.encode(), hashlib.sha256).hexdigest()[:8]
 
 
 def gizle(h):
@@ -96,6 +124,9 @@ def gizle(h):
     # 2) sözlük değeri "Kaynak İzi · KİMLİK" → "Kaynak İzi"; sözlük anahtarı "KİMLİK": → takma ad
     h = re.sub(r'"' + re.escape(ETIKET) + r' · (?:' + alt + r')"', '"%s"' % ETIKET, h)
     h = re.sub(r'"(' + alt + r')"(\s*:)', lambda y: '"%s"%s' % (ad[y.group(1)], y.group(2)), h)
+    # 2b) çapa: /kaynak-izi'deki id="KİMLİK" ve sayfa içi href="…#KİMLİK" takma ada (balondaki "Kaynak İzi sayfası →" bağı aynı adla çapaya varır)
+    h = re.sub(r'(\sid=")(' + alt + r')(")', lambda y: y.group(1) + ad[y.group(2)] + y.group(3), h)
+    h = re.sub(r'(href="[^"#]*#)(' + alt + r')(")', lambda y: y.group(1) + ad[y.group(2)] + y.group(3), h)
     # 3) çip betiği takma adı data-k'dan okur
     if ' data-k="kz' in h:
         h = h.replace(CIP_OKU_ESKI, CIP_OKU_YENI)
@@ -113,7 +144,7 @@ def gizle(h):
 
 
 def yayin_dosyalari(depo=DEPO):
-    return sorted(str(p.relative_to(depo)) for p in (depo / "robots").rglob("*.html")) + ["old/robots.html"]
+    return sorted(str(p.relative_to(depo)) for p in (depo / "robots").rglob("*.html")) + ["old/robots.html", "kaynak-izi/index.html"]
 
 
 KIRMIZI = [
@@ -129,6 +160,17 @@ YESIL = ['<p>WhatsApp · LinkedIn · Strategic · YouTube</p>', "<script>const b
 
 
 def sina():
+    """Kırmızı örnekler sınama tuzuyla koşar (her koşuda yeni rastgele; yayına giden takma adla ilgisi yok): kasa olmayan makinede de
+    (CI) sınama aynı sonucu verir; gerçek tuz yalnız --uygula ve üreticilerde okunur."""
+    global _TUZ
+    gercek, _TUZ = _TUZ, secrets.token_hex(32).encode()
+    try:
+        return _sina()
+    finally:
+        _TUZ = gercek
+
+
+def _sina():
     hata = []
     for h, ad in KIRMIZI:
         if not iz(h):

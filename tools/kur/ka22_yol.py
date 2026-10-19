@@ -9,10 +9,17 @@ ESKI = frozenset(_H["eski"])
 YENI = dict(_H["yeni"])
 
 
+# KİKS §EI3 (19 Eki): eski /robots alt sayfaları (old/robots/**) yayından kalktı, silinmedi: yayınlanmayan arşivde (.vercelignore
+# _arsiv/old/) durur, adresleri /robots'a yönlenir (vercel.json). Eski üreticiler oraya basar ve oradan okur; old/robots.html yerinde.
+ARSIV = "_arsiv/old/"
+
+
 def rel(r):
-    """Taşınan eski sayfa → 'old/<r>'; değilse r."""
+    """Taşınan eski sayfa → 'old/<r>' (robots/** → '_arsiv/old/<r>'); değilse r."""
     r = str(r).lstrip("/")
-    return "old/" + r if r in ESKI else r
+    if r not in ESKI:
+        return r
+    return (ARSIV if r.startswith("robots/") else "old/") + r
 
 
 def yol(kok, r):

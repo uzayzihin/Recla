@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Canlı günlük sayfaları · /robots/<rol>/log (KA22 · DKS §AD, 12 Eki 2026). "Sayı = envanter, log var": canlı (magician) günlük
 sayfaları main 4b5f27f8 anlık görüntüsünden FAZ 0-3'te elle kurulmuştu (kur_magician_ek kilitli: tam basım FAZ işlerini siler) ve 5 Eki'de
-donmuştu. Bu araç kaydı taze basımdan (kur_log → old/robots/<rol>/log, + kur_kelime) canlı çerçeveye taşır; çerçeveye dokunmaz.
+donmuştu. Bu araç kaydı taze basımdan (kur_log → _arsiv/old/robots/<rol>/log, KİKS §EI3; + kur_kelime) canlı çerçeveye taşır; çerçeveye dokunmaz.
 
 Üç kaynak: L = canlı sayfa · S = magician'ın türediği anlık görüntü (git CANLI_SHA) · F = taze basım (old/). Kurallar:
   1 · gün bölümleri (log-bas ile log-not arası) F'den, magician dönüşümüyle: C7 yer tutucu (kur_magician_ek.yer_tutucu) · ████ maske
@@ -27,6 +27,7 @@ sys.path.insert(0, str(KUR))
 import kur_magician_ek as E   # noqa: E402
 import kur_magician as km     # noqa: E402
 import ka22_metin as M        # noqa: E402
+import ka22_yol as K22        # noqa: E402
 
 CANLI_SHA = E.CANLI_SHA
 KATLA = {"site"}            # K13 (FAZ 3, f9a23f04): yalnız site/log
@@ -210,7 +211,7 @@ def ld_esitle(h):
 def sayfa(rol):
     rel = "robots/%s/log/index.html" % rol
     L = (KOK / rel).read_text(encoding="utf-8")
-    F = (KOK / "old" / rel).read_text(encoding="utf-8")
+    F = K22.yol(KOK, rel).read_text(encoding="utf-8")   # KİKS §EI3: eski log arşivde (_arsiv/old/robots)
     S = git_show(rel)
     if S is None:
         raise Dur("%s: anlık görüntü (%s) yok" % (rel, CANLI_SHA))
@@ -380,7 +381,7 @@ def baglar(h, o, rozet):
 
 
 def roller():
-    return sorted(p.parent.parent.name for p in (KOK / "robots").glob("*/log/index.html") if (KOK / "old" / "robots" / p.parent.parent.name / "log" / "index.html").is_file())
+    return sorted(p.parent.parent.name for p in (KOK / "robots").glob("*/log/index.html") if K22.yol(KOK, "robots/%s/log/index.html" % p.parent.parent.name).is_file())
 
 
 def main():
@@ -406,7 +407,7 @@ def main():
     bag_sayfa = 0
     for p in sorted(KOK.glob("**/*.html")):
         rel = p.relative_to(KOK).as_posix()
-        if rel.startswith(("old/", "node_modules/", "docs/", "test/", "tools/", "m/app/")) or re.match(r"robots/[^/]+/log/", rel):
+        if rel.startswith(("old/", "_arsiv/", "node_modules/", "docs/", "test/", "tools/", "m/app/")) or re.match(r"robots/[^/]+/log/", rel):
             continue
         h = p.read_text(encoding="utf-8")
         if "/robots/" not in h and "hükümden" not in h:

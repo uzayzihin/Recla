@@ -58,3 +58,5 @@ app/runkeyboard/veri.json
 
 # 13 Eki 2026: landing standartı ana sayfa oldu; önceki ana sayfa arşivde kalır (silinmez), yayınlanmaz.
 _arsiv/index.html.onceki-*
+# KİKS §EI3 (19 Eki): eski /robots alt sayfaları yayından kalktı (silinmedi, taşındı); adresleri /robots'a yönlenir (vercel.json)
+_arsiv/old/
