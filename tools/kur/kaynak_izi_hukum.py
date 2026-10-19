@@ -3,7 +3,7 @@
 """/kaynak-izi kayıtları: kaynağın kendi metni değil Recla'nın hükmü · KİKS §EL.
 
 NEDEN: PR #206'dan sonra kimlikler takma ad (§EI1), ama kayıtlar kaynağın ham alıntısını (İngilizce, uzman sözü) görünür basıyordu.
-Ham metin Reader Core'un içidir, yalnız merkezde durur (READER-CORE §2 · §3 · §DN1); çevirisi ya da cümle cümle özeti de olmaz (§DN2).
+Ham metin Recla'nın çekirdeğinin içidir, yalnız merkezde durur (READER-CORE §2 · §3 · §DN1); çevirisi ya da cümle cümle özeti de olmaz (§DN2).
 
 Her kayıtta görünen (EL3):
   · Recla'nın HÜKMÜ: sitede o çipi taşıyan Recla cümlesi (kaydın "kullanıldığı yer" bağının çapasındaki cümle; birebir, yeni metin 0;
@@ -84,6 +84,7 @@ BLOK = re.compile(r"<(?:p|li|td|dd|h2|h3|h4|figcaption|blockquote)\b[^>]*>")
 ONCEKI_SPAN = re.compile(r'<span data-i18n="k\d+">([^<]{20,400})</span>(?:\s|<span class="kaynak">|<code class="k"[^>]*>[^<]*</code>)*$')
 
 
+IC_TERIM = re.compile(r"(?i)lider robot|lead robot|recla move|aylık bakım|bilinc/")   # test/yayin-ic-iz kuralları: iç terim kamuya çıkmaz
 TUTAR = re.compile(r"(?i)\d[\d.,]*\s*(?:\$|₺|€|£|tl(?![a-zçğıöşü])|usd|dolar|lira|euro)|[$₺€£]\s*\d")   # §DN4: tutarlı cümle hüküm olmaz
 SON_SPAN = re.compile(r'<span data-i18n="[a-z]*k\d+">([^<]{3,320})</span>')
 
@@ -97,7 +98,7 @@ def _temiz(t):
 
 def _uygun(c, gevsek=False):
     """Hüküm adayı: tam cümle (noktalama ile biter; gevşek turda şart değil), 20-320 karakter, tablo/günlük kalıntısı değil."""
-    return (20 <= len(c) <= 320 and (gevsek or re.search(r"[.!?…]$", c)) and not TUTAR.search(c) and not c.startswith(('"', "“", "«", "'")) and c.count(" · ") <= 1 and not re.search(r"%\d|\d%|\d\d:\d\d", c)
+    return (20 <= len(c) <= 320 and (gevsek or re.search(r"[.!?…]$", c)) and not TUTAR.search(c) and not IC_TERIM.search(c) and not c.startswith(('"', "“", "«", "'")) and c.count(" · ") <= 1 and not re.search(r"%\d|\d%|\d\d:\d\d", c)
             and len(c.split()) >= 4)
 
 
@@ -125,7 +126,7 @@ def _ad(h, a):
     son = list(SON_SPAN.finditer(h, max(0, a - 1500), a))
     for m in reversed(son[-3:]):
         c = _temiz(m.group(1))
-        if (len(c) >= 3 and c.lower() != "kaynak izi" and not re.search(r"%\d|\d%|\d\d:\d\d", c) and not TUTAR.search(c)
+        if (len(c) >= 3 and c.lower() != "kaynak izi" and not re.search(r"%\d|\d%|\d\d:\d\d", c) and not TUTAR.search(c) and not IC_TERIM.search(c)
                 and not c.startswith(('"', "“", "«", "'"))):
             return c
     return ""

@@ -9,6 +9,7 @@ import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { SAYFALAR, kimlikIz } from './robots-kaynak-kimligi.test.mjs';
+import { TUZ_YOK } from './_tuz.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
@@ -64,7 +65,7 @@ test('EL · balon: RC_SOZ değerleri yalnız etiket, RC_KIMLIK değerleri "Kayna
 // Ham dosyalar (Masters · ders haritası) yalnız bu makinede: yoksa açık gerekçeyle atlanır.
 const HAM = ['Bilinc/orkestra/ders-haritasi', 'Masters'].every((d) => [1, 2, 3, 4].some((n) => existsSync(path.join(KOK, '../'.repeat(n), d))));
 test('EL4 · alıntı kapısı: /kaynak-izi 0 · kırmızı: bugünkü bir kayıt alıntısı RET · Türkçe hüküm + takma ad + "Doğrulandı" GEÇER',
-  { skip: HAM ? false : 'ders haritası / Masters bu makinede yok (ham dosya karşılaştırması yerelde koşar)' }, () => {
+  { skip: !HAM ? 'ders haritası / Masters bu makinede yok (ham dosya karşılaştırması yerelde koşar)' : TUZ_YOK }, () => {
     const py = `
 import sys, json; sys.path.insert(0, "tools/kur"); import kaynak_izi_hukum as H
 h = open("${SAYFA}", encoding="utf-8").read(); k = H.sayfa_kimlikleri(h)
@@ -80,3 +81,27 @@ print(json.dumps([len(H.alinti_kapisi(h, k)), len(H.alinti_kapisi(ek(alinti), k)
     assert.ok(kirmizi >= 1, 'kırmızı: alıntı yakalanmadı');
     assert.equal(yesil, 0, 'Türkçe hüküm yanlış alarm');
   });
+
+// Denetçi #206 r4: ham kimlikli yayın sayfalarının RC_SOZ sözlüğü "ham kimlik → alıntı" veriyor; /kaynak-izi aynı alıntıyı taşıdıkça
+// alıntı metni üzerinden birleştirme takma adı tuz bilinmeden çözüyordu (58 tek aday). §EL ile alıntı /kaynak-izi'den kalkınca yol kapanır.
+// Ölçü: ham anahtarlı (takma ad olmayan) RC_SOZ değerlerinden /kaynak-izi görünür metninde (sayfa + balon sözlüğü) geçenler. Kırmızı: taban 14330ae6.
+const birlesim = (ki, sayfalar) => {
+  const metin = (h) => duz(h) + ' ' + [...h.matchAll(/window\.RC_(?:KIMLIK|SOZ) = (\{.*?\});/gs)].flatMap((m) => Object.values(JSON.parse(m[1]))).join(' ');
+  const hedef = metin(ki).replace(/[“”"]/g, '').replace(/\s+/g, ' ');
+  const bulunan = new Set();
+  for (const h of sayfalar) for (const m of h.matchAll(/window\.RC_SOZ = (\{.*?\});/gs))
+    for (const [k, v] of Object.entries(JSON.parse(m[1]))) {
+      const a = String(v).replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim();
+      if (!/^kz[0-9a-f]{8}$/.test(k) && a.length >= 20 && hedef.includes(a)) bulunan.add(k);
+    }
+  return bulunan.size;
+};
+test('EK 9 · ham anahtarlı sözlük ∩ /kaynak-izi alıntı metni = 0; kırmızı: taban 14330ae6 ≥ 40 (ölçülen 47; denetçinin tek aday sayımı 58)', () => {
+  const dosya = execFileSync('git', ['ls-files', '*.html'], { cwd: KOK, encoding: 'utf8' }).split('\n')
+    .filter((f) => f && f !== SAYFA && !/^(?:_arsiv|test|tools|docs|node_modules)\//.test(f));
+  const sayfalar = dosya.map((f) => { try { return oku(f); } catch { return ''; } });
+  assert.equal(birlesim(oku(SAYFA), sayfalar), 0, 'alıntı birleştirmesi');
+  const taban = execFileSync('git', ['show', '14330ae6:' + SAYFA], { cwd: KOK, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const n = birlesim(taban, sayfalar);
+  assert.ok(n >= 40, `kırmızı: taban ${n}`);
+});
