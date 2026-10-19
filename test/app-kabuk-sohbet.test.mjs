@@ -129,3 +129,35 @@ test('EH5 · aşama 1 gönderim 0 (istemci): akışta gönderim/onay araç olayl
   await assert.rejects(() => h3.R.sohbet('x', null, () => {}), /oturum yok/);
   assert.equal(h3.istek.length, 0);
 });
+
+// denetçi #207 r2 B1: kabuk satırı yalnız regex ile aranıyordu (yoruma alınınca yeşil kalıyordu). Kabuğun olay işleyicisi (gercekCevap'taki
+// x => {…}) app/index.html'den çıkarılıp sanal ortamda KOŞAR: sınır/hata/metin olayları ekrana doğru balonu basar; satır yoksa ya da yoruma
+// alınmışsa balon 0 → RET.
+export function isleyiciKos(h, olaylar) {
+  const gc = (h.match(/const gercekCevap = async metin => \{[\s\S]*?\n  \};\n/) || [''])[0];
+  const govde = (gc.match(/await RC_KABUK\.sohbet\(metin, k && k\.proxyOturum, x => \{\n([\s\S]*?)\n      \}, a \?/) || [])[1];
+  if (!govde) return null;
+  const ekran = [];
+  const ctx = vm.createContext({ k: { proxyOturum: null }, p: null, m: { kim: 'r', metin: '' }, acik: false, araclar: {}, taslakArac: false,
+    TASLAK_ARAC: /^recla_(?:send_batch|send_email|send_reply|approve_batch)$/, setYz() {}, setHal() {}, setEk() {}, gorevEkle() {}, gorevBit() {}, aracEtiket: (x) => x,
+    goster: (x) => ekran.push(JSON.parse(JSON.stringify(x))) });
+  const f = vm.runInContext('(x => {\n' + govde + '\n})', ctx);
+  for (const o of olaylar) f(o);
+  return { ekran, m: JSON.parse(JSON.stringify(ctx.m)), oturum: ctx.k.proxyOturum };
+}
+test('EH1 · B1: kabuğun olay işleyicisi koşar — sınır metni, ████ hata ve akan metin balonu basılır; satır yoruma alınırsa RET', () => {
+  const h = oku(KABUK);
+  const r = isleyiciKos(h, [{ tur: 'oturum', id: 's-9' }, { tur: 'metin', parca: 'Mer' }, { tur: 'metin', parca: 'haba' }, { tur: 'sinir', mesaj: 'Günlük sınır metni' }, { tur: 'hata', mesaj: 'kod' }]);
+  assert.ok(r, 'işleyici bulunamadı');
+  assert.equal(r.oturum, 's-9');
+  assert.equal(r.m.metin, 'Merhaba');
+  // ilk balon akışın başında boş açılır (metin sonra dolar: r.m.metin), ardından sınır ve hata balonları
+  assert.deepEqual(r.ekran, [{ kim: 'r', metin: '' }, { kim: 'r', metin: 'Günlük sınır metni' }, { kim: 'r', metin: '████ kod' }]);
+  // kırmızı: sınır satırı yoruma alınır / silinir / ████ ile basılır → sınır balonu yok ya da yanlış
+  const satir = '        else if (x.tur === "sinir") goster({kim: "r", metin: x.mesaj});';
+  assert.ok(h.includes(satir));
+  for (const mut of [h.replace(satir, '        // else if (x.tur === "sinir") goster({kim: "r", metin: x.mesaj});'), h.replace(satir + '\n', ''), h.replace(satir, '        else if (x.tur === "sinir") goster({kim: "r", metin: "████ " + x.mesaj});')]) {
+    const k = isleyiciKos(mut, [{ tur: 'sinir', mesaj: 'Günlük sınır metni' }]);
+    assert.ok(!k || !k.ekran.some((x) => x.metin === 'Günlük sınır metni'), 'mutant yaşadı');
+  }
+});
