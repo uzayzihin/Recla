@@ -11,7 +11,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  INDEX, OK, U, UYUM, LEAD, retAnahtari, blokCikar, derle, sahteGmail, tazeVt, onayVer, dagiticilar, ctx, arac,
+  INDEX, OK, U, UYUM, LEAD, retAnahtari, blokCikar, derle, sahteGmail, tazeVt, onayVer, dagiticilar, ctx, arac, elleGonderim,
 } from "./_onay-duzenek.mjs";
 
 // Taslak parti kur (Onay ekranında görünen hâl).
@@ -49,23 +49,6 @@ function waKomutu(kaynak) {
   return derle(`return async function (trimmedText: string, admin: any, ownerByWa: any) { let cmdReply: any = null;\n${g}\nreturn cmdReply; }`, {
     ONAY_EKRANI_ADRESI: OK.ONAY_EKRANI_ADRESI, onayaHazirEposta: U.onayaHazirEposta, uyumKaydiniAl: async () => ({ ...UYUM }),
     dispatchEmailBatch: async () => { throw new Error("WA komutu dağıtıcıyı çağırdı"); },
-  });
-}
-
-// Elle gönderim ucu (/owner/manual-send): sahibin kendi yazıp dokunduğu ileti.
-function elleGonderim(vt, gmail, { kararVer = (id) => onayVer(vt.tablolar, id), ek = {} } = {}) {
-  const d = dagiticilar(gmail, ek);
-  const g = blokCikar(INDEX, 'if (path === "owner" && segments[1] === "manual-send") {').govde;
-  const userClient = {
-    auth: { getUser: async () => ({ data: { user: { id: "U1" } }, error: null }) },
-    rpc: async (ad, arg) => (ad === "parti_onay_ver" ? { data: kararVer(arg.p_batch_id), error: null } : { data: null, error: null }),
-  };
-  return derle(`return async function (authHeader: any, body: any) {\n${g}\n}`, {
-    createClient: () => userClient, SUPABASE_URL: "https://ornek.invalid", SERVICE_KEY: "x",
-    yoneticiIstemci: () => vt.admin, json: (o) => ({ durum: 200, govde: o }), err: (m, c = 400) => ({ durum: c, hata: m }),
-    dispatchEmailBatch: d.email, dispatchInstagramBatch: d.ig, dispatchBatchById: d.byId, onayAlani: (u) => ({ approved_by: u }),
-    elleGonderimKapisi: OK.elleGonderimKapisi, metinMuhru: OK.metinMuhru,
-    uyumKaydiniAl: async () => ({ ...UYUM }), onayaHazirEposta: U.onayaHazirEposta,
   });
 }
 

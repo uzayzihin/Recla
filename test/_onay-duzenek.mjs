@@ -181,3 +181,20 @@ export function arac(kaynak, ad, gmail, ek = {}) {
     fetch: gmail.fetch, ...ek,
   });
 }
+
+// Elle gönderim ucu (/owner/manual-send): sahibin kendi yazıp dokunduğu ileti.
+export function elleGonderim(vt, gmail, { kararVer = (id) => onayVer(vt.tablolar, id), ek = {} } = {}) {
+  const d = dagiticilar(gmail, ek);
+  const g = blokCikar(INDEX, 'if (path === "owner" && segments[1] === "manual-send") {').govde;
+  const userClient = {
+    auth: { getUser: async () => ({ data: { user: { id: "U1" } }, error: null }) },
+    rpc: async (ad, arg) => (ad === "parti_onay_ver" ? { data: kararVer(arg.p_batch_id), error: null } : { data: null, error: null }),
+  };
+  return derle(`return async function (authHeader: any, body: any) {\n${g}\n}`, {
+    createClient: () => userClient, SUPABASE_URL: "https://ornek.invalid", SERVICE_KEY: "x",
+    yoneticiIstemci: () => vt.admin, json: (o) => ({ durum: 200, govde: o }), err: (m, c = 400) => ({ durum: c, hata: m }),
+    dispatchEmailBatch: d.email, dispatchInstagramBatch: d.ig, dispatchBatchById: d.byId, onayAlani: (u) => ({ approved_by: u }),
+    elleGonderimKapisi: OK.elleGonderimKapisi, metinMuhru: OK.metinMuhru,
+    uyumKaydiniAl: async () => ({ ...UYUM }), onayaHazirEposta: U.onayaHazirEposta,
+  });
+}

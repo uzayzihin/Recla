@@ -137,6 +137,16 @@ async function retVerdiMi(admin: any, email: string | null, ownerId: string): Pr
   } catch { return false; }
 }
 
+/**
+ * ⛔ §EP — otomatik yanıt taslağının metni (gelen mesaj · Gmail yoklaması). E-postada onay ekranının göstereceği
+ * TAM metin: önekli konu + gövde + yasal imza + ret yer tutucusu; yasal kimlik yoksa null (taslak yazılmaz).
+ * Öteki kanallarda gövde. Taslak onaylanırsa dağıtıcı yalnız ret yer tutucusunu doldurur.
+ */
+async function otomatikYanitMetni(admin: any, ownerId: string, kanal: string | null, leadAdi: string | null, govde: string): Promise<string | null> {
+  if (kanal !== "email") return govde.slice(0, 4000);
+  return onayaHazirEposta(`${leadAdi ?? "İşletme"} — yanıt`, govde.slice(0, 3000), await uyumKaydiniAl(admin, ownerId));
+}
+
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY  = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -5586,7 +5596,10 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
         .filter((b: any) => b.type === "text")
         .map((b: any) => b.text || "").join("").trim();
     }
-    if (draftTxt && draftTxt.length > 20) {
+    // §EP: metin parti açılmadan kurulur; yasal kimlik yoksa taslak da parti de yok.
+    const yanitMetni = draftTxt && draftTxt.length > 20
+      ? await otomatikYanitMetni(admin, ownerId, channelType, leadRow?.business_name ?? null, draftTxt) : null;
+    if (yanitMetni) {
       // Reply için batch — bu lead'in mevcut awaiting batch'i var mı?
       let batchId: string | null = null;
       const { data: existing } = await admin
@@ -5607,7 +5620,7 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
         await admin.from("messages").insert({
           owner_id: ownerId, system_id: inboundSysId, lead_id: leadId,
           channel_id: channelId, batch_id: batchId,
-          direction: "out", content: draftTxt.slice(0, 4000), status: "pending",
+          direction: "out", content: yanitMetni, status: "pending",
         });
       }
     }
@@ -7304,7 +7317,10 @@ Deno.serve(async (req) => {
                   .filter((b: any) => b.type === "text")
                   .map((b: any) => b.text || "").join("").trim();
               }
-              if (draftTxt && draftTxt.length > 20) {
+              // §EP: metin parti açılmadan kurulur; yasal kimlik yoksa taslak da parti de yok.
+              const yanitMetni = draftTxt && draftTxt.length > 20
+                ? await otomatikYanitMetni(admin, ch.owner_id, "email", leadRow?.business_name ?? null, draftTxt) : null;
+              if (yanitMetni) {
                 const pollSysId = (ownerRow as any)?.meta?.active_system_id || null;
                 let batchId: string | null = null;
                 const { data: existing } = await admin
@@ -7327,7 +7343,7 @@ Deno.serve(async (req) => {
                   await admin.from("messages").insert({
                     owner_id: ch.owner_id, system_id: lead.system_id || pollSysId,
                     lead_id: lead.id, channel_id: ch.id, batch_id: batchId,
-                    direction: "out", content: draftTxt.slice(0, 4000), status: "pending",
+                    direction: "out", content: yanitMetni, status: "pending",
                   });
                 }
               }
