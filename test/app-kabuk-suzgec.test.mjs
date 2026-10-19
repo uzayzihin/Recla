@@ -15,7 +15,14 @@ const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
 // rakamsız gerçek kimlik listesi (gizlilik-rakamsiz-kimlik.json) · ayrıca 26 harflik uzun kimlik. Logo yazısı (>KPnYjr42</text>) muaf (gizlilik.MUAF).
 const RAKAMSIZ = JSON.parse(oku('tools/kur/gizlilik-rakamsiz-kimlik.json'));
 const KIMLIK = new RegExp('(?<![\\w$#/.\\\\-])(?:(?=[A-Za-z0-9]{8}(?![\\w$-]))(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*\\d)[A-Za-z0-9]{8}|' + RAKAMSIZ.join('|') + '|[0-9A-Z]{26})(?![\\w$-])', 'g');
-const kimlikKodMu = (h, a, b) => /(?:const|let|var|function|class)\s+$|\.$|[!=]==?\s*['"`]$|animation(?:-name)?:\s*$/.test(h.slice(Math.max(0, a - 16), a)) || /^\s*(?:\(|=(?!=)|\.|:)/.test(h.slice(b, b + 3));
+// Kod adı yalnız kod biçiminde: bildirim/özellik erişimi/karşılaştırma öncesi · bitişik çağrı "(" · ".ad" · atama · nesne anahtarı "{x:".
+// Cümle sonu noktalaması ("XWobK9US." · "XWobK9US:" · "XWobK9US (") kimliktir (denetçi #203 B).
+const kimlikKodMu = (h, a, b) => {
+  const once = h.slice(Math.max(0, a - 16), a), sonra = h.slice(b, b + 3);
+  if (/(?:const|let|var|function|class)\s+$|\.$|[!=]==?\s*['"`]$|animation(?:-name)?:\s*$/.test(once)) return true;
+  if (/^\(|^\.[\w$]|^\s*=(?!=)/.test(sonra)) return true;
+  return /[{,]\s*$/.test(once) && /^\s*:/.test(sonra);
+};
 
 const TERIM = /(?<![\p{L}\p{N}_$.@/|-])((?:[Aa]day|[Ll]ead|[Ss]egment|SEGMENT|[Üü]rün|[Pp]rototip|[Uu]laşım|[Öö]dev|[Uu]psell)[\p{L}']*|[Bb]üyütme(?![\p{L}])|[Yy]ol bulma)(?![\p{L}\p{N}_$])/gu;   // cümle sonu . ? ( sonrası da terim (denetçi #202); kod biçimi kodMu'da
 // kamu_kart.py FIYAT deseninin para kısmı. Kabukta yüzde kalıbı (CSS genişliği "40%") ve "$1" geri başvurusu fiyat değildir → dışarıda.
@@ -126,7 +133,9 @@ test('EE2 · /app görünür dizgelerinde ders kaynak kimliği 0 (kabuk + karde�
     assert.deepEqual(kimlikIz(oku(f)), [], f);
   const h = oku(SAYFA), ek = (x) => kimlikIz(h.replace('<span>Müşteriler</span>', `<span>${x}</span>`)).length;
   assert.equal(ek('Müşteriler'), 0);
-  for (const x of ['XWobK9US', 'iycsZcQC', 'gw3Zs3Zn', 'Kaynak <code>XWobK9US</code> der', '01M3Q6YPVGABCDEFGHJKMNPQRS']) assert.ok(ek(x) >= 1, `${x} yakalanmadı`);
+  const KIRMIZI = ['XWobK9US', 'XWobK9US.', 'XWobK9US:', 'XWobK9US (', 'XWobK9US,', '(XWobK9US)', '«XWobK9US»', 'kaynak: XWobK9US', 'iycsZcQC.', 'gw3Zs3Zn:', 'Kaynak <code>XWobK9US</code> der', '01M3Q6YPVGABCDEFGHJKMNPQRS', '01M3Q6YPVGABCDEFGHJKMNPQRS.'];
+  assert.equal(KIRMIZI.length, 13);
+  for (const x of KIRMIZI) assert.ok(ek(x) >= 1, `${x} yakalanmadı`);
   for (const x of ['WhatsApp', 'LinkedIn', 'Strategic']) assert.equal(ek(x), 0, `${x} yanlış alarm`);
   assert.equal(kimlikIz('<script>const b64uBayt = 1; x.v2rNabiz(); f = {gw3Zs3Zn: 1}; if (n === \'v2rNabiz\') g()</script>').length, 0, 'kod adı yanlış alarm');
   assert.equal(kimlikIz(oku(SAYFA)).length, 0);
@@ -137,12 +146,33 @@ test('EE1 · ölü ipucu kartı (rc-onbintro) yok; nişan bilgi satırı ve ipuc
   assert.equal((u.match(/rc-onbintro__|className = 'rc-bub rc-a rc-onbintro'/g) || []).length, 0);
   assert.match(h, /\{id: "u1", ad: "İşletme kaydı", tamam: false, oto: true, bilgi: YOL_BILGI\.metin, nisan: nisanSatiri\(\), ipucu: ILK_IPUCU\}/);
   assert.match(h, /\{id: "u1", ad: "İşletme kaydı", tamam: true, oto: true, bilgi: YOL_BILGI\.metin, nisan: nisanSatiri\(\), ipucu: ILK_IPUCU\}/);
-  assert.match(h, /\$\{x\.nisan && h`<small className="gorev-bilgi" data-yer="dz1-nisan"><span className="etiket-t">Kaynak İzi<\/span> \$\{x\.nisan\}<\/small>`\}/);
-  const kod = h.match(/const NISAN_BILGI = [^\n]*\nconst nisanSatiri = [^\n]*/)[0];
-  const [B, ns] = new Function(kod + '; return [NISAN_BILGI, nisanSatiri];')();
-  assert.equal(ns(), B.durum, 'çıktı yokken durum satırı');
+  // KİKS §EG1: nişan satırı çipsiz (işletmeye özel karar), Path two satırı çipli (kaynak izi)
+  assert.match(h, /\$\{x\.nisan && h`<small className="gorev-bilgi" data-yer="dz1-nisan">\$\{x\.nisan\}<\/small>`\}/);
+  const nisanSablon = h.match(/\$\{x\.nisan && h`[^`]*`\}/)[0], yolSablon = h.match(/\$\{x\.bilgi && h`[^`]*`\}/)[0];
+  assert.equal((nisanSablon.match(/Kaynak İzi/g) || []).length, 0, 'nişan satırında çip');
+  assert.equal((yolSablon.match(/Kaynak İzi/g) || []).length, 1, 'Path two satırında çip yok');
+  const kod = h.match(/const NISAN_BILGI = [^\n]*\n(?:\/\*[^\n]*\*\/\n)?const nisanSatiri = [^\n]*/)[0];
+  const kur = (yolMetin) => new Function('const YOL_BILGI = {metin: ' + JSON.stringify(yolMetin) + '};\n' + kod + '; return [NISAN_BILGI, nisanSatiri];')();
+  // KİKS §EG2: çıktı yokken U1-C doluysa satır yok; U1-C boşsa U2-A durum satırı geri gelir
+  let [B, ns] = kur('Yol seçmen gerekmez: müşteri bulma işi senin işine göre kurulur, yönü Recla belirler.');
+  assert.equal(ns(), '', 'U1-C doluyken çıktısız nişan satırı çizilmemeli');
+  [B, ns] = kur('');
+  assert.equal(ns(), 'Müşterilerini nerede bulacağını Recla seçiyor; hazır olunca burada yazar.', 'U1-C boşken U2-A çizilmeli');
   B.cikti = { musteri: 'diş klinikleri', dert: 'boş koltuk' };
   assert.ok(!ns().includes('████') && ns().includes('diş klinikleri') && ns().includes('boş koltuk'), 'çıktı varken hüküm yuvaları dolar');
+});
+
+test('EK 13 · paylaşım açıklaması Y1-B3 (vaatsız) · ipucu Y5-E · /app ve /app/uygulama og + twitter eşit', () => {
+  const Y1B3 = 'Müşteri bulmak zor mu? Recla sana müşteri olabilecekleri bulur, her birine mesajını hazırlar.';
+  for (const f of ['app/index.html', 'app/uygulama/index.html']) {
+    const h = oku(f);
+    for (const ad of ['property="og:description"', 'name="twitter:description"']) {
+      const m = h.match(new RegExp(`<meta ${ad} content="([^"]*)"`)); assert.ok(m, `${f} ${ad}`);
+      assert.equal(m[1], Y1B3, `${f} ${ad}`);
+      assert.ok(!/onaylamadan/.test(m[1]), 'paylaşım açıklamasında onay vaadi');
+    }
+  }
+  assert.match(oku(SAYFA), /const ILK_IPUCU = "İpucu: İşini müşterine anlattığın gibi yaz, tek satır yeter\.";/);
 });
 
 test('EC3 · ilk adım komutu segment/lead istemez; nişanı Recla alır, adım yalnız başlatır', () => {

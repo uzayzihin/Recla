@@ -14,7 +14,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Recla" />
 <meta property="og:title" content="Recla: işletmenin kurulu sistem ve sonuç hizmeti" />
-<meta property="og:description" content="Lead bulur, mesaj atar, onay akışıyla gönderir. Beyni Anthropic Claude, eli bağlı Gmail. PCS Yazılım ürünü." />
+<meta property="og:description" content="Müşteri bulmak zor mu? Recla sana müşteri olabilecekleri bulur, her birine mesajını hazırlar." />
 <meta property="og:url" content="https://recla.app/app" />
 <!-- İŞ 7 — önce icon.svg idi. WhatsApp, LinkedIn ve Twitter/X SVG önizleme
      GÖSTERMEZ: bağlantı paylaşıldığında kart görselsiz çıkıyordu, yani
@@ -31,7 +31,7 @@
 <!-- Twitter/X Card -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Recla: işletmenin kurulu sistem ve sonuç hizmeti" />
-<meta name="twitter:description" content="Lead bulur, mesaj atar, onay akışıyla gönderir. Beyni Anthropic Claude." />
+<meta name="twitter:description" content="Müşteri bulmak zor mu? Recla sana müşteri olabilecekleri bulur, her birine mesajını hazırlar." />
 <meta name="twitter:image" content="https://recla.app/public/og-cover.png" />
 <meta name="twitter:image:alt" content="Müşterini Recla bulsun: sen gönder demeden hiçbir şey gitmez." />
 
@@ -2414,20 +2414,6 @@ html.rc-terminal .rc-stream .rc-progress{background:rgba(255,255,255,.03);border
 /* Sandbox badge — mesajda meta.sandbox=true ise (lead detayda, raporlarda) */
 .rc-sandbox-badge{display:inline-block;padding:2px 7px;background:color-mix(in srgb,#f4a93d 18%,var(--bg));border:1px solid color-mix(in srgb,#f4a93d 50%,transparent);border-radius:99px;font:700 10px/1.4 var(--v2-yazi);color:#b86a07;letter-spacing:.04em;margin-left:6px;vertical-align:middle}
 
-.k{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;font-style:normal;font-weight:400;letter-spacing:.02em;color:var(--dz-ink2);background:var(--dz-chip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
-.k:hover,.k:focus,.k.acik{color:var(--ink);background:var(--surface-2);outline:none}
-.k.soz{background:var(--vurgu-acik);color:var(--ink)}
-html.rc-terminal .k{color:var(--ink);background:var(--surface-2)}
-.k .k-balon{display:none;position:absolute;left:0;bottom:calc(100% + 8px);background:var(--dz-black);color:var(--dz-black-ink);font:400 13px/1.4 var(--v2-yazi);padding:10px 12px;border-radius:12px;white-space:normal;width:max-content;max-width:300px;box-shadow:var(--dz-sh-pill);z-index:30;letter-spacing:0;text-align:left;cursor:default}
-.k.acik .k-balon{display:block;animation:k-gir .18s ease-out}
-.k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
-.k .k-balon b{display:block;font-weight:600}
-.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.72;font-size:11.5px}
-.k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
-.k .k-balon i::before{content:"";display:inline-block;width:8px;height:10px;margin-right:6px;background:var(--vurgu);clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
-@keyframes k-gir{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.k.acik .k-balon{animation:none}}
-.rc-k-lejant{font:400 11.5px/1.45 var(--v2-yazi);color:var(--dz-ink2);margin:-4px 0 12px}
 
 </style>
 <script>
@@ -8453,7 +8439,6 @@ async function showSystemsSheet(){
 
     <div class="rc-ld__section-title" style="margin-top:18px">🎯 Hazır niş şablonları (tek tıkla kur)</div>
     <div class="rc-set__hint" style="margin-bottom:10px">Genelci olma, niş uzmanı ol. Tıklarsan sistem + plan (ICP, ton, paket, şehir) tek seferde hazırlanır. Sonra düzenlersin.</div>
-    <div class="rc-k-lejant">Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. Üstüne gel ya da dokun, kaydın adını gör. Balonda “bir daha dokun: kaynak izi” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır.</div>
     ${(['🩺 Sağlık', '💰 Varlık', '❤️ İlişkiler']).map(mk => `
       <div class="rc-sys__market-title">${mk} pazarı</div>
       <div class="rc-sys__preset-grid">

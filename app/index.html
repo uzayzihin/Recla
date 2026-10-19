@@ -9,7 +9,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Recla" />
 <meta property="og:title" content="Recla: işletmenin kurulu sistem ve sonuç hizmeti" />
-<meta property="og:description" content="Müşteri bulur, mesaj atar, onay akışıyla gönderir. Beyni Anthropic Claude, eli bağlı Gmail. PCS Yazılım ürünü." />
+<meta property="og:description" content="Müşteri bulmak zor mu? Recla sana müşteri olabilecekleri bulur, her birine mesajını hazırlar." />
 <meta property="og:url" content="https://recla.app/app" />
 <meta property="og:image" content="https://recla.app/public/og-cover.png" />
 <meta property="og:image:type" content="image/png" />
@@ -19,7 +19,7 @@
 <meta property="og:locale" content="tr_TR" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Recla: işletmenin kurulu sistem ve sonuç hizmeti" />
-<meta name="twitter:description" content="Müşteri bulur, mesaj atar, onay akışıyla gönderir. Beyni Anthropic Claude." />
+<meta name="twitter:description" content="Müşteri bulmak zor mu? Recla sana müşteri olabilecekleri bulur, her birine mesajını hazırlar." />
 <meta name="twitter:image" content="https://recla.app/public/og-cover.png" />
 <meta name="twitter:image:alt" content="Müşterini Recla bulsun: sen gönder demeden hiçbir şey gitmez." />
 <script type="application/ld+json">
@@ -1396,10 +1396,11 @@ const ETK = {"gerçek": "olcu", "örnek": "ornek-e", "kayıtta yok": "yok-e", "s
 const YOL_BILGI = {id: "path-two", ad: "", metin: "Yol seçmen gerekmez: müşteri bulma işi senin işine göre kurulur, yönü Recla belirler.", bilgi: true};   /* ad/metin boşken hiçbir yerde çizilmez; metin SM sürecinden gelince doldurulur */
 const GENEL_YOL = [YOL_BILGI];
 /* KİKS §EE1 · §DZ1: nişan bilgi satırı kurulum u1'de, Path two satırının yanında aynı biçimle. Nişan çıktısı yoksa durum satırı, varsa hüküm kalıbının
-   yuvaları (████) çıktıyla dolar. İpucu satırı ölü karttan buraya taşındı. Metinler SM yazım sürecinden (§DX), insider onayı bekliyor. */
+   yuvaları (████) çıktıyla dolar; çıktı yokken satır yok. İpucu satırı ölü karttan buraya taşındı. Metinler SM yazım sürecinden (§DX), insider onayı bekliyor. */
 const NISAN_BILGI = {durum: "Müşterilerini nerede bulacağını Recla seçiyor; hazır olunca burada yazar.", hukum: "Recla'nın seçimi: müşterin ████; anlatacağımız dert ████. Mesajlar buna göre hazırlanır.", cikti: null};
-const nisanSatiri = () => NISAN_BILGI.cikti ? NISAN_BILGI.hukum.replace("████", NISAN_BILGI.cikti.musteri).replace("████", NISAN_BILGI.cikti.dert) : NISAN_BILGI.durum;
-const ILK_IPUCU = "İpucu: İşini kendi kelimelerinle anlat, tek satır yeter. Müşteri bulma işini Recla kurar; sen yalnız mesajları onaylarsın.";
+/* KİKS §EG2: çıktı yokken nişan satırı çizilmez, çünkü Path two satırı (YOL_BILGI.metin, U1-C) yönü zaten söyler; o satır boşsa/kalkarsa durum satırı (U2-A) geri gelir. */
+const nisanSatiri = () => NISAN_BILGI.cikti ? NISAN_BILGI.hukum.replace("████", NISAN_BILGI.cikti.musteri).replace("████", NISAN_BILGI.cikti.dert) : YOL_BILGI.metin ? "" : NISAN_BILGI.durum;
+const ILK_IPUCU = "İpucu: İşini müşterine anlattığın gibi yaz, tek satır yeter.";
 const IS_TOHUM = {
   bos: {ad: "İşletme yok", harf: "+", renk: "#5B564F", tur: "", ozet: "", kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Merhaba. Önce bir iş kuralım ya da var olan işini bağlayalım."]},
   ornek: {ad: "Örnek İşletme", harf: "Ö", renk: "#5B564F", tur: "örnek", ozet: "örnek", kaynak: "", durum: "örnek", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Örnek İşletme · örnek"], ornek: true}
@@ -2808,7 +2809,7 @@ function Kurulum() {
         <div className="bugun-metin"><b>${t === n ? "Hazırsın" : "Neredeyse bitti"}</b><span>Hepsi bitince Recla her sabah işe kendisi başlar.</span></div>
       </div>
       <div className="gorevler">${(data || []).map(x => h`<button key=${x.id} className=${"gorev" + (x.tamam ? " tamam" : "")} onClick=${() => degis(x)} style=${{textAlign: "left"}} aria-pressed=${x.tamam} disabled=${!!x.oto}>
-        <span className="cember"><${Ik} ad="tik"/></span><span className="gorev-ad">${x.ad}${x.bilgi && h`<small className="gorev-bilgi" data-yer="dl4-path-two"><span className="etiket-t">Kaynak İzi</span> ${x.bilgi}</small>`}${x.nisan && h`<small className="gorev-bilgi" data-yer="dz1-nisan"><span className="etiket-t">Kaynak İzi</span> ${x.nisan}</small>`}${x.ipucu && h`<small className="gorev-bilgi" data-yer="ee-ipucu">${x.ipucu}</small>`}</span>${x.oto && h`<span className="say">otomatik</span>`}</button>`)}</div></div>
+        <span className="cember"><${Ik} ad="tik"/></span><span className="gorev-ad">${x.ad}${x.bilgi && h`<small className="gorev-bilgi" data-yer="dl4-path-two"><span className="etiket-t">Kaynak İzi</span> ${x.bilgi}</small>`}${x.nisan && h`<small className="gorev-bilgi" data-yer="dz1-nisan">${x.nisan}</small>`}${x.ipucu && h`<small className="gorev-bilgi" data-yer="ee-ipucu">${x.ipucu}</small>`}</span>${x.oto && h`<span className="say">otomatik</span>`}</button>`)}</div></div>
     </div>
   <//>`;
 }
