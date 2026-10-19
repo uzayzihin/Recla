@@ -1843,7 +1843,7 @@ function Konusma({id, ilk}) {
       if (m0) ekle({kim: "r", kart: {baslik: "Takip önerisi", alt: `${m0.ad} · 2. mesaj`, dugmeler: [["Takip yaz", "yaz", 1]]}});
     } else {
       await dusun(900); ekle({kim: "r", metin: "Anladım, bunu bir iş olarak aldım. İlk adımı taslak olarak Onay'a koyacağım; sen bakmadan hiçbir şey gitmez."});
-      ekle({kim: "r", kart: {baslik: "İlk adım", alt: "Müşteri bul, sonra taslak yaz", dugmeler: [["Müşteri bul", "bul", 1]]}});
+      ekle({kim: "r", kart: {baslik: "İlk adım", alt: "Müşteri bul, sonra taslak yaz", dugmeler: [["Evet, müşteri bul", "bul", 1]]}});
     }
   };
   const gonder0 = metin => { haptik(6); soruIlerlet(liste); gecmisEkle(metin); ekle({kim: "s", metin: metin.trim()}); setYazi(""); if (taRef.current) taRef.current.style.height = "auto"; isCalis(id, ui.aktifIs, () => cevapla(metin), cikis); };
@@ -1853,7 +1853,7 @@ function Konusma({id, ilk}) {
     if (ey.startsWith("git:")) { ui.git(ey.slice(4)); return; }
     if (ey === "uygulama") { location.href = "/app/uygulama"; return; }
     if (dugme) dugme.disabled = true;
-    if (ey === "bul") { gonder("Müşteri bul"); return; }
+    if (ey === "bul") { gonder("Müşteri bulmaya başla"); return; }
     if (ey === "yaz") { if (IS.mesgul) { kuyrugaAt(dugme ? dugme.textContent : "Taslak yaz"); return; }
       isCalis(id, ui.aktifIs, async () => {
       await dusun(1400, "calisiyor", "recla_send_batch");
@@ -1943,7 +1943,7 @@ const ilkArama = is => {
   return kim && nerede ? `${nerede} bölgesindeki ${kim} için 20 yeni müşteri ara. Onlara ${ne} satıyorum.`
     : kim ? `${kim} için 20 yeni müşteri ara. Onlara ${ne} satıyorum.` : `${ne}. Bu işi alabilecek 20 yeni müşteri ara.`;
 };
-const SUNU_DENE = is => [["Bekleyenleri göster", "Bekleyen müşterileri göster"], ["Yeni müşteri ara", "Müşteri bul"],
+const SUNU_DENE = is => [["Bekleyenleri göster", "Bekleyen müşterileri göster"], ["Yeni müşteri ara", "Müşteri bulmaya başla"],
   ["Bugünün özeti", "Bugün ne oldu? Sayıları ve bekleyen işleri özetle."], ["En sıcak 3 müşteriye e-posta taslağı", "En sıcak 3 müşteriye email taslağı çıkar, onaya bırak."]];
 const aracBagli = ad => ad === "Gmail" && KAYIT && KAYIT.owner ? !!KAYIT.eposta : !!(ARACLAR.find(a => a[1] === ad) || [])[3];
 const DURUM_ASAMA = {yeni: 0, kuyruk: 0, ulasildi: 1, cevap: 2, gorusuyor: 3, randevu: 3, kazanildi: 4};
@@ -2351,7 +2351,7 @@ function useIpucu(yazi) {
 const GECMIS = {liste: [], imlec: 0, taslak: ""};
 const gecmisEkle = t0 => { const t = (t0 || "").trim(); if (!t) return; if (GECMIS.liste[GECMIS.liste.length - 1] === t) { GECMIS.imlec = GECMIS.liste.length; return; } GECMIS.liste.push(t); if (GECMIS.liste.length > 50) GECMIS.liste = GECMIS.liste.slice(-50); GECMIS.imlec = GECMIS.liste.length; };
 const SLASH = [
-  {cmd: "/musteri", label: "Müşteri ara", prompt: "Müşteri bul"},
+  {cmd: "/musteri", label: "Müşteri ara", prompt: "Müşteri bulmaya başla"},
   {cmd: "/brief", label: "Bugünü özetle", prompt: "Bugünün özetini ver: dün vs bugün gönderim sayısı, gelen cevap, bekleyen batch, en sıcak müşteri. Sayılarla, kısa madde."},
   {cmd: "/hot", label: "Sıcaklara mail", prompt: "En sıcak 3 müşteriyi bul (cevap verdi / yüksek skor / kısa zaman önce ulaşıldı). Her birine bireysel mail taslığı çıkar, onay kuyruğuna bırak."},
   {cmd: "/follow", label: "Takip yaz", prompt: "Cevapsız bekleyen müşteriler için kısa takip mesajları yaz: selam tekrarı değil, yeni açı. Onay kuyruğuna bırak."},
@@ -2680,7 +2680,7 @@ function AnaEkran() {
   const doldur = t => { setYazi(t); boyla(true); };
   useEffect(() => { if (ui.komut) { setYazi(ui.komut); ui.komutTemizle(); setTimeout(() => { if (ta.current) { ta.current.focus(); ta.current.style.height = "auto"; ta.current.style.height = Math.min(120, ta.current.scrollHeight) + "px"; } }, 350); } }, [ui.komut]);
   const r = ui.aktifRobot && ROBOTLAR[ui.aktifRobot]; const is = ui.is; const bos = !ui.isler.length;
-  const adimlar = [["Kime mesaj gideceğini bul", (db.musteri || []).length > 0, () => ui.yeniSohbet("Müşteri bul")],   /* KİKS §EC3: nişanı Recla alır, adım yalnız başlatma onayıdır; düğme metni SM sürecinden (copy bekliyor) */ ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 müşteriye email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];
+  const adimlar = [["Kime mesaj gideceğini bul", (db.musteri || []).length > 0, () => ui.yeniSohbet("Müşteri bulmaya başla")],   /* KİKS §EC3: nişanı Recla alır, adım yalnız başlatma onayıdır (komut metni U5-A) */ ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 müşteriye email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];
   const gonder = () => { const t = yk.acik(yazi).trim(); if (!t) return; if (IS.mesgul) { kuyrugaAt(t); setYazi(""); yk.kapat(); return; } haptik(8); setYazi(""); ui.yeniSohbet(t); };
   return h`<${Sayfa} baslik=${null} sinif="ana-ekran" sol=${h`<${ReclaBag}/>`} menu=${true} sag=${h`<${React.Fragment}><${KarsilaZil}/><button className="nav-dugme" aria-label=${ETIKET.yeni} onClick=${() => ui.yeniSohbet("")}><${Ik} ad="yaz"/></button><//>`} kucuk=${true}
     altKisim=${h`<div className="ana-yazim" style=${{paddingBottom: "calc(12px + var(--ga))"}}><${Kuyruk} duzenle=${doldur}/>${yk.palet}<div className="kutu">

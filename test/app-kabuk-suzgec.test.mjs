@@ -149,7 +149,13 @@ test('EC3 · ilk adım komutu segment/lead istemez; nişanı Recla alır, adım 
   const h = oku(SAYFA);
   assert.equal((h.match(/segmentinde \d+ yeni/g) || []).length, 0);
   assert.equal((h.match(/\[SEGMENT\]/g) || []).length, 0);
-  assert.match(h, /const adimlar = \[\["Kime mesaj gideceğini bul", \(db\.musteri \|\| \[\]\)\.length > 0, \(\) => ui\.yeniSohbet\("Müşteri bul"\)\]/);
+  assert.match(h, /const adimlar = \[\["Kime mesaj gideceğini bul", \(db\.musteri \|\| \[\]\)\.length > 0, \(\) => ui\.yeniSohbet\("Müşteri bulmaya başla"\)\]/);
+  // U5 (kullanıcı 19 Eki 16:30): komut metni U5-A, sohbet kartı düğmesi U5-B; geçici "Müşteri bul" dizgesi 0 (kırmızı: geri gelirse RET)
+  const geciciMi = (x) => (x.match(/"Müşteri bul"/g) || []).length;
+  assert.equal(geciciMi(h), 0, 'geçici "Müşteri bul" metni kaldı');
+  assert.equal(geciciMi(h.replace('gonder("Müşteri bulmaya başla")', 'gonder("Müşteri bul")')), 1, 'kırmızı örnek yakalanmadı');
+  assert.equal((h.match(/ui\.yeniSohbet\("Müşteri bulmaya başla"\)|gonder\("Müşteri bulmaya başla"\)|\["Yeni müşteri ara", "Müşteri bulmaya başla"\]|prompt: "Müşteri bulmaya başla"/g) || []).length, 4, 'U5-A dört komut yerinde değil');
+  assert.match(h, /dugmeler: \[\["Evet, müşteri bul", "bul", 1\]\]/);
   assert.match(h, /const IPUCU_ILK = "İşini yaz, müşteriyi Recla bulsun";/);
   assert.match(h, /const E_ODUL = \["Ödülü: ilk mesajların kime gideceği belli",/);
   assert.match(h, /\{id: "u2", ad: "Mesaj gidecek ilk liste", tamam:/);
