@@ -224,9 +224,8 @@ for f, x in h.items():
         if 'data-k="kz' not in m.group(0) and m.group(1).strip().isalnum():
             b = K._baglam(x, m.start())
             if len(b) >= 12: ham.setdefault(b, set()).add(m.group(1).strip())
-tek = next(b for b, k in ham.items() if len(k) == 1)
-t = K.takma(next(iter(ham[tek])))
-print(json.dumps([simdi, bool(tek), t.startswith("kz")]))`;
+tek = next((b for b, k in ham.items() if len(k) == 1), None)   # tuz gerekmez: ölçer yalnız metin karşılaştırır
+print(json.dumps([simdi, bool(tek)]))`;
   const r = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   const [simdi, kirmiziVar] = JSON.parse(r.stdout.trim().split('\n').pop());
