@@ -971,7 +971,9 @@ import html as _html
 from kur_ortak import Metin as _Metin, meta as _meta, kafa as _kafa, ld as _ld, dil_ui as _dil_ui, ust as _ust, kuyruk as _kuyruk, cip_kapisi
 KADRO_REL = "robots/kadro/index.html"
 KADRO_URL = "https://recla.app" + _KD.KADRO_YOL
-KADRO_CIKTI = CIKTI.parent / KADRO_REL
+# KİKS §EI3: CIKTI KA22 yolundaysa (<kök>/old/robots.html) kadro sayfası ka22_yol'un verdiği yere (eski /robots alt sayfaları arşivde:
+#   _arsiv/old/robots/kadro); başka bir çıktı dizininde (sınama) yanına
+KADRO_CIKTI = K22.yol(CIKTI.parent.parent, KADRO_REL) if CIKTI.parent.name == "old" else CIKTI.parent / KADRO_REL
 km = _Metin()
 def _kkd(f, *a):
     """_kd'nin alt sayfa eşi: kesme işareti tek biçim (’) görünür metinde ve bu sayfanın TR/EN sözlüğünde."""
