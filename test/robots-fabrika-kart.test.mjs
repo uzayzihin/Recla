@@ -89,7 +89,29 @@ test('/app app-hizmet.json: 18 robotun hepsinde kart; hat.json\'dan basılanın 
 test('kamu kart süzgeci (KİKS §DN): kırmızı örnekler RET (yüzde kimlik · alıntı · fiyat · log yolu · araç · marka …), yayımlanan 18 kart GEÇER', () => {
   const r = spawnSync('python3', ['tools/robot/kamu_kart.py', '--sina'], { cwd: KOK, encoding: 'utf8', timeout: 120000 });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stderr, /GEÇTİ · kırmızı 16 · gerçek kart 18/);
+  assert.match(r.stderr, /GEÇTİ · kırmızı 22 · gerçek kart 18/);   // 16 §DN + 6 §EA kart adı
+});
+
+// KİKS §EA (kuyruk #72): kart ADI için sözcük listesi değil içerik yasağı. "Ödeme · fiyat · ücret" bir işin adıysa GEÇER; fiyat
+// sayısı/yapısı (§BV1c), Recla teklifinde "ücretsiz" ve kaynağı alıcı olmayan "müşteri" RET. Kırmızı örnekler EA4'ten birebir.
+test('§EA kart adı: "aylık 5.000 $" · Recla teklifi "ücretsiz" · client→"müşteri" RET; "Ödemeyi görüşmede alır" GEÇER', () => {
+  const py = `
+import sys, json; sys.path.insert(0, "tools/robot")
+import kamu_kart as K
+t = json.load(open(K.VERI, encoding="utf-8"))["robotlar"][0]
+def ret(**d):
+    try:
+        K.kamu_kapi(dict(t, **d)); return False
+    except K.KamuRet:
+        return True
+print(json.dumps({"aylik": ret(ad="aylık 5.000 $"), "bv1c": ret(ad="Paketi $/ay satar"), "odeme": ret(ad="Ödemeyi görüşmede alır"), "ucretsiz": ret(ad="Ücretsiz teşhis sunar"),
+  "katman": ret(ad="Aracın ücretsiz katmanını kullanır"), "client": ret(ad="İlk müşteriyi bulur", musteri_kaynak="iş ortağı"),
+  "alici": ret(ad="Hedef müşteriyi tanımlar", musteri_kaynak="alıcı"), "ad_yeni": K.kamu_ad("Sohbetle bedava örnek site çıkarır")[0]}, ensure_ascii=False))
+`;
+  const r = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8', timeout: 120000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), { aylik: true, bv1c: true, odeme: false, ucretsiz: true, katman: false, client: true, alici: false,
+    ad_yeni: 'Sohbetle örnek site çıkarır' });
 });
 
 test('artifact kart bileşeni: 14 JS birimi bölümde birebir · panel sınıfı kart-cekmece (K2) · kalkan · CSP dışı bağ 0 · Para/Kaynak izi bloğu 0', () => {

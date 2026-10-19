@@ -289,7 +289,8 @@ def kapi_kart(kart, bolum):
     by = {r["id"]: r for r in kart["robotlar"]}
     for k in bolum["robotlar"]:
         r = by[k["kimlik"]]
-        if r.get("ad") != k["ad"] or (r.get("recla") or {}).get("durum") != k["durum"]:
+        # görünür ad = tek envanter adı ya da ondan §EA kuralıyla türeyen ad (kamu_kart.kamu_ad); elle ad yine RET
+        if r.get("ad") != KK.kamu_ad(k["ad"], r.get("musteri_kaynak"))[0] or (r.get("recla") or {}).get("durum") != k["durum"]:
             raise FabrikaDurdu("fabrika: %s ad/durum tek envanterle aynı değil. YAZILMADI" % k["kimlik"])
     for r in kart["robotlar"]:
         try:
