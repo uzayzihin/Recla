@@ -77,7 +77,9 @@ IC_AD_DOSYA = BURASI / "kaynak-ic-ad.json"
 _IC = json.loads(IC_AD_DOSYA.read_text(encoding="utf-8")) if IC_AD_DOSYA.is_file() else {}
 IC_AD = _IC.get("ad", [])
 IC_AD_BEKLEYEN = _IC.get("ad_bekleyen", {})   # kimlik → TAM kart adı (SM yazımını bekleyen; başka dizgi muaf değil)
-IC_AD_RE = re.compile(r"(?i)(?<![a-z0-9])(?:" + "|".join(re.escape(a).replace(r"\ ", r"[\s-]+") for a in sorted(IC_AD, key=len, reverse=True)) + r")(?![a-z0-9])") if IC_AD else re.compile(r"(?!x)x")
+# re.A: IGNORECASE altında [a-z] Türkçe "ı"yı da eşler ("bingo kart|ındaki" sınırı tutmazdı); sınır yalnız ASCII harf/rakam
+IC_AD_RE = re.compile(r"(?<![a-z0-9])(?:" + "|".join(re.escape(a).replace("\\ ", " ").replace(" ", r"[\s-]+") for a in sorted(IC_AD, key=len, reverse=True))
+                      + r")(?![a-z0-9])", re.I | re.A) if IC_AD else re.compile(r"(?!x)x")
 
 
 def icerik_ret(x, mk=None):
@@ -340,6 +342,7 @@ KIRMIZI = (("yüzde kaynak kimliği", {"is": "Aday topla (Ab12Cd34 02-ALTYAZI-AS
            ("kart yüzünde kaynak iç adı (§ER1)", {"is": "Prospect Radar ile adayları topla."}),
            ("iş özetinde kaynak iç adı (§ER1)", {"is": "Get Paid Get Laid Challenge Bingo Card'ı doldur."}),
            ("ayrıntıda kaynak iç adı (§ER1)", {"alt_adimlar": ["Lock targets adımını uygula"]}),
+           ("ayrıntıda Türkçe ekli kaynak iç adı (§ER1)", {"alt_adimlar": ["Bingo kartındaki görevleri seç"]}),
            ("kart adında kaynak iç adı, bekleyen listesinde değil (§ER1)", {"ad": "Prospect Radar'ı kurar"}), ("ayrıntıda uzman", {"tetik": "uzman söylemiyor"}),
            ("para türünde uzman", {"para_tur": ["uzman: retainers"]}),
            # §EA4 kart adı
