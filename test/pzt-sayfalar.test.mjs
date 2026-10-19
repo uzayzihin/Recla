@@ -122,7 +122,9 @@ test('yeşil: üç adres 200 · noindex kuralı · em dash 0 · tek h1 · iç ba
 
 test('kırmızı: origin/main hâli (üç dosya yok) üç adresi 404 verir', () => {
   const d = depo();
-  const dosyalar = new Set([...d.dosyalar].filter((x) => !Object.values(SAYFA).some((v) => v.dosya === x)));
+  // origin/main hâlinde ne kaynak dosya ne de kamu süzgecinin _yayin kopyası vardı (KİKS §EM)
+  const yok = (x) => Object.values(SAYFA).some((v) => v.dosya === x || x === '_yayin/' + v.dosya.replace(/\.html$/, '.htm'));
+  const dosyalar = new Set([...d.dosyalar].filter((x) => !yok(x)));
   const s = sorunlar({ ...d, dosyalar, metin: (x) => (dosyalar.has(x) ? oku(x) : null) });
   for (const a of Object.keys(SAYFA)) assert.ok(s.includes(`${a} → 404`), `${a} 404 olarak yakalanmadı:\n${s.join('\n')}`);
 });
