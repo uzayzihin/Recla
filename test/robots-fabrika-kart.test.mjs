@@ -5,7 +5,7 @@
 // tek envanterden basılır. Bu sınama yayımlanan dosyaları ölçer; kırmızı örnek: kart eksik ya da tek kaynak dışı ad → kırmızı.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -108,6 +108,40 @@ test('artifact kart bileşeni: 14 JS birimi bölümde birebir · panel sınıfı
     assert.match(bolum, /<aside class="kart-cekmece" id="cekmece"/, `${y}: panel sınıfı`);
     assert.ok(!/\.cekmece[{ ,:]|class="cekmece"/.test(bolum), `${y}: /app gezgin sınıfı bölümde`);
     assert.ok(!/fonts\.googleapis/.test(bolum), `${y}: CSP dışı yazı tipi bağı`);
+  }
+});
+
+test('yazı tipi depoda: her @font-face dosyası var · dış yazı tipi adresi 0 · OFL yanında · Türkçe harfler kapsamda · toplam ≤ 400 KB · öbür sayfalar bu aileleri adlamaz', () => {
+  const TR = 'İıŞşĞğÜüÖöÇç'.split('').map((c) => c.codePointAt(0));
+  const aralik = (u) => u.split(',').map((p) => p.trim().replace(/^U\+/, '').split('-').map((h) => parseInt(h, 16))).map(([a, b]) => [a, b ?? a]);
+  for (const y of ['robots/index.html', 'old/robots.html']) {
+    const stil = oku(y).match(/<style id="fabrika-robotlar-stil">([\s\S]*?)<\/style>/)[1];
+    assert.ok(!/https?:\/\/|fonts\.(googleapis|gstatic)/.test(stil), `${y}: bileşen stilinde dış adres`);
+    const yuz = [...stil.matchAll(/@font-face\{([^}]*)\}/g)].map((m) => m[1]);
+    const aile = {};
+    for (const f of yuz) {
+      const ad = f.match(/font-family:"([^"]+)"/)[1] + ' ' + f.match(/font-weight:(\d+)/)[1];
+      const url = f.match(/src:url\((\/assets\/font\/[^)]+\.woff2)\)/);
+      assert.ok(url, `${y}: ${ad} yerel woff2 değil`);
+      assert.ok(statSync(path.join(KOK, url[1])).size > 1000, `${y}: ${url[1]} yok`);
+      assert.match(f, /font-display:swap/, `${y}: ${ad} font-display`);
+      const u = f.match(/unicode-range:([^;]+)/);
+      (aile[ad] ||= []).push(...(u ? aralik(u[1]) : [[0, 0x10ffff]]));
+    }
+    assert.deepEqual(Object.keys(aile).sort(), ['Archivo 700', 'IBM Plex Mono 400', 'IBM Plex Sans 400', 'IBM Plex Sans 600'], `${y}: yüz kümesi`);
+    for (const [ad, r] of Object.entries(aile)) {
+      for (const c of TR) assert.ok(r.some(([a, b]) => c >= a && c <= b), `${y}: ${ad} ${String.fromCodePoint(c)} kapsamda değil`);
+    }
+  }
+  let toplam = 0;
+  for (const a of readdirSync(path.join(KOK, 'assets/font'))) {
+    const d = path.join(KOK, 'assets/font', a);
+    assert.match(readFileSync(path.join(d, 'OFL.txt'), 'utf8'), /SIL Open Font License, Version 1\.1/, `${a}: OFL.txt`);
+    for (const f of readdirSync(d)) if (f.endsWith('.woff2')) toplam += statSync(path.join(d, f)).size;
+  }
+  assert.ok(toplam > 0 && toplam <= 400 * 1024, `woff2 toplamı ${toplam} bayt`);
+  for (const y of ['index.html', 'app/index.html', 'hakkimizda/index.html', 'kaynak-izi/index.html']) {
+    assert.ok(!/IBM Plex|"Archivo"|\/assets\/font\//.test(oku(y)), `${y}: bileşen yazı tipi site geneline sızdı`);
   }
 });
 
