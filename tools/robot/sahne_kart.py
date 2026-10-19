@@ -35,9 +35,9 @@ CEKMECE_JS = DEPO / "assets" / "sahne-fabrika" / "kart-cekmece.js"
 SAYFA = DEPO / "sahne" / "fabrika" / "index.html"
 KOK = "#sahne-cekmece"
 KIMLIK = re.compile(r"^[RA]\d{3}$")
-# görünür kaynak kimliği biçimi (§EE2 · §EI: kamu metninde 0): büyük + küçük harf + rakam taşıyan 8 harflik dizge. #206'nın ders
-# haritası sözlüğü (rakamsız kimlikler) depoda değil; o PR birleşince aynı JSON'ları onun süzgeci de tarar.
-KAYNAK_KIMLIK = re.compile(r"(?<![A-Za-z0-9])(?=[A-Za-z0-9]{0,7}[A-Z])(?=[A-Za-z0-9]{0,7}[a-z])(?=[A-Za-z0-9]{0,7}\d)[A-Za-z0-9]{8}(?![A-Za-z0-9])")
+# görünür kaynak kimliği (§EE2 · §EI: kamu metninde 0): süzgecin tek kuralı (kamu_kart.KIMLIK_CIPLAK = gizlilik.KIMLIK biçim + bilinen
+# rakamsız kimlikler + 26 harflik biçim)
+KAYNAK_KIMLIK = KK.KIMLIK_CIPLAK
 
 
 class SahneDurdu(SystemExit):
@@ -225,8 +225,9 @@ def sina():
     durmali("sayfada betik iki kez", lambda: kapi_sayfa(sayfa(SAYFA.read_text(encoding="utf-8")) + '<script defer src="/assets/sahne-fabrika/kart-cekmece.js"></script>'))
     if KAYNAK_KIMLIK.search("WhatsApp LinkedIn YouTube ChatGPT R002 A003 n8n gpt4o"):
         hata.append("kaynak kimliği deseni yanlış alarm")
-    if not KAYNAK_KIMLIK.search("kaynak XWobK9US :141"):
+    if not KAYNAK_KIMLIK.search("kaynak XWobK9US :141") or not KAYNAK_KIMLIK.search("aranan: jIrinAUP"):
         hata.append("kaynak kimliği deseni kaçırdı")
+    durmali("kartta rakamsız kaynak kimliği", lambda: kapi_veri(dict(veri, robotlar=[dict(r0, nisan="aranan: jIrinAUP")] + veri["robotlar"][1:]), kalem))
     try:
         hazirla()
     except SystemExit as e:

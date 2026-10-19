@@ -12,7 +12,11 @@ import path from 'node:path';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (y) => readFileSync(path.join(KOK, y), 'utf8');
-const KIMLIK = /(?<![A-Za-z0-9])(?=[A-Za-z0-9]{0,7}[A-Z])(?=[A-Za-z0-9]{0,7}[a-z])(?=[A-Za-z0-9]{0,7}\d)[A-Za-z0-9]{8}(?![A-Za-z0-9])/;
+// kaynak kimliği: 8 harf biçimi (büyük + küçük + rakam) · ders haritasındaki rakamsız kimlikler (tools/kur/gizlilik-rakamsiz-kimlik.json) · 26 harf biçimi
+const RAKAMSIZ = new Set(JSON.parse(readFileSync(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'tools/kur/gizlilik-rakamsiz-kimlik.json'), 'utf8')));
+const KIMLIK = { exec: (t) => (t.match(/(?<![A-Za-z0-9])(?=[A-Za-z0-9]{0,7}[A-Z])(?=[A-Za-z0-9]{0,7}[a-z])(?=[A-Za-z0-9]{0,7}\d)[A-Za-z0-9]{8}(?![A-Za-z0-9])/)
+  || (t.match(/(?<![A-Za-z0-9])[A-Za-z]{8}(?![A-Za-z0-9])/g) || []).filter((w) => RAKAMSIZ.has(w)).map((w) => [w])[0]
+  || t.match(/(?<![A-Za-z0-9])(?=[0-9A-Z]{0,25}\d)(?=[0-9A-Z]{0,25}[A-Z])[0-9A-Z]{26}(?![A-Za-z0-9])/)) };
 const YARA = /\S\s{2,}\S|\s[,.;:](?:\s|$)|\(\s*\)/;
 
 // yayımlanan sahne kart dosyalarını ölçer; sorun listesi döner (boş = yeşil)
@@ -32,7 +36,7 @@ function sorun(kart, yuz, sayfa, betik) {
     if ('para' in r) s.push(`${r.id} para yapısı`);
     if (YARA.test(r.is || '')) s.push(`${r.id} iş alanında yarım cümle`);
     const duz = JSON.stringify(r).replace(/"(?:id|tur|log_tarih)":"[^"]*"/g, '');
-    const k = duz.match(KIMLIK);
+    const k = KIMLIK.exec(duz);
     if (k) s.push(`${r.id} görünür kaynak kimliği ${k[0].slice(0, 3)}…`);
     if (/(^|[^a-zçğıöşü])uzman/i.test(duz)) s.push(`${r.id} 'uzman'`);
     if (/(^|[^a-zçğıöşü])ders([^a-zçğıöşü]|$)/i.test(duz)) s.push(`${r.id} 'ders'`);
@@ -75,6 +79,7 @@ test('kırmızı: kaynak kimliği · yarım cümle · elle yüz · para · gezgi
   const r0 = kart.robotlar[0];
   const ile = (r) => ({ ...kart, robotlar: [r, ...kart.robotlar.slice(1)] });
   assert.notDeepEqual(sorun(ile({ ...r0, nisan: 'aranan: kETG9fgX' }), yuz, sayfa, betik), []);
+  assert.notDeepEqual(sorun(ile({ ...r0, nisan: 'aranan: jIrinAUP' }), yuz, sayfa, betik), []);   // rakamsız kimlik (denetçi #212)
   assert.notDeepEqual(sorun(ile({ ...r0, is: 'Pazar seçer,  diye konumu yazar.' }), yuz, sayfa, betik), []);
   assert.notDeepEqual(sorun(ile({ ...r0, para: { fiyat_gelir: 'aylık' } }), yuz, sayfa, betik), []);
   assert.notDeepEqual(sorun(ile({ ...r0, tetik: 'uzman söylemiyor' }), yuz, sayfa, betik), []);

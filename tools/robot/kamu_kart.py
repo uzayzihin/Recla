@@ -35,6 +35,7 @@ import arac_sinif as SN   # noqa: E402  K76 araç/teknik/URL saptayıcısı (Bil
 sys.path.insert(0, str(BURASI.parent / "kur"))
 import envanter as E      # noqa: E402  YASAK_YENI: /robots kadro kapısının yasak sözcükleri (ders · kampüs · para sözcükleri) — tek kaynak
 import alici_geri as AG   # noqa: E402  "alıcı" → "müşteri" kural çevirisi (DKS §AV; yeni cümle 0)
+import gizlilik as GZ     # noqa: E402  sitenin tek kaynak kimliği kuralı (biçim + gizlilik-rakamsiz-kimlik.json bilinen rakamsız kimlikler)
 import hareket as HR      # noqa: E402  sitenin tek kaynak adı deseni (KAYNAK_AD: kaynak topluluk/kişi adları; kaynak_adi_test yayında 0 ister)
 import musteri_metin as MM  # noqa: E402  KA23: "müşteri" yalnız izinli ifade tablosunda; tablo dışı → kur_cerceve BASILMADI
 
@@ -45,9 +46,10 @@ YAZILMAZ = "kamuya yazılmaz"
 TANINAN = re.compile(r"(?i)(?<![a-zçğıöşü])(google|gmail|chatgpt|youtube|instagram|facebook|whatsapp|linkedin|excel|canva)(?![a-zçğıöşü])")   # [TÜRETİLDİ] DN3
 FIYAT = re.compile(r"(?i)\d[\d.,]*\s*(?:\$|₺|€|£|tl\b|usd\b|dolar|lira|euro|k\b(?!m))|[\$₺€£]\s*\d|(?:binlerce|milyon|milyar|çeyrek milyon)\s+(?:dolar|lira|\$)|%\s*\d|\d\s*%")
 KIMLIK = re.compile(r"(?<![A-Za-z0-9])(?:[A-Za-z0-9]{8}|[0-9A-Z]{26})(?![A-Za-z0-9])(?=[^A-Za-z0-9]*(?:\d{2}-[A-Za-z]|[\w-]+\.(?:txt|vtt|jsonl|md)|:\d|O:|Y:))")
-# çıplak kaynak kimliği (§EE2 · §EI: görünür kimlik 0): büyük + küçük harf + rakam taşıyan 8 harflik dizge, yanında dosya adı olmasa da
-# (19 Eki: R103 · R110 · R113 · R118 nişanında "aranan: kETG9fgX" KIMLIK desenini geçiyordu). Rakamsız kimlikler ders haritası ister (#206).
-KIMLIK_CIPLAK = re.compile(r"(?<![A-Za-z0-9])(?=[A-Za-z0-9]{0,7}[A-Z])(?=[A-Za-z0-9]{0,7}[a-z])(?=[A-Za-z0-9]{0,7}\d)[A-Za-z0-9]{8}(?![A-Za-z0-9])")
+# çıplak kaynak kimliği (§EE2 · §EI: görünür kimlik 0), yanında dosya adı olmasa da: sitenin tek kuralı gizlilik.KIMLIK (8 harf biçimi +
+# ders haritasındaki rakamsız kimlikler, tools/kur/gizlilik-rakamsiz-kimlik.json) + 26 harflik kimlik biçimi (büyük harf + rakam).
+# 19 Eki: R103 · R110 · R113 · R118 nişanında "aranan: kETG9fgX" · denetçi #212: R114 "aranan: jIrinAUP" (rakamsız) geçiyordu.
+KIMLIK_CIPLAK = re.compile("(?:" + GZ.KIMLIK + r")|(?<![A-Za-z0-9])(?=[0-9A-Z]{0,25}\d)(?=[0-9A-Z]{0,25}[A-Z])[0-9A-Z]{26}(?![A-Za-z0-9])")
 DOSYA = re.compile(r"[\w.()&' -]*\.(?:txt|vtt|jsonl|json|md|py|sh|csv|ts|sql|html)(?::\d+)?|(?:Robotlar|Bilinc|Masters|Recla|supabase|n8n-workflows)/[^\s·;)]*|~/[^\s·;)]*")
 ALINTI = re.compile(r"«[^»]*»|\"[^\"]{12,}\"|“[^”]{12,}”")
 UZMAN = re.compile(r"(?i)(?<![a-zçğıöşü])uzman")   # B2 · görünür ad kuralı (hafıza gorunur-ad-kurali 9 Eki): kaynak/referans şahıs KALKAR (maske değil)
@@ -297,6 +299,8 @@ KIRMIZI = (("yüzde kaynak kimliği", {"is": "Aday topla (Ab12Cd34 02-ALTYAZI-AS
            ("iş: yarım cümle", {"is": "Tek bir pazar ve tek bir meslek seçer,  diye tek cümlelik konumu yazar."}),
            ("iş: boş parantez", {"is": "Listeyi () sırala."}),
            ("nişanda çıplak kaynak kimliği", {"nisan": "aranan: kETG9fgX"}),
+           ("nişanda rakamsız kaynak kimliği (denetçi #212)", {"nisan": "aranan: jIrinAUP"}),
+           ("ayrıntıda 26 harflik kaynak kimliği", {"tetik": "01HQ3K7M2N8P4R6S9T0V1W2X3Y başlar"}),
            ("ayrıntıda kaynak topluluk adı", {"alt_adimlar": ["The Real World kanalındaki hazır projeyi kopyala."]}),
            ("eşleme karşı ad: fiyat sayısı", {"esleme": {"tur": "TAM", "gerekce": "", "karsi": [{"id": "A001", "ad": "Aylık 5.000 $ alır"}]}}),
            ("eşleme karşı ad: kaynağı bilinmeyen müşteri", {"esleme": {"tur": "TAM", "gerekce": "", "karsi": [{"id": "A001", "ad": "İlk müşteriyi bulur"}]}}))
