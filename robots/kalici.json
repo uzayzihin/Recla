@@ -1883,5 +1883,328 @@
    "log": "/robots/olcum/log",
    "kosular": "/robots/olcum/kosular.json"
   }
- ]
+ ],
+ "fabrika": {
+  "liste": "m1 b1",
+  "kaynak": "Recla fabrika hattı · 2026-10-19 08:08",
+  "hat_surum": "2026-10-19 08:08",
+  "robot_sayisi": 18,
+  "durum_sayisi": {
+   "VAR": 12,
+   "YARIM": 6,
+   "YOK": 0
+  },
+  "durum_ad": {
+   "VAR": [
+    "kurulu",
+    "installed"
+   ],
+   "YARIM": [
+    "yarım",
+    "partial"
+   ],
+   "YOK": [
+    "yok",
+    "missing"
+   ]
+  },
+  "yurutme_ad": {
+   "bekliyor": [
+    "bekliyor",
+    "waiting"
+   ],
+   "kosuyor": [
+    "koşuyor",
+    "running"
+   ],
+   "elle-1": [
+    "elle bir kez yapıldı",
+    "done once by hand"
+   ],
+   "denetlendi": [
+    "denetlendi",
+    "audited"
+   ],
+   "kapida": [
+    "kapıda",
+    "at the gate"
+   ],
+   "kapali": [
+    "kapandı",
+    "closed"
+   ]
+  },
+  "robotlar": [
+   {
+    "kimlik": "R001",
+    "ad": "Konuşulacak işletmeleri toplar",
+    "evre": 1,
+    "evre_ad": "",
+    "sira": 1,
+    "tur": "robot",
+    "durum": "VAR",
+    "yurutme": "denetlendi",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "R002",
+    "ad": "Doğru işletmeleri süzer",
+    "evre": 1,
+    "evre_ad": "",
+    "sira": 2,
+    "tur": "engine",
+    "durum": "YARIM",
+    "yurutme": "kapida",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "R004",
+    "ad": "Yakın çevreden başlatır",
+    "evre": 1,
+    "evre_ad": "",
+    "sira": 4,
+    "tur": "engine",
+    "durum": "YARIM",
+    "yurutme": "denetlendi",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A002",
+    "ad": "Satış yolunu seçer",
+    "evre": 2,
+    "evre_ad": "Aday makinesine giriş",
+    "sira": 2,
+    "tur": "belirsiz",
+    "durum": "YARIM",
+    "yurutme": "denetlendi",
+    "huni": "Gerçek para",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A004",
+    "ad": "Aracı gelirle yükseltir",
+    "evre": 2,
+    "evre_ad": "Aday makinesine giriş",
+    "sira": 4,
+    "tur": "skill",
+    "durum": "VAR",
+    "yurutme": "denetlendi",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A011",
+    "ad": "Kurulumu sınar",
+    "evre": 4,
+    "evre_ad": "Haritadan işletme listesi ve akış kurulumu",
+    "sira": 11,
+    "tur": "tool",
+    "durum": "VAR",
+    "yurutme": "denetlendi",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A014",
+    "ad": "Sonuçları işletme işletme ayırır",
+    "evre": 4,
+    "evre_ad": "Haritadan işletme listesi ve akış kurulumu",
+    "sira": 14,
+    "tur": "workflow",
+    "durum": "YARIM",
+    "yurutme": "denetlendi",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A016",
+    "ad": "Sonraki sayfaları çeker",
+    "evre": 4,
+    "evre_ad": "Haritadan işletme listesi ve akış kurulumu",
+    "sira": 16,
+    "tur": "loop",
+    "durum": "YARIM",
+    "yurutme": "bekliyor",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A017",
+    "ad": "Sınıra ulaşınca durur",
+    "evre": 4,
+    "evre_ad": "Haritadan işletme listesi ve akış kurulumu",
+    "sira": 17,
+    "tur": "engine",
+    "durum": "VAR",
+    "yurutme": "denetlendi",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A018",
+    "ad": "Akışı baştan sona sınar",
+    "evre": 4,
+    "evre_ad": "Haritadan işletme listesi ve akış kurulumu",
+    "sira": 18,
+    "tur": "skill",
+    "durum": "YARIM",
+    "yurutme": "denetlendi",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A021",
+    "ad": "Karar vericiyi bulur",
+    "evre": 5,
+    "evre_ad": "Karar vericiyi bulma",
+    "sira": 21,
+    "tur": "system",
+    "durum": "VAR",
+    "yurutme": "denetlendi",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A022",
+    "ad": "Kişileri ayrıştırır",
+    "evre": 5,
+    "evre_ad": "Karar vericiyi bulma",
+    "sira": 22,
+    "tur": "workflow",
+    "durum": "VAR",
+    "yurutme": "bekliyor",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A023",
+    "ad": "Kişileri kaydeder",
+    "evre": 5,
+    "evre_ad": "Karar vericiyi bulma",
+    "sira": 23,
+    "tur": "workflow",
+    "durum": "VAR",
+    "yurutme": "bekliyor",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A024",
+    "ad": "Günlük sınırla sırayla işler",
+    "evre": 5,
+    "evre_ad": "Karar vericiyi bulma",
+    "sira": 24,
+    "tur": "loop",
+    "durum": "VAR",
+    "yurutme": "bekliyor",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A027",
+    "ad": "Bakılan işletmeyi işaretler",
+    "evre": 5,
+    "evre_ad": "Karar vericiyi bulma",
+    "sira": 27,
+    "tur": "engine",
+    "durum": "VAR",
+    "yurutme": "bekliyor",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A029",
+    "ad": "Siteden e-posta toplar",
+    "evre": 5,
+    "evre_ad": "Karar vericiyi bulma",
+    "sira": 29,
+    "tur": "tool",
+    "durum": "VAR",
+    "yurutme": "denetlendi",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A030",
+    "ad": "Karar vericinin e-postasını bulur",
+    "evre": 5,
+    "evre_ad": "Karar vericiyi bulma",
+    "sira": 30,
+    "tur": "system",
+    "durum": "VAR",
+    "yurutme": "kapali",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   },
+   {
+    "kimlik": "A031",
+    "ad": "E-postası olmayanı işaretler",
+    "evre": 5,
+    "evre_ad": "Karar vericiyi bulma",
+    "sira": 31,
+    "tur": "engine",
+    "durum": "VAR",
+    "yurutme": "bekliyor",
+    "huni": "Aday",
+    "gorunus": [
+     "/sahne/fabrika",
+     "/app"
+    ]
+   }
+  ]
+ }
 }
