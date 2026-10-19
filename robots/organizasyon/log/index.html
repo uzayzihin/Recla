@@ -63,8 +63,8 @@
 </div>
 <script>document.documentElement.className+=" js"</script>
 <script>
-window.RC_KIMLIK = {"kza6b67f29": "Kaynak İzi", "kzcfdbc9ef": "Kaynak İzi", "kz15976d33": "Kaynak İzi", "kza95ecf3b": "Kaynak İzi", "kz8a4f7f46": "Kaynak İzi", "CS": "Kaynak İzi · CS", "kz6ed75f87": "Kaynak İzi", "kz36aa1966": "Kaynak İzi", "kzc5fbc50f": "Kaynak İzi"};
-window.RC_SOZ = {"kz15976d33": "That is not a pitch. That is a paper trail.", "kzcfdbc9ef": "You are not really a beginner. You are a rising star, just simply early.", "kza95ecf3b": "The auditor flags. The builder fixes. The auditor re-checks.", "kz8a4f7f46": "Proof is best. Proxies are acceptable. Lying is never allowed.", "CS": "Study the material. Do the work. Win.", "kz6ed75f87": "BIG LETTERS DON'T INSPIRE CURIOSITY — they DRAW ATTENTION.", "kz36aa1966": "Now go build, publish, clean and sell."};
+window.RC_KIMLIK = {"kza6b67f29": "Kaynak İzi", "kzcfdbc9ef": "Kaynak İzi", "kz15976d33": "Kaynak İzi", "kza95ecf3b": "Kaynak İzi", "kz8a4f7f46": "Kaynak İzi", "CS": "Kaynak İzi", "kz6ed75f87": "Kaynak İzi", "kz36aa1966": "Kaynak İzi", "kzc5fbc50f": "Kaynak İzi"};
+window.RC_SOZ = {"kz15976d33": "Doğrulandı · 1 dayanak", "kzcfdbc9ef": "Dayanağı var", "kza95ecf3b": "Doğrulandı · 1 dayanak", "kz8a4f7f46": "Doğrulandı · 1 dayanak", "CS": "Dayanağı var", "kz6ed75f87": "Doğrulandı · 1 dayanak", "kz36aa1966": "Doğrulandı · 1 dayanak"};
 (function(){
 var M=window.RC_KIMLIK||{}, Q=window.RC_SOZ||{}, acik=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -72,7 +72,7 @@ function bul(T,id){ return T[id]||T[id.split(/\s/)[0]]||(id.indexOf("CS")===0?T.
 function balon(el){ var b=el.querySelector(".k-balon"); if(!b){ b=document.createElement("span"); b.className="k-balon"; b.setAttribute("role","tooltip"); el.appendChild(b);} return b; }
 function yerlestir(el,b){ b.classList.remove("alt"); var r=el.getBoundingClientRect(); var vw=window.innerWidth; var w=Math.min(300, vw-24); b.style.width=w+"px"; b.style.maxWidth=w+"px"; var abs=Math.min(Math.max(r.left,12), vw-12-w); b.style.left=(abs-r.left)+"px"; b.style.right="auto"; var u=document.querySelector("[data-m-cubuk]"); if(r.top-(u?Math.max(0,u.getBoundingClientRect().bottom):0)<130) b.classList.add("alt"); }
 function goster(el,sv){ var id=el.getAttribute("data-id"), a=bul(M,id); if(!a) return; var b=balon(el); var s=bul(Q,id);
-b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>\u201c'+esc(s)+'\u201d</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again: Source Trail":"bir daha dokun: kaynak izi")+'</u>':''))+(((sv>=2&&s)||!s)?'<a class="k-git" href="/kaynak-izi#'+encodeURIComponent(id.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,""))+'">'+(document.documentElement.lang==="en"?"Source Trail page →":"Kaynak İzi sayfası →")+'</a>':'');
+b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>'+esc(s)+'</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again: Source Trail":"bir daha dokun: kaynak izi")+'</u>':''))+(((sv>=2&&s)||!s)?'<a class="k-git" href="/kaynak-izi#'+encodeURIComponent(id.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,""))+'">'+(document.documentElement.lang==="en"?"Source Trail page →":"Kaynak İzi sayfası →")+'</a>':'');
 yerlestir(el,b); el.classList.add("acik"); el.classList.toggle("soz",sv>=2); el.setAttribute("data-seviye",String(sv)); }
 function kapat(el){ if(!el) return; el.classList.remove("acik","soz"); el.removeAttribute("data-seviye"); el.removeAttribute("data-kilit"); if(acik===el) acik=null; }
 function bagla(kok){ if(!kok||!kok.querySelectorAll) return;
