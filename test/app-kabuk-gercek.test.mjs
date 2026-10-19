@@ -79,6 +79,17 @@ export function ornekIz(h, js) {
   return s;
 }
 
+// KİKS §ED2: "sen onaylamadan hiçbir mesaj gitmez" genel vaadi kodda garanti değil (recla_send_email onay kuyruğundan geçmiyor) →
+// /app açıklamasında ve kabukta 0. Onay kuyruğuna özgü doğru cümleler ("Taslaklar Onay'da; …", "Mesaj Onay'a düşer; …") bu desene girmez.
+export function onayVaadiIz(h) {
+  const s = [];
+  const desen = /(?<!Onay'a düşer; )[Ss]en onaylamadan (hiçbir mesaj )?gitmez/g;   // kuyruğa düşen mesaj cümlesi kapsam dışı (kuyruk kodla kapılı)
+  const aciklama = [...h.matchAll(/<meta name="description" content="([^"]*)"|"description": "([^"]*)"/g)].map((m) => m[1] || m[2]).join(' ');
+  const a = (aciklama.match(desen) || []).length; if (a) s.push(`açıklamada onay vaadi ${a}`);
+  const k = (gorunur(h).replace(/<meta [^>]*>|"description": "[^"]*"/g, ' ').match(desen) || []).length; if (k) s.push(`kabukta onay vaadi ${k}`);
+  return s;
+}
+
 export function hesaplarIz(h) {
   const s = [], g = gorunur(h);
   for (const [k, rx] of [['rol seçici', /olarak gir/g], ['örnek işletme/kişi', /Örnek İşletme|Örnek yönetici/g], ['örnek karar', /\(örnek, gönderim yok\)/g]]) { const n = (g.match(rx) || []).length; if (n) s.push(`hesaplar: ${k} ${n}`); }
@@ -168,6 +179,15 @@ test('EB kırmızı: kurucu adı / CryptoHighway / müfredat / 404 · eski giri�
   assert.ok(ornekIz(h.replace('addEventListener("keydown", e => { if (e.key !== "Tab" && e.key !== "Shift") gir(e); }, true);', ''), js).includes('klavye eylemi girişi açmıyor'));
   assert.ok(ornekIz(h.replace('const DENETIM = "button,a,', 'const DENETIM = "button,'), js).includes('eylem kapsamı eksik: a'));
   assert.ok(ornekIz(h.replace(',[role=button],[tabindex],[contenteditable]";', '";'), js).includes('eylem kapsamı eksik: [role=button] [tabindex] [contenteditable]'));
+});
+
+test('ED2 · /app açıklamasında ve kabukta "sen onaylamadan gitmez" genel vaadi 0; kırmızı örnek eklenince RET (KİKS §ED2)', () => {
+  const h = oku('app/index.html');
+  assert.deepEqual(onayVaadiIz(h), []);
+  assert.deepEqual(onayVaadiIz(h.replace('her birine ne yazacağını hazırlar. Gmail', 'her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Gmail')), ['açıklamada onay vaadi 1']);
+  assert.deepEqual(onayVaadiIz(h.replace('<div className="kutu-alt"><${KaynakIz}/></div>', '<div className="kutu-alt"><span>Sen onaylamadan gitmez</span> · <${KaynakIz}/></div>')), ['kabukta onay vaadi 1']);
+  assert.ok(/Taslaklar Onay'da; sen onaylamadan hiçbiri gitmez\./.test(h), 'onay kuyruğuna özgü doğru cümle korunur');
+  assert.ok(/Mesaj Onay'a düşer; sen onaylamadan gitmez\./.test(h), 'kuyruğa düşen mesaj cümlesi korunur');
 });
 
 test('kırmızı 6: PR ucundaki (2bfe272f) kapı ikinci açılışta sayfayı açık bırakıyordu', (t) => {
