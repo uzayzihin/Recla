@@ -1,0 +1,83 @@
+// KİKS §EM: yayından hemen önce bütün kamu HTML'lerine tek çıktı süzgeci (tools/kur/kamu_suzgec.py). Depodaki kaynak sayfa değişmez
+// (kilitler açılmaz, EM2); yayına süzülmüş kopyası (_yayin/<yol>.htm) gider: ham kaynak .vercelignore'da, adresi vercel.json'da _yayin'e yazılır.
+// EM4: yayın kümesinde ham kaynak kimliği · ders başlığı · kaynak alıntısı → RET. Kapsam dışı: app/** (/app kabuk süzgeci PR #203 · §EH3).
+//   node --test test/kamu-suzgec.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { spawnSync, execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { kimlikIz } from './robots-kaynak-kimligi.test.mjs';
+import { TUZ_YOK } from './_tuz.mjs';
+
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const DISI = /^(?:tools|test|docs|outputs|infra|n8n|n8n-workflows|supabase|wa-worker|geo\/system-builder|palet|pb|_arsiv\/old|\.github|node_modules|_yayin|app)\//;
+const BLOK = /# KAMU SÜZGECİ · otomatik[^\n]*\n([\s\S]*?)# \/KAMU SÜZGECİ/;
+const gizli = () => new Set((oku('.vercelignore').match(BLOK) || ['', ''])[1].split('\n').map((x) => x.trim().replace(/^\//, '')).filter(Boolean));
+const yayinKopya = (d = '_yayin') => existsSync(path.join(KOK, d)) ? readdirSync(path.join(KOK, d)).flatMap((x) => {
+  const p = path.join(d, x);
+  return statSync(path.join(KOK, p)).isDirectory() ? yayinKopya(p) : p.endsWith('.htm') ? [p] : [];   // kopya .htm (tarayıcılar *.html gezer)
+}) : [];
+const url = (rel) => rel === 'index.html' ? '/' : rel.endsWith('/index.html') ? '/' + rel.slice(0, -11) : '/' + rel.replace(/\.html$/, '');
+// çip metni de sayılır: desene uymayan kimlik (RPM72U4M · 01M080C5) çipte görünür
+const cipHam = (h) => [...h.matchAll(/<code class="k"[^>]*>\s*([A-Za-z0-9]{4,40})(?: · [^<]*)?\s*<\/code>/g)].map((m) => m[1]);
+const capaHam = (h) => [...h.matchAll(/href="[^"#]*#k-((?!kz[0-9a-f]{8}-)[A-Za-z0-9]{4,40})-\d+"/g)].map((m) => m[1]);
+const sorunlar = (f, h) => [...kimlikIz(h).map((x) => `${f}: kimlik ${x.slice(0, 50)}`), ...cipHam(h).map((x) => `${f}: çip ${x}`), ...capaHam(h).map((x) => `${f}: çapa ${x}`)];
+
+const yayin = () => {
+  const g = gizli();
+  const kaynak = execFileSync('git', ['ls-files', '*.html'], { cwd: KOK, encoding: 'utf8' }).split('\n').filter((f) => f && !DISI.test(f) && existsSync(path.join(KOK, f)));
+  return [...kaynak.filter((f) => !g.has(f)), ...yayinKopya()];
+};
+
+test('EM4 · yayın kümesinde (gizlenmeyen kaynak + _yayin kopyası) ham kaynak kimliği 0: görünür · çip · çapa bağı', () => {
+  const s = yayin().flatMap((f) => sorunlar(f, oku(f)));
+  assert.deepEqual(s.slice(0, 8), [], `toplam ${s.length}`);
+});
+
+test('EM4 kırmızı: _yayin kopyasına "XWobK9US" çipi ya da ham çapa girerse RET; kaynak (gizli) sayfa ham kalır (kilit açılmaz)', () => {
+  const k = yayinKopya();
+  assert.ok(k.length >= 80, `_yayin kopyası ${k.length}`);
+  const h = oku(k[0]);
+  assert.ok(sorunlar('x', h.replace('</body>', '<p><code class="k">XWobK9US</code></p></body>')).length >= 1);
+  assert.ok(sorunlar('x', h.replace('</body>', '<a href="/cevap/x#k-a0GjG6td-1">x</a></body>')).length >= 1);
+  const g = [...gizli()];
+  assert.ok(g.some((f) => sorunlar(f, oku(f)).length), 'kaynak sayfalar ham kalmalı (EM2: üretici ve kilit değişmez)');
+});
+
+test('EM2 · düzen: her _yayin kopyasının ham kaynağı depoda + .vercelignore bloğunda + yeniden yazım genel kurallardan önce + kopya güncel (kaynak özeti)', () => {
+  const g = gizli(), k = yayinKopya().map((f) => f.slice('_yayin/'.length).replace(/\.htm$/, '.html'));
+  const v = JSON.parse(oku('vercel.json')).rewrites;
+  const yayinYaz = v.map((r, i) => [r, i]).filter(([r]) => r.destination.startsWith('/_yayin/'));
+  const sorun = [];
+  for (const rel of k) {
+    if (!existsSync(path.join(KOK, rel))) sorun.push(`${rel}: ham kaynak yok`);
+    if (!g.has(rel)) sorun.push(`${rel}: .vercelignore'da değil (ham yayına gider)`);
+    if (!v.some((r) => r.source === url(rel) && r.destination === `/_yayin/${rel.replace(/\.html$/, '.htm')}`)) sorun.push(`${rel}: yeniden yazım yok`);
+  }
+  for (const rel of g) if (!k.includes(rel)) sorun.push(`${rel}: gizli ama _yayin kopyası yok (adres 404 olur)`);
+  // bayatlık (tuz gerekmez): kopyadaki kaynak özeti = bugünkü ham kaynağın sha256'sı; kaynak değişip süzgeç koşmazsa kırmızı
+  for (const rel of k) {
+    const m = oku(`_yayin/${rel.replace(/\.html$/, '.htm')}`).match(/<meta name="recla-kaynak" content="([0-9a-f]{64})">/);
+    const oz = createHash('sha256').update(readFileSync(path.join(KOK, rel))).digest('hex');
+    if (!m) sorun.push(`${rel}: kopyada kaynak özeti yok`); else if (m[1] !== oz) sorun.push(`${rel}: kopya bayat (python3 tools/kur/kamu_suzgec.py --uygula)`);
+  }
+  // kırmızı: kaynak bir bayt değişince özet tutmaz
+  const r0 = k[0], m0 = oku(`_yayin/${r0.replace(/\.html$/, '.htm')}`).match(/content="([0-9a-f]{64})"/);
+  if (m0 && createHash('sha256').update(readFileSync(path.join(KOK, r0)) + ' ').digest('hex') === m0[1]) sorun.push('kırmızı: bayatlık yakalanmadı');
+  const ilkGenel = v.findIndex((r) => !r.destination.startsWith('/_yayin/'));
+  if (yayinYaz.some(([, i]) => i > ilkGenel)) sorun.push('_yayin yeniden yazımı genel kuraldan sonra');
+  assert.deepEqual(sorun.slice(0, 8), []);
+});
+
+// Tuz (kasa) ve ders haritası/Masters yalnız bu makinede: _yayin güncel mi + ders başlığı 0 + ham dosyada birebir alıntı 0 + kırmızı örnekler
+const HAM = ['Bilinc/orkestra/ders-haritasi', 'Masters'].every((d) => [1, 2, 3, 4].some((n) => existsSync(path.join(KOK, '../'.repeat(n), d))));
+test('EM · kamu_suzgec --sina: _yayin güncel · başlık 0 · alıntı 0 · kırmızı (çip · B63 · başlık · sözlük) süzülür',
+  { skip: !HAM ? 'ders haritası / Masters bu makinede yok' : TUZ_YOK, timeout: 600000 }, () => {
+    const r = spawnSync('python3', ['tools/kur/kamu_suzgec.py', '--sina'], { cwd: KOK, encoding: 'utf8', timeout: 590000 });
+    assert.equal(r.status, 0, r.stderr.slice(-1500));
+    assert.match(r.stderr, /GEÇTİ/);
+  });
