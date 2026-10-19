@@ -1659,7 +1659,7 @@ function TaslakDetay({o, bitir}) {
 function PartiKart({p}) {
   const ui = useUI(), ilk = p.mesajlar[0];
   const ac = () => ui.tabakaAc(h`<${PartiDetay} id=${p.id}/>`, "Taslak");
-  return h`<div className="taslak" data-parti=${p.id} onClick=${ac} role="button" tabIndex="0" onKeyDown=${e => e.key === "Enter" && ac()}>
+  return h`<div className="taslak" data-parti=${p.id} data-ornek-ac=${p.ornek ? "" : null} onClick=${ac} role="button" tabIndex="0" onKeyDown=${e => e.key === "Enter" && ac()}>
     <div className="taslak-ust"><b>${ilk.kime}${p.mesajlar.length > 1 ? ` +${p.mesajlar.length - 1}` : ""}</b>${p.ornek && h`<span className="etiket-t ornek-isaret" data-ornek="parti">örnek</span>`}<span className="kanal"><${Ik} ad=${p.kanal === "wa" ? "wa" : "posta"}/>${KANAL[p.kanal] || p.kanal}</span></div>
     <div className="konu">${p.mesajlar.length} mesaj · ${KANAL[p.kanal] || p.kanal}${p.saat ? " · " + p.saat : ""}</div>
     <div className="govde">${ilk.metin}</div>
@@ -3613,7 +3613,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
         <div className=${"perde" + (tabakaAcik ? " acik" : "")} onClick=${tabakaKapat}></div>
         ${tabaka && h`<div className=${"tabaka" + (tabakaAcik ? " acik" : "") + (tdy != null ? " surukle" : "")} role="dialog" aria-modal="true" aria-label=${tabaka.baslik} style=${tdy != null ? {transform: `translateY(${tdy}px)`} : null}>
           <div className="tutamak" onPointerDown=${tDown} onPointerMove=${tMove} onPointerUp=${tUp} onPointerCancel=${tUp}><i></i></div>
-          <div className="tabaka-bas"><span><button type="button" className="tb-kapat" aria-label="Kapat" onClick=${tabakaKapat}><${Ik} ad="x"/></button></span><b>${tabaka.baslik}</b><span></span></div>
+          <div className="tabaka-bas"><span><button type="button" className="tb-kapat" aria-label="Kapat" data-ornek-ac="" onClick=${tabakaKapat}><${Ik} ad="x"/></button></span><b>${tabaka.baslik}</b><span></span></div>
           ${tabaka.icerik}
         </div>`}
         <div className="bildirim-alan" aria-live="polite">${bildirim && h`<div key=${bildirim.id} className=${"bildirim" + (bildirim.git_ ? " git" : "")} role="status"
@@ -3647,7 +3647,7 @@ const ciz = () => ReactDOM.createRoot(document.getElementById("kok")).render(h`<
 /* Örnek kip: dokunulan her denetim (yazma · kurulum adımı · bağla · menü) gerçek girişi açar; örnek kayıtta hiçbir eylem yürümez. */
 function ornekGiris() {
   const DENETIM = "button,a,input,textarea,select,summary,label,[role=button],[tabindex],[contenteditable]";
-  const gir = e => { const t = e.target; if (!(t instanceof Element) || !t.closest("#kok") || !t.closest(DENETIM)) return; e.preventDefault(); e.stopImmediatePropagation(); RC_OTURUM.girisAc(); };
+  const gir = e => { const t = e.target; if (!(t instanceof Element) || !t.closest("#kok") || !t.closest(DENETIM) || t.closest("[data-ornek-ac]")) return; e.preventDefault(); e.stopImmediatePropagation(); RC_OTURUM.girisAc(); };   /* data-ornek-ac: yalnız görüntüleme (örnek parti ayrıntısını açma, tabakayı kapatma); eylem düğmeleri girişi açar */
   addEventListener("click", gir, true);
   addEventListener("keydown", e => { if (e.key !== "Tab" && e.key !== "Shift") gir(e); }, true);
 }

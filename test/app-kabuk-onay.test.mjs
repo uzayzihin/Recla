@@ -66,12 +66,16 @@ test('EH5 kırmızı: kartta onay · dokunuşsuz gönderim · örnek kipte istek
 
 // ── sahte sunucu: gerçek dosyalar sanal ortamda koşar, fetch sahte (tarayıcıdan çıkan istek 0) ──
 const J = (x) => JSON.parse(JSON.stringify(x));
-function ortam({ oturumsuz = false } = {}) {
+function ortam({ oturumsuz = false, veri = oku(VERI) } = {}) {
   const istek = [], durum = {
     parti: [{ id: 'b-1', name: 'Tek e-posta · yalnız onay ekranı · 2026-10-19T10:00:00Z', created_at: '2026-10-19T10:00:00Z', channels: { type: 'email', identifier: 'gmail' } },
             { id: 'b-bos', name: 'Reply x', created_at: '2026-10-19T09:00:00Z', channels: { type: 'whatsapp' } }],
     mesaj: [{ id: 'm-1', batch_id: 'b-1', content: 'Subject: Tanışma\n\nMerhaba, kısa bir önerimiz var.', status: 'drafted', leads: { business_name: 'Örnek Kurum', segment: 'diş', district: 'Kadıköy', score_reasoning: 'yorumlarda randevu derdi' } }],
     onay: { batches: [{ batch_id: 'b-1', sent_count: 1 }] },
+    // başka sahibin kayıtları: istekte sahip süzgeci yoksa sunucu bunları da döndürür (istemci süzgecinin sınaması)
+    yabanciParti: [{ id: 'b-yabanci', name: 'x', created_at: '2026-10-19T08:00:00Z', channels: { type: 'email' } }],
+    yabanciMesaj: [{ id: 'm-y', batch_id: 'b-1', content: 'Subject: başkası\n\nBaşka sahibin iletisi', status: 'drafted', leads: { business_name: 'Başka Kurum' } },
+                   { id: 'm-y2', batch_id: 'b-yabanci', content: 'x', status: 'drafted', leads: { business_name: 'Başka Kurum' } }],
   };
   const ls = new Map(oturumsuz ? [] : [['sb-ksbxeauuxzcwsccfjgpc-auth-token', JSON.stringify({ access_token: 'sahte-jeton', expires_at: 4102444800, user: { id: 'u-0', email: '', user_metadata: {} } })]]);
   const depo = (m) => ({ getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) });
@@ -81,10 +85,11 @@ function ortam({ oturumsuz = false } = {}) {
     const u = new URL(url), yol = u.pathname;
     if (yol.endsWith('/claude-proxy/approve-batch')) return Promise.resolve(cevap(durum.onay));
     if (yol.endsWith('/rest/v1/owners')) return Promise.resolve(cevap([{ id: 'own-1', business_name: 'Örnek İşletme' }]));
-    if (yol.endsWith('/rest/v1/batches')) return Promise.resolve(cevap((o.method || 'GET') === 'GET' ? durum.parti : null, (o.method || 'GET') === 'GET' ? 200 : 204));
+    const sahipli = u.search.includes('owner_id=eq.own-1');
+    if (yol.endsWith('/rest/v1/batches')) return Promise.resolve(cevap((o.method || 'GET') === 'GET' ? (sahipli ? durum.parti : durum.parti.concat(durum.yabanciParti)) : null, (o.method || 'GET') === 'GET' ? 200 : 204));
     if (yol.endsWith('/rest/v1/messages')) {
       if ((o.method || 'GET') !== 'GET') return Promise.resolve(cevap(null, 204));
-      return Promise.resolve(cevap(u.search.includes('direction=eq.out') ? durum.mesaj : []));
+      return Promise.resolve(cevap(u.search.includes('direction=eq.out') ? (sahipli ? durum.mesaj : durum.mesaj.concat(durum.yabanciMesaj)) : []));
     }
     return Promise.resolve(cevap([]));
   };
@@ -92,7 +97,7 @@ function ortam({ oturumsuz = false } = {}) {
   const ctx = vm.createContext({ window, localStorage: depo(ls), sessionStorage: depo(new Map()), console: { warn() {}, log() {} },
     document: { documentElement: { setAttribute() {} } }, location: { pathname: '/app', search: '', replace() {}, assign() {} },
     TextDecoder, AbortController, setTimeout, Promise, JSON, URL, Math, fetch, MutationObserver: undefined });
-  vm.runInContext(oku(OTURUM), ctx); vm.runInContext(oku(VERI), ctx);
+  vm.runInContext(oku(OTURUM), ctx); vm.runInContext(veri, ctx);
   return { R: window.RC_KABUK, istek, durum };
 }
 const onayIstegi = (l) => l.filter((x) => /\/claude-proxy\/approve-batch$/.test(x.url));
@@ -143,4 +148,44 @@ test('EF5 kırmızı (sahte sunucu): dokunuşsuz → 0 · metin onaydan önce de
   const d = ortam({ oturumsuz: true });
   assert.equal(J(await d.R.partiOnayla('b-1', 'x')).durum, 'giris_yok');
   assert.equal(d.istek.length, 0);
+});
+
+test('EF4 · sahip süzgeci (denetçi #208 B1): yalnız sahibin partileri ve iletileri; kırmızı: parti ya da ileti isteğinde sahip süzgeci yoksa başka sahibin kaydı listede → RET', async () => {
+  const kimlikler = (k) => J(k.parti.map((p) => [p.id, p.mesajlar.map((m) => m.id)]));
+  // istek düzeyi: parti ve ileti okumalarının ikisi de sahip süzgeciyle gider (biri eksikse öteki gizlese de RET)
+  const sahipliIstek = (l) => { const o = l.filter((x) => x.yontem === 'GET' && /\/rest\/v1\/(batches|messages)\?/.test(x.url) && !/direction=eq\.in/.test(x.url)); return o.length >= 2 && o.every((x) => /owner_id=eq\.own-1/.test(x.url)); };
+  const a = ortam(); const k = await a.R.yukle();
+  assert.deepEqual(kimlikler(k), [['b-1', ['m-1']]]);
+  assert.ok(sahipliIstek(a.istek), 'parti ve ileti okuması sahip süzgeçli');
+  const v = oku(VERI);
+  const M = [
+    v.replace("batches?select=id,name,created_at,channels(type,identifier)&owner_id=eq.' + sahip + '&status", "batches?select=id,name,created_at,channels(type,identifier)&status"),
+    v.replace("leads!lead_id(business_name,segment,district,score_reasoning)&owner_id=eq.' + sahip\n        + '&direction", "leads!lead_id(business_name,segment,district,score_reasoning)'\n        + '&direction"),
+  ];
+  for (const [i, m] of M.entries()) {
+    assert.notEqual(m, v, `mutant ${i + 1} kurulamadı`);
+    const b = ortam({ veri: m }); const kb = await b.R.yukle();
+    assert.ok(JSON.stringify(kimlikler(kb)) !== JSON.stringify(kimlikler(k)) || !sahipliIstek(b.istek), `sahip süzgeci mutantı ${i + 1} yaşadı`);
+  }
+});
+
+// denetçi #208 B2: örnek kipte parti ayrıntısı dokunarak açılır (yalnız görüntüleme); gönder · reddet · düzenle yine girişi açar
+export function ornekAcIz(h) {
+  const s = [];
+  if (!/const gir = e => \{ const t = e\.target; if \(!\(t instanceof Element\) \|\| !t\.closest\("#kok"\) \|\| !t\.closest\(DENETIM\) \|\| t\.closest\("\[data-ornek-ac\]"\)\) return;/.test(h)) s.push('görüntüleme muafiyeti yok');
+  if (!/<div className="taslak" data-parti=\$\{p\.id\} data-ornek-ac=\$\{p\.ornek \? "" : null\}/.test(h)) s.push('örnek parti kartı dokunuşla açılmıyor');
+  const ac = (h.match(/data-ornek-ac=/g) || []).length; if (ac !== 2) s.push(`muaf öğe sayısı ${ac} (yalnız örnek parti kartı ve tabaka kapat)`);
+  const pd = blok(h, 'function PartiDetay(');
+  if (/data-ornek-ac/.test(pd)) s.push('ayrıntıdaki eylem düğmesi muaf');
+  return s;
+}
+test('EB · örnek kipte parti ayrıntısı dokunarak açılır, eylem düğmeleri girişi açar; kırmızı: gönder muaf · muafiyet yok · kart muaf değil → RET', () => {
+  const h = oku(KABUK);
+  assert.deepEqual(ornekAcIz(h), []);
+  const R = [
+    h.replace('data-parti-gonder=${p.id} disabled=', 'data-parti-gonder=${p.id} data-ornek-ac="" disabled='),
+    h.replace(' || t.closest("[data-ornek-ac]")) return;', ') return;'),
+    h.replace(' data-ornek-ac=${p.ornek ? "" : null} onClick=${ac}', ' onClick=${ac}'),
+  ];
+  for (const [i, m] of R.entries()) { assert.notEqual(m, h, `kırmızı ${i + 1} kurulamadı`); assert.ok(ornekAcIz(m).length >= 1, `kırmızı ${i + 1} yakalanmadı`); }
 });
