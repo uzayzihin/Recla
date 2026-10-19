@@ -115,6 +115,29 @@ dosya, "prepared statement" 0, "webhook authentication" 0) → `[TÜRETİLDİ]`;
 değil credential'da" için: `ormd8kWA` (AI Agents atölyesi) `01-EKRAN.md:11889-11890` ekrandaki yardımcının önerisi
 "move it into a proper n8n credential (eg. a Header Auth credential)" — ekran metni, öğreten cümle değil.
 
+## S hat · döngüler (A325 · A326 · A294) — PASİF
+
+19 Eki (fiş `20261019-1012`, DKS-KUYRUK #58 a). Üçü n8n.recla.app'te **PASİF** (active:false, credential 0,
+yürütme 0; m1 kalıbı `pasif_ice_aktar.py`: yalnız `POST /workflows`, `/activate` çağrılmadı). Kural: **her döngüde
+tavan (koşu sınırı) + durma ölçütü** — uzman AI Graph Engineering `00-ALTYAZI-yerel.vtt:1885-1888` «We need those
+boundaries all of the times» · `:2440` «you have to limit the amount of runs». Denetçi `test/s-dongu-kurali.mjs`
+döngüleri bağlantı grafiğinden bulur (geri bağlantı · kendini çağırma · Loop Over Items), elle işaret gerekmez.
+
+| Dosya | n8n kimliği | Döngü | Tavan | Durma ölçütü |
+|---|---|---|---|---|
+| `s-seo-title-outline.json` (A325 SEO Title & Outline Generator) | `bR7n0zCNWBV3hYth` | form → Claude üret+puanla → Parse → Rank → **Durma ölçütü** → `Yeniden dene?` geri bağlantı | `tavan_tur` 3 (Config) + `Koşu sınırı` (throw) + 2000 token + 300 sn | en iyi başlığın her ölçütü ≥ 8/10 → bitti · tur 3 → tavan (insan) · değilse en zayıf ölçüt geri bildirimiyle yeni tur |
+| `s-fix-until-green.json` (A326 Fix-Until-Green) | `HQE8sRdldMDoip7u` | soru + Data Table → Claude sorgu planı → gerçek tabloda koş → `Query Succeeded?` → `Retry - Call Self` (`$workflow.id`) | `max_deneme` 3 (Config) + `Koşu sınırı` (throw) + 2000 token + 300 sn | yeşil → Final Output - Success · `Max Attempts Reached?` → Final Output - Failed → **İnsana devret** |
+| `s-speed-monitor.json` (A294 speed monitoring) | `FffmbbobkRk9Kl54` | haftalık zamanlayıcı (PASİF) → 5 recla.app sayfası → Loop Over Items → PageSpeed Insights | `Limit` 5 + HTTP `maxTries` 2 + 900 sn | kuyruk boşalınca `done` → Haftalık özet (bant · en yavaş · ölçülemeyen) |
+
+- **Modele veri sınırı (§CG1):** A326 modele yalnız sütun adı + tür gönderir, satır değeri 0 (testte kırmızı örnekle).
+- **Gönderim 0:** üç akışta da e-posta/webhook teslim düğümü yok; rapor akışın çıktısında kalır.
+- **Kullanıcı bağlar:** `Anthropic API (iş ortağının anahtarı)` (A325 · A326 model düğümü) · `PageSpeed Insights API (key)`
+  (A294, httpQueryAuth, parametre adı `key`; Google Cloud Console → PageSpeed Insights API → Credentials → API key,
+  Speed Monitoring `02-ALTYAZI-ASR-SES.txt:7-14`) · A326 için sorulacak n8n Data Table. Aktifleştirme ayrı "evet".
+- **Ölçülmedi:** Data Table (`dataTable` v1) ve `lmChatAnthropic` v1.3 parametre şeması canlı arayüzde açılıp
+  görülmedi (API kabul etti, düğüm türleri geri okumada var).
+- Test: `node --test test/s-donguler.test.mjs` (kural + kırmızı örnekler + `test/s-dongu-sim.mjs` ağsız kuru koşu, pinli veri).
+
 ## Import nasıl yapılır?
 
 1. Hetzner VPS'te n8n kurulu, https://n8n.recla.app aktif olduğunda

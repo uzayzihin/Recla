@@ -1,0 +1,428 @@
+{
+  "name": "Recla - S A325 SEO Title & Outline Generator (döngü, tavan 3)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "SEO başlık ve taslak",
+        "formDescription": "Konu, hedef kitle ve arama niyeti → puanlanmış başlıklar + makale taslağı",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Anahtar kelime / konu",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Hedef kitle",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Arama niyeti",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Başlık varyant sayısı",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "s-seo-title-outline-01",
+      "name": "SEO Input Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:710 «SEO Input Form» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2155 «It's going to receive the targets, keywords, or the topics, the search intent» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2158 «and the number of title variants»",
+      "notesInFlow": true,
+      "webhookId": "s-seo-title-outline"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a-konu",
+              "name": "konu",
+              "value": "={{ $json['Anahtar kelime / konu'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a-kitle",
+              "name": "kitle",
+              "value": "={{ $json['Hedef kitle'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a-niyet",
+              "name": "niyet",
+              "value": "={{ $json['Arama niyeti'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a-varyant",
+              "name": "varyant",
+              "value": "={{ Math.min(Math.max(Number($json['Başlık varyant sayısı']) || 5, 1), 10) }}",
+              "type": "number"
+            },
+            {
+              "id": "a-agirlik",
+              "name": "agirlik",
+              "value": "={{ ({ anahtar_kelime: 0.4, serp_tiklama: 0.4, niyet_uyumu: 0.2 }) }}",
+              "type": "object"
+            },
+            {
+              "id": "a-esik_kriter",
+              "name": "esik_kriter",
+              "value": 8,
+              "type": "number"
+            },
+            {
+              "id": "a-tavan_tur",
+              "name": "tavan_tur",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "a-tur",
+              "name": "tur",
+              "value": 1,
+              "type": "number"
+            },
+            {
+              "id": "a-geri_bildirim",
+              "name": "geri_bildirim",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "a-gecmis",
+              "name": "gecmis",
+              "value": "={{ [] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "s-seo-title-outline-02",
+      "name": "Config - Scoring Weights",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:710 «Config - Scoring Weights» · ölçütler AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2203 «keywords, the clicks in the SERP as instructed in our system prompt» + niyet uyumu (girdi AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2158) · ağırlık sayıları TÜRETİLDİ (ders sayı vermiyor) · eşik 8/10 her ölçüt AA Loops For Agentic Systems kareler-ocr.jsonl:6372 «every criterion is 8+» · tavan 3 tur AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:544 «three iterations or four iterations» · AA AI Graph Engineering (06)/(03)/(02)/(02) 00-ALTYAZI-yerel.vtt:2440 «limit the amount of runs»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Koşu sınırı (tavan): tur, tavanı aşarsa model çağrısından ÖNCE durur. Durma ölçütü düğümü zaten\n// tavanda çıkar; bu düğüm ikinci kilittir (yanlış bağlantı / elle değişen tavan sonsuz döngü yapamaz).\nconst s = $input.first().json;\nif (!(Number.isInteger(s.tavan_tur) && s.tavan_tur >= 1 && s.tavan_tur <= 5)) throw new Error('tavan_tur 1-5 dışında: ' + s.tavan_tur);\nif (!(s.tur >= 1 && s.tur <= s.tavan_tur)) throw new Error(`koşu sınırı: tur ${s.tur} > tavan ${s.tavan_tur}`);\nreturn [{ json: s }];\n"
+      },
+      "id": "s-seo-title-outline-03",
+      "name": "Koşu sınırı",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "AA AI Graph Engineering (06)/(03)/(02)/(02) 00-ALTYAZI-yerel.vtt:1885 «We need those boundaries all of the times» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:1213 «set a max number of iterations as a limit» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:1216 «a stopping criteria, or a maximum number of tokens»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Konu: {{ $json.konu }}\nHedef kitle: {{ $json.kitle }}\nArama niyeti: {{ $json.niyet }}\nBaşlık varyant sayısı: {{ $json.varyant }}\nTur: {{ $json.tur }} / {{ $json.tavan_tur }}\nÖnceki turun geri bildirimi: {{ $json.geri_bildirim || 'yok (ilk tur)' }}",
+        "options": {
+          "systemMessage": "Sen SEO başlık ve makale taslağı üreticisisin. Verilen konu için istenen sayıda başlık varyantı üret ve HER varyantı üç ölçütte 1-10 arası acımasızca puanla: anahtar_kelime (anahtar kelimenin başlıkta doğal ve öne yakın geçmesi), serp_tiklama (arama sonucunda tıklanma çekiciliği), niyet_uyumu (arama niyetine uyum). Her varyant için en zayıf noktayı tek cümleyle yaz. Geri bildirim varsa önce en zayıf puanı düzelt. En iyi varyant için 4-8 bölümlük makale taslağı ver. YALNIZ şu JSON'u döndür, başka metin yok: {\"varyantlar\":[{\"baslik\":\"…\",\"puan\":{\"anahtar_kelime\":0,\"serp_tiklama\":0,\"niyet_uyumu\":0},\"zayif\":\"…\"}],\"taslak\":[\"Bölüm 1 …\"]}"
+        }
+      },
+      "id": "s-seo-title-outline-04",
+      "name": "Claude - Generate & Score",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        660,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:710 «Claude - Generate &…» (self-scoring generator) · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2188 «decided when to stop» · VERIFY/DECIDE AA Loops For Agentic Systems kareler-ocr.jsonl:6372 · model çağrısı = kullanıcının anahtarı (credential adla, kimlik 0)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5-5",
+          "cachedResultName": "Claude Sonnet 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 2000,
+          "temperature": 0.4
+        }
+      },
+      "id": "s-seo-title-outline-05",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        660,
+        220
+      ],
+      "notes": "AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:1804-1807 «maximum number of tokens. You can set that here» → maxTokensToSample 2000 (token tavanı)",
+      "notesInFlow": true,
+      "credentials": {
+        "anthropicApi": {
+          "name": "Anthropic API (iş ortağının anahtarı)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Model çıktısı metin → JSON (ders: \"this is the JSON… the format is text\", AI kodu verdi).\nconst ham = String($input.first().json.output ?? '');\nconst m = ham.match(/\\{[\\s\\S]*\\}/);\nlet veri = null, hata = '';\ntry { veri = m ? JSON.parse(m[0]) : null; } catch (e) { hata = 'JSON okunamadı: ' + e.message; }\nif (!veri || !Array.isArray(veri.varyantlar) || !veri.varyantlar.length) {\n  return [{ json: { varyantlar: [], taslak: [], hata: hata || 'varyant yok' } }];\n}\nconst puan = (v) => Math.max(0, Math.min(10, Number(v) || 0));\nconst varyantlar = veri.varyantlar.filter((v) => v && typeof v.baslik === 'string' && v.baslik.trim()).map((v) => ({\n  baslik: v.baslik.trim(), zayif: String(v.zayif ?? ''),\n  puan: { anahtar_kelime: puan(v.puan?.anahtar_kelime), serp_tiklama: puan(v.puan?.serp_tiklama), niyet_uyumu: puan(v.puan?.niyet_uyumu) },\n}));\nreturn [{ json: { varyantlar, taslak: Array.isArray(veri.taslak) ? veri.taslak.map(String) : [], hata: varyantlar.length ? '' : 'varyant yok' } }];\n"
+      },
+      "id": "s-seo-title-outline-06",
+      "name": "Parse JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:710 «Parse JSON» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2122 «So this is the JSON in here. But the format is text» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2128 «clean variables»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ağırlıklı toplam puanla sırala (ders: \"we rank the results\", \"total score… that's why this one was the winner\").\nconst s = $('Koşu sınırı').first().json;\nconst p = $input.first().json;\nconst w = s.agirlik;\nconst toplam = (v) => Math.round((v.puan.anahtar_kelime * w.anahtar_kelime + v.puan.serp_tiklama * w.serp_tiklama + v.puan.niyet_uyumu * w.niyet_uyumu) * 10);\nconst siralama = p.varyantlar.map((v) => ({ ...v, toplam: toplam(v) })).sort((a, b) => b.toplam - a.toplam);\nreturn [{ json: { siralama, taslak: p.taslak, hata: p.hata } }];\n"
+      },
+      "id": "s-seo-title-outline-07",
+      "name": "Rank Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:710 «Rank Results» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2131 «we rank the results» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2206 «we have a total score»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// SETPOINT: en iyi varyantın HER ölçütü ≥ esik_kriter → bitti. SATURATION LIMIT: tur = tavan_tur → tavan (insan).\n// Değilse yeniden: geri bildirim = en iyi varyantın EN ZAYIF ölçütü (ders: \"Each pass must fix the weakest score\").\nconst s = $('Koşu sınırı').first().json;\nconst r = $input.first().json;\nconst en = r.siralama[0] || null;\nconst OLCUT = ['anahtar_kelime', 'serp_tiklama', 'niyet_uyumu'];\nconst gecti = !!en && OLCUT.every((k) => en.puan[k] >= s.esik_kriter);\nconst tavanDoldu = s.tur >= s.tavan_tur;\nconst karar = gecti ? 'bitti' : (tavanDoldu ? 'tavan' : 'yeniden');\nlet geri = '';\nif (!en) geri = `geçerli JSON gelmedi (${r.hata}); yalnız istenen JSON'u döndür`;\nelse if (!gecti) {\n  const zayif = OLCUT.reduce((a, k) => (en.puan[k] < en.puan[a] ? k : a), OLCUT[0]);\n  geri = `en iyi başlık \"${en.baslik}\": en zayıf ölçüt ${zayif} ${en.puan[zayif]}/10 (eşik ${s.esik_kriter}); önce bunu düzelt. ${en.zayif}`.trim();\n}\nconst gecmis = [...(s.gecmis || []), { tur: s.tur, en_iyi: en ? en.baslik : null, puan: en ? en.puan : null, karar }];\nreturn [{ json: { ...s, tur: karar === 'yeniden' ? s.tur + 1 : s.tur, karar, geri_bildirim: geri, en_iyi: en,\n  siralama: r.siralama, taslak: r.taslak, gecmis } }];\n"
+      },
+      "id": "s-seo-title-outline-08",
+      "name": "Durma ölçütü",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:710 «SETPOINT > success criteria, the definition of done» · AA Loops For Agentic Systems kareler-ocr.jsonl:710 «SATURATION LIMIT > iteration cap / token budget» · AA Loops For Agentic Systems kareler-ocr.jsonl:6372 «Each pass must fix the weakest score from the last VERIFY» · AA AI Graph Engineering (06)/(03)/(02)/(02) 00-ALTYAZI-yerel.vtt:1888 «stopping criteria alongside with the success criteria»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "k1",
+              "leftValue": "={{ $json.karar }}",
+              "rightValue": "yeniden",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "s-seo-title-outline-09",
+      "name": "Yeniden dene?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:6372 «Otherwise print \"ITERATING\" and go again» · doğru = yeni tur (Koşu sınırı'na döner) · yanlış = döngüden çık (bitti ya da tavan) · karar Durma ölçütü'nde: tur ≥ tavan_tur → 'tavan'",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $input.first().json;\nreturn [{ json: {\n  durum: s.karar === 'bitti' ? 'eşik geçti' : 'tavan doldu — insan gözden geçirsin',\n  kazanan: s.en_iyi ? s.en_iyi.baslik : null, puan: s.en_iyi ? s.en_iyi.puan : null,\n  varyantlar: (s.siralama || []).map((v) => ({ baslik: v.baslik, toplam: v.toplam, puan: v.puan })),\n  taslak: s.taslak || [], tur_sayisi: s.tur, tavan_tur: s.tavan_tur, gecmis: s.gecmis, konu: s.konu,\n} }];\n"
+      },
+      "id": "s-seo-title-outline-10",
+      "name": "Final Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:710 «Final Output» · tavan çıkışı insana: AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2659 «this would need a human review»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rapor metni. Teslim kanalı (e-posta / webhook) iş ortağının kendi hesabıyla bağlanır; bu akış GÖNDERMEZ.\nconst f = $input.first().json;\nconst satir = [`SEO raporu · ${f.konu}`, `Durum: ${f.durum} (tur ${f.tur_sayisi}/${f.tavan_tur})`, `Kazanan başlık: ${f.kazanan ?? '—'}`, '', 'Sıralı varyantlar:'];\nfor (const v of f.varyantlar) satir.push(`- ${v.baslik} · toplam ${v.toplam} · anahtar ${v.puan.anahtar_kelime} · SERP ${v.puan.serp_tiklama} · niyet ${v.puan.niyet_uyumu}`);\nsatir.push('', 'Makale taslağı:', ...f.taslak.map((b, i) => `${i + 1}. ${b}`));\nreturn [{ json: { ...f, rapor: satir.join('\\n') } }];\n"
+      },
+      "id": "s-seo-title-outline-11",
+      "name": "SEO Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:710 «SEO Report» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2140 «send this via email» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2143 «Maybe you can have a webhook» · gönderim düğümü YOK (dış aksiyon kullanıcı 'evet'i)",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "SEO Input Form": {
+      "main": [
+        [
+          {
+            "node": "Config - Scoring Weights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config - Scoring Weights": {
+      "main": [
+        [
+          {
+            "node": "Koşu sınırı",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Koşu sınırı": {
+      "main": [
+        [
+          {
+            "node": "Claude - Generate & Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude - Generate & Score": {
+      "main": [
+        [
+          {
+            "node": "Parse JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse JSON": {
+      "main": [
+        [
+          {
+            "node": "Rank Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank Results": {
+      "main": [
+        [
+          {
+            "node": "Durma ölçütü",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Durma ölçütü": {
+      "main": [
+        [
+          {
+            "node": "Yeniden dene?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yeniden dene?": {
+      "main": [
+        [
+          {
+            "node": "Koşu sınırı",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Final Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Output": {
+      "main": [
+        [
+          {
+            "node": "SEO Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Claude - Generate & Score",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 300
+  },
+  "pinData": {},
+  "meta": {
+    "kaynak": "AA Loops For Agentic Systems (03) · 1. SEO Title & Outline Generator · uzman döngü kuralı AI Graph Engineering :1885-1888 · fiş 20261019-1012",
+    "dongu": {
+      "tavan": "tavan_tur=3 (Config) + Koşu sınırı",
+      "durma": "Durma ölçütü → Yeniden dene?"
+    }
+  }
+}

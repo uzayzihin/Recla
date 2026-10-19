@@ -1,0 +1,220 @@
+// =============================================================================
+// S hat n8n döngüleri — A325 SEO Title & Outline Generator · A326 Fix-Until-Green · A294 Speed Monitoring.
+//   node --test test/s-donguler.test.mjs
+//
+// Neden (19 Eki, fiş 20261019-1012 · DKS-KUYRUK #58 a): üç döngü n8n'de PASİF kurulur; uzman kuralı "her döngüde
+// tavan + durma ölçütü" (AI Graph Engineering 00-ALTYAZI-yerel.vtt:1885-1888 · :2440). Bu test:
+//   1) döngü kuralı denetçisi (test/s-dongu-kurali.mjs) üç akışta KUSUR 0 · kırmızı örnekler: tavansız döngü,
+//      çıkışsız döngü, tavan 99, koşu sınırı silinmiş, Limit yok, AKTİF zamanlayıcı, token tavanı yok, kimlikli credential → RET
+//   2) kuru koşu (test/s-dongu-sim.mjs, ağ 0): model / PageSpeed / Data Table cevapları PİNLİ, TÜRETİLMİŞ örnektir.
+// =============================================================================
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { oku } from './n8n-taklit.mjs';
+import { donguDenetle } from './s-dongu-kurali.mjs';
+import { kos } from './s-dongu-sim.mjs';
+
+const DOSYA = ['s-seo-title-outline.json', 's-fix-until-green.json', 's-speed-monitor.json'];
+const kopya = (x) => JSON.parse(JSON.stringify(x));
+const dugum = (wf, ad) => wf.nodes.find((n) => n.name === ad);
+
+// ── 1 · döngü kuralı ──────────────────────────────────────────────────────────────────────────────
+for (const f of DOSYA) {
+  test(`${f}: her döngüde tavan + durma ölçütü · PASİF · token/süre sınırı · credential yalnız adla (kusur 0)`, () => {
+    const { kusurlar, donguler } = donguDenetle(oku(f));
+    assert.deepEqual(kusurlar, [], `\n  ${kusurlar.join('\n  ')}\n`);
+    assert.ok(donguler.length >= 1, `${f}: döngü bulunamadı (denetçi boş geçmemeli)`);
+  });
+  test(`${f}: her düğümde Kaynak İzi notu (dosya:satır)`, () => {
+    for (const n of oku(f).nodes) assert.match(n.notes || '', /:\d+/, `${n.name}: Kaynak İzi notu yok`);
+  });
+}
+
+test('döngü türleri grafikten bulunur: A325 geri bağlantı · A326 kendini çağırma · A294 öğe döngüsü', () => {
+  const t = (f) => donguDenetle(oku(f)).donguler.map((d) => d.tur).sort();
+  assert.deepEqual(t('s-seo-title-outline.json'), ['geri']);
+  assert.deepEqual(t('s-fix-until-green.json'), ['kendini-cagirma']);
+  assert.deepEqual(t('s-speed-monitor.json'), ['oge']);
+});
+
+const kirmizi = (ad, f, boz, beklenen) => test(`kırmızı örnek · ${ad} → RET`, () => {
+  const wf = kopya(oku(f));
+  boz(wf);
+  const { kusurlar } = donguDenetle(wf);
+  assert.ok(kusurlar.some((k) => beklenen.test(k)), `beklenen kusur yok (${beklenen}); bulunan:\n  ${kusurlar.join('\n  ')}`);
+});
+
+kirmizi('A325 tavansız döngü (Config tavan_tur silindi)', 's-seo-title-outline.json', (wf) => {
+  const a = dugum(wf, 'Config - Scoring Weights').parameters.assignments;
+  a.assignments = a.assignments.filter((x) => x.name !== 'tavan_tur');
+}, /tavan alanı hiçbir Set/);
+kirmizi('A325 tavan 99', 's-seo-title-outline.json', (wf) => {
+  dugum(wf, 'Config - Scoring Weights').parameters.assignments.assignments.find((x) => x.name === 'tavan_tur').value = 99;
+}, /tavan_tur = 99/);
+kirmizi('A325 tavan ifade (sabit değil)', 's-seo-title-outline.json', (wf) => {
+  dugum(wf, 'Config - Scoring Weights').parameters.assignments.assignments.find((x) => x.name === 'tavan_tur').value = '={{ $json.tavan }}';
+}, /SABİT olmalı/);
+kirmizi('A325 çıkışsız döngü (IF yanlış dalı da geri bağlandı)', 's-seo-title-outline.json', (wf) => {
+  wf.connections['Yeniden dene?'].main[1] = [{ node: 'Koşu sınırı', type: 'main', index: 0 }];
+}, /durma ölçütü yok/);
+kirmizi('A325 durma ölçütü tavanı okumuyor', 's-seo-title-outline.json', (wf) => {
+  const n = dugum(wf, 'Durma ölçütü');
+  n.parameters.jsCode = n.parameters.jsCode.replace('const tavanDoldu = s.tur >= s.tavan_tur;', 'const tavanDoldu = false;');
+}, /tavanı okumuyor/);
+kirmizi('A325 koşu sınırı silindi', 's-seo-title-outline.json', (wf) => {
+  dugum(wf, 'Koşu sınırı').parameters.jsCode = 'return $input.all();';
+}, /koşu sınırı düğümü yok/);
+kirmizi('A325 token tavanı yok', 's-seo-title-outline.json', (wf) => {
+  delete dugum(wf, 'Anthropic Chat Model').parameters.options.maxTokensToSample;
+}, /token tavanı/);
+kirmizi('A325 kimlikli credential', 's-seo-title-outline.json', (wf) => {
+  dugum(wf, 'Anthropic Chat Model').credentials.anthropicApi.id = 'abc123';
+}, /yalnız ADLA/);
+kirmizi('A326 Max Attempts Reached? kaldırıldı (hata hep yeniden dener)', 's-fix-until-green.json', (wf) => {
+  wf.nodes = wf.nodes.filter((n) => n.name !== 'Max Attempts Reached?');
+  delete wf.connections['Max Attempts Reached?'];
+  wf.connections['Log Fix If Retry'].main = [[{ node: 'Prepare Retry', type: 'main', index: 0 }]];
+}, /tavanı okumuyor/);
+kirmizi('A326 max_deneme 50', 's-fix-until-green.json', (wf) => {
+  dugum(wf, 'Config').parameters.assignments.assignments.find((x) => x.name === 'max_deneme').value = 50;
+}, /max_deneme = 50/);
+kirmizi('A294 Limit yok', 's-speed-monitor.json', (wf) => {
+  wf.nodes = wf.nodes.filter((n) => n.name !== 'Limit');
+  delete wf.connections.Limit;
+  wf.connections['Sayfalar (5)'].main = [[{ node: 'Loop Over Items', type: 'main', index: 0 }]];
+}, /koşu sınırı yok/);
+kirmizi('A294 Limit 50', 's-speed-monitor.json', (wf) => { dugum(wf, 'Limit').parameters.maxItems = 50; }, /maxItems 50/);
+kirmizi('A294 done çıkışı döngüye bağlı (durma yok)', 's-speed-monitor.json', (wf) => {
+  wf.connections['Loop Over Items'].main[0] = [{ node: 'PageSpeed Insights', type: 'main', index: 0 }];
+}, /durma ölçütü yok/);
+kirmizi('A294 AKTİF zamanlayıcı', 's-speed-monitor.json', (wf) => { wf.active = true; }, /active = true/);
+kirmizi('A294 süre sınırı yok', 's-speed-monitor.json', (wf) => { delete wf.settings.executionTimeout; }, /executionTimeout/);
+
+// ── 2 · kuru koşu: A325 ───────────────────────────────────────────────────────────────────────────
+const FORM = { 'Anahtar kelime / konu': 'diş kliniği randevu otomasyonu', 'Hedef kitle': 'İstanbul diş klinikleri', 'Arama niyeti': 'bilgi', 'Başlık varyant sayısı': 3 };
+const seoCevap = (puanlar) => JSON.stringify({
+  varyantlar: puanlar.map((p, i) => ({ baslik: `Örnek başlık ${i + 1}`, puan: { anahtar_kelime: p[0], serp_tiklama: p[1], niyet_uyumu: p[2] }, zayif: 'örnek zayıf nokta' })),
+  taslak: ['Giriş', 'Sorun', 'Çözüm', 'Sonuç'],
+});
+async function seoKos(sira, wfDegis) {
+  const wf = kopya(oku('s-seo-title-outline.json'));
+  if (wfDegis) wfDegis(wf);
+  let i = 0;
+  return kos(wf, { bas: 'SEO Input Form', girdi: [{ json: FORM }], taklit: { 'Claude - Generate & Score': () => sira[Math.min(i++, sira.length - 1)] } });
+}
+
+test('A325 kuru koşu: 2. turda her ölçüt ≥8 → bitti, model 2 kez, geri bildirim en zayıf ölçütü söyler', async () => {
+  const r = await seoKos([seoCevap([[6, 9, 9], [5, 5, 5]]), seoCevap([[8, 9, 8], [7, 7, 7]])]);
+  assert.equal(r.iz.cagri['Claude - Generate & Score'], 2);
+  assert.equal(r.son[0].json.durum, 'eşik geçti');
+  assert.equal(r.son[0].json.kazanan, 'Örnek başlık 1');
+  assert.match(r.son[0].json.rapor, /Kazanan başlık: Örnek başlık 1/);
+  assert.match(r.iz.istemler['Claude - Generate & Score'][1], /en zayıf ölçüt anahtar_kelime 6\/10/);
+});
+test('A325 kuru koşu: hiç geçmezse TAM 3 turda durur (tavan), 4. model çağrısı 0', async () => {
+  const r = await seoKos([seoCevap([[5, 6, 7]])]);
+  assert.equal(r.iz.cagri['Claude - Generate & Score'], 3);
+  assert.equal(r.son[0].json.durum, 'tavan doldu — insan gözden geçirsin');
+  assert.deepEqual(r.son[0].json.gecmis.map((g) => g.karar), ['yeniden', 'yeniden', 'tavan']);
+});
+test('A325 kuru koşu: bozuk JSON turu sayılır, döngü yine tavanda durur', async () => {
+  const r = await seoKos(['bu JSON değil', seoCevap([[9, 9, 9]])]);
+  assert.equal(r.iz.cagri['Claude - Generate & Score'], 2);
+  assert.match(r.iz.istemler['Claude - Generate & Score'][1], /geçerli JSON gelmedi/);
+  const r2 = await seoKos(['bozuk']);
+  assert.equal(r2.iz.cagri['Claude - Generate & Score'], 3);
+});
+test('A325 kırmızı davranış: Durma ölçütü tavanı okumazsa koşu sınırı 4. turdan ÖNCE durdurur (model çağrısı 3)', async () => {
+  await assert.rejects(seoKos([seoCevap([[5, 5, 5]])], (wf) => {
+    const n = dugum(wf, 'Durma ölçütü');
+    n.parameters.jsCode = n.parameters.jsCode.replace('const tavanDoldu = s.tur >= s.tavan_tur;', 'const tavanDoldu = false;');
+  }), /koşu sınırı: tur 4 > tavan 3/);
+});
+
+// ── 3 · kuru koşu: A326 ───────────────────────────────────────────────────────────────────────────
+// TÜRETİLMİŞ sipariş tablosu (gerçek veri değil); kişi alanı 'alici' modele GİTMEMELİ (§CG1)
+const SATIR = [
+  { siparis_no: 'S1', fiyat: 150, navlun: 12, alici: 'Örnek Kişi A' },
+  { siparis_no: 'S2', fiyat: 250, navlun: 20, alici: 'Örnek Kişi B' },
+  { siparis_no: 'S3', fiyat: 400, navlun: 35.5, alici: 'Örnek Kişi C' },
+];
+const PLAN_IYI = JSON.stringify({ filtre: [{ sutun: 'fiyat', kosul: 'gt', deger: 200 }], islem: 'sum', hedef_sutun: 'navlun' });
+const PLAN_KOTU = JSON.stringify({ filtre: [{ sutun: 'price', kosul: 'gt', deger: 200 }], islem: 'sum', hedef_sutun: 'freight_value' });
+async function sqlKos(sira) {
+  let i = 0;
+  return kos(kopya(oku('s-fix-until-green.json')), {
+    bas: 'Form: Soru', girdi: [{ json: { Soru: 'fiyatı 200 üstü siparişlerin toplam navlunu', 'Tablo adı': 'siparisler' } }],
+    taklit: { 'Get Real Table Schemas': () => SATIR.map((json) => ({ json })), 'Claude - Generate Query': () => sira[Math.min(i++, sira.length - 1)] },
+  });
+}
+test('A326 kuru koşu: 1. plan bilinmeyen sütun → hata öğrenilir → 2. deneme yeşil (55.5), model 2 kez', async () => {
+  const r = await sqlKos([PLAN_KOTU, PLAN_IYI]);
+  assert.equal(r.iz.cagri['Claude - Generate Query'], 2);
+  assert.equal(r.iz.cagri['Retry - Call Self'], 1);
+  assert.equal(r.son[0].json.durum, 'yeşil');
+  assert.equal(r.son[0].json.cevap, 55.5);
+  assert.equal(r.son[0].json.deneme, 2);
+  assert.match(r.iz.istemler['Claude - Generate Query'][1], /bilinmeyen sütun: price/);
+});
+test('A326 kuru koşu: hep hata → TAM 3 denemede durur, İnsana devret çıkışı, 4. model çağrısı 0', async () => {
+  const r = await sqlKos([PLAN_KOTU]);
+  assert.equal(r.iz.cagri['Claude - Generate Query'], 3);
+  assert.equal(r.iz.cagri['Retry - Call Self'], 2);
+  assert.equal(r.son[0].json.durum, 'insana_devredildi');
+  assert.equal(r.son[0].json.ogrenilen.length, 3);
+});
+test('A326 §CG1: modele satır DEĞERİ gitmez (yalnız sütun adı + tür)', async () => {
+  const r = await sqlKos([PLAN_KOTU, PLAN_IYI]);
+  for (const istem of r.iz.istemler['Claude - Generate Query']) {
+    assert.match(istem, /alici \(metin\)/);
+    for (const s of SATIR) assert.ok(!istem.includes(s.alici) && !istem.includes(s.siparis_no), 'satır değeri modele sızdı');
+  }
+});
+test('A326 kırmızı davranış: Config tavanı 9 yapılırsa koşu sınırı RET eder (özyineleme yok)', async () => {
+  const wf = kopya(oku('s-fix-until-green.json'));
+  dugum(wf, 'Config').parameters.assignments.assignments.find((x) => x.name === 'max_deneme').value = 9;
+  await assert.rejects(kos(wf, { bas: 'Form: Soru', girdi: [{ json: { Soru: 'x', 'Tablo adı': 'y' } }], taklit: {} }), /max_deneme 1-5 dışında: 9/);
+});
+
+// ── 4 · kuru koşu: A294 ───────────────────────────────────────────────────────────────────────────
+const psi = (puan) => ({ lighthouseResult: { fetchTime: '2026-10-19T06:00:00.000Z', categories: { performance: { score: puan / 100 } },
+  audits: { 'largest-contentful-paint': { displayValue: '2.1 s' }, 'server-response-time': { displayValue: 'Root document took 120 ms' } } } });
+async function hizKos(puanlar, wfDegis) {
+  const wf = kopya(oku('s-speed-monitor.json'));
+  if (wfDegis) wfDegis(wf);
+  const istenen = [];
+  let i = 0;
+  const r = await kos(wf, { bas: 'Schedule Trigger', girdi: [{ json: {} }], taklit: {
+    'PageSpeed Insights': (items) => items.map((it) => { istenen.push(it.json.url); const p = puanlar[i++]; return { json: p === null ? { error: { message: 'örnek hata' } } : psi(p) }; }),
+  } });
+  return { ...r, istenen };
+}
+test('A294 kuru koşu: 5 sayfa tek tek ölçülür, done → Haftalık özet (bant + en yavaş + ölçülemeyen)', async () => {
+  const r = await hizKos([95, 55, 30, 91, null]);
+  assert.equal(r.iz.cagri['PageSpeed Insights'], 5);
+  assert.deepEqual(r.istenen, ['https://recla.app/', 'https://recla.app/robots', 'https://recla.app/geo', 'https://recla.app/cevaplar', 'https://recla.app/vaka/recla-geo']);
+  const o = r.son[0].json;
+  assert.equal(r.iz.cagri['Haftalık özet'], 1);
+  assert.deepEqual([o.sayfa, o.olculen, o.olculemeyen, o.hepsi_yesil], [5, 4, 1, false]);
+  assert.deepEqual(o.bantlar, { 'yeşil': 2, turuncu: 1, 'kırmızı': 1 });
+  assert.deepEqual(o.en_yavas, { url: 'https://recla.app/geo', puan: 30 });
+});
+test('A294 kuru koşu: hepsi ≥90 → hepsi_yesil', async () => {
+  const r = await hizKos([90, 92, 99, 95, 91]);
+  assert.equal(r.son[0].json.hepsi_yesil, true);
+});
+test('A294 kırmızı davranış: Sayfalar 8 olsa da Limit 5 ölçer (istek tavanı)', async () => {
+  const r = await hizKos([90, 90, 90, 90, 90, 90, 90, 90], (wf) => {
+    const n = dugum(wf, 'Sayfalar (5)');
+    n.parameters.jsCode = 'return ' + JSON.stringify(Array.from({ length: 8 }, (_, i) => ({ json: { url: `https://example.com/${i}` } }))) + ';';
+  });
+  assert.equal(r.iz.cagri['PageSpeed Insights'], 5);
+});
+test('A294 PASİF: zamanlayıcı var ama akış active=false; anahtar değeri dosyada yok, yalnız credential adı', () => {
+  const wf = oku('s-speed-monitor.json');
+  assert.equal(wf.active, false);
+  assert.ok(wf.nodes.some((n) => n.type === 'n8n-nodes-base.scheduleTrigger'));
+  const h = dugum(wf, 'PageSpeed Insights');
+  assert.deepEqual(h.credentials, { httpQueryAuth: { name: 'PageSpeed Insights API (key)' } });
+  assert.ok(!/key=|AIza/.test(JSON.stringify(wf)));
+});

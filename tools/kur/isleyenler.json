@@ -253,6 +253,10 @@
     {
       "imza": "api.search.brave.com",
       "neden": "yalnız claude-proxy; canlı dağıtım ölçülmedi · AÇIK"
+    },
+    {
+      "imza": "www.googleapis.com",
+      "neden": "yalnız n8n-workflows/s-speed-monitor.json (A294, PASİF): PageSpeed Insights API'ye yalnız recla.app'in 5 herkese açık sayfa adresi gider; kişisel veri gitmez · akış aktif değil (kullanıcı 'evet'i) · AÇIK"
     }
   ]
 }

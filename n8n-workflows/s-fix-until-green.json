@@ -1,0 +1,654 @@
+{
+  "name": "Recla - S A326 Fix-Until-Green (veriden cevap, tavan 3)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Veriden cevap",
+        "formDescription": "Doğal dilde soru + n8n Data Table adı → doğrulanmış cevap (en çok 3 deneme)",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Soru",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Tablo adı",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "s-fix-until-green-01",
+      "name": "Form: Soru",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2290 «what is the total freight value for orders priced over 200»",
+      "notesInFlow": true,
+      "webhookId": "s-fix-until-green"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "s-fix-until-green-02",
+      "name": "SQL Fixer Input",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        200
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «SQL Fixer Input» · yeniden deneme girişi (Retry - Call Self buraya gelir)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a-soru",
+              "name": "soru",
+              "value": "={{ $json.soru ?? $json['Soru'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a-tablo",
+              "name": "tablo",
+              "value": "={{ $json.tablo ?? $json['Tablo adı'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a-deneme",
+              "name": "deneme",
+              "value": "={{ Number($json.deneme) || 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "a-max_deneme",
+              "name": "max_deneme",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "a-son_hata",
+              "name": "son_hata",
+              "value": "={{ $json.son_hata ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a-ogrenilen",
+              "name": "ogrenilen",
+              "value": "={{ $json.ogrenilen ?? [] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "s-fix-until-green-03",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2302 «The max attempts. In case this fails, it's not going to try more than four times» · tavan 3 (fiş; ikinci demo AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2593 «The maximum of attempts, I think I set this to three»)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Koşu sınırı (tavan): kendini çağıran döngüde deneme sayacı tavanı aşarsa DUR (yanlış bağlantıda bile sonsuz özyineleme yok).\nconst s = $input.first().json;\nif (!(Number.isInteger(s.max_deneme) && s.max_deneme >= 1 && s.max_deneme <= 5)) throw new Error('max_deneme 1-5 dışında: ' + s.max_deneme);\nif (!(s.deneme >= 1 && s.deneme <= s.max_deneme)) throw new Error(`koşu sınırı: deneme ${s.deneme} > tavan ${s.max_deneme}`);\nif (!s.soru || !s.tablo) throw new Error('soru ve tablo adı gerekli');\nreturn [{ json: s }];\n"
+      },
+      "id": "s-fix-until-green-04",
+      "name": "Koşu sınırı",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "AA AI Graph Engineering (06)/(03)/(02)/(02) 00-ALTYAZI-yerel.vtt:2440 «you have to limit the amount of runs» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:1213 «set a max number of iterations as a limit»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $json.tablo }}"
+        },
+        "returnAll": false,
+        "limit": 500
+      },
+      "id": "s-fix-until-green-05",
+      "name": "Get Real Table Schemas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Get Real Table Schemas» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2308 «schemas of the table» · en çok 500 satır (sınır) · [Data Table düğüm parametre şeması canlı n8n sürümünde ölçülmedi]",
+      "notesInFlow": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Modele YALNIZ sütun adı + tür gider; satır DEĞERİ gitmez (§CG1: dış isteğe kişisel veri yok).\nconst satirlar = $input.all().map((i) => i.json).filter((j) => j && Object.keys(j).length);\nconst sutunlar = {};\nfor (const r of satirlar) for (const [k, v] of Object.entries(r)) {\n  if (v === null || v === undefined || v === '') continue;\n  const t = typeof v === 'number' ? 'sayı' : (typeof v === 'boolean' ? 'mantıksal' : 'metin');\n  sutunlar[k] = sutunlar[k] && sutunlar[k] !== t ? 'karışık' : t;\n}\nconst sema = Object.entries(sutunlar).map(([ad, tur]) => ({ ad, tur }));\nreturn [{ json: { sema, satir_sayisi: satirlar.length, sema_metni: sema.map((c) => `${c.ad} (${c.tur})`).join(', ') } }];\n"
+      },
+      "id": "s-fix-until-green-06",
+      "name": "Build Schema Description",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Build Schema Description»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Önceki denemelerin hatası → modele ipucu (ders: \"reiterate and improve based on its previous results\").\nconst s = $('Koşu sınırı').first().json;\nconst ipucu = (s.ogrenilen || []).map((o) => `deneme ${o.deneme}: ${o.hata}`).join('\\n');\nreturn [{ json: { ...$input.first().json, ...s, ipucu } }];\n"
+      },
+      "id": "s-fix-until-green-07",
+      "name": "Check Learned Fixes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Check Learned Fixes» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2419 «improve based on its previous results»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Soru: {{ $json.soru }}\nTablo: {{ $json.tablo }} ({{ $json.satir_sayisi }} satır)\nSütunlar: {{ $json.sema_metni }}\nDeneme: {{ $json.deneme }} / {{ $json.max_deneme }}\nÖnceki hatalar:\n{{ $json.ipucu || 'yok (ilk deneme)' }}",
+        "options": {
+          "systemMessage": "Sen bir veri sorgusu planlayıcısısın. Soruyu verilen tablo sütunlarıyla cevaplayacak sorgu planını üret. Yalnız listedeki sütun adlarını kullan. Önceki hata varsa onu düzelt. YALNIZ şu JSON'u döndür: {\"filtre\":[{\"sutun\":\"…\",\"kosul\":\"eq|neq|gt|gte|lt|lte|contains\",\"deger\":…}],\"islem\":\"count|sum|avg|min|max\",\"hedef_sutun\":\"…\"}"
+        }
+      },
+      "id": "s-fix-until-green-08",
+      "name": "Claude - Generate Query",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        1320,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Claude - Generate Quer…» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2404 «generate its own HTTP request»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5-5",
+          "cachedResultName": "Claude Sonnet 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 2000,
+          "temperature": 0.4
+        }
+      },
+      "id": "s-fix-until-green-09",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1320,
+        220
+      ],
+      "notes": "AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:1804-1807 → maxTokensToSample 2000 (token tavanı)",
+      "notesInFlow": true,
+      "credentials": {
+        "anthropicApi": {
+          "name": "Anthropic API (iş ortağının anahtarı)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ham = String($input.first().json.output ?? '');\nconst m = ham.match(/\\{[\\s\\S]*\\}/);\ntry {\n  const plan = JSON.parse(m ? m[0] : '');\n  if (!plan || typeof plan !== 'object') throw new Error('plan nesne değil');\n  return [{ json: { plan, hata: '' } }];\n} catch (e) { return [{ json: { plan: null, hata: 'plan JSON okunamadı: ' + e.message } }]; }\n"
+      },
+      "id": "s-fix-until-green-10",
+      "name": "Extract Query Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Extract Query Plan»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// SENSOR (hard condition): plan gerçek tabloda koşar; bilinmeyen sütun / koşul = hata sinyali.\nconst p = $input.first().json;\nif (!p.plan) return [{ json: { ok: false, hata: p.hata, plan: null } }];\nconst satirlar = $('Get Real Table Schemas').all().map((i) => i.json).filter((j) => j && Object.keys(j).length);\nconst sutunlar = new Set(satirlar.flatMap((r) => Object.keys(r)));\nconst KOSUL = { eq: (a, b) => a == b, neq: (a, b) => a != b, gt: (a, b) => Number(a) > Number(b), gte: (a, b) => Number(a) >= Number(b),\n  lt: (a, b) => Number(a) < Number(b), lte: (a, b) => Number(a) <= Number(b), contains: (a, b) => String(a ?? '').includes(String(b)) };\nconst filtre = Array.isArray(p.plan.filtre) ? p.plan.filtre : [];\nfor (const f of filtre) {\n  if (!sutunlar.has(f.sutun)) return [{ json: { ok: false, hata: `bilinmeyen sütun: ${f.sutun} (var olanlar: ${[...sutunlar].join(', ')})`, plan: p.plan } }];\n  if (!KOSUL[f.kosul]) return [{ json: { ok: false, hata: `bilinmeyen koşul: ${f.kosul}`, plan: p.plan } }];\n}\nconst eslesen = satirlar.filter((r) => filtre.every((f) => KOSUL[f.kosul](r[f.sutun], f.deger)));\nreturn [{ json: { ok: true, plan: p.plan, eslesen } }];\n"
+      },
+      "id": "s-fix-until-green-11",
+      "name": "Query Real Data Table",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Query Real Data Table» · AA Loops For Agentic Systems kareler-ocr.jsonl:710 «SENSOR > the verifier, tests, rubric, hard condition»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const q = $input.first().json;\nif (!q.ok) return [{ json: q }];\nconst { islem, hedef_sutun } = q.plan;\nconst ISLEM = ['count', 'sum', 'avg', 'min', 'max'];\nif (!ISLEM.includes(islem)) return [{ json: { ok: false, hata: `bilinmeyen işlem: ${islem}`, plan: q.plan } }];\nif (islem === 'count') return [{ json: { ok: true, cevap: q.eslesen.length, eslesen_satir: q.eslesen.length, plan: q.plan } }];\nconst d = q.eslesen.map((r) => r[hedef_sutun]).filter((v) => v !== null && v !== '' && Number.isFinite(Number(v))).map(Number);\nif (!d.length) return [{ json: { ok: false, hata: `${hedef_sutun}: sayısal değer yok (eşleşen ${q.eslesen.length} satır)`, plan: q.plan } }];\nconst t = d.reduce((a, b) => a + b, 0);\nconst cevap = { sum: t, avg: t / d.length, min: Math.min(...d), max: Math.max(...d) }[islem];\nreturn [{ json: { ok: true, cevap: Math.round(cevap * 100) / 100, eslesen_satir: q.eslesen.length, plan: q.plan } }];\n"
+      },
+      "id": "s-fix-until-green-12",
+      "name": "Merge & Compute",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Merge & Compute» · «Aggregate»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "k1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "s-fix-until-green-13",
+      "name": "Query Succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Query Succeeded?» · doğru = yeşil (Final Output - Success) · yanlış = hata sinyali → Log Fix If Retry",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $('Koşu sınırı').first().json;\nconst r = $input.first().json;\nreturn [{ json: { durum: 'yeşil', soru: s.soru, tablo: s.tablo, cevap: r.cevap, eslesen_satir: r.eslesen_satir, plan: r.plan, deneme: s.deneme, max_deneme: s.max_deneme } }];\n"
+      },
+      "id": "s-fix-until-green-14",
+      "name": "Final Output - Success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        -200
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Final Output - Success»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $('Koşu sınırı').first().json;\nconst r = $input.first().json;\nconst ogrenilen = [...(s.ogrenilen || []), { deneme: s.deneme, hata: String(r.hata).slice(0, 300), plan: r.plan }].slice(-5);\nreturn [{ json: { ...s, son_hata: String(r.hata).slice(0, 300), ogrenilen } }];\n"
+      },
+      "id": "s-fix-until-green-15",
+      "name": "Log Fix If Retry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        200
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Log Fix If Retry» · AA Loops For Agentic Systems kareler-ocr.jsonl:710 «ERROR SIGNAL > which criteria failed»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "k1",
+              "leftValue": "={{ $json.deneme }}",
+              "rightValue": "={{ $json.max_deneme }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "s-fix-until-green-16",
+      "name": "Max Attempts Reached?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        0
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Max Attempts Reached?» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2410 «check if we have reached the max attempts» · doğru = DUR → insana devret · yanlış = Prepare Retry",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $input.first().json;\nreturn [{ json: { soru: s.soru, tablo: s.tablo, deneme: s.deneme + 1, son_hata: s.son_hata, ogrenilen: s.ogrenilen } }];\n"
+      },
+      "id": "s-fix-until-green-17",
+      "name": "Prepare Retry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        300
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Prepare Retry»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $workflow.id }}"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "s-fix-until-green-18",
+      "name": "Retry - Call Self",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3080,
+        300
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Retry - Call Self» · AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2411-2413 «retry to call the self» · kimlik $workflow.id (sabit kimlik 0)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $input.first().json;\nreturn [{ json: { durum: 'yeşil olmadı', soru: s.soru, tablo: s.tablo, deneme: s.deneme, max_deneme: s.max_deneme, son_hata: s.son_hata, ogrenilen: s.ogrenilen } }];\n"
+      },
+      "id": "s-fix-until-green-19",
+      "name": "Final Output - Failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        100
+      ],
+      "notes": "AA Loops For Agentic Systems kareler-ocr.jsonl:3086 «Final Output - Failed»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tavan doldu: insan incelemesi kaydı. Bildirim kanalı (e-posta) iş ortağının hesabıyla bağlanır; bu akış GÖNDERMEZ.\nconst f = $input.first().json;\nreturn [{ json: { ...f, durum: 'insana_devredildi', neden: `${f.max_deneme} denemede yeşil olmadı`, insan_gorevi: 'soruyu ve son hatayı incele, tabloyu ya da soruyu düzelt' } }];\n"
+      },
+      "id": "s-fix-until-green-20",
+      "name": "İnsana devret",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        100
+      ],
+      "notes": "AA Loops For Agentic Systems (06)/(03)/(02)/(03) 00-ALTYAZI-yerel.vtt:2659 «attempts to three, I would receive an email because this would need a human review»",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Form: Soru": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Fixer Input": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Koşu sınırı",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Koşu sınırı": {
+      "main": [
+        [
+          {
+            "node": "Get Real Table Schemas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Real Table Schemas": {
+      "main": [
+        [
+          {
+            "node": "Build Schema Description",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Schema Description": {
+      "main": [
+        [
+          {
+            "node": "Check Learned Fixes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Learned Fixes": {
+      "main": [
+        [
+          {
+            "node": "Claude - Generate Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude - Generate Query": {
+      "main": [
+        [
+          {
+            "node": "Extract Query Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Query Plan": {
+      "main": [
+        [
+          {
+            "node": "Query Real Data Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Real Data Table": {
+      "main": [
+        [
+          {
+            "node": "Merge & Compute",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge & Compute": {
+      "main": [
+        [
+          {
+            "node": "Query Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Final Output - Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Fix If Retry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Fix If Retry": {
+      "main": [
+        [
+          {
+            "node": "Max Attempts Reached?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Max Attempts Reached?": {
+      "main": [
+        [
+          {
+            "node": "Final Output - Failed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Retry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Retry": {
+      "main": [
+        [
+          {
+            "node": "Retry - Call Self",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Output - Failed": {
+      "main": [
+        [
+          {
+            "node": "İnsana devret",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Claude - Generate Query",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 300
+  },
+  "pinData": {},
+  "meta": {
+    "kaynak": "AA Loops For Agentic Systems (03) · 2. SQL Query Fixer (Fix-Until-Green) · uzman döngü kuralı AI Graph Engineering :2440 · fiş 20261019-1012",
+    "dongu": {
+      "tavan": "max_deneme=3 (Config) + Koşu sınırı",
+      "durma": "Query Succeeded? + Max Attempts Reached? → İnsana devret"
+    }
+  }
+}

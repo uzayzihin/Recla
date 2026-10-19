@@ -1,0 +1,240 @@
+{
+  "name": "Recla - S A294 Speed Monitoring (recla.app 5 sayfa, PASİF)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "s-speed-monitor-01",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:46 «weekly automated schedule» · AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:34 «nightly cron jobs per client» · akış PASİF: zamanlayıcı açılmaz (kullanıcı 'evet')",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\"json\": {\"url\": \"https://recla.app/\"}}, {\"json\": {\"url\": \"https://recla.app/robots\"}}, {\"json\": {\"url\": \"https://recla.app/geo\"}}, {\"json\": {\"url\": \"https://recla.app/cevaplar\"}}, {\"json\": {\"url\": \"https://recla.app/vaka/recla-geo\"}}];\n"
+      },
+      "id": "s-speed-monitor-02",
+      "name": "Sayfalar (5)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "recla.app 5 sayfa (fiş İŞ 2 '5 sayfa recla.app') · liste 12 Eki yerel ölçümünden: Bilinc/orkestra/plan-anlik/20261012-FOCUS-KURULU-SISTEM/A294/elle-1/hiz.tsv:2 :3 :32 :56 :57",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "id": "s-speed-monitor-03",
+      "name": "Limit",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "koşu sınırı (tavan): en çok 5 sayfa / koşu · AA AI Graph Engineering (06)/(03)/(02)/(02) 00-ALTYAZI-yerel.vtt:2440 «limit the amount of runs»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "s-speed-monitor-04",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        0
+      ],
+      "notes": "durma ölçütü: kuyruk boşalınca 'done' çıkışı → Haftalık özet · tek tek ölçüm AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:38 «the scan takes 30 to 40 seconds to run»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/pagespeedonline/v5/runPagespeed",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "name": "strategy",
+              "value": "mobile"
+            },
+            {
+              "name": "category",
+              "value": "performance"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "s-speed-monitor-05",
+      "name": "PageSpeed Insights",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        200
+      ],
+      "notes": "AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:1 «how to use Google PageSpeed Insights API» · AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:2 «It's a free tool that monitors website loading speed» · AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:9 «create a new API key» · anahtar = httpQueryAuth credential (ad 'key', ADLA; kullanıcı bağlar) · deneme tavanı 2",
+      "notesInFlow": true,
+      "credentials": {
+        "httpQueryAuth": {
+          "name": "PageSpeed Insights API (key)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Performans puanı + ders metrikleri (sunucu yanıtı, render engelleyen kaynaklar, Core Web Vitals). Hata = 'ölçülemedi'.\nconst url = $('Loop Over Items').first().json.url;\nconst r = $input.first().json || {};\nif (r.error || !r.lighthouseResult) {\n  const msg = typeof r.error === 'string' ? r.error : (r.error?.message || 'yanıt yok');\n  return [{ json: { url, durum: 'ölçülemedi', hata: String(msg).slice(0, 200) } }];\n}\nconst lh = r.lighthouseResult;\nconst a = lh.audits || {};\nconst dv = (k) => a[k]?.displayValue ?? null;\nconst puan = Math.round((lh.categories?.performance?.score ?? 0) * 100);\nreturn [{ json: { url, durum: 'ölçüldü', puan,\n  lcp: dv('largest-contentful-paint'), cls: dv('cumulative-layout-shift'), tbt: dv('total-blocking-time'),\n  sunucu_yaniti: dv('server-response-time'), render_engelleyen: dv('render-blocking-resources'), olcum_zamani: lh.fetchTime ?? null } }];\n"
+      },
+      "id": "s-speed-monitor-06",
+      "name": "Puanı çıkar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        200
+      ],
+      "notes": "AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:40 «a score of 55» · AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:43 «server response time, rendering block resources, and just any core web vitals»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Haftalık özet (\"all-green digest\"): bant = PageSpeed'in kendi renkleri (0-49 kırmızı · 50-89 turuncu · 90-100 yeşil).\nconst s = $input.all().map((i) => i.json);\nconst bant = (p) => (p >= 90 ? 'yeşil' : p >= 50 ? 'turuncu' : 'kırmızı');\nconst olculen = s.filter((x) => x.durum === 'ölçüldü').map((x) => ({ ...x, bant: bant(x.puan) }));\nconst olculemeyen = s.filter((x) => x.durum !== 'ölçüldü');\nconst enYavas = olculen.slice().sort((a, b) => a.puan - b.puan)[0] || null;\nreturn [{ json: {\n  sayfa: s.length, olculen: olculen.length, olculemeyen: olculemeyen.length,\n  hepsi_yesil: olculen.length === s.length && olculen.every((x) => x.bant === 'yeşil'),\n  bantlar: { 'yeşil': olculen.filter((x) => x.bant === 'yeşil').length, turuncu: olculen.filter((x) => x.bant === 'turuncu').length, 'kırmızı': olculen.filter((x) => x.bant === 'kırmızı').length },\n  en_yavas: enYavas ? { url: enYavas.url, puan: enYavas.puan } : null, sayfalar: [...olculen, ...olculemeyen],\n} }];\n"
+      },
+      "id": "s-speed-monitor-07",
+      "name": "Haftalık özet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "notes": "AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:35 «weekly all-green digest report» · AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:33 «a clean dashboard showing which clients have speed issues and how severe they are» · teslim kanalı bağlanmadı (gönderim 0)",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sayfalar (5)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sayfalar (5)": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Haftalık özet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PageSpeed Insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PageSpeed Insights": {
+      "main": [
+        [
+          {
+            "node": "Puanı çıkar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puanı çıkar": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 900
+  },
+  "pinData": {},
+  "meta": {
+    "kaynak": "AA Speed Monitoring (30) · PageSpeed Insights API · uzman döngü kuralı AI Graph Engineering :2440 · fiş 20261019-1012",
+    "dongu": {
+      "tavan": "Limit 5 + HTTP maxTries 2",
+      "durma": "Loop Over Items 'done' → Haftalık özet"
+    }
+  }
+}
