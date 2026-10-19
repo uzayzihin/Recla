@@ -50,12 +50,16 @@ function bekci(sureMs) {
     ? `; command -v sample >/dev/null && for c in $(pgrep -P ${process.pid}); do sample "$c" 2 -file "${d}/sample.$c" >/dev/null 2>&1; done`
     : '';
   // #214 B1: bekçi bizim çocuğumuz olmasın (olay döngüsü spawnSync'te bloklu, öldürülen çocuk toplanmıyor → <defunct> birikiyordu).
-  // Dış sh arka plan işini kendi süreç grubunda (set -m) başlatıp hemen çıkar, spawnSync onu toplar; iş launchd'ye (ppid 1) geçer.
-  const w = spawnSync('/bin/sh', ['-c', `set -m; ( sleep ${once}; ps -axo pid,ppid,stat,wchan,etime,%cpu,command > "${d}/ps.tmp" && mv "${d}/ps.tmp" "${d}/ps"${sample} ) </dev/null >/dev/null 2>&1 & echo $!`],
+  // Dış sh arka plan işini başlatıp hemen çıkar (spawnSync onu toplar), iş ppid 1'e geçer. #214 r3: kendi süreç grubunu perl setpgrp
+  // kurar — r2'deki `set -m` Linux'un /bin/sh'ı dash'te betikte iş denetimi açmıyordu (CI run 39322760134: bekçi öldürülemedi).
+  const is = `sleep ${once}; ps -axo pid,ppid,stat,wchan,etime,%cpu,command > "${d}/ps.tmp" && mv "${d}/ps.tmp" "${d}/ps"${sample}`;
+  const w = spawnSync('/bin/sh', ['-c', `perl -e 'setpgrp(0, 0); exec("/bin/sh", "-c", $ARGV[0]) or exit 127' "$0" </dev/null >/dev/null 2>&1 & echo $!`, is],
     { encoding: 'utf8', timeout: 10_000 });
   const grup = Number((w.stdout || '').trim()) || 0;
   return {
-    kapat() { if (grup) try { process.kill(-grup, 'SIGKILL'); } catch {} },
+    // önce lider, sonra grup (#214 r3; 40 hızlı çağrıda ölçüldü): yalnız −grup → perl setpgrp'den önce öldürülemiyor (ESRCH), bekçi
+    // kalıyor (40'ta ~29); −grup sonra lider → arada grup kurulup sleep doğabiliyor (40'ta 1). Lider ölünce yeni süreç doğmaz; kalanı −grup alır.
+    kapat() { if (!grup) return; for (const h of [grup, -grup]) try { process.kill(h, 'SIGKILL'); } catch {} },
     temizle() { rmSync(d, { recursive: true, force: true }); },
     oku(cocuk) {
       let ps = '';
