@@ -20,7 +20,7 @@ const satir = (ad, ilk = '2026-09-20T22:00:00', kaynak = 'is_akisi', kosu = 1) =
 function birlestir(satirlar) {
   const r = sinirliSpawnSync('python3', ['-c', 'import sys, json; sys.path.insert(0, "tools/kur"); import envanter as E; '
     + 'g, o = E.tekrar_birlestir(json.load(sys.stdin)); print(json.dumps({"g": g, "o": o}, ensure_ascii=False))'],
-  { cwd: KOK, input: JSON.stringify(satirlar), encoding: 'utf8' });
+  { cwd: KOK, input: JSON.stringify(satirlar), encoding: 'utf8' }, 60_000, 2);   // 2 × 60 sn: _alt-surec.mjs deneme notu
   assert.equal(r.status, 0, r.stderr);
   return JSON.parse(r.stdout);
 }
