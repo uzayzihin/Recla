@@ -42,8 +42,8 @@ p{margin:0}
 .gorunen{font-family:var(--serif);font-size:clamp(18px,4.4vw,21px);line-height:1.45;font-weight:500;letter-spacing:-.01em}
 .gorunen + .gorunen{margin-top:10px}
 .gorunen b{font-weight:600}
-.robot{font-family:var(--serif);font-size:18px;████:500}
-.duz{████}
+.robot{font-family:var(--serif);font-size:18px;line-height:1.6;font-weight:500}
+.duz{font-size:16px;line-height:1.6}
 .k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
 .k:hover,.k:focus,.k.acik{color:var(--murekkep);background:var(--cip2);outline:none}
 .k.soz{background:var(--vurgu-acik);color:var(--vurgu-metin)}
@@ -87,7 +87,7 @@ details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacin
 .form input{width:100%;font:16px var(--sans);padding:14px 16px;border-radius:16px;border:1px solid var(--cizgi);background:var(--kart);color:var(--murekkep)}
 .form input:focus{outline:2px solid var(--vurgu);border-color:transparent}
 .form label{font-size:13px;color:var(--soluk)}
-@████){[data-giris]{animation:gir .7s cubic-bezier(.32,.72,.33,1) both}
+@media (prefers-reduced-motion:no-preference){[data-giris]{animation:gir .7s cubic-bezier(.32,.72,.33,1) both}
 [data-giris="2"]{animation-delay:90ms}
 [data-giris="3"]{animation-delay:180ms}
 [data-giris="4"]{animation-delay:220ms}
@@ -123,7 +123,7 @@ html.js .sema.cizildi .hat{transition:none}}
 .kosu-liste .k{grid-column:1/-1;justify-self:start}
 .hukum.h-aligned{color:var(--iyi);border:1px solid var(--iyi)}
 .hukum.h-incomplete{color:var(--soluk);border:1px solid var(--cizgi);background:var(--cip)}
-@████){html.js .kosu.goruldu .kosu-liste li[data-n]{animation:gir .55s ease-out both;animation-delay:calc(var(--n,0)*400ms)}}
+@media (prefers-reduced-motion:no-preference){html.js .kosu.goruldu .kosu-liste li[data-n]{animation:gir .55s ease-out both;animation-delay:calc(var(--n,0)*400ms)}}
 .kosu .aciklama{margin-top:10px}
 .hero-sag{margin-top:22px}
 @media (min-width:1100px){.hero-y{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:start;margin-inline:calc(50% - min(580px, 50vw - 32px))}
@@ -162,7 +162,7 @@ html.js .karne.goruldu .karne-ray i{transition:width .9s cubic-bezier(.32,.72,.3
 @media (prefers-reduced-motion:reduce){html.js .karne:not(.goruldu) .karne-ray i{width:var(--y)}
 html.js .karne.goruldu .karne-ray i{transition:none}}
 @media (min-width:700px){.karne-satir{grid-template-columns:200px minmax(0,1fr);align-items:center;column-gap:16px}}
-@████){.k.nabiz{animation:k-nabiz 1.3s ease-out 1}
+@media (prefers-reduced-motion:no-preference){.k.nabiz{animation:k-nabiz 1.3s ease-out 1}
 @keyframes k-nabiz{0%{box-shadow:0 0 0 0 var(--vurgu);color:var(--vurgu-metin)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}}
 .sayfa{padding-top:52px}
 .hero{padding-block:6px 30px}
@@ -176,7 +176,7 @@ html.js .karne.goruldu .karne-ray i{transition:none}}
 .itiraz summary::-webkit-details-marker{display:none}
 .itiraz summary::before{content:"+";color:var(--vurgu-metin);font-weight:500;font-size:20px;width:18px;flex:none}
 .itiraz details[open] summary::before{content:"–"}
-.itiraz .cevap{padding:0 0 14px 28px;████;display:grid;gap:6px}
+.itiraz .cevap{padding:0 0 14px 28px;font-size:16px;line-height:1.6;display:grid;gap:6px}
 .itiraz .cevap .teyit{color:var(--soluk);font-style:italic}
 .imza{font-size:13px;color:var(--soluk);text-align:center;margin-top:28px;line-height:1.6}
 .onbes{display:grid;gap:10px;margin-top:6px}
@@ -209,7 +209,7 @@ th,td{padding:8px 6px;overflow-wrap:anywhere;word-break:break-word}}
 .rc-etiket{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);background:var(--cip);border-radius:6px;padding:2px 6px;margin-left:6px}
 .rc-satir{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--cizgi);font-size:15px}
 .rc-satir>span{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);padding-top:3px}
-.rc-teklif{font-family:var(--serif);████.5;font-weight:500}
+.rc-teklif{font-family:var(--serif);font-size:16px;line-height:1.5;font-weight:500}
 .rc-esik{display:grid;grid-template-columns:52px 1fr 64px;align-items:center;gap:8px;font-size:13px;margin:4px 0}
 .rc-esik-ray{position:relative;height:8px;border-radius:99px;background:var(--cip)}
 .rc-esik-ray i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--vurgu)}

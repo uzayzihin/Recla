@@ -38,7 +38,7 @@ p{margin:0}
 .bolum{padding-block:30px;border-top:1px solid var(--cizgi)}
 .bolum:first-of-type{border-top:0;padding-top:0}
 .gozetim{display:block;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk);margin-bottom:12px}
-.duz{████}
+.duz{font-size:16px;line-height:1.6}
 .k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
 .k:hover,.k:focus,.k.acik{color:var(--murekkep);background:var(--cip2);outline:none}
 .k.soz{background:var(--vurgu-acik);color:var(--vurgu-metin)}
@@ -66,7 +66,7 @@ details.tik td,details.tik th{text-align:left;vertical-align:top;padding:8px 6px
 details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border-top:0}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pill);color:var(--pill-yazi);border:0;border-radius:99px;padding:15px 24px;font:600 16px/1 var(--sans);cursor:pointer;box-shadow:var(--golge-buyuk);text-decoration:none;min-height:48px}
 .pill:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
-@████){[data-giris]{animation:gir .7s cubic-bezier(.32,.72,.33,1) both}
+@media (prefers-reduced-motion:no-preference){[data-giris]{animation:gir .7s cubic-bezier(.32,.72,.33,1) both}
 [data-giris="2"]{animation-delay:90ms}
 [data-giris="3"]{animation-delay:180ms}
 [data-giris="4"]{animation-delay:220ms}
@@ -81,7 +81,7 @@ details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacin
 .dil button:focus-visible{outline:2px solid var(--vurgu)}
 .kayit-bag{margin-top:10px;font-size:14px}
 .kayit-bag a{color:var(--vurgu-metin);font-weight:600;text-underline-offset:3px;display:inline-block;padding:10px 0;min-height:44px}
-@████){.k.nabiz{animation:k-nabiz 1.3s ease-out 1}
+@media (prefers-reduced-motion:no-preference){.k.nabiz{animation:k-nabiz 1.3s ease-out 1}
 @keyframes k-nabiz{0%{box-shadow:0 0 0 0 var(--vurgu);color:var(--vurgu-metin)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}}
 .sayfa{padding-top:52px}
 .hero{padding-block:6px 26px}
@@ -125,7 +125,7 @@ details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacin
 .sss summary::-webkit-details-marker{display:none}
 .sss summary::before{content:"+";color:var(--vurgu);font-weight:500;font-size:20px;width:18px;flex:none}
 .sss details[open] summary::before{content:"–"}
-.sss .cevap{padding:0 0 14px 28px;████;display:grid;gap:6px}
+.sss .cevap{padding:0 0 14px 28px;font-size:16px;line-height:1.6;display:grid;gap:6px}
 @media (max-width:420px){.sistem{grid-template-columns:minmax(0,1fr)}
 .durum{justify-self:start;margin-top:2px}}
 .lt-kap{overflow-x:auto;max-width:100%}
@@ -134,7 +134,7 @@ details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacin
 .lt td{border-bottom:1px solid var(--cizgi);padding:4px 6px;vertical-align:top;overflow-wrap:anywhere}
 .lt td+td,.lt th+th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;overflow-wrap:normal}
 .lt small{color:var(--soluk)}
-.rk{margin:6px 0 0 18px;padding:0;████}
+.rk{margin:6px 0 0 18px;padding:0;font-size:14px;line-height:1.5}
 .rk li{margin:4px 0}
 .alt-bas{font-size:16px;margin:22px 0 6px}
 .ek-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
@@ -142,7 +142,7 @@ details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacin
 .ek-kart b{display:block;font-size:22px}
 .ek-kart span{display:block;font-weight:600}
 .ek-kart small{display:block;color:var(--soluk);font-size:12px;margin-top:4px;overflow-wrap:anywhere}
-.hk-durum{████;color:var(--soluk);margin-top:12px}
+.hk-durum{font-size:14px;line-height:1.5;color:var(--soluk);margin-top:12px}
 .hk-nokta{width:9px;height:9px;border-radius:50%;background:var(--soluk);display:inline-block;margin-right:7px;vertical-align:0}
 .hk-durum.hk-canli .hk-nokta{background:var(--iyi)}
 .hk-durum.hk-canli{color:var(--murekkep)}
@@ -151,7 +151,7 @@ details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacin
 .hk-sayac{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px;margin-top:14px}
 .hk-sayac b{display:block;font-family:var(--serif);font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
 .hk-sayac span{display:block;font-size:13.5px;line-height:1.35;color:var(--soluk);margin-top:2px}
-.hk-sayac small{display:block;████.35;color:var(--soluk);margin-top:2px;font-variant-numeric:tabular-nums}
+.hk-sayac small{display:block;font-size:12px;line-height:1.35;color:var(--soluk);margin-top:2px;font-variant-numeric:tabular-nums}
 .hk-sinif{margin-top:18px}
 .hk-sinif .hk-baslik{font-size:18px}
 .hk-alt{font-size:13px;color:var(--soluk);margin-top:8px;line-height:1.5}
@@ -187,7 +187,7 @@ details.tik th{color:var(--soluk);font-weight:500;font-size:12.5px;letter-spacin
 .pt small,.kr small{display:block;font-size:12px;color:var(--soluk);line-height:1.4;margin-top:4px}
 .kp .pt:has(.pt-tanim){grid-column:span 2}
 .kp-bas{font-family:var(--sans);font-size:16px;font-weight:600;margin-top:22px}
-.kosan-liste{list-style:none;margin:8px 0 0;padding:0;████;display:grid;gap:2px}
+.kosan-liste{list-style:none;margin:8px 0 0;padding:0;font-size:14px;line-height:1.5;display:grid;gap:2px}
 .krl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}
 .kr{background:var(--kart);border-radius:20px;padding:14px 16px;box-shadow:var(--golge);min-width:0}
 .kr h3{font-family:var(--sans);font-size:16.5px;font-weight:600;margin:0}
@@ -284,7 +284,7 @@ html:not(.js) .menu-kapat{display:none}
 #fabrika-robotlar .alan p,#fabrika-robotlar .alan li{margin:0;font-size:14px;overflow-wrap:anywhere}
 #fabrika-robotlar .alan ul{margin:0;padding-left:18px;display:grid;gap:3px}
 #fabrika-robotlar .bos{color:var(--soluk);font-style:italic;font-size:13px}
-@████){#fabrika-robotlar .istasyon{transition:border-color .15s}}
+@media (prefers-reduced-motion:no-preference){#fabrika-robotlar .istasyon{transition:border-color .15s}}
 #fabrika-robotlar :where(p,li,ul,ol,dl,dt,dd,q,span,a,b,h2,h3,summary,details,div,section,aside,header,button){font-family:inherit;line-height:inherit;letter-spacing:inherit}#fabrika-robotlar :where(ul){list-style:disc}#fabrika-robotlar :where(li,summary){display:list-item}</style></head><body>
 <script>document.documentElement.className+=" js"</script>
 <main class="sayfa">

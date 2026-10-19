@@ -165,22 +165,32 @@ def soz6():
     return _SOZ6
 
 
-def ham_dizi(t, kim):
-    """t'de ham dosyada (kim kimliklerinin ders dosyaları) ya da sözlükteki bir kaynak cümlesinde birebir geçen 6 kelimelik pencere var mı."""
-    w = KH._katla(t).split()
-    hs = {hash(" ".join(w[i:i + ALINTI_N])) for i in range(len(w) - ALINTI_N + 1)}
-    return bool(hs) and (not soz6().isdisjoint(hs) or any(not _yedi_k(k).isdisjoint(hs) for k in kim))
-
-
 KELIME = re.compile(r"[A-Za-z0-9'’‘]+")   # _katla'nın sözcükleri (Türkçe harf, noktalama, tırnak sözcüğü böler)
 
 
-def alinti_sus(t, kim):
-    """Ham dosyada ya da sözlükteki kaynak cümlesinde birebir geçen her 6 sözcüklük pencere → ████ (pencereler birleşir). Pencere
-    noktalama ve tırnak üstünden de sayılır («AI, they say “we need a…”» bölünmez): ölçü _katla'nınkiyle aynı (CI ölçüsü de bu)."""
+# Kod bağlamı (betik · JS · JSON-LD): yalnız dizge ve yorum içi cümledir; kodun kendisine dokunulmaz (19 Eki: ham ders dosyasındaki CSS
+# «@media …» /robots stilini ████ yapmıştı). Kaçışlı tırnak (\") dizgenin içidir.
+JS_DIZGE = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`(?:[^`\\]|\\.)*`|/\*[\s\S]*?\*/|//[^\n]*')
+
+
+def kod_parcalari(t):
+    """[(baş, son)] dizge ve yorum içleri."""
+    out = []
+    for m in JS_DIZGE.finditer(t):
+        a, b = m.span()
+        if t[a] in "\"'`":
+            out.append((a + 1, b - 1))
+        else:
+            out.append((a + 2, b - (2 if t[a + 1] == "*" else 0)))
+    return out
+
+
+def alinti_araliklari(t, kim):
+    """Ham dosyada ya da sözlükteki kaynak cümlesinde birebir geçen 6 sözcüklük pencereler (birleşmiş) → [(baş, son)]. Pencere noktalama
+    ve tırnak üstünden de sayılır («AI, they say “we need a…”» bölünmez): ölçü _katla'nınkiyle aynı (CI ölçüsü de bu)."""
     ks = list(KELIME.finditer(t))
     if len(ks) < ALINTI_N:
-        return t
+        return []
     w = [KH._katla(m.group(0)) for m in ks]
     yedi = [_yedi_k(k) for k in kim]
     isaret = [False] * len(ks)
@@ -189,9 +199,7 @@ def alinti_sus(t, kim):
         if h in soz6() or any(h in y for y in yedi):
             for n in range(i, i + ALINTI_N):
                 isaret[n] = True
-    if not any(isaret):
-        return t
-    out, son, i = [], 0, 0
+    out, i = [], 0
     while i < len(ks):
         if not isaret[i]:
             i += 1
@@ -199,9 +207,43 @@ def alinti_sus(t, kim):
         n = i
         while n + 1 < len(ks) and isaret[n + 1]:
             n += 1
-        out += [t[son:ks[i].start()], MASKE]
-        son, i = ks[n].end(), n + 1
+        out.append((ks[i].start(), ks[n].end()))
+        i = n + 1
+    return out
+
+
+def alinti_sus(t, kim):
+    """Bulunan her aralık → ████."""
+    out, son = [], 0
+    for a, b in alinti_araliklari(t, kim):
+        out += [t[son:a], MASKE]
+        son = b
+    return "".join(out) + t[son:] if out else t
+
+
+def kod_sus(t, kim):
+    """Betik/JS: yalnız dizge ve yorum içinde."""
+    out, son = [], 0
+    for a, b in kod_parcalari(t):
+        out += [t[son:a], alinti_sus(t[a:b], kim)]
+        son = b
     return "".join(out) + t[son:]
+
+
+def alinti_parcalari(f, h):
+    """Alıntı ölçüsünün baktığı parçalar: HTML'de görünür metin + betik dizge/yorumları · JS'de dizge/yorum · CSS yok · SVG/XML'de metin ·
+    JSON'da dizgeler · öteki (MD …) bütün metin. Süzgeç de aynı parçaları süzer."""
+    u = uzanti(f[:-len(EK_UZANTI)] if f.endswith(EK_UZANTI) else f)
+    if html_mi(f):
+        betik = [m.group(1) for m in re.finditer(r"<script\b[^>]*>(.*?)</script>", h, re.S)]
+        return dizgeler(f, h) + [x[a:b] for x in betik for a, b in kod_parcalari(x)]
+    if u in (".js", ".mjs"):
+        return [h[a:b] for a, b in kod_parcalari(h)]
+    if u == ".css":
+        return []
+    if u in (".svg", ".xml"):
+        return re.split(r"<[^>]+>", h)
+    return dizgeler(f, h)
 
 
 def json_suz(metin, etk):
@@ -231,12 +273,20 @@ def json_suz(metin, etk):
     return json.dumps(y, ensure_ascii=False, separators=(",", ":")), True
 
 
-def metin_suz(metin, etk):
+def metin_suz(metin, etk, rel=""):
     """JS · CSS · SVG · MD …: aynı süzgeç bütün metne (dizge, yorum, sözlük). Döner: (metin, değişti)."""
     kim = kaynaklar(metin)
     y = ek_ad().sub(lambda m: KK.takma(m.group(0)), sozluk_takma(kimlik_takma(metin)))
     y, _ = KH.soz_yaz(y, etk)
-    y = _alinti_maske(alinti_sus(baslik_re().sub(MASKE, y), kim))
+    y = baslik_re().sub(MASKE, y)
+    u = uzanti(rel)
+    if u in (".js", ".mjs"):
+        y = kod_sus(y, kim)
+    elif u in (".svg", ".xml"):
+        y = "".join(x if i % 2 else alinti_sus(x, kim) for i, x in enumerate(re.split(r"(<[^>]+>)", y)))
+    elif u != ".css":
+        y = alinti_sus(y, kim)
+    y = _alinti_maske(y)
     return y, y != metin
 
 
@@ -276,7 +326,7 @@ def dosya_suz(rel, metin, etk):
     if u in (".json", ".webmanifest"):
         y, d = json_suz(metin, etk)
     else:
-        y, d = metin_suz(metin, etk)
+        y, d = metin_suz(metin, etk, rel)
         y = ozet_ekle(rel, y, metin) if d else y
     if not d:
         return None
@@ -412,7 +462,7 @@ def suz(h, etk):
         y = fn(u)
         return m.group(1) + html.escape(y, quote=True).replace("&#x27;", "'") + m.group(3) if y != u else m.group(0)
     h = OZ_ATTR.sub(oz, h)
-    h = "".join(x if i % 2 else alinti_sus(x, kim) for i, x in enumerate(re.split(r"(<[^>]+>)", h)))   # betik/yorum içindeki kaynak cümlesi de
+    h = re.sub(r"(<script\b[^>]*>)(.*?)(</script>)", lambda m: m.group(1) + kod_sus(m.group(2), kim) + m.group(3), h, flags=re.S)   # betik dizgesi
     return disari_takma(h)
 
 
@@ -660,10 +710,10 @@ def dosya_sorun(f, h):
     if b:
         s.append("%s: ders başlığı %d (%s)" % (f, len(b), b[0][:30]))
     kim = kaynaklar(h)
-    for t in d:
-        r = next((run for run in RUN.findall(t) if ham_dizi(run, kim)), None)
+    for t in alinti_parcalari(f, h):
+        r = alinti_araliklari(t, kim)
         if r:
-            s.append("%s: alıntı «%s»" % (f, " ".join(KH._katla(r).split()[:ALINTI_N])))
+            s.append("%s: alıntı «%s»" % (f, " ".join(KH._katla(t[r[0][0]:r[0][1]]).split()[:ALINTI_N])))
             break
     z = sorted(set(re.findall(r"kz[0-9a-f]{8}", h)) & set(tuzsuz()))
     if z:

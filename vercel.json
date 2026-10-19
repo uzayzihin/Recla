@@ -135,7 +135,6 @@
     { "source": "/supervise", "destination": "/_yayin/supervise/index.htm" },
     { "source": "/sss", "destination": "/_yayin/sss/index.htm" },
     { "source": "/satin-al", "destination": "/_yayin/satin-al/index.htm" },
-    { "source": "/robots", "destination": "/_yayin/robots/index.htm" },
     { "source": "/robotla-konus", "destination": "/_yayin/robotla-konus.htm" },
     { "source": "/recla", "destination": "/_yayin/recla/index.htm" },
     { "source": "/randevu", "destination": "/_yayin/randevu.htm" },

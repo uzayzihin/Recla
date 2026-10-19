@@ -52,7 +52,7 @@ p{margin:0}
 .rozetli{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--vurgu-metin);background:var(--vurgu-acik);border-radius:6px;padding:2px 6px;vertical-align:middle}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pill);color:var(--pill-yazi);border:0;border-radius:99px;padding:15px 24px;font:600 16px/1 var(--sans);cursor:pointer;box-shadow:var(--golge-buyuk);text-decoration:none;min-height:48px}
 .pill:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
-@████){[data-giris]{animation:gir .7s cubic-bezier(.32,.72,.33,1) both}
+@media (prefers-reduced-motion:no-preference){[data-giris]{animation:gir .7s cubic-bezier(.32,.72,.33,1) both}
 [data-giris="2"]{animation-delay:90ms}
 [data-giris="3"]{animation-delay:180ms}
 [data-giris="4"]{animation-delay:220ms}
@@ -60,7 +60,7 @@ p{margin:0}
 [data-giris="6"]{animation-delay:360ms}
 @keyframes gir{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}}
 [data-sayac]{font-variant-numeric:tabular-nums}
-@████){.k.nabiz{animation:k-nabiz 1.3s ease-out 1}
+@media (prefers-reduced-motion:no-preference){.k.nabiz{animation:k-nabiz 1.3s ease-out 1}
 @keyframes k-nabiz{0%{box-shadow:0 0 0 0 var(--vurgu);color:var(--vurgu-metin)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}}
 .sayfa{padding-top:52px}
 .hero{padding-block:6px 30px}
@@ -105,7 +105,7 @@ html:not(.js) .menu-kapat{display:none}
 .iz a{color:var(--soluk);text-underline-offset:3px}
 .bolum h2{margin-bottom:4px}
 .bolum h3{font-size:18.5px;line-height:1.3;margin-top:26px}
-.bolum p{margin-top:10px;████}
+.bolum p{margin-top:10px;font-size:16px;line-height:1.6}
 .vaka-lejant{margin-top:14px;font-size:13.5px;line-height:1.55;color:var(--soluk)}
 .vk-liste{display:grid;gap:12px;margin-top:16px}
 .vk-kart{display:block;padding:16px;border-radius:18px;background:var(--kart);box-shadow:var(--golge);text-decoration:none;color:inherit}
