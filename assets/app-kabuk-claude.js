@@ -77,6 +77,14 @@
     });
   }
 
+  /* girişli Projeler: proje kaydı henüz yok → boş durum metni hizmet listesinin üstünde (magician-app.js listeyi her açılışta yeniden çizer) */
+  var PROJE_BOS = 'Henüz proje yok. Aynı amaca giden işler burada tek başlık altında toplanır.';
+  function projeBos() {
+    var k = d.querySelector('[data-projeler]'); if (!k || !GERCEK || k.querySelector('[data-proje-bos]')) return;
+    var p = el('p', 'a-son-bos', PROJE_BOS); p.setAttribute('data-proje-bos', ''); k.insertBefore(p, k.firstChild);
+  }
+  if (window.MutationObserver) { var pk = d.querySelector('[data-projeler]'); if (pk) new MutationObserver(projeBos).observe(pk, { childList: true }); }
+
   /* ── sohbet: claude-proxy /chat (§EH aşama 1) ── */
   function mesajKutusu(temizle) { var m = d.querySelector('[data-ekran="sohbet"] [data-mesajlar]'); if (m && temizle) m.textContent = ''; return m; }
   function balon(m, metin) { var b = el('div', 'a-balon', metin); m.appendChild(b); m.scrollTop = m.scrollHeight; }

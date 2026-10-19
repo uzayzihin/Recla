@@ -246,6 +246,8 @@ test('EH · sınır cevabı (429) kullanıcıya sunucunun message_user metniyle 
 // ── §ES (KİKS #90 hükmü) + boş durum metinleri (COPY-BOSLUK/kabuk-claude/adaylar.tsv B1 · B3 · B5 · B6-B · B7-B) ──
 export const BOS = {
   B1: "Henüz aktif iş yok. Recla'ya işini yaz; başlayan her iş burada görünür.",
+  B2: 'Henüz proje yok. Aynı amaca giden işler burada tek başlık altında toplanır.',
+  B4: 'Senin işin için kurulan sistemler burada durur. Kurulum bitince ilki görünür.',
   B3: 'Henüz rapor yok. İlk mesajlar gidince kaçına cevap geldiği burada sayıyla görünür.',
   B5: 'Şu an onay bekleyen mesaj yok. Bekleyen olunca burada listelenir.',
   B6: 'Müşterilerin burada tek listede durur. Şu an boş.',
@@ -268,6 +270,7 @@ export function esIz(h, js) {
     const i = h.indexOf(`data-ekran="${ekran}"`), blok = h.slice(i, h.indexOf('</section>', i));
     if (!blok.includes(`<p class="a-kapi-not">${BOS[b]}</p>`)) s.push(`${b} yuvası (${ekran}) yok`);
   }
+  if (!h.includes(`<p class="a-son-bos" data-sistem-bos>${BOS.B4}</p>`)) s.push('B4 yuvası (sistemler) yok');
   // ES1 · B9 · B10: işletmenin kendi kaydı Ayarlar içinde ayrı pencere; «İş ortağı» hiçbir çekmece/ekran/pencere adında yok (B9-X RET)
   const ayar = (h.match(/data-sayfa="uc"[\s\S]*?<\/div><\/div><\/div>/) || [''])[0];
   if (!ayar.includes(`data-kutu-ac="isletme-kaydi">${BOS.B9}</button>`)) s.push('B9 Ayarlar satırı yok');
@@ -280,6 +283,7 @@ test('§ES · çekmecede «Müşteriler» («İş ortağı» 0) · «Müşteri b
   const h = oku(KABUK), js = oku('assets/magician-app.js');
   assert.deepEqual(esIz(h, js), []);
   assert.ok(oku(CLAUDE).includes(`bos(g, '${BOS.B5}')`) && oku(CLAUDE).includes(`bos(g, '${BOS.B6}')`), 'girişli boş Onay · Müşteriler');
+  assert.ok(oku(CLAUDE).includes(`var PROJE_BOS = '${BOS.B2}'`), 'girişli boş Projeler (B2)');
   // kırmızı: §ES öncesi hâller tek tek RET
   assert.deepEqual(esIz(h.replace('<span class="a-satir-ad">Müşteriler</span>', '<span class="a-satir-ad">İş ortağı</span>'), js), ['ES1 çekmecede «İş ortağı»', 'B9-X «İş ortağı» ad']);
   assert.ok(esIz(h.replaceAll('Müşteri bulma robotu', 'Prospect robotu'), js).includes('ES2 «Prospect» görünür'));
