@@ -139,7 +139,7 @@
    "sira_dayanak": "1. aşama · sıra 2",
    "kaynak": [],
    "is": "Outreach'ten önce işletmeleri dışarıdan görülen üç ölçütle (testimonial/kredibilite, yeterince büyük pazar, orta-yüksek marj) süz ve ilk yuvaları killer case study olma potansiyeli yüksek işletmelerle doldur.",
-   "alir": "Çevrimiçi bulunan işletmeler · uzmanın kriterleri ve resources'taki tam liste · AI aracı",
+   "alir": "Çevrimiçi bulunan işletmeler · AI aracı",
    "verir": "Killer case study adayı olan prospect listesi · ortak olunacak işletme türü (ilk client hedefi)",
    "alt_adimlar": [
     "Hizmet verdiği yer ya da çevrimiçi pazar yeterince büyük olsun (300 kişilik köy olmaz).",
@@ -286,8 +286,7 @@
     "log_tarih": ""
    },
    "para_tur": [
-    "gerçek para",
-    "uzman: retainers"
+    "gerçek para"
    ],
    "sira_dayanak": "2. aşama · sıra 2",
    "kaynak": [],
@@ -690,7 +689,7 @@
     "işlem: web araması · sorgu ve Count (1-20) alanlarında yapay zekâ simgesine tıklayıp modelin doldurmasına izin ver",
     "sohbet modeli: düşük yaratıcılık ayarı",
     "Ajanın talimatına işletme adı, site ve açıklamayı ekle",
-    "Sistem talimatı: uzman araştırmacı · karar vericiyi (sahip, genel müdür, yönetici) bul · web araması kullan · e-posta ve sosyal hesapları bul · eksikse YOK yaz",
+    "karar vericiyi (sahip, genel müdür, yönetici) bul · web araması kullan · e-posta ve sosyal hesapları bul · eksikse YOK yaz",
     "Sabit veri çıktı zorla: aynı yapı, eksikte NA, ek metin yok, yalnız veri (```veri ile sarılabilir)",
     "yapay zekâ ajanı adımını çalıştır",
     "yapay zekâ adımı ekle: metin, modele mesaj",
@@ -718,7 +717,7 @@
     "arama servisini kendimiz koşturup sonucu bağlam olarak vermek (araç ajana verilir)"
    ],
    "insan_ani": "Yapay zekâ servisinin paneline giriş ve yaş doğrulaması",
-   "sablon": "Sistem talimatı (ekranda):  + örnek veri yapısı (işletme adı, kişi listesi: ad, unvan, e-posta, sosyal hesaplar) ve · uzman bunu ajanın davranışını ve dönüş biçimini belirlemek için yazdırıyor",
+   "sablon": "Sistem talimatı (ekranda):  + örnek veri yapısı (işletme adı, kişi listesi: ad, unvan, e-posta, sosyal hesaplar) ve",
    "sure": "",
    "log": "kamuya yazılmaz",
    "araclar": [
@@ -774,7 +773,7 @@
     "Sohbet çıktısındaki görünen metni kopyalamak"
    ],
    "insan_ani": "",
-   "sablon": "İstem:  Uzman dönen kodu kod adımına yapıştırmayı söylüyor",
+   "sablon": "",
    "sure": "",
    "log": "",
    "araclar": [
@@ -974,8 +973,7 @@
     "log_tarih": "2026-09-22 07:48"
    },
    "para_tur": [
-    "aday",
-    "uzman: hit rate"
+    "aday"
    ],
    "sira_dayanak": "5. aşama · sıra 29",
    "kaynak": [],

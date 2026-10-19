@@ -8,7 +8,7 @@ sayfa basıcısı (tools/robot/fabrika_kart.py) aynı kapıyı her basımda yeni
 
   DN1 kaynak metni · kareler · kaynak izi (kimlik/dosya/satır) · doğrulama        → ÇIKMAZ
   DN2 iş · alır/verir · alt adımlar · tetik/sıklık · bitti ölçütü · yapılmaz ·
-      insan anı · şablon · eşleme · nişan özeti                                     → ÇIKAR (Reader'ın cümlesi; alıntı/atıf taşınmaz)
+      insan anı · şablon · eşleme · nişan özeti                                     → ÇIKAR (Recla'nın kendi cümlesi; alıntı/atıf taşınmaz)
   DN3 araç adı: kart yüzünde 0 · açılan ayrıntıda yalnız tanınan marka
   DN4 para TÜRÜ çıkar · fiyat sayısı ve yapısı çıkmaz (şef 11:4x K1: Para tablosu bileşenden kalkar, para sözcüklü parça düşer;
       kadro kapısına istisna AÇILMAZ → parça kapının kendi deseniyle (envanter.YASAK_YENI) süzülür)
@@ -41,6 +41,7 @@ FIYAT = re.compile(r"(?i)\d[\d.,]*\s*(?:\$|₺|€|£|tl\b|usd\b|dolar|lira|euro
 KIMLIK = re.compile(r"(?<![A-Za-z0-9])(?:[A-Za-z0-9]{8}|[0-9A-Z]{26})(?![A-Za-z0-9])(?=[^A-Za-z0-9]*(?:\d{2}-[A-Za-z]|[\w-]+\.(?:txt|vtt|jsonl|md)|:\d|O:|Y:))")
 DOSYA = re.compile(r"[\w.()&' -]*\.(?:txt|vtt|jsonl|json|md|py|sh|csv|ts|sql|html)(?::\d+)?|(?:Robotlar|Bilinc|Masters|Recla|supabase|n8n-workflows)/[^\s·;)]*|~/[^\s·;)]*")
 ALINTI = re.compile(r"«[^»]*»|\"[^\"]{12,}\"|“[^”]{12,}”")
+UZMAN = re.compile(r"(?i)(?<![a-zçğıöşü])uzman")   # B2 · görünür ad kuralı (hafıza gorunur-ad-kurali 9 Eki): kaynak/referans şahıs KALKAR (maske değil)
 KOSELI = re.compile(r"^\s*\[[^\]]{2,60}\]\s*")          # "[Bölüm adı] …": kaynak bölüm öneki
 ATIF = re.compile(r"\s*[—–-]?\s*\((?=[^)]*(?:\.(?:txt|vtt|jsonl|md)\b|:\d))[^)]*\)")
 say = collections.Counter()
@@ -60,7 +61,7 @@ def parcala(t):
 
 def temiz(t, yuz=False, ek_desen=None):
     """Serbest metin: kaynak bölüm öneki · alıntı · kaynak atfı atılır; fiyat · kaynak adı (ek_desen) · kimlik · dosya/yol ·
-    teknik araç adı (kart yüzünde tanınan marka da) taşıyan PARÇA düşer. Düşen parça sayılır; kalan Reader cümlesidir."""
+    teknik araç adı (kart yüzünde tanınan marka da) taşıyan PARÇA düşer. Düşen parça sayılır; kalan Recla'nın kendi cümlesidir."""
     if not isinstance(t, str) or not t.strip():
         return ""
     t = re.sub(r"^özet:\s*", "", KOSELI.sub("", t))
@@ -73,7 +74,7 @@ def temiz(t, yuz=False, ek_desen=None):
     kal = []
     for p in parcala(t):
         p2 = p.strip(" —-–:,(")
-        neden = ("fiyat" if FIYAT.search(p2) else "yasak_sozcuk" if E.YASAK_YENI.search(E.katla(p2)) else "kaynak_adi" if (ek_desen and ek_desen.search(p2)) else "kimlik" if KIMLIK.search(p2)
+        neden = ("uzman" if UZMAN.search(p2) else "fiyat" if FIYAT.search(p2) else "yasak_sozcuk" if E.YASAK_YENI.search(E.katla(p2)) else "kaynak_adi" if (ek_desen and ek_desen.search(p2)) else "kimlik" if KIMLIK.search(p2)
                  else "dosya" if DOSYA.search(p2) else "arac" if teknik_mi(p2) else "marka_yuz" if (yuz and TANINAN.search(p2)) else None)
         if neden or not p2:
             say[neden or "bos"] += 1
@@ -94,14 +95,14 @@ def kamu_suz(r, h, ad_sozluk, ek_desen=None):
          "recla": {"durum": (r.get("recla") or {}).get("durum", "ölçülmedi"), "kurgu": (r.get("recla") or {}).get("kurgu"), "kanit": "",
                    "log": YAZILMAZ if (r.get("recla") or {}).get("log") else "",
                    "log_tarih": (r.get("recla") or {}).get("log_tarih") if (r.get("recla") or {}).get("log") else ""},
-         "para_tur": [AG.cevir(p)[0] for p in (r.get("para_tur") or []) if p != "yok" and not E.YASAK_YENI.search(E.katla(p))],
+         "para_tur": [AG.cevir(p)[0] for p in (r.get("para_tur") or []) if p != "yok" and not E.YASAK_YENI.search(E.katla(p)) and not UZMAN.search(p)],
          "sira_dayanak": "%d. aşama · sıra %d" % (h["evre"], h["sira"]), "kaynak": []}
     for f in CIKAR:
         v = r.get(f)
         if isinstance(v, list):
-            k[f] = [y for y in (temiz(x, f in YUZ, ek_desen) for x in v) if y] or ([YAZILMAZ] if v else [])
+            k[f] = [y for y in (temiz(x, f in YUZ, ek_desen) for x in v) if y] or ([YAZILMAZ] if v and not all(UZMAN.search(str(x)) for x in v) else [])
         elif v is not None:
-            k[f] = temiz(v, f in YUZ, ek_desen) or (YAZILMAZ if str(v).strip() else "")
+            k[f] = temiz(v, f in YUZ, ek_desen) or (YAZILMAZ if str(v).strip() and not UZMAN.search(str(v)) else "")
     for f in ("sure", "log"):
         k[f] = YAZILMAZ if r.get(f) else ""
     k["araclar"] = [YAZILMAZ] if r.get("araclar") else []
@@ -127,6 +128,8 @@ def kamu_kapi(k, ek_desen=None):
     for f, x in metinler(YUZ):
         if E.YASAK_YENI.search(E.katla(x)):
             raise KamuRet("KAMU RET %s kart yüzü %s: yasak sözcük (kadro kapısı)" % (k["id"], f))
+        if UZMAN.search(x):
+            raise KamuRet("KAMU RET %s kart yüzü %s: 'uzman' (görünür ad kuralı)" % (k["id"], f))
         if MM.gorunur_kalan(x)[0]:
             raise KamuRet("KAMU RET %s kart yüzü %s: tablo dışı 'müşteri' (KA23)" % (k["id"], f))
         for ad, d in yuz:
@@ -142,6 +145,8 @@ def kamu_kapi(k, ek_desen=None):
             continue
         if E.YASAK_YENI.search(E.katla(x)):
             raise KamuRet("KAMU RET %s ayrıntı %s: yasak sözcük (kadro kapısı)" % (k["id"], f))
+        if UZMAN.search(x):
+            raise KamuRet("KAMU RET %s ayrıntı %s: 'uzman' (görünür ad kuralı)" % (k["id"], f))
         if MM.gorunur_kalan(x)[0]:
             raise KamuRet("KAMU RET %s ayrıntı %s: tablo dışı 'müşteri' (KA23)" % (k["id"], f))
         for ad, d in ayr:
@@ -161,7 +166,8 @@ KIRMIZI = (("yüzde kaynak kimliği", {"is": "Aday topla (Ab12Cd34 02-ALTYAZI-AS
            ("ayrıntıda teknik ad", {"tetik": "n8n Schedule Trigger"}), ("ayrıntıda kaynak adı", {"bitti_olcutu": "Örnek Kaynak Modülü Adı tamam"}),
            ("kaynak izi", {"kaynak": [{"kimlik": "X"}]}), ("para yapısı", {"para": {"fiyat_gelir": "aylık binlerce dolar"}}),
            ("ayrıntıda para sözcüğü", {"alt_adimlar": ["Aylık ücret al"]}), ("yüzde para sözcüğü", {"is": "Ödeme topla"}),
-           ("tablo dışı müşteri", {"verir": "İlk proje için müşteri"}))
+           ("tablo dışı müşteri", {"verir": "İlk proje için müşteri"}), ("ayrıntıda uzman", {"tetik": "uzman söylemiyor"}),
+           ("para türünde uzman", {"para_tur": ["uzman: retainers"]}))
 ORNEK_KAYNAK_AD = re.compile(r"Örnek Kaynak Modülü Adı")   # sınama deseni: gerçek kaynak adı listesi kamuya açık depoya girmez
 
 

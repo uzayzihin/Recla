@@ -177,6 +177,13 @@ BAG = ("  var _cizCekmece=cizCekmece;cizCekmece=function(){_cizCekmece();[].forE
        "function(a){var id=a.getAttribute('href').slice(1);if(V.robot[id]){a.removeAttribute('target');a.removeAttribute('rel');"
        "a.addEventListener('click',function(e){e.preventDefault();sec(id,true);var x=document.getElementById('r-'+id);if(x)x.scrollIntoView({block:'center'})})}"
        "else{var s=document.createElement('span');s.textContent=a.textContent;a.replaceWith(s)}})};\n")
+# B1/B2 (denetçi #191, şef 13:3x): çekmece çizildikten sonra · tür etiketi (engine · system …) İngilizce: <span lang="en"> (Türkçe büyük harf
+# kuralı "ENGİNE" yapmasın, öteki etiketler Türkçe büyük harfle) · bileşenin boş alan yazısı "uzman söylemiyor" (görünür ad kuralı: kaynak
+# şahıs kalkar) → "kaynakta yok"
+DIL = ("  var _cizCekmece2=cizCekmece;cizCekmece=function(){_cizCekmece2();var e=document.querySelector('#cekmece > .etiket'),r=secili&&V.robot[secili];"
+       "if(e&&r&&r.tur&&!/[^a-z]/.test(r.tur)){var p=e.textContent.split(' · '+r.tur);if(p.length===2){e.textContent='';e.append(p[0]+' · ');"
+       "var s=document.createElement('span');s.lang='en';s.textContent=r.tur;e.append(s);e.append(p[1])}}"
+       "[].forEach.call(document.querySelectorAll('#cekmece .bos'),function(b){if(/^uzman s.{1,2}ylemiyor/.test(b.textContent)&&b.textContent.length<20)b.textContent='kaynakta yok'})};\n")
 BASLAT = ("  var v=JSON.parse(document.getElementById(\"fabrika-veri\").textContent);\n"
           "  V=v;V.robot={};v.robotlar.forEach(function(r){V.robot[r.id]=r});\n  cizHat();cizCekmece();\n"
           "  var h=(location.hash||\"\").slice(1);if(h&&V.robot[h]){sec(h,false);var x=document.getElementById(\"r-\"+h);if(x)x.scrollIntoView({block:\"center\"})}\n")
@@ -312,9 +319,9 @@ def bolum_html(bolum, kart=None):
     js = bilesen_js()
     bildir = "  /* sayfa_ayikla · bileşenin çalışma anında bastığı sınıflar: class=\"%s\" */\n" % " ".join(sorted(calisma_sinif(js)))
     betik = ("(function(){\n  var V=null, secili=null, Q=\"\";\n  var S={tur:\"hepsi\",recla:\"hepsi\",esleme:\"hepsi\",diger:\"hepsi\"};\n"
-             + bildir + js + BAG + BASLAT + "})();")
+             + bildir + js + BAG + DIL + BASLAT + "})();")
     veri = json.dumps({k: kart[k] for k in ("evreler", "robotlar", "bitisler", "meta")}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return ('<section class="bolum fk" id="fabrika-robotlar" data-fabrika="%s" lang="und">'
+    return ('<section class="bolum fk" id="fabrika-robotlar" data-fabrika="%s" lang="tr">'
             '<div class="sar"><header style="display:grid;gap:10px"><span class="etiket">%s</span><h2>%s</h2><p class="alt">%s</p></header>'
             '<div class="govde"><section class="hat" id="hat" aria-label="Fabrika hattı"></section>'
             '<aside class="%s" id="cekmece" aria-live="polite"></aside></div></div>'
@@ -372,6 +379,8 @@ def kapi_sayfa(doc, bolum, yer):
     duz = html.unescape(re.sub(r"<[^>]+>", " ", bas)) + " " + v.group(1)
     # "müşteri" burada yasak değil: patronun kendi müşterisi "müşteri" (DKS §AV · alici_geri); iş ortağı ayrımı KA23 kapısında (musteri_metin)
     y = re.search(r"(?i)(?<![a-zçğıöşü])ders(?![a-zçğıöşü])|robotlar/|bilinc/", duz)
+    if not y:   # kadro kapısı (envanter.YASAK_YENI) etiketi çıkarılmış metni BETİK DAHİL tarar: bölümün tamamı onun deseninden geçer
+        y = KK.E.YASAK_YENI.search(KK.E.katla(re.sub(r"<[^>]+>", " ", m[0])))
     if y:
         raise FabrikaDurdu("%s: bölüm metninde yasak iz (%s…). YAZILMADI" % (yer, y.group(0)[:3]))
     return True
