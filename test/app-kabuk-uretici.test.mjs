@@ -97,16 +97,24 @@ export function yazmaIz(u) {
   if (!/if '--sina' in a and len\(a\) == 1: sys\.exit\(0 if sina\(\) else 1\)\n    sys\.exit\(KAPI_EJ2\)/.test(u)) s.push('komut satırı kapısı kart sayımından önce değil');
   return s;
 }
+// izleyici: imzalar Python'un kendi imzasıyla aynı (mode) — Python 3.9'da Path.read_text/write_text open'ı mode= ile çağırır; izleyici çökmez.
+//   Kendi sınaması önce koşar (izleyici_hata dolu → test kırmızı, "ortam" diye yeşil sayılmaz). Modül adla içe aktarılmaz (runpy: önbellek/yol farkı 0).
 const IZLE = String.raw`
-import builtins, pathlib, runpy, sys, json
-yaz = []
-def kayit(p, kip):
-    p = str(p)
-    if 'app/index.html' in p.replace('\\', '/') and any(c in kip for c in 'wax+'): yaz.append(p)
+import builtins, io, os, pathlib, runpy, sys, json, tempfile, traceback
+yaz = []; izleyici_hata = []
+def kayit(p, mode):
+    try:
+        p = os.fspath(p) if not isinstance(p, int) else str(p)
+        if 'app/index.html' in str(p).replace('\\', '/') and any(c in str(mode) for c in 'wax+'): yaz.append(str(p))
+    except Exception as e: izleyici_hata.append('kayit: ' + repr(e))
 _open = builtins.open
-def izli_open(f, kip='r', *a, **k):
-    kayit(f, kip); return _open(f, kip, *a, **k)
-builtins.open = izli_open
+def izli_open(file, mode='r', *a, **k):
+    kayit(file, mode); return _open(file, mode, *a, **k)
+builtins.open = izli_open; io.open = izli_open
+_popen = pathlib.Path.open
+def izli_popen(self, mode='r', *a, **k):
+    kayit(self, mode); return _popen(self, mode, *a, **k)
+pathlib.Path.open = izli_popen
 for ad in ('write_text', 'write_bytes'):
     asil = getattr(pathlib.Path, ad)
     def sar(asil=asil):
@@ -114,20 +122,28 @@ for ad in ('write_text', 'write_bytes'):
             kayit(self, 'w'); return asil(self, *a, **k)
         return f
     setattr(pathlib.Path, ad, sar())
-_popen = pathlib.Path.open
-def izli_popen(self, kip='r', *a, **k):
-    kayit(self, kip); return _popen(self, kip, *a, **k)
-pathlib.Path.open = izli_popen
-yol = sys.argv[1]; sys.argv = [yol]; neden = None
-try: runpy.run_path(yol, run_name='__main__')
-except SystemExit as e: neden = str(e.code)
-except BaseException as e: neden = type(e).__name__ + ': ' + str(e)
-sys.path.insert(0, str(pathlib.Path(yol).parent)); kneden = None
+# izleyicinin kendi sınaması: okuma çökmez, her yazma biçimi kaydedilir
 try:
-    import kur_tek_app as t; t.kur({})
-except SystemExit as e: kneden = str(e.code)
-except BaseException as e: kneden = type(e).__name__ + ': ' + str(e)
-print(json.dumps({'neden': neden, 'kur': kneden, 'yazma': yaz}, ensure_ascii=False))
+    d = pathlib.Path(tempfile.mkdtemp()) / 'app'; d.mkdir(); f = d / 'index.html'
+    islem = [('yaz', lambda: f.write_text('x')), ('oku', lambda: f.read_text()), ('yaz', lambda: f.write_bytes(b'y')), ('oku', lambda: f.read_bytes()),
+             ('yaz', lambda: open(f, 'w').close()), ('yaz', lambda: f.open('a').close()), ('yaz', lambda: open(str(f), mode='w+').close()), ('oku', lambda: open(f).close())]
+    for tur, op in islem:
+        once = len(yaz); op()
+        if (len(yaz) > once) != (tur == 'yaz'): izleyici_hata.append('kendi sınaması: ' + tur + ' işlemi yanlış sayıldı')
+except Exception: izleyici_hata.append('kendi sınaması: ' + traceback.format_exc(limit=1))
+yaz.clear()
+yol = sys.argv[1]
+def kos(f):
+    try: f(); return 'çıkış yok'
+    except SystemExit as e: return str(e.code)
+    except BaseException as e: return type(e).__name__ + ': ' + str(e)[:160]
+sys.argv = [yol]
+neden = kos(lambda: runpy.run_path(yol, run_name='__main__'))
+g = {}
+def yukle_kur():
+    g.update(runpy.run_path(yol, run_name='kta_olcum')); g['kur']({})
+kneden = kos(yukle_kur)
+print(json.dumps({'neden': neden, 'kur': kneden, 'yazma': yaz, 'izleyici_hata': izleyici_hata, 'python': sys.version.split()[0]}, ensure_ascii=False))
 `;
 const izle = (dosya, cwd) => JSON.parse(execFileSync('python3', ['-c', IZLE, dosya], { cwd, encoding: 'utf8', timeout: 120000 }).trim().split('\n').pop());
 
@@ -137,8 +153,10 @@ test('EJ1 · üretici app/index.html\'e yazmaz: statik yazma 0 · kapı ilk iş;
   const md5 = () => createHash('md5').update(readFileSync(path.join(KOK, SAYFA))).digest('hex');
   const once = md5();
   const r = izle(path.join(KOK, URETICI), KOK);
-  assert.match(r.neden, /^KİKS §EJ2: /, 'komut satırı çıkış sebebi kapı olmalı: ' + r.neden);
-  assert.match(r.kur, /^KİKS §EJ2: /, 'kur() çıkış sebebi kapı olmalı: ' + r.kur);
+  assert.deepEqual(r.izleyici_hata, [], 'izleyici çöktü (python ' + r.python + ')');
+  // çıkış sebebi açıkça §EJ2 kapısı (başka sebeple çıkış — kasa, fikstür, python farkı — kırmızı)
+  assert.equal(r.neden, 'KİKS §EJ2: /app kabuğunun tek kaynağı app/index.html; kur_tek_app.py yazmaz (app/index.html değişmedi)', 'komut satırı çıkış sebebi: ' + r.neden);
+  assert.equal(r.kur, r.neden, 'kur() çıkış sebebi kapı olmalı: ' + r.kur);
   assert.deepEqual(r.yazma, []);
   assert.equal(md5(), once, 'app/index.html değişti');
   // kırmızı: yazma satırı geri gelir (statik) · kapılar kalkar (devingen: çıkış sebebi kapı değil)
@@ -159,6 +177,9 @@ test('EJ1 · üretici app/index.html\'e yazmaz: statik yazma 0 · kapı ilk iş;
     assert.ok(yazmaIz(m).length >= 1, `kapı mutantı ${i + 1} statikte yaşadı`);
     writeFileSync(path.join(T, URETICI), m);
     const k = izle(path.join(T, URETICI), T);
-    assert.ok(!/^KİKS §EJ2: /.test(i === 0 ? k.neden : k.kur), `kapı mutantı ${i + 1} devingende yaşadı`);
+    assert.deepEqual(k.izleyici_hata, [], `kapı mutantı ${i + 1}: izleyici çöktü (ölüm sayılmaz)`);
+    const sebep = i === 0 ? k.neden : k.kur;
+    assert.ok(!/^KİKS §EJ2: /.test(sebep), `kapı mutantı ${i + 1} devingende yaşadı (sebep: ${sebep})`);
+    assert.doesNotMatch(sebep, /TypeError: .*multiple values/, `kapı mutantı ${i + 1}: izleyici imzası çöktü`);
   }
 });
