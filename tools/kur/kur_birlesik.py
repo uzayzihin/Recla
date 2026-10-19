@@ -108,19 +108,18 @@ const DERIN = {giris: {}, karsilama: {}, menu: {},
   isler: {sk: "sohbet", v: {tur: "isler"}}, ara: {sk: "sohbet", v: {tur: "ara"}}, yonet: {sk: "sohbet", v: {tur: "yonet"}},
   ayarlar: {sk: "daha", v: {tur: "ayarlar"}}, yardim: {sk: "daha", v: {tur: "yardim"}}, kurulum: {sk: "daha", v: {tur: "kurulum"}}, kararlar: {sk: "daha", v: {tur: "kararlar"}},
   musteridetay: {sk: "musteri", yol: 1, v: () => ({tur: "musteri", id: db.musteri[0].id})}, cikti: {sk: "sohbet", yol: 1, v: {tur: "cikti", i: 0}},
-  isletmeler: {t: 1}, moneyin: {t: 1}, prototip: {t: 1}, ekle: {t: 1}, ses: {t: 1}, yenisistem: {t: 1}, durdur: {t: 1},
+  isletmeler: {t: 1}, prototip: {t: 1}, ekle: {t: 1}, ses: {t: 1}, yenisistem: {t: 1}, durdur: {t: 1},
   marketing: {t: 1}, automation: {t: 1}, business: {t: 1}, randevu: {t: 1, sk: "musteri", yol: 1}, aramusteri: {t: 1, sk: "musteri", yol: 1}, taslak: {t: 1, sk: "onay", yol: 1}};
 '''
 DERIN_AC = r'''
   const derinAc = d => {
     const x = DERIN[d]; if (!x) return;
     setGiris(d === "giris"); setCekmece(false); setTA(false); setTabaka(null);
-    if (x.yol && !db.musteri.length) { const y = (VERI[aktifIs].yollar || []).find(y => !y.kapali); if (y) yolSec(y.id); }
     if (x.sk) setSekme(x.sk);
     if (x.v) { const v = typeof x.v === "function" ? x.v() : x.v; setYigin(y => ({...y, [x.sk]: [{...v, anahtar: Date.now() + Math.random()}]})); }
     if (d === "menu") setTimeout(() => setCekmece(true), 30);
     const m = db.musteri[0], o = db.onay[0];
-    const T = {isletmeler: isSeciciAc, moneyin: paraAc, prototip: akisAc, marketing: () => robotAc("marketing"), automation: () => robotAc("automation"), business: () => robotAc("business"),
+    const T = {isletmeler: isSeciciAc, prototip: akisAc, marketing: () => robotAc("marketing"), automation: () => robotAc("automation"), business: () => robotAc("business"),
       ekle: () => tabakaAc(h`<${EkleTabaka}/>`, "Ekle"), ses: () => tabakaAc(h`<${SesTabaka}/>`, "Sesle yaz"), yenisistem: () => tabakaAc(h`<${YeniSistemTabaka}/>`, "Yeni sistem"),
       durdur: () => tabakaAc(h`<${DurdurTabaka}/>`, "Robotları durdur"),
       randevu: () => m && tabakaAc(h`<${RandevuTabaka} m=${m}/>`, "Randevu"), aramusteri: () => m && tabakaAc(h`<${AramaTabaka} m=${m}/>`, "Ara · " + m.ad),
@@ -199,6 +198,8 @@ def kur_app(kaynak):
     i = s.index('</style>'); s = s[:i] + kur_palet.css(True) + s[i:]
     if not s.lstrip().lower().startswith('<!doctype'):
         s = '<!doctype html><html lang="tr"><head><meta charset="utf-8">' + s
+    if re.search(r'ParaTabaka|paraAc|yolSec|TOKEN_YOK', s):
+        sys.exit('KİKS §DL4: /app yol seçim paneli basılmaz; kaynak paneli taşıyor, /app/index.html yazılmadı')
     (K22.yol(K, 'app/index.html')).write_text(s)
     bas_sayfa(K22.yol(K, 'app/index.html'), app=True)
 
@@ -207,7 +208,7 @@ def kur_app(kaynak):
 APP = [
     ('A · İşi olan (CryptoHighway, Recla, Bekirzade, SusuTown)', [
         ('Sohbet (ana)', 'a'), ('Onay', 'a-onay'), ('Cevaplar', 'a-cevap'), ('Müşteriler', 'a-musteri'), ('Daha', 'a-daha'),
-        ('Sol menü', 'a-menu'), ('İş seçici · İşletmeler', 'a-isletmeler'), ('MONEY IN', 'a-moneyin'), ('Konuşma', 'a-konusma'), ('Sohbetler', 'a-sohbetler'),
+        ('Sol menü', 'a-menu'), ('İş seçici · İşletmeler', 'a-isletmeler'), ('Konuşma', 'a-konusma'), ('Sohbetler', 'a-sohbetler'),
         ('Sistemler', 'a-sistemler'), ('Robot', 'a-robotlar'), ('Araçlar', 'a-araclar'), ('İşler', 'a-isler'), ('İşlerin (yönet)', 'a-yonet'), ('Ara', 'a-ara'),
         ('Müşteri detayı', 'a-musteridetay'), ('Taslak', 'a-taslak'), ('Randevu', 'a-randevu'), ('Ara · müşteri', 'a-aramusteri'), ('Çıktı detayı', 'a-cikti'),
         ('Ekle', 'a-ekle'), ('Sesle yaz', 'a-ses'), ('Yeni sistem', 'a-yenisistem'), ('Robotları durdur', 'a-durdur'),
