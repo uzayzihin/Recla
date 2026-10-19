@@ -14,7 +14,7 @@ adları zaten "ü/ş" taşımaz, dokunulmaz. Anlam bağlamdan seçilir (ALICI_* 
 görülürse sayfa BASILMAZ (tabloya eklenmeden geçmez). Dış ad (DIS_AD, ör. firma adı "Müşterimetre") değişmez.
 
   python3 tools/kur/kur_kelime.py --sina            # kırmızı/yeşil örnekler, yazmaz
-  python3 tools/kur/kur_kelime.py --say [dosya…]    # kalan "müşteri" (dış ad hariç), yazmaz
+  python3 tools/kur/kur_kelime.py --say [dosya…]    # kalan "müşteri" (dış ad ve DKS §AW robot adı hariç), yazmaz
   python3 tools/kur/kur_kelime.py --bas [dosya…]    # yayımlanan sayfalara uygular (varsayılan: /app ve /pb hariç bütün sayfalar + METIN_DOSYA)
 """
 import pathlib, re, sys
@@ -360,6 +360,9 @@ def kalan(metin):
             metin = metin.replace(sar[0] + q + sar[1], sar[0] + sar[1])
     for d in DIS_AD:
         metin = metin.replace(d, "")
+    # DKS §AW (13 Eki): robotun tek adı ("Müşteri bulma robotu") donustur'da korunur → kalıntı değildir (aynı ROBOT_AD, aynı sıra: dış
+    #   addan sonra); 19 Eki'ye dek sayılıyordu, --bas taze /robots basımında 9 + kadro 2 adla durdu. Ad dışındaki "müşteri" sayılır.
+    metin = ROBOT_AD.sub("", metin)
     # DKS §AV: patronun müşterisi (anlam "alici") kalıntı değildir; yalnız iş ortağı/aday anlamında kalan "müşteri" sayılır
     musteri = sum(1 for m in SOZ.finditer(metin) if anlam(metin, m) != "alici")
     return musteri + len(re.findall(r"(?i)lider robot|lead robot", metin)) + len(IC_TERIM_GOVDE.findall(metin))
@@ -512,6 +515,11 @@ def sina():
     kirmizi += kalan('<span class="m-ham">müşteri</span> ve müşteri') == 1   # alıntı sayılmaz, dışarıdaki sayılır
     kirmizi += "İş ortağı bulma" not in donustur("Müşteri bulma robotu")[0]   # C2 · B5: önceki uç (6ebffb0c) bunu basıyordu
     kirmizi += kalan("- [Kayıt](https://recla.app/x): Müşteri adı basılmaz.") == 1   # düz metin (llms.txt satırı) de sayılır
+    # DKS §AW: ad donustur'da korunur → kalan() da saymaz (eski kalan() bu üç örnekte 2 · 2 · 1 sayıyordu; 19 Eki --bas taze /robots basımında
+    #   9 + kadro 2 adla durdu) · ad dışındaki "müşteri" (aday anlamı) yine sayılır · donustur → kalan zinciri (bas() kapısı) ad kalınca 0
+    kirmizi += kalan('<span data-i18n="k769">Müşteri bulma robotunun kaydı: 13 koşu</span> "musteri-bulma": ["müşteri bulma robotu"]') == 0
+    kirmizi += kalan("Müşteri bulma robotu · yapay zeka ile müşteri bulma") == 1
+    kirmizi += kalan(donustur("Müşteri bulma robotu · ilk müşterimi bulurum")[0]) == 0
     kirmizi += all(any(p == K / m for p in sayfalar()) for m in METIN_DOSYA if (K / m).is_file())   # llms.txt varsayılan kapsamda
     kirmizi += kalan("işin fişleriyse burada") == 1   # tanınmayan ekli iç terim dönmez, sayaç yakalar
     kirmizi += kalan("örnek fiş · başsız koşu · eylem defteri") == 3 and kalan(donustur("örnek fiş · başsız koşu · eylem defteri")[0]) == 0
@@ -522,8 +530,8 @@ def sina():
     kirmizi += prototip_kalan(ph) == 2 and prototip_kalan(py) == 0                       # kırmızı: görünür 2 → 0
     kirmizi += py == ph.replace("Bu prototip\"", "Bu örnek\"").replace("Bu bir prototip. Bu prototipte", "Bu bir örnek. Bu örnekte").replace('"Bu bir prototip"', '"Bu bir örnek"')  # yol · kod adı · alıntı · anahtar birebir
     kirmizi += prototip_cevir("prototip dalına işlendi · prototip robotu · prototiplerimizdeki") == "deneme dalına işlendi · örnek sayfa robotu · prototiplerimizdeki"   # tanınmayan ek dönmez
-    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/13" % (g, len(yesil), kirmizi))
-    return g == len(yesil) and kirmizi == 13
+    print("kur_kelime --sina: yeşil %d/%d · kırmızı %d/16" % (g, len(yesil), kirmizi))
+    return g == len(yesil) and kirmizi == 16
 
 
 if __name__ == "__main__":
