@@ -64,17 +64,32 @@
     var pa = d.querySelector('.a-profil-ad'), av = d.querySelector('.a-avatar'), ad = v.kisi || (v.owner && v.owner.ad) || '';
     if (pa && ad) pa.textContent = ad; if (av && ad) av.textContent = ad.charAt(0).toLocaleUpperCase('tr-TR');
     aktifCiz((v.sohbet || []).map(function (s) { return { id: s.id, ad: s.ad, saat: s.saat }; }));
+    var orn = d.querySelector('[data-onay-ornek]'); if (orn) orn.remove();
     kapiYerine('onay', function (g) {
-      if (!v.onay.length) { bos(g, 'Şu an onay bekleyen mesaj yok. Bekleyen olunca burada listelenir.'); return; }
-      satirListe(g, v.onay.map(function (o) { return [o.kime + ' · ' + (KANAL[o.kanal] || o.kanal), (o.konu ? o.konu + ' · ' : '') + o.metin]; }));
+      var parti = v.parti || [];
+      if (!v.onay.length && !parti.length) { bos(g, 'Şu an onay bekleyen mesaj yok. Bekleyen olunca burada listelenir.'); return; }
+      if (parti.length && window.RC_KABUK_ONAY) {
+        var kap = el('div', 'a-onay'); g.appendChild(kap);
+        RC_KABUK_ONAY.Onay(kap, { ornek: false, partiler: parti, giris: O.girisAc, K: K, sonra: function (l) { v.parti = l; raporCiz(v); } });
+      }
+      if (v.onay.length) satirListe(g, v.onay.map(function (o) { return [o.kime + ' · ' + (KANAL[o.kanal] || o.kanal), (o.konu ? o.konu + ' · ' : '') + o.metin]; }));
     });
     kapiYerine('musteriler', function (g) {
       if (!v.musteri.length) { bos(g, 'Müşterilerin burada tek listede durur. Şu an boş.'); return; }
       satirListe(g, v.musteri.map(function (m) { return [m.ad, [m.tur, m.ilce, DURUM[m.durum] || m.durum].filter(Boolean).join(' · ')]; }));
     });
+    raporCiz(v);
+  }
+  function raporCiz(v) {
     kapiYerine('raporlar', function (g) {
-      satirListe(g, [['müşteri', String(v.musteri.length)], ['onay bekliyor', String(v.onay.length)], ['cevap', String(v.cevap.length)], ['kazanılan', String(v.gun.kazanilan)]]);
+      satirListe(g, [['müşteri', String(v.musteri.length)], ['onay bekliyor', String(v.onay.length + (v.parti || []).length)], ['cevap', String(v.cevap.length)], ['kazanılan', String(v.gun.kazanilan)]]);
     });
+  }
+  /* girişsiz örnek kip: Onay ekranında örnek parti ("örnek" işaretli); her dokunuş girişi açar, dış istek yok */
+  function ornekOnay() {
+    var s = d.querySelector('[data-ekran="onay"] .a-liste-govde'); if (!s || !window.RC_KABUK_ONAY || s.querySelector('[data-onay-ornek]')) return;
+    var kap = el('div', 'a-onay'); kap.setAttribute('data-onay-ornek', ''); s.insertBefore(kap, s.firstChild);
+    RC_KABUK_ONAY.Onay(kap, { ornek: true, partiler: RC_KABUK_ONAY.ornekParti('Örnek İşletme'), giris: O.girisAc, K: K });
   }
 
   /* girişli Projeler: proje kaydı henüz yok → boş durum metni hizmet listesinin üstünde (magician-app.js listeyi her açılışta yeniden çizer) */
@@ -90,20 +105,34 @@
   function balon(m, metin) { var b = el('div', 'a-balon', metin); m.appendChild(b); m.scrollTop = m.scrollHeight; }
   function cevap(m) { var c = el('div', 'a-yanit'); var p = el('p'); c.appendChild(p); m.appendChild(c); return p; }
   function hata(m, metin) { var c = el('div', 'a-cevap a-cevap-hata', metin); c.setAttribute('role', 'status'); m.appendChild(c); m.scrollTop = m.scrollHeight; }
+  /* taslak kuran sohbet aracından sonra: Onay bekleyenler kartı kabuğun Onay ekranına götürür */
+  var TASLAK_ARAC = /^recla_(?:send_batch|send_email|send_reply|approve_batch)$/;
+  function onayKarti(m, n) {
+    var k = el('div', 'a-onay-sohbet'); k.appendChild(el('b', null, 'Onay bekleyenler')); k.appendChild(el('span', null, n + ' taslak'));
+    var b = el('button', 'a-koyu-dugme', 'Onay\'ı aç'); b.type = 'button'; b.setAttribute('data-onay-ac', '');
+    b.addEventListener('click', function () { var g = d.querySelector('[data-git="onay"]'); if (g) g.click(); });
+    k.appendChild(b); m.appendChild(k); m.scrollTop = m.scrollHeight;
+  }
   function sor(metin, tur) {
     if (tur === 'yeni') oturumId = null;
     ekran('sohbet');
     var bas = d.querySelector('[data-sohbet-baslik]'); if (bas && tur === 'yeni') bas.textContent = metin.slice(0, 60);
     var m = mesajKutusu(tur === 'yeni'); if (!m) return;
     balon(m, metin);
-    var p = null;
+    var p = null, araclar = {}, taslak = false;
     if (kes) { try { kes(); } catch (e) {} kes = null; }
     K.sohbet(metin, oturumId, function (x) {
       if (x.tur === 'oturum') oturumId = x.id;
+      else if (x.tur === 'arac') araclar[x.id] = x.ad;
+      else if (x.tur === 'arac_bitti') { if (!x.hata && TASLAK_ARAC.test(araclar[x.id] || '')) taslak = true; }
       else if (x.tur === 'metin') { if (!p) p = cevap(m); p.textContent += x.parca; m.scrollTop = m.scrollHeight; }
       else if (x.tur === 'hata') hata(m, '████ ' + x.mesaj);
       else if (x.tur === 'sinir') { var q = cevap(m); q.textContent = x.mesaj; }
-    }, function (f) { kes = f; }).then(function () { kes = null; return K.yukle().then(function (v) { if (v && v.owner) aktifCiz((v.sohbet || []).map(function (s) { return { id: s.id, ad: s.ad, saat: s.saat }; })); }); },
+    }, function (f) { kes = f; }).then(function () { kes = null; return K.yukle().then(function (v) {
+        if (!v || !v.owner) return;
+        ciz(v);
+        if (taslak && (v.parti || []).length) onayKarti(m, v.parti.length);
+      }); },
       function (h) { kes = null; if (!(h && h.name === 'AbortError')) hata(m, '████ ' + (h && h.message || h)); });
   }
   d.addEventListener('click', function (e) {
@@ -133,10 +162,11 @@
   function basla() {
     capaAc();
     if (O.oku()) { devam(); return; }
+    if (kip() === 'ornek') ornekOnay();
     if (kip() === 'tazele' || location.hash === '#giris') {
       O.tazele().then(function (o) {
         if (o) { if (O.izinDonusu()) { location.replace(O.donus() || '/app'); return; } devam(); return; }
-        k.setAttribute('data-oturum', 'ornek');
+        k.setAttribute('data-oturum', 'ornek'); ornekOnay();
         if (location.hash === '#giris') O.girisAc();
       });
     }

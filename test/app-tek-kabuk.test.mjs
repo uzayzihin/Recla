@@ -228,8 +228,11 @@ test('EH · sahte proxy: tek istek /chat, gövde yalnız metin (+ oturum), akı�
   assert.ok(olay.some((x) => x.tur === 'oturum' && x.id === 's-1'));
   await R.sohbet('devam', 's-1', () => {});
   assert.deepEqual(JSON.parse(istek[1].o.body), { content: 'devam', session_id: 's-1' });
-  const uc = /claude-proxy\/(approve-batch|owner\/manual-send|owner\/followup-now|reply|draft|onboard\/approve)/;
-  for (const f of [KABUK, ...BETIK]) assert.ok(!uc.test(oku(f)), f + ': istemci gönderim/onay ucu');
+  // aşama 2 (§EH2): onay ucu yalnız veri katmanının partiOnayla'sında, dokunuşla (test/app-kabuk-onay); başka gönderim ucu hiçbir dosyada yok
+  const uc = /claude-proxy\/(owner\/manual-send|owner\/followup-now|reply|draft|onboard\/approve)/;
+  for (const f of [KABUK, ...BETIK, 'assets/app-kabuk-onay.js']) assert.ok(!uc.test(oku(f)), f + ': istemci gönderim ucu');
+  for (const f of [KABUK, CLAUDE, OTURUM, 'assets/magician-app.js', 'assets/app-kabuk-onay.js']) assert.ok(!/approve-batch/.test(oku(f)), f + ': onay ucu veri katmanı dışında');
+  assert.equal((oku(VERI).match(/claude-proxy\/approve-batch/g) || []).length, 1, 'onay ucu veri katmanında tek yerde');
 });
 
 test('EH · sınır cevabı (429) kullanıcıya sunucunun message_user metniyle gelir, kod adı ekrana gitmez; message_user yoksa hata ████ yolundan', async () => {

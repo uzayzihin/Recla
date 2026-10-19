@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const K = join(dirname(fileURLToPath(import.meta.url)), '..');
 // KİKS §EO · §EQ: tek /app kabuğu ve betikleri (eski kardeş sayfalar arşivde, adresleri /app'e yönlenir). Focus sayfalarından
 // Kaynak İzi satırı taşıyan üçü (focus · bagla · erisim) /m/app'ten olduğu gibi taşındı; görünür iz kararı Focus sahibinde, burada sayılmaz.
-const SAYFA = ['app/index.html', 'assets/app-oturum.js', 'assets/app-kabuk-veri.js', 'assets/app-kabuk-claude.js',
+const SAYFA = ['app/index.html', 'assets/app-oturum.js', 'assets/app-kabuk-veri.js', 'assets/app-kabuk-claude.js', 'assets/app-kabuk-onay.js',
   'app/sistem/focus/degisiklik/index.html', 'app/sistem/focus/kopru/index.html', 'app/sistem/focus/rapor/index.html'];
 // KA22 · denetçi #162 B6: rakamsız ders kimlikleri depoda (tools/kur/gizlilik-rakamsiz-kimlik.json, B1) → kırmızı örnek her kopyada koşar, atlama yok
 const sina = (...f) => spawnSync('python3', [join(K, 'tools/kur/gizlilik.py'), '--sina', ...f], { cwd: K, encoding: 'utf8' });
