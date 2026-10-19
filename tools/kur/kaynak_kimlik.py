@@ -274,16 +274,33 @@ def _yayin_html(depo):
     return [f for f in fs if not f.startswith(dis) and (depo / f).is_file()]
 
 
-def baglam_coz(depo=DEPO):
-    """Denetçi #206 r5 yöntemi (kırmızı ölçer): takma adlı çipin durduğu cümle, ham kimlikli bir yayın sayfasında ham çipin durduğu
-    cümleyle birebir aynıysa (ve o cümle tek bir ham kimliğe gidiyorsa) takma ad çözülür. Döner: {(sayfa, takma): ham}."""
+def yayin_sayfalari(depo=DEPO):
+    """Yayına giden HTML'ler (KİKS §EM): gizlenmeyen kaynaklar + _yayin kopyaları; çıktı süzgeci yoksa depodaki kamu HTML'leri."""
+    try:
+        import kamu_suzgec as KS   # noqa: E402
+        return KS.yayin_kumesi(depo)
+    except ImportError:
+        return [(f, (depo / f).read_text(encoding="utf-8")) for f in _yayin_html(depo)]
+
+
+def _pencere(b, n):
+    w = b.split()
+    return " ".join(w[-n:]) if len(w) >= n else None
+
+
+def baglam_coz(depo=DEPO, sayfalar=None, pencere=None):
+    """Denetçi #206 r5-r6 yöntemi (kırmızı ölçer): takma adlı çipin durduğu cümle (ya da çipe komşu son `pencere` kelime), yayındaki bir
+    sayfada ham çipin durduğu cümleyle birebir aynı ve tek ham kimliğe gidiyorsa takma ad çözülür. Döner: {(sayfa, takma): ham}.
+    sayfalar: [(yol, metin)] (varsayılan yayın kümesi: gizlenen ham kaynaklar dışarıda, _yayin kopyaları içeride)."""
+    sayfalar = yayin_sayfalari(depo) if sayfalar is None else sayfalar
     ham_bag, takma_bag = collections.defaultdict(set), []
-    for f in _yayin_html(depo):
-        h = (depo / f).read_text(encoding="utf-8")
+    for f, h in sayfalar:
         for m in CIP_HER.finditer(h):
             dk = re.search(r'data-k="([^"]+)"', m.group(0))
             b = _baglam(h, m.start())
-            if len(b) < 12:
+            if pencere:
+                b = _pencere(b, pencere)
+            if not b or len(b) < 12:
                 continue
             if dk and re.fullmatch(r"kz[0-9a-f]{8}", dk.group(1)):
                 takma_bag.append((f, dk.group(1), b))
@@ -293,17 +310,23 @@ def baglam_coz(depo=DEPO):
 
 
 def baglam_sus(depo=DEPO):
-    """Onarım: çipli cümlesi ham kimlikli bir yayın sayfasında birebir duran takma adlı çip kalkar (ham taraf KA22/üretici kilidinde;
-    §EM çıktı süzgeci yayına girince geri gelebilir). Döner: kalkan çip sayısı."""
-    cozum = baglam_coz(depo)
+    """Onarım (çıktı süzgecinden önceki tek yol): çipli cümlesi yayındaki ham kimlikli bir sayfada birebir duran takma adlı çip kalkar.
+    §EM ile ham kaynaklar yayından çıktığından yayın kümesinde çözüm 0'dır ve bu adım bir şey kaldırmaz. Döner: kalkan çip sayısı."""
+    say = yayin_sayfalari(depo)
+    ham_b = {}
+    for f, h in say:
+        for m in CIP_HER.finditer(h):
+            if 'data-k="kz' not in m.group(0) and re.fullmatch(r"[A-Za-z0-9]{4,40}", m.group(1).strip()):
+                ham_b.setdefault(_baglam(h, m.start()), set()).add(m.group(1).strip())
+    ham_b = {b for b, k in ham_b.items() if len(k) == 1 and len(b) >= 12}
     sayfa = collections.defaultdict(set)
-    for f, t in cozum:
-        sayfa[f].add(t)
+    for f, t in baglam_coz(depo, say):
+        if not f.startswith("_yayin/"):
+            sayfa[f].add(t)
     n = 0
     for f, ts in sayfa.items():
         p = depo / f
         h = p.read_text(encoding="utf-8")
-        ham_b = {b for b in (_baglam_ham(depo))}
         parca, i = [], 0
         for m in CIP_HER.finditer(h):
             dk = re.search(r'data-k="([^"]+)"', m.group(0))
@@ -314,22 +337,6 @@ def baglam_sus(depo=DEPO):
         parca.append(h[i:])
         p.write_text("".join(parca), encoding="utf-8")
     return n
-
-
-_HAM_BAGLAM = None
-
-
-def _baglam_ham(depo):
-    global _HAM_BAGLAM
-    if _HAM_BAGLAM is None:
-        c = collections.defaultdict(set)
-        for f in _yayin_html(depo):
-            h = (depo / f).read_text(encoding="utf-8")
-            for m in CIP_HER.finditer(h):
-                if 'data-k="kz' not in m.group(0) and re.fullmatch(r"[A-Za-z0-9]{4,40}", m.group(1).strip()):
-                    c[_baglam(h, m.start())].add(m.group(1).strip())
-        _HAM_BAGLAM = {b for b, k in c.items() if len(k) == 1 and len(b) >= 12}
-    return _HAM_BAGLAM
 
 
 CS_BOLUM = re.compile(r'<section class="r-iz-kayit" id="(CS[^"]*)"><h2><code class="k" data-k="([^"]+)">')

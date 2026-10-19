@@ -104,7 +104,7 @@ test('EI1 · balon bağı: /robots çip takma adlarının hepsi /kaynak-izi\'de 
   const cip = new Set();
   for (const f of SAYFALAR.filter((x) => x.endsWith('.html') && !x.startsWith('kaynak-izi'))) for (const m of oku(f).matchAll(/data-k="(kz[0-9a-f]{8})"/g)) cip.add(m[1]);
   const kopuk = [...cip].filter((k) => !capa.has(k));
-  assert.ok(cip.size >= 145, `çip takma adı ${cip.size}`);   // 152 → 151: EK 10 bağlam onarımı ham ikizi olan çipi kaldırdı (baglam_sus)
+  assert.ok(cip.size >= 151, `çip takma adı ${cip.size}`);   // = ölçüm (152 → 151: EK 10 bağlam onarımında 1 /robots çipi kalktı)
   assert.deepEqual(kopuk, []);
 });
 
@@ -188,7 +188,7 @@ test('EK 6 · /kaynak-izi ve /robots çapa bağları kırık 0 (/robots geri ba�
     }
   }
   assert.deepEqual(kirik.slice(0, 8), [], `kırık ${kirik.length}`);
-  assert.ok(robots >= 240, `/kaynak-izi → /robots çapa bağı ${robots}`);   // 268 → 249: EK 10 bağlam onarımında kalkan çiplerin bağı da düştü
+  assert.ok(robots >= 249, `/kaynak-izi → /robots çapa bağı ${robots}`);   // = ölçüm (268 → 249: EK 10'da kalkan çiplerin bağı düştü)
 });
 
 // Denetçi #206 r3: /kaynak-izi bölümü kimliği HAM taşıyan sayfalara bağ + "×N" verdikçe, bağlı sayfaların kimlik kümeleri (sayım ≥ N)
@@ -212,25 +212,25 @@ print(json.dumps([len(K.kesisim_coz(h)), ham_bag, len(K.kesisim_coz(t)) if t els
 
 // Denetçi #206 r5: takma adlı çipin durduğu cümle, ham kimlikli bir yayın sayfasında (KA22 old/ ikizi · günlük örneği) ham çipin durduğu
 // cümleyle birebir aynıysa takma ad cümleden çözülüyordu. Onarım: o çipler kalkar (baglam_sus). Ölçer kaynak_kimlik.baglam_coz; old/ dahil.
-test('EK 10 · bağlam: takma adlı çipin cümlesi ham kimlikli yayın sayfasında birebir değil (çözüm 0); kırmızı: ham ikizli cümleye çip eklenirse yakalanır', () => {
+test('EK 10-11 · bağlam: yayın kümesinde takma adlı çipin cümlesi/penceresi (12 · 16 · 20 kelime) ham çipli cümleyle eşleşmez (0); kırmızı: bellekte ham ikiz kurulunca ≥ 1 · ham kaynaklar yayında olsaydı pencere ≥ 30', () => {
   const py = `
-import sys, json, pathlib, shutil, tempfile; sys.path.insert(0, "tools/kur"); import kaynak_kimlik as K
-simdi = len(K.baglam_coz())
-# kırmızı: ham ikizi olan bir cümle bul, takma adlı bir sayfaya o cümle + takma adlı çip olarak ekle (geçici kopyada değil, bellekte ölçer)
-h = {f: (K.DEPO / f).read_text(encoding="utf-8") for f in K._yayin_html(K.DEPO)}
-ham = {}
-for f, x in h.items():
-    for m in K.CIP_HER.finditer(x):
-        if 'data-k="kz' not in m.group(0) and m.group(1).strip().isalnum():
-            b = K._baglam(x, m.start())
-            if len(b) >= 12: ham.setdefault(b, set()).add(m.group(1).strip())
-tek = next((b for b, k in ham.items() if len(k) == 1), None)   # tuz gerekmez: ölçer yalnız metin karşılaştırır
-print(json.dumps([simdi, bool(tek)]))`;
-  const r = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8' });
+import sys, json; sys.path.insert(0, "tools/kur"); import kaynak_kimlik as K
+yayin = K.yayin_sayfalari()
+simdi = [len(K.baglam_coz(sayfalar=yayin))] + [len(K.baglam_coz(sayfalar=yayin, pencere=n)) for n in (12, 16, 20)]
+# kırmızı (bellekte): yayındaki takma adlı bir çipin cümlesi, ham çiple ikinci bir sayfada dursa
+b = next(K._baglam(h, m.start()) for f, h in yayin for m in K.CIP_HER.finditer(h)
+         if 'data-k="kz' in m.group(0) and len(K._baglam(h, m.start()).split()) >= 14)
+ikiz = ("ikiz.html", "<p>" + b + ' <code class="k">XWobK9US</code></p>')
+kirmizi = [len(K.baglam_coz(sayfalar=yayin + [ikiz])), len(K.baglam_coz(sayfalar=yayin + [ikiz], pencere=12))]
+# ham kaynaklar (gizlenen) yayında olsaydı: denetçi r6 pencere yolu
+ham = [(x, (K.DEPO / x).read_text(encoding="utf-8")) for x in K._yayin_html(K.DEPO)]
+print(json.dumps([simdi, kirmizi, len(K.baglam_coz(sayfalar=ham, pencere=12))]))`;
+  const r = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8', timeout: 300000 });
   assert.equal(r.status, 0, r.stderr);
-  const [simdi, kirmiziVar] = JSON.parse(r.stdout.trim().split('\n').pop());
-  assert.equal(simdi, 0, 'bağlam yoluyla takma ad çözülüyor');
-  assert.ok(kirmiziVar, 'kırmızı: ham ikizli tek kimlikli cümle bulunamadı (ölçer kör)');
+  const [simdi, kirmizi, hamPencere] = JSON.parse(r.stdout.trim().split('\n').pop());
+  assert.deepEqual(simdi, [0, 0, 0, 0], 'bağlam/pencere yoluyla takma ad çözülüyor');
+  assert.ok(kirmizi[0] >= 1 && kirmizi[1] >= 1, `kırmızı: ham ikiz yakalanmadı ${kirmizi}`);
+  assert.ok(hamPencere >= 30, `kırmızı (ham kaynak yayında olsaydı): pencere ${hamPencere}`);
 });
 
 // EL4 CI sürümü (kasa/ham dosya gerekmez): taban 1b1bd160 /kaynak-izi'deki özgün alıntılar (git geçmişi, CI fetch-depth 0) bugünkü
