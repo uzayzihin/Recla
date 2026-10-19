@@ -406,7 +406,7 @@ def esit_yamala(y, P):
     #     robot adımı ve lead istemi gelince (canlıda robotun motoru cevaplar): anahtar kelime dalları yerine tek, dürüst cevap
     y.r('  const cevapla = async metin => {\n    const t = katla(metin);\n',
         '  const cevapla = async metin => {\n    const t = katla(metin);\n'
-        '    if (/^Müşteri: "/.test(metin) || t.includes("motorunu calistir")) { await dusun(900, "calisiyor"); ekle({kim: "r", metin: "Aldım, çalıştırıyorum. Taslak çıkarsa Onay\'a koyarım; sen bakmadan hiçbir şey gitmez. Prototipte bu cevap örnek: gerçek sürümde robotun motoru yazar."}); return; }\n')
+        '    if (/^Lead: "/.test(metin) || t.includes("motorunu calistir")) { await dusun(900, "calisiyor"); ekle({kim: "r", metin: "Aldım, çalıştırıyorum. Taslak çıkarsa Onay\'a koyarım; sen bakmadan hiçbir şey gitmez. Prototipte bu cevap örnek: gerçek sürümde robotun motoru yazar."}); return; }\n')
     # (3) robot kartı: Adımlar / Kurallar · adım komutu robota gider
     y.dilim('function RobotTabaka({anahtar}) {', '\nconst OPERASYON = [', P['ESIT_RB'])
     # (4) müşteri detayı: durum üst satırda, kazanıldıysa satış tutarı (canlı :7021-7024 · :7239-7249)
