@@ -1288,7 +1288,13 @@ def prototip_gorunur(s):
     return [t[max(0, m.start() - 40):m.end() + 40] for m in re.finditer(r'(?i)prototip|PROTOT[İI]P', t)]
 
 
+# KİKS §EJ1 · §EJ2 (19 Eki): kabuğun tek kaynağı depodaki app/index.html; üretici kabuğu yazmaz. Kapı hiçbir okuma/yazmadan önce çalışır
+#   (komut satırında --sina dışında, kur() çağrısında da en başta). Kapılar test/app-kabuk-uretici.test.mjs'te app/index.html üzerinde koşar.
+KAPI_EJ2 = 'KİKS §EJ2: /app kabuğunun tek kaynağı app/index.html; kur_tek_app.py yazmaz (app/index.html değişmedi)'
+
+
 def kur(kampus):
+    sys.exit(KAPI_EJ2)
     simdi = ISKELET_RE.sub(KOK_DIV, (K / 'app/index.html').read_text())
     simdi = re.sub(r'<style id="app-ilk-css">.*?</style><script id="app-ilk-js">.*?</script>', '', simdi, flags=re.S)
     taban = git_dosya(TABAN, 'app/index.html')
@@ -1322,9 +1328,7 @@ def kur(kampus):
     if kalan: sys.exit(f'GİZLİLİK: iz kaldı {kalan}')
     if re.search(r'ParaTabaka|paraAc|yolSec|TOKEN_YOK', tam):
         sys.exit('KİKS §DL4: /app yol seçim paneli basılmaz (taban gövdesi paneli taşıyor); /app/index.html yazılmadı')
-    # KİKS §EJ1 · §EJ2 (19 Eki): kabuğun tek kaynağı depodaki app/index.html; üretici kabuğu artık yazmaz (bugünkü kabuğu basamıyor: başlık ·
-    #   A20 · gizlilik kapılarında duruyordu, ara çıktı 939 satır farklı). Kapılar test/app-kabuk-uretici.test.mjs'te app/index.html üzerinde koşar.
-    sys.exit('KİKS §EJ2: /app kabuğunun tek kaynağı app/index.html; kur_tek_app.py yazmaz (app/index.html değişmedi)')
+    sys.exit(KAPI_EJ2)   # yazma satırının yeri (önceden app/index.html'e yazıyordu)
 
 
 # ── Gezin haritası (/prototip/serit.js): /app A·B·C ekranları, kullanıcının adlarıyla ──
@@ -1522,6 +1526,7 @@ def okunur_olcum(t):
 if __name__ == '__main__':
     a = sys.argv[1:]
     if '--sina' in a and len(a) == 1: sys.exit(0 if sina() else 1)
+    sys.exit(KAPI_EJ2)   # §EJ2: kart sayımı ve basımdan önce
     surum = (a[a.index('--surum') + 1], a[a.index('--surum') + 2]) if '--surum' in a else None
     kampus = json.loads((K / 'tools/kur/pb2-kampus.json').read_text())
     # bulgu 6: müfredat sayısı recla.app ile aynı formülden (kur_ortak.olcum: Bilinc/kartlar/<alan>/*.md; bitmiş külliyat KAYITLI_KART ile tutmalı).

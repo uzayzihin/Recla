@@ -86,13 +86,79 @@ test('EJ2 · F5 düştü: üretici "müşteri"yi çevirmez, f5_kelime.json okunm
   assert.match(k, /Adaylar/);
 });
 
-test('EJ1 · üretici app/index.html\'e yazmaz: kodda yazma 0, kapı var; koşulunca app/index.html bayt eşit kalır', () => {
+// üretici app/index.html'e yazmaz (denetçi #209 B1: önceki test üretici kapıya ulaşmadan duruyordu, md5 ölçümü boştu).
+//   statik: app/index.html'e yazma (write_text · open(...,'w'/'a'/'x')) 0 · kapı __main__'de --sina dışında ilk iş, kur()'un ilk satırı
+//   devingen: üretici yazma işlemleri izlenerek koşar (Path.write_text/write_bytes/open · builtins.open yazma kipleri); çıkış sebebi §EJ2 kapısı, yazma 0
+export function yazmaIz(u) {
+  const s = [];
+  const yazanSatir = u.split('\n').filter((l) => /app\/index\.html/.test(l) && (/\.(?:write_text|write_bytes)\(/.test(l) || (/\bopen\(/.test(l) && /(?:mode\s*=\s*)?['"][wax][bt+]*['"]/.test(l))));
+  if (yazanSatir.length) s.push('app/index.html yazma satırı ' + yazanSatir.length);
+  if (!/def kur\(kampus\):\n    sys\.exit\(KAPI_EJ2\)\n/.test(u)) s.push('kur() kapıyla başlamıyor');
+  if (!/if '--sina' in a and len\(a\) == 1: sys\.exit\(0 if sina\(\) else 1\)\n    sys\.exit\(KAPI_EJ2\)/.test(u)) s.push('komut satırı kapısı kart sayımından önce değil');
+  return s;
+}
+const IZLE = String.raw`
+import builtins, pathlib, runpy, sys, json
+yaz = []
+def kayit(p, kip):
+    p = str(p)
+    if 'app/index.html' in p.replace('\\', '/') and any(c in kip for c in 'wax+'): yaz.append(p)
+_open = builtins.open
+def izli_open(f, kip='r', *a, **k):
+    kayit(f, kip); return _open(f, kip, *a, **k)
+builtins.open = izli_open
+for ad in ('write_text', 'write_bytes'):
+    asil = getattr(pathlib.Path, ad)
+    def sar(asil=asil):
+        def f(self, *a, **k):
+            kayit(self, 'w'); return asil(self, *a, **k)
+        return f
+    setattr(pathlib.Path, ad, sar())
+_popen = pathlib.Path.open
+def izli_popen(self, kip='r', *a, **k):
+    kayit(self, kip); return _popen(self, kip, *a, **k)
+pathlib.Path.open = izli_popen
+yol = sys.argv[1]; sys.argv = [yol]; neden = None
+try: runpy.run_path(yol, run_name='__main__')
+except SystemExit as e: neden = str(e.code)
+except BaseException as e: neden = type(e).__name__ + ': ' + str(e)
+sys.path.insert(0, str(pathlib.Path(yol).parent)); kneden = None
+try:
+    import kur_tek_app as t; t.kur({})
+except SystemExit as e: kneden = str(e.code)
+except BaseException as e: kneden = type(e).__name__ + ': ' + str(e)
+print(json.dumps({'neden': neden, 'kur': kneden, 'yazma': yaz}, ensure_ascii=False))
+`;
+const izle = (dosya, cwd) => JSON.parse(execFileSync('python3', ['-c', IZLE, dosya], { cwd, encoding: 'utf8', timeout: 120000 }).trim().split('\n').pop());
+
+test('EJ1 · üretici app/index.html\'e yazmaz: statik yazma 0 · kapı ilk iş; izlenerek koşulunca çıkış sebebi §EJ2, yazma 0, md5 eşit; mutantlar RET', () => {
   const u = oku(URETICI);
-  assert.doesNotMatch(u, /\(K \/ 'app\/index\.html'\)\.write_text/, 'kabuğa yazma satırı');
-  assert.match(u, /sys\.exit\('KİKS §EJ2: \/app kabuğunun tek kaynağı app\/index\.html; kur_tek_app\.py yazmaz/);
+  assert.deepEqual(yazmaIz(u), []);
   const md5 = () => createHash('md5').update(readFileSync(path.join(KOK, SAYFA))).digest('hex');
   const once = md5();
-  const r = spawnSync('python3', [URETICI], { cwd: KOK, encoding: 'utf8', timeout: 120000 });
-  assert.notEqual(r.status, 0, 'üretici başarıyla bitmemeli');
+  const r = izle(path.join(KOK, URETICI), KOK);
+  assert.match(r.neden, /^KİKS §EJ2: /, 'komut satırı çıkış sebebi kapı olmalı: ' + r.neden);
+  assert.match(r.kur, /^KİKS §EJ2: /, 'kur() çıkış sebebi kapı olmalı: ' + r.kur);
+  assert.deepEqual(r.yazma, []);
   assert.equal(md5(), once, 'app/index.html değişti');
+  // kırmızı: yazma satırı geri gelir (statik) · kapılar kalkar (devingen: çıkış sebebi kapı değil)
+  const yazmaGeri = [
+    u.replace("    sys.exit(KAPI_EJ2)   # yazma satırının yeri", "    open(K / 'app/index.html', 'w').write(tam)   # yazma satırının yeri"),
+    u.replace("    sys.exit(KAPI_EJ2)   # yazma satırının yeri", "    (K / 'app/index.html').write_text(tam)   # yazma satırının yeri"),
+    u.replace("    sys.exit(KAPI_EJ2)   # yazma satırının yeri", "    with open(str(K / 'app/index.html'), mode='w') as f: f.write(tam)"),
+  ];
+  for (const [i, m] of yazmaGeri.entries()) { assert.notEqual(m, u, `mutant ${i + 1} kurulamadı`); assert.ok(yazmaIz(m).length >= 1, `yazma mutantı ${i + 1} yaşadı`); }
+  const kapisiz = [
+    u.replace("    if '--sina' in a and len(a) == 1: sys.exit(0 if sina() else 1)\n    sys.exit(KAPI_EJ2)", "    if '--sina' in a and len(a) == 1: sys.exit(0 if sina() else 1)"),
+    u.replace("def kur(kampus):\n    sys.exit(KAPI_EJ2)\n", "def kur(kampus):\n"),
+  ];
+  const T = mkdtempSync(path.join(tmpdir(), 'kabuk-uretici-'));
+  mkdirSync(path.join(T, 'tools/kur'), { recursive: true });
+  for (const [i, m] of kapisiz.entries()) {
+    assert.notEqual(m, u, `kapı mutantı ${i + 1} kurulamadı`);
+    assert.ok(yazmaIz(m).length >= 1, `kapı mutantı ${i + 1} statikte yaşadı`);
+    writeFileSync(path.join(T, URETICI), m);
+    const k = izle(path.join(T, URETICI), T);
+    assert.ok(!/^KİKS §EJ2: /.test(i === 0 ? k.neden : k.kur), `kapı mutantı ${i + 1} devingende yaşadı`);
+  }
 });
