@@ -59,10 +59,13 @@
     fetch(URL_ + '/auth/v1/logout', { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + o.token } }).then(son, son);
   }
 
-  /* Örnek kipteki ilk eylem: gerçek giriş ekranı açılır, girişten sonra aynı adrese dönülür (recla.kabuk_don). */
+  /* Örnek kipteki ilk eylem: gerçek giriş ekranı açılır, girişten sonra aynı adrese dönülür (recla.kabuk_don).
+     Masaüstü çekmecesi (/app?cekmece=1) çerçevedir; giriş sağlayıcısı çerçevede açılmaz → aynı kökenli üst pencere yönlenir, dönüş adresi üst sayfanınki. */
   function girisAc() {
-    try { sessionStorage.setItem(DON, String(Date.now())); localStorage.setItem(DON, location.pathname + location.search); } catch (e) {}
-    location.assign(GIRIS);
+    var k = location;
+    try { if (window.top && window.top !== window && window.top.location.origin === location.origin) k = window.top.location; } catch (e) {}
+    try { sessionStorage.setItem(DON, String(Date.now())); localStorage.setItem(DON, k.pathname + k.search); } catch (e) {}
+    k.assign(GIRIS);
   }
 
   window.RC_OTURUM = { oku: oku, kapi: kapi, girisAc: girisAc, iste: iste, cikis: cikis, URL: URL_, ANON: ANON, ANAHTAR: ANAHTAR, DON: DON, GIRIS: GIRIS };

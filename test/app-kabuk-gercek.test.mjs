@@ -56,14 +56,24 @@ export function ornekIz(h, js) {
   const s = [], tohum = (h.match(/\n  ornek: \{[^\n]*\}/) || [''])[0];
   if (!h.includes(KAPI_APP)) s.push('girişsiz açılış eski giriş ekranına gidiyor (örnek kip yok)');
   if (!/function kapi\(sec\)[\s\S]{0,400}sec && sec\.ornek[\s\S]{0,200}'data-oturum', 'ornek'\); return null;/.test(js)) s.push('oturum katmanında örnek kip yok');
-  if (!/function girisAc\(\)[\s\S]{0,300}location\.assign\(GIRIS\)/.test(js)) s.push('girisAc gerçek girişi açmıyor');
+  if (!/function girisAc\(\)[\s\S]{0,600}k\.assign\(GIRIS\)/.test(js)) s.push('girisAc gerçek girişi açmıyor');
+  if (!/window\.top && window\.top !== window && window\.top\.location\.origin === location\.origin\) k = window\.top\.location;/.test(js)) s.push('girisAc çekmece çerçevesinde açılıyor (üst pencere yok)');
   if (!tohum) s.push('örnek tohumu yok');
   if (!/ad: "Örnek /.test(tohum)) s.push('örnek tohumunun adı nötr "Örnek …" değil');
+  if (!/, ornek: true\}$/.test(tohum)) s.push('örnek kayıt ornek bayrağı taşımıyor');
+  if (!/VERI\.bos\.gercek = true; VERI\.ornek\.gercek = true;/.test(h)) s.push('örnek kayıt patron ekranı değil (iç MONEY IN kartı/bandı açılır)');
+  if (!/\$\{is\.ornek \? "örnek" : is\.gercek \? "Senin kayıtlarından"/.test(h)) s.push('örnek kayıt "Senin kayıtlarından" diye etiketleniyor');
+  const senin = (gorunur(h).match(/senin kayıtlarından/gi) || []).length, ornekli = (h.match(/\$\{ORNEK \? "örnek" : "Adaylar, taslaklar ve cevaplar senin kayıtlarından\.?"\}/g) || []).length;
+  if (senin - 1 !== ornekli) s.push(`örnek kipte "senin kayıtlarından" diyen yer ${senin - 1 - ornekli}`);
   for (const [ad, rx] of [['kurucu işletmesi', /CryptoHighway|Satoshi/g], ['kurucu adı', /Yusuf/g], ['iç sayaç', /müfredat/gi], ['hata kodu', /kayıt okunamadı|\(404\)/g]]) {
     const n = (tohum.match(rx) || []).length; if (n) s.push(`örnek tohumunda ${ad} ${n}`);
   }
   if (!/\$\{ORNEK && h`<span className="[^"]*" data-ornek="">örnek<\/span>`\}/.test(h)) s.push('"örnek" işareti yok');
   if (!/function ornekGiris\(\) \{[\s\S]{0,500}RC_OTURUM\.girisAc\(\);[\s\S]{0,200}addEventListener\("click", gir, true\);/.test(h)) s.push('girişsiz eylem girişi açmıyor');
+  if (!h.includes('addEventListener("keydown", e => { if (e.key !== "Tab" && e.key !== "Shift") gir(e); }, true);')) s.push('klavye eylemi girişi açmıyor');
+  const den = (h.match(/const DENETIM = "([^"]*)";/) || [])[1] || '';
+  const eksik = ['button', 'a', 'input', 'textarea', 'select', 'summary', 'label', '[role=button]', '[tabindex]', '[contenteditable]'].filter((x) => !den.split(',').includes(x));
+  if (eksik.length) s.push(`eylem kapsamı eksik: ${eksik.join(' ')}`);
   if (!/if \(window\.RC_KABUK && !ORNEK\) RC_KABUK\.beyin\(k\); if \(ORNEK\) ornekGiris\(\);/.test(h)) s.push('örnek kipte Beyin kartı basılıyor ya da eylem kapısı kurulmuyor');
   if (!/html\[data-oturum="ornek"\] \.bb\[data-bb="app"\]\{display:none\}/.test(h)) s.push('örnek kipte Beyin kartı gizlenmiyor (§AS2)');
   return s;
@@ -123,7 +133,7 @@ test('EB · girişsiz /app nötr örnek kipte açılır: kurucu verisi 0, "örne
   // davranış: /app oturumsuz → yönlenme 0, sayfa örnek kipte; kardeş sayfa (kapi()) hâlâ giriş ekranına; girisAc dönüş işaretiyle girişe
   const ls = new Map(), ss = new Map(), iz = [], win = {};
   const depo = (m) => ({ getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) });
-  const konum = { pathname: '/app', search: '', replace: (u) => iz.push(['git', u]), assign: (u) => iz.push(['git', u]) };
+  const konum = { origin: 'https://recla.app', pathname: '/app', search: '', replace: (u) => iz.push(['git', u]), assign: (u) => iz.push(['git', u]) };
   new Function('window', 'localStorage', 'sessionStorage', 'document', 'location', 'console', js)(win, depo(ls), depo(ss), { documentElement: { setAttribute: (k, v) => iz.push(['durum', v]) } }, konum, { warn() {} });
   assert.equal(win.RC_OTURUM.kapi({ ornek: true }), null);
   assert.deepEqual(iz, [['durum', 'ornek']]);
@@ -131,6 +141,13 @@ test('EB · girişsiz /app nötr örnek kipte açılır: kurucu verisi 0, "örne
   assert.deepEqual(iz, [['git', '/app/uygulama#/connect']]); assert.equal(ls.get('recla.kabuk_don'), '/app');
   iz.length = 0; ss.clear(); win.RC_OTURUM.kapi();
   assert.deepEqual(iz.filter((x) => x[0] === 'git'), [['git', '/app/uygulama#/connect']]);
+  // masaüstü çekmecesi: girisAc çerçevenin (/app?cekmece=1) içinden çağrılınca ÜST pencere girişe gider, dönüş adresi üst sayfa (denetçi #198 ✗1)
+  const ust = [];
+  win.top = { location: { origin: 'https://recla.app', pathname: '/app', search: '', assign: (u) => ust.push(u) } };
+  konum.search = '?cekmece=1'; iz.length = 0; ls.clear(); win.RC_OTURUM.girisAc();
+  assert.deepEqual(ust, ['/app/uygulama#/connect']); assert.deepEqual(iz, []); assert.equal(ls.get('recla.kabuk_don'), '/app');
+  win.top.location.origin = 'https://kotu.example'; ust.length = 0; win.RC_OTURUM.girisAc();   // başka kökenli üst pencereye dokunulmaz
+  assert.deepEqual(ust, []); assert.deepEqual(iz, [['git', '/app/uygulama#/connect']]);
 });
 
 test('EB kırmızı: kurucu adı / CryptoHighway / müfredat / 404 · eski giriş ekranı · "örnek" işareti yok · eylem girişi açmıyor → her biri RET', () => {
@@ -142,6 +159,15 @@ test('EB kırmızı: kurucu adı / CryptoHighway / müfredat / 404 · eski giri�
   assert.ok(ornekIz(h.replace(/ data-ornek="">örnek<\/span>/, '></span>'), js).includes('"örnek" işareti yok'));
   assert.ok(ornekIz(h.replace('RC_OTURUM.girisAc(); };', '};'), js).includes('girişsiz eylem girişi açmıyor'));
   assert.ok(ornekIz(h.replace('if (window.RC_KABUK && !ORNEK) RC_KABUK.beyin(k);', 'if (window.RC_KABUK) RC_KABUK.beyin(k);'), js).length >= 1);
+  // denetçi #198: çerçeve içi giriş · örnek kart "Senin kayıtlarından" · yaşayan mutantlar (keydown · DENETIM · ornek bayrağı)
+  assert.ok(ornekIz(h, js.replace('if (window.top && window.top !== window', 'if (false && window.top !== window')).includes('girisAc çekmece çerçevesinde açılıyor (üst pencere yok)'));
+  assert.ok(ornekIz(h.replace('${is.ornek ? "örnek" : is.gercek ?', '${is.gercek ?'), js).includes('örnek kayıt "Senin kayıtlarından" diye etiketleniyor'));
+  assert.ok(ornekIz(h.replace('${ORNEK ? "örnek" : "Adaylar, taslaklar ve cevaplar senin kayıtlarından"}', 'Adaylar, taslaklar ve cevaplar senin kayıtlarından'), js).includes('örnek kipte "senin kayıtlarından" diyen yer 1'));
+  assert.ok(ornekIz(h.replace(', ornek: true}', '}'), js).includes('örnek kayıt ornek bayrağı taşımıyor'));
+  assert.ok(ornekIz(h.replace('VERI.ornek.gercek = true;', 'VERI.ornek.gercek = false;'), js).includes('örnek kayıt patron ekranı değil (iç MONEY IN kartı/bandı açılır)'));
+  assert.ok(ornekIz(h.replace('addEventListener("keydown", e => { if (e.key !== "Tab" && e.key !== "Shift") gir(e); }, true);', ''), js).includes('klavye eylemi girişi açmıyor'));
+  assert.ok(ornekIz(h.replace('const DENETIM = "button,a,', 'const DENETIM = "button,'), js).includes('eylem kapsamı eksik: a'));
+  assert.ok(ornekIz(h.replace(',[role=button],[tabindex],[contenteditable]";', '";'), js).includes('eylem kapsamı eksik: [role=button] [tabindex] [contenteditable]'));
 });
 
 test('kırmızı 6: PR ucundaki (2bfe272f) kapı ikinci açılışta sayfayı açık bırakıyordu', (t) => {
