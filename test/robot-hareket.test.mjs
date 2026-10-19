@@ -25,11 +25,12 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { k22Eski, k22Yeni } from './_ka22.mjs';
+import { sinirliSpawnSync } from './_alt-surec.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, k22Eski(f)), 'utf8');
 // RECLA_HAREKET_DIS=0: sınıf sayacının ağ isteyen kaynakları (gh) sınamada okunmaz (0088)
-const py = (...a) => spawnSync('python3', a, { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '', RECLA_HAREKET_DIS: '0' } });
+const py = (...a) => sinirliSpawnSync('python3', a, { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '', RECLA_HAREKET_DIS: '0' } });
 const SOZ = JSON.parse(py('tools/kur/hareket.py', '--sozluk-json').stdout);
 // Yalıtım (19 Eki test asılması ölçümü, plan-anlik/20261019-TEST-ASILMASI/SONUC.md): main/--sina alt süreçleri ortam verilmezse
 // kullanıcının GERÇEK ~/.claude/projects'ini (7,8 GB) tarar ve gh ile gerçek ağa çıkar: SOZLUK "iyi" durumu 274 sn, --sina 341 sn.
@@ -133,7 +134,7 @@ atexit.register(lambda: sys.stderr.write("\\nYAZIM_KANCA ic %d dis %s\\n" % (ic[
 sys.addaudithook(kanca)
 sys.argv = sys.argv[1:]
 runpy.run_path(sys.argv[0], run_name="__main__")`;
-const kancali = (tmp, betik, ...a) => spawnSync('python3', ['-B', '-c', YALITIM_KAPI + YAZIM_KANCA, betik, ...a], { cwd: KOK, encoding: 'utf8',
+const kancali = (tmp, betik, ...a) => sinirliSpawnSync('python3', ['-B', '-c', YALITIM_KAPI + YAZIM_KANCA, betik, ...a], { cwd: KOK, encoding: 'utf8',
   env: { ...process.env, N8N_API_KEY: '', TMPDIR: tmp, ...YALITIK } });
 const yazim = (r) => { const m = r.stderr.match(/\nYAZIM_KANCA ic (\d+) dis (\[.*\])\n/); assert.ok(m, 'yazım kancası satırı yok:\n' + r.stderr.slice(-500)); return { ic: Number(m[1]), dis: JSON.parse(m[2]) }; };
 
@@ -274,7 +275,7 @@ def gonder_hepsi(*a, **k):
     print("GONDERIM 1"); return []
 H.gonder_hepsi = gonder_hepsi
 H.main(["--gonder"])`;
-const sozlukKosu = (tmp, dizin) => spawnSync('python3', ['-c', YALITIM_KAPI + SOZLUK_KOSU], { cwd: KOK, encoding: 'utf8',
+const sozlukKosu = (tmp, dizin) => sinirliSpawnSync('python3', ['-c', YALITIM_KAPI + SOZLUK_KOSU], { cwd: KOK, encoding: 'utf8',
   env: { ...process.env, N8N_API_KEY: '', TMPDIR: tmp, RECLA_MUSTERILER: dizin, ...YALITIK } });
 
 test('2 · müşteri sözlüğü okunamazsa toplayıcı durur (yok · boş · bozuk · okunamaz) · sözlük varsa geçer', (t) => {
@@ -325,7 +326,7 @@ test('2 · müşteri sözlüğü kendi-isi/ kartlarını da okur (defterin büt�
   writeFileSync(path.join(M, 'kendi-isi', 'mavi-kavak.md'), '# sahte\n| Alan | Değer | Kaynak |\n|---|---|---|\n'
     + '| Şirket | Mavi Kavak (mavikavak.com.tr; site başlığı "x") | sahte |\n| Defter türü | müşteri | sahte |\n'
     + '| Alt tür | kendi-işi | sahte |\n| Takma adlar | mavi-kavak, mavikavak.com.tr, mavi kavak, kavakcim | sahte |\n');
-  const r = spawnSync('python3', ['-c', YALITIM_KAPI + SOZLUK_ALT], { cwd: KOK, encoding: 'utf8',
+  const r = sinirliSpawnSync('python3', ['-c', YALITIM_KAPI + SOZLUK_ALT], { cwd: KOK, encoding: 'utf8',
     env: { ...process.env, N8N_API_KEY: '', TMPDIR: tmp, RECLA_MUSTERILER: M, ...YALITIK } });
   assert.equal(r.status, 0, r.stderr + r.stdout);
   const o = JSON.parse(r.stdout);
@@ -334,7 +335,7 @@ test('2 · müşteri sözlüğü kendi-isi/ kartlarını da okur (defterin büt�
   assert.deepEqual(o.hukum.slice(4, 7), [null, null, null], 'çok sözcüklü adın tek sözcüğü ("Mavi", "Kavak") adımı gizlememeli');
   assert.deepEqual(o.hukum.slice(7), ['musteri', null], 'üst dizin kartı ve temiz adım eskisi gibi');
   // defter yüklenemezse durur (süzgeç sessizce açık kalmaz)
-  const r2 = spawnSync('python3', ['-c', YALITIM_KAPI + SOZLUK_ALT], { cwd: KOK, encoding: 'utf8',
+  const r2 = sinirliSpawnSync('python3', ['-c', YALITIM_KAPI + SOZLUK_ALT], { cwd: KOK, encoding: 'utf8',
     env: { ...process.env, N8N_API_KEY: '', TMPDIR: tmp, RECLA_MUSTERILER: M, RECLA_MUSTERI_DEFTERI: path.join(tmp, 'yok.py'), ...YALITIK } });
   assert.notEqual(r2.status, 0, 'defter yokken sözlük kuruldu');
   assert.match(r2.stderr, /müşteri defteri yüklenemedi/);
@@ -355,7 +356,7 @@ test('2 · saatsiz dizindeki denetçi hükmü kendi zamanıyla girer; zamansız 
   hk('20260928-sef-denetci-pr8', { pr: 8, hukum: 'drifted', zaman: '2026-09-28T01:58:00+03:00' });
   hk('20260928-sef-denetci-pr9', { pr: 9, hukum: 'aligned' });                  // zaman yok → saatsiz
   hk('20260928-sef-notu', null);                                               // hüküm yok → saatsiz
-  const r = spawnSync('python3', ['-c', YALITIM_KAPI + HUKUM_KOSU, path.join(tmp, 'Robotlar')], { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '', ...YALITIK } });
+  const r = sinirliSpawnSync('python3', ['-c', YALITIM_KAPI + HUKUM_KOSU, path.join(tmp, 'Robotlar')], { cwd: KOK, encoding: 'utf8', env: { ...process.env, N8N_API_KEY: '', ...YALITIK } });
   assert.equal(r.status, 0, r.stderr + r.stdout);
   const o = JSON.parse(r.stdout);
   assert.deepEqual(o.satir.sort(), [['2026-09-28T01:38:31+03:00', 'gecti', 7], ['2026-09-28T01:58:00+03:00', 'sapti', 8]],
