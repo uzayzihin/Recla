@@ -432,6 +432,10 @@ def bolum(m, v, k, kim, igneler=()):
          + '<div class="krl">' + kartlar + "</div>"
          + "</section>")
     bolum_kapisi(h, kl)
+    if kl.get("fabrika"):   # §DM: fabrika robot kartları kalıcı bölümün hemen ardından (fabrika_kart.yerlestir ile aynı yer)
+        import fabrika_kart as FK
+        FK.kapi_sayfa(FK.bolum_html(kl["fabrika"]), kl["fabrika"], "robots")
+        h += FK.bolum_html(kl["fabrika"])
     return h
 
 

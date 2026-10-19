@@ -56,6 +56,8 @@ import hareket_sinif as HS   # noqa: E402  saf sınıflayıcı (H1…H26)
 import k59_metin             # noqa: E402  K59 iç unvan kalıbı (ICI_UNVAN)
 import isim_gocu             # noqa: E402  robotun eski adı: isim_gocu.KALAN (insan olan "The ..." hariç; ad burada yazılmaz)
 import musteri_metin as MM     # noqa: E402  KA23: "müşteri" kaynakta (iş ortağı → "iş ortağı"; patronun müşterisi kalır)
+sys.path.insert(0, str(_BURASI))
+import fabrika_kart as FK      # noqa: E402  DKS §DM: m1 b1 fabrika robot kartları, tek kaynak assets/sahne-fabrika/hat.json
 
 DEPO = _BURASI.parent.parent
 SURUM = 1
@@ -1052,7 +1054,12 @@ def kapi(kalici, kosu_dosyalari, tablo, sozluk, izinli):
         for s in r["simdi"]:
             if not (isinstance(s.get("son_yazim_sn"), (int, float)) and s["son_yazim_sn"] < KOSAN_SN):
                 raise KaliciDurdu("kalici YAPI: %s 'şu an koşan' listesinde eski döküm (sahte canlılık); basılmadı" % r["anahtar"])
-    tum = [("kalici", kalici)] + [(a, yayinlik(kd)) for a, kd in kosu_dosyalari.items()]
+    if "fabrika" in kalici:   # §DM: fabrika kartları rol sözlüğünde değil; tek kaynak (hat.json) kapısından geçer
+        try:
+            FK.kapi_kalici(kalici["fabrika"], FK.hat_oku())
+        except FK.FabrikaDurdu as e:
+            raise KaliciDurdu("kalici %s; basılmadı" % e)
+    tum = [("kalici", {x: v for x, v in kalici.items() if x != "fabrika"})] + [(a, yayinlik(kd)) for a, kd in kosu_dosyalari.items()]
     for ad, belge in tum:
         for yol, v in _dolas(belge):
             if not isinstance(v, str):
@@ -1151,6 +1158,7 @@ def uret(k=None, simdi=None, sozluk=None, surec_sayim="olc", igneler=()):
         sozluk = H.musteri_sozlugu()
     kalici, kd = topla(k, simdi, sozluk, surec_sayim)
     ad_maskesi([kalici] + list(kd.values()), igneler)
+    kalici["fabrika"] = FK.kalici_bolumu(FK.hat_oku())   # §DM: kart yüzeyi /robots; 18 kadro rolüne dokunmaz, kendi kapısı (kapi)
     tablo, _ = roller(k)
     kapi(kalici, kd, tablo, sozluk, _izinli_sozcukler(tablo))
     if igneler and ad_kalan([kalici] + list(kd.values()), igneler):
