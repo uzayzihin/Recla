@@ -4,7 +4,7 @@
 // kişisel bildirim adresi · sır değeri · ücretsiz sağlayıcı · ad.soyad kutusu · dolu ad sütunu · canlı nabız.
 //   node --test test/m3-outreach.test.mjs
 // =============================================================================
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -17,6 +17,8 @@ const PAKET = path.join(KOK, 'infra', 'm3-outreach');
 const BETIK = path.join(PAKET, 'bin', 'm3.py');
 const ORNEK = JSON.parse(fs.readFileSync(path.join(PAKET, 'config.ornek.json'), 'utf8'));
 const gecici = fs.mkdtempSync(path.join(os.tmpdir(), 'm3-test-'));
+// denetçi B3: test kendi açtığı tek geçici klasörü kapatır (yalnız bu yol, yalnız m3-test- öneki)
+after(() => { if (path.basename(gecici).startsWith('m3-test-')) fs.rmSync(gecici, { recursive: true, force: true }); });
 
 function kos(...arg) {
   const r = spawnSync('python3', [BETIK, ...arg], { encoding: 'utf8' });
@@ -106,6 +108,9 @@ test('nabız: canlı okuma RET; kuru gelen kutusuyla cevap kadansı durdurur, ot
   spawnSync('python3', ['-c', `import sqlite3;d=sqlite3.connect(${JSON.stringify(DB)});d.execute("update temas set thread_id='t-kuru-'||lead_id, gonderildi='2026-10-22T09:00:00' where adim='pitch'");d.execute("update temas set gonderildi='2026-10-30T09:00:00' where adim='fu3' and lead_id=2");d.commit()`]);
   const r = kos('nabiz', '--config', ORNEK_YOL, '--db', DB, '--kuru', path.join(PAKET, 'test-veri', 'gelen-kuru.json'), '--simdi', '2026-11-02T10:00:00');
   assert.deepEqual(r.json, { cevap: 1, otomatik: 1, cevapsiz_bitti: 1, bildirim_kuyrukta: 2, gonderilen: 0, durdurulan_temas: 3 });
+  // denetçi B2 (m3.py cevapta durdurma): sayılan temaslar bellekten gerçekten kalkmış olmalı; otomatik cevaplı lead'inki durur
+  const q = spawnSync('python3', ['-c', `import sqlite3,json;d=sqlite3.connect(${JSON.stringify(DB)});print(json.dumps([d.execute("select count(*) from temas where lead_id=1 and gonderildi is null").fetchone()[0], d.execute("select count(*) from temas where lead_id=2").fetchone()[0]]))`], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(q.stdout), [0, 4]);
 });
 
 test('ağ 0: betik ağ modülü içe aktarmaz', () => {
@@ -185,16 +190,26 @@ dene("paket_pasif", acik, True)
 dene("acik_degil", dict(acik, _recla_acik=False), False)
 dene("test_mode", dict(acik, test_mode=True), False)
 dene("credential", acik, False, env=False)
+# denetçi B2: alan yoksa ya da tam bool değilse varsayılan KİLİTLİ
+dene("test_mode_yok", {k: v for k, v in acik.items() if k != "test_mode"}, False)
+dene("test_mode_metin", dict(acik, test_mode="false"), False)
+dene("test_mode_sifir", dict(acik, test_mode=0), False)
+dene("acik_yok", {k: v for k, v in acik.items() if k != "_recla_acik"}, False)
+dene("acik_metin", dict(acik, _recla_acik="true"), False)
+dene("acik_bir", dict(acik, _recla_acik=1), False)
+ag = sorted(x for x in sys.modules if x.split(".")[0] in ("socket", "urllib", "ssl", "http", "email"))
 n_once = len(cagri)
 dene("hepsi_acik", acik, False)
-print(json.dumps({"sonuc": sonuc, "cagri_kilitliyken": n_once, "cagri_hepsi_acik": len(cagri) - n_once, "urllib": "urllib.request" in sys.modules}))
+print(json.dumps({"sonuc": sonuc, "cagri_kilitliyken": n_once, "cagri_hepsi_acik": len(cagri) - n_once, "ag_modulleri": ag}))
 `;
   const r = spawnSync('python3', ['-c', py], { encoding: 'utf8' });
   const j = JSON.parse(r.stdout);
-  assert.deepEqual(j.sonuc, { paket_pasif: 'paket_pasif', acik_degil: 'acik_degil', test_mode: 'test_mode', credential: 'credential_yok', hepsi_acik: 'GECTI' });
+  assert.deepEqual(j.sonuc, { paket_pasif: 'paket_pasif', acik_degil: 'acik_degil', test_mode: 'test_mode', credential: 'credential_yok',
+    test_mode_yok: 'test_mode', test_mode_metin: 'test_mode', test_mode_sifir: 'test_mode',
+    acik_yok: 'acik_degil', acik_metin: 'acik_degil', acik_bir: 'acik_degil', hepsi_acik: 'GECTI' });
   assert.equal(j.cagri_kilitliyken, 0, 'kilitliyken ağ çağrısı 0');
   assert.equal(j.cagri_hepsi_acik, 1, 'kilit katmanları tek engel (taklit çağrı)');
-  assert.equal(j.urllib, false, 'ağ modülü yüklenmedi');
+  assert.deepEqual(j.ag_modulleri, [], 'import gonderici + kilit yolu: socket/urllib/ssl/http/email yüklenmez (denetçi B1)');
 });
 
 test('gönderici kaynağı: PAKET_PASIF = True · ağ modülü yalnız _gmail_cagir içinde', () => {
@@ -204,4 +219,26 @@ test('gönderici kaynağı: PAKET_PASIF = True · ağ modülü yalnız _gmail_ca
   assert.equal(ithal.length, 1);
   const once = kod.slice(0, ithal[0].index);
   assert.ok(/def _gmail_cagir\([^)]*\):[^\n]*\n$/.test(once), 'ağ içe aktarımı _gmail_cagir gövdesinin ilk satırı olmalı');
+});
+
+test("gönderici: takip, pitch thread'i olmadan kurulmaz (denetçi B2 · gonderici.py thread koruması)", () => {
+  const py = `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(path.join(PAKET, 'bin'))})
+import gonderici as g
+s = json.load(open(${JSON.stringify(path.join(PAKET, 'test-veri', 'sablon-kuru.json'))}))
+lead = {"email": "info@ornek-klinik-a.example", "company": "A", "website_domain": "a.example", "position": "p"}
+gon = {"adres": "outreach@recla-kuru.example", "sender_name": "K"}
+pitch, _ = g.mesaj_kur("pitch", s, lead, gon, None)
+tam = {"subject": pitch["konu"], "message_id": pitch["message_id"], "thread_id": "t1"}
+out = {}
+for ad, onceki in [("yok", None), ("thread_yok", dict(tam, thread_id="")), ("msgid_yok", dict(tam, message_id=None)), ("tam", tam)]:
+    try:
+        m, _ = g.mesaj_kur("fu1", s, lead, gon, onceki); out[ad] = [m["istek"].get("threadId"), m["in_reply_to"] == tam["message_id"]]
+    except g.Kilit:
+        out[ad] = "RET"
+print(json.dumps(out))
+`;
+  const j = JSON.parse(spawnSync('python3', ['-c', py], { encoding: 'utf8' }).stdout);
+  assert.deepEqual(j, { yok: 'RET', thread_yok: 'RET', msgid_yok: 'RET', tam: ['t1', true] });
 });

@@ -11,8 +11,8 @@ Kilit katmanları (hepsi geçilmeden ağ modülü içe aktarılmaz bile):
 Kuru koşu (`kuru_kuyruk`) yalnız mesaj nesnesini kurar: ağ 0, bellek yazımı 0.
 """
 import base64, json, os, re
-from email.message import EmailMessage
-from email.utils import make_msgid
+# email.message / email.utils (stdlib) socket + urllib.parse'ı yükler (çağrı yok); denetçi B1 → yalnız mesaj_kur içinde,
+# böylece `import gonderici` ve kilit yolu ağ ile ilgili hiçbir modül yüklemez.
 
 PAKET_PASIF = True
 GMAIL_GONDER = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"   # izinli ağ: Gmail (DKS §CJ)
@@ -34,6 +34,8 @@ def doldur(metin, degisken):
 
 def mesaj_kur(adim, sablon, lead, gonderen, onceki):
     """Bir temasın MIME iletisini kurar. onceki = {'subject','message_id','thread_id'} (pitch'ten), takiplerde zorunlu."""
+    from email.message import EmailMessage
+    from email.utils import make_msgid
     t = sablon["templates"][adim]
     degisken = dict(lead)
     degisken.setdefault("sender_name", gonderen.get("sender_name", ""))
@@ -65,6 +67,7 @@ def mesaj_kur(adim, sablon, lead, gonderen, onceki):
 
 
 def kilit_denetle(c):
+    """Varsayılan KİLİTLİ: alan yoksa ya da tam True/False değilse kilit kapalı kalır (denetçi B2)."""
     if PAKET_PASIF:
         raise Kilit("paket_pasif: açılış ayrı fiş + The Reader 'evet' (DKS §DO3 · §DP4)")
     if c.get("_recla_acik") is not True:
