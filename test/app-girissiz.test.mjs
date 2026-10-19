@@ -22,7 +22,7 @@ const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
 const eski = (ref, f) => { try { return execSync(`git -C "${KOK}" show ${ref}:${f}`, { maxBuffer: 1 << 26 }).toString(); } catch { return null; } };
 const ONCE = '067d902d';   // §AS öncesi dal ucu (kırmızı örnek)
 const ORNEKLI = '7b17ef55'; // #162 ucu: kabuk kurucunun örnek verisini taşıyordu (kırmızı örnek)
-const KAPI = /<script src="\/assets\/app-oturum\.js"><\/script><script>RC_OTURUM\.kapi\(\);<\/script>/;
+const KAPI = /<script src="\/assets\/app-oturum\.js"><\/script><script>RC_OTURUM\.kapi\((\{ornek: true\})?\);<\/script>/;   // /app: örnek kip (KİKS §EB)
 
 export const KARDES = ['runkeyboard', 'moduller', 'hesaplar', 'mentor', 'ekip'];
 export function yonlendirme(vercel) {
@@ -55,10 +55,10 @@ const beyinIz = (js) => ({ kod: (js.match(/t\.veriYok \+ " \(" \+/g) || []).leng
 const kapiVar = (h) => KAPI.test(h);
 export function kapiIz(h) {
   const k = h.search(KAPI), b = h.search(/<body[\s>]/);
-  return k >= 0 && (b < 0 || k < b) && /function kapi\(\)[\s\S]*location\.replace\(GIRIS\)/.test(oku('assets/app-oturum.js')) ? [] : ['oturum kapısı <body> öncesinde yok'];
+  return k >= 0 && (b < 0 || k < b) && /function kapi\(sec\)[\s\S]*location\.replace\(GIRIS\)/.test(oku('assets/app-oturum.js')) ? [] : ['oturum kapısı <body> öncesinde yok'];
 }
 
-test('1 · /app → girişli kabuk; kabuğun başında oturum kapısı (girişsiz → giriş ekranı); prototip adresi /app/index.html doğrudan sunulmaz', () => {
+test('1 · /app → kabuk; kabuğun başında oturum kapısı (girişsiz → nötr örnek kip, KİKS §EB); prototip adresi /app/index.html doğrudan sunulmaz', () => {
   const y = yonlendirme(oku('vercel.json'));
   assert.deepEqual(y.s, []);
   assert.deepEqual(kapiIz(oku(y.hedef)), []);

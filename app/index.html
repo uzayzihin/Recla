@@ -1,7 +1,7 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><style id="app-ilk-css">html,body{margin:0}</style><script id="app-ilk-js">document.documentElement.classList.add("rc-var","rc-app");document.documentElement.style.setProperty("--rc-h","0px")</script><title>Recla · kurulu sistem ve sonuç hizmeti</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style id="kabuk-oturum-css">html[data-oturum="yok"] body{visibility:hidden}</style>
-<script src="/assets/app-oturum.js"></script><script>RC_OTURUM.kapi();</script><script>if (/[?&]teshis=1(&|$)/.test(location.search) && RC_OTURUM.oku()) { document.documentElement.setAttribute("data-oturum", "yok"); try { sessionStorage.setItem("rc-akis-uye", "1"); } catch (e) {} location.replace("/m/app" + location.search + location.hash); }</script><script src="/assets/app-kabuk-veri.js"></script>
+<style id="kabuk-oturum-css">html[data-oturum="yok"] body{visibility:hidden}html[data-oturum="ornek"] .bb[data-bb="app"]{display:none}.ornek-isaret{margin-left:8px;vertical-align:middle}</style>
+<script src="/assets/app-oturum.js"></script><script>RC_OTURUM.kapi({ornek: true});</script><script>if (/[?&]teshis=1(&|$)/.test(location.search) && RC_OTURUM.oku()) { document.documentElement.setAttribute("data-oturum", "yok"); try { sessionStorage.setItem("rc-akis-uye", "1"); } catch (e) {} location.replace("/m/app" + location.search + location.hash); }</script><script src="/assets/app-kabuk-veri.js"></script>
 <meta name="description" content="Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Gmail'ini sonra bağla." />
 <meta name="author" content="PCS Yazılım Organizasyon Limited Şirketi" />
 <meta name="keywords" content="kurulu sistem ve sonuç hizmeti, AI asistan, lead bulma, işletme, esnaf, Türkiye, Recla" />
@@ -1393,8 +1393,10 @@ const ETK = {"gerçek": "olcu", "örnek": "ornek-e", "kayıtta yok": "yok-e", "s
 const YOL_BILGI = {id: "path-two", ad: "", metin: "", bilgi: true};   /* ad/metin boşken hiçbir yerde çizilmez; metin SM sürecinden gelince doldurulur */
 const GENEL_YOL = [YOL_BILGI];
 const IS_TOHUM = {
-  bos: {ad: "İşletme yok", harf: "+", renk: "#5B564F", tur: "", ozet: "", kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Merhaba. Önce bir iş kuralım ya da var olan işini bağlayalım."]}
+  bos: {ad: "İşletme yok", harf: "+", renk: "#5B564F", tur: "", ozet: "", kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Merhaba. Önce bir iş kuralım ya da var olan işini bağlayalım."]},
+  ornek: {ad: "Örnek İşletme", harf: "Ö", renk: "#5B564F", tur: "örnek", ozet: "örnek", kaynak: "", durum: "örnek", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Örnek İşletme · örnek"]}
 };
+const ORNEK = document.documentElement.getAttribute("data-oturum") === "ornek";   /* KİKS §EB: girişsiz /app, gerçek veri 0, her eylem girişi açar */
 const ACILIS_SAAT = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
 function isKur(id, t) {
   const sabah = t.sabah || [`${t.ad}: ${t.durum}.`];
@@ -1425,7 +1427,7 @@ function isGercek(k) {
   return is;
 }
 function veriSifirla() { for (const k of Object.keys(VERI)) delete VERI[k]; for (const [k, t] of Object.entries(IS_TOHUM)) VERI[k] = isKur(k, JSON.parse(JSON.stringify(t)));
-  VERI.bos.gercek = true;   /* kabuk yalnız girişli: kayıtsız da olsa örnek akış/iç hedef yok */
+  VERI.bos.gercek = true; VERI.ornek.gercek = true;   /* örnek akış/iç hedef yok; örnek kip kayıt okumaz */
   if (KAYIT && KAYIT.owner) VERI.is = isGercek(KAYIT); db = (VERI.is || VERI.bos).db; }
 veriSifirla();
 const KANAL = {wa: "WhatsApp", posta: "E-posta", site: "Site", magaza: "App Store"};
@@ -2489,7 +2491,7 @@ function RobotlarSayfa() {
   <//>`;
 }
 const paraHedef = is => { if (is && is.gercek) return null; if (!is || !is.yollar) return "ilk ödeyen iş ortağı"; const y = is.yol && is.yollar.find(x => x.id === is.yol); return (y && y.ad ? y.ad : "ilk ödeyen iş ortağı") + " · şimdi " + (is.odeyen == null ? YOK : is.odeyen) + " ödeyen"; };
-const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b>${hedef && h`<span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span>`}</div>`;
+const IsBant = ({ad, hedef}) => h`<div className="is-bant" role="note"><b className="is-bant-ad">${ad}</b>${ORNEK && h`<span className="etiket-t ornek-isaret" data-ornek="">örnek</span>`}${hedef && h`<span className="is-bant-para"><${Ik} ad="para"/>MONEY IN hedefi: ${hedef}</span>`}</div>`;
 const SISTEM_ROBOT = {
   reclamove: {ad: "Recla Move", kisa: "RM", renk: "#242423", motor: "recla-move", ozet: "Açılış sözü: oturumu, robotları ve planı canlandırır.", adimlar: []},
   ucilke: {ad: "Üç İlke robotu", kisa: "Üİ", renk: "var(--kirmizi)", motor: "uc-ilke", ozet: "Log · recla.app · MONEY IN.", adimlar: []},
@@ -3058,7 +3060,7 @@ function KarsilamaC({bitir, kapat, bGec, adim0}) {
 const AKIS = {
   a: {harf: "A", ad: "", alt: "", kisi: null, isler: [], aktif: "bos", karsilama: null}
 };
-function akisKur() { const k = KAYIT, var_ = !!(k && k.owner); AKIS.a = {harf: "A", ad: "", alt: "", kisi: (k && k.kisi) || null, isler: var_ ? ["is"] : [], aktif: var_ ? "is" : "bos", karsilama: null}; }
+function akisKur() { const k = KAYIT, var_ = !!(k && k.owner); AKIS.a = {harf: "A", ad: "", alt: "", kisi: (k && k.kisi) || null, isler: var_ ? ["is"] : ORNEK ? ["ornek"] : [], aktif: var_ ? "is" : ORNEK ? "ornek" : "bos", karsilama: null}; }
 const gezinAc = () => { const g = document.querySelector("[data-rc-gezin]"); if (!g) return false; if (g.getAttribute("aria-expanded") !== "true") g.click(); return true; };
 const satiraKaydir = ad => setTimeout(() => { const e = [...document.querySelectorAll(".sekme-kok:not([hidden]) .kaydir .satir")].find(x => x.textContent.includes(ad)), k = e && e.closest(".kaydir"); if (!k) return;
   const r = e.getBoundingClientRect(), kr = k.getBoundingClientRect(); k.scrollTop += r.top - kr.top - (kr.height - r.height) / 2; }, 120);
@@ -3542,6 +3544,13 @@ function Kutlama() {
 }
 const ciz = () => ReactDOM.createRoot(document.getElementById("kok")).render(h`<${QueryClientProvider} client=${qc}><${Kok}/><//>`);
 (window.RC_KABUK ? RC_KABUK.yukle() : Promise.resolve(null)).then(k => k, h => { console.warn("[kabuk] kayıt okunamadı: " + (h && h.message)); return null; })
-  .then(k => { KAYIT = k; veriSifirla(); akisKur(); document.documentElement.setAttribute("data-kayit", k && k.owner ? "var" : "yok"); ciz(); if (window.RC_KABUK) RC_KABUK.beyin(k); });
+  .then(k => { KAYIT = k; veriSifirla(); akisKur(); document.documentElement.setAttribute("data-kayit", k && k.owner ? "var" : "yok"); ciz(); if (window.RC_KABUK && !ORNEK) RC_KABUK.beyin(k); if (ORNEK) ornekGiris(); });
+/* Örnek kip: dokunulan her denetim (yazma · kurulum adımı · bağla · menü) gerçek girişi açar; örnek kayıtta hiçbir eylem yürümez. */
+function ornekGiris() {
+  const DENETIM = "button,a,input,textarea,select,summary,label,[role=button],[tabindex],[contenteditable]";
+  const gir = e => { const t = e.target; if (!(t instanceof Element) || !t.closest("#kok") || !t.closest(DENETIM)) return; e.preventDefault(); e.stopImmediatePropagation(); RC_OTURUM.girisAc(); };
+  addEventListener("click", gir, true);
+  addEventListener("keydown", e => { if (e.key !== "Tab" && e.key !== "Shift") gir(e); }, true);
+}
 });
 </script><style id="o12-genis">@media (min-width:1240px) and (min-height:700px){html.rc-app:root #kok .cihaz{width:calc(min(1160px,100vw - 32px) - 324px)!important;margin-left:calc((100vw - min(1160px,100vw - 32px)) / 2)!important;margin-right:auto!important}html.rc-app:root .bb-yan{right:calc((100vw - min(1160px,100vw - 32px)) / 2);top:calc(72px + 24px);transform:none;width:300px}}</style><!--rc-canli-css--><style id="rc-canli-css">#rc-serit,#rc-harita,#rc-gorunum,#rc-serit-yer{display:none!important}html.rc-app .yan-not,html.rc-app .renk-serit{display:none!important}html.rc-app body{margin:0}html.rc-app .bb-app{margin:0}@media (min-width:640px) and (min-height:700px){html.rc-app:root{--gu:0px;--ga:0px}html.rc-app body{background:var(--bg)}html.rc-app #kok .sahne{padding:0!important;gap:0!important}html.rc-app #kok .cihaz{width:min(733px,100%)!important;height:100%!important;border-radius:0!important;box-shadow:none!important}html.rc-app .durum-cubugu,html.rc-app .ada,html.rc-app .ev-cizgisi{display:none!important}}</style><!--/rc-canli-css-->
