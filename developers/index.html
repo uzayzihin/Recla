@@ -45,15 +45,16 @@
     <header class="m-ek-hukuk-bas r-yasal-bas"><h1>Geliştiriciler ve yapay zekâ ajanları</h1></header>
     <div class="m-ek-hukuk-govde r-yazi">
   <section data-ders-blok="ajan-rehber" aria-labelledby="d-rehber">
-  <h2 id="d-rehber"><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></h2>
+  <h2 id="d-rehber">Hızlı rehber</h2>
+  <ul data-hizli-rehber><li>MCP: POST https://recla.app/api/mcp · JSON-RPC 2.0 · kimlik yok · salt okur</li><li>Araçlar: recla_robot_canli · recla_robot_hareket · recla_robot_sayac · girdi yok</li><li>OpenAPI 3.1: https://recla.app/openapi.json</li><li>Tek eylem: https://recla.app/teshis#teshis-formu (insan gönderir)</li></ul>
   <p>Recla'yı okuyan insan ve yazılım için tek giriş noktası. Burada yazanlar sitede bugün çalışanlardır; kurulmamış olan kurulmadı diye yazılır.</p>
   <h3>Makinenin okuduğu dosyalar</h3>
   <ul><li><a href="/llms.txt"><code class="m-kod">/llms.txt</code></a></li><li><a href="/sitemap.xml"><code class="m-kod">/sitemap.xml</code></a></li><li><a href="/robots.txt"><code class="m-kod">/robots.txt</code></a></li></ul>
   </section>
 
   <section data-ders-blok="openapi" aria-labelledby="d-openapi">
-  <h2 id="d-openapi"><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></h2>
-  <p><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></p>
+  <h2 id="d-openapi">OpenAPI belgesi</h2>
+  <p>Açık kayıt uçlarının makinenin okuduğu tarifi: OpenAPI 3.1, üç JSON okuma ucu (canli, hareket, sayac) ve MCP ucu. Taban adres https://recla.app, kimlik istemez. Yanıt şeması bugün yalnız "JSON nesnesi" diye tanımlı; alanlar tek tek yazılmadı.</p>
   <ul><li><a href="/openapi.json"><code class="m-kod">/openapi.json</code></a></li></ul>
   </section>
 
@@ -65,32 +66,36 @@
   </section>
 
   <section data-ders-blok="mcp" aria-labelledby="d-mcp">
-  <h2 id="d-mcp"><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></h2>
-  <p><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></p>
+  <h2 id="d-mcp">MCP sunucusu</h2>
+  <p>Açık kayıt uçlarını üç araç olarak sunar; her araç bir ucu olduğu gibi okur, kendi hesabı yoktur. İstek JSON-RPC 2.0 ile POST olarak gelir, yanıt tek bir JSON'dur. Kimlik istemez, yazan araç yoktur.</p>
   <ul><li><code class="m-kod">POST /api/mcp</code></li></ul>
   <table data-teknik="mcp"><tbody><tr><th scope="row">Adres</th><td><code class="m-kod">https://recla.app/api/mcp</code></td></tr><tr><th scope="row">Biçim</th><td>JSON-RPC 2.0 · <code class="m-kod">initialize</code> · <code class="m-kod">tools/list</code> · <code class="m-kod">tools/call</code> · <code class="m-kod">ping</code></td></tr><tr><th scope="row">Vekil ettiği</th><td>Açık kayıt uçları (salt okur)</td></tr><tr><th scope="row">Kimlik</th><td>yok</td></tr><tr><th scope="row">Araç listesi</th><td><code class="m-kod">POST /api/mcp</code> <code class="m-kod">tools/list</code> · <a href="/openapi.json"><code class="m-kod">/openapi.json</code></a></td></tr></tbody></table>
+  <h3>Örnek çağrı</h3>
+  <pre data-ornek-cagri><code class="m-kod">curl -s https://recla.app/api/mcp -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</code></pre>
+  <pre data-ornek-cagri><code class="m-kod">curl -s https://recla.app/api/mcp -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"recla_robot_sayac","arguments":{}}}'</code></pre>
+  <p>Yanıt: result.content[0].text alanında ucun JSON gövdesi gelir.</p>
   </section>
 
   <section data-ders-blok="webmcp" aria-labelledby="d-webmcp">
-  <h2 id="d-webmcp"><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></h2>
-  <p><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></p>
+  <h2 id="d-webmcp">WebMCP: tarayıcıdaki araçlar</h2>
+  <p>MCP sunucusunu her istemci çağırabilir; sunucuda çalışan ajanın WebMCP'ye ihtiyacı yok. WebMCP aynı üç aracı, bu sayfayı açan tarayıcıdaki ajana kaydeder; çağrı yine MCP sunucusuna gider. Tarayıcı navigator.modelContext sunmuyorsa hiçbir araç kaydedilmez. Araçlar sayfa yüklenirken, beklemeden kaydolur; MCP sunucusuna yalnız bir araç çağrılınca gidilir.</p>
   <table data-teknik="webmcp"><tbody><tr><th scope="row">Nerede</th><td>Ziyaretçinin tarayıcısı · <code class="m-kod">navigator.modelContext.registerTool</code></td></tr><tr><th scope="row">Betik</th><td><code class="m-kod">/_js/webmcp.js</code></td></tr><tr><th scope="row">Araçlar</th><td>MCP sunucusunun <code class="m-kod">tools/list</code> listesiyle aynı, betikte gömülü; sayfa yüklenirken eşzamanlı kaydolur; çağrı <code class="m-kod">POST /api/mcp</code> <code class="m-kod">tools/call</code></td></tr><tr><th scope="row">Sayfalar</th><td><code class="m-kod">/</code> · <code class="m-kod">/developers</code></td></tr></tbody></table>
   </section>
 
   <section data-ders-blok="arac-listesi" aria-labelledby="d-arac">
-  <h2 id="d-arac"><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></h2>
-  <p><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></p>
+  <h2 id="d-arac">Araç listesi</h2>
+  <p>Üç araç da salt okur, girdi almaz, kimlik istemez. Bu tablo, MCP sunucusunun tools/list cevabı ve OpenAPI belgesi aynı listeden gelir.</p>
   <table data-arac-tablosu data-kaynak="api/_mcp-araclar.json"><thead><tr><th>name</th><th>description</th><th>bucket</th><th>auth</th></tr></thead><tbody><tr><td><code class="m-kod">recla_robot_canli</code></td><td lang="en">Read today&#x27;s live counters of Recla&#x27;s robots (runs, checks, rejections). Read-only, public, no personal data.</td><td>public-read</td><td>none</td></tr><tr><td><code class="m-kod">recla_robot_hareket</code></td><td lang="en">Read the latest public robot movement records (what ran, which robot, result). Read-only, public, no personal data.</td><td>public-read</td><td>none</td></tr><tr><td><code class="m-kod">recla_robot_sayac</code></td><td lang="en">Read cumulative call counts by role (chief, human, robot). Read-only, public, no personal data.</td><td>public-read</td><td>none</td></tr></tbody></table>
   </section>
 
   <section data-ders-blok="yapilandirilmis-veri" aria-labelledby="d-veri">
   <h2 id="d-veri">Yapılandırılmış veri</h2>
-  <p><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></p>
+  <p>Bu sayfanın başında schema.org JSON-LD durur: kurum (Organization), site (WebSite), sayfa (WebPage) ve MCP sunucusu (WebAPI: adresi /api/mcp, belgesi bu sayfa).</p>
   </section>
 
   <section data-ders-blok="tek-eylem" aria-labelledby="d-eylem">
   <h2 id="d-eylem">Tek eylem</h2>
-  <p><span class="r-maske" data-copy-bekliyor title="copy SM yazım sürecinden gelecek">████</span></p>
+  <p>İnsanın yapacağı tek eylem müşteri kaçağı teşhisinin formudur: /teshis#teshis-formu. Bu formu dolduran araç yok; MCP araçları yalnız okur. Ajan, formu kişinin bilgisi ve onayı olmadan göndermez.</p>
   </section>
 
   <section data-ders-blok="iletisim" aria-labelledby="d-iletisim">
