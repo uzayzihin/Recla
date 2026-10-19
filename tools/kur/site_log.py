@@ -277,6 +277,7 @@ def sayfa(rol):
             if h1k.group(1) in d:
                 d[h1k.group(1)] = sayi_uygula(d[h1k.group(1)], harita, True)
     yeni = cip_numarala(yeni)
+    import kaynak_kimlik; yeni = kaynak_kimlik.gizle(yeni)[0]   # KİKS §EE2: kaynak kimliği kamu metninden kalkar (tools/kur/kaynak_kimlik.py)
 
     # 4 · sözlük: lg anahtarları F'den; sayfada geçmeyen anahtar düşer
     for d in (tr, en):

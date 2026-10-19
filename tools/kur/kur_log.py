@@ -1187,6 +1187,7 @@ def bas():
     for ad, v, doc in hazir:
         yol = K22.yol(HEDEF, "robots/%s/log/index.html" % ad)   # KA22: old/ altı
         yol.parent.mkdir(parents=True, exist_ok=True)
+        import kaynak_kimlik; doc = kaynak_kimlik.gizle(doc)[0]   # KİKS §EE2: kaynak kimliği kamu metninden kalkar (tools/kur/kaynak_kimlik.py)
         yol.write_text(doc, encoding="utf-8")
         sy = v["sayi"]
         dag = {"organizasyon": lambda: sy["dagilim"],

@@ -1069,6 +1069,8 @@ if _kb:
     raise SystemExit("kur_r: %s (kayıt bölümü). BASILMADI" % _kb[0])
 # Yayımlanan kayıt dosyaları da (robots/kalici.json · pano.json · <rol>/kosular.json; llms.txt tam kelime): ad iğnesi geçerse BASILMAZ
 # (#139 denetçi 2. tur ✗: maske yalnız HTML kartındaydı, JSON'da ad HAM'dı). Kaynakta maske tools/robot/kalici.py ad_maskesi.
+import kaynak_kimlik as _KKM   # KİKS §EE2: kaynak kimliği kamu metninden kalkar (tools/kur/kaynak_kimlik.py)
+doc, kdoc = _KKM.gizle(doc)[0], _KKM.gizle(kdoc)[0]
 _yd = _KL.yayin_dosya_sorunlari(os.environ.get("RECLA_HEDEF") or _KS.DEPO, _AD_IGNE, sabit=False)   # sayfa.veri() kökü; llms.txt kur_cevap'ta
 if _yd:
     raise SystemExit("kur_r: yayımlanan dosyada %s. BASILMADI" % _yd[0])
