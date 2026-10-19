@@ -81,8 +81,26 @@ kirmizi('A326 max_deneme 50', 's-fix-until-green.json', (wf) => {
 kirmizi('A294 Limit yok', 's-speed-monitor.json', (wf) => {
   wf.nodes = wf.nodes.filter((n) => n.name !== 'Limit');
   delete wf.connections.Limit;
-  wf.connections['Sayfalar (5)'].main = [[{ node: 'Loop Over Items', type: 'main', index: 0 }]];
+  wf.connections['Sayfalar (kimlik kartı)'].main = [[{ node: 'Loop Over Items', type: 'main', index: 0 }]];
 }, /koşu sınırı yok/);
+kirmizi('A294 tek kod: sayfa listesi akışa gömülü (kimlik kartı yerine sabit adres)', 's-speed-monitor.json', (wf) => {
+  dugum(wf, 'Sayfalar (kimlik kartı)').parameters.jsCode = 'return [{ json: { url: "https://recla.app/" } }];';
+}, /sabit adres/);
+kirmizi('A294 tek kod: sabit tablo kimliği', 's-speed-monitor.json', (wf) => {
+  dugum(wf, 'Kimlik kartı').parameters.dataTableId = { __rl: true, mode: 'id', value: 'abc123' };
+}, /sabit tablo kimliği/);
+kirmizi('A294 Google arama sayfasına istek', 's-speed-monitor.json', (wf) => {
+  dugum(wf, 'PageSpeed Insights').parameters.url = 'https://www.google.com/search';
+}, /Google arama sayfası robotla 0/);
+kirmizi('A294 izinli ağ dışı adres', 's-speed-monitor.json', (wf) => {
+  dugum(wf, 'PageSpeed Insights').parameters.url = 'https://example.org/olc';
+}, /izinli ağ dışı adres example.org/);
+kirmizi('A294 anahtar adreste', 's-speed-monitor.json', (wf) => {
+  dugum(wf, 'PageSpeed Insights').parameters.queryParameters.parameters.push({ name: 'key', value: '={{ $json.k }}' });
+}, /anahtar adreste/);
+kirmizi('A326 sabit makine yolu', 's-fix-until-green.json', (wf) => {
+  dugum(wf, 'Config').parameters.assignments.assignments.find((x) => x.name === 'tablo').value = '/Users/ornek/tablo.csv';
+}, /sabit makine yolu/);
 kirmizi('A294 Limit 50', 's-speed-monitor.json', (wf) => { dugum(wf, 'Limit').parameters.maxItems = 50; }, /maxItems 50/);
 kirmizi('A294 done çıkışı döngüye bağlı (durma yok)', 's-speed-monitor.json', (wf) => {
   wf.connections['Loop Over Items'].main[0] = [{ node: 'PageSpeed Insights', type: 'main', index: 0 }];
@@ -179,12 +197,15 @@ test('A326 kırmızı davranış: Config tavanı 9 yapılırsa koşu sınırı R
 // ── 4 · kuru koşu: A294 ───────────────────────────────────────────────────────────────────────────
 const psi = (puan) => ({ lighthouseResult: { fetchTime: '2026-10-19T06:00:00.000Z', categories: { performance: { score: puan / 100 } },
   audits: { 'largest-contentful-paint': { displayValue: '2.1 s' }, 'server-response-time': { displayValue: 'Root document took 120 ms' } } } });
-async function hizKos(puanlar, wfDegis) {
+// TÜRETİLMİŞ kimlik kartı satırları (Recla'nın gerçek satırları depoda değil: SONUC/kimlik-karti-recla.json)
+const KART = ['https://recla.app/', 'https://recla.app/robots', 'https://recla.app/geo', 'https://recla.app/cevaplar', 'https://recla.app/vaka/recla-geo'];
+async function hizKos(puanlar, wfDegis, kart) {
   const wf = kopya(oku('s-speed-monitor.json'));
   if (wfDegis) wfDegis(wf);
   const istenen = [];
   let i = 0;
   const r = await kos(wf, { bas: 'Schedule Trigger', girdi: [{ json: {} }], taklit: {
+    'Kimlik kartı': () => (kart ?? KART).map((deger) => ({ json: { anahtar: 'izlenen_sayfa', deger } })),
     'PageSpeed Insights': (items) => items.map((it) => { istenen.push(it.json.url); const p = puanlar[i++]; return { json: p === null ? { error: { message: 'örnek hata' } } : psi(p) }; }),
   } });
   return { ...r, istenen };
@@ -203,18 +224,35 @@ test('A294 kuru koşu: hepsi ≥90 → hepsi_yesil', async () => {
   const r = await hizKos([90, 92, 99, 95, 91]);
   assert.equal(r.son[0].json.hepsi_yesil, true);
 });
-test('A294 kırmızı davranış: Sayfalar 8 olsa da Limit 5 ölçer (istek tavanı)', async () => {
-  const r = await hizKos([90, 90, 90, 90, 90, 90, 90, 90], (wf) => {
-    const n = dugum(wf, 'Sayfalar (5)');
-    n.parameters.jsCode = 'return ' + JSON.stringify(Array.from({ length: 8 }, (_, i) => ({ json: { url: `https://example.com/${i}` } }))) + ';';
-  });
+test('A294 kırmızı davranış: kimlik kartında 8 sayfa olsa da Limit 5 ölçer (istek tavanı); tekrar ve https olmayan satır atılır', async () => {
+  const sekiz = Array.from({ length: 8 }, (_, i) => `https://ornek-${i}.example/`);
+  const r = await hizKos(Array(8).fill(90), null, [...sekiz, 'https://ornek-0.example/', 'ftp://x.example/', '']);
   assert.equal(r.iz.cagri['PageSpeed Insights'], 5);
 });
-test('A294 PASİF: zamanlayıcı var ama akış active=false; anahtar değeri dosyada yok, yalnız credential adı', () => {
+test('A294 kimlik kartı boş → PageSpeed isteği 0, özet yok', async () => {
+  const r = await hizKos([], null, []);
+  assert.equal(r.iz.cagri['PageSpeed Insights'] ?? 0, 0);
+  assert.equal(r.iz.cagri['Haftalık özet'] ?? 0, 0);
+});
+test('A294 SWP #11 kapısı: 429 → DUR, kalan sayfalara istek yok', async () => {
+  const wf = kopya(oku('s-speed-monitor.json'));
+  let n = 0;
+  await assert.rejects(kos(wf, { bas: 'Schedule Trigger', girdi: [{ json: {} }], taklit: {
+    'Kimlik kartı': () => KART.map((deger) => ({ json: { deger } })),
+    'PageSpeed Insights': () => { n++; return [{ json: n === 2 ? { error: { message: 'Too Many Requests', httpCode: '429' } } : psi(95) }]; },
+  } }), /PageSpeed 403\/429: DUR/);
+  assert.equal(n, 2);
+});
+test('A294 SWP #11 dikkat listesi: puan < 80 ya da LCP > 2,5 sn', async () => {
+  const r = await hizKos([95, 79, 92, 91, 99]);
+  assert.deepEqual(r.son[0].json.dikkat.map((d) => d.url), ['https://recla.app/robots']);
+});
+test('A294 PASİF + tek kod: zamanlayıcı var ama active=false; anahtar başlıkta (credential adı), adres ve iş ortağı sayfası akışta 0', () => {
   const wf = oku('s-speed-monitor.json');
   assert.equal(wf.active, false);
   assert.ok(wf.nodes.some((n) => n.type === 'n8n-nodes-base.scheduleTrigger'));
   const h = dugum(wf, 'PageSpeed Insights');
-  assert.deepEqual(h.credentials, { httpQueryAuth: { name: 'PageSpeed Insights API (key)' } });
-  assert.ok(!/key=|AIza/.test(JSON.stringify(wf)));
+  assert.deepEqual(h.credentials, { httpHeaderAuth: { name: 'PageSpeed Insights API (X-Goog-Api-Key)' } });
+  assert.equal(h.retryOnFail ?? false, false, 'SWP #11: yeniden deneme 0');
+  assert.ok(!/key=|AIza|recla\.app/.test(JSON.stringify(wf)), 'anahtar ya da iş ortağı adresi akışta olmamalı');
 });

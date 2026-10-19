@@ -387,16 +387,6 @@ export const PG_BILINEN_KUSUR = {
 
 // ── IF / Switch düğümleri: koşul (parametrelerin tamamı) + sürüm + dallar (çıkış sırasıyla hedef düğümler) ──
 export const KOSUL_DUGUMLERI = {
-  // S hat (19 Eki, fiş 20261019-1012): döngü durma ölçütleri — A325 tavan_tur 3 · A326 max_deneme 3 (test/s-donguler.test.mjs).
-  "s-seo-title-outline.json :: Yeniden dene?": { tur: "if", surum: 2.2,
-    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.karar }}","rightValue":"yeniden","operator":{"type":"string","operation":"equals"}}],"combinator":"and"},"options":{}},
-    dallar: [["Koşu sınırı"], ["Final Output"]] },
-  "s-fix-until-green.json :: Query Succeeded?": { tur: "if", surum: 2.2,
-    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.ok }}","rightValue":"","operator":{"type":"boolean","operation":"true","singleValue":true}}],"combinator":"and"},"options":{}},
-    dallar: [["Final Output - Success"], ["Log Fix If Retry"]] },
-  "s-fix-until-green.json :: Max Attempts Reached?": { tur: "if", surum: 2.2,
-    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.deneme }}","rightValue":"={{ $json.max_deneme }}","operator":{"type":"number","operation":"gte"}}],"combinator":"and"},"options":{}},
-    dallar: [["Final Output - Failed"], ["Prepare Retry"]] },
   // G20 (6 Eki): izin yoksa Anthropic isteği 0 (false dalı boş); boş metinle taslak yazılmaz.
   "cron-followup.json :: AI koşu izinli mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.izin === true }}","value2":true}]}},
@@ -528,6 +518,16 @@ export const KOSUL_DUGUMLERI = {
   "wa-outbound.json :: Kapi acik mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.gate_ok }}","value2":true}]}},
     dallar: [["Baileys worker'a forward"],["messages.status = suppressed/blocked"]] },
+  // S hat (19 Eki, fiş 20261019-1012): döngü durma ölçütleri — A325 tavan_tur 3 · A326 max_deneme 3 (test/s-donguler.test.mjs).
+  "s-seo-title-outline.json :: Yeniden dene?": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.karar }}","rightValue":"yeniden","operator":{"type":"string","operation":"equals"}}],"combinator":"and"},"options":{}},
+    dallar: [["Koşu sınırı"], ["Final Output"]] },
+  "s-fix-until-green.json :: Query Succeeded?": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.ok }}","rightValue":"","operator":{"type":"boolean","operation":"true","singleValue":true}}],"combinator":"and"},"options":{}},
+    dallar: [["Final Output - Success"], ["Log Fix If Retry"]] },
+  "s-fix-until-green.json :: Max Attempts Reached?": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.deneme }}","rightValue":"={{ $json.max_deneme }}","operator":{"type":"number","operation":"gte"}}],"combinator":"and"},"options":{}},
+    dallar: [["Final Output - Failed"], ["Prepare Retry"]] },
 };
 
 // ── 0077 sabitleri: nesne başına metin sırasıyla (test/sql-esleme.mjs sqlSabitleri) ──

@@ -20,6 +20,11 @@ const SURE_UST = 900;         // sn
 const TOKEN_UST = 4000;
 
 const KOSUL = ['n8n-nodes-base.if', 'n8n-nodes-base.switch'];
+// İzinli ağ (KİKS §DO1 · §CG3): S hattının HTTP düğümü yalnız bu adreslere gider. www.googleapis.com = PageSpeed Insights
+// (SWP #11, 20261012-SWP/11-psi/SONUC.md:3). Google arama sayfası robotla 0 (SWP §4, 00-BIRLESIK-PLAN.md:112).
+// Model çağrısı HTTP düğümüyle değil, kimlik kasasındaki credential'lı model düğümüyle (api.anthropic.com, isleyenler.json).
+const IZINLI_HOST = new Set(['www.googleapis.com']);
+const GOOGLE_ARAMA = /(^|\.)google\.[a-z.]+$/;
 
 function grafik(wf) {
   const komsu = new Map(wf.nodes.map((n) => [n.name, []]));
@@ -124,6 +129,20 @@ export function donguDenetle(wf) {
     // koşu sınırı: throw ile tavanı uygulayan Code
     const sinir = [...d.govde].map((x) => ad.get(x)).filter((n) => n.type === 'n8n-nodes-base.code' && /\bthrow\b/.test(js(n)) && TAVAN_ALAN.test(js(n)));
     if (!sinir.length) kusurlar.push(`${et}: koşu sınırı düğümü yok (tavanı 'throw' ile uygulayan Code)`);
+  }
+  // Tek kod (§CQ2 · §CQ7): hesap/tablo/adres akışa gömülmez; anahtar değeri ve sabit makine yolu 0
+  for (const n of wf.nodes) {
+    if (n.type === 'n8n-nodes-base.code' && /https?:\/\//.test(js(n))) kusurlar.push(`${n.name}: tek kod — Code düğümünde sabit adres (kimlik kartından okunmalı)`);
+    if (n.type === 'n8n-nodes-base.dataTable' && n.parameters?.dataTableId?.mode === 'id') kusurlar.push(`${n.name}: tek kod — sabit tablo kimliği (ad ya da girdiyle seçilmeli)`);
+    if (/\/Users\/|\/home\/|[A-Z]:\\/.test(JSON.stringify(n.parameters ?? {}))) kusurlar.push(`${n.name}: tek kod — sabit makine yolu`);
+    if (n.type === 'n8n-nodes-base.httpRequest') {
+      let host = '';
+      try { host = new URL(String(n.parameters?.url ?? '')).hostname; } catch { host = '(çözülemedi)'; }
+      if (GOOGLE_ARAMA.test(host)) kusurlar.push(`${n.name}: Google arama sayfası robotla 0 (${host})`);
+      else if (!IZINLI_HOST.has(host)) kusurlar.push(`${n.name}: izinli ağ dışı adres ${host}`);
+      const qAd = (n.parameters?.queryParameters?.parameters || []).map((q) => String(q.name).toLowerCase());
+      if (/key=|[?&]key\b/.test(String(n.parameters?.url ?? '')) || qAd.some((q) => /^(key|api_?key)$/.test(q))) kusurlar.push(`${n.name}: anahtar adreste (başlık credential'ı olmalı)`);
+    }
   }
   if (wf.active !== false) kusurlar.push(`active = ${JSON.stringify(wf.active)} (PASİF içe aktarma: false olmalı)`);
   const sure = wf.settings?.executionTimeout;

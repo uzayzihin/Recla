@@ -127,14 +127,16 @@ döngüleri bağlantı grafiğinden bulur (geri bağlantı · kendini çağırma
 |---|---|---|---|---|
 | `s-seo-title-outline.json` (A325 SEO Title & Outline Generator) | `bR7n0zCNWBV3hYth` | form → Claude üret+puanla → Parse → Rank → **Durma ölçütü** → `Yeniden dene?` geri bağlantı | `tavan_tur` 3 (Config) + `Koşu sınırı` (throw) + 2000 token + 300 sn | en iyi başlığın her ölçütü ≥ 8/10 → bitti · tur 3 → tavan (insan) · değilse en zayıf ölçüt geri bildirimiyle yeni tur |
 | `s-fix-until-green.json` (A326 Fix-Until-Green) | `HQE8sRdldMDoip7u` | soru + Data Table → Claude sorgu planı → gerçek tabloda koş → `Query Succeeded?` → `Retry - Call Self` (`$workflow.id`) | `max_deneme` 3 (Config) + `Koşu sınırı` (throw) + 2000 token + 300 sn | yeşil → Final Output - Success · `Max Attempts Reached?` → Final Output - Failed → **İnsana devret** |
-| `s-speed-monitor.json` (A294 speed monitoring) | `FffmbbobkRk9Kl54` | haftalık zamanlayıcı (PASİF) → 5 recla.app sayfası → Loop Over Items → PageSpeed Insights | `Limit` 5 + HTTP `maxTries` 2 + 900 sn | kuyruk boşalınca `done` → Haftalık özet (bant · en yavaş · ölçülemeyen) |
+| `s-speed-monitor.json` (A294 speed monitoring) | `FffmbbobkRk9Kl54` | haftalık zamanlayıcı (PASİF) → **kimlik kartı** (Data Table `kimlik_karti`, `anahtar='izlenen_sayfa'`) → Loop Over Items → PageSpeed Insights | `Limit` 5 + yeniden deneme 0 + 900 sn | kuyruk boşalınca `done` → Haftalık özet (bant · en yavaş · dikkat: puan < 80 ya da LCP > 2,5 sn) · 403/429 → DUR (SWP #11) |
 
 - **Modele veri sınırı (§CG1):** A326 modele yalnız sütun adı + tür gönderir, satır değeri 0 (testte kırmızı örnekle).
+- **Tek kod (KİKS §DO1 · §CQ2 · §CQ7):** akışta sabit adres, tablo kimliği, makine yolu ve anahtar değeri 0; A294'ün sayfa listesi iş ortağının kimlik kartından okunur (Recla'nın satırları depoda değil). Denetçi kırmızı örnekle sınar.
+- **İzinli ağ (§DO1 · §CG3):** HTTP düğümü yalnız `www.googleapis.com` (PageSpeed, SWP #11 yolu); Google arama sayfası robotla 0 (SWP §4). Model çağrısı credential'lı model düğümünden.
 - **Gönderim 0:** üç akışta da e-posta/webhook teslim düğümü yok; rapor akışın çıktısında kalır.
-- **Kullanıcı bağlar:** `Anthropic API (iş ortağının anahtarı)` (A325 · A326 model düğümü) · `PageSpeed Insights API (key)`
-  (A294, httpQueryAuth, parametre adı `key`; Google Cloud Console → PageSpeed Insights API → Credentials → API key,
-  Speed Monitoring `02-ALTYAZI-ASR-SES.txt:7-14`) · A326 için sorulacak n8n Data Table. Aktifleştirme ayrı "evet".
-- **Ölçülmedi:** Data Table (`dataTable` v1) ve `lmChatAnthropic` v1.3 parametre şeması canlı arayüzde açılıp
+- **Kullanıcı bağlar:** `Anthropic API (iş ortağının anahtarı)` (A325 · A326 model düğümü) · `PageSpeed Insights API (X-Goog-Api-Key)`
+  (A294, httpHeaderAuth, başlık `X-Goog-Api-Key`; anahtar adreste 0 — SWP #11 ile aynı yol; Google Cloud Console → PageSpeed Insights API
+  → Credentials → API key, Speed Monitoring `02-ALTYAZI-ASR-SES.txt:7-14`) · Data Table `kimlik_karti` (sütun `anahtar` · `deger`) satırları · A326 için sorulacak n8n Data Table. Aktifleştirme ayrı "evet".
+- **Ölçülmedi:** Data Table (`dataTable` v1, A294 + A326) ve `lmChatAnthropic` v1.3 parametre şeması canlı arayüzde açılıp
   görülmedi (API kabul etti, düğüm türleri geri okumada var).
 - Test: `node --test test/s-donguler.test.mjs` (kural + kırmızı örnekler + `test/s-dongu-sim.mjs` ağsız kuru koşu, pinli veri).
 
