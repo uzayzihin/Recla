@@ -47,7 +47,10 @@ export function kabukIz(h) {
   if (/useState\(A\.isler\.length \? null : A\.karsilama \|\| "b"\)/.test(h)) s.push('kayıtsız girişte örnek iş kuran karşılama açılıyor');
   if (!/const bBitir = f => \{ if \(bagliDegil\("bBitir"\)\) return;/.test(h) || !/const cBitir = \(\{V, ozet\}\) => \{ if \(bagliDegil\("cBitir"\)\) return;/.test(h)) s.push('örnek iş kurucu (bBitir/cBitir) açık');
   if (!/const paraHedef = is => \{ if \(is && is\.gercek\) return null;/.test(h)) s.push('iç MONEY IN hedefi patron ekranında');
-  const gonderim = (g.match(/test \? "Onaylandı · test modunda gitmedi" : "Mesaj gitti"|Gönderiliyor \(|Onayla & gönder|kanal üstünden gönderilsin/g) || []).length; if (gonderim) s.push(`gerçekleşmemiş gönderim iddiası ${gonderim}`);
+  // KİKS §EH aşama 2: «Onayla & gönder» yalnız gerçek gönderime bağlı parti ayrıntısında (PartiDetay → /approve-batch); başka her yerde iddia
+  const pd = (g.match(/function PartiDetay\([\s\S]*?\n\}\n/) || [''])[0];
+  const gonderim = (g.replace(pd, '').match(/test \? "Onaylandı · test modunda gitmedi" : "Mesaj gitti"|Gönderiliyor \(|Onayla & gönder|kanal üstünden gönderilsin/g) || []).length
+    + Math.max(0, (pd.match(/Onayla & gönder/g) || []).length - 1); if (gonderim) s.push(`gerçekleşmemiş gönderim iddiası ${gonderim}`);
   return s;
 }
 

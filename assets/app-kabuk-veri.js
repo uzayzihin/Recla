@@ -39,6 +39,61 @@
     return { id: m.id, kim: kim, zaman: onceZaman(m.created_at), tur: 'gelen', metin: m.content || '', okundu: !!m.read_at, oneri: '', eylem: null, lead: m.lead_id };
   }
 
+  /* KİKS §EH aşama 2 · §EF4: onay bekleyen partiler (batches.status awaiting_approval; tek e-posta partileri dahil), eski uygulamanın okuduğu
+     tablolar ve süzgeç (giden ileti 0 olan parti gösterilmez). Gerekçe: mesaj satırında gerekçe alanı yok; Recla'nın notu müşteri kaydındaki
+     score_reasoning'dir. Parmak izi: ekranda görülen metinlerin özeti; gönderim öncesi yeniden okunur, değiştiyse gönderim 0. */
+  var KANAL_TUR = { email: 'posta', gmail: 'posta', whatsapp: 'wa', instagram: 'ig' };
+  var SAHIP = null;
+  function parmak(l) {
+    var t = l.map(function (m) { return m.id + '\u0001' + m.ham; }).join('\u0002'), h = 2166136261;
+    for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(16);
+  }
+  function mesajaCevir(m) {
+    var ham = String(m.content || ''), k = ham.match(/^Subject:\s*(.*?)\r?\n\r?\n?([\s\S]*)$/), l = m.leads || {};
+    return { id: m.id, ham: ham, konu: k ? k[1] : '', metin: k ? k[2] : ham, kime: l.business_name || 'Adsız kayıt', tur: l.segment || '', ilce: l.district || '', neden: l.score_reasoning || '' };
+  }
+  function partiOku(sahip) {
+    return O.iste('batches?select=id,name,created_at,channels(type,identifier)&owner_id=eq.' + sahip + '&status=eq.awaiting_approval&order=created_at.desc&limit=50').then(function (b) {
+      b = b || []; if (!b.length) return [];
+      return O.iste('messages?select=id,batch_id,content,status,leads!lead_id(business_name,segment,district,score_reasoning)&owner_id=eq.' + sahip
+        + '&direction=eq.out&status=not.in.(sent,failed)&batch_id=in.(' + b.map(function (x) { return x.id; }).join(',') + ')&order=created_at.asc&limit=500').then(function (m) {
+        return b.map(function (x) {
+          var l = (m || []).filter(function (y) { return y.batch_id === x.id; }).map(mesajaCevir), c = x.channels || {};
+          return { id: x.id, kanal: KANAL_TUR[c.type] || 'posta', saat: saat(x.created_at), gun: gun(x.created_at), olusma: new Date(x.created_at).getTime(),
+            tek: String(x.name || '').indexOf('Tek e-posta') === 0, mesajlar: l, parmak: parmak(l) };
+        }).filter(function (x) { return x.mesajlar.length > 0; });
+      });
+    });
+  }
+  /* Onay: iş ortağının parti ayrıntısındaki açık dokunuşu. Eski uygulamanın yolu birebir: sahibin jetonuyla /approve-batch {batch_id}
+     (sunucu onay kaydını yazar, gönderimi metin özeti onay kaydıyla aynıysa yapar). Önce parti yeniden okunur: görülen metin değiştiyse istek 0. */
+  function partiOnayla(id, gorulen) {
+    var o = O && O.oku(); if (!o || !SAHIP) return Promise.resolve({ durum: 'giris_yok' });
+    if (!id || !gorulen) return Promise.resolve({ durum: 'dokunus_yok' });
+    return partiOku(SAHIP).then(function (l) {
+      var p = l.filter(function (x) { return x.id === id; })[0];
+      if (!p) return { durum: 'bulunamadi' };
+      if (p.parmak !== gorulen) return { durum: 'muhur_uyusmuyor' };
+      return fetch(O.URL + '/functions/v1/claude-proxy/approve-batch', { method: 'POST', body: JSON.stringify({ batch_id: id }),
+        headers: { Authorization: 'Bearer ' + o.token, apikey: O.ANON, 'Content-Type': 'application/json' } }).then(function (r) {
+        return r.text().then(function (t) {
+          var j = {}; try { j = t ? JSON.parse(t) : {}; } catch (e) { j = { error: t }; }
+          if (!r.ok) return { durum: 'hata', mesaj: j.error || ('HTTP ' + r.status) };
+          var b = j.batches || [];
+          if (!b.length) return { durum: 'gonderilmedi', mesaj: j.note || '' };
+          return { durum: 'gonderildi', sayi: b.reduce(function (a, x) { return a + (x.sent_count || x.sent || 0); }, 0), test: !!j.sandbox };
+        });
+      });
+    });
+  }
+  /* Reddet: eski uygulamanın İptal yolu (parti cancelled; satırlar silinmez, gönderim 0). Düzenle: ileti metni; onay sunucuda yeni özetle yeniden istenir. */
+  function partiReddet(id) { return SAHIP ? O.iste('batches?id=eq.' + id + '&owner_id=eq.' + SAHIP, { status: 'cancelled' }, 'PATCH') : Promise.reject(new Error('oturum yok')); }
+  function mesajDuzenle(id, konu, metin) {
+    var ham = konu ? 'Subject: ' + konu + '\n\n' + metin : metin;
+    return SAHIP ? O.iste('messages?id=eq.' + id + '&owner_id=eq.' + SAHIP, { content: ham }, 'PATCH') : Promise.reject(new Error('oturum yok'));
+  }
+
   function yukle() {
     var oturum = O && O.oku();
     if (!oturum) return Promise.resolve(null);
@@ -46,6 +101,7 @@
     return O.iste('owners?select=id,business_name,city,icp,package_summary,brand_color&auth_user_id=eq.' + oturum.uid).then(function (r) {
       var o = r && r[0];
       if (!o) return { oturum: oturum, owner: null, kisi: ilkAd(null, oturum), hatalar: hatalar };
+      SAHIP = o.id;
       var bugun = new Date(); bugun.setHours(0, 0, 0, 0); var b = bugun.toISOString();
       return Promise.all([
         guvenli('onay', O.iste('approvals?select=id,summary,payload,content_hash,subject_type,created_at,expires_at&status=eq.pending&subject_type=like.dis_eylem:*&order=created_at.desc&limit=100'), [], hatalar),
@@ -54,7 +110,8 @@
         guvenli('cevap', O.iste('messages?select=id,lead_id,content,created_at,read_at,leads!lead_id(business_name)&direction=eq.in&order=created_at.desc&limit=50'), [], hatalar),
         guvenli('sohbet', O.iste('chat_sessions?select=id,title,updated_at&order=updated_at.desc&limit=50'), [], hatalar),
         guvenli('sayac', O.iste('daily_counters?select=today_reached,today_replies'), [], hatalar),
-        guvenli('kanal', O.iste('channels?select=type,status,active'), [], hatalar)
+        guvenli('kanal', O.iste('channels?select=type,status,active'), [], hatalar),
+        guvenli('parti', partiOku(o.id), [], hatalar)
       ]).then(function (x) {
         var onay = x[0].filter(function (r) { return !r.expires_at || new Date(r.expires_at).getTime() > Date.now(); }).map(onayaCevir);
         var kararlar = x[1], musteri = x[2].map(adayaCevir), cevap = x[3].map(cevabaCevir), say = x[5][0] || {};
@@ -70,7 +127,7 @@
           /* Gmail: gerçek uygulamanın e-posta kanalı (channels.type='email', status 'connected', active) */
           eposta: x[6].some(function (c) { return c.type === 'email' && c.status === 'connected' && c.active !== false; }),
           owner: { id: o.id, ad: ad, harf: ad.charAt(0).toLocaleUpperCase('tr-TR'), renk: o.brand_color || '#20201F', tur: o.icp || '', ozet: o.package_summary || '', sehir: o.city || '' },
-          onay: onay, musteri: musteri, cevap: cevap,
+          onay: onay, musteri: musteri, cevap: cevap, parti: x[7],
           sohbet: x[4].map(function (s) { return { id: s.id, ad: s.title || 'Sohbet', onizleme: '', saat: gun(s.updated_at), okunmamis: 0, gercek: true }; }),
           gun: { onay: bugunOnay, hedef: bugunOnay + onay.length, seri: 0, cevaplanan: cevap.filter(function (c) { return c.okundu; }).length, kazanilan: kazanilan,
             ulasilan: say.today_reached || 0, cevapBugun: say.today_replies || 0 },
@@ -132,7 +189,7 @@
   }
 
   /* Aşama 1: kabuk sohbeti eski uygulamanın kullandığı sohbet ucuna bağlanır (aynı uç, jeton, gövde ve akış; yeni uç yok). Gövdede yalnız metin ve
-     sohbet kimliği (kişisel veri dış isteğe yazılmaz). Gönderim ve onay uçları bu katmandan çağrılmaz; dış ileti yalnız onay ekranındaki dokunuşla gider.
+     sohbet kimliği (kişisel veri dış isteğe yazılmaz). Sohbet gönderim/onay ucu çağırmaz; dış ileti yalnız partiOnayla'dan, onay ekranındaki dokunuşla gider.
      Olaylar: sohbet kimliği, metin parçası, araç başladı/bitti, hata, bitti. */
   var SOHBET_OLAY = { session_ready: 'oturum', text: 'metin', tool_use_start: 'arac', tool_result: 'arac_bitti', error: 'hata', cap_hit: 'sinir', done: 'bitti' };
   function sohbetOlay(blok, olay) {
@@ -173,5 +230,5 @@
     });
   }
 
-  window.RC_KABUK = { beyin: beyin, yukle: yukle, mesajlar: mesajlar, karar: karar, adayGuncelle: adayGuncelle, sohbet: sohbet, LEAD_DURUM: LEAD_DURUM, DURUM_LEAD: DURUM_LEAD };
+  window.RC_KABUK = { beyin: beyin, yukle: yukle, mesajlar: mesajlar, karar: karar, adayGuncelle: adayGuncelle, sohbet: sohbet, partiOku: function () { return SAHIP ? partiOku(SAHIP) : Promise.resolve([]); }, partiOnayla: partiOnayla, partiReddet: partiReddet, mesajDuzenle: mesajDuzenle, LEAD_DURUM: LEAD_DURUM, DURUM_LEAD: DURUM_LEAD };
 })();

@@ -34,8 +34,11 @@ export function sohbetIz(h, veri) {
   if (!gc) s.push('gercekCevap yok');
   if (!/RC_KABUK\.sohbet\(metin, k && k\.proxyOturum,/.test(gc)) s.push('gercekCevap proxy sohbetini çağırmıyor');
   const hazir = (gc.match(/metin: "(?!████ )[^"]+"/g) || []).length; if (hazir) s.push(`gerçek kipte hazır cevap ${hazir}`);
+  // aşama 2 (§EH2): tek izinli gönderim yeri veri katmanındaki partiOnayla (onay ekranındaki dokunuş); sohbet ve kabuk gönderim ucu çağırmaz
   const uc = /claude-proxy\/(approve-batch|owner\/manual-send|owner\/followup-now|reply|draft|onboard\/approve)/g;
-  const n = ((h + '\n' + veri).match(uc) || []).length; if (n) s.push(`istemci gönderim/onay ucu ${n}`);
+  const izinli = (veri.match(/function partiOnayla\([\s\S]*?\n  \}\n/) || [''])[0];
+  const n = ((h + '\n' + veri.replace(izinli, '')).match(uc) || []).length + Math.max(0, (izinli.match(uc) || []).length - 1);
+  if (n) s.push(`istemci gönderim/onay ucu ${n}`);
   if (!/fetch\(O\.URL \+ '\/functions\/v1\/claude-proxy\/chat'/.test(veri)) s.push('sohbet /chat ucuna gitmiyor');
   return s;
 }

@@ -1405,12 +1405,16 @@ const IS_TOHUM = {
   bos: {ad: "İşletme yok", harf: "+", renk: "#5B564F", tur: "", ozet: "", kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Merhaba. Önce bir iş kuralım ya da var olan işini bağlayalım."]},
   ornek: {ad: "Örnek İşletme", harf: "Ö", renk: "#5B564F", tur: "örnek", ozet: "örnek", kaynak: "", durum: "örnek", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [], yollar: GENEL_YOL, sabah: ["Örnek İşletme · örnek"], ornek: true}
 };
-const ORNEK = document.documentElement.getAttribute("data-oturum") === "ornek";   /* KİKS §EB: girişsiz /app, gerçek veri 0, her eylem girişi açar */
+const ORNEK = document.documentElement.getAttribute("data-oturum") === "ornek";
+const ORNEK_TASLAK = ad => `Merhaba,\n${ad} olarak size kısa bir önerimiz var. Gerçek sürümde bu cümleyi sitenden okuduğum teklifle yazarım.\n15 dakikalık bir görüşme uygun mu?`;
+/* KİKS §EH aşama 2 · §EB: örnek kipte onay görünümü örnek partiyle; gönderim düğmesi örnek işaretli, dokunuş girişi açar (dış istek 0) */
+const ORNEK_PARTI = ad => [{id: "ornek-p1", kanal: "posta", saat: "", gun: "", olusma: 0, tek: false, ornek: true, parmak: "ornek",
+  mesajlar: [1, 2, 3].map(n => ({id: "ornek-m" + n, kime: `Müşteri ${n} (örnek)`, tur: "örnek", ilce: "", konu: `${ad} ile tanışma`, metin: ORNEK_TASLAK(ad), neden: "örnek"}))}];   /* KİKS §EB: girişsiz /app, gerçek veri 0, her eylem girişi açar */
 const ACILIS_SAAT = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
 function isKur(id, t) {
   const sabah = t.sabah || [`${t.ad}: ${t.durum}.`];
   return {...t, id, odeyen: 0, yol: YOL_BILGI.id, ciktilar: [], db: {
-    onay: [], cevap: [], musteri: [],
+    onay: [], cevap: [], musteri: [], parti: t.ornek ? ORNEK_PARTI(t.ad) : [],
     sohbet: [{id: "k0", ad: "Sabah özeti", robot: true, onizleme: sabah[0], saat: "", okunmamis: 1}],
     mesaj: {k0: [{gun: "Bugün"}, ...sabah.map(metin => ({kim: "r", metin}))]},
     gun: {onay: 0, hedef: 2, seri: 0, cevaplanan: 0, kazanilan: 0},
@@ -1429,7 +1433,7 @@ function isGercek(k) {
   const is = isKur("is", {ad: o.ad, harf: o.harf, renk: o.renk, tur: o.tur, ozet: o.ozet, kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [{id: "focus", ad: "Focus", ozet: "Site bulunurluk adımları", bag: "/m/app/sistem/focus"}], yollar: GENEL_YOL, sabah});
   is.db.mesaj.k0 = is.db.mesaj.k0.filter(m => !m.kart); is.ciktilar = k.ciktilar.slice(); is.gercek = true; is.son_hareket = k.sonHareket; is.odeyen = k.gun.kazanilan;
   is.durum = `${k.musteri.length} müşteri · ${k.cevap.length} cevap`;
-  Object.assign(is.db, {onay: k.onay, cevap: k.cevap, musteri: k.musteri, gun: k.gun,
+  Object.assign(is.db, {onay: k.onay, cevap: k.cevap, musteri: k.musteri, gun: k.gun, parti: k.parti || [],
     kurulum: [{id: "u1", ad: "İşletme kaydı", tamam: true, oto: true, bilgi: YOL_BILGI.metin, nisan: nisanSatiri(), ipucu: ILK_IPUCU}, {id: "u2", ad: "Mesaj gidecek ilk liste", tamam: k.musteri.length > 0, oto: true}, {id: "u5", ad: "İlk taslağı onayla", tamam: k.ciktilar.some(c => c[2] === "tik"), oto: true}]});
   is.db.sohbet = [...is.db.sohbet, ...k.sohbet];
   return is;
@@ -1438,11 +1442,22 @@ function veriSifirla() { for (const k of Object.keys(VERI)) delete VERI[k]; for 
   VERI.bos.gercek = true; VERI.ornek.gercek = true;   /* gercek = patron ekranı (iç MONEY IN/örnek akış yok); örnek kayıt ayrıca ornek: true → "örnek" etiketi, "senin kayıtların" denmez */
   if (KAYIT && KAYIT.owner) VERI.is = isGercek(KAYIT); db = (VERI.is || VERI.bos).db; }
 veriSifirla();
-const KANAL = {wa: "WhatsApp", posta: "E-posta", site: "Site", magaza: "App Store"};
+const KANAL = {wa: "WhatsApp", posta: "E-posta", site: "Site", magaza: "App Store", ig: "Instagram"};
 const kopya = x => JSON.parse(JSON.stringify(x));
 const KARAR_YAZI = {karar_verilmis: "Bu taslağa zaten karar verilmiş.", suresi_doldu: "Bu taslağın onay süresi dolmuş.", muhur_uyusmuyor: "Taslak değişmiş; yeni onay gerekir.", bulunamadi: "Taslak bulunamadı.", giris_yok: "Bunu yalnız işletme sahibi yapabilir.", kapsam_disi: "Bu kayıt onay ekranında karara açık değil."};
 const api = {
   onaylar: async () => kopya(db.onay),
+  partiler: async () => kopya(db.parti || []),
+  /* §EH aşama 2: tek çağıran PartiDetay'ın "Onayla & gönder" dokunuşu; örnek kayıtta istek 0 */
+  partiOnayla: async ({p}) => {
+    if (p.ornek || ORNEK || !window.RC_KABUK || !RC_KABUK.partiOnayla) return {durum: "giris_yok"};
+    const s = await RC_KABUK.partiOnayla(p.id, p.parmak);
+    if (s.durum === "gonderildi") { db.parti = (db.parti || []).filter(x => x.id !== p.id); db.gun.onay++; const u5 = db.kurulum.find(x => x.id === "u5"); if (u5) u5.tamam = true; }
+    else if (s.durum === "muhur_uyusmuyor" || s.durum === "bulunamadi") db.parti = await RC_KABUK.partiOku();
+    return s;
+  },
+  partiReddet: async id => { await RC_KABUK.partiReddet(id); db.parti = (db.parti || []).filter(x => x.id !== id); },
+  mesajDuzenle: async ({m, metin}) => { await RC_KABUK.mesajDuzenle(m.id, m.konu, metin); db.parti = await RC_KABUK.partiOku(); },
   gun: async () => ({...db.gun}),
   isle: async ({id, tur}) => {
     const i = db.onay.findIndex(o => o.id === id); if (i < 0) return null;
@@ -1455,7 +1470,7 @@ const api = {
   geriAl: async id => { const g = db.gecmis[id]; if (!g || g.tur === "onay") return; db.onay.splice(Math.min(g.i, db.onay.length), 0, g.o); delete db.gecmis[id]; },
   taslakEkle: async () => { throw bagliDegil("taslakEkle"); },
   duzenle: async () => { throw bagliDegil("duzenle"); },
-  yenile: async () => { try { const k = await RC_KABUK.yukle(); if (k && k.owner) { KAYIT = k; const yeni = isGercek(k); Object.assign(db, {onay: yeni.db.onay, cevap: yeni.db.cevap, musteri: yeni.db.musteri, gun: yeni.db.gun, kurulum: yeni.db.kurulum}); } } catch (h) { console.warn("[kabuk] yenile: " + h.message); } },
+  yenile: async () => { try { const k = await RC_KABUK.yukle(); if (k && k.owner) { KAYIT = k; const yeni = isGercek(k); Object.assign(db, {onay: yeni.db.onay, cevap: yeni.db.cevap, musteri: yeni.db.musteri, gun: yeni.db.gun, kurulum: yeni.db.kurulum, parti: yeni.db.parti}); } } catch (h) { console.warn("[kabuk] yenile: " + h.message); } },
   cevaplar: async () => kopya(db.cevap),
   okundu: async id => { const c = db.cevap.find(x => x.id === id); if (c) c.okundu = true; if (c && !c.sayildi) { c.sayildi = true; db.gun.cevaplanan++; } },
   musteriler: async () => kopya(db.musteri),
@@ -1469,6 +1484,8 @@ const api = {
 };
 const qc = new QueryClient({defaultOptions: {queries: {staleTime: 60000, refetchOnWindowFocus: false, retry: 1}}});
 const useOnaylar = () => useQuery({queryKey: ["onay"], queryFn: api.onaylar});
+const TASLAK_ARAC = /^recla_(?:send_batch|send_email|send_reply|approve_batch)$/;
+const usePartiler = () => useQuery({queryKey: ["parti"], queryFn: api.partiler});
 const useGun = () => useQuery({queryKey: ["gun"], queryFn: api.gun});
 const useCevaplar = () => useQuery({queryKey: ["cevap"], queryFn: api.cevaplar});
 const useMusteriler = () => useQuery({queryKey: ["musteri"], queryFn: api.musteriler});
@@ -1514,8 +1531,8 @@ function Sayfa({baslik, sol, sag, yenile, kucuk, sinif, children, altKisim, menu
 }
 const GeriDugme = ({etiket}) => { const ui = useUI(); return h`<button className="nav-dugme geri" onClick=${() => ui.pop()} aria-label=${"Geri: " + etiket}><${Ik} ad="geri"/>${etiket}</button>`; };
 function BugunKart() {
-  const {data: g0} = useGun(); const {data: bekleyen} = useOnaylar(), {data: cev} = useCevaplar(); const ui = useUI(); const once = useRef(null);
-  const g = g0 && bekleyen && cev ? {...g0, hedef: g0.onay + bekleyen.length} : null;
+  const {data: g0} = useGun(); const {data: bekleyen} = useOnaylar(), {data: cev} = useCevaplar(), {data: partiler} = usePartiler(); const ui = useUI(); const once = useRef(null);
+  const g = g0 && bekleyen && cev ? {...g0, hedef: g0.onay + bekleyen.length + (partiler || []).length} : null;   /* onay bekleyen partiler de sayılır (§EH aşama 2) */
   useEffect(() => {
     if (!g) return;
     if (once.current != null && g.hedef && once.current < g.hedef && g.onay >= g.hedef) { ui.kutla(); ui.bildir(`Günlük hedef tamam · seri ${g.seri + 1} gün`, {yesil: true}); }
@@ -1638,9 +1655,62 @@ function TaslakDetay({o, bitir}) {
                <button className="dg birincil tam" onClick=${() => bitir("onay")}><${Ik} ad="tik"/>Onayla ve gönder</button>`}
   </div>`;
 }
+/* KİKS §EH aşama 2 · §EF4 · §ED1: parti kartı yalnız ayrıntıyı açar (kaydırma ya da kartta onay yok); gönderim yalnız ayrıntıdaki açık dokunuşla */
+function PartiKart({p}) {
+  const ui = useUI(), ilk = p.mesajlar[0];
+  const ac = () => ui.tabakaAc(h`<${PartiDetay} id=${p.id}/>`, "Taslak");
+  return h`<div className="taslak" data-parti=${p.id} onClick=${ac} role="button" tabIndex="0" onKeyDown=${e => e.key === "Enter" && ac()}>
+    <div className="taslak-ust"><b>${ilk.kime}${p.mesajlar.length > 1 ? ` +${p.mesajlar.length - 1}` : ""}</b>${p.ornek && h`<span className="etiket-t ornek-isaret" data-ornek="parti">örnek</span>`}<span className="kanal"><${Ik} ad=${p.kanal === "wa" ? "wa" : "posta"}/>${KANAL[p.kanal] || p.kanal}</span></div>
+    <div className="konu">${p.mesajlar.length} mesaj · ${KANAL[p.kanal] || p.kanal}${p.saat ? " · " + p.saat : ""}</div>
+    <div className="govde">${ilk.metin}</div>
+  </div>`;
+}
+function PartiDetay({id}) {
+  const ui = useUI(), q = useQueryClient(); const {data} = usePartiler();
+  const [duzen, setD] = useState(null), [metin, setM] = useState(""), [gidiyor, setG] = useState(false);
+  const p = data && data.find(x => x.id === id);
+  if (!p) return h`<div className="tabaka-ic"><span>${KARAR_YAZI.bulunamadi}</span></div>`;
+  const ornek = !!(p.ornek || ORNEK);
+  const tazele = () => { q.invalidateQueries({queryKey: ["parti"]}); q.invalidateQueries({queryKey: ["gun"]}); q.invalidateQueries({queryKey: ["kurulum"]}); };
+  const gonder = async () => {
+    if (ornek) { RC_OTURUM.girisAc(); return; }
+    if (duzen || gidiyor) return;
+    setG(true); haptik(14);
+    let s; try { s = await api.partiOnayla({p}); } catch (e) { s = {durum: "hata", mesaj: e && e.message || String(e)}; }
+    setG(false); tazele();
+    if (s.durum === "gonderildi") { ui.tabakaKapat(); setTimeout(() => ui.bildir(`Tamam. ${s.sayi} mesaj gönderildi.`, {yesil: true}), 700); }   /* sonuç, günlük hedef bildiriminden sonra kalır */
+    else ui.bildir(s.durum === "hata" ? `Hata: ${s.mesaj}` : KARAR_YAZI[s.durum] || `████ ${s.mesaj || s.durum}`);
+  };
+  const reddet = async () => {
+    if (ornek) { RC_OTURUM.girisAc(); return; }
+    if (!confirm("Bu parti iptal edilsin mi? Mesajlar gönderilmeyecek.")) return;
+    try { await api.partiReddet(p.id); ui.tabakaKapat(); ui.bildir("Parti iptal edildi."); } catch (e) { ui.bildir("İptal başarısız: " + (e && e.message || e)); }
+    tazele();
+  };
+  const kaydet = async m => {
+    if (!metin.trim()) { ui.bildir("Mesaj boş olamaz."); return; }
+    try { await api.mesajDuzenle({m, metin: metin.trim()}); ui.bildir("Mesaj güncellendi.", {yesil: true}); } catch (e) { ui.bildir("Kaydedilemedi: " + (e && e.message || e)); }
+    setD(null); tazele();
+  };
+  return h`<div className="tabaka-ic" data-parti-detay=${p.id}>
+    ${p.mesajlar.map(m => h`<div key=${m.id} className="parti-mesaj" style=${{display: "flex", flexDirection: "column", gap: 8, paddingBottom: 14, borderBottom: "0.5px solid var(--ayrac)"}}>
+      <div className="taslak-ust" style=${{fontSize: 15, color: "var(--etiket2)", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap"}}>Kime <b style=${{color: "var(--etiket)", fontSize: 17}}>${m.kime}</b>${(m.tur || m.ilce) && h`<span>${[m.tur, m.ilce].filter(Boolean).join(" · ")}</span>`}<span className="kanal"><${Ik} ad=${p.kanal === "wa" ? "wa" : "posta"}/>${KANAL[p.kanal] || p.kanal}</span></div>
+      ${m.konu && h`<div style=${{fontSize: 20, fontWeight: 700}}>${m.konu}</div>`}
+      ${duzen === m.id ? h`<textarea value=${metin} onInput=${e => setM(e.target.value)} aria-label="Mesaj metni" autoFocus></textarea>
+          <div style=${{display: "flex", gap: 8}}><button className="dg sade" onClick=${() => setD(null)}>Vazgeç</button><button className="dg birincil" onClick=${() => kaydet(m)}><${Ik} ad="tik"/>Kaydet</button></div>`
+        : h`<div style=${{fontSize: 17, lineHeight: 1.45, whiteSpace: "pre-line"}}>${m.metin}</div>
+          ${m.neden && h`<div className="neden"><img src=${ui.robot} alt=""/><span>Neden bu mesaj: ${m.neden}</span></div>`}
+          <div><button className="dg ikincil" onClick=${() => { if (ornek) { RC_OTURUM.girisAc(); return; } setM(m.metin); setD(m.id); }}><${Ik} ad="kalem"/>Düzenle</button></div>`}
+    </div>`)}
+    <div className="sonra"><${Ik} ad="kalkan"/><span>${ui.ayar.test ? "Test modu açık: onaylasan da gerçek alıcıya gitmez." : `Onaylayınca ${KANAL[p.kanal] || p.kanal} ile hemen gider. Cevap gelirse Cevaplar'a düşer, sana bildirim gelir.`}</span></div>
+    <div style=${{display: "flex", gap: 8}}><button className="dg sade" onClick=${reddet}>Reddet</button></div>
+    <button className="dg birincil tam" data-parti-gonder=${p.id} disabled=${!!duzen || gidiyor} onClick=${gonder}><${Ik} ad="tik"/>${gidiyor ? "Gönderiliyor…" : "Onayla & gönder"}${ornek && h`<span className="etiket-t ornek-isaret" data-ornek="parti">örnek</span>`}</button>
+  </div>`;
+}
 function OnayEkrani() {
-  const ui = useUI(), q = useQueryClient(); const {data, isLoading} = useOnaylar();
-  const yenile = async () => { await api.yenile(); await q.invalidateQueries({queryKey: ["onay"]}); haptik(); };
+  const ui = useUI(), q = useQueryClient(); const {data, isLoading} = useOnaylar(); const {data: partiler} = usePartiler();
+  const yenile = async () => { await api.yenile(); await q.invalidateQueries({queryKey: ["onay"]}); await q.invalidateQueries({queryKey: ["parti"]}); haptik(); };
+  const pSay = (partiler || []).length;
   return h`<${Sayfa} baslik="Onay" sol=${h`<${ReclaBag}/>`} menu=${true} yenile=${yenile}>
     <div className="icerik">
       <${BugunKart}/>
@@ -1648,11 +1718,13 @@ function OnayEkrani() {
       ${ui.ayar.test && h`<div className="bant"><${Ik} ad="kalkan"/><span><b>Test modu açık.</b> Onayladıkların gerçek alıcıya gitmez. Daha › Test modu.</span></div>`}
       <div className="grup">
         <div className="e-onay-not"><${Ik} ad="kilit"/><span>Geri dönüşü olmayan her iş (gönderim, yayın, ödeme) önce burada senin onayını bekler.</span></div>
-        <div className="grup-bas"><span>Bekleyen taslaklar</span><span>${data ? data.length : ""}</span></div>
+        ${pSay > 0 && h`<div className="grup-bas"><span>Onay bekleyenler</span><span>${pSay}</span></div>
+          <div style=${{display: "flex", flexDirection: "column", gap: 10}}>${partiler.map(p => h`<${PartiKart} key=${p.id} p=${p}/>`)}</div>`}
+        ${(!pSay || isLoading || (data && data.length > 0)) && h`<div className="grup-bas"><span>Bekleyen taslaklar</span><span>${data ? data.length : ""}</span></div>`}
         ${isLoading ? [0, 1].map(i => h`<div className="iskelet" key=${i}><i style=${{width: "45%"}}></i><i></i><i></i><i style=${{width: "60%"}}></i></div>`)
           : data.length ? h`<div style=${{display: "flex", flexDirection: "column", gap: 10}}>${data.map(o => h`<${TaslakKart} key=${o.id} o=${o}/>`)}</div>
                           <div className="ipucu">Sağa kaydır: onayla · sola kaydır: atla · aşağı çek: yenile</div>`
-          : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Hepsi temiz</b><span>Yeni taslak gelince burada göreceksin. Şimdi Recla'ya yeni bir iş ver.</span><button className="hap dolu-hap" onClick=${() => ui.git("sohbet")}>Sohbete git</button></div>`}
+          : pSay ? null : h`<div className="bos"><img src=${ui.robot} alt=""/><b>Hepsi temiz</b><span>Yeni taslak gelince burada göreceksin. Şimdi Recla'ya yeni bir iş ver.</span><button className="hap dolu-hap" onClick=${() => ui.git("sohbet")}>Sohbete git</button></div>`}
       </div>
     </div>
   <//>`;
@@ -1822,19 +1894,22 @@ function Konusma({id, ilk}) {
   /* Aşama 1: gerçek işletmede cevap sohbet ucundan akar; araç adımları panelde görünür; sohbet kimliği sohbette saklanır. */
   const gercekCevap = async metin => {
     const k = db.sohbet.find(x => x.id === id), a = IS.aktif && IS.aktif.sohbet === id ? IS.aktif : null, p = a ? panelAc(a, null) : null;
-    const m = {kim: "r", metin: ""}; let acik = false;
+    const m = {kim: "r", metin: ""}; let acik = false; const araclar = {}; let taslakArac = false;
     setHal("dusunuyor"); setYz(true);
     try {
       await RC_KABUK.sohbet(metin, k && k.proxyOturum, x => {
         if (x.tur === "oturum") { if (k) k.proxyOturum = x.id; }
         else if (x.tur === "metin") { if (!acik) { acik = true; setYz(false); setHal("bosta"); goster(m); } m.metin += x.parca; setEk(e => [...e]); }
-        else if (x.tur === "arac") { if (p) gorevEkle(p, x.id, aracEtiket(x.ad)); }
-        else if (x.tur === "arac_bitti") { if (p) gorevBit(p, x.id, x.hata); }
+        else if (x.tur === "arac") { araclar[x.id] = x.ad; if (p) gorevEkle(p, x.id, aracEtiket(x.ad)); }
+        else if (x.tur === "arac_bitti") { if (p) gorevBit(p, x.id, x.hata); if (!x.hata && TASLAK_ARAC.test(araclar[x.id] || "")) taslakArac = true; }
         else if (x.tur === "hata") goster({kim: "r", metin: "████ " + x.mesaj});
         else if (x.tur === "sinir") goster({kim: "r", metin: x.mesaj});
       }, a ? kes => { a.kes = kes; } : null);
     } catch (h) { if (!(h && h.name === "AbortError")) goster({kim: "r", metin: "████ " + (h && h.message || h)}); }
     finally { setYz(false); setHal("bosta"); }
+    /* §EH aşama 2 (4): taslak kuran araçtan sonra Onay'daki partiler yeniden okunur; kart kabuğun Onay görünümüne gider (eski uygulamaya geçiş 0) */
+    if (taslakArac) { await api.yenile(); q.invalidateQueries({queryKey: ["parti"]}); q.invalidateQueries({queryKey: ["onay"]}); const n = (db.parti || []).length;
+      if (n) goster({kim: "r", kart: {baslik: "Onay bekleyenler", alt: `${n} taslak`, dugmeler: [["Onay'ı aç", "git:onay", 1]]}}); }
   };
   const cevapla = async metin => {
     if (ui.is.gercek) { if (ui.is.ornek || !window.RC_KABUK || !RC_KABUK.sohbet) { RC_OTURUM.girisAc(); return; } await gercekCevap(metin); return; }   /* KİKS §EH1 · §EH4: gerçek kipte hazır cevap yok */
@@ -3024,7 +3099,7 @@ function cGenel(g) {
     tarama: [...[[g.site, "Site"], [g.magaza, "App Store"], [g.insta, "Instagram"], [g.google, "Google işletme"]].filter(x => x[0] && x[0].trim()).map(([v, k]) => [k + " · " + v.trim(), "Sayfa okunur: ne sattığın, fiyat, yorumlar. Örnek: gerçek tarama yapılmaz.", "örnek", "gerçek sürümde"]),
       ["Kitle ve benzerleri", "Yorumlardan ve benzer işlerden müşteri tipi çıkarılır.", "örnek", "gerçek sürümde"]],
     ozet: [["Ne satıyorsun", "████ · örnek: tarama yapılmaz; gerçek sürümde bağladığın sayfadan okunur.", "kayıtta yok", "ölçülmedi"], ["Kime", "████ · yorumlardan ve benzer işlerden çıkarılır.", "kayıtta yok", "ölçülmedi"], ["MONEY IN", "████ · özet onaylanınca ilk müşteri tipi seçilir.", "kayıtta yok", "ölçülmedi"], ["İlk hedef", "İlk ödeyen iş ortağı.", "örnek", "örnek · kaynak izi yok"]],
-    taslak: [1, 2, 3].map(n => [`Müşteri ${n} (örnek)`, "posta", `${ad} ile tanışma`, `Merhaba,\n${ad} olarak size kısa bir önerimiz var. Gerçek sürümde bu cümleyi sitenden okuduğum teklifle yazarım.\n15 dakikalık bir görüşme uygun mu?`])};
+    taslak: [1, 2, 3].map(n => [`Müşteri ${n} (örnek)`, "posta", `${ad} ile tanışma`, ORNEK_TASLAK(ad)])};
 }
 function KarsilamaC({bitir, kapat, bGec, adim0}) {
   const ui = useUI(); const a0 = adim0 || 0;
