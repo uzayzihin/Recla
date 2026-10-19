@@ -1831,6 +1831,7 @@ function Konusma({id, ilk}) {
         else if (x.tur === "arac") { if (p) gorevEkle(p, x.id, aracEtiket(x.ad)); }
         else if (x.tur === "arac_bitti") { if (p) gorevBit(p, x.id, x.hata); }
         else if (x.tur === "hata") goster({kim: "r", metin: "████ " + x.mesaj});
+        else if (x.tur === "sinir") goster({kim: "r", metin: x.mesaj});
       }, a ? kes => { a.kes = kes; } : null);
     } catch (h) { if (!(h && h.name === "AbortError")) goster({kim: "r", metin: "████ " + (h && h.message || h)}); }
     finally { setYz(false); setHal("bosta"); }

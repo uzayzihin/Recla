@@ -16,10 +16,15 @@ import vm from 'node:vm';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
-const KABUK = 'app/index.html', VERI = 'assets/app-kabuk-veri.js', OTURUM = 'assets/app-oturum.js';
+const KABUK = 'app/index.html', VERI = 'assets/app-kabuk-veri.js', OTURUM = 'assets/app-oturum.js', PROXY = 'supabase/functions/claude-proxy/index.ts';
+// sunucunun gerçek sınır cevapları (denetçi #207: alan adları sunucudan okunur, testte uydurma alan yok)
+const GUNLUK_TAVAN_MESAJI = JSON.parse(oku(PROXY).match(/const GUNLUK_TAVAN_MESAJI =\s*("[^"]+")/)[1]);
+const SOHBET_TAVAN_MESAJI = JSON.parse(oku(PROXY).match(/send\("cap_hit", \{[\s\S]*?message_user: ("[^"]+")/)[1]);
 
 export function sohbetIz(h, veri) {
   const s = [];
+  if (!/else if \(x\.tur === "sinir"\) goster\(\{kim: "r", metin: x\.mesaj\}\);/.test(h)) s.push('sunucunun sınır mesajı (message_user) gösterilmiyor');
+  if (!/message_user/.test(veri)) s.push('veri katmanı message_user okumuyor');
   if (/SOHBET_BAGLI_DEGIL|robota henüz bağlı değil/.test(h)) s.push('gerçek kipte "bağlı değil" cevabı');
   if (/Uygulamada aç|Uygulamada sürer/.test(h)) s.push('"Uygulamada aç" kartı');
   if (/ey === "uygulama"/.test(h)) s.push('sohbetten eski uygulamaya geçiş');
@@ -99,9 +104,20 @@ test('EH5 · aşama 1 gönderim 0 (istemci): akışta gönderim/onay araç olayl
   const olay = []; await R.sohbet('şu müşteriye mail at', null, (x) => olay.push(x));
   assert.equal(istek.length, 1, 'istemci yalnız /chat çağırır');
   assert.ok(istek.every((x) => /\/claude-proxy\/chat$/.test(x.url)));
-  const h1 = ortam(() => sse([], { ok: false, status: 429, govdeMetin: JSON.stringify({ error: 'daily_cap_hit', message: 'Günlük sınır' }) }));
+  // 429 gövdesi sunucudaki dailyCapBody alanlarıyla: kullanıcıya message_user gider (eski uygulama da onu gösterir), kod adı gitmez
+  const govde429 = { error: 'daily_cap_hit', cap_kind: 'daily', cap_usd: 5, plan: 'free', spent_usd: 5.01, message_user: GUNLUK_TAVAN_MESAJI, cta: { label: 'Bugünkü işleri gör', route: '/raporlar' } };
+  const h1 = ortam(() => sse([], { ok: false, status: 429, govdeMetin: JSON.stringify(govde429) }));
   const o1 = []; await h1.R.sohbet('x', null, (x) => o1.push(x));
-  assert.deepEqual(J(o1), [{ tur: 'hata', mesaj: 'HTTP 429 · Günlük sınır' }]);
+  assert.deepEqual(J(o1), [{ tur: 'sinir', mesaj: GUNLUK_TAVAN_MESAJI }]);
+  const capAkis = blok('text', { delta: 'Araştırdım.' }) + blok('cap_hit', { kind: 'chat', cap_usd: 1, spent_usd: 1.2, message_user: SOHBET_TAVAN_MESAJI, cta: { label: 'Yeni sohbet aç', action: 'new_chat' } });
+  const h4 = ortam(() => sse([capAkis]));
+  const o4 = []; await h4.R.sohbet('x', null, (x) => o4.push(x));
+  assert.deepEqual(J(o4.filter((x) => x.tur !== 'metin')), [{ tur: 'sinir', mesaj: SOHBET_TAVAN_MESAJI }]);
+  assert.ok(!JSON.stringify(o1.concat(o4)).includes('cap_hit'), 'ekrana kod adı (daily_cap_hit · cap_hit) gitmemeli');
+  // message_user taşımayan hata: kod ve durum ████ ile görünür (uydurma metin yok)
+  const h5 = ortam(() => sse([], { ok: false, status: 500, govdeMetin: JSON.stringify({ error: 'internal' }) }));
+  const o5 = []; await h5.R.sohbet('x', null, (x) => o5.push(x));
+  assert.deepEqual(J(o5), [{ tur: 'hata', mesaj: 'HTTP 500 · internal' }]);
   const h2 = ortam(() => sse([blok('error', { message: 'owner not found' })]));
   const o2 = []; await h2.R.sohbet('x', null, (x) => o2.push(x));
   assert.deepEqual(J(o2), [{ tur: 'hata', mesaj: 'owner not found' }]);

@@ -134,7 +134,7 @@
   /* Aşama 1: kabuk sohbeti eski uygulamanın kullandığı sohbet ucuna bağlanır (aynı uç, jeton, gövde ve akış; yeni uç yok). Gövdede yalnız metin ve
      sohbet kimliği (kişisel veri dış isteğe yazılmaz). Gönderim ve onay uçları bu katmandan çağrılmaz; dış ileti yalnız onay ekranındaki dokunuşla gider.
      Olaylar: sohbet kimliği, metin parçası, araç başladı/bitti, hata, bitti. */
-  var SOHBET_OLAY = { session_ready: 'oturum', text: 'metin', tool_use_start: 'arac', tool_result: 'arac_bitti', error: 'hata', cap_hit: 'hata', done: 'bitti' };
+  var SOHBET_OLAY = { session_ready: 'oturum', text: 'metin', tool_use_start: 'arac', tool_result: 'arac_bitti', error: 'hata', cap_hit: 'sinir', done: 'bitti' };
   function sohbetOlay(blok, olay) {
     var tur = '', veri = '';
     blok.split('\n').forEach(function (s) { if (s.indexOf('event: ') === 0) tur = s.slice(7).trim(); else if (s.indexOf('data: ') === 0) veri += s.slice(6); });
@@ -145,6 +145,7 @@
     else if (t === 'arac') olay({ tur: t, id: d.id, ad: d.name });
     else if (t === 'arac_bitti') olay({ tur: t, id: d.id, hata: !!d.is_error });
     else if (t === 'hata') olay({ tur: t, mesaj: String(d.message || d.error || tur) });
+    else if (t === 'sinir') olay(d.message_user ? { tur: t, mesaj: String(d.message_user) } : { tur: 'hata', mesaj: String(d.message || d.error || tur) });
     else olay({ tur: t });
   }
   function sohbet(metin, oturumId, olay, kesKaydet) {
@@ -157,7 +158,7 @@
       headers: { Authorization: 'Bearer ' + o.token, apikey: O.ANON, 'Content-Type': 'application/json', Accept: 'text/event-stream' }
     }).then(function (r) {
       var yeni = r.headers && r.headers.get && r.headers.get('x-recla-session-id'); if (yeni) olay({ tur: 'oturum', id: yeni });
-      if (!r.ok) return r.text().then(function (t) { var m = t; try { var j = JSON.parse(t); m = j.message || j.error || t; } catch (e) {} olay({ tur: 'hata', mesaj: 'HTTP ' + r.status + ' · ' + String(m).slice(0, 200) }); });
+      if (!r.ok) return r.text().then(function (t) { var m = t, j = null; try { j = JSON.parse(t); m = j.message || j.error || t; } catch (e) {} if (j && j.message_user) olay({ tur: 'sinir', mesaj: String(j.message_user) }); else olay({ tur: 'hata', mesaj: 'HTTP ' + r.status + ' · ' + String(m).slice(0, 200) }); });
       if (!r.body || !r.body.getReader) { olay({ tur: 'hata', mesaj: 'akış yok' }); return; }
       var ok = r.body.getReader(), dec = new TextDecoder(), tampon = '';
       function adim() {
