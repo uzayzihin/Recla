@@ -12,7 +12,7 @@ import path from 'node:path';
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
 
-const TERIM = /(?<![\p{L}\p{N}_$.@/|-])((?:[Aa]day|[Ll]ead|[Ss]egment|SEGMENT|[Üü]rün|[Pp]rototip|[Uu]laşım|[Öö]dev|[Uu]psell)[\p{L}']*|[Bb]üyütme(?![\p{L}])|[Yy]ol bulma)(?![\p{L}\p{N}_$(.\[?])/gu;
+const TERIM = /(?<![\p{L}\p{N}_$.@/|-])((?:[Aa]day|[Ll]ead|[Ss]egment|SEGMENT|[Üü]rün|[Pp]rototip|[Uu]laşım|[Öö]dev|[Uu]psell)[\p{L}']*|[Bb]üyütme(?![\p{L}])|[Yy]ol bulma)(?![\p{L}\p{N}_$])/gu;   // cümle sonu . ? ( sonrası da terim (denetçi #202); kod biçimi kodMu'da
 // kamu_kart.py FIYAT deseninin para kısmı. Kabukta yüzde kalıbı (CSS genişliği "40%") ve "$1" geri başvurusu fiyat değildir → dışarıda.
 const FIYAT = /\d[\d.,]*\s*(?:\$|₺|€|£|tl\b|usd\b|dolar|lira|euro)|[₺€£]\s*\d|\$\s*\d[\d.,]*\d|(?:binlerce|milyon|milyar|çeyrek milyon)\s+(?:dolar|lira|\$)/giu;
 // görünür olmayan: stil blokları · JSON-LD · yorumlar · keywords meta · sınıf adları · dosya yolları
@@ -33,6 +33,7 @@ export const SM_BEKLIYOR = [
   ['Ürün/menü/fiyat seviyesi', 'iş ortağının ürünü (araştırma istemi): karşılığı yok'],
   ['"Prototip: akış ve renk"', 'yalnız çerçeve/karşılaştırma kipinde görünen ayar'],
   ['satiraKaydir("Prototip: akış ve renk")', 'aynı ayarın kaydırma çağrısı'],
+  ['eli bağlı Gmail. PCS Yazılım ürünü." />', 'paylaşım açıklaması (og): Y1 metni SM sürecinde (#203 Y1-B3)'],
   ['"Örn: Aylık 4.500₺ / Tek seferlik 25.000₺"', 'iş ortağının kendi fiyat örneği (satış DNA formu yer tutucusu), Recla fiyatı değil'],
   ['para: "Aylık paket · işletme başına 1.500 ₺"', 'karşılama iş fikri: iş ortağının teklif fiyatı'],
   ['para: "Ayda 12 gönderi · 4.000 ₺"', 'karşılama iş fikri: iş ortağının teklif fiyatı'],
@@ -52,6 +53,7 @@ function gorunurAralik(h) {
 }
 function kodMu(h, a, b, w) {
   const once = h.slice(Math.max(0, a - 14), a), sonra = h.slice(b, b + 3);
+  if (/^\(|^\.[\p{L}_$]|^\[|^\?\./u.test(sonra)) return true;                                   // bitişik çağrı · özellik · dizin · ?.
   if (/^\s*:/.test(sonra) && /[{,]\s*$/.test(once)) return true;                                   // nesne anahtarı
   if (/(?:const|let|var|function)\s+$|[(,]\s*$/.test(once) && /^\s*[,)=]/.test(sonra)) return true; // değişken/parametre
   if (/[A-Z_]/.test(w.slice(1))) return true;                                                         // camelCase / ALT_CIZGI
@@ -89,9 +91,13 @@ test('EC2 kırmızı: «Adaylar» RET · «Müşteriler» GEÇER · lead / segme
   assert.ok(h.includes('<span>Müşteriler</span>'));
   assert.equal(kok('Müşteriler'), 0);
   for (const x of ['Adaylar', 'Lead ara', 'Yeni segment', 'Ürün kataloğu', 'Ayda 1.500 ₺', 'Prototip', 'Ulaşım', 'Upsell', 'yol bulma']) assert.ok(kok(x) >= 1, `${x} yakalanmadı`);
+  // denetçi #202: cümle sonu noktalamasıyla biten terim (mutant 11/11)
+  const NOKTALI = ['aday.', 'lead?', 'Hangi lead?', 'en sıcak lead.', 'segment,', 'ürün:', 'aday)', 'lead!', '«aday»', 'lead (yeni)', 'Prototip.'];
+  assert.equal(NOKTALI.length, 11);
+  for (const x of NOKTALI) assert.ok(kok(x) >= 1, `${x} yakalanmadı`);
   assert.ok(kabukSuz(h.replace('Recla\'dan müşteri iste', 'Recla\'dan aday iste')).ret.length >= 1, 'aria-label içindeki aday yakalanmadı');
   // kod adları yanlış alarm vermez
-  assert.equal(kabukSuz('<script>const lead = 1; x.lead; adayGuncelle(); f(lead, 2); y = {aday: 1}; z("ekle-aday")</script>').ret.length, 0);
+  assert.equal(kabukSuz('<script>const lead = 1; x.lead; adayGuncelle(); f(lead, 2); y = {aday: 1}; z("ekle-aday"); lead.id; lead(1); leads[0]; m?.lead?.ad</script>').ret.length, 0);
 });
 
 test('EC3 · ilk adım komutu segment/lead istemez; nişanı Recla alır, adım yalnız başlatır', () => {
