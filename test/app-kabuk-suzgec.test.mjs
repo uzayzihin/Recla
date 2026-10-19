@@ -45,7 +45,6 @@ export const SM_BEKLIYOR = [
   ['Ürün/menü/fiyat seviyesi', 'iş ortağının ürünü (araştırma istemi): karşılığı yok'],
   ['"Prototip: akış ve renk"', 'yalnız çerçeve/karşılaştırma kipinde görünen ayar'],
   ['satiraKaydir("Prototip: akış ve renk")', 'aynı ayarın kaydırma çağrısı'],
-  ['eli bağlı Gmail. PCS Yazılım ürünü." />', 'paylaşım açıklaması (og): Y1 metni SM sürecinde (#203 Y1-B3)'],
   ['"Örn: Aylık 4.500₺ / Tek seferlik 25.000₺"', 'iş ortağının kendi fiyat örneği (satış DNA formu yer tutucusu), Recla fiyatı değil'],
   ['para: "Aylık paket · işletme başına 1.500 ₺"', 'karşılama iş fikri: iş ortağının teklif fiyatı'],
   ['para: "Ayda 12 gönderi · 4.000 ₺"', 'karşılama iş fikri: iş ortağının teklif fiyatı'],
