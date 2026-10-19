@@ -7103,8 +7103,9 @@ async function showCustomersSheet(opts){
         const resp = await fetch(uc, {
           method: 'POST',
           headers: basliklar,
-          // §EK: ekranda görülen metnin mührü + açık gönder eylemi; sunucu mühür tutmazsa göndermez.
-          body: JSON.stringify({ lead_id: lead.id, content: gidecek, channel, eylem: 'gonder', muhur: await rcMetinMuhru(gidecek) }),
+          // §EK: yazılan gövde + ekranda görülen TAM metnin mührü + açık gönder eylemi. Sunucu gönderilecek metni
+          // kendisi kurar, mührünü bununla karşılaştırır; tutmazsa göndermez.
+          body: JSON.stringify({ lead_id: lead.id, content, channel, eylem: 'gonder', muhur: await rcMetinMuhru(gidecek) }),
         });
         const data = await resp.json();
         if (!resp.ok || data?.error) {

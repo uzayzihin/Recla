@@ -161,12 +161,6 @@ export function onayliEpostaAc(icerik, compliance, token) {
   return { gecer: true, konu, govde: govde.replace(RET_YER_TUTUCU, retLinki(compliance, token)) };
 }
 
-/** Metin onaya hazır mı (gönderimde açılabilir mi)? Ret anahtarı olmadan biçimi sınar. */
-export function onayaHazirMi(icerik, compliance) {
-  const r = onayliEpostaAc(icerik, compliance, "-");
-  return r.gecer ? { gecer: true } : r;
-}
-
 /** Gövdeye imzayı ekler (zaten varsa tekrar etmez). */
 export function govdeyeImzaEkle(govde, compliance, token) {
   const blok = imzaBlogu(compliance, token);

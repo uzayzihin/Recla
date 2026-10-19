@@ -94,7 +94,6 @@ import {
   tekGozlemKapisi,
   yerTutuculariDoldur,
   onayaHazirEposta,
-  onayaHazirMi,
   onayliEpostaAc,
 } from "./uyum.js";
 
@@ -6689,15 +6688,16 @@ Deno.serve(async (req) => {
         if (!metin) return err("yasal kimlik (Ayarlar → Uyum) yok — e-posta gönderilemez", 400);
         return json({ metin });
       }
-      // ⛔ §EK — dokunuş tam ekranda görülen metni gönderir: ekranın mührü bu metnin mührüyle aynı olmalı,
-      // açık "gönder" eylemi olmalı. Değilse taslak da açılmaz, gönderim 0.
-      const elleKapi = elleGonderimKapisi({ eylem: body?.eylem, muhur: body?.muhur }, await metinMuhru(content));
+      // ⛔ §EK · §EP — GÖNDERİLECEK metni sunucu kendisi kurar (e-postada önekli konu + yazılan gövde + yasal imza +
+      // ret yer tutucusu; öteki kanallarda yazılan gövde) ve mührünü hesaplar. Ekranın gösterdiği metnin mührü bununla
+      // aynı olmalı, açık "gönder" eylemi olmalı. Mühür istekteki metinden hesaplanmaz (kendine dayalı olurdu).
+      // Değilse taslak da açılmaz, gönderim 0.
+      const gidecekMetin = reqChannel === "email"
+        ? onayaHazirEposta(`${lead.business_name ?? "İşletme"} — mesaj`, content, elleUyum)
+        : content;
+      if (!gidecekMetin) return err("gönderilmedi — yasal kimlik (Ayarlar → Uyum) yok, e-posta gönderilemez", 400);
+      const elleKapi = elleGonderimKapisi({ eylem: body?.eylem, muhur: body?.muhur }, await metinMuhru(gidecekMetin));
       if (!elleKapi.gecer) return err(`gönderilmedi — ${elleKapi.sebep} (ekranda görülen metin + Gönder dokunuşu gerekir)`, elleKapi.durum);
-      // ⛔ §EP — e-posta metni onaya hazır olmalı: önekli konu + gövde + yasal ek (ret yer tutucusu) ekranda görüldüğü gibi.
-      if (reqChannel === "email") {
-        const hazir = onayaHazirMi(content, elleUyum);
-        if (!hazir.gecer) return err(`gönderilmedi — ${(hazir as any).sebep} (yasal imza ve ret bağlantısı onay penceresinde görünmeli)`, 400);
-      }
 
       // Mini batch oluştur (sadece audit + dispatcher tutarlılığı için)
       const { data: batch, error: batchErr } = await admin.from("batches").insert({
@@ -6712,7 +6712,7 @@ Deno.serve(async (req) => {
       await admin.from("messages").insert({
         owner_id: o.id, system_id: sysId, lead_id: lead.id,
         batch_id: batch.id, channel_id: channel.id,
-        direction: "out", content, status: "drafted", meta: { elle: true },
+        direction: "out", content: gidecekMetin, status: "drafted", meta: { elle: true },
       });
       // ⛔ ONAY KAYDI (0108) — sahibin kendi yazıp dokunduğu ileti: kayıt sahibin oturumuyla approvals'a.
       const { data: elleKarar, error: elleKararErr } = await userClient.rpc("parti_onay_ver", { p_batch_id: batch.id });

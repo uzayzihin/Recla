@@ -65,7 +65,7 @@ function elleGonderim(vt, gmail, { kararVer = (id) => onayVer(vt.tablolar, id), 
     yoneticiIstemci: () => vt.admin, json: (o) => ({ durum: 200, govde: o }), err: (m, c = 400) => ({ durum: c, hata: m }),
     dispatchEmailBatch: d.email, dispatchInstagramBatch: d.ig, dispatchBatchById: d.byId, onayAlani: (u) => ({ approved_by: u }),
     elleGonderimKapisi: OK.elleGonderimKapisi, metinMuhru: OK.metinMuhru,
-    uyumKaydiniAl: async () => ({ ...UYUM }), onayaHazirEposta: U.onayaHazirEposta, onayaHazirMi: U.onayaHazirMi,
+    uyumKaydiniAl: async () => ({ ...UYUM }), onayaHazirEposta: U.onayaHazirEposta,
   });
 }
 
@@ -184,7 +184,8 @@ test("Onay ekranı: onay kaydı yazılamazsa dağıtım 0 (kayıt kanıttır, d�
 // ── KİKS §EK · elle gönderim: görülen metin + açık dokunuş + onay kaydı ──
 const ELLE_GOVDE = "Merhaba, Perşembe 14:00'te uygun musunuz?";
 const ELLE = U.onayaHazirEposta(`${LEAD.business_name} — mesaj`, ELLE_GOVDE, UYUM); // onay penceresinin gösterdiği tam metin
-const elleIstek = async (ek = {}) => ({ lead_id: "L1", content: ELLE, channel: "email", eylem: "gonder", muhur: await OK.metinMuhru(ELLE), ...ek });
+// İstemci yazdığı gövdeyi + ekranda gösterdiği TAM metnin mührünü yollar; gönderilecek metni sunucu kurar.
+const elleIstek = async (ek = {}) => ({ lead_id: "L1", content: ELLE_GOVDE, channel: "email", eylem: "gonder", muhur: await OK.metinMuhru(ELLE), ...ek });
 
 test("§EK YEŞİL · görülen metin + Gönder dokunuşu → gönderim 1 + onay kaydı (kim · zaman · özet)", async () => {
   const gmail = sahteGmail();
@@ -326,12 +327,32 @@ test("§EP3 · taslak yazan yollar yasal eki onaydan ÖNCE koyar (tek e-posta ·
   assert.equal(r.govde.metin, ELLE);
   assert.equal(vt.kayit.yazim.length, 0);
   assert.equal(gmail.giden.length, 0);
-  // Elle gönderimde ekranda görülen metin yasal eksizse (önizleme atlanmış) → 0.
-  const govdeSadece = `Subject: ${U.konuyaOnekEkle("X")}\n\n${ELLE_GOVDE}`;
-  const r2 = await elleGonderim(vt, gmail)("Bearer t", { lead_id: "L1", content: govdeSadece, channel: "email", eylem: "gonder", muhur: await OK.metinMuhru(govdeSadece) });
-  assert.equal(r2.durum, 400);
-  assert.match(r2.hata, /yasal_ek_yok/);
+  assert.equal(r.govde.metin, U.onayaHazirEposta(`${LEAD.business_name} — mesaj`, ELLE_GOVDE, UYUM));
+});
+
+test("§EP4 KIRMIZI (X1) · ekranda yasal imza + ret bağlantısı yoktu (imzasız metin mühürlendi) → elle gönderim 0", async () => {
+  for (const gorulen of [`Subject: ${U.konuyaOnekEkle(`${LEAD.business_name} — mesaj`)}\n\n${ELLE_GOVDE}`,   // imza + ret yok
+    ELLE.replace(/\nListeden çıkmak için: [^\n]*$/, ""),                                                    // ret satırı yok
+    ELLE.replace(U.RET_YER_TUTUCU, "https://recla.app/ret?t=sabit")]) {                                    // yer tutucu yerine bağlantı
+    const gmail = sahteGmail();
+    const vt = tazeVt();
+    const r = await elleGonderim(vt, gmail)("Bearer t", await elleIstek({ muhur: await OK.metinMuhru(gorulen) }));
+    assert.equal(r.durum, 409, gorulen.slice(-60));
+    assert.match(r.hata, /muhur_uyusmuyor/);
+    assert.equal(gmail.giden.length, 0);
+    assert.equal(vt.kayit.yazim.length, 0);
+  }
+});
+
+test("§EK KIRMIZI · mühür kendine dayalı değil: istemci gönderilecek metni dayatamaz (tam metni content diye yollasa da) → 0", async () => {
+  const gmail = sahteGmail();
+  const vt = tazeVt();
+  const r = await elleGonderim(vt, gmail)("Bearer t", await elleIstek({ content: ELLE, muhur: await OK.metinMuhru(ELLE) }));
+  assert.equal(r.durum, 409, JSON.stringify(r));
   assert.equal(gmail.giden.length, 0);
+  const g = blokCikar(INDEX, 'if (path === "owner" && segments[1] === "manual-send") {').govde;
+  assert.match(g, /elleGonderimKapisi\(\{ eylem: body\?\.eylem, muhur: body\?\.muhur \}, await metinMuhru\(gidecekMetin\)\)/, "mühür sunucunun kurduğu metinden hesaplanmıyor");
+  assert.match(g, /content: gidecekMetin, status: "drafted"/, "kaydedilen metin sunucunun kurduğu metin değil");
 });
 
 test("§EP · sabit ret yer tutucusu şablon artığı sayılmaz; başka köşeli parantez yine yakalanır", () => {
@@ -359,7 +380,7 @@ test("§EK · lead ekranı (/app/uygulama) gönderirken açık eylem + metnin m�
   const tik = app.slice(i, app.indexOf("eylem: 'gonder'", i) + 200);
   assert.match(tik, /onizleme: true/, "e-postada önce tam metin istenmiyor");
   assert.match(tik, /confirm\([^\n]*\$\{gidecek\}/, "onay penceresi tam metni göstermiyor");
-  assert.match(tik, /body: JSON\.stringify\(\{ lead_id: lead\.id, content: gidecek, channel, eylem: 'gonder', muhur: await rcMetinMuhru\(gidecek\) \}\)/);
+  assert.match(tik, /body: JSON\.stringify\(\{ lead_id: lead\.id, content, channel, eylem: 'gonder', muhur: await rcMetinMuhru\(gidecek\) \}\)/);
   const tanim = app.match(/const rcMetinMuhru = (async \(metin\) => [^\n]+);\n/);
   assert.ok(tanim, "rcMetinMuhru tanımı yok");
   const ekranMuhru = new Function("crypto", "TextEncoder", `return ${tanim[1]};`)(globalThis.crypto, TextEncoder);
