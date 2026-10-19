@@ -51,11 +51,14 @@ function gorunurAralik(h) {
   for (const k of KOD_SATIR) { const i = h.indexOf(k); if (i >= 0) maske.fill(1, i, h.indexOf('\n', i)); }
   return maske;
 }
+// Parametre yalnız çağrı listesinde: "f(" ile terim arasında yalnız ad · nokta · boşluk · virgül. Dizge ya da metin içindeki virgüllü liste
+// ("Sohbet, aday, sistem") ve parantez ("(aday)") koddan sayılmaz (denetçi #202 r2).
+const parametreMi = (h, a) => /[\w$]\([\w$.\s,]*$/.test(h.slice(Math.max(0, a - 80), a));
 function kodMu(h, a, b, w) {
   const once = h.slice(Math.max(0, a - 14), a), sonra = h.slice(b, b + 3);
-  if (/^\(|^\.[\p{L}_$]|^\[|^\?\./u.test(sonra)) return true;                                   // bitişik çağrı · özellik · dizin · ?.
+  if (/^\(|^\.[\p{Ll}_$]|^\[|^\?\./u.test(sonra)) return true;                                  // bitişik çağrı · özellik (küçük harfle) · dizin · ?.
   if (/^\s*:/.test(sonra) && /[{,]\s*$/.test(once)) return true;                                   // nesne anahtarı
-  if (/(?:const|let|var|function)\s+$|[(,]\s*$/.test(once) && /^\s*[,)=]/.test(sonra)) return true; // değişken/parametre
+  if ((/(?:const|let|var|function)\s+$/.test(once) || parametreMi(h, a)) && /^\s*[,)=]/.test(sonra)) return true; // değişken/parametre
   if (/[A-Z_]/.test(w.slice(1))) return true;                                                         // camelCase / ALT_CIZGI
   const q = h.slice(Math.max(0, a - 40), a).match(/["'`]([a-z0-9_-]*)$/), r = h.slice(b, b + 40).match(/^([a-z0-9_-]*)["'`]/);
   return !!(q && r && /^[a-z0-9_-]+$/.test(q[1] + w + r[1]));                                       // salt-ad dizge ("ekle-aday")
@@ -96,6 +99,13 @@ test('EC2 kırmızı: «Adaylar» RET · «Müşteriler» GEÇER · lead / segme
   assert.equal(NOKTALI.length, 11);
   for (const x of NOKTALI) assert.ok(kok(x) >= 1, `${x} yakalanmadı`);
   assert.ok(kabukSuz(h.replace('Recla\'dan müşteri iste', 'Recla\'dan aday iste')).ret.length >= 1, 'aria-label içindeki aday yakalanmadı');
+  // denetçi #202 r2: virgüllü liste · parantez · dizge içi liste · büyük harfle başlayan "nokta + sözcük" metindir (mutant 9/9)
+  for (const x of ['Sohbet, aday, sistem', '(aday)', '<p>Bugün: müşteri, lead, mesaj</p>', 'lead.Sayılarla', 'lead', 'Hangi aday?', 'lead = yeni']) assert.ok(kok(x) >= 1, `${x} yakalanmadı`);
+  const yer = 'placeholder="Sohbet, müşteri, sistem, ekran"', istem = '{cmd: "/musteri", label: "Müşteri ara", prompt: "Müşteri bul"}';
+  assert.ok(h.includes(yer) && h.includes(istem));
+  assert.ok(kabukSuz(h.replace(yer, 'placeholder="Sohbet, aday, sistem, ekran"')).ret.length >= 1, 'yer tutucu virgüllü liste yakalanmadı');
+  assert.ok(kabukSuz(h.replace(istem, istem.replace('prompt: "Müşteri bul"', 'prompt: "Sıcak müşteri, lead, takip"'))).ret.length >= 1, 'istem dizgesindeki liste yakalanmadı');
+  assert.ok(kabukSuz(h.replace('Recla\'dan müşteri iste', 'Yeni aday, hemen')).ret.length >= 1, 'aria-label virgüllü aday yakalanmadı');
   // kod adları yanlış alarm vermez
   assert.equal(kabukSuz('<script>const lead = 1; x.lead; adayGuncelle(); f(lead, 2); y = {aday: 1}; z("ekle-aday"); lead.id; lead(1); leads[0]; m?.lead?.ad</script>').ret.length, 0);
 });
