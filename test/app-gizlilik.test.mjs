@@ -56,3 +56,24 @@ test('kırmızı: onarım 2 öncesi uç (130dbd7d) /app sayfası KALDI, yeni bas
   for (const d of ['kampüs yolu', 'iç referans adı', 'tarihli iç kayıt', 'ölçüm saat damgası']) assert.match(r.stdout, new RegExp(`'${d}': [1-9]`), d);
   const y = sina('app/index.html'); assert.strictEqual(y.status, 0, y.stdout);
 });
+
+// denetçi #203 r2 B2 · KİKS §EE2: kaynak kimliği kuralı tek kaynaktan — gizlilik.py kimlik_bul ile test/_kimlik.mjs kimlikBul aynı külliyatta aynı sonucu verir
+// (bilinen kimlik her biçimde · listede olmayan sürüm adı muaf · listede olmayan kimlik biçimi yakalanır). /app süzgeci ve /robots ölçümü _kimlik.mjs'den okur.
+test('kaynak kimliği: Python (gizlilik.py) ve JS (test/_kimlik.mjs) aynı kural · kırmızı kod biçimleri · sürüm adı yanlış alarm 0', async () => {
+  const { kimlikBul } = await import('./_kimlik.mjs');
+  const KULLIYAT = ['#XWobK9US', 'Kaynak.XWobK9US', 'XWobK9US-1', 'XWobK9US=ders', 'ders XWobK9US(1)', 'x.XWobK9US', '{gw3Zs3Zn: 1}', 'ders VyrcSmS5',
+    'yeni Zq7TkW2x', 'adım XRBKfcUR', 'iPhone15 · MacBook2 · Galaxy23', 'WhatsApp · SusuTown · ReactDOM', 'const useState2 = 1;', 'N6 gw3Zs3Zn · D-B7 fibPdlDw'];
+  const tmp = join(mkdtempSync(join(tmpdir(), 'gizlilik-')), 'kulliyat.json');
+  writeFileSync(tmp, JSON.stringify(KULLIYAT));
+  const py = execFileSync('python3', ['-c', "import sys,json; sys.path.insert(0,'tools/kur'); import gizlilik as g; print(json.dumps([[w for _, w in g.kimlik_bul(t)] for t in json.load(open(sys.argv[1]))]))", tmp], { cwd: K, encoding: 'utf8' });
+  const js = KULLIYAT.map((t) => kimlikBul(t).map((x) => x.w));
+  assert.deepStrictEqual(js, JSON.parse(py));
+  for (const k of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) assert.ok(js[k].length >= 1, `${KULLIYAT[k]} yakalanmadı`);
+  assert.deepStrictEqual(js[10], [], 'sürüm adı yanlış alarm');
+  // kaynak sayfalarda (/app 7 · /robots kökü) iki taraf aynı sayıyı verir
+  for (const f of ['app/index.html', 'app/uygulama/index.html', 'robots/index.html', 'robots/sistemler/index.html']) {
+    const s = readFileSync(join(K, f), 'utf8');
+    const n = Number(execFileSync('python3', ['-c', "import sys; sys.path.insert(0,'tools/kur'); import gizlilik as g; print(len(g.kimlik_bul(open(sys.argv[1],encoding='utf-8').read())))", f], { cwd: K, encoding: 'utf8' }));
+    assert.strictEqual(kimlikBul(s).length, n, f);
+  }
+});

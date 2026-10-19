@@ -5,7 +5,7 @@
 #   bilen küçük ayrıştırıcı; kod değişmez, yalnız yorum gider) (2) görünen/dizgi metindeki kalan izleri okunur karşılığına çevirir
 #   (METIN_ESLE) (3) tara(): kalan izi sayar. Kırmızı örnek: python3 tools/kur/gizlilik.py --kirmizi (her desen yakalanmalı).
 # Kullanım: python3 tools/kur/gizlilik.py --sina app/index.html app/moduller/index.html app/hesaplar/index.html
-import json, re, sys
+import hashlib, json, re, sys
 
 # 8 harfli ders kaynak kimliği (büyük + küçük harf + rakam, ör. gw3Zs3Zn); \u015e gibi kaçışlar ve kimlik/yol parçaları sayılmaz
 #   Rakamsız kimlikler (fibPdlDw · XRBKfcUR; haritada 6328'in 1770'i) biçimden ayrılamaz (WhatsApp · SusuTown · ReactDOM aynı biçim):
@@ -31,6 +31,27 @@ def _haritadan():
 _SINIR_ON, _SINIR_SON = r'(?<![\w$#/.\\-])', r'(?![\w$-])'
 KIMLIK = (_SINIR_ON + r'(?:(?=[A-Za-z0-9]{8}(?![\w$-]))(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{8}'
           + ''.join('|' + x for x in _rakamsiz_kimlik()) + r')' + _SINIR_SON)
+# Bilinen ders kimliği (denetçi #203 r2 B2): ders haritasındaki 8 harflik kimliklerin sha256 özeti (ilk 16 hane; kimliğin kendisi yazılmaz)
+#   tools/kur/gizlilik-kimlik-ozet.json · üretici tools/kur/kur_kimlik_ozet.py. Bilinen kimlik HER biçimde sayılır (#X · .X · X-1 · X= · X( · x.X);
+#   biçimden yakalanan ama listede olmayan "harf + sonda rakam" adı (iPhone15 · MacBook2) sürüm/model adıdır, sayılmaz.
+#   Aynı kural JS tarafında test/_kimlik.mjs (aynı iki dosyadan okur; eşitlik testi app-gizlilik).
+_OZET_DOSYA = pathlib.Path(__file__).resolve().parent / 'gizlilik-kimlik-ozet.json'
+def _ozet(k):
+    return hashlib.sha256(k.encode('ascii')).hexdigest()[:16]
+KIMLIK_OZET = set(json.loads(_OZET_DOSYA.read_text(encoding='utf-8'))) if _OZET_DOSYA.is_file() else set()
+SEKIZ_RE = re.compile(r'(?<![A-Za-z0-9])[A-Za-z0-9]{8}(?![A-Za-z0-9])')
+SURUM_ADI_RE = re.compile(r'[A-Za-z]+\d+')
+def bilinen_kimlik(w):
+    return len(w) == 8 and w.isascii() and _ozet(w) in KIMLIK_OZET
+def kimlik_bul(s):
+    """Metindeki kaynak kimlikleri [(başlangıç, kimlik)]: bilinen her biçimde + biçimden yakalanan (sürüm adı hariç)."""
+    b = [(m.start(), m.group()) for m in SEKIZ_RE.finditer(s) if bilinen_kimlik(m.group())]
+    g = {i for i, _ in b}
+    for m in re.finditer(KIMLIK, s):
+        w = m.group()
+        if m.start() in g or bilinen_kimlik(w) or SURUM_ADI_RE.fullmatch(w): continue
+        b.append((m.start(), w))
+    return sorted(b)
 # Gerekçeli istisna (tara saymaz, şefe yazıldı): (1) /app iş ortağı robotunun logosundaki "kaynak kodu" yazısı (S13 marka çizimi,
 #   değiştirilmez) · (2) PALET bloğu başlık yorumu: ortak üretici kur_palet.py'nin, kur_ppb --sina bloğu bayt bayt ister (sahibi birleştirici)
 MUAF = ('>KPnYjr42</text>', '(fiş 20260928-0738 + PPB tek prototip 29 Eyl)')
@@ -69,7 +90,7 @@ DESEN_RE = {k: re.compile(v) for k, v in DESEN.items()}
 def tara(s):
     for m in MUAF:
         s = s.replace(m, '')
-    return {k: len(r.findall(s)) for k, r in DESEN_RE.items()}
+    return {k: (len(kimlik_bul(s)) if k == 'kaynak kimliği' else len(r.findall(s))) for k, r in DESEN_RE.items()}
 
 
 KELIME_ONCE = set('return typeof case in of void delete new yield await do else instanceof'.split())
@@ -246,6 +267,8 @@ KIRMIZI = [
     ('bölüm işareti', 'Strategic Marketing §9'), ('tasarım kodu', 'D-A2 · D-C5'), ('anayasa kodu', 'kullanıcı · S14'), ('anayasa kodu', 'kural 8'),
     ('gün ay saat', 'Önceki söz 28 Eyl 06:29'), ('kaynak kimliği', 'N6 gw3Zs3Zn'), ('ders altyazı satırı', 'BM How Long vtt:244-250'),
     ('data-k kodu', '<div data-k="K646 K647">'), ('kaynak kimliği', 'D-B7 fibPdlDw'), ('kaynak kimliği', 'adım XRBKfcUR'),
+    ('kaynak kimliği', 'bkz #XWobK9US'), ('kaynak kimliği', 'Kaynak.XWobK9US'), ('kaynak kimliği', 'XWobK9US-1'), ('kaynak kimliği', 'x.XWobK9US()'),
+    ('kaynak kimliği', '{gw3Zs3Zn: 1}'), ('kaynak kimliği', 'ders VyrcSmS5'), ('kaynak kimliği', 'yeni Zq7TkW2x'),
     ('iç dosya adı', 'yollar (20260929-APP-ABC-SONUC.md §3 · 4)'),
     ('kampüs yolu', '"kaynak":"kampüs/Live-Captions&Screens/<Ad>"'), ('iç belge adı', 'ders = 02-ALTYAZI.md taşıyan klasör'),
     ('iç belge adı', 'bkz. 03-ANAYASA.md'), ('iç referans adı', 'TRW uygulamasının ölçümü'),
@@ -255,7 +278,8 @@ KIRMIZI = [
 ]
 # yanlış alarm olmamalı: Unicode kaçışı, değişken adı, istisna logo yazısı, düz Türkçe "Bölüm 3"
 YESIL = ['WhatsApp · SusuTown · ReactDOM · KaynakIz', '"\\u015eTER"', 'const useState2 = 1;', '>KPnYjr42</text>', 'Strategic Marketing Bölüm 3 · Kaynak İzi', 'çalışma 28 Eyl\'de başladı',
-         'Liste kampüs kayıtlarından ölçüldü (Eylül 2026 sonu)', '(Kaynak İzi kararları: mobil ayrıntılar kapsam dışı)', 'referans uygulamanın ölçümü', 'hafıza kaydı açık · hafıza 5 satır']
+         'Liste kampüs kayıtlarından ölçüldü (Eylül 2026 sonu)', '(Kaynak İzi kararları: mobil ayrıntılar kapsam dışı)', 'referans uygulamanın ölçümü', 'hafıza kaydı açık · hafıza 5 satır',
+         'iPhone15 · MacBook2 · Galaxy23']
 
 
 def kirmizi():
@@ -291,5 +315,6 @@ if __name__ == '__main__':
             s = open(f, encoding='utf-8').read(); t = tara(s); top += sum(t.values())
             print(f, t)
             for k, r in DESEN_RE.items():
-                for m in list(r.finditer(s))[:3]: print('   ', k, repr(s[max(0, m.start() - 50):m.end() + 20]))
+                for m in ([(i, w) for i, w in kimlik_bul(s)] if k == 'kaynak kimliği' else [(m.start(), m.group()) for m in r.finditer(s)])[:3]:
+                    print('   ', k, repr(s[max(0, m[0] - 50):m[0] + len(m[1]) + 20]))
         print('kalan iz', top); sys.exit(0 if top == 0 else 1)

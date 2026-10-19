@@ -8,21 +8,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { kimlikBul, UZUN } from './_kimlik.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
-// KİKS §EE2: ders kaynak kimlikleri kamu metninde 0. Tanım tools/kur/gizlilik.py KIMLIK ile aynı: 8 harf (büyük + küçük + rakam) ya da
-// rakamsız gerçek kimlik listesi (gizlilik-rakamsiz-kimlik.json) · ayrıca 26 harflik uzun kimlik. Logo yazısı (>KPnYjr42</text>) muaf (gizlilik.MUAF).
-const RAKAMSIZ = JSON.parse(oku('tools/kur/gizlilik-rakamsiz-kimlik.json'));
-const KIMLIK = new RegExp('(?<![\\w$#/.\\\\-])(?:(?=[A-Za-z0-9]{8}(?![\\w$-]))(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*\\d)[A-Za-z0-9]{8}|' + RAKAMSIZ.join('|') + '|[0-9A-Z]{26})(?![\\w$-])', 'g');
-// Bilinen ders kimliği (ders haritasındaki 6248 kimliğin sha256 özeti, tools/kur/kur_kimlik_ozet.py) her biçimde kimliktir: kod biçimi
-// (#X · .X · X-1 · X= · X( · x.X · {X:}) dahil (denetçi #203 r2 B2). Biçimden yakalanan ama listede olmayan ad yalnız kod biçiminde ya da
-// "harf + sonda rakam" sürüm/model adıysa (iPhone15 · MacBook2) kimlik sayılmaz; harita yenilenmeden gelen yeni kimlik biçimden yine yakalanır.
-const KIMLIK_OZET = new Set(JSON.parse(oku('tools/kur/gizlilik-kimlik-ozet.json')));
-const bilinenKimlik = (w) => KIMLIK_OZET.has(createHash('sha256').update(w).digest('hex').slice(0, 16));
-const SEKIZ = /(?<![A-Za-z0-9])[A-Za-z0-9]{8}(?![A-Za-z0-9])/g;
-const SURUM_ADI = /^[A-Za-z]+\d+$/;
+// KİKS §EE2: ders kaynak kimlikleri kamu metninde 0. Kural tek kaynaktan: tools/kur/gizlilik.py kimlik_bul ↔ test/_kimlik.mjs (aynı dosyalar,
+// eşitlik testi app-gizlilik): bilinen kimlik her biçimde (kod biçimi dahil), listede olmayan biçim adayı yalnız kod biçiminde ya da sürüm adıysa muaf;
+// ayrıca 26 harflik uzun kimlik. Logo yazısı (>KPnYjr42</text>) muaf (gizlilik.MUAF).
 // Kod adı yalnız kod biçiminde: bildirim/özellik erişimi/karşılaştırma öncesi · bitişik çağrı "(" · ".ad" · atama · nesne anahtarı "{x:".
 // Cümle sonu noktalaması ("XWobK9US." · "XWobK9US:" · "XWobK9US (") kimliktir (denetçi #203 B).
 const kimlikKodMu = (h, a, b) => {
@@ -98,12 +90,8 @@ export function kabukSuz(h) {
 export function kimlikIz(h, maske = gorunurAralik(h)) {
   const s = [];
   const yaz = (w, a, b) => s.push(`kaynak kimliği ${w} · ${h.slice(Math.max(0, a - 30), b + 20).replace(/\s+/g, ' ')}`);
-  for (const m of h.matchAll(SEKIZ)) if (!maske[m.index] && bilinenKimlik(m[0])) yaz(m[0], m.index, m.index + 8);
-  for (const m of h.matchAll(KIMLIK)) {
-    const a = m.index, b = a + m[0].length;
-    if (maske[a] || (m[0].length === 8 && bilinenKimlik(m[0])) || kimlikKodMu(h, a, b) || SURUM_ADI.test(m[0])) continue;
-    yaz(m[0], a, b);
-  }
+  for (const x of kimlikBul(h, { kodMu: (a, b) => kimlikKodMu(h, a, b) })) if (!maske[x.i]) yaz(x.w, x.i, x.i + x.w.length);
+  for (const m of h.matchAll(UZUN)) if (!maske[m.index] && !kimlikKodMu(h, m.index, m.index + m[0].length)) yaz(m[0], m.index, m.index + m[0].length);
   return s;
 }
 
