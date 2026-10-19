@@ -19,8 +19,10 @@
     return { token: s.access_token, uid: s.user.id, eposta: s.user.email || '', ad: m.full_name || m.name || '' };
   }
 
-  function kapi() {
+  function kapi(sec) {
     var o = oku(); if (o) { try { sessionStorage.removeItem(DON); } catch (e) {} return o; }
+    /* /app (KİKS §EB): girişsiz ziyaretçi kabuğu nötr örnek kipte görür; giriş ilk eylemde açılır (girisAc). Teşhis niyeti eski yolda kalır. */
+    if (sec && sec.ornek && !/[?&]teshis=1(&|$)/.test(location.search)) { document.documentElement.setAttribute('data-oturum', 'ornek'); return null; }
     /* Girişsiz her durumda giriş ekranı. Döngü kilidi yalnız geri dönüş işaretini kapatır: 60 sn içinde ikinci kez gelinirse
        giriş sonrası kabuğa dönüş istenmez (gerçek uygulama geri yollamaz, döngü olmaz), sayfa yine açık kalmaz. */
     var son = 0; try { son = +(sessionStorage.getItem(DON) || 0); } catch (e) {}
@@ -57,5 +59,14 @@
     fetch(URL_ + '/auth/v1/logout', { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + o.token } }).then(son, son);
   }
 
-  window.RC_OTURUM = { oku: oku, kapi: kapi, iste: iste, cikis: cikis, URL: URL_, ANON: ANON, ANAHTAR: ANAHTAR, DON: DON, GIRIS: GIRIS };
+  /* Örnek kipteki ilk eylem: gerçek giriş ekranı açılır, girişten sonra aynı adrese dönülür (recla.kabuk_don).
+     Masaüstü çekmecesi (/app?cekmece=1) çerçevedir; giriş sağlayıcısı çerçevede açılmaz → aynı kökenli üst pencere yönlenir, dönüş adresi üst sayfanınki. */
+  function girisAc() {
+    var k = location;
+    try { if (window.top && window.top !== window && window.top.location.origin === location.origin) k = window.top.location; } catch (e) {}
+    try { sessionStorage.setItem(DON, String(Date.now())); localStorage.setItem(DON, k.pathname + k.search); } catch (e) {}
+    k.assign(GIRIS);
+  }
+
+  window.RC_OTURUM = { oku: oku, kapi: kapi, girisAc: girisAc, iste: iste, cikis: cikis, URL: URL_, ANON: ANON, ANAHTAR: ANAHTAR, DON: DON, GIRIS: GIRIS };
 })();

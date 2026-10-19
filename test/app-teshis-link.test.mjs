@@ -22,7 +22,7 @@ const ONCE = 'a42fb4fd';   // main: kabuk teshis sorgusunu okumuyordu (kırmız�
 // Kabuğun <head>'indeki satır içi betikler (body'den önce), oturum katmanıyla birlikte, sahte pencere/depo/konumda sırayla koşar.
 export function basKos(html, oturumJs, { arama, girisli }) {
   const bas = html.slice(0, html.search(/<body[\s>]/));
-  const betikler = [...bas.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).filter((b) => /^\s*RC_OTURUM\.kapi\(\);\s*$/.test(b) || /\[\?&\]teshis=1/.test(b));   // kapı + teşhis betiği
+  const betikler = [...bas.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).filter((b) => /^\s*RC_OTURUM\.kapi\((\{ornek: true\})?\);\s*$/.test(b) || /\[\?&\]teshis=1/.test(b));   // kapı + teşhis betiği
   const iz = [], ls = new Map(), ss = new Map(), win = {};
   if (girisli) ls.set('sb-ksbxeauuxzcwsccfjgpc-auth-token', JSON.stringify({ access_token: 'x', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'u', email: 'p@deneme.test' } }));
   const depo = (m) => ({ getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) });
@@ -51,6 +51,7 @@ test('2 · girişsiz + ?teshis=1 → giriş ekranı, dönüş işareti teşhis n
 
 test('3 · teshis yoksa ya da benzer sorguda kabuk açılır (yönlenme 0)', () => {
   const [h, o] = SIMDI();
+  assert.deepEqual(basKos(h, o, { arama: '', girisli: false }), { git: [], durum: ['ornek'], don: null, uye: null });   // KİKS §EB: girişsiz → örnek kabuk
   for (const arama of ['', '?cekmece=1', '?teshis=10', '?xteshis=1']) assert.deepEqual(basKos(h, o, { arama, girisli: true }).git, [], arama);
 });
 
