@@ -1,0 +1,1036 @@
+{
+  "name": "Recla - m1 İşletme Bulma (Lean Mean Lead Finder 03)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "m1-01",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "Ders qijUurEk (07) Setting Up GCC & Get Places · 02-ALTYAZI-ASR-SES.txt:10 «We are going to trigger this workflow manually.»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a0",
+              "name": "query",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "a1",
+              "name": "location",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "radius",
+              "value": 1000,
+              "type": "number"
+            },
+            {
+              "id": "a3",
+              "name": "spreadsheet_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "sheet_name",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "maxItems",
+              "value": 100,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "m1-02",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "Ders qijUurEk 02-ALTYAZI-ASR-SES.txt:10-12 (query · location · radius) · nIbXgBnV (08) Locations 02-ALTYAZI-ASR-SES.txt:13-14 (ülkeyi de yaz) · HDlRungL (11) Saving Businesses 02-ALTYAZI-ASR-SES.txt:6-10 (spreadsheet_id · sheet_name) · zuGOnW1X (13) Cap Results 02-ALTYAZI-ASR-SES.txt:1-3 (maxItems 100) · AmtQzSlo (14) 02-ALTYAZI-ASR-SES.txt:10-14 (maxItems SAYI). FARK: dersin ilk değişkeni Google_Maps_API anahtarıydı; burada anahtar alan değil credential (değer 0, DKS §CG1).",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "https://maps.googleapis.com/maps/api/geocode/json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "address",
+              "value": "={{ $json.location }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "m1-03",
+      "name": "Get Coordinates",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "Ders nIbXgBnV (08) Locations 02-ALTYAZI-ASR-SES.txt:5-12 «Get coordinates, Geocoding APIs request» · XiV0bImT 02-ALTYAZI-ASR-SES.txt:110-114 (geocode/json, address + key). key = httpQueryAuth credential (ad 'key').",
+      "notesInFlow": true,
+      "credentials": {
+        "httpQueryAuth": {
+          "name": "Google Maps API (key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://places.googleapis.com/v1/places:searchText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "places.displayName,places.formattedAddress,places.priceLevel,places.nationalPhoneNumber,places.websiteUri,places.rating,places.internationalPhoneNumber,nextPageToken"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"textQuery\": {{ JSON.stringify($('Edit Fields').item.json.query) }},\n  \"locationBias\": {\n    \"circle\": {\n      \"center\": {\n        \"latitude\": {{ $json.results[0].geometry.location.lat }},\n        \"longitude\": {{ $json.results[0].geometry.location.lng }}\n      },\n      \"radius\": {{ $('Edit Fields').item.json.radius }}\n    }\n  }\n}",
+        "options": {}
+      },
+      "id": "m1-04",
+      "name": "Get Places",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "notes": "Ders qijUurEk 02-ALTYAZI-ASR-SES.txt:13-19 · nIbXgBnV 02-ALTYAZI-ASR-SES.txt:15-24 (merkez = Get Coordinates lat/lng + radius) · Troubleshooting XiV0bImT (04) Google Places API 02-ALTYAZI-ASR-SES.txt:35-62 (POST v1/places:searchText · X-Goog-FieldMask · X-Goog-Api-Key) · 02-ALTYAZI-ASR-SES.txt:78-87 (textQuery + locationBias circle). Alan maskesi ekran kare v1-00149.5sn birebir. FARK: ekran gövdesi merkezi bounds.northeast.lat + bounds.southwest.lng ile kuruyor; ses 02-ALTYAZI-ASR-SES.txt:82-84 ve (08) yerin enlem/boylamını söylüyor → geometry.location.",
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Google Places API (X-Goog-Api-Key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "places",
+        "options": {}
+      },
+      "id": "m1-05",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "Ders E3P2edQG (09) Split Results 02-ALTYAZI-ASR-SES.txt:4-9 «each business becomes its own item» · 02-ALTYAZI-ASR-SES.txt:13-22 (alanı kendi çıktından sürükle) · XiV0bImT 02-ALTYAZI-ASR-SES.txt:89-93 (yeni API: places).",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a0",
+              "name": "site_yok",
+              "value": "={{ !$json.websiteUri }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "m1-06",
+      "name": "Edit Fields2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        0
+      ],
+      "notes": "DERS DIŞI EK · DKS §CK1 (plan-anlik/20261012-DKS-SEF-KARARLARI-VE-SIRA.md CK1): sitesi olmayan işletme atılmaz, site_yok bayrağıyla kayda girer. Ders karşılığı pxc0C958 02-ALTYAZI-ASR-SES.txt:18 (e-posta yoksa satır atılmaz, yalnız o dal yazılmaz). Diğer bayraklar (Person Searched? · Hunter Search · kurumsal_eposta_yok) 2-c'nin akışında.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// R002 İş ortağı süzgeci (DERS DIŞI DÜĞÜM, ders kuralı SM): üç ölçüt işletme alanlarından; kişi verisi 0.\n// SM hdeDjMxG Exactly What To Look For In Your First Clients · ASR:120 «But these are three things you're going to determine from the get go.»\n//   · ASR:122 «You're going to filter the businesses online.» · ASR:89 (kredibilite/testimonial) · ASR:100 (pazar) · ASR:108 (marj)\n// İşletme ATILMAZ (DKS §CK1): bayrak yazılır, Sheets'te kcs_adayi sütunuyla süzülür.\nconst ESIK_PUAN = 4.0;   // [TÜRETİLDİ] ders eşik vermiyor (ASR:91 «They have happy customers.»)\nconst SAYFA = 20;        // Places sayfası en çok 20 yer (ders E3P2edQG ASR:9 «we have 20 items»)\n// Marj: ders M99JxKgy ASR:36-57 yedi kategori (yüksek) · ASR:64-70 restoran/kafe (düşük) · hdeDjMxG ASR:109-111\n// Sorgu katlanır (Recla CLAUDE.md §2: toLocaleLowerCase('tr') ASCII'yi bozar): İ/I/ı→i, aksan silinir; anahtar söz başında aranır.\nconst YUKSEK = ['dis hekim', 'dis klinig', 'disci', 'dentist', 'dental', 'ortodont', 'chiropract', 'fizyoterap',\n  'physical therap', 'roof', 'cati', 'plumb', 'tesisat', 'electrician', 'elektrikci', 'remodel', 'tadilat', 'renovasyon',\n  'interior design', 'ic mimar', 'real estate', 'emlak', 'gayrimenkul', 'car detail', 'oto detay', 'pool', 'havuz',\n  'mobile mechanic', 'mobil tamir', 'martial art', 'dovus', 'jiu', 'karate', 'yoga', 'gym', 'spor salonu', 'pet groom',\n  'pet kuafor', 'pet otel', 'pet hotel', 'info product'];\nconst DUSUK = ['restaurant', 'restoran', 'lokanta', 'cafe', 'kafe', 'coffee', 'kahve'];\n// Yalnız işletme sütunları geçer (sema/m1-isletme-sheets-sutun.json · DKS §CQ8); kişi alanı gelse de yazılmaz (§CC1).\nconst IZINLI = ['displayName', 'formattedAddress', 'priceLevel', 'nationalPhoneNumber', 'websiteUri', 'rating',\n  'internationalPhoneNumber', 'site_yok'];\n\nconst katla = (s) => String(s ?? '').replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nconst sorgu = katla($('Edit Fields').first().json.query);\nconst basta = (k) => (' ' + sorgu).includes(' ' + k);\nconst p1 = $('Get Places').first().json;\nconst ilkSayfa = Array.isArray(p1.places) ? p1.places.length : 0;\nconst durum = (v) => (v === true ? 'evet' : v === false ? 'hayır' : 'bilinmiyor');\n\nlet marj = null, marjNeden = `sorgu '${sorgu}' ders listesinde yok`;\nconst d = DUSUK.find(basta);\nconst y = YUKSEK.find(basta);\nif (d) { marj = false; marjNeden = `düşük marj '${d}'`; }\nelse if (y) { marj = true; marjNeden = `yüksek marj '${y}'`; }\n// Pazar: aynı sorgu+yarıçapta dolu ilk sayfa ya da sonraki sayfa = yoğun pazar [TÜRETİLDİ]; azsa 'bilinmiyor' (nüfus ölçülmedi)\nconst pazar = ilkSayfa >= SAYFA || !!p1.nextPageToken ? true : null;\nconst pazarNeden = pazar ? `ilk sayfa ${ilkSayfa}${p1.nextPageToken ? ' + sonraki sayfa' : ''}` : `ilk sayfa ${ilkSayfa} < ${SAYFA}`;\n\nreturn $input.all().map((it) => {\n  const j = it.json || {};\n  const r = typeof j.rating === 'number' ? j.rating : null;\n  const kred = r === null ? null : r >= ESIK_PUAN;\n  const olcut = [kred, pazar, marj];\n  const aday = olcut.includes(false) ? false : olcut.every((v) => v === true) ? true : null;\n  const satir = {};\n  for (const k of IZINLI) if (k in j) satir[k] = j[k];\n  satir.kcs_kredibilite = durum(kred);\n  satir.kcs_pazar = durum(pazar);\n  satir.kcs_marj = durum(marj);\n  satir.kcs_adayi = durum(aday);\n  satir.kcs_neden = [r === null ? 'puan yok' : `puan ${r}`, pazarNeden, marjNeden].join(' · ');\n  return { json: satir };\n});"
+      },
+      "id": "m1-r002a",
+      "name": "İş ortağı süzgeci",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1210,
+        200
+      ],
+      "notes": "DERS DIŞI DÜĞÜM · R002 İş ortağı süzgeci · ders kuralı SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120 «But these are three things you're going to determine from the get go.» · :89 · :100 · :108 · M99JxKgy ASR:36-70 (marj listesi). İşletme atılmaz (DKS §CK1), kcs_* sütunları yazılır; kişi verisi 0 (§CC1).",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Edit Fields').item.json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Edit Fields').item.json.sheet_name }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "m1-07",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1320,
+        0
+      ],
+      "notes": "Ders E3P2edQG 02-ALTYAZI-ASR-SES.txt:64-65 (Append row in sheet) · ZxsnZoDY (10) 02-ALTYAZI-ASR-SES.txt:63-67 (Map Automatically: sütun = JSON anahtarı) · HDlRungL 02-ALTYAZI-ASR-SES.txt:16-19 (ID + ad ile). cellFormat RAW: '+' ile başlayan telefon formül sayılmasın (bWjGOn7s 02-ALTYAZI-ASR-SES.txt:22-26).",
+      "notesInFlow": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "displayName"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "m1-08",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        0
+      ],
+      "notes": "Ders Halxx7QP (12) Handle Next Page 02-ALTYAZI-ASR-SES.txt:17-24 «collapse the 20 items back into a single item»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "NextPageToken": "={{ $('Get Places').item.json.nextPageToken }}"
+          }
+        }
+      },
+      "id": "m1-09",
+      "name": "Insert row",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        0
+      ],
+      "notes": "Ders Halxx7QP 02-ALTYAZI-ASR-SES.txt:10-16 (data table leads, NextPageToken string) · 02-ALTYAZI-ASR-SES.txt:26-33 (Insert row: Get Places next page token) · [düğüm parametre şeması canlı n8n sürümünde ölçülmedi: 2-a]",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "k1",
+              "leftValue": "={{ $json.NextPageToken }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "m1-10",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        0
+      ],
+      "notes": "Ders Halxx7QP 02-ALTYAZI-ASR-SES.txt:39-43 «if next page token is empty, stop. Otherwise, continue.» (doğru = dur)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "id": "m1-11",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        0
+      ],
+      "notes": "Ders Halxx7QP 02-ALTYAZI-ASR-SES.txt:44-46 (5 sn; 2-5 sn standart) · AmtQzSlo 02-ALTYAZI-ASR-SES.txt:3-4 (3 sn de yeter)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "leads"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Insert row').item.json.id }}"
+            }
+          ]
+        }
+      },
+      "id": "m1-12",
+      "name": "Get row(s)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        0
+      ],
+      "notes": "Ders Halxx7QP 02-ALTYAZI-ASR-SES.txt:47-53 (Get row: id = Insert row'un id'si) · [düğüm parametre şeması canlı n8n sürümünde ölçülmedi: 2-a]",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://places.googleapis.com/v1/places:searchText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "places.displayName,places.formattedAddress,places.priceLevel,places.nationalPhoneNumber,places.websiteUri,places.rating,places.internationalPhoneNumber,nextPageToken"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"textQuery\": {{ JSON.stringify($('Edit Fields').item.json.query) }},\n  \"locationBias\": {\n    \"circle\": {\n      \"center\": {\n        \"latitude\": {{ $('Get Coordinates').item.json.results[0].geometry.location.lat }},\n        \"longitude\": {{ $('Get Coordinates').item.json.results[0].geometry.location.lng }}\n      },\n      \"radius\": {{ $('Edit Fields').item.json.radius }}\n    }\n  },\n  \"pageToken\": {{ JSON.stringify($json.NextPageToken) }}\n}",
+        "options": {}
+      },
+      "id": "m1-13",
+      "name": "Get Places1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        0
+      ],
+      "notes": "Ders Halxx7QP 02-ALTYAZI-ASR-SES.txt:54-61 (aynı istek, page token = saklanan NextPageToken) · eski uçta yalnız pagetoken + key; Places (New) sayfalamada aynı gövde + pageToken [ekran: XiV0bImT belge karesi 'pageToken', ses kapsamıyor].",
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Google Places API (X-Goog-Api-Key)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "places",
+        "options": {}
+      },
+      "id": "m1-14",
+      "name": "Split Out1",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        0
+      ],
+      "notes": "Ders Halxx7QP 02-ALTYAZI-ASR-SES.txt:64 «Add split out again»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a0",
+              "name": "site_yok",
+              "value": "={{ !$json.websiteUri }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "m1-15",
+      "name": "Edit Fields3",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3080,
+        0
+      ],
+      "notes": "DERS DIŞI EK · DKS §CK1 (plan-anlik/20261012-DKS-SEF-KARARLARI-VE-SIRA.md CK1): sitesi olmayan işletme atılmaz, site_yok bayrağıyla kayda girer. Ders karşılığı pxc0C958 02-ALTYAZI-ASR-SES.txt:18 (e-posta yoksa satır atılmaz, yalnız o dal yazılmaz). Diğer bayraklar (Person Searched? · Hunter Search · kurumsal_eposta_yok) 2-c'nin akışında.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// R002 İş ortağı süzgeci (DERS DIŞI DÜĞÜM, ders kuralı SM): üç ölçüt işletme alanlarından; kişi verisi 0.\n// SM hdeDjMxG Exactly What To Look For In Your First Clients · ASR:120 «But these are three things you're going to determine from the get go.»\n//   · ASR:122 «You're going to filter the businesses online.» · ASR:89 (kredibilite/testimonial) · ASR:100 (pazar) · ASR:108 (marj)\n// İşletme ATILMAZ (DKS §CK1): bayrak yazılır, Sheets'te kcs_adayi sütunuyla süzülür.\nconst ESIK_PUAN = 4.0;   // [TÜRETİLDİ] ders eşik vermiyor (ASR:91 «They have happy customers.»)\nconst SAYFA = 20;        // Places sayfası en çok 20 yer (ders E3P2edQG ASR:9 «we have 20 items»)\n// Marj: ders M99JxKgy ASR:36-57 yedi kategori (yüksek) · ASR:64-70 restoran/kafe (düşük) · hdeDjMxG ASR:109-111\n// Sorgu katlanır (Recla CLAUDE.md §2: toLocaleLowerCase('tr') ASCII'yi bozar): İ/I/ı→i, aksan silinir; anahtar söz başında aranır.\nconst YUKSEK = ['dis hekim', 'dis klinig', 'disci', 'dentist', 'dental', 'ortodont', 'chiropract', 'fizyoterap',\n  'physical therap', 'roof', 'cati', 'plumb', 'tesisat', 'electrician', 'elektrikci', 'remodel', 'tadilat', 'renovasyon',\n  'interior design', 'ic mimar', 'real estate', 'emlak', 'gayrimenkul', 'car detail', 'oto detay', 'pool', 'havuz',\n  'mobile mechanic', 'mobil tamir', 'martial art', 'dovus', 'jiu', 'karate', 'yoga', 'gym', 'spor salonu', 'pet groom',\n  'pet kuafor', 'pet otel', 'pet hotel', 'info product'];\nconst DUSUK = ['restaurant', 'restoran', 'lokanta', 'cafe', 'kafe', 'coffee', 'kahve'];\n// Yalnız işletme sütunları geçer (sema/m1-isletme-sheets-sutun.json · DKS §CQ8); kişi alanı gelse de yazılmaz (§CC1).\nconst IZINLI = ['displayName', 'formattedAddress', 'priceLevel', 'nationalPhoneNumber', 'websiteUri', 'rating',\n  'internationalPhoneNumber', 'site_yok'];\n\nconst katla = (s) => String(s ?? '').replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nconst sorgu = katla($('Edit Fields').first().json.query);\nconst basta = (k) => (' ' + sorgu).includes(' ' + k);\nconst p1 = $('Get Places').first().json;\nconst ilkSayfa = Array.isArray(p1.places) ? p1.places.length : 0;\nconst durum = (v) => (v === true ? 'evet' : v === false ? 'hayır' : 'bilinmiyor');\n\nlet marj = null, marjNeden = `sorgu '${sorgu}' ders listesinde yok`;\nconst d = DUSUK.find(basta);\nconst y = YUKSEK.find(basta);\nif (d) { marj = false; marjNeden = `düşük marj '${d}'`; }\nelse if (y) { marj = true; marjNeden = `yüksek marj '${y}'`; }\n// Pazar: aynı sorgu+yarıçapta dolu ilk sayfa ya da sonraki sayfa = yoğun pazar [TÜRETİLDİ]; azsa 'bilinmiyor' (nüfus ölçülmedi)\nconst pazar = ilkSayfa >= SAYFA || !!p1.nextPageToken ? true : null;\nconst pazarNeden = pazar ? `ilk sayfa ${ilkSayfa}${p1.nextPageToken ? ' + sonraki sayfa' : ''}` : `ilk sayfa ${ilkSayfa} < ${SAYFA}`;\n\nreturn $input.all().map((it) => {\n  const j = it.json || {};\n  const r = typeof j.rating === 'number' ? j.rating : null;\n  const kred = r === null ? null : r >= ESIK_PUAN;\n  const olcut = [kred, pazar, marj];\n  const aday = olcut.includes(false) ? false : olcut.every((v) => v === true) ? true : null;\n  const satir = {};\n  for (const k of IZINLI) if (k in j) satir[k] = j[k];\n  satir.kcs_kredibilite = durum(kred);\n  satir.kcs_pazar = durum(pazar);\n  satir.kcs_marj = durum(marj);\n  satir.kcs_adayi = durum(aday);\n  satir.kcs_neden = [r === null ? 'puan yok' : `puan ${r}`, pazarNeden, marjNeden].join(' · ');\n  return { json: satir };\n});"
+      },
+      "id": "m1-r002b",
+      "name": "İş ortağı süzgeci1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3190,
+        200
+      ],
+      "notes": "DERS DIŞI DÜĞÜM · R002 İş ortağı süzgeci · ders kuralı SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120 «But these are three things you're going to determine from the get go.» · :89 · :100 · :108 · M99JxKgy ASR:36-70 (marj listesi). İşletme atılmaz (DKS §CK1), kcs_* sütunları yazılır; kişi verisi 0 (§CC1).",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Edit Fields').item.json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Edit Fields').item.json.sheet_name }}"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "m1-16",
+      "name": "Append row in sheet1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        3300,
+        0
+      ],
+      "notes": "Ders Halxx7QP 02-ALTYAZI-ASR-SES.txt:65-66 (append row, map automatically)",
+      "notesInFlow": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "displayName"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "m1-17",
+      "name": "Aggregate1",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        3520,
+        0
+      ],
+      "notes": "Ders Halxx7QP 02-ALTYAZI-ASR-SES.txt:67 «Aggregate again to return a single item»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "NextPageToken": "={{ $('Get Places1').item.json.nextPageToken }}"
+          }
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Insert row').item.json.id }}"
+            }
+          ]
+        }
+      },
+      "id": "m1-18",
+      "name": "Update row(s)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        3740,
+        0
+      ],
+      "notes": "Ders Halxx7QP 02-ALTYAZI-ASR-SES.txt:68-71 (Update row: aynı id, en son Get Places tokenı) · [düğüm parametre şeması canlı n8n sürümünde ölçülmedi: 2-a]",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "k1",
+              "leftValue": "={{ $json.NextPageToken }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "m1-19",
+      "name": "If1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3960,
+        0
+      ],
+      "notes": "Ders Halxx7QP 02-ALTYAZI-ASR-SES.txt:72-82 (token boşsa dur; değilse sürer) · AmtQzSlo 02-ALTYAZI-ASR-SES.txt:21-23 (ikinci turda boş → çıkış)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Edit Fields').item.json.spreadsheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Edit Fields').item.json.sheet_name }}"
+        },
+        "options": {}
+      },
+      "id": "m1-20",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        4180,
+        0
+      ],
+      "notes": "Ders zuGOnW1X (13) Cap Results 02-ALTYAZI-ASR-SES.txt:4-11 (Get Rows, ID + sheet adı, tüm satırlar)",
+      "notesInFlow": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "displayName"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "m1-21",
+      "name": "Aggregate2",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        4400,
+        0
+      ],
+      "notes": "Ders zuGOnW1X 02-ALTYAZI-ASR-SES.txt:12-15 (aggregate by name → tek öğe). Yeni API'de ad alanı displayName.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a0",
+              "name": "numBusinesses",
+              "value": "={{ $json.displayName.length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "m1-22",
+      "name": "Edit Fields1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4620,
+        0
+      ],
+      "notes": "Ders zuGOnW1X 02-ALTYAZI-ASR-SES.txt:16-26 (numBusinesses = satır listesinin uzunluğu, tip SAYI)",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "k1",
+              "leftValue": "={{ $json.numBusinesses }}",
+              "rightValue": "={{ $('Edit Fields').item.json.maxItems }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "m1-23",
+      "name": "If2",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4840,
+        0
+      ],
+      "notes": "Ders zuGOnW1X 02-ALTYAZI-ASR-SES.txt:28-32 «if numBusinesses is greater than maxItems, stop» (yanlış → Wait) · AmtQzSlo ekran 'is greater than'",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "content": "## m1 · işletme bulma (AA Lean Mean Lead Finder 03)\nDüğüm sırası ve adları ders (14) Debugging & Testing son tuvaliyle aynı. Her düğümün notunda ders kimliği + ham satır.\n\n**Çalıştırmadan önce (kullanıcı hesabı):** Places API (New) + Geocoding API + Sheets API + Drive API etkin; credential 'Google Places API (X-Goog-Api-Key)' (Header Auth, ad X-Goog-Api-Key) · 'Google Maps API (key)' (Query Auth, ad key) · 'Google Sheets account' (OAuth2). Data table 'leads' (sütun NextPageToken, string). Edit Fields: query · location (ülkeyle) · radius · spreadsheet_id · sheet_name · maxItems.\n\n**KVKK (DKS §CC · §CD4):** bu sekmeye yalnız işletme bilgisi yazılır; kişi sütunları ayrı kişi sekmesinde (ders bWjGOn7s), avukata kadar boş.\n**Para:** her koşu harcama kapısından; ücretsiz kota ölçülmeden koşu yok (§CD5).\n**Ders farkı:** ders (11) sheet'i 'anyone with the link · editor' paylaşıyor; Recla'da yapılmaz (iş verisi açık bağlantıya çıkmaz), OAuth hesabı sahibi yeter.\nEtkinleştirme / credential bağlama bu dalda YOK (fiş 2-b).\n\n**Credential (dosyada 6 ad başvurusu, değer 0):**\n| Düğüm | Credential adı | Hesap | Bağlayan |\n|---|---|---|---|\n| Get Coordinates | Google Maps API (key) · Query Auth `key` | Google Cloud: Geocoding API anahtarı | kullanıcı · m1 c2 |\n| Get Places · Get Places1 | Google Places API (X-Goog-Api-Key) · Header Auth | Google Cloud: Places API (New) anahtarı + kota | kullanıcı · m1 c2 |\n| Append row in sheet · Append row in sheet1 · Get row(s) in sheet | Google Sheets account · OAuth2 | kullanıcının Google hesabı (Sheets/Drive) | kullanıcı · m1 c1 |\nİçe aktarırken ad başvuruları gövdeden çıkarılır (n8n'de bağlı 0). Recla anahtar girmez (insan yalnız hesap + kök anahtar).",
+        "height": 420,
+        "width": 520
+      },
+      "id": "m1-not",
+      "name": "Not · ders ve kurallar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Debugging & Testing (ders AmtQzSlo (14))\nDers: «That's exactly why we test.» (ASR:13). Bu akış AĞSIZ sınanır: `node --test test/m1-isletme-bulma.test.mjs test/m1-uctan-uca.test.mjs` (Places/Geocoding yanıtları pinli, ders Halxx7QP ASR:38 kredi yakmadan).\n\n**Canlıda ilk koşu (kullanıcı 'evet' + credential sonrası):**\n1. Edit Fields: maxItems SAYI olmalı (ders ASR:10-14 hatası: If2 'is greater than' sayı ister).\n2. Execute workflow → Wait'te duran çalıştırmayı **Executions** sekmesinde aç (Executions = loglar, ders 01M327NY Build-With-Me), kalan süreyi gör.\n3. Döngü bitişi: ikinci turda NextPageToken boş → If1 'true' (dur) dalı (ders ASR:21-23). Sheets satır sayısı ≤ maxItems + 20.\n4. Hata olursa: düğümün çıktısını + kodu birlikte modele ver; yalnız hatayı yapıştırıp 'fix it' deme (ders ZrgxfsUO ASR:335 · :367).\n\n**Durum (19 Eki):** kuru test ✓ (ağ 0 · kredi 0) · canlı koşu 0 (aktifleştirme kullanıcı 'evet'i ister).",
+        "height": 420,
+        "width": 620,
+        "color": 4
+      },
+      "id": "m1-a018",
+      "name": "Debugging & Testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -480
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get Coordinates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Coordinates": {
+      "main": [
+        [
+          {
+            "node": "Get Places",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Places": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "İş ortağı süzgeci",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "İş ortağı süzgeci": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Get Places1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Places1": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "İş ortağı süzgeci1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "İş ortağı süzgeci1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "kaynak": "AA The Lean Mean Lead Finder Machine (03) · DKS §CD · §CF · §CG · fiş 20261014-1851 2-b"
+  }
+}

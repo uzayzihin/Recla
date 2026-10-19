@@ -1,0 +1,80 @@
+{
+  "aciklama": "m1 işletme bulma akışının (m1-isletme-bulma.json) Google Sheets sütunları. Ders E3P2edQG (09) 02-ALTYAZI-ASR-SES.txt:37-63: sütunlar tek işletmenin JSON anahtarlarıdır; ZxsnZoDY (10) :63-67 Map Automatically bu yüzden çalışır. Places API (New) alan maskesi XiV0bImT ekran kare v1-00149.5sn.",
+  "isletme_sekmesi": {
+    "kaynak": "Split Out çıktısı (places dizisinin bir öğesi), alan maskesinin places.* alanları",
+    "sutunlar": [
+      "displayName",
+      "formattedAddress",
+      "priceLevel",
+      "nationalPhoneNumber",
+      "websiteUri",
+      "rating",
+      "internationalPhoneNumber"
+    ],
+    "not": "displayName nesnedir ({text, languageCode}); Sheets hücresine nasıl yazıldığı canlıda ölçülmedi (████: gerçek Sheets koşusu kullanıcı hesabı ister).",
+    "bayrak_sutunlari": [
+      {
+        "ad": "Person Searched?",
+        "degeri_yazan": "2-c (kişi akışı)",
+        "kaynak": "ders huMFdaeg (04) 02-ALTYAZI-ASR-SES.txt:6"
+      },
+      {
+        "ad": "Hunter Search",
+        "degeri_yazan": "2-c (kişi akışı)",
+        "kaynak": "ders AUsFQtPR (04) 02-ALTYAZI-ASR-SES.txt:8"
+      },
+      {
+        "ad": "site_yok",
+        "degeri_yazan": "bu akış (Edit Fields2 / Edit Fields3): websiteUri boşsa true",
+        "kaynak": "DKS §CK1 · pxc0C958 02-ALTYAZI-ASR-SES.txt:18"
+      },
+      {
+        "ad": "kurumsal_eposta_yok",
+        "degeri_yazan": "2-c (kişi akışı); bu akışta boş (Places e-posta vermez, bilinmiyor ≠ yok)",
+        "kaynak": "DKS §CK1"
+      },
+      {
+        "ad": "kcs_kredibilite",
+        "degeri_yazan": "bu akış (İş ortağı süzgeci / İş ortağı süzgeci1, R002): rating ≥ 4.0 → evet · < 4.0 → hayır · puan yok → bilinmiyor [eşik TÜRETİLDİ]",
+        "kaynak": "SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120-122 · :89 · :100 · :108"
+      },
+      {
+        "ad": "kcs_pazar",
+        "degeri_yazan": "bu akış (İş ortağı süzgeci / İş ortağı süzgeci1, R002): aynı sorgu+yarıçapta ilk sayfa dolu (20) ya da sonraki sayfa var → evet · yoksa bilinmiyor [TÜRETİLDİ, nüfus ölçülmedi]",
+        "kaynak": "SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120-122 · :89 · :100 · :108"
+      },
+      {
+        "ad": "kcs_marj",
+        "degeri_yazan": "bu akış (İş ortağı süzgeci / İş ortağı süzgeci1, R002): sorgu ders yüksek marj listesinde → evet · restoran/kafe → hayır · yoksa bilinmiyor (M99JxKgy ASR:36-70)",
+        "kaynak": "SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120-122 · :89 · :100 · :108"
+      },
+      {
+        "ad": "kcs_adayi",
+        "degeri_yazan": "bu akış (İş ortağı süzgeci / İş ortağı süzgeci1, R002): üçü evet → evet · biri hayır → hayır · yoksa bilinmiyor (killer case study adayı bayrağı)",
+        "kaynak": "SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120-122 · :89 · :100 · :108"
+      },
+      {
+        "ad": "kcs_neden",
+        "degeri_yazan": "bu akış (İş ortağı süzgeci / İş ortağı süzgeci1, R002): üç ölçütün kısa gerekçesi (puan · sayfa · sorgu)",
+        "kaynak": "SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120-122 · :89 · :100 · :108"
+      }
+    ],
+    "karar": "m1-hat 14 Eki: işletme sekmesi sütun adları ders (03) Places API (New) adları; 2-c okuyucusunu buna uyarlar; bayrak adları birebir"
+  },
+  "kisi_sekmesi": {
+    "kaynak": "Ders bWjGOn7s (04)(07) Spreadsheets Are An Automaters Best Friend 02-ALTYAZI-ASR-SES.txt:1-6: kişi için YENİ sekme, işletme sütunları kopyalanır + kişi sütunları",
+    "sutunlar_ders": [
+      "Person name",
+      "title",
+      "person email address",
+      "LinkedIn",
+      "Instagram",
+      "Twitter",
+      "Facebook"
+    ],
+    "bu_akis_yazar": false,
+    "sahip": "m1 ders yolu 2-c (kişi akışı) — bu dosya yalnız belgeler, 2-c'nin şemasını ezmez",
+    "deger": "boş (§CD4: avukat belgesine kadar)"
+  },
+  "kvkk": "DKS §CC1-CC2 · §CD4: işletme sekmesine kişi verisi yazılmaz; kişi sekmesinde ad ve sosyal sütunlar açık ama boş; yalnız kurumsal kutu + ünvan."
+}
