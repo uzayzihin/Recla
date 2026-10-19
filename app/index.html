@@ -3443,7 +3443,7 @@ const DERIN = {giris: {}, karsilama: {}, menu: {},
   sistemler: {sk: "sohbet", v: {tur: "sistemler"}}, robotlar: {sk: "sohbet", v: {tur: "robotlar"}}, araclar: {sk: "sohbet", v: {tur: "araclar"}},
   isler: {sk: "sohbet", v: {tur: "isler"}}, ara: {sk: "sohbet", v: {tur: "ara"}}, yonet: {sk: "sohbet", v: {tur: "yonet"}},
   ayarlar: {sk: "daha", v: {tur: "ayarlar"}}, mfa: {sk: "daha", v: {tur: "mfa"}}, yardim: {sk: "daha", v: {tur: "yardim"}}, kurulum: {sk: "daha", v: {tur: "kurulum"}}, ...(CERCEVE ? {kararlar: {sk: "daha", v: {tur: "kararlar"}}} : {}),
-  musteridetay: {sk: "musteri", yol: 1, v: () => ({tur: "musteri", id: db.musteri[0].id})}, cikti: {sk: "sohbet", yol: 1, v: {tur: "cikti", i: 0}},
+  musteridetay: {sk: "musteri", yol: 1, v: () => (db.musteri || []).length ? {tur: "musteri", id: db.musteri[0].id} : null}, cikti: {sk: "sohbet", yol: 1, v: {tur: "cikti", i: 0}},
   isletmeler: {t: 1}, prototip: {sk: "daha"}, ekle: {t: 1}, ses: {t: 1}, yenisistem: {t: 1}, durdur: {t: 1},
   marketing: {t: 1}, automation: {t: 1}, business: {t: 1}, randevu: {t: 1, sk: "musteri", yol: 1}, aramusteri: {t: 1, sk: "musteri", yol: 1}, taslak: {t: 1, sk: "onay", yol: 1},
   aktifisler: {sk: "sohbet", v: {tur: "sohbetler"}}, yeni: {t: 1, sk: "sohbet"}, sistemsec: {t: 1}, baglam: {t: 1},
@@ -3561,7 +3561,7 @@ function Uygulama({akis, palet, paletDegis, baslat, ilkSekme, akisSor, girisli})
     const x = DERIN[d]; if (!x) return;
     setGiris(d === "giris"); setCekmece(false); setTA(false); setTabaka(null);
     if (x.sk) setSekme(x.sk);
-    if (x.v) { const v = typeof x.v === "function" ? x.v() : x.v; setYigin(y => ({...y, [x.sk]: [{...v, anahtar: Date.now() + Math.random()}]})); }
+    if (x.v) { const v = typeof x.v === "function" ? x.v() : x.v; if (v) setYigin(y => ({...y, [x.sk]: [{...v, anahtar: Date.now() + Math.random()}]})); }   /* müşteri yokken #musteridetay listede kalır (denetçi #202 B5) */
     if (d === "menu") setTimeout(() => setCekmece(true), 30);
     if (d === "prototip") satiraKaydir("Prototip: akış ve renk");
     if (x.kz) { setKzAdim(x.kz[1]); setKarsilama(x.kz[0]); }
