@@ -14,8 +14,8 @@ import path from 'node:path';
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// RECLA_SINA_KOK: başka bir basım kökünü (robots.html · robots/kadro/index.html · tools/kur/envanter-son.json) denetle
-// (test/kadro-saat-kapisi: ölçüm anı 00:06 · 06:36 · 23:56 ile kur_r basımı). Yoksa depo kökü.
+// RECLA_SINA_KOK: başka bir basım kökünü (old/robots.html · old/robots/kadro/index.html · tools/kur/envanter-son.json; KA22 yolu k22Eski)
+// denetle (test/kadro-saat-kapisi: ölçüm anı 00:06 · 06:36 · 23:56 ile kur_r basımı + kelime katmanı). Yoksa depo kökü.
 const VERI = process.env.RECLA_SINA_KOK || KOK;
 const SAYFA = readFileSync(path.join(VERI, k22Eski('robots.html')), 'utf8');
 // Ad ad listeler (27 Eyl, #78 hız): 1256 robot satırı ve 2071 araç satırı /robots'tan /robots/kadro'ya TAŞINDI (silinmedi). /robots
