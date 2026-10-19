@@ -118,6 +118,33 @@ dosya, "prepared statement" 0, "webhook authentication" 0) → `[TÜRETİLDİ]`;
 değil credential'da" için: `ormd8kWA` (AI Agents atölyesi) `01-EKRAN.md:11889-11890` ekrandaki yardımcının önerisi
 "move it into a proper n8n credential (eg. a Header Auth credential)" — ekran metni, öğreten cümle değil.
 
+## S hat · döngüler (A325 · A326 · A294) — PASİF
+
+19 Eki (fiş `20261019-1012`, DKS-KUYRUK #58 a). Üçü n8n.recla.app'te **PASİF** (active:false, credential 0,
+yürütme 0; m1 kalıbı `pasif_ice_aktar.py`: yalnız `POST /workflows`, `/activate` çağrılmadı). Kural: **her döngüde
+tavan (koşu sınırı) + durma ölçütü** — uzman AI Graph Engineering `00-ALTYAZI-yerel.vtt:1885-1888` «We need those
+boundaries all of the times» · `:2440` «you have to limit the amount of runs». Denetçi `test/s-dongu-kurali.mjs`
+döngüleri bağlantı grafiğinden bulur (geri bağlantı · kendini çağırma · Loop Over Items), elle işaret gerekmez.
+
+| Dosya | n8n kimliği | Döngü | Tavan | Durma ölçütü |
+|---|---|---|---|---|
+| `s-seo-title-outline.json` (A325 SEO Title & Outline Generator) | `bR7n0zCNWBV3hYth` | form → Claude üret+puanla → Parse → Rank → **Durma ölçütü** → `Yeniden dene?` geri bağlantı | `tavan_tur` 3 (Config) + `Koşu sınırı` (throw) + 2000 token + 300 sn | en iyi başlığın her ölçütü ≥ 8/10 → bitti · tur 3 → tavan (insan) · değilse en zayıf ölçüt geri bildirimiyle yeni tur |
+| `s-fix-until-green.json` (A326 Fix-Until-Green) | `HQE8sRdldMDoip7u` | soru + Data Table → Claude sorgu planı → gerçek tabloda koş → `Query Succeeded?` → `Retry - Call Self` (`$workflow.id`) | `max_deneme` 3 (Config) + `Koşu sınırı` (throw) + 2000 token + 300 sn | yeşil → Final Output - Success · `Max Attempts Reached?` → Final Output - Failed → **İnsana devret** |
+| `s-speed-monitor.json` (A294 speed monitoring) | `FffmbbobkRk9Kl54` | haftalık zamanlayıcı (PASİF) → **kimlik kartı** (Data Table `kimlik_karti`, `anahtar='izlenen_sayfa'`) → Loop Over Items → PageSpeed Insights | `Limit` 5 + yeniden deneme 0 + 900 sn | kuyruk boşalınca `done` → Haftalık özet (bant · en yavaş · dikkat: puan < 80 ya da LCP > 2,5 sn) · 403/429 → DUR (SWP #11) |
+
+- **Modele veri sınırı (§CG1):** A326 modele yalnız sütun adı + tür gönderir, satır değeri 0 (testte kırmızı örnekle).
+- **Tek kod (KİKS §DO1 · §CQ2 · §CQ7):** akışta sabit adres, tablo kimliği, makine yolu ve anahtar değeri 0; A294'ün sayfa listesi iş ortağının kimlik kartından okunur (Recla'nın satırları depoda değil). Denetçi kırmızı örnekle sınar.
+- **İzinli ağ (KİKS §DR · §DO1):** HTTP düğümü yalnız `www.googleapis.com` (PageSpeed, A294 için izinli §DR1); liste TEK yerde `Robotlar/motor/dis_istek_izinli.json` → `hatlar.S`, denetçideki `IZINLI_HOST` yalnız aynası (yerelde tek kaynağa karşı test edilir). Yeni adres: kuyruk satırı → hüküm → liste (§DR3). Google arama sayfası robotla 0 (SWP §4). `tools/kur/isleyenler.json` `kapsam_disi` satırı ağ izni değil, KVKK kaydıdır. Model çağrısı credential'lı model düğümünden.
+- **Gönderim 0:** üç akışta da e-posta/webhook teslim düğümü yok; rapor akışın çıktısında kalır. Denetçi ileti düğümünü ve GET dışı HTTP isteğini RET eder.
+- **AÇILIŞ ÖN ŞARTI: form tetiği kimlik doğrulaması** (n8n Form/Webhook auth, iş ortağının kendi credential'ı) bağlanmadan A325 ve A326 açılmaz. Bu PR'da akışlar PASİF ve credential 0; denetçi açık + kimlik doğrulamasız tetiği RET eder (`test/s-donguler.test.mjs`).
+- **A326 okuma sınırı:** tablo 500 satıra dayanırsa kesik okuma sayılır, model çağrısından önce DUR (cevap doğrulanamaz).
+- **Kullanıcı bağlar:** `Anthropic API (iş ortağının anahtarı)` (A325 · A326 model düğümü) · `PageSpeed Insights API (X-Goog-Api-Key)`
+  (A294, httpHeaderAuth, başlık `X-Goog-Api-Key`; anahtar adreste 0 — SWP #11 ile aynı yol; Google Cloud Console → PageSpeed Insights API
+  → Credentials → API key, Speed Monitoring `02-ALTYAZI-ASR-SES.txt:7-14`) · Data Table `kimlik_karti` (sütun `anahtar` · `deger`) satırları · A326 için sorulacak n8n Data Table. Aktifleştirme ayrı "evet".
+- **Ölçülmedi:** Data Table (`dataTable` v1, A294 + A326) ve `lmChatAnthropic` v1.3 parametre şeması canlı arayüzde açılıp
+  görülmedi (API kabul etti, düğüm türleri geri okumada var).
+- Test: `node --test test/s-donguler.test.mjs` (kural + kırmızı örnekler + `test/s-dongu-sim.mjs` ağsız kuru koşu, pinli veri).
+
 ## Import nasıl yapılır?
 
 1. Hetzner VPS'te n8n kurulu, https://n8n.recla.app aktif olduğunda
