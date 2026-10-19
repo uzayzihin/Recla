@@ -1,7 +1,7 @@
 {
  "satin-al/index.html": {
   "Satın al · Recla aboneliği dört adımda · Recla": "Buy · Recla subscription in four steps · Recla",
-  "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Önce teşhis.": "The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business; at least $5,000/month. Plus a 10% performance share of the measured new profit. Diagnosis first.",
+  "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Önce teşhis.": "The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business. Plus a 10% performance share of the measured new profit. Diagnosis first.",
   "Recla · ana sayfa": "Recla · home page",
   "Kaynak İzi · AI Automation · Proof Stack or Proof Proxy": "Source Trace · AI Automation · Proof Stack or Proof Proxy",
   "Kaynak İzi · AI Automation · The Offer": "Source Trace · AI Automation · The Offer",
@@ -51,10 +51,8 @@
   "Sonuç tarihi vermeyiz. Verdiğimiz güvence süreçtir: onaysız değişiklik yok, aydan aya, kolay iptal.": "We do not promise a result date. The guarantee we give is the process: no change without approval, month to month, easy cancellation.",
   "biCkn4qo · Strategic Marketing · GEO 101": "biCkn4qo · Strategic Marketing · GEO 101",
   "Aylık abonelik": "Monthly subscription",
-  "en az": "from",
-  "/ ay": "/ month",
   "Aydan aya ödenir.": "Paid month to month.",
-  "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.": "The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business; at least $5,000/month. Plus a 10% performance share of the measured new profit.",
+  "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.": "The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business. Plus a 10% performance share of the measured new profit.",
   "Kaynak İzi · Strategic Marketing · Pricing": "Source Trace · Strategic Marketing · Pricing",
   "Bodmxk4H · Strategic Marketing · Pricing": "Bodmxk4H · Strategic Marketing · Pricing",
   "Bu tutarın sizin işinizdeki karşılığını teşhis görüşmesinde kendi rakamlarınızla hesaplarız.": "In the diagnosis call we work out, with your own numbers, what this amount means for your business.",
@@ -287,7 +285,7 @@
   "En eski": "Oldest",
   "Mevcut · canlı": "Current · live",
   "Yeni tasarım": "New design",
-  "Varsayılan · Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.": "Default · The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business; at least $5,000/month. Plus a 10% performance share of the measured new profit.",
+  "Varsayılan · Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.": "Default · The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business. Plus a 10% performance share of the measured new profit.",
   "İkinci yol · fiyat sitede yazılmaz": "Second path · price not written on the site",
   "Varsayılan · PPB": "Default · PPB",
   "İkinci seçenek · kendi rengi #C85A17": "Second option · own color #C85A17",
@@ -359,7 +357,7 @@
   "#FF0033": "#FF0033",
   "#E0002E": "#E0002E",
   "Fiyat · iki yol": "Price · two paths",
-  "Satın alma sayfasındaki fiyat kartı. Varsayılan yol sayfada görünen: Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. İkinci yol yalnız burada durur: tutar sitede yazılmaz, teklif görüşmesinde söylenir.": "The price card on the buy page. The default path is the one shown on the page: The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business; at least $5,000/month. Plus a 10% performance share of the measured new profit. The second path stays only here: the amount is not written on the site, it is given in the offer call.",
+  "Satın alma sayfasındaki fiyat kartı. Varsayılan yol sayfada görünen: Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. İkinci yol yalnız burada durur: tutar sitede yazılmaz, teklif görüşmesinde söylenir.": "The price card on the buy page. The default path is the one shown on the page: The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business. Plus a 10% performance share of the measured new profit. The second path stays only here: the amount is not written on the site, it is given in the offer call.",
   "Kaynak İzi (ikinci yol): AI Automation · Deploy Your Subagents Army · K1533 · K1535": "Source Trace (second path): AI Automation · Deploy Your Subagents Army · K1533 · K1535",
   "sayfada görünen": "shown on the page",
   "yalnız bu sayfada": "only on this page",
@@ -402,7 +400,7 @@
   "Mentor: işin 12 adımda": "Mentor: your business in 12 steps",
   "İşin üç bölümde, 12 adımda ilerler. Recla her adımın işini yapar; dışarı giden her şeyi önce sen onaylarsın. Her adımın altında dayandığı kaynağın Kaynak İzi kodu yazar.": "Your business moves forward in three parts, 12 steps. Recla does the work of each step; you approve everything that goes out first. Under each step is the Source Trace code of the source it rests on.",
   "On beş dakikalık müşteri kaçağı teşhisini al": "Get the fifteen-minute buyer-leak diagnosis",
-  "Basınca ana sayfadaki kısa form açılır: ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.": "Pressing it opens the short form on the home page: name, phone, business name. The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written.",
+  "Basınca ana sayfadaki kısa form açılır: ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.": "Pressing it opens the short form on the home page: name, phone, business name. The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written.",
   "adım": "step",
   "bölüm": "part",
   "kutu": "box",
@@ -1354,7 +1352,7 @@
   "İletişim": "Contact",
   "Açık söylemek gerekirse: Recla’nın iş ortağı sonucu henüz sıfır. Recla’nın vakası kendi zinciri: PCS Yazılım’ın ve kurucusunun dört sitesi, ölçülen öncesi ve sonrasıyla": "To be frank: Recla’s partner results are still zero. Recla’s case is its own chain: the four sites of PCS Yazılım and its founder, with the measured before and after, on the",
   "vaka sayfasında": "case page",
-  ". Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Bu görüşmenin sonunda bir şey satın almak zorunda değilsin. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.": ". The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written. You don't have to buy anything at the end of this call."
+  ". Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Bu görüşmenin sonunda bir şey satın almak zorunda değilsin. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.": ". The Starter's price is given in the call, after the scope is written. You don't have to buy anything at the end of this call."
  },
  "vaka/oncesi-sonrasi/index.html": {
   "Öncesi ve sonrası: ölçülmüş işler · Recla vakaları": "Before and after: measured work · Recla cases",

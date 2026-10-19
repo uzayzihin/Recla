@@ -212,7 +212,7 @@ IZ = ('<section class="rc-iz">'
   'müfredatındaki %d kaydın hepsini okuyup karta döktü; izler o kartlara gider. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
   '<p>Müşteri sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. '+cip("UlyZHxIs","oriy7qVC")+' '
   # ücretsiz iş yok: yalnız teşhis ücretsiz; fiyat cümlesi ana sayfanın "Ne kadar tutar?" cevabıyla birebir
-  'Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %%10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %%10 performans payı. Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.</p>'
+  'Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %%10-20\'si. Ölçülen yeni kârdan %%10 performans payı. Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.</p>'
   '<p class="aciklama">%s Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % (__import__("kur_ortak").OLCUM["kart"],
                                                                         __import__("kur_ortak").IZ_NASIL_TR)
 
@@ -363,7 +363,7 @@ def randevu_jsonld():
 DURUST = ('<p class="durust">Açık söylemek gerekirse: Recla’nın iş ortağı sonucu henüz sıfır. '   # KA23: iş ortağı (O)
           'Recla’nın vakası kendi zinciri: PCS Yazılım’ın ve kurucusunun dört sitesi, ölçülen öncesi ve sonrasıyla '
           '<a href="/vaka/zincir">vaka sayfasında</a>. '
-          'Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. '
+          'Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. '
           'Bu görüşmenin sonunda bir şey satın almak zorunda değilsin. ' + TESHIS_TR + '</p>')   # KA22 birleşim: main KA23 + prototip fiyat cümleleri
 GIRIS_ESKI, GIRIS_YENI = "Ücretsiz, bir kez, yükümlülük yok. Görüşmeden", "Teşhis ücretsiz, yükümlülük yok. Görüşmeden"
 def randevu_durustluk():

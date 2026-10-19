@@ -52,7 +52,7 @@ test('kural 9: iki yüzey × iki genişlik × üç zaman = 12 hücre, her biri g
 });
 
 test('B11 + B17: #fiyat iki yol ve üç zincir bloğu (PPB ↔ kendi rengi) korunur', () => {
-  assert.match(SAYFA, /<section id="fiyat"[\s\S]*Varsayılan · Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20(?:'|&#x27;)si; en az 5\.000 \$\/ay\.[\s\S]*İkinci yol · fiyat sitede yazılmaz/);
+  assert.match(SAYFA, /<section id="fiyat"[\s\S]*Varsayılan · Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20(?:'|&#x27;)si\.[\s\S]*İkinci yol · fiyat sitede yazılmaz/);
   for (const z of ['pcssoft', 'cryptohighway', 'uzayzihin']) assert.match(SAYFA, new RegExp(`id="zincir-${z}"[\\s\\S]*?Varsayılan · PPB[\\s\\S]*?İkinci seçenek · kendi rengi`));
 });
 
