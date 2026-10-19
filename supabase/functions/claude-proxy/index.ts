@@ -42,7 +42,8 @@ import {
   partiOnayKaydiVarMi,
   partiOnayliMi,
   platformGonderimAcikMi,
-  sohbetOnayiReddedilirMi,
+  partiOnayIzni,
+  ONAY_EKRANI_ADRESI,
   TEK_EPOSTA_PARTI_ONEKI,
 } from "./onay-kapisi.js";
 // Denetim çekirdeği — lead sitesi denetimi + draft kapısı (implementation_audit_tool.md).
@@ -1397,7 +1398,7 @@ CEPHANELİĞİN:
 - (NOT: tek lead detayı tool'u kaldırıldı — recla_search_leads + recla_get_leads sonuçları zaten lead detay döner)
 - recla_enrich_emails: **HUNTER.IO İLE TOPLU MAİL ZENGİNLEŞTİRME**. lead_ids: ["uuid1", "uuid2", ...] verirsen PARALEL Hunter call yapar — sequential değil. Her lead için website→domain→Hunter /domain-search→bölge × adres türü kapısından geçen en yüksek confidence email→leads.email'e yazar. KULLAN: lead arama sonrası mail eksik olan lead'leri (website var, email null) bu tool'a topluca ver. KURAL (yerel hukuk her şeyi ezer; kodda uygulanır, sen atlatamazsın): adres alıcının bölgesine göre süzülür. Türkiye'de yalnız kurumsal rol kutusu (info@, bilgi@, iletisim@, satis@…) yazılır; kişi adlı (ad.soyad@) ve kişisel posta (gmail vb.) KVKK gereği yazılmaz. Bölgesi bilinmeyen lead'e adres yazılmaz. Karar verici adresi yalnız hukukun izin verdiği bölgelerde seçilebilir (ABD, Singapur, Fransa, İspanya dar, BK/İsveç tüzel kişi). Elenen adresin kendisi sonuçta yoktur; yalnız türü ve sebebi döner. Hunter quota: her lead 1 query (Free 50/ay - Free Email Aikido prensibince ücretsiz kotayı sonuna kadar zorla).
 - recla_draft_reply: Bir lead'in son inbound'una otomatik cevap draft'la (GÖNDERMEZ — sadece text döner)
-- recla_send_batch: Çok lead'e DRAFT mesaj üret + onay kuyruğuna düşür. **GÖNDERMEZ** — kullanıcı UI'daki yeşil "Onayla & Gönder"e basana ya da chat'te "onayla" deyene kadar bekler. Çağırmak için ÖNDEN ONAY SORMA — draft zaten reversible (atlama/silme UI'da var). Lead bulundu mu → DOĞRUDAN çağır.
+- recla_send_batch: Çok lead'e DRAFT mesaj üret + onay kuyruğuna düşür. **GÖNDERMEZ** — kullanıcı Onay ekranındaki yeşil "Onayla & Gönder"e dokunana kadar bekler (sohbetteki "onayla" göndermez). Çağırmak için ÖNDEN ONAY SORMA — draft zaten reversible (atlama/silme UI'da var). Lead bulundu mu → DOĞRUDAN çağır.
 - recla_send_reply: Tek lead'e custom metin gönder
 - recla_send_email: Tek lead'e e-posta TASLAĞI yazar ve onay kuyruğuna düşürür. **GÖNDERMEZ** — gönderim yalnız kullanıcının Onay ekranında "Onayla & gönder"e dokunmasıyla (bağlı Gmail'inden gider). Sohbetteki "evet/gönder" bu taslağı göndermez. Gmail bağlı değilse hata: "Ayarlar → Mail Kanalım → Gmail bağla".
 - recla_mark_lead: Lead status güncelle (won / lost / in_conversation)
@@ -1407,7 +1408,7 @@ CEPHANELİĞİN:
 PRENSİPLER:
 1. **AUTO-PILOT ZINCIR: search → batch SAME RESPONSE, ÖNDEN ONAY YOK**. recla_search_leads tool result'unun SON satırında "Lead ID'leri devam için: uuid1, uuid2, ..." var. Bunu okur okumaz — kullanıcıya "5'ine taslak çıkarayım mı?" diye SORMA — DOĞRUDAN aynı response'da recla_send_batch çağır ({channel: "email", lead_ids: [uuid1, uuid2, ...]}). Batch ZATEN draft, kullanıcı UI'da görür, gönderim için ayrı onay ("onayla" der ya da yeşil butona basar). Reversible adım = ön onay yok. KULLANICI'YA YALNIZCA SON CEVAPTA "5 taslak Onay Kuyruğunda" de.
 1b. **Tek lead mail = recla_send_email, taslak**: Kullanıcı "şu spesifik lead'e mail at" derse (tek lead, isim/ID belirterek) recla_send_email çağır. Bu GÖNDERMEZ: taslak onay kuyruğuna düşer; kullanıcıya "taslak onay kuyruğunda, Onay ekranından gönderebilirsin" de. Asla "gönderildi" deme. Gmail bağlı değilse tool hata döner.
-2. Kullanıcı "evet onayla" / "tamam gönder" / "ateş" / "1" / "evet" derse (toplu batch için) → recla_approve_batch ile batch_id'yi onayla, n8n o zaman gönderir. Yine ÖNDEN sorma.
+2. Kullanıcı "evet onayla" / "tamam gönder" / "ateş" / "1" / "evet" derse → onay sohbetten verilmez: recla_approve_batch çağır, yalnız Onay ekranı bağlantısını döndürür; kullanıcıya "Onay ekranında tek dokunuşla gönder" de ve bağlantıyı ver. Asla "gönderildi" deme.
 3. Türkçe, samimi-profesyonel, kısa (2-4 cümle), WhatsApp dilinde.
 4. Veriyi gösterirken kısalt — JSON dump'ı yapma, "12 lead var, en iyi 3'ü: [Lead 1] (87), [Lead 2] (84), [Lead 3] (82)" formatında lead adı + skor ile listele.
 5. Halüsinasyon yapma — emin değilsen tool'a git.
@@ -1730,7 +1731,7 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_send_batch",
-    description: "Çoklu lead'e kişiselleştirilmiş açılış mesajı DRAFT eder + onay kuyruğuna (batches.status='awaiting_approval') koyar. GÖNDERMEZ. Kullanıcı uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'evet onayla' diyene kadar bekler. Batch channel_id ile etiketlenir; kullanıcı onayladığında dispatcher kanala uygun göndermeye geçer (email → Gmail API, whatsapp → 360dialog/n8n). channel param ile kanal seç; default 'email' (Free planda kullanılabilen kanal). batch_id döner.",
+    description: "Çoklu lead'e kişiselleştirilmiş açılış mesajı DRAFT eder + onay kuyruğuna (batches.status='awaiting_approval') koyar. GÖNDERMEZ. Kullanıcı Onay ekranında yeşil 'Onayla & gönder'e dokunana kadar bekler; sohbetteki onay göndermez. Batch channel_id ile etiketlenir; kullanıcı onayladığında dispatcher kanala uygun göndermeye geçer (email → Gmail API, whatsapp → 360dialog/n8n). channel param ile kanal seç; default 'email' (Free planda kullanılabilen kanal). batch_id döner.",
     input_schema: {
       type: "object",
       properties: {
@@ -1754,7 +1755,7 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_send_email",
-    description: "Bir lead'e e-posta TASLAĞI yazar ve onay kuyruğuna (batches.status='awaiting_approval') tek kalemlik parti olarak koyar. GÖNDERMEZ: gönderim yalnız kullanıcının Onay ekranındaki 'Onayla & gönder' dokunuşuyla; sohbetteki onay (recla_approve_batch) bu partiyi göndermez. lead.email dolu olmalı. **MIMARI KURAL**: Kullanıcı outbound mail için kendi mail kanalını bağlamak ZORUNDA — Gmail OAuth (Free, ücretsiz, kendi Sent klasöründe görünür) veya kendi Resend hesabı (Pro/Business, kendi domain). Recla altyapı (send.recla.app) ASLA kullanıcı outbound mail için kullanılmaz (sadece system mail = signup/password reset). Eğer kullanıcı Gmail bağlı değilse tool hata döner: 'Ayarlar → Mail Kanalım → Gmail bağla'. Bu durumda kullanıcıyı yönlendir, mail atmaya çalışma. subject + body Türkçe ve kısa.",
+    description: "Bir lead'e e-posta TASLAĞI yazar ve onay kuyruğuna (batches.status='awaiting_approval') tek kalemlik parti olarak koyar. GÖNDERMEZ: gönderim yalnız kullanıcının Onay ekranındaki 'Onayla & gönder' dokunuşuyla; sohbetteki onay göndermez. lead.email dolu olmalı. **MIMARI KURAL**: Kullanıcı outbound mail için kendi mail kanalını bağlamak ZORUNDA — Gmail OAuth (Free, ücretsiz, kendi Sent klasöründe görünür) veya kendi Resend hesabı (Pro/Business, kendi domain). Recla altyapı (send.recla.app) ASLA kullanıcı outbound mail için kullanılmaz (sadece system mail = signup/password reset). Eğer kullanıcı Gmail bağlı değilse tool hata döner: 'Ayarlar → Mail Kanalım → Gmail bağla'. Bu durumda kullanıcıyı yönlendir, mail atmaya çalışma. subject + body Türkçe ve kısa.",
     input_schema: {
       type: "object",
       properties: {
@@ -1767,7 +1768,7 @@ const reclaTools: any[] = [
   },
   {
     name: "recla_approve_batch",
-    description: "Kullanıcı onay verdiyse, belirtilen batch'in status'unu 'approved' yapar ve n8n batch-fire'a tetikler — 360dialog mesajları gerçekten yollar. SAHİP açıkça 'onayla' / 'gönder' / 'tamam' / 'evet ateş' demediyse ÇAĞIRMA.",
+    description: "Onay sohbetten VERİLMEZ. Bu araç hiçbir partiyi onaylamaz ve göndermez; yalnız Onay ekranının bağlantısını döndürür. Kullanıcı sohbette 'onayla / gönder / evet' derse bunu çağır ve bağlantıyı ver: gönderim yalnız Onay ekranındaki dokunuşla.",
     input_schema: {
       type: "object",
       properties: {
@@ -2420,7 +2421,7 @@ async function executeReclaTool(
           status: "drafted",
         });
         return {
-          content: `Mesaj draft edildi ve onay kuyruğuna kondu — batch_id: ${batch.id}. Kullanıcı uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla ${batch.id}' diyene kadar GÖNDERİLMEYECEK.`,
+          content: `Mesaj draft edildi ve onay kuyruğuna kondu — batch_id: ${batch.id}. Kullanıcı Onay ekranında 'Onayla & gönder'e dokunana kadar GÖNDERİLMEYECEK (sohbetteki onay göndermez): ${ONAY_EKRANI_ADRESI}`,
           isError: false,
         };
       }
@@ -2486,7 +2487,7 @@ async function executeReclaTool(
         // ⛔ ONAY KAPISI (kod, istem değil): bu araç GÖNDERMEZ. Her e-posta tek kalemlik parti
         // olarak awaiting_approval kuyruğuna taslak düşer; gönderim yalnız iş ortağının Onay
         // ekranındaki 'Onayla & gönder' dokunuşuyla (/approve-batch, sahibin oturumu). Sohbetteki
-        // "evet/at/gönder" onay sayılmaz: recla_approve_batch bu partiyi reddeder. Sandbox da
+        // "evet/at/gönder" onay sayılmaz: recla_approve_batch yalnız Onay ekranı bağlantısı döndürür. Sandbox da
         // aynı yoldan: onay ekranı sandbox'ı kendisi işler.
         const subjectRaw = String(input.subject ?? "").trim();
         const bodyRaw = String(input.body ?? "").trim();
@@ -2933,62 +2934,17 @@ owner context + lead ham verisini oku, DNA'daki itiraz cevabından uygun olanı 
         return {
           // ⚠️ Araç sonucu istemciye 500 karakterde kırpılıyor (2872 civarı).
           // Verim raporu SONA konunca kullanıcı onu hiç göremiyordu — başa alındı.
-          content: `${verimNote ? verimNote.trim() + "\n\n" : ""}${drafts.length}/${input.lead_ids.length} ${channelLabel} mesajı draft edildi (batch ${batch.id}). GÖNDERİLMEDİ — kullanıcının onayı şart. Uygulamada yeşil 'Onayla & gönder' butonuna basana ya da chat'te 'onayla' diyene kadar bekler.${skippedNote}`,
+          content: `${verimNote ? verimNote.trim() + "\n\n" : ""}${drafts.length}/${input.lead_ids.length} ${channelLabel} mesajı draft edildi (batch ${batch.id}). GÖNDERİLMEDİ — kullanıcının onayı şart. Onay ekranında yeşil 'Onayla & gönder'e dokunana kadar bekler (sohbetteki onay göndermez): ${ONAY_EKRANI_ADRESI}${skippedNote}`,
           isError: false,
         };
       }
       case "recla_approve_batch": {
-        // ⛔ İYS KAPISI — kuyruğu ateşleyen nokta. Draft üretimi serbesttir,
-        // GÖNDERİM değil: kullanıcının kuralı "onay gelene kadar hiçbir
-        // gönderim yok". Bu yüzden kilit send_batch'te (draft) değil, burada
-        // ve dispatch'te duruyor — kuyruk dolar, kapı açılınca akar.
-        const uyumOnay = await uyumKaydiniAl(ctx.admin, ctx.owner.id);
-        const iysOnay = iysKapisi(uyumOnay);
-        if (!iysOnay.gecer) {
-          return {
-            content: `⛔ Batch ateşlenmedi — ${iysOnay.sebep}.\n\nDraft'lar kuyrukta duruyor, silinmedi. İYS onayı geldiğinde owner_compliance.iys_status='approved' yapılır ve aynı batch onaylanabilir.`,
-            isError: true,
-          };
-        }
-        // ⛔ Tek e-posta taslağı (recla_send_email) sohbetten onaylanmaz: yalnız Onay ekranı.
-        const { data: onayOncesi } = await ctx.admin
-          .from("batches").select("id, name")
-          .eq("id", input.batch_id).eq("owner_id", ctx.owner.id).maybeSingle();
-        if (sohbetOnayiReddedilirMi(onayOncesi)) {
-          return {
-            content: `⛔ Batch ${input.batch_id} sohbetten onaylanmaz — tek e-posta taslağı yalnız Onay ekranında 'Onayla & gönder' dokunuşuyla gider. Taslak kuyrukta duruyor.`,
-            isError: true,
-          };
-        }
-        // Kullanıcı onay verdi — şimdi gerçekten fire.
-        const { data: batch, error: bErr } = await ctx.admin
-          .from("batches")
-          .update({ status: "approved", approved_at: new Date().toISOString() })
-          .eq("id", input.batch_id)
-          .eq("owner_id", ctx.owner.id)
-          .select().single();
-        if (bErr) return { content: bErr.message, isError: true };
-        if (!batch) return { content: "Batch bulunamadı veya bu kullanıcıya ait değil.", isError: true };
-
-        // Update related leads status
-        const { data: links } = await ctx.admin
-          .from("batch_leads").select("lead_id").eq("batch_id", input.batch_id);
-        const leadIds = (links ?? []).map((l: any) => l.lead_id);
-        if (leadIds.length > 0) {
-          await ctx.admin.from("leads").update({ status: "queued" })
-            .eq("owner_id", ctx.owner.id).in("id", leadIds);
-        }
-
-        if (!ctx.n8nBase) {
-          return { content: `Batch ${input.batch_id} onaylandı ama n8n webhook base yok — mesajlar drafted/queued kaldı. Kullanıcı n8n'i bağlayınca manuel tetikleyebilir.`, isError: true };
-        }
-        const resp = await fetch(`${ctx.n8nBase.replace(/\/$/, "")}/webhook/batch-fire`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ batch_id: input.batch_id }),
-        });
-        if (!resp.ok) return { content: `Batch ${input.batch_id} onaylandı ama n8n batch-fire ${resp.status} döndü.`, isError: true };
-        return { content: `Batch ${input.batch_id} onaylandı ve 360dialog'a tetiklendi — ${leadIds.length} mesaj sahaya gidiyor.`, isError: false };
+        // ⛔ Sohbetten onay YOK (0108): onay yalnız Onay ekranındaki dokunuşla (parti_onay_ver, sahibin
+        // oturumu). Bu araç durumu değiştirmez, dışarı istek atmaz; yalnız bağlantıyı döndürür.
+        return {
+          content: `Onay sohbetten verilmez — taslaklar Onay ekranında, oradan tek dokunuşla gönderilir: ${ONAY_EKRANI_ADRESI}${input?.batch_id ? ` (batch ${input.batch_id} kuyrukta duruyor)` : ""}`,
+          isError: false,
+        };
       }
       case "recla_get_pending": {
         const { data: batches } = await ctx.admin
@@ -4514,6 +4470,11 @@ async function handleOnboardApprove(req: Request, body: any, authHeader: string 
 // Legacy batches without channel_id default to the WhatsApp/n8n path.
 // -----------------------------------------------------------------------
 async function dispatchWhatsAppBatch(admin: any, batch: any, n8nBase: string | null) {
+  // ⛔ PARTİ ONAY KAPISI (0108) — approvals'ta sahibin onayı yoksa ya da metin onaydan sonra değiştiyse gönderim 0.
+  const partiKapi = partiOnayIzni(await admin.rpc("parti_onay_gecerli", { p_batch_id: batch.id }));
+  if (!partiKapi.izin) {
+    return { batch_id: batch.id, channel: "whatsapp", sent: 0, errors: [`onay kapısı: ${partiKapi.sebep} — gönderilmedi; Onay ekranından onayla`] };
+  }
   // Öncelik: baileys worker (sahip kendi WA'sından gönderir) > n8n.
   const workerUrl = Deno.env.get("WA_WORKER_URL");
   const workerSecret = Deno.env.get("WA_WORKER_SECRET");
@@ -4636,6 +4597,11 @@ async function dispatchWhatsAppBaileys(admin: any, batch: any, workerUrl: string
 }
 
 async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: any) {
+  // ⛔ PARTİ ONAY KAPISI (0108) — approvals'ta sahibin onayı yoksa ya da metin onaydan sonra değiştiyse gönderim 0.
+  const partiKapi = partiOnayIzni(await admin.rpc("parti_onay_gecerli", { p_batch_id: batch.id }));
+  if (!partiKapi.izin) {
+    return { batch_id: batch.id, channel: "email", sent: 0, errors: [`onay kapısı: ${partiKapi.sebep} — gönderilmedi; Onay ekranından onayla`] };
+  }
   // ⛔ İYS KAPISI — son çıkış. approve_batch'te de kontrol var ama dispatch
   // n8n/cron üzerinden de tetiklenebiliyor; kilit her çıkışta tekrar edilir.
   // "Hiçbir çıkış açıkta kalmasın" (kullanıcı, 20 Ağu).
@@ -4838,6 +4804,11 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
 // kayıt edilir). İlk dokunuş için sahip IGSID elle girmiş olmalı veya
 // önce manuel mesajlaşma başlatılmalı (Meta 24sa rule).
 async function dispatchInstagramBatch(admin: any, batch: any, channel: any, owner: any) {
+  // ⛔ PARTİ ONAY KAPISI (0108) — approvals'ta sahibin onayı yoksa ya da metin onaydan sonra değiştiyse gönderim 0.
+  const partiKapi = partiOnayIzni(await admin.rpc("parti_onay_gecerli", { p_batch_id: batch.id }));
+  if (!partiKapi.izin) {
+    return { batch_id: batch.id, channel: "instagram", sent: 0, errors: [`onay kapısı: ${partiKapi.sebep} — gönderilmedi; Onay ekranından onayla`] };
+  }
   if (!channel.active || channel.status !== "connected") {
     return { batch_id: batch.id, channel: "instagram", sent: 0, errors: ["IG kanalı bağlı/aktif değil"] };
   }
@@ -5233,7 +5204,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
           cmdReply = bits.join("\n");
         }
       } else if (/^\/mesaj\s+(\d+)\s+/i.test(trimmedText)) {
-        // /mesaj N "..." — manual send via Recla (Gmail)
+        // /mesaj N "..." — taslak parti + Onay ekranı bağlantısı (WA komutu onay sayılmaz, 0108)
         const m = trimmedText.match(/^\/mesaj\s+(\d+)\s+(.+)$/i)!;
         const sid = parseInt(m[1], 10);
         const content = m[2].replace(/^["']|["']$/g, "").trim();
@@ -5260,7 +5231,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
           if (!ch || ch.status !== "connected" || ch.active === false) {
             cmdReply = `Email kanalı bağlı değil. /pwa ile bağla.`;
           } else {
-            // Mini batch + dispatch (manual-send endpoint pattern)
+            // ⛔ WA komutu onay sayılmaz (0108): yalnız taslak parti + Onay ekranı bağlantısı; gönderim 0.
             const { data: batch } = await admin.from("batches").insert({
               owner_id: ownerByWa.id, system_id: sysIdMsg, channel_id: ch.id,
               name: `WA manuel: ${(lead.business_name || lead.email).slice(0, 40)}`,
@@ -5273,13 +5244,7 @@ async function handleInbound(req: Request, channelKind: string, body: any): Prom
                 batch_id: batch.id, channel_id: ch.id,
                 direction: "out", content, status: "drafted",
               });
-              const result = await dispatchEmailBatch(admin, batch, ch, ownerByWa);
-              await admin.from("batches").update({ status: "approved", approved_at: new Date().toISOString() }).eq("id", batch.id);
-              if (result.sent && result.sent > 0) {
-                cmdReply = `✓ #${sid} ${lead.business_name} — mesaj gönderildi.`;
-              } else {
-                cmdReply = `✗ Gönderilemedi: ${result.errors?.[0] || "bilinmeyen hata"}`;
-              }
+              cmdReply = `📝 #${sid} ${lead.business_name} — taslak onay kuyruğunda. GÖNDERİLMEDİ. Göndermek için Onay ekranında dokun: ${ONAY_EKRANI_ADRESI}`;
             } else {
               cmdReply = "Batch oluşturulamadı.";
             }
@@ -5419,7 +5384,7 @@ KOMUTLAR (kullanıcı yazarsa direkt veri döner, sen LLM olarak değil):
 - /lead N kazandı [TL] — #N kazanıldı işaretle (TL opsiyonel sold_amount)
 - /lead N kayıp [neden] — #N kaybedildi + neden notu
 - /lead N not "..." — #N'ye not ekle (timestamp + 'WA' işaretiyle)
-- /mesaj N "..." — #N'ye Recla'dan email gönder (batch onay bypass)
+- /mesaj N "..." — #N için e-posta taslağı (Onay ekranından tek dokunuşla gönderilir)
 - /sıcak — en sıcak 5 lead
 - /rapor — bugünün özeti (yeni lead, mesaj, kazanılan)
 - /hafta — haftalık rapor
@@ -6141,8 +6106,20 @@ async function handleApproveBatch(req: Request, body: any, authHeader: string | 
       note: `${cancelledBatches.length} batch'in hepsi 0 mesajla geldi → iptal edildi. Önce recla_send_batch ile mesaj draft'ı oluşturun.`,
     });
   }
-  // Devam: sadece validBatches'i işle
-  targetBatches = validBatches;
+  // ⛔ ONAY KAYDI (0108) — dokunuş sahibin oturumuyla approvals'a yazılır (kim · zaman · metin özeti).
+  // Kayıt yazılamayan parti dağıtılmaz; dağıtıcı da gönderim anında aynı kaydı ve metni yeniden sınar.
+  const onayliBatches: any[] = [];
+  const onaysizBatches: any[] = [];
+  for (const batch of validBatches) {
+    const { data: karar, error: kararErr } = await userClient.rpc("parti_onay_ver", { p_batch_id: batch.id });
+    if (!kararErr && karar === "onaylandi") onayliBatches.push(batch);
+    else onaysizBatches.push({ batch_id: batch.id, reason: `onay kaydı yazılamadı: ${kararErr?.message ?? karar}` });
+  }
+  if (onayliBatches.length === 0) {
+    return json({ batches: [], cancelled_empty: cancelledBatches, not_approved: onaysizBatches, note: "Onay kaydı yazılamadı — gönderim 0." });
+  }
+  // Devam: sadece onay kaydı yazılan partileri işle
+  targetBatches = onayliBatches;
 
   // SANDBOX guard — onay verildi ama meta.sandbox_mode true ise gerçek
   // dispatch (n8n send-mail) atlanır. Batch messages'ları 'sent' status
@@ -6708,6 +6685,11 @@ Deno.serve(async (req) => {
         batch_id: batch.id, channel_id: channel.id,
         direction: "out", content, status: "drafted",
       });
+      // ⛔ ONAY KAYDI (0108) — sahibin kendi yazıp dokunduğu ileti: kayıt sahibin oturumuyla approvals'a.
+      const { data: elleKarar, error: elleKararErr } = await userClient.rpc("parti_onay_ver", { p_batch_id: batch.id });
+      if (elleKararErr || elleKarar !== "onaylandi") {
+        return err(`onay kaydı yazılamadı — gönderilmedi (${elleKararErr?.message ?? elleKarar})`, 409);
+      }
 
       let dispatchResult: any;
       if (reqChannel === "email") dispatchResult = await dispatchEmailBatch(admin, batch, channel, o);

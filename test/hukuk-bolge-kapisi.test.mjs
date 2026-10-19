@@ -267,7 +267,8 @@ function sahteVt(tablolar) {
     });
     return q;
   };
-  return { kayit, admin: { from } };
+  // parti_onay_gecerli (0108): bu dosya adres kapısını sınar; onay kapısı test/onay-ef.test.mjs'te.
+  return { kayit, admin: { from, rpc: async () => ({ data: [{ izin: true, sebep: "onaylandi" }], error: null }) } };
 }
 const PL = (ulke) => ({ addressComponents: [{ shortText: ulke, longText: ulke, types: ["country", "political"] }] });
 
@@ -369,7 +370,7 @@ test("dispatchEmailBatch: kapıdan geçmeyen lead'e Gmail çağrısı 0 (sahte g
     uyumKaydiniAl: async () => ({}), iysKapisi: () => ({ gecer: true }), retVerdiMi: async () => false,
     konuyaOnekEkle: (x) => x, ctaTazele: (m) => ({ degisti: false, metin: m }), appendCtaToBody: (b) => b,
     govdeyeImzaEkle: (b) => b, retTokenAl: async () => "t", refreshGoogleAccessTokenDetayli: async () => ({}),
-    fetch: sahteFetch,
+    fetch: sahteFetch, partiOnayIzni: (r) => r.data[0],
   });
   const vt = sahteVt({
     leads: GONDERIM_LEADS,
