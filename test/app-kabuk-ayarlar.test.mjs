@@ -1,0 +1,149 @@
+// /app kabuk ayarlar ve bağla · KİKS §EH aşama 3 · §CW2 · §CZ3: ayarlar kabukta, eski uygulamanın uçları birebir (yeni uç yok).
+// Kırmızı: gerçek kipte ayarlar için /app/uygulama geçişi → RET · gizli değer (jeton/anahtar) ekranda ya da günlükte → RET · örnek kipte dış istek → RET ·
+//   Google izni eski uygulamadan farklı kapsamla → RET. Yeşil: kayıt düzenleme → tek PATCH owners (sahte sunucu) · Gmail dönüşü kanal satırını yazar.
+//   node --test test/app-kabuk-ayarlar.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
+const KABUK = 'app/index.html', VERI = 'assets/app-kabuk-veri.js', OTURUM = 'assets/app-oturum.js', ESKI = 'app/uygulama/index.html';
+const blok = (s, bas) => { const i = s.indexOf(bas); if (i < 0) return ''; const j = s.indexOf('\n}\n', i); return s.slice(i, j < 0 ? undefined : j + 2); };
+const fn = (s, ad) => (s.match(new RegExp('function ' + ad + '\\([\\s\\S]*?\\n  \\}\\n')) || [''])[0];
+
+export function ayarIz(h, veri, eski) {
+  const s = [];
+  // 1 · geçiş: ayarlar eski uygulamaya gitmez (karşılama aşama 4'e kadar kalır)
+  if (/\/app\/uygulama#\/ayarlar/.test(h)) s.push('ayarlar için eski uygulamaya geçiş');
+  if (!/\["Göndermek için Gmail'i bağla", aracBagli\("Gmail"\), \(\) => ui\.acSayfa\(ui\.is\.gercek \? \{tur: "ayarlar", geri: "Recla"\} : \{tur: "araclar"\}\)\]/.test(h)) s.push('kurulum adımı kabuğun bağla akışına gitmiyor');
+  // 2 · gizli değer: kanal okumasında credentials yok; işletme satırı ayıklanır; jeton yalnız kanal satırına yazılır, günlüğe 0
+  if (/channels\?select=[^'"]*credentials/.test(veri)) s.push('kanal okumasında credentials istendi');
+  if (!/return \{ ad: o\.business_name \|\| '', icp: o\.icp \|\| '', sehir: o\.city \|\| '', wa: o\.whatsapp_phone \|\| o\.wa_phone \|\| '', plan: o\.plan \|\| '', mailKanal: m\.mail_channel \|\| '' \};/.test(fn(veri, 'isletmeAyikla'))) s.push('işletme satırı ayıklanmadan ekrana gidiyor');
+  if (/(?:console\.\w+|log)\([^)]*(?:provider_token|provider_refresh_token|credentials|\bcr\b|api_key|access_token)/.test(veri)) s.push('gizli değer günlüğe yazılıyor');
+  if (/provider_token|credentials|api_key|access_token|refresh_token/.test(blok(h, 'function IsletmeKaydi(') + blok(h, 'function KanalBaglari(') + blok(h, 'function BildirimIzni(') + blok(h, 'function AyarlarSayfa('))) s.push('ayarlar ekranında gizli alan');
+  // 3 · örnek kip: her eylem girişi açar, okuma/yazma isteği 0
+  const ornekKapi = (b) => (b.match(/if \(ornek\) \{ RC_OTURUM\.girisAc\(\); return; \}/g) || []).length;
+  if (ornekKapi(blok(h, 'function IsletmeKaydi(')) < 2 || ornekKapi(blok(h, 'function KanalBaglari(')) < 2 || ornekKapi(blok(h, 'function BildirimIzni(')) < 1) s.push('örnek kipte eylem girişi açmıyor');
+  if (!/useEffect\(\(\) => \{ if \(!ornek && RC_KABUK\.bildirimDurum\)/.test(blok(h, 'function BildirimIzni('))) s.push('örnek kipte bildirim durumu okunuyor');
+  if (!/ayar: t\.ornek \? ORNEK_AYAR\(t\.ad\) : null/.test(h) || !/ayar: k\.ayar \|\| null/.test(h)) s.push('gerçek kipte örnek ayar');
+  // 4 · Google izni eski uygulamanın birebir kapsamıyla (dönüş /app)
+  const k1 = (veri.match(/GMAIL_KAPSAM = '([^']+)'/) || [])[1], k2 = (eski.match(/scopes: "([^"]+)",\n\s*queryParams: \{ access_type: "offline", prompt: "consent" \}/) || [])[1];
+  if (!k1 || k1 !== k2) s.push('Google izni kapsamı eski uygulamadan farklı');
+  if (!/queryParams: \{ access_type: 'offline', prompt: 'consent' \}, redirectTo: location\.origin \+ '\/app' \}/.test(veri)) s.push('izin seçenekleri ya da dönüş /app değil');
+  if (!/localStorage\.setItem\(BAG, 'email'\)/.test(veri) || !/var BAG = 'recla\.binding';/.test(veri)) s.push('eski uygulamanın bağlama işareti (recla.binding) yok');
+  return s;
+}
+
+test('EH3 · ayarlar kabukta: eski uygulama geçişi 0, gizli değer ekranda/günlükte 0, örnek kipte istek 0, Google izni eski kapsamla', () => {
+  assert.deepEqual(ayarIz(oku(KABUK), oku(VERI), oku(ESKI)), []);
+  assert.match(oku(KABUK), /const karsilamaAc = \(\) => \{ setCekmece\(false\); location\.href = "\/app\/uygulama"; \};/, 'karşılama geçişi aşama 4\'e kadar kalır');
+});
+
+test('EH5 kırmızı: ayarlar geçişi · credentials okuma · günlüğe jeton · ekranda anahtar · örnek kipte istek · farklı kapsam → RET', () => {
+  const h = oku(KABUK), v = oku(VERI), e = oku(ESKI);
+  const R = [
+    [h.replace('if (ui.is.gercek) { ui.acSayfa({tur: "ayarlar", geri: "Recla"}); return; }', 'if (ui.is.gercek) { location.href = "/app/uygulama#/ayarlar"; return; }'), v],
+    [h.replace('() => ui.acSayfa(ui.is.gercek ? {tur: "ayarlar", geri: "Recla"} : {tur: "araclar"})]', '() => ui.acSayfa({tur: "araclar"})]'), v],
+    [h, v.replace("channels?select=type,status,active,identifier&owner_id", "channels?select=type,status,active,identifier,credentials&owner_id")],
+    [h, v.replace("var y = { status: 'connected'", "console.warn('[kabuk] bağla', cr); var y = { status: 'connected'")],
+    [h, v.replace("plan: o.plan || '', mailKanal: m.mail_channel || '' };", "plan: o.plan || '', mailKanal: m.mail_channel || '', meta: m };")],
+    [h.replace('<span className="alt">${KANAL_DURUM(c)}', '<span className="alt">${c && c.credentials && c.credentials.access_token}${KANAL_DURUM(c)}'), v],
+    [h.replace('    if (ornek) { RC_OTURUM.girisAc(); return; }\n    if (tur !== "email")', '    if (tur !== "email")'), v],
+    [h.replace('useEffect(() => { if (!ornek && RC_KABUK.bildirimDurum)', 'useEffect(() => { if (RC_KABUK.bildirimDurum)'), v],
+    [h.replace('ayar: k.ayar || null,', 'ayar: ORNEK_AYAR(o.ad),'), v],
+    [h, v.replace("var GMAIL_KAPSAM = 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly';", "var GMAIL_KAPSAM = 'https://mail.google.com/';")],
+    [h, v.replace("redirectTo: location.origin + '/app' }", "redirectTo: location.origin + '/app/uygulama' }")],
+  ];
+  for (const [i, [a, b]] of R.entries()) {
+    assert.ok(a !== h || b !== v, `kırmızı ${i + 1} kurulamadı`);
+    assert.ok(ayarIz(a, b, e).length >= 1, `kırmızı ${i + 1} yakalanmadı`);
+  }
+});
+
+// ── sahte sunucu: gerçek dosyalar sanal ortamda; supabase-js içe aktarımı sahte (tarayıcıdan çıkan istek 0) ──
+const J = (x) => JSON.parse(JSON.stringify(x));
+const GIZLI_PT = 'SAHTE-SAGLAYICI-JETON', GIZLI_ANAHTAR = 'SAHTE-RESEND-ANAHTAR';
+function ortam({ oturumsuz = false, donus = false, kanalVar = false } = {}) {
+  const istek = [], gunluk = [];
+  const ls = new Map(oturumsuz ? [] : [['sb-ksbxeauuxzcwsccfjgpc-auth-token', JSON.stringify({ access_token: 'sahte-jeton', expires_at: 4102444800, user: { id: 'u-0', email: 'ornek@ornek.test', user_metadata: {} } })]]);
+  if (donus) ls.set('recla.binding', 'email');
+  const depo = (m) => ({ getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) });
+  const cevap = (g, st = 200) => ({ ok: st < 400, status: st, headers: { get: () => null }, text: () => Promise.resolve(g == null ? '' : JSON.stringify(g)) });
+  const fetch = (url, o = {}) => {
+    const y = o.method || 'GET'; istek.push({ url, yontem: y, govde: o.body ? JSON.parse(o.body) : null });
+    const u = new URL(url), p = u.pathname;
+    if (y !== 'GET') return Promise.resolve(cevap(null, y === 'POST' ? 201 : 204));
+    if (p.endsWith('/owners') && u.search.includes('select=*')) return Promise.resolve(cevap([{ id: 'own-1', business_name: 'Örnek İşletme', icp: 'örnek', city: 'örnek', plan: 'free', meta: { active_system_id: null, user_resend: { api_key: GIZLI_ANAHTAR } } }]));
+    if (p.endsWith('/owners')) return Promise.resolve(cevap([{ id: 'own-1', business_name: 'Örnek İşletme', meta: { user_resend: { api_key: GIZLI_ANAHTAR } } }]));
+    if (p.endsWith('/channels') && u.search.includes('select=id')) return Promise.resolve(cevap(kanalVar ? [{ id: 'ch-1' }] : []));
+    if (p.endsWith('/channels')) return Promise.resolve(cevap([{ type: 'email', status: 'connected', active: true, identifier: 'ornek@ornek.test' }]));
+    return Promise.resolve(cevap([]));
+  };
+  const oauth = [];
+  const sahteSb = { createClient: () => ({ auth: {
+    getSession: async () => ({ data: { session: { provider_token: GIZLI_PT, provider_refresh_token: GIZLI_PT + '-R', user: { email: 'ornek@ornek.test' } } } }),
+    signInWithOAuth: async (a) => { oauth.push(J(a)); return { data: {}, error: null }; } } }) };
+  const window = {}, gecmis = [];
+  const yaz = (...a) => gunluk.push(a.map(String).join(' '));
+  const ctx = vm.createContext({ window, localStorage: depo(ls), sessionStorage: depo(new Map()), console: { warn: yaz, log: yaz, error: yaz },
+    document: { documentElement: { setAttribute() {} } }, location: { pathname: '/app', search: '', hash: donus ? '#access_token=x&provider_token=y' : '', origin: 'https://recla.app', replace() {}, assign() {} },
+    history: { replaceState: (a, b, c) => gecmis.push(c) }, __ithal: () => Promise.resolve(sahteSb),
+    TextDecoder, AbortController, setTimeout, Promise, JSON, URL, Math, Object, fetch, MutationObserver: undefined });
+  vm.runInContext(oku(OTURUM), ctx);
+  vm.runInContext(oku(VERI).replace('return import(SB_MODUL)', 'return __ithal(SB_MODUL)'), ctx);
+  return { R: window.RC_KABUK, istek, gunluk, oauth, gecmis };
+}
+const yazim = (l) => l.filter((x) => x.yontem !== 'GET').map((x) => [x.yontem, new URL(x.url).pathname.split('/').pop() + (new URL(x.url).search.match(/(?:^|[?&])(?:id=eq\.[\w-]+|type=eq\.\w+)/g) || []).map((z) => z.replace(/^[?&]/, '')).join('&'), x.govde]);
+
+test('EH3 yeşil (sahte sunucu): ayarlar yalnız ekran alanları; kayıt düzenleme → tek PATCH owners; kanal aç/kapa → tek PATCH channels', async () => {
+  const { R, istek } = ortam();
+  const k = await R.yukle();
+  assert.deepEqual(J(k.ayar), { isletme: { ad: 'Örnek İşletme', icp: 'örnek', sehir: 'örnek', wa: '', plan: 'free', mailKanal: '' }, kanal: { email: { durum: 'connected', aktif: true, kimlik: 'ornek@ornek.test' } }, bag: null });
+  assert.ok(!JSON.stringify(k).includes(GIZLI_ANAHTAR), 'meta\'daki anahtar ekran verisine geçmemeli');
+  assert.ok(istek.every((x) => !/credentials/.test(x.url)), 'okumada credentials istenmez');
+  const once = istek.length;
+  await R.isletmeKaydet({ ad: 'Yeni Ad', icp: 'kime', sehir: 'şehir' });
+  assert.deepEqual(J(yazim(istek.slice(once))), [['PATCH', 'ownersid=eq.own-1', { business_name: 'Yeni Ad', icp: 'kime', city: 'şehir' }]]);
+  const iki = istek.length;
+  await R.isletmeKaydet({ ad: '  ', icp: 'kime' });
+  assert.deepEqual(J(yazim(istek.slice(iki))), [['PATCH', 'ownersid=eq.own-1', { icp: 'kime' }]], 'boş ad yazılmaz');
+  const uc = istek.length;
+  await R.kanalAktif('email', false);
+  assert.deepEqual(J(yazim(istek.slice(uc))), [['PATCH', 'channelstype=eq.email', { active: false }]]);
+  assert.ok(/owner_id=eq\.own-1/.test(istek[istek.length - 1].url));
+});
+
+test('EH3 · Gmail bağla: önce mail_channel, sonra eski kapsamla Google izni; dönüşte kanal satırı yazılır, jeton günlükte ve ekran verisinde 0', async () => {
+  const a = ortam(); await a.R.yukle();
+  const once = a.istek.length;
+  await a.R.gmailBagla();
+  assert.deepEqual(J(yazim(a.istek.slice(once)).map((x) => [x[0], x[1], x[2].meta.mail_channel])), [['PATCH', 'ownersid=eq.own-1', 'user_gmail_oauth']]);
+  assert.deepEqual(a.oauth, [{ provider: 'google', options: { scopes: 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly', queryParams: { access_type: 'offline', prompt: 'consent' }, redirectTo: 'https://recla.app/app' } }]);
+  // dönüş: işaret + adreste izin → kanal satırı (yoksa ekle, varsa güncelle)
+  for (const kanalVar of [false, true]) {
+    const b = ortam({ donus: true, kanalVar });
+    const k = await b.R.yukle();
+    assert.equal(k.ayar.bag, 'baglandi');
+    const w = yazim(b.istek).filter((x) => x[1].startsWith('channels'));
+    assert.equal(w.length, 1);
+    assert.equal(w[0][0], kanalVar ? 'PATCH' : 'POST');
+    assert.equal(w[0][2].credentials.access_token, GIZLI_PT, 'jeton kanal satırına (eski uygulamanın yolu)');
+    assert.equal(w[0][2].status, 'connected');
+    assert.ok(!JSON.stringify(k).includes(GIZLI_PT), 'jeton ekran verisinde 0');
+    assert.ok(!b.gunluk.join('\n').includes(GIZLI_PT), 'jeton günlükte 0');
+    assert.deepEqual(b.gecmis, ['/app#ayarlar'], 'adresteki izin silinir');
+  }
+});
+
+test('EH3 · örnek/oturumsuz: istek 0', async () => {
+  const d = ortam({ oturumsuz: true });
+  assert.equal(await d.R.yukle(), null);
+  assert.equal(d.istek.length, 0);
+  await assert.rejects(() => d.R.isletmeKaydet({ ad: 'x' }), /oturum yok/);
+  await assert.rejects(() => d.R.gmailBagla(), /oturum yok/);
+  assert.equal(d.istek.length, 0);
+});

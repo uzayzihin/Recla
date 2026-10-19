@@ -1408,13 +1408,15 @@ const IS_TOHUM = {
 const ORNEK = document.documentElement.getAttribute("data-oturum") === "ornek";
 const ORNEK_TASLAK = ad => `Merhaba,\n${ad} olarak size kısa bir önerimiz var. Gerçek sürümde bu cümleyi sitenden okuduğum teklifle yazarım.\n15 dakikalık bir görüşme uygun mu?`;
 /* KİKS §EH aşama 2 · §EB: örnek kipte onay görünümü örnek partiyle; gönderim düğmesi örnek işaretli, dokunuş girişi açar (dış istek 0) */
+/* KİKS §EH aşama 3 · §EB: örnek kipte ayarlar örnek kayıtla; bağla dokunuşu girişi açar (dış istek 0) */
+const ORNEK_AYAR = ad => ({ornek: true, isletme: {ad, icp: "örnek", sehir: "örnek", wa: "", plan: ""}, kanal: {}});
 const ORNEK_PARTI = ad => [{id: "ornek-p1", kanal: "posta", saat: "", gun: "", olusma: 0, tek: false, ornek: true, parmak: "ornek",
   mesajlar: [1, 2, 3].map(n => ({id: "ornek-m" + n, kime: `Müşteri ${n} (örnek)`, tur: "örnek", ilce: "", konu: `${ad} ile tanışma`, metin: ORNEK_TASLAK(ad), neden: "örnek"}))}];   /* KİKS §EB: girişsiz /app, gerçek veri 0, her eylem girişi açar */
 const ACILIS_SAAT = new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
 function isKur(id, t) {
   const sabah = t.sabah || [`${t.ad}: ${t.durum}.`];
   return {...t, id, odeyen: 0, yol: YOL_BILGI.id, ciktilar: [], db: {
-    onay: [], cevap: [], musteri: [], parti: t.ornek ? ORNEK_PARTI(t.ad) : [],
+    onay: [], cevap: [], musteri: [], parti: t.ornek ? ORNEK_PARTI(t.ad) : [], ayar: t.ornek ? ORNEK_AYAR(t.ad) : null,
     sohbet: [{id: "k0", ad: "Sabah özeti", robot: true, onizleme: sabah[0], saat: "", okunmamis: 1}],
     mesaj: {k0: [{gun: "Bugün"}, ...sabah.map(metin => ({kim: "r", metin}))]},
     gun: {onay: 0, hedef: 2, seri: 0, cevaplanan: 0, kazanilan: 0},
@@ -1433,7 +1435,7 @@ function isGercek(k) {
   const is = isKur("is", {ad: o.ad, harf: o.harf, renk: o.renk, tur: o.tur, ozet: o.ozet, kaynak: "", durum: "", durumKaynak: "", odeyenKaynak: "", robot: "marketing", sistemler: [{id: "focus", ad: "Focus", ozet: "Site bulunurluk adımları", bag: "/m/app/sistem/focus"}], yollar: GENEL_YOL, sabah});
   is.db.mesaj.k0 = is.db.mesaj.k0.filter(m => !m.kart); is.ciktilar = k.ciktilar.slice(); is.gercek = true; is.son_hareket = k.sonHareket; is.odeyen = k.gun.kazanilan;
   is.durum = `${k.musteri.length} müşteri · ${k.cevap.length} cevap`;
-  Object.assign(is.db, {onay: k.onay, cevap: k.cevap, musteri: k.musteri, gun: k.gun, parti: k.parti || [],
+  Object.assign(is.db, {onay: k.onay, cevap: k.cevap, musteri: k.musteri, gun: k.gun, parti: k.parti || [], ayar: k.ayar || null,
     kurulum: [{id: "u1", ad: "İşletme kaydı", tamam: true, oto: true, bilgi: YOL_BILGI.metin, nisan: nisanSatiri(), ipucu: ILK_IPUCU}, {id: "u2", ad: "Mesaj gidecek ilk liste", tamam: k.musteri.length > 0, oto: true}, {id: "u5", ad: "İlk taslağı onayla", tamam: k.ciktilar.some(c => c[2] === "tik"), oto: true}]});
   is.db.sohbet = [...is.db.sohbet, ...k.sohbet];
   return is;
@@ -1448,6 +1450,7 @@ const KARAR_YAZI = {karar_verilmis: "Bu taslağa zaten karar verilmiş.", suresi
 const api = {
   onaylar: async () => kopya(db.onay),
   partiler: async () => kopya(db.parti || []),
+  ayar: async () => kopya(db.ayar || null),
   /* §EH aşama 2: tek çağıran PartiDetay'ın "Onayla & gönder" dokunuşu; örnek kayıtta istek 0 */
   partiOnayla: async ({p}) => {
     if (p.ornek || ORNEK || !window.RC_KABUK || !RC_KABUK.partiOnayla) return {durum: "giris_yok"};
@@ -1470,7 +1473,7 @@ const api = {
   geriAl: async id => { const g = db.gecmis[id]; if (!g || g.tur === "onay") return; db.onay.splice(Math.min(g.i, db.onay.length), 0, g.o); delete db.gecmis[id]; },
   taslakEkle: async () => { throw bagliDegil("taslakEkle"); },
   duzenle: async () => { throw bagliDegil("duzenle"); },
-  yenile: async () => { try { const k = await RC_KABUK.yukle(); if (k && k.owner) { KAYIT = k; const yeni = isGercek(k); Object.assign(db, {onay: yeni.db.onay, cevap: yeni.db.cevap, musteri: yeni.db.musteri, gun: yeni.db.gun, kurulum: yeni.db.kurulum, parti: yeni.db.parti}); } } catch (h) { console.warn("[kabuk] yenile: " + h.message); } },
+  yenile: async () => { try { const k = await RC_KABUK.yukle(); if (k && k.owner) { KAYIT = k; const yeni = isGercek(k); Object.assign(db, {onay: yeni.db.onay, cevap: yeni.db.cevap, musteri: yeni.db.musteri, gun: yeni.db.gun, kurulum: yeni.db.kurulum, parti: yeni.db.parti, ayar: yeni.db.ayar}); } } catch (h) { console.warn("[kabuk] yenile: " + h.message); } },
   cevaplar: async () => kopya(db.cevap),
   okundu: async id => { const c = db.cevap.find(x => x.id === id); if (c) c.okundu = true; if (c && !c.sayildi) { c.sayildi = true; db.gun.cevaplanan++; } },
   musteriler: async () => kopya(db.musteri),
@@ -1485,6 +1488,7 @@ const api = {
 const qc = new QueryClient({defaultOptions: {queries: {staleTime: 60000, refetchOnWindowFocus: false, retry: 1}}});
 const useOnaylar = () => useQuery({queryKey: ["onay"], queryFn: api.onaylar});
 const TASLAK_ARAC = /^recla_(?:send_batch|send_email|send_reply|approve_batch)$/;
+const useAyar = () => useQuery({queryKey: ["ayar"], queryFn: api.ayar});
 const usePartiler = () => useQuery({queryKey: ["parti"], queryFn: api.partiler});
 const useGun = () => useQuery({queryKey: ["gun"], queryFn: api.gun});
 const useCevaplar = () => useQuery({queryKey: ["cevap"], queryFn: api.cevaplar});
@@ -2089,7 +2093,7 @@ function KarsilaMailKapi() {
   if (aracBagli("Gmail") || !(mus || []).length) return null;
   return h`<div className="kd-kapi" role="note"><b><${Ik} ad="posta"/>Müşterilerin hazır, göndermek için Gmail'i bağla</b>
     <span>Aramayı ve yazmayı Gmail olmadan yaptım. Sıra <b>göndermeye</b> geldi; onun için Gmail izni gerekiyor. Giden her mesajı yine <b>sen onaylarsın</b> ve mailler <b>senin Sent klasöründe</b> durur.</span>
-    <button className="dg birincil kd-kapi-dg" onClick=${() => { haptik(6); if (ui.is.gercek) { location.href = "/app/uygulama#/ayarlar"; return; } ui.acSayfa({tur: "araclar"}); }}>Gmail ile bağla (5 saniye)</button></div>`;
+    <button className="dg birincil kd-kapi-dg" onClick=${() => { haptik(6); if (ui.is.gercek) { ui.acSayfa({tur: "ayarlar", geri: "Recla"}); return; } ui.acSayfa({tur: "araclar"}); }}>Gmail ile bağla (5 saniye)</button></div>`;
 }
 function KarsilaOzet() {
   const ui = useUI(); const {data: mus} = useMusteriler(); const {data: onay} = useOnaylar();
@@ -2771,7 +2775,7 @@ function AnaEkran() {
   const doldur = t => { setYazi(t); boyla(true); };
   useEffect(() => { if (ui.komut) { setYazi(ui.komut); ui.komutTemizle(); setTimeout(() => { if (ta.current) { ta.current.focus(); ta.current.style.height = "auto"; ta.current.style.height = Math.min(120, ta.current.scrollHeight) + "px"; } }, 350); } }, [ui.komut]);
   const r = ui.aktifRobot && ROBOTLAR[ui.aktifRobot]; const is = ui.is; const bos = !ui.isler.length;
-  const adimlar = [["Kime mesaj gideceğini bul", (db.musteri || []).length > 0, () => ui.yeniSohbet("Müşteri bulmaya başla")],   /* KİKS §EC3: nişanı Recla alır, adım yalnız başlatma onayıdır (komut metni U5-A) */ ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 müşteriye email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail'i bağla", false, () => ui.acSayfa({tur: "araclar"})]];
+  const adimlar = [["Kime mesaj gideceğini bul", (db.musteri || []).length > 0, () => ui.yeniSohbet("Müşteri bulmaya başla")],   /* KİKS §EC3: nişanı Recla alır, adım yalnız başlatma onayıdır (komut metni U5-A) */ ["İlk taslağı hazırla ve onayla", !!g && g.onay >= 1, () => ui.yeniSohbet("En sıcak 5 müşteriye email taslağı çıkar, onaya bırak.")], ["Göndermek için Gmail'i bağla", aracBagli("Gmail"), () => ui.acSayfa(ui.is.gercek ? {tur: "ayarlar", geri: "Recla"} : {tur: "araclar"})]];   /* §EH aşama 3: gerçek kipte kabuğun bağla akışı */
   const gonder = () => { const t = yk.acik(yazi).trim(); if (!t) return; if (IS.mesgul) { kuyrugaAt(t); setYazi(""); yk.kapat(); return; } haptik(8); setYazi(""); ui.yeniSohbet(t); };
   return h`<${Sayfa} baslik=${null} sinif="ana-ekran" sol=${h`<${ReclaBag}/>`} menu=${true} sag=${h`<${React.Fragment}><${KarsilaZil}/><button className="nav-dugme" aria-label=${ETIKET.yeni} onClick=${() => ui.yeniSohbet("")}><${Ik} ad="yaz"/></button><//>`} kucuk=${true}
     altKisim=${h`<div className="ana-yazim" style=${{paddingBottom: "calc(12px + var(--ga))"}}><${Kuyruk} duzenle=${doldur}/>${yk.palet}<div className="kutu">
@@ -3317,25 +3321,86 @@ function GorunumYazi() {
     <button className="satir" role="switch" aria-checked=${hal.wrap === "acik"} onClick=${() => kur("wrap", hal.wrap === "acik" ? "kapali" : "acik")}><span className="orta"><span>Uzun satırları kaydır</span></span><span className="anahtar" aria-hidden="true" aria-checked=${hal.wrap === "acik"}></span></button>
   </div><div className="grup-alt">Üst şeritteki Aa ile aynı ayar; biri değişince öteki de değişir.</div></div>`;
 }
+/* KİKS §EH aşama 3 · §CW2 · §CZ3: ayarlar ve bağla kabukta, eski uygulamanın uçları ve metinleri; gizli değer ekranda 0 */
+const KANAL_DURUM = c => !c || !c.durum || c.durum === "disconnected" ? "Bağlı değil" : c.durum === "pending" ? "Bekliyor" : c.aktif ? "Bağlı, aktif" : "Bağlı, kapalı";
+const BILDIRIM_YAZI = {acik: "Açık. Robot onay istediğinde bu cihaza bildirim gelir.", kapali: "Robot dışarıya bir şey göndermeden önce bu cihaza bildirim gelsin.",
+  reddedildi: "İzin verilmedi. iPhone Ayarlar → Bildirimler → Recla'dan açabilirsin.", izin_yok: "İzin verilmedi. iPhone Ayarlar → Bildirimler → Recla'dan açabilirsin.",
+  desteklenmiyor: "Bu tarayıcı bildirim desteklemiyor. iPhone'da iOS 16.4 ya da üstü gerekir.", anahtar_yok: "Bildirim anahtarı henüz kurulmadı (sunucu ayarı eksik)."};
+function IsletmeKaydi({a}) {
+  const ui = useUI(), q = useQueryClient(); const i = a.isletme || {}; const [d, setD] = useState(null), [mesgul, setM] = useState(false);
+  const ornek = !!(a.ornek || ORNEK);
+  const kaydet = async () => {
+    if (ornek) { RC_OTURUM.girisAc(); return; }
+    setM(true);
+    try { await RC_KABUK.isletmeKaydet(d); await api.yenile(); q.invalidateQueries({queryKey: ["ayar"]}); setD(null); ui.bildir("Kaydedildi.", {yesil: true}); }
+    catch (e) { ui.bildir("Kaydedilemedi: " + (e && e.message || e)); }
+    setM(false);
+  };
+  const SATIR = [["ad", "İşletme adı"], ["icp", "ICP (kime satılıyor)"], ["sehir", "Şehir"]];
+  return h`<div className="grup" data-ayar="isletme"><div className="grup-bas"><span>İşletme</span>${ornek && h`<span className="etiket-t ornek-isaret" data-ornek="ayar">örnek</span>`}</div>
+    ${d ? h`<div className="liste" style=${{"--girinti": "16px", padding: "8px 16px", display: "flex", flexDirection: "column", gap: 8}}>
+        ${SATIR.map(([k, ad]) => h`<label key=${k} style=${{display: "flex", flexDirection: "column", gap: 4}}><span className="alt">${ad}</span><input value=${d[k] || ""} onInput=${e => setD({...d, [k]: e.target.value})} aria-label=${ad}/></label>`)}
+        <div style=${{display: "flex", gap: 8}}><button className="dg sade" onClick=${() => setD(null)}>Vazgeç</button><button className="dg birincil" disabled=${mesgul} onClick=${kaydet}><${Ik} ad="tik"/>Kaydet</button></div></div>`
+      : h`<div className="liste">
+        ${SATIR.map(([k, ad]) => h`<div className="satir" key=${k}><span className="orta"><span>${ad}</span></span><span className="deger">${i[k] || "████"}</span></div>`)}
+        <div className="satir"><span className="orta"><span>WhatsApp telefonu</span></span><span className="deger">${i.wa || "████"}</span></div>
+        <div className="satir"><span className="orta"><span>Site · adres</span></span><span className="deger yok-kutu">████ · kayıtta alan yok</span></div>
+        <button className="satir" data-ayar-duzenle="" onClick=${() => { if (ornek) { RC_OTURUM.girisAc(); return; } setD({ad: i.ad, icp: i.icp, sehir: i.sehir}); }}><span className="orta"><span>Düzenle</span></span><${Ik} ad="kalem"/></button>
+      </div>`}</div>`;
+}
+function KanalBaglari({a}) {
+  const ui = useUI(), q = useQueryClient(); const [mesgul, setM] = useState(null);
+  const ornek = !!(a.ornek || ORNEK);
+  const bagla = async tur => {
+    if (ornek) { RC_OTURUM.girisAc(); return; }
+    if (tur !== "email") { ui.bildir("WhatsApp bağlama: 360dialog kayıt akışı yakında."); return; }
+    setM(tur);
+    try { await RC_KABUK.gmailBagla(); } catch (e) { ui.bildir("OAuth başlatılamadı: " + (e && e.message || e)); setM(null); }
+  };
+  const ac = async (tur, c) => {
+    if (ornek) { RC_OTURUM.girisAc(); return; }
+    setM(tur); try { await RC_KABUK.kanalAktif(tur, !c.aktif); await api.yenile(); q.invalidateQueries({queryKey: ["ayar"]}); } catch (e) { ui.bildir("Kaydedilemedi: " + (e && e.message || e)); } setM(null);
+  };
+  return h`<div className="grup" data-ayar="kanal"><div className="grup-bas"><span>Kanallar</span></div><div className="liste" style=${{"--girinti": "58px"}}>
+    ${[["posta", "Email", "email"], ["wa", "WhatsApp", "whatsapp"]].map(([ik, ad, tur]) => { const c = (a.kanal || {})[tur]; const bagli = c && c.durum === "connected";
+      return h`<div className="satir" key=${tur} data-kanal=${tur}>
+        <span className="ikon-kutu" style=${{background: bagli && c.aktif ? "var(--yesil)" : "var(--gri)"}}><${Ik} ad=${ik}/></span>
+        <span className="orta"><span>${ad}</span><span className="alt">${KANAL_DURUM(c)}${bagli && c.kimlik && !ornek ? " · " + c.kimlik : ""}</span></span>
+        ${bagli ? h`<span role="switch" className="anahtar" aria-checked=${!!c.aktif} aria-label=${ad} onClick=${() => mesgul || ac(tur, c)}></span>`
+          : c && c.durum === "pending" ? null
+          : h`<button className="hap dolu-hap" data-bagla=${tur} disabled=${mesgul === tur} onClick=${() => bagla(tur)}>${mesgul === tur ? "Bağlanıyor..." : "Bağla"}</button>`}
+      </div>`; })}
+  </div></div>`;
+}
+function BildirimIzni({a}) {
+  const ui = useUI(); const [d, setD] = useState(null); const ornek = !!(a.ornek || ORNEK);
+  useEffect(() => { if (!ornek && RC_KABUK.bildirimDurum) RC_KABUK.bildirimDurum().then(setD); }, []);
+  const ac = async () => { if (ornek) { RC_OTURUM.girisAc(); return; } try { const s = await RC_KABUK.bildirimAc(); setD(s.durum); } catch (e) { ui.bildir("Açılamadı: " + (e && e.message || e)); } };
+  return h`<div className="grup" data-ayar="bildirim"><div className="grup-bas"><span>Onay bildirimleri</span></div><div className="liste">
+    <div className="satir"><span className="orta"><span className="alt" style=${{whiteSpace: "normal"}}>${BILDIRIM_YAZI[d || "kapali"]}</span></span>
+      ${(d || "kapali") === "kapali" && h`<button className="hap dolu-hap" data-bildirim-ac="" onClick=${ac}>Bildirimleri aç</button>`}</div>
+  </div></div>`;
+}
 function AyarlarSayfa({geri}) {
-  const ui = useUI(); const [tema, setTema] = useState(() => document.documentElement.getAttribute("data-theme") || "sistem");
+  const ui = useUI(); const {data: ayar} = useAyar(); const [tema, setTema] = useState(() => document.documentElement.getAttribute("data-theme") || "sistem");
   const temaDegis = t => { setTema(t); if (t === "sistem") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); };
   return h`<${Sayfa} baslik="Ayarlar" sol=${h`<${GeriDugme} etiket=${geri || "Daha"}/>`}>
     <div className="icerik">
       <div className="grup"><div className="grup-bas"><span>Hesap</span></div><div className="liste">
         <div className="satir"><span className="orta"><span>Ad</span></span><span className="deger">${ui.kisi || "Yeni üye"}</span></div>
-        <div className="satir"><span className="orta"><span>E-posta</span></span><span className="deger yok-kutu">████</span></div>
+        <div className="satir"><span className="orta"><span>E-posta</span></span><span className=${"deger" + (ayar && !ayar.ornek && KAYIT && KAYIT.oturum && KAYIT.oturum.eposta ? "" : " yok-kutu")}>${ayar && !ayar.ornek && KAYIT && KAYIT.oturum && KAYIT.oturum.eposta || "████"}</span></div>
         <div className="satir"><span className="orta"><span>Plan</span></span><span className="deger yok-kutu">████</span></div>
         ${PCS_YONETICI && h`<button className="satir" onClick=${() => ui.acSayfa({tur: "mfa", geri: "Ayarlar"})}><span className="orta"><span>████</span><span className="alt">PCS · Yönetici</span></span><${Ik} ad="ok" s="ok"/></button>`}
-      </div><div className="grup-alt">Örnek: hesap bilgisi gösterilmez.</div></div>
-      <div className="grup"><div className="grup-bas"><span>Kanallar</span></div><div className="liste">
-        <button className="satir" onClick=${() => ui.acSayfa({tur: "araclar"})}><span className="orta"><span>Mail</span><span className="alt">${aracBagli("Gmail") ? "Gmail bağlı" : "Gmail bağlı değil · Araçlar'da bağla"}</span></span><${Ik} ad="ok" s="ok"/></button></div></div>
+      </div>${(!ayar || ayar.ornek) && h`<div className="grup-alt">Örnek: hesap bilgisi gösterilmez.</div>`}</div>
+      ${ayar ? h`<${IsletmeKaydi} a=${ayar}/><${KanalBaglari} a=${ayar}/><${BildirimIzni} a=${ayar}/>`
+        : h`<div className="grup"><div className="grup-bas"><span>Kanallar</span></div><div className="liste">
+        <button className="satir" onClick=${() => ui.acSayfa({tur: "araclar"})}><span className="orta"><span>Mail</span><span className="alt">${aracBagli("Gmail") ? "Gmail bağlı" : "Gmail bağlı değil · Araçlar'da bağla"}</span></span><${Ik} ad="ok" s="ok"/></button></div></div>`}
       <div className="grup"><div className="grup-bas"><span>Görünüm</span></div>
         <${Bolumlu} secenekler=${[["sistem", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]]} deger=${tema} degis=${temaDegis}/></div>
       <${GorunumYazi}/>
       <div className="grup"><div className="liste" style=${{"--girinti": "16px"}}>
         <div className="satir"><span className="orta"><span>Dil</span></span><span className="deger">Türkçe</span></div>
-        <button className="satir" role="switch" aria-checked=${ui.ayar.bildirim} onClick=${() => { haptik(); ui.ayarDegis("bildirim"); }}><span className="orta"><span>Bildirimler</span></span><span className="anahtar" aria-hidden="true" aria-checked=${ui.ayar.bildirim}></span></button>
+        ${!ayar && h`<button className="satir" role="switch" aria-checked=${ui.ayar.bildirim} onClick=${() => { haptik(); ui.ayarDegis("bildirim"); }}><span className="orta"><span>Bildirimler</span></span><span className="anahtar" aria-hidden="true" aria-checked=${ui.ayar.bildirim}></span></button>`}
         <button className="satir" role="switch" aria-checked=${ui.ayar.test} onClick=${() => { haptik(); ui.ayarDegis("test"); }}><span className="orta"><span>Test modu</span></span><span className="anahtar" aria-hidden="true" aria-checked=${ui.ayar.test}></span></button>
       </div></div>
       <div className="liste"><button className="satir kirmizi-yazi" onClick=${() => ui.cikis()}>Çıkış yap</button></div>
@@ -3643,7 +3708,9 @@ function Kutlama() {
 }
 const ciz = () => ReactDOM.createRoot(document.getElementById("kok")).render(h`<${QueryClientProvider} client=${qc}><${Kok}/><//>`);
 (window.RC_KABUK ? RC_KABUK.yukle() : Promise.resolve(null)).then(k => k, h => { console.warn("[kabuk] kayıt okunamadı: " + (h && h.message)); return null; })
-  .then(k => { KAYIT = k; veriSifirla(); akisKur(); document.documentElement.setAttribute("data-kayit", k && k.owner ? "var" : "yok"); ciz(); if (window.RC_KABUK && !ORNEK) RC_KABUK.beyin(k); if (ORNEK) ornekGiris(); });
+  .then(k => { KAYIT = k; veriSifirla(); akisKur(); document.documentElement.setAttribute("data-kayit", k && k.owner ? "var" : "yok"); ciz(); if (window.RC_KABUK && !ORNEK) RC_KABUK.beyin(k); if (ORNEK) ornekGiris();
+    /* §EH aşama 3: Gmail izninden dönüş sonucu (eski uygulamanın metinleri) */
+    const bag = k && k.ayar && k.ayar.bag; if (bag) setTimeout(() => window.__rcApp && window.__rcApp.bildir(bag === "baglandi" ? "Email bağlandı." : "Bağlama kaydedilemedi.", {yesil: bag === "baglandi"}), 600); });
 /* Örnek kip: dokunulan her denetim (yazma · kurulum adımı · bağla · menü) gerçek girişi açar; örnek kayıtta hiçbir eylem yürümez. */
 function ornekGiris() {
   const DENETIM = "button,a,input,textarea,select,summary,label,[role=button],[tabindex],[contenteditable]";

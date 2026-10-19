@@ -46,7 +46,7 @@ export function sohbetIz(h, veri) {
 test('EH1 · gerçek kipte "bağlı değil" ve "Uygulamada aç" 0, cevap sohbet ucundan; ayarlar ve karşılama geçişleri aşama 3-4\'e kadar kalır', () => {
   const h = oku(KABUK), v = oku(VERI);
   assert.deepEqual(sohbetIz(h, v), []);
-  assert.match(h, /location\.href = "\/app\/uygulama#\/ayarlar"|\/app\/uygulama#\/ayarlar/, 'ayarlar geçişi (aşama 3) kalmalı');
+  assert.doesNotMatch(h, /\/app\/uygulama#\/ayarlar/, 'ayarlar geçişi aşama 3 ile kalktı (§EH3)');
   assert.match(h, /const karsilamaAc = \(\) => \{ setCekmece\(false\); location\.href = "\/app\/uygulama"; \};/, 'karşılama geçişi (aşama 4) kalmalı');
 });
 
