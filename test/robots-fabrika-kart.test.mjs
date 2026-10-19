@@ -36,11 +36,13 @@ function kaliciSorun(k, H) {
   return s;
 }
 
-// sayfadaki fabrika bölümünü ölçer
+// sayfadaki fabrika bölümünü ölçer (artifact kart bileşeni · kart verisi bölüm içi JSON'da; fiş 0943 · KİKS §DN)
 function sayfaSorun(doc) {
-  const b = doc.match(/<section class="bolum fk" id="fabrika-robotlar"[\s\S]*?<\/section>/g) || [];
+  const b = doc.match(/<section class="bolum fk" id="fabrika-robotlar"[\s\S]*?<\/section><!--\/fabrika-robotlar-->/g) || [];
   if (b.length !== 1) return [`fabrika bölümü ${b.length} kez`];
-  const ids = [...b[0].matchAll(/<article class="fk-kart" id="fabrika-([RA]\d{3})"/g)].map((m) => m[1]);
+  const v = b[0].match(/<script id="fabrika-veri" type="application\/json">([\s\S]*?)<\/script>/);
+  if (!v) return ['bölümde kart verisi yok'];
+  const ids = JSON.parse(v[1].replaceAll('<\\/', '</')).robotlar.map((r) => r.id);
   return JSON.stringify(ids) === JSON.stringify(M1_B1) ? [] : [`sayfada kart ${ids.length}/18`];
 }
 
@@ -67,7 +69,7 @@ test('kırmızı: kart eksik ya da elle ad → sınama yakalar', () => {
   assert.notDeepEqual(kaliciSorun(eksik, H), []);
   const elle = { ...k, fabrika: { ...k.fabrika, robotlar: [{ ...k.fabrika.robotlar[0], ad: 'Elle yazılmış ad' }, ...k.fabrika.robotlar.slice(1)] } };
   assert.notDeepEqual(kaliciSorun(elle, H), []);
-  const sayfa = oku('robots/index.html').replace(/<article class="fk-kart" id="fabrika-R004"[\s\S]*?<\/article>/, '');
+  const sayfa = oku('robots/index.html').replace('{"id":"R004"', '{"id":"R999"');
   assert.notDeepEqual(sayfaSorun(sayfa), []);
 });
 
@@ -82,4 +84,60 @@ test('/app app-hizmet.json: 18 robotun hepsinde kart; hat.json\'dan basılanın 
     assert.ok(rk[id], `${id} /app kartı yok`);
     if (rk[id].fabrika_kaynak === 'hat') assert.equal(rk[id].ad, H[id].ad, id);
   }
+});
+
+test('kamu kart süzgeci (KİKS §DN): kırmızı örnekler RET (yüzde kimlik · alıntı · fiyat · log yolu · araç · marka …), yayımlanan 18 kart GEÇER', () => {
+  const r = spawnSync('python3', ['tools/robot/kamu_kart.py', '--sina'], { cwd: KOK, encoding: 'utf8', timeout: 120000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /GEÇTİ · kırmızı 16 · gerçek kart 18/);
+});
+
+test('artifact kart bileşeni: 14 JS birimi bölümde birebir · panel sınıfı kart-cekmece (K2) · kalkan · CSP dışı bağ 0 · Para/Kaynak izi bloğu 0', () => {
+  const js = oku('tools/robot/fabrika_bilesen.js').split('\n').filter((l) => !l.startsWith('//')).join('\n');
+  for (const f of ['el', 'dolu', 'paraVar', 'sirasiz', 'reclaD', 'esD', 'eslesir', 'istasyon', 'sec', 'cizHat', 'alan', 'cizCekmece']) {
+    assert.match(js, new RegExp(`(^|\\n)  function ${f}\\(`), f);
+  }
+  assert.ok(!/Para · MONEY IN|Kaynak izi · /.test(js), 'kamuya çıkmayan blok bileşende (§DN DN4 · DN1)');
+  for (const y of ['robots/index.html', 'old/robots.html']) {
+    const d = oku(y);
+    assert.ok(d.includes(js), `${y}: bileşen birimleri birebir değil`);
+    const bolum = d.match(/<section class="bolum fk" id="fabrika-robotlar"[\s\S]*?<\/section><!--\/fabrika-robotlar-->/)[0];
+    const bas = d.slice(0, d.indexOf('</head>'));
+    assert.match(bas, /<style id="fabrika-robotlar-stil">[\s\S]*#fabrika-robotlar :where\(ul\)\{list-style:disc\}/, `${y}: bileşen stili + kalkan sayfa başında değil`);
+    assert.ok(!/<style/.test(bolum), `${y}: bölüm içinde <style> (kapılar stil metnini görünür sayar)`);
+    assert.match(bolum, /<aside class="kart-cekmece" id="cekmece"/, `${y}: panel sınıfı`);
+    assert.ok(!/\.cekmece[{ ,:]|class="cekmece"/.test(bolum), `${y}: /app gezgin sınıfı bölümde`);
+    assert.ok(!/fonts\.googleapis/.test(bolum), `${y}: CSP dışı yazı tipi bağı`);
+  }
+});
+
+test('kart verisi kamuya açık: kaynak izi 0 · para yapısı 0 · log yolu 0 (KİKS §DN DN1 · DN4 · DN5)', () => {
+  const k = JSON.parse(oku('assets/sahne-fabrika/fabrika-kart.json'));
+  for (const r of k.robotlar) {
+    assert.deepEqual(r.kaynak, [], r.id);
+    for (const v of Object.values(r.para || {})) assert.ok(['', 'kamuya yazılmaz'].includes(v), r.id);
+    assert.ok(!/\/|\.md|\.py|\.csv/.test(r.recla.log || ''), r.id);
+  }
+});
+
+test('kırmızı: bölümde bileşen birimi değişirse ya da kart araç adı taşırsa fabrika_kart kapısı durur', () => {
+  const r = spawnSync('python3', ['tools/robot/fabrika_kart.py', '--sina'], { cwd: KOK, encoding: 'utf8', timeout: 120000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /GEÇTİ/);
+});
+
+test('bileşen kaynağı Bilinc sablon.html ile aynı; cizCekmece = artifact eksi iki kamu bloğu (Bilinc bu makinede yoksa atlanır)', (t) => {
+  const S = '/Users/thereader/Documents/$/Bilinc/motor-ders/fabrika/sablon.html';
+  let sab;
+  try { sab = readFileSync(S, 'utf8'); } catch { t.skip('Bilinc yok'); return; }
+  const css = sab.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.ok(oku('tools/robot/fabrika_bilesen.css').endsWith(css), 'CSS sablon.html ile birebir değil');
+  const js = oku('tools/robot/fabrika_bilesen.js');
+  const birim = (f) => sab.match(new RegExp(`  function ${f}\\([\\s\\S]*?\\n(?=  function)`))[0].trimEnd();
+  for (const f of ['istasyon', 'alan', 'sec', 'cizHat']) assert.ok(js.includes(birim(f)), `${f} sablon.html ile birebir değil`);
+  const cc = birim('cizCekmece').split('\n');
+  const a1 = cc.findIndex((l) => l.includes('var pa=el("div","alan")')), b1 = cc.findIndex((l) => l.includes('c.appendChild(pa);'));
+  const a2 = cc.findIndex((l) => l.includes('var k=el("div","alan")')), b2 = cc.findIndex((l) => l.trim() === 'c.appendChild(k);');
+  const kamu = [...cc.slice(0, a1), ...cc.slice(b1 + 1, a2), ...cc.slice(b2 + 1)].join('\n');
+  assert.ok(a1 > 0 && b1 > a1 && a2 > b1 && b2 > a2 && js.includes(kamu), 'cizCekmece artifact eksi Para tablosu ve Kaynak izi değil');
 });

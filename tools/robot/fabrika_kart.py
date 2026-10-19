@@ -156,59 +156,200 @@ def _e(s):
     return html.escape(str(s), quote=True)
 
 
-def _s(tr, en):
-    return '<span lang="tr">%s</span><span lang="en" hidden>%s</span>' % (_e(tr), _e(en))
+# ——— /robots bölümü = TEK PLAN · MONEY IN artifact kart bileşeni (fiş 0943 · KİKS §DN · şef 11:1x v2) ————————————————————————————
+# İşaretleme · CSS · tıklayınca açılma artifact'inki: CSS tools/robot/fabrika_bilesen.css ve 14 JS birimi tools/robot/fabrika_bilesen.js
+# (Bilinc motor-ders/fabrika/sablon.html'den birebir, basıcı bas.py --depo yazar). Değişen yalnız: CSS kapsam öneki (#fabrika-robotlar),
+# 3 satır kalkan (site genel kurallarının sızması), başlatma (veri sayfa içi JSON), bağ katmanı (listede olmayan robota bağsız metin).
+# Veri: assets/sahne-fabrika/fabrika-kart.json (kamu süzgecinden geçmiş 18 kart, tools/robot/kamu_kart.py); her basımda kapı yeniden koşar.
+sys.path.insert(0, str(BURASI))
+import kamu_kart as KK   # noqa: E402
+KART = DEPO / "assets" / "sahne-fabrika" / "fabrika-kart.json"
+BILESEN_CSS = BURASI / "fabrika_bilesen.css"
+BILESEN_JS = BURASI / "fabrika_bilesen.js"
+FONK = ("el", "dolu", "paraVar", "sirasiz", "reclaD", "esD", "RD", "ES_AD", "eslesir", "istasyon", "sec", "cizHat", "alan", "cizCekmece")
+# KALKAN: site genel kuralları (li/summary flex · ul işaretsiz · p/li yazı ailesi ve satır aralığı) bileşene sızmasın; :where → özgüllük
+# (1,0,0), artifact'in kapsamlı kuralları kazanır. Ölçüm: kalkansız 486 öğede 286 hesaplanmış stil farkı, kalkanla yalnız genişlik.
+KALKAN = ("#fabrika-robotlar :where(p,li,ul,ol,dl,dt,dd,q,span,a,b,h2,h3,summary,details,div,section,aside,header,button)"
+          "{font-family:inherit;line-height:inherit;letter-spacing:inherit}"
+          "#fabrika-robotlar :where(ul){list-style:disc}#fabrika-robotlar :where(li,summary){display:list-item}")
+# bağ katmanı: çekmece çizildikten sonra; listedeki karşı robot sayfa içinde açılır, olmayan bağsız metin olur (bileşen birimi değişmez)
+BAG = ("  var _cizCekmece=cizCekmece;cizCekmece=function(){_cizCekmece();[].forEach.call(document.querySelectorAll('#cekmece a[href^=\"#\"]'),"
+       "function(a){var id=a.getAttribute('href').slice(1);if(V.robot[id]){a.removeAttribute('target');a.removeAttribute('rel');"
+       "a.addEventListener('click',function(e){e.preventDefault();sec(id,true);var x=document.getElementById('r-'+id);if(x)x.scrollIntoView({block:'center'})})}"
+       "else{var s=document.createElement('span');s.textContent=a.textContent;a.replaceWith(s)}})};\n")
+# B1/B2 (denetçi #191, şef 13:3x): çekmece çizildikten sonra · tür etiketi (engine · system …) İngilizce: <span lang="en"> (Türkçe büyük harf
+# kuralı "ENGİNE" yapmasın, öteki etiketler Türkçe büyük harfle) · bileşenin boş alan yazısı "uzman söylemiyor" (görünür ad kuralı: kaynak
+# şahıs kalkar) → "kaynakta yok"
+DIL = ("  var _cizCekmece2=cizCekmece;cizCekmece=function(){_cizCekmece2();var e=document.querySelector('#cekmece > .etiket'),r=secili&&V.robot[secili];"
+       "if(e&&r&&r.tur&&!/[^a-z]/.test(r.tur)){var p=e.textContent.split(' · '+r.tur);if(p.length===2){e.textContent='';e.append(p[0]+' · ');"
+       "var s=document.createElement('span');s.lang='en';s.textContent=r.tur;e.append(s);e.append(p[1])}}"
+       "[].forEach.call(document.querySelectorAll('#cekmece .bos'),function(b){if(/^uzman s.{1,2}ylemiyor/.test(b.textContent)&&b.textContent.length<20)b.textContent='kaynakta yok'})};\n")
+BASLAT = ("  var v=JSON.parse(document.getElementById(\"fabrika-veri\").textContent);\n"
+          "  V=v;V.robot={};v.robotlar.forEach(function(r){V.robot[r.id]=r});\n  cizHat();cizCekmece();\n"
+          "  var h=(location.hash||\"\").slice(1);if(h&&V.robot[h]){sec(h,false);var x=document.getElementById(\"r-\"+h);if(x)x.scrollIntoView({block:\"center\"})}\n")
+SON = "<!--/fabrika-robotlar-->"
 
 
-def bolum_html(bolum):
-    """/robots bölümü: 18 kart (kimlik · ad · aşama · durum · yürütme) + /sahne/fabrika bağı. Metin yalnız kalici.json 'fabrika'dan."""
-    say = bolum["durum_sayisi"]
-    AY = ["", "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]   # hat_bas.gom ile aynı
-    AY_EN = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    m = re.match(r"(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)$", bolum["hat_surum"])
-    surum = ("%d %s %s" % (int(m.group(3)), AY[int(m.group(2))], m.group(4))) if m else bolum["hat_surum"]
-    surum_en = ("%s %d, %s" % (AY_EN[int(m.group(2))], int(m.group(3)), m.group(4))) if m else bolum["hat_surum"]
-    kart = []
+def kapsam_css(css, kok="#fabrika-robotlar"):
+    """artifact CSS'ini bölüm köküne kapsamlar: :root/body → kök (tema seçicisi korunur), öteki her seçici kök önekli; kural metni aynı."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    out, i = [], 0
+
+    def kapat(s, j):
+        d = 0
+        for k in range(j, len(s)):
+            d += s[k] == "{"
+            d -= s[k] == "}"
+            if d == 0:
+                return k
+        raise FabrikaDurdu("fabrika: bileşen CSS'i kapanmıyor. YAZILMADI")
+    while True:
+        j = css.find("{", i)
+        if j < 0:
+            break
+        bas, son = css[i:j].strip(), kapat(css, j)
+        ic = css[j + 1:son]
+        i = son + 1
+        if bas.startswith("@media"):
+            out.append(bas + "{" + kapsam_css(ic, kok) + "}")
+            continue
+        sec = []
+        for s in bas.split(","):
+            s = s.strip()
+            m = re.match(r"^(:root(?:\[[^\]]+\]|:not\([^)]*\))*)(.*)$", s)
+            if m:
+                sec.append(m.group(1) + " " + kok + m.group(2) if m.group(1) != ":root" else kok + m.group(2))
+            elif s in ("body", "*"):
+                sec.append(kok if s == "body" else kok + " *")
+            else:
+                sec.append(kok + " " + s)
+        out.append(",".join(sec) + "{" + ic + "}")
+    return "\n".join(out)
+
+
+CEKMECE_SINIF = "kart-cekmece"   # şef 11:4x K2: /app gezgin imzası (test/tek-cekmece İ2 `class="cekmece"`) yalnız /app'te kalır
+STATIK = {"bolum", "fk", "sar", "etiket", "alt", "govde", "hat", CEKMECE_SINIF}
+
+
+def calisma_sinif(js):
+    """Bileşenin çalışma anında bastığı sınıflar: el(etiket, "sınıf …") + dinamik çip ekleri (RD değerleri · ES_AD anahtarları)."""
+    s = set()
+    for m in re.finditer(r'el\(\s*"[a-z0-9]+"\s*,\s*"([^"]+)"', js):
+        s |= set(m.group(1).split())
+    for m in re.finditer(r"var (RD|ES_AD)=\{([^}]*)\}", js):
+        for k, v in re.findall(r'(\w+):"([^"]*)"', m.group(2)):
+            s.add(k if m.group(1) == "ES_AD" else v)
+    return s
+
+
+def ayikla_css(css, kullanilan):
+    """K3 (şef 11:4x · kur_ortak.sayfa_ayikla kuralı): sınıfı bileşende hiç geçmeyen seçici düşer; seçicisi kalmayan kural düşer."""
+    out, i = [], 0
+    while True:
+        j = css.find("{", i)
+        if j < 0:
+            break
+        d, k = 0, j
+        for k in range(j, len(css)):
+            d += css[k] == "{"
+            d -= css[k] == "}"
+            if d == 0:
+                break
+        bas, ic = css[i:j].strip(), css[j + 1:k]
+        i = k + 1
+        if bas.startswith("@"):
+            ic2 = ayikla_css(ic, kullanilan)
+            if ic2.strip():
+                out.append(bas + "{" + ic2 + "}")
+            continue
+        sec = [s for s in bas.split(",") if set(re.findall(r"\.([A-Za-z_][\w-]*)", s)) <= kullanilan]
+        if sec:
+            out.append(",".join(sec) + "{" + ic + "}")
+    return "\n".join(out)
+
+
+def kart_oku(yol=None):
+    return json.loads(pathlib.Path(yol or KART).read_text(encoding="utf-8"))
+
+
+def bilesen_js():
+    js = BILESEN_JS.read_text(encoding="utf-8")
+    eksik = [f for f in FONK if not re.search(r"\n  (?:function %s\(|var %s=)" % (f, f), "\n" + js)]
+    if eksik:
+        raise FabrikaDurdu("fabrika: bileşen JS birimi eksik %s. YAZILMADI" % eksik)
+    return "\n".join(l for l in js.split("\n") if not l.startswith("//"))
+
+
+def kapi_kart(kart, bolum):
+    """kart verisi: kimlik kümesi = plan listesi (sıra dahil) · ad ve Recla durumu kalici.json 'fabrika' ile aynı (tek envanter) · her kart
+    kamu kapısından geçer (KİKS §DN DN7)."""
+    ids = [r.get("id") for r in kart.get("robotlar", [])]
+    if ids != [k["kimlik"] for k in bolum["robotlar"]]:
+        raise FabrikaDurdu("fabrika: kart verisi plan listesiyle aynı değil (%d/%d). YAZILMADI" % (len(ids), len(bolum["robotlar"])))
+    by = {r["id"]: r for r in kart["robotlar"]}
     for k in bolum["robotlar"]:
-        d_tr, d_en = DURUM_AD[k["durum"]]
-        y_tr, y_en = YURUTME_AD.get(k["yurutme"], (k["yurutme"], k["yurutme"]))
-        ev = ("%d. aşama" % k["evre"]) + (" · " + k["evre_ad"] if k["evre_ad"] else "")
-        kart.append('<article class="fk-kart" id="fabrika-%s" data-fabrika-kimlik="%s" data-durum="%s"><p class="fk-ust"><code>%s</code> · %s</p>'
-                    '<h3>%s</h3><p class="fk-alt">%s · %s</p></article>'
-                    % (k["kimlik"], k["kimlik"], k["durum"], k["kimlik"], _e(ev), _e(k["ad"]), _s(d_tr, d_en), _s(y_tr, y_en)))
-    bas_tr = "Fabrika robotları: ilk evrenin %d robotu" % bolum["robot_sayisi"]
-    bas_en = "Factory robots: the %d robots of the first stage" % bolum["robot_sayisi"]
-    alt_tr = ("Kartlar fabrika hattının tek envanterinden basılır (hat %s); aynı kartlar Recla Fabrikası sahnesinde ve uygulamada da görünür. "
-              "Durum: %d kurulu · %d yarım · %d yok." % (surum, say["VAR"], say["YARIM"], say["YOK"]))
-    alt_en = ("Cards are printed from the factory line's single inventory (line %s); the same cards appear on the Recla Factory stage and in the app. "
-              "Status: %d installed · %d partial · %d missing." % (surum_en, say["VAR"], say["YARIM"], say["YOK"]))
-    stil = ("<style>#fabrika-robotlar{margin:2.5rem auto;max-width:72rem;padding:0 16px}#fabrika-robotlar h2{margin:0 0 .5rem}"
-            "#fabrika-robotlar .fk-izah{opacity:.8;margin:0 0 1rem}#fabrika-robotlar .fk-izgara{display:grid;gap:.75rem;"
-            "grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}#fabrika-robotlar .fk-kart{border:1px solid currentColor;"
-            "border-color:color-mix(in srgb,currentColor 22%,transparent);border-radius:.75rem;padding:.75rem .9rem;min-width:0}"
-            "#fabrika-robotlar .fk-kart h3{font-size:1rem;margin:.25rem 0;overflow-wrap:anywhere}#fabrika-robotlar .fk-ust,"
-            "#fabrika-robotlar .fk-alt{font-size:.85rem;opacity:.8;margin:0;overflow-wrap:anywhere}"
-            "#fabrika-robotlar .fk-kart[data-durum=VAR]{border-left:4px solid #3fb27f}#fabrika-robotlar .fk-kart[data-durum=YARIM]"
-            "{border-left:4px solid #d9a441}#fabrika-robotlar .fk-kart[data-durum=YOK]{border-left:4px solid #8a8f98}</style>")
-    return ('<section class="bolum fk" id="fabrika-robotlar" data-fabrika="%s">%s<h2>%s</h2><p class="fk-izah">%s '
-            '<a href="/sahne/fabrika">%s</a></p><div class="fk-izgara">%s</div></section>'
-            % (_e(bolum["liste"]), stil, _s(bas_tr, bas_en), _s(alt_tr, alt_en), _s("Fabrika sahnesini aç", "Open the factory stage"), "".join(kart)))
+        r = by[k["kimlik"]]
+        if r.get("ad") != k["ad"] or (r.get("recla") or {}).get("durum") != k["durum"]:
+            raise FabrikaDurdu("fabrika: %s ad/durum tek envanterle aynı değil. YAZILMADI" % k["kimlik"])
+    for r in kart["robotlar"]:
+        try:
+            KK.kamu_kapi(r)
+        except KK.KamuRet as e:
+            raise FabrikaDurdu("fabrika %s. YAZILMADI" % e)
+    return True
 
 
-BOLUM = re.compile(r'<section class="bolum fk" id="fabrika-robotlar".*?</section>', re.S)
+STIL_ID = "fabrika-robotlar-stil"
+STIL = re.compile(r'<style id="%s">.*?</style>' % STIL_ID, re.S)
+
+
+def bolum_css():
+    """Bileşen CSS'i (kapsamlı + K2 sınıf adı + K3 ayıklama + kalkan). Sayfa BAŞINA gider: kapılar <style> metnini görünür metin sayar
+    ("@media" → "@kullanıcı adı" yasak biçimi, npm test 19 Eki); kur_r sayfa.CSS'ten, yerleştirme yolu STIL_ID'li blokla."""
+    js = bilesen_js()
+    kullanilan = STATIK | calisma_sinif(js)
+    return ayikla_css(re.sub(r"\.cekmece(?![\w-])", "." + CEKMECE_SINIF, kapsam_css(BILESEN_CSS.read_text(encoding="utf-8"))), kullanilan) + "\n" + KALKAN
+
+
+def bolum_html(bolum, kart=None):
+    """/robots bölümü: başlık (veriden) + artifact iskeleti (.sar > header + .govde > #hat + #cekmece) + sayfa içi veri + bileşen betiği."""
+    kart = kart if kart is not None else kart_oku()
+    kapi_kart(kart, bolum)
+    m = kart["meta"]
+    js = bilesen_js()
+    bildir = "  /* sayfa_ayikla · bileşenin çalışma anında bastığı sınıflar: class=\"%s\" */\n" % " ".join(sorted(calisma_sinif(js)))
+    betik = ("(function(){\n  var V=null, secili=null, Q=\"\";\n  var S={tur:\"hepsi\",recla:\"hepsi\",esleme:\"hepsi\",diger:\"hepsi\"};\n"
+             + bildir + js + BAG + DIL + BASLAT + "})();")
+    veri = json.dumps({k: kart[k] for k in ("evreler", "robotlar", "bitisler", "meta")}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return ('<section class="bolum fk" id="fabrika-robotlar" data-fabrika="%s" lang="tr">'
+            '<div class="sar"><header style="display:grid;gap:10px"><span class="etiket">%s</span><h2>%s</h2><p class="alt">%s</p></header>'
+            '<div class="govde"><section class="hat" id="hat" aria-label="Fabrika hattı"></section>'
+            '<aside class="%s" id="cekmece" aria-live="polite"></aside></div></div>'
+            '<script id="fabrika-veri" type="application/json">%s</script><script>%s</script></section>%s'
+            % (_e(bolum["liste"]), _e(m["etiket"]), _e(m["baslik"]), _e(m["alt"]), CEKMECE_SINIF, veri, betik, SON))
+
+
+BOLUM_ESKI = re.compile(r'<section class="bolum fk" id="fabrika-robotlar"(?:(?!<section).)*?</section>(?!<!--/fabrika)', re.S)   # #186 biçimi
+BOLUM = re.compile(r'<section class="bolum fk" id="fabrika-robotlar".*?</section>' + re.escape(SON), re.S)
+
+
+def sil(doc):
+    return BOLUM_ESKI.sub("", BOLUM.sub("", doc))
 
 
 def yerlestir(doc, bolum_h, yer):
     """Bölümü sayfaya koyar: önce eskisini çıkarır (yeniden koşulabilir). /robots: robot listesi bölümünden sonra; eski sayfa: kalıcı
-    robot bölümünden (#kalici) sonra."""
-    doc = BOLUM.sub("", doc)
+    robot bölümünden (#kalici) sonra. Bileşen CSS'i sayfa başına (</head> önüne) STIL_ID'li blokla."""
+    doc = STIL.sub("", sil(doc))
+    if doc.count("</head>") != 1:
+        raise FabrikaDurdu("%s: </head> %d kez. YAZILMADI" % (yer, doc.count("</head>")))
+    doc = doc.replace("</head>", '<style id="%s">%s</style></head>' % (STIL_ID, bolum_css()), 1)
     if yer == "robots/index.html":
         bas = doc.find('<section class="m-n-bolum m-n-liste-bolum">')
     else:
         bas = doc.find('<section class="bolum" id="kalici"')
     if bas < 0:
         raise FabrikaDurdu("%s: çapa bölümü yok. YAZILMADI" % yer)
-    # çapanın kapanışı: iç içe <section> sayılarak
     i, derin = bas, 0
     for m in re.finditer(r"<section\b|</section>", doc[bas:]):
         derin += 1 if m.group(0) != "</section>" else -1
@@ -222,17 +363,26 @@ def yerlestir(doc, bolum_h, yer):
 
 def kapi_sayfa(doc, bolum, yer):
     m = BOLUM.findall(doc)
-    if len(m) != 1:
+    st = STIL.findall(doc)
+    if yer != "robots" and (len(st) != 1 or doc.index(st[0]) > doc.index("</head>")):
+        raise FabrikaDurdu("%s: bileşen stili sayfa başında tek değil. YAZILMADI" % yer)
+    if len(m) != 1 or BOLUM_ESKI.search(BOLUM.sub("", doc)):
         raise FabrikaDurdu("%s: fabrika bölümü %d kez (1 beklenir). YAZILMADI" % (yer, len(m)))
-    kim = re.findall(r'<article class="fk-kart" id="fabrika-([RA]\d{3})"', m[0])
-    if kim != [k["kimlik"] for k in bolum["robotlar"]]:
-        raise FabrikaDurdu("%s: kart kümesi %d ≠ %d. YAZILMADI" % (yer, len(kim), len(bolum["robotlar"])))
-    duz = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(style|script)\b.*?</\1>", " ", m[0], flags=re.S)))
-    y = YASAK.search(duz)
+    v = re.search(r'<script id="fabrika-veri" type="application/json">(.*?)</script>', m[0], re.S)
+    if not v:
+        raise FabrikaDurdu("%s: bölümde kart verisi yok. YAZILMADI" % yer)
+    kapi_kart(json.loads(v.group(1).replace("<\\/", "</")), bolum)
+    js = bilesen_js()
+    if js not in m[0]:
+        raise FabrikaDurdu("%s: bileşen birimleri bölümde birebir değil. YAZILMADI" % yer)
+    bas = re.search(r"<header.*?</header>", m[0], re.S).group(0)
+    duz = html.unescape(re.sub(r"<[^>]+>", " ", bas)) + " " + v.group(1)
+    # "müşteri" burada yasak değil: patronun kendi müşterisi "müşteri" (DKS §AV · alici_geri); iş ortağı ayrımı KA23 kapısında (musteri_metin)
+    y = re.search(r"(?i)(?<![a-zçğıöşü])ders(?![a-zçğıöşü])|robotlar/|bilinc/", duz)
+    if not y:   # kadro kapısı (envanter.YASAK_YENI) etiketi çıkarılmış metni BETİK DAHİL tarar: bölümün tamamı onun deseninden geçer
+        y = KK.E.YASAK_YENI.search(KK.E.katla(re.sub(r"<[^>]+>", " ", m[0])))
     if y:
         raise FabrikaDurdu("%s: bölüm metninde yasak iz (%s…). YAZILMADI" % (yer, y.group(0)[:3]))
-    if re.search(r"(?<![a-zçğıöşü])müşteri", duz, re.I):
-        raise FabrikaDurdu("%s: bölümde 'müşteri' (iş ortağı). YAZILMADI" % yer)
     return True
 
 
@@ -260,7 +410,7 @@ def hazirla(depo=DEPO, hat_yol=None, bolum=None):
         eski = sp.read_text(encoding="utf-8")
         yeni = yerlestir(eski, bh, yer)
         kapi_sayfa(yeni, bolum, yer)
-        if BOLUM.sub("", yeni) != BOLUM.sub("", eski):
+        if STIL.sub("", sil(yeni)) != STIL.sub("", sil(eski)):
             raise FabrikaDurdu("%s: bölüm dışında değişiklik. YAZILMADI" % yer)
         out[sp] = (eski, yeni)
     return out
@@ -298,8 +448,9 @@ def sina():
             pass
     # kırmızı 5: sayfa bölümünde eksik kart / yasak iz
     bh = bolum_html(b)
-    for ad, h in (("sayfada eksik kart", re.sub(r'<article class="fk-kart" id="fabrika-R001".*?</article>', "", bh, count=1, flags=re.S)),
-                  ("sayfada yasak iz", bh.replace("Konuşulacak", "n8n Konuşulacak", 1))):
+    for ad, h in (("sayfada eksik kart", bh.replace('{"id":"R001"', '{"id":"R999"', 1)),
+                  ("sayfada araç adı", bh.replace('"ad":"Konuşulacak', '"ad":"n8n Konuşulacak', 1)),
+                  ("sayfada bileşen birimi değişti", bh.replace("function istasyon(r){", "function istasyon(r){var _x=1;", 1))):
         try:
             kapi_sayfa(h, b, "sina")
             hata.append("kırmızı DURMADI: %s" % ad)
