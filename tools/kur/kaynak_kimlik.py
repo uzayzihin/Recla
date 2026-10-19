@@ -152,6 +152,34 @@ def gizle(h):
     return h, ad
 
 
+def hedef_dosya(depo, adres):
+    yol = adres.split("#")[0].strip("/")
+    for p in ((depo / yol / "index.html") if yol else depo / "index.html", depo / (yol + ".html"), depo / yol):
+        if yol is not None and p.is_file():
+            return p
+    return None
+
+
+def capa_dogrula(h, depo=DEPO):
+    """Takma adlı çapa bağı hedefte bir id'ye düşmüyorsa (hedef sayfa henüz çevrilmedi: kimliği orada ham duruyor) çapa düşer, bağ sayfaya
+    gider: kırık çapa 0, ham kimlik 0 (denetçi #206 r2: /kaynak-izi → kamu sayfaları). Döner: (yeni, düşen sayısı)."""
+    onbellek, n = {}, 0
+    def bir(m):
+        nonlocal n
+        adres, cap = m.group(1), m.group(2)
+        if not adres.startswith("/"):
+            return m.group(0)
+        if adres not in onbellek:
+            p = hedef_dosya(depo, adres)
+            onbellek[adres] = p.read_text(encoding="utf-8") if p else None
+        t = onbellek[adres]
+        if t is None or ('id="%s"' % cap) in t:
+            return m.group(0)
+        n += 1
+        return 'href="%s"' % adres
+    return re.sub(r'href="([^"#]*)#(k-kz[0-9a-f]{8}-\d+)"', bir, h), n
+
+
 def yayin_dosyalari(depo=DEPO):
     return sorted(str(p.relative_to(depo)) for p in (depo / "robots").rglob("*.html")) + ["old/robots.html", "kaynak-izi/index.html"]
 
@@ -224,10 +252,11 @@ if __name__ == "__main__":
             eski = p.read_text(encoding="utf-8")
             n0 = len(iz(eski)) + len(cip_kimlik(eski)) + len(sozluk_kimlik(eski)) + len(CAPA_HAM.findall(eski))
             yeni, ad = gizle(eski)
+            yeni, dusen = capa_dogrula(yeni)
             if yeni != eski:
                 p.write_text(yeni, encoding="utf-8")
             top += n0
-            print("%-40s %4d → %d · takma ad %d" % (f, n0, len(iz(yeni)) + len(cip_kimlik(yeni)) + len(sozluk_kimlik(yeni)) + len(CAPA_HAM.findall(yeni)), len(ad)))
+            print("%-40s %4d → %d · takma ad %d · çapa düşen %d" % (f, n0, len(iz(yeni)) + len(cip_kimlik(yeni)) + len(sozluk_kimlik(yeni)) + len(CAPA_HAM.findall(yeni)), len(ad), dusen))
         print("toplam %d → kalan bakınız --sina" % top)
         sys.exit(0)
     print(__doc__)

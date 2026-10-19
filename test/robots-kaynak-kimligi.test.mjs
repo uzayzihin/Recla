@@ -149,3 +149,44 @@ test('EI2 · tuz depoda ve kodda yok (kasa varsa değer izlenen dosyalarda 0); a
   for (const f of izlenen) { let b; try { b = readFileSync(path.join(KOK, f)); } catch { continue; } if (b.includes(tuz)) bulunan++; }
   assert.equal(bulunan, 0, `tuz ${bulunan} izlenen dosyada (değer basılmaz)`);
 });
+
+// Denetçi #206 r2: ham kimlik görünür metinde olmasa da özniteliklerde (id · href · data-*) taşınıyordu (/kaynak-izi 665/665) ve tuz
+// bilinmeden takma adlar oradan çözülüyordu. Öznitelik değerlerinde ham kimlik 0: kimlik deseni (gizlilik.KIMLIK) ya da çip çapası
+// biçimi (k-<ham>-n). "k-CS-Sales-L11-1" gibi iç kısaltma kimlik değildir.
+const oznitelikIz = (h) => {
+  const s = [];
+  for (const m of h.matchAll(/\s(id|href|data-[\w-]+)="([^"]*)"/g)) {
+    const v = m[2];
+    const capa = [...v.matchAll(/(?:^|[#/])k-([A-Za-z0-9]{4,40})-\d+$/g)].map((x) => x[1]).filter((x) => !/^kz[0-9a-f]{8}$/.test(x));
+    const desen = [...v.matchAll(new RegExp(KIMLIK.source, 'g'))].map((x) => x[0]);
+    if (capa.length || desen.length) s.push(`${m[1]}="${v.slice(0, 60)}"`);
+  }
+  return s;
+};
+test('EK 6 · öznitelikte ham kimlik 0 (id · href · data-*): /robots · /kaynak-izi; kırmızı: tabandaki /kaynak-izi yakalanır', async () => {
+  const sorun = SAYFALAR.filter((x) => x.endsWith('.html')).flatMap((f) => oznitelikIz(oku(f)).map((x) => `${f}: ${x}`));
+  assert.deepEqual(sorun.slice(0, 8), [], `toplam ${sorun.length}`);
+  const { execFileSync } = await import('node:child_process');
+  const taban = execFileSync('git', ['show', '1b1bd160:kaynak-izi/index.html'], { cwd: KOK, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  assert.ok(oznitelikIz(taban).length >= 600, `kırmızı: tabanda ${oznitelikIz(taban).length}`);
+});
+
+// Her çapa bağı (href="/…#k-…") hedef sayfada bir id'ye düşer; hedef çevrilmemişse bağ çapasız (sayfaya) gider: kırık 0.
+test('EK 6 · /kaynak-izi ve /robots çapa bağları kırık 0 (/robots geri bağı 268/268)', () => {
+  const hedef = (adres) => {
+    const y = adres.replace(/^\/|\/$/g, '');
+    for (const c of y ? [`${y}/index.html`, `${y}.html`, y] : ['index.html']) if (existsSync(path.join(KOK, c))) return c;
+    return null;
+  };
+  const kirik = [];
+  let robots = 0;
+  for (const f of SAYFALAR.filter((x) => x.endsWith('.html'))) {
+    for (const m of oku(f).matchAll(/href="(\/[^"#]*)#(k-[^"]+)"/g)) {
+      const t = hedef(m[1]);
+      if (!t || !oku(t).includes(`id="${m[2]}"`)) kirik.push(`${f} → ${m[1]}#${m[2]}`);
+      if (f === 'kaynak-izi/index.html' && m[1].startsWith('/robots')) robots++;
+    }
+  }
+  assert.deepEqual(kirik.slice(0, 8), [], `kırık ${kirik.length}`);
+  assert.ok(robots >= 268, `/kaynak-izi → /robots çapa bağı ${robots}`);
+});
