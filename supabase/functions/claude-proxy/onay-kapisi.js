@@ -82,3 +82,29 @@ export function partiOnayIzni(rpc) {
   }
   return { izin: true, sebep: "onaylandi" };
 }
+
+// ── KİKS §EK · elle gönderim (/owner/manual-send): ayrı onay ekranı yok, dört şart ─────────────────
+// (a) dokunuş anında metnin tamamı ekranda · (b) dokunuş tam o metni gönderir · (c) onay kaydı kim · zaman ·
+// gönderilen metnin özeti (0108) · (d) açık "gönder" eylemi. Ekran gördüğü metnin mührünü (sha256, UTF-8,
+// kırpılmış metin) ve eylem='gonder' yollar; sunucu aynı metinden mührü kendisi hesaplar, eşit değilse 0.
+export const ELLE_GONDER_EYLEMI = "gonder";
+
+/** Metnin mührü: sha256(UTF-8) onaltılık. Deno ve Node'da aynı (Web Crypto). */
+export async function metinMuhru(metin) {
+  const veri = new TextEncoder().encode(String(metin ?? ""));
+  const ozet = await globalThis.crypto.subtle.digest("SHA-256", veri);
+  return Array.from(new Uint8Array(ozet), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Elle gönderim kapısı. Varsayılan RET.
+ * @param {{ eylem?: unknown, muhur?: unknown }} istek  ekrandan gelen
+ * @param {string} beklenenMuhur  sunucunun gönderilecek metinden hesapladığı
+ * @returns {{ gecer: boolean, durum: number, sebep: string }}
+ */
+export function elleGonderimKapisi(istek, beklenenMuhur) {
+  if (!istek || istek.eylem !== ELLE_GONDER_EYLEMI) return { gecer: false, durum: 400, sebep: "dokunus_yok" };
+  if (typeof istek.muhur !== "string" || !/^[0-9a-f]{64}$/.test(istek.muhur)) return { gecer: false, durum: 400, sebep: "muhur_yok" };
+  if (istek.muhur !== beklenenMuhur) return { gecer: false, durum: 409, sebep: "muhur_uyusmuyor" };
+  return { gecer: true, durum: 200, sebep: "gecti" };
+}

@@ -2,7 +2,7 @@
 """0108 · Parti onayı sınaması (approvals parti satırı + gönderim öncesi metin kapısı) (supabase/tests/calistir.sh çağırır).
 
 Yalıtılmış veritabanı (<DB>_parti): shim → Supabase varsayılan yetkileri → TÜM göçler (sort -V) →
-parti_onay_sinama.sql (tek işlem, ROLLBACK). Çıkış 0 = 25/25 yeşil. Kalıp: onay_sistemi_sinama.py.
+parti_onay_sinama.sql (tek işlem, ROLLBACK). Çıkış 0 = 27/27 yeşil. Kalıp: onay_sistemi_sinama.py.
 Kullanım: parti_onay_sinama.py [DB]
 """
 import os, re, shlex, subprocess, sys

@@ -44,6 +44,8 @@ import {
   platformGonderimAcikMi,
   partiOnayIzni,
   ONAY_EKRANI_ADRESI,
+  elleGonderimKapisi,
+  metinMuhru,
   TEK_EPOSTA_PARTI_ONEKI,
 } from "./onay-kapisi.js";
 // Denetim çekirdeği — lead sitesi denetimi + draft kapısı (implementation_audit_tool.md).
@@ -4683,7 +4685,7 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
     }
 
     const { data: msg } = await admin.from("messages")
-      .select("id, content, status")
+      .select("id, content, status, meta")
       .eq("batch_id", batch.id).eq("lead_id", link.lead_id).eq("direction", "out")
       .maybeSingle();
     if (!msg) { errors.push(`${lead.business_name}: draft yok`); continue; }
@@ -4702,14 +4704,17 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
     // ⭐ CTA TAZELİĞİ: draft günler önce yazılmış olabilir. Randevu önerisi
     // GÖNDERİM ANINDA yeniden hesaplanır (+1 iş günü, 11:00) — geçmiş ya da
     // çok yakın bir slot öneren mesaj "gerçekten bakmış biri" izlenimini yıkar.
-    const ctaSonuc = ctaTazele(bodyText);
+    // §EK(b): sahibin elle yazıp dokunduğu ileti (/owner/manual-send, meta.elle) tam o metinle gider:
+    // randevu tazeleme ve CTA eklemesi atlanır. Yasal kimlik + ret bağlantısı (m.8/2 · m.9/4) yine eklenir.
+    const elle = (msg as any).meta?.elle === true;
+    const ctaSonuc = elle ? { degisti: false, metin: bodyText, yeni: null } : ctaTazele(bodyText);
     if (ctaSonuc.degisti) {
       bodyText = ctaSonuc.metin;
       console.log(`[dispatchEmail] CTA tazelendi → ${ctaSonuc.yeni} (lead ${lead.id})`);
     }
     // MONEY IN: eski draft'larda CTA olmayabilir + owner CTA sonradan değişmiş
     // olabilir → her dispatch'te tekrar enjekte (idempotent — varsa atlar).
-    bodyText = appendCtaToBody(bodyText, owner);
+    if (!elle) bodyText = appendCtaToBody(bodyText, owner);
     // m.8/2 kimlik + m.9/4 ret bağlantısı — owner'ın KENDİ kimliğiyle.
     bodyText = govdeyeImzaEkle(bodyText, uyumDisp, await retTokenAl(admin, lead.id));
 
@@ -6642,6 +6647,10 @@ Deno.serve(async (req) => {
       if (!leadId || !content) return err("lead_id and content required", 400);
       const maxLen = reqChannel === "whatsapp" ? 4000 : (reqChannel === "instagram" ? 1000 : 4000);
       if (content.length > maxLen) return err(`content too long (max ${maxLen})`, 400);
+      // ⛔ §EK — dokunuş tam ekranda görülen metni gönderir: ekranın mührü bu metnin mührüyle aynı olmalı,
+      // açık "gönder" eylemi olmalı. Değilse taslak da açılmaz, gönderim 0.
+      const elleKapi = elleGonderimKapisi({ eylem: body?.eylem, muhur: body?.muhur }, await metinMuhru(content));
+      if (!elleKapi.gecer) return err(`gönderilmedi — ${elleKapi.sebep} (ekranda görülen metin + Gönder dokunuşu gerekir)`, elleKapi.durum);
 
       const { data: lead } = await admin.from("leads")
         .select("id, email, phone, whatsapp, business_name, status")
@@ -6683,7 +6692,7 @@ Deno.serve(async (req) => {
       await admin.from("messages").insert({
         owner_id: o.id, system_id: sysId, lead_id: lead.id,
         batch_id: batch.id, channel_id: channel.id,
-        direction: "out", content, status: "drafted",
+        direction: "out", content, status: "drafted", meta: { elle: true },
       });
       // ⛔ ONAY KAYDI (0108) — sahibin kendi yazıp dokunduğu ileti: kayıt sahibin oturumuyla approvals'a.
       const { data: elleKarar, error: elleKararErr } = await userClient.rpc("parti_onay_ver", { p_batch_id: batch.id });

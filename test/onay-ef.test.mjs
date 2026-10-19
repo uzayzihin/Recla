@@ -9,6 +9,7 @@
 // =============================================================================
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   INDEX, OK, LEAD, blokCikar, derle, sahteGmail, tazeVt, onayVer, dagiticilar, ctx, arac,
 } from "./_onay-duzenek.mjs";
@@ -50,8 +51,8 @@ function waKomutu(kaynak) {
 }
 
 // Elle gönderim ucu (/owner/manual-send): sahibin kendi yazıp dokunduğu ileti.
-function elleGonderim(vt, gmail, { kararVer = (id) => onayVer(vt.tablolar, id) } = {}) {
-  const d = dagiticilar(gmail);
+function elleGonderim(vt, gmail, { kararVer = (id) => onayVer(vt.tablolar, id), ek = {} } = {}) {
+  const d = dagiticilar(gmail, ek);
   const g = blokCikar(INDEX, 'if (path === "owner" && segments[1] === "manual-send") {').govde;
   const userClient = {
     auth: { getUser: async () => ({ data: { user: { id: "U1" } }, error: null }) },
@@ -61,6 +62,7 @@ function elleGonderim(vt, gmail, { kararVer = (id) => onayVer(vt.tablolar, id) }
     createClient: () => userClient, SUPABASE_URL: "https://ornek.invalid", SERVICE_KEY: "x",
     yoneticiIstemci: () => vt.admin, json: (o) => ({ durum: 200, govde: o }), err: (m, c = 400) => ({ durum: c, hata: m }),
     dispatchEmailBatch: d.email, dispatchInstagramBatch: d.ig, dispatchBatchById: d.byId, onayAlani: (u) => ({ approved_by: u }),
+    elleGonderimKapisi: OK.elleGonderimKapisi, metinMuhru: OK.metinMuhru,
   });
 }
 
@@ -174,18 +176,119 @@ test("Onay ekranı: onay kaydı yazılamazsa dağıtım 0 (kayıt kanıttır, d�
   assert.equal(parti.status, "awaiting_approval");
 });
 
-test("Elle gönderim (sahibin kendi yazıp dokunduğu): önce onay kaydı, sonra 1; kayıt yazılamazsa 0", async () => {
+// ── KİKS §EK · elle gönderim: görülen metin + açık dokunuş + onay kaydı ──
+const ELLE = "Subject: Elle\n\nMerhaba, Perşembe 14:00'te uygun musunuz?";
+const elleIstek = async (ek = {}) => ({ lead_id: "L1", content: ELLE, channel: "email", eylem: "gonder", muhur: await OK.metinMuhru(ELLE), ...ek });
+
+test("§EK YEŞİL · görülen metin + Gönder dokunuşu → gönderim 1 + onay kaydı (kim · zaman · özet)", async () => {
   const gmail = sahteGmail();
   const vt = tazeVt();
-  const r = await elleGonderim(vt, gmail)("Bearer t", { lead_id: "L1", content: "Subject: Elle\n\nMerhaba", channel: "email" });
+  const r = await elleGonderim(vt, gmail)("Bearer t", await elleIstek());
   assert.equal(r.durum, 200, JSON.stringify(r));
   assert.equal(gmail.gmail(), 1);
-  assert.equal(vt.tablolar.approvals.length, 1);
+  const a = vt.tablolar.approvals;
+  assert.equal(a.length, 1);
+  assert.equal(a[0].decided_by, "U1");
+  assert.match(a[0].content_hash, /^[0-9a-f]{64}$/);
+  assert.equal(vt.tablolar.messages[0].content, ELLE, "kaydedilen metin ekranda görülenden farklı");
+});
+
+test("§EK KIRMIZI · ekranda görülen metnin mührü ≠ gönderilen metin → gönderim 0, taslak 0", async () => {
+  const gmail = sahteGmail();
+  const vt = tazeVt();
+  const r = await elleGonderim(vt, gmail)("Bearer t", await elleIstek({ muhur: await OK.metinMuhru(ELLE + " (ekranda başka)") }));
+  assert.equal(r.durum, 409, JSON.stringify(r));
+  assert.match(r.hata, /muhur_uyusmuyor/);
+  assert.equal(gmail.giden.length, 0);
+  assert.equal(vt.kayit.yazim.length, 0, "mühür tutmadan taslak/parti açıldı");
+});
+
+test("§EK KIRMIZI · dokunuşsuz çağrı (eylem yok · mühür yok · biçimsiz mühür) → gönderim 0", async () => {
+  for (const ek of [{ eylem: undefined }, { eylem: "otomatik" }, { muhur: undefined }, { muhur: "abc" }]) {
+    const gmail = sahteGmail();
+    const vt = tazeVt();
+    const r = await elleGonderim(vt, gmail)("Bearer t", await elleIstek(ek));
+    assert.equal(r.durum, 400, JSON.stringify(ek));
+    assert.match(r.hata, /dokunus_yok|muhur_yok/);
+    assert.equal(gmail.giden.length, 0);
+    assert.equal(vt.kayit.yazim.length, 0);
+  }
+});
+
+test("§EK KIRMIZI · kayıtsız elle gönderim (onay kaydı yazılamaz) → gönderim 0", async () => {
+  for (const karar of ["giris_yok", null, "bulunamadi"]) {
+    const gmail = sahteGmail();
+    const vt = tazeVt();
+    const r = await elleGonderim(vt, gmail, { kararVer: () => karar })("Bearer t", await elleIstek());
+    assert.equal(r.durum, 409, String(karar));
+    assert.equal(gmail.giden.length, 0);
+    assert.equal(vt.tablolar.approvals.length, 0);
+  }
+});
+
+test("§EK(b) · dokunuş tam o metni gönderir: elle iletide randevu tazeleme ve CTA eki yok; toplu taslakta var", async () => {
+  const degistir = {
+    ctaTazele: (m) => ({ degisti: /Perşembe 14:00/.test(m), metin: m.replace("Perşembe 14:00", "Pazartesi 11:00"), yeni: "Pazartesi 11:00" }),
+    appendCtaToBody: (b) => `${b}\n\nGörüşmek isterseniz: https://ornek.invalid/randevu`,
+  };
+  const gmail = sahteGmail();
+  const vt = tazeVt();
+  const r = await elleGonderim(vt, gmail, { ek: degistir })("Bearer t", await elleIstek());
+  assert.equal(r.durum, 200, JSON.stringify(r));
+  const giden = gmail.giden.find((g) => g.to);
+  assert.ok(giden.metin.includes("Perşembe 14:00'te uygun musunuz?"), "elle metnin randevusu değişti");
+  assert.ok(!giden.metin.includes("Görüşmek isterseniz"), "elle metne CTA eklendi");
+  // Karşı örnek: model taslağı (toplu parti) eskisi gibi tazelenir.
   const gmail2 = sahteGmail();
   const vt2 = tazeVt();
-  const r2 = await elleGonderim(vt2, gmail2, { kararVer: () => "giris_yok" })("Bearer t", { lead_id: "L1", content: "x", channel: "email" });
-  assert.equal(r2.durum, 409);
-  assert.equal(gmail2.giden.length, 0);
+  const parti = taslakParti(vt2, { icerik: [ELLE] });
+  onayVer(vt2.tablolar, parti.id);
+  await dagiticilar(gmail2, degistir).byId(vt2.admin, { id: "O1" }, parti, null, "U1");
+  const g2 = gmail2.giden.find((g) => g.to);
+  assert.ok(g2.metin.includes("Pazartesi 11:00") && g2.metin.includes("Görüşmek isterseniz"), "toplu taslakta tazeleme kayboldu");
+});
+
+test("elleGonderimKapisi · metinMuhru: varsayılan RET, mühür UTF-8 sha256", async () => {
+  assert.equal(await OK.metinMuhru("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  assert.notEqual(await OK.metinMuhru("Işık"), await OK.metinMuhru("Isik"));
+  const m = await OK.metinMuhru("x");
+  for (const [istek, durum] of [[null, 400], [{}, 400], [{ eylem: "GONDER", muhur: m }, 400], [{ eylem: "gonder" }, 400],
+    [{ eylem: "gonder", muhur: m.toUpperCase() }, 400], [{ eylem: "gonder", muhur: await OK.metinMuhru("y") }, 409]]) {
+    const k = OK.elleGonderimKapisi(istek, m);
+    assert.equal(k.gecer, false, JSON.stringify(istek));
+    assert.equal(k.durum, durum, JSON.stringify(istek));
+  }
+  assert.deepEqual(OK.elleGonderimKapisi({ eylem: "gonder", muhur: m }, m), { gecer: true, durum: 200, sebep: "gecti" });
+});
+
+test("§EK · lead ekranı (/app/uygulama) gönderirken açık eylem + metnin mührünü yollar; ekran mührü sunucununkiyle aynı", async () => {
+  const app = readFileSync(new URL("../app/uygulama/index.html", import.meta.url), "utf8");
+  const i = app.indexOf("body.querySelector('[data-manual-send]')?.addEventListener('click'");
+  assert.ok(i > 0, "elle gönderim düğmesi bulunamadı");
+  const tik = app.slice(i, app.indexOf("/owner/manual-send", i) + 600);
+  assert.match(tik, /body: JSON\.stringify\(\{ lead_id: lead\.id, content, channel, eylem: 'gonder', muhur: await rcMetinMuhru\(content\) \}\)/);
+  const tanim = app.match(/const rcMetinMuhru = (async \(metin\) => [^\n]+);\n/);
+  assert.ok(tanim, "rcMetinMuhru tanımı yok");
+  const ekranMuhru = new Function("crypto", "TextEncoder", `return ${tanim[1]};`)(globalThis.crypto, TextEncoder);
+  for (const m of [ELLE, "Işık · ğüşiöç", "", "a\r\nb", "  baş ve son boşluk  "]) assert.equal(await ekranMuhru(m), await OK.metinMuhru(m), JSON.stringify(m));
+});
+
+// ── B2 (denetçi #205) · JS eşleniği: onaylı OLMAYAN satır doğru özetle de izin vermez ──
+test("B2 KIRMIZI · bekleyen onay satırı + doğru metin özeti → dağıtım 0; göçteki durum denetimi yerinde", async () => {
+  const gmail = sahteGmail();
+  const vt = tazeVt();
+  const parti = taslakParti(vt);
+  onayVer(vt.tablolar, parti.id);
+  vt.tablolar.approvals[0].status = "pending"; // robotun açık bıraktığı bekleyen satır biçimi, özet doğru
+  const r = await dagiticilar(gmail).byId(vt.admin, { id: "O1" }, parti, null, "U1");
+  assert.equal(r.sent, 0);
+  assert.match(r.errors[0], /onaylanmadi_pending/);
+  assert.equal(gmail.giden.length, 0);
+  // Düzenek taklidi göçle aynı kuralı taşır: parti_onay_gecerli durum denetimi silinirse bu satır RET verir.
+  const goc = readFileSync(new URL("../supabase/migrations/0108_parti_onay.sql", import.meta.url), "utf8");
+  const govde = goc.slice(goc.indexOf("create or replace function parti_onay_gecerli"), goc.indexOf("-- ── 5 · Yetkiler"));
+  assert.match(govde, /elsif r\.status <> 'approved' then v_sebep := 'onaylanmadi_' \|\| r\.status;/, "göçte durum denetimi yok");
+  assert.ok(govde.indexOf("r.status <> 'approved'") < govde.indexOf("'metin_degisti'"), "durum denetimi metin denetiminden sonra");
 });
 
 test("kapı metni: üç dağıtıcı da gönderimden önce parti_onay_gecerli'ye sorar; kırmızı örnek (kapı silinir) yakalanır", () => {

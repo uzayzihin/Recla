@@ -41,7 +41,7 @@ export function sahteGmail() {
     if (String(url).includes(GMAIL)) {
       const raw = JSON.parse(opt.body).raw.replace(/-/g, "+").replace(/_/g, "/");
       const metin = decodeURIComponent(escape(atob(raw)));
-      giden.push({ to: metin.match(/^To: (.*)$/m)[1], konu: metin.match(/^Subject: (.*)$/m)[1] });
+      giden.push({ to: metin.match(/^To: (.*)$/m)[1], konu: metin.match(/^Subject: (.*)$/m)[1], metin });
       return { ok: true, status: 200, json: async () => ({ id: "g" + giden.length }), text: async () => "" };
     }
     giden.push({ disUrl: String(url) });

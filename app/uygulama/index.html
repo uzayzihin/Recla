@@ -7073,6 +7073,8 @@ async function showCustomersSheet(opts){
       }
     });
     // Manuel mesaj — Recla onay kuyruğu olmadan direkt gönder
+    // Metnin mührü (sha256, UTF-8) — sunucudaki metinMuhru ile aynı (claude-proxy/onay-kapisi.js).
+    const rcMetinMuhru = async (metin) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(metin)))), (b) => b.toString(16).padStart(2, '0')).join('');
     body.querySelector('[data-manual-send]')?.addEventListener('click', async (e) => {
       const ta = body.querySelector('[data-manual-content]');
       const channelSel = body.querySelector('[data-manual-channel]');
@@ -7094,7 +7096,8 @@ async function showCustomersSheet(opts){
             'apikey': supaKey,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ lead_id: lead.id, content, channel }),
+          // §EK: ekranda görülen metnin mührü + açık gönder eylemi; sunucu mühür tutmazsa göndermez.
+          body: JSON.stringify({ lead_id: lead.id, content, channel, eylem: 'gonder', muhur: await rcMetinMuhru(content) }),
         });
         const data = await resp.json();
         if (!resp.ok || data?.error) {
