@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,7 +78,6 @@ test('EE2 · Kaynak İzi çipi kalır, metni "Kaynak İzi"; RC_KIMLIK · RC_SOZ 
 test('EE2 · üretici kancası: /robots yazan beş üretici kaynak_kimlik.gizle\'den geçirir; araç kendi kırmızılarını durdurur', async () => {
   for (const f of ['tools/kur/site_log.py', 'tools/kur/kur_r.py', 'tools/kur/defter_yerlestir.py', 'tools/kur/kur_log.py', 'tools/kur/kur_hareket.py'])
     assert.match(oku(f), /kaynak_kimlik|_KKM\.gizle/, f);
-  const { spawnSync } = await import('node:child_process');
   const r = spawnSync('python3', ['tools/kur/kaynak_kimlik.py', '--sina'], { cwd: KOK, encoding: 'utf8', timeout: 120000 });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stderr, /GEÇTİ · kırmızı 5 · yayında kalan 0 sayfa 0 kimlik/);
@@ -189,4 +189,23 @@ test('EK 6 · /kaynak-izi ve /robots çapa bağları kırık 0 (/robots geri ba�
   }
   assert.deepEqual(kirik.slice(0, 8), [], `kırık ${kirik.length}`);
   assert.ok(robots >= 268, `/kaynak-izi → /robots çapa bağı ${robots}`);
+});
+
+// Denetçi #206 r3: /kaynak-izi bölümü kimliği HAM taşıyan sayfalara bağ + "×N" verdikçe, bağlı sayfaların kimlik kümeleri (sayım ≥ N)
+// kesişip soyulunca takma ad tuz bilinmeden çözülüyordu (25 bölüm). Onarım: o bağlar ve sayılar kalkar, tek "Öteki sayfalarda ×N" kalır.
+// Ölçer denetçinin yöntemi (tools/kur/kaynak_kimlik.py kesisim_coz); kırmızı: taban 5e717e34'teki /kaynak-izi ≥ 25 çözüm.
+test('EK 8 · kesişim/soyma: /kaynak-izi bağlarından takma ad çözümü 0 · ham kimlikli sayfaya bağ 0; kırmızı: taban 5e717e34 ≥ 25', () => {
+  const py = `
+import sys, json, subprocess; sys.path.insert(0, "tools/kur"); import kaynak_kimlik as K
+h = open("kaynak-izi/index.html", encoding="utf-8").read()
+t = subprocess.run(["git", "show", "5e717e34:kaynak-izi/index.html"], capture_output=True, text=True).stdout
+onb = {}
+ham_bag = sum(1 for m in K.KAYIT_BOLUM.finditer(h) for a, _, _ in K.YER_LI.findall(m.group(3)) if K._ham_sayim(K.DEPO, a.split("#")[0], onb))
+print(json.dumps([len(K.kesisim_coz(h)), ham_bag, len(K.kesisim_coz(t)) if t else -1]))`;
+  const r = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const [simdi, hamBag, taban] = JSON.parse(r.stdout.trim().split('\n').pop());
+  assert.equal(simdi, 0, 'takma ad bağ kesişiminden çözülüyor');
+  assert.equal(hamBag, 0, 'ham kimlikli sayfaya bağ');
+  if (taban >= 0) assert.ok(taban >= 25, `kırmızı: taban ${taban}`);
 });

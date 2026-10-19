@@ -18,6 +18,7 @@ NE YAPAR (gizle): sayfada görünür konumdaki her kimliğe sayfa içi takma ad 
   python3 tools/kur/kaynak_kimlik.py --uygula [dosya…]   yayın dosyalarına uygular (varsayılan: robots/**.html + old/robots.html + /kaynak-izi)
   Tuz kasada (KİKS §EI2): kasa.sh kaynak-izi-tuz -- python3 tools/kur/kaynak_kimlik.py --uygula  (ya da kasa dosyasından kendisi okur)
 """
+import collections
 import hashlib
 import hmac
 import os
@@ -180,6 +181,79 @@ def capa_dogrula(h, depo=DEPO):
     return re.sub(r'href="([^"#]*)#(k-kz[0-9a-f]{8}-\d+)"', bir, h), n
 
 
+YER_LI = re.compile(r'<li><a href="([^"]+)">(.*?)</a>(?:\s*<span class="r-iz-sayi">×(\d+)</span>)?</li>')
+KAYIT_BOLUM = re.compile(r'(<section class="r-iz-kayit" id="([^"]+)">)(.*?)(</section>)', re.S)
+
+
+def _ham_sayim(depo, adres, onbellek):
+    """Hedef sayfadaki ham kimlikler ve geçiş sayısı (görünür + çip + sözlük); takma ada çevrilmiş sayfada boş."""
+    if adres not in onbellek:
+        p = hedef_dosya(depo, adres)
+        h = p.read_text(encoding="utf-8") if p else ""
+        c = collections.Counter([k for _, _, k in iz(h)] + cip_kimlik(h))
+        onbellek[adres] = c
+    return onbellek[adres]
+
+
+def kesisim_coz(h, depo=DEPO):
+    """Denetçi #206 r3 yöntemi (kırmızı ölçer): /kaynak-izi bölümünün bağlandığı HAM kimlikli sayfaların kimlik kümeleri, bağın ×N
+    sayısından az geçenler atılarak kesişir; tek aday kalan bölüm çözülmüş sayılır, çözülen kimlik ötekilerden soyulur. Döner:
+    {bölüm id: çözülen ham kimlik}. Onarımdan sonra beklenen: {} (ham sayfaya bağ ve ×N yok)."""
+    onb, kume = {}, {}
+    for m in KAYIT_BOLUM.finditer(h):
+        ad = None
+        for adres, _, n in YER_LI.findall(m.group(3)):
+            c = _ham_sayim(depo, adres.split("#")[0], onb)
+            if not c:
+                continue
+            s = {k for k, v in c.items() if v >= int(n or 1)}
+            ad = s if ad is None else ad & s
+        if ad is not None:
+            kume[m.group(2)] = ad
+    cozulen, degisti = {}, True
+    while degisti:
+        degisti = False
+        bilinen = set(cozulen.values())
+        for b, s in kume.items():
+            if b in cozulen:
+                continue
+            kalan = s - bilinen
+            if len(kalan) == 1:
+                cozulen[b] = next(iter(kalan))
+                degisti = True
+    return cozulen
+
+
+def yer_sus(h, depo=DEPO):
+    """KİKS §EE2 (denetçi #206 r3 onarımı): /kaynak-izi bölümünden HAM kimlik taşıyan sayfalara giden bağ ve ×N kalkar; yalnız takma
+    ada çevrilmiş sayfalara bağ + sayı kalır. Kalanların kullanımı tek toplam sayıdır (sayfa adı ve bağ yok). Döner: (yeni, kalkan bağ)."""
+    onb, n_top = {}, 0
+    def bolum(m):
+        nonlocal n_top
+        g, top = m.group(3), 0
+        def li(x):
+            nonlocal top, n_top
+            if not _ham_sayim(depo, x.group(1).split("#")[0], onb):
+                return x.group(0)
+            top += int(x.group(3) or 1)
+            n_top += 1
+            return ""
+        g = YER_LI.sub(li, g)
+        var = re.search(r'<li data-iz-diger>[^<]*×(\d+)</li>', g)       # yeniden koşu: önceki toplam korunur, üstüne eklenir
+        if var:
+            top += int(var.group(1))
+            g = g.replace(var.group(0), "")
+        if top:
+            ek = '<li data-iz-diger>%s ×%d</li>' % (OTEKI, top)
+            g = g.replace("</ul>", ek + "</ul>", 1) if 'class="r-iz-yer"' in g else g + '<ul class="r-iz-yer">%s</ul>' % ek
+        g = re.sub(r'<ul class="r-iz-yer"></ul>', "", g)
+        return m.group(1) + g + m.group(4)
+    return KAYIT_BOLUM.sub(bolum, h), n_top
+
+
+OTEKI = "Öteki sayfalarda"
+
+
 def yayin_dosyalari(depo=DEPO):
     return sorted(str(p.relative_to(depo)) for p in (depo / "robots").rglob("*.html")) + ["old/robots.html", "kaynak-izi/index.html"]
 
@@ -253,6 +327,9 @@ if __name__ == "__main__":
             n0 = len(iz(eski)) + len(cip_kimlik(eski)) + len(sozluk_kimlik(eski)) + len(CAPA_HAM.findall(eski))
             yeni, ad = gizle(eski)
             yeni, dusen = capa_dogrula(yeni)
+            if f == "kaynak-izi/index.html":
+                yeni, sus = yer_sus(yeni)
+                print("kaynak-izi: ham kimlikli sayfaya bağ + ×N kalktı %d · kesişim çözümü %d" % (sus, len(kesisim_coz(yeni))))
             if yeni != eski:
                 p.write_text(yeni, encoding="utf-8")
             top += n0
