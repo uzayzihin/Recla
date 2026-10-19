@@ -56,13 +56,13 @@
     { "source": "/robots/:ad/log", "destination": "/robots/:ad/log/index.html" },
     { "source": "/vaka/:slug", "destination": "/vaka/:slug/index.html" },
     { "source": "/supervise/:kod(p-[A-Za-z0-9_-]{24,64})", "destination": "/api/supervise-panel?kod=:kod" },
-    { "source": "/app/onay/:id", "destination": "/app/index.html" },
+    { "source": "/app/onay/:id", "destination": "/app" },
     { "source": "/app", "destination": "/app/index.html" },
     { "source": "/teshis/tesekkur", "destination": "/teshis/tesekkur/index.html" },
     { "source": "/teshis/takip", "destination": "/teshis/takip/index.html" },
     { "source": "/satin-al", "destination": "/satin-al/index.html" },
     { "source": "/satin-al/sirada", "destination": "/satin-al/sirada/index.html" },
-    { "source": "/app/:yol*", "destination": "/app/index.html" }
+    { "source": "/app/:yol*", "destination": "/app" }
   ],
   "headers": [
     {

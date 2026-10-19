@@ -123,5 +123,5 @@ test('kırmızı: anahtar yok / biçimsiz / özel anahtar biçiminde → 500 con
 test('vercel: /app/onay/:id → tek /app kabuğu (KİKS §EO; ikinci kabuk yok)', () => {
   const r = VERCEL.rewrites.find((x) => x.source === '/app/onay/:id');
   assert.ok(r, 'rewrite yok');
-  assert.equal(r.destination, '/app/index.html');
+  assert.equal(r.destination, '/app');   // cleanUrls: .html hedefli yeniden yazma önizlemede 404 verdi (20 Eki ölçüm)
 });

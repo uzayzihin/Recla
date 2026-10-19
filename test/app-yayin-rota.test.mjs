@@ -72,6 +72,8 @@ export function coz(yol, { vercel, dusen, dosyalar }) {
     const d = fs_(yol);
     if (d) return { tur: 'dosya', yol: d, adres: yol, zincir };
     const rw = (v.rewrites || []).find((x) => kosul(x) && eslesir(x.source, yol));
+    // Vercel (önizleme ölçümü 20 Eki, #220): cleanUrls açıkken .html uzantılı hedefe yeniden yazma 404 döner; hedef uzantısız verilir
+    if (rw && v.cleanUrls && /\.html$/.test(rw.destination)) return { tur: '404', adres: yol, zincir };
     if (rw) { const d2 = fs_(yerlestir(rw.destination, eslesir(rw.source, yol))); return d2 ? { tur: 'dosya', yol: d2, adres: yol, zincir } : { tur: '404', adres: yol, zincir }; }
     return { tur: '404', adres: yol, zincir };
   }
@@ -94,6 +96,10 @@ test('1 · girişsiz GET /app = kapılı kabuk (md5 eşit); gövdede iş ortağ�
   assert.deepEqual(kapiIz(govde), []);
   assert.deepEqual(girissizIz(govde, '/app'), []);
   for (const a of ['/app/xyz', '/app/onay/12', '/app/sohbet/abc']) assert.equal(coz(a, SIMDI).yol, 'app/index.html', a + ' kabuğa düşmeli');
+  // kırmızı: hedef .html verilirse (ilk önizleme hâli) /app/onay/12 ve /app/xyz 404
+  const htmlHedef = { ...SIMDI, vercel: SIMDI.vercel.replaceAll('"destination": "/app" }', '"destination": "/app/index.html" }') };
+  assert.notEqual(htmlHedef.vercel, SIMDI.vercel);
+  for (const a of ['/app/xyz', '/app/onay/12']) assert.equal(coz(a, htmlHedef).tur, '404', a);
   for (const f of ['', '/bagla', '/degisiklik', '/erisim', '/kopru', '/rapor']) assert.equal(coz('/app/sistem/focus' + f, SIMDI).yol, `app/sistem/focus${f}/index.html`, 'Focus sayfası');
 });
 
