@@ -32,6 +32,31 @@
         "ad": "kurumsal_eposta_yok",
         "degeri_yazan": "2-c (kişi akışı); bu akışta boş (Places e-posta vermez, bilinmiyor ≠ yok)",
         "kaynak": "DKS §CK1"
+      },
+      {
+        "ad": "kcs_kredibilite",
+        "degeri_yazan": "bu akış (İş ortağı süzgeci / İş ortağı süzgeci1, R002): rating ≥ 4.0 → evet · < 4.0 → hayır · puan yok → bilinmiyor [eşik TÜRETİLDİ]",
+        "kaynak": "SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120-122 · :89 · :100 · :108"
+      },
+      {
+        "ad": "kcs_pazar",
+        "degeri_yazan": "bu akış (İş ortağı süzgeci / İş ortağı süzgeci1, R002): aynı sorgu+yarıçapta ilk sayfa dolu (20) ya da sonraki sayfa var → evet · yoksa bilinmiyor [TÜRETİLDİ, nüfus ölçülmedi]",
+        "kaynak": "SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120-122 · :89 · :100 · :108"
+      },
+      {
+        "ad": "kcs_marj",
+        "degeri_yazan": "bu akış (İş ortağı süzgeci / İş ortağı süzgeci1, R002): sorgu ders yüksek marj listesinde → evet · restoran/kafe → hayır · yoksa bilinmiyor (M99JxKgy ASR:36-70)",
+        "kaynak": "SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120-122 · :89 · :100 · :108"
+      },
+      {
+        "ad": "kcs_adayi",
+        "degeri_yazan": "bu akış (İş ortağı süzgeci / İş ortağı süzgeci1, R002): üçü evet → evet · biri hayır → hayır · yoksa bilinmiyor (killer case study adayı bayrağı)",
+        "kaynak": "SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120-122 · :89 · :100 · :108"
+      },
+      {
+        "ad": "kcs_neden",
+        "degeri_yazan": "bu akış (İş ortağı süzgeci / İş ortağı süzgeci1, R002): üç ölçütün kısa gerekçesi (puan · sayfa · sorgu)",
+        "kaynak": "SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120-122 · :89 · :100 · :108"
       }
     ],
     "karar": "m1-hat 14 Eki: işletme sekmesi sütun adları ders (03) Places API (New) adları; 2-c okuyucusunu buna uyarlar; bayrak adları birebir"

@@ -7,7 +7,7 @@
 // HTTP isteği AĞA ÇIKMAZ: test `cevapla(dugum, istek)` ile pinlenmiş yanıt verir (ders Halxx7QP ASR:35-38
 // "pin get places … avoids burning credits"). Her istek kaydedilir (§CG1 denetimi için).
 // Taklit edilen düğümler: manualTrigger · set · httpRequest · splitOut · googleSheets (append/read) · aggregate ·
-// dataTable (insert/get/update) · if · wait · stickyNote. Başka tür → hata (sessiz geçiş yok).
+// dataTable (insert/get/update) · if · wait · code (tüm öğeler) · stickyNote. Başka tür → hata (sessiz geçiş yok).
 // =============================================================================
 import vm from 'node:vm';
 
@@ -184,6 +184,16 @@ const ISLEYICI = {
   },
 
   'n8n-nodes-base.wait': (sim, d, girdi) => { sim.bekleme.push(d.parameters.amount); return [girdi]; },
+
+  // Code (JavaScript, "Run Once for All Items"): $input.all() + $('Düğüm') ile; dönüş [{ json }] dizisi (n8n kuralı).
+  'n8n-nodes-base.code': (sim, d, girdi) => {
+    if ((d.parameters.mode || 'runOnceForAllItems') !== 'runOnceForAllItems') throw new Error(`${d.name}: yalnız runOnceForAllItems taklit ediliyor`);
+    const ctx = ifadeBaglami(sim, girdi, 0);
+    const out = vm.runInNewContext('(function () {\n' + d.parameters.jsCode + '\n})()', { ...ctx });
+    if (!Array.isArray(out)) throw new Error(`${d.name}: Code çıktısı dizi değil`);
+    for (const o of out) if (!o || typeof o.json !== 'object' || o.json === null) throw new Error(`${d.name}: öğe { json } değil`);
+    return [out.map((o) => ({ json: { ...o.json } }))];
+  },
 };
 
 /**

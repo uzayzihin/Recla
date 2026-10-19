@@ -26,12 +26,14 @@ const oku = () => JSON.parse(fs.readFileSync(F, 'utf8'));
 const kopya = (x) => JSON.parse(JSON.stringify(x));
 
 // Ders AmtQzSlo (14) Debugging & Testing ekranındaki son tuval (kareler-ocr.jsonl kare v1-00000.0sn) + If adları
-// (ekran "If" · "If1" · "If2"). Sıra = akış yolu. DERS DIŞI EK: Edit Fields2 / Edit Fields3 (site_yok bayrağı, DKS §CK1).
-const DKS_EK = ['Edit Fields2', 'Edit Fields3'];
+// (ekran "If" · "If1" · "If2"). Sıra = akış yolu. DERS DIŞI EK: Edit Fields2 / Edit Fields3 (site_yok bayrağı, DKS §CK1)
+// · İş ortağı süzgeci / İş ortağı süzgeci1 (R002, SM hdeDjMxG ASR:120-122 üç ölçüt; m1 b1 fişi 20261019-0724).
+const DKS_EK = ['Edit Fields2', 'Edit Fields3', 'İş ortağı süzgeci', 'İş ortağı süzgeci1'];
+const KCS = ['kcs_kredibilite', 'kcs_pazar', 'kcs_marj', 'kcs_adayi', 'kcs_neden'];
 const DERS_SIRASI = [
   "When clicking 'Execute workflow'", 'Edit Fields', 'Get Coordinates', 'Get Places', 'Split Out', 'Edit Fields2',
-  'Append row in sheet', 'Aggregate', 'Insert row', 'If', 'Wait', 'Get row(s)', 'Get Places1', 'Split Out1', 'Edit Fields3',
-  'Append row in sheet1', 'Aggregate1', 'Update row(s)', 'If1', 'Get row(s) in sheet', 'Aggregate2',
+  'İş ortağı süzgeci', 'Append row in sheet', 'Aggregate', 'Insert row', 'If', 'Wait', 'Get row(s)', 'Get Places1', 'Split Out1', 'Edit Fields3',
+  'İş ortağı süzgeci1', 'Append row in sheet1', 'Aggregate1', 'Update row(s)', 'If1', 'Get row(s) in sheet', 'Aggregate2',
   'Edit Fields1', 'If2',
 ];
 // Ders XiV0bImT ekran (kare v1-00149.5sn) X-Goog-FieldMask değeri; ASR:61-62 aynı alanları sayar.
@@ -155,7 +157,7 @@ test('A014 Split Results: 20 öğelik tek yanıt → işletme başına 20 satır
   assert.equal(sim.hata, null, sim.hata);
   const r = satirlar(sim);
   assert.equal(r.length, 20);
-  assert.deepEqual(Object.keys(r[0]).sort(), [...MASKE.split(',').filter((x) => x.startsWith('places.')).map((x) => x.slice(7)), 'site_yok'].sort());
+  assert.deepEqual(Object.keys(r[0]).sort(), [...MASKE.split(',').filter((x) => x.startsWith('places.')).map((x) => x.slice(7)), 'site_yok', ...KCS].sort());
   assert.equal(new Set(r.map((x) => x.displayName.text)).size, 20, 'tekrar satır');
 });
 
@@ -266,7 +268,10 @@ test('KVKK §CC · §CD4: işletme sekmesine kişi sütunu yazılmaz; şema dosy
   for (const r of satirlar(sim)) for (const k of Object.keys(r)) assert.ok(!kisi.includes(k.toLowerCase()), `kişi sütunu yazıldı: ${k}`);
   const s = JSON.parse(fs.readFileSync(SEMA, 'utf8'));
   assert.deepEqual(s.isletme_sekmesi.sutunlar, MASKE.split(',').filter((x) => x.startsWith('places.')).map((x) => x.slice(7)));
-  assert.deepEqual(s.isletme_sekmesi.bayrak_sutunlari.map((b) => b.ad), ['Person Searched?', 'Hunter Search', 'site_yok', 'kurumsal_eposta_yok']);
+  assert.deepEqual(s.isletme_sekmesi.bayrak_sutunlari.map((b) => b.ad), ['Person Searched?', 'Hunter Search', 'site_yok', 'kurumsal_eposta_yok', ...KCS]);
+  // R002 düğümünün yazdığı kcs_* sütunları şemadakiyle aynı (DKS §CQ8 tek biçim tanımı)
+  const yazilan = Object.keys(satirlar(sim)[0]).filter((k) => k.startsWith('kcs_'));
+  assert.deepEqual(yazilan, KCS);
   assert.equal(s.kisi_sekmesi.bu_akis_yazar, false);
   assert.ok(s.kisi_sekmesi.deger === 'boş (§CD4: avukat belgesine kadar)');
 });

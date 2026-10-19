@@ -3,12 +3,12 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## TEST EDİLMEDİ (canlı)\nm1 ders yolu 2-c · 14 Eki. Canlı n8n'e içe aktarma, credential, etkinleştirme YOK (fiş 20261014-1851-m1-ders-yolu-2-c). Sınama ağsız: test/m1-kisi-akisi.test.mjs.\n\n**KVKK (DKS §CC · §CD4):** Sheets'e yalnız şirket bilgisi + kurumsal kutu + ünvan. Kişi adı ve sosyal hesap sütunları açık ama BOŞ. Yapay zekâya ve Brave'e kişi adı gitmez.\n\n**Validate Emails (ders (22) hyPcJJpW):** n8n düğümü değil, elle Lumrid CSV yüklemesi; §CC5 süzgeci Sheets'e yazmadan önceki Code düğümünde, yani ondan önce.\n\n**Ders tuvalinde olup eklenmeyen:** 'Edit Fields1' ve 'Replace Me' (ders (20) ekranında görünür, alanları altyazı ve ekranda yok ████) · OpenRouter (ryjrcXJl :22, §CG3/§CJ2 izinli listede yok) · OpenAI (Paid) (§CD5).",
+        "content": "## Debugging & Testing · kuru test ✓ · canlı koşu 0\nAğsız sınama: `node --test test/m1-kisi-akisi.test.mjs` (pinli ajan/Hunter yanıtı, kredi 0). Canlıda: Executions'ta Wait'te duran çalıştırmayı aç; düğüm çıktısını kodla birlikte modele ver (ders ZrgxfsUO ASR:367). Aktifleştirme ve credential kullanıcının 'evet'i + hesabı.\n",
         "width": 620,
         "height": 420
       },
       "id": "770df48b-5663-50ab-96ab-f7b82d3b1d39",
-      "name": "Not: TEST EDİLMEDİ",
+      "name": "Not: Debugging & Testing",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [

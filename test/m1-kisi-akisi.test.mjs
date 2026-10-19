@@ -98,7 +98,7 @@ test('canlıya hazır DEĞİL: credential yok, akış etkin değil, Gmail düğ�
       assert.equal(n.disabled, true, `${n.name} açık`);
       assert.equal(n.parameters.sendTo, '', `${n.name} alıcı dolu`);
     }
-    assert.ok(d.nodes.some((n) => n.type === 'n8n-nodes-base.stickyNote' && /TEST EDİLMEDİ/.test(n.parameters.content)));
+    assert.ok(d.nodes.some((n) => n.type === 'n8n-nodes-base.stickyNote' && /Debugging & Testing · kuru test ✓ · canlı koşu 0/.test(n.parameters.content)));
   }
 });
 

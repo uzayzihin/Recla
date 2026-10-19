@@ -185,6 +185,22 @@
     },
     {
       "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// R002 İş ortağı süzgeci (DERS DIŞI DÜĞÜM, ders kuralı SM): üç ölçüt işletme alanlarından; kişi verisi 0.\n// SM hdeDjMxG Exactly What To Look For In Your First Clients · ASR:120 «But these are three things you're going to determine from the get go.»\n//   · ASR:122 «You're going to filter the businesses online.» · ASR:89 (kredibilite/testimonial) · ASR:100 (pazar) · ASR:108 (marj)\n// İşletme ATILMAZ (DKS §CK1): bayrak yazılır, Sheets'te kcs_adayi sütunuyla süzülür.\nconst ESIK_PUAN = 4.0;   // [TÜRETİLDİ] ders eşik vermiyor (ASR:91 «They have happy customers.»)\nconst SAYFA = 20;        // Places sayfası en çok 20 yer (ders E3P2edQG ASR:9 «we have 20 items»)\n// Marj: ders M99JxKgy ASR:36-57 yedi kategori (yüksek) · ASR:64-70 restoran/kafe (düşük) · hdeDjMxG ASR:109-111\n// Sorgu katlanır (Recla CLAUDE.md §2: toLocaleLowerCase('tr') ASCII'yi bozar): İ/I/ı→i, aksan silinir; anahtar söz başında aranır.\nconst YUKSEK = ['dis hekim', 'dis klinig', 'disci', 'dentist', 'dental', 'ortodont', 'chiropract', 'fizyoterap',\n  'physical therap', 'roof', 'cati', 'plumb', 'tesisat', 'electrician', 'elektrikci', 'remodel', 'tadilat', 'renovasyon',\n  'interior design', 'ic mimar', 'real estate', 'emlak', 'gayrimenkul', 'car detail', 'oto detay', 'pool', 'havuz',\n  'mobile mechanic', 'mobil tamir', 'martial art', 'dovus', 'jiu', 'karate', 'yoga', 'gym', 'spor salonu', 'pet groom',\n  'pet kuafor', 'pet otel', 'pet hotel', 'info product'];\nconst DUSUK = ['restaurant', 'restoran', 'lokanta', 'cafe', 'kafe', 'coffee', 'kahve'];\n// Yalnız işletme sütunları geçer (sema/m1-isletme-sheets-sutun.json · DKS §CQ8); kişi alanı gelse de yazılmaz (§CC1).\nconst IZINLI = ['displayName', 'formattedAddress', 'priceLevel', 'nationalPhoneNumber', 'websiteUri', 'rating',\n  'internationalPhoneNumber', 'site_yok'];\n\nconst katla = (s) => String(s ?? '').replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nconst sorgu = katla($('Edit Fields').first().json.query);\nconst basta = (k) => (' ' + sorgu).includes(' ' + k);\nconst p1 = $('Get Places').first().json;\nconst ilkSayfa = Array.isArray(p1.places) ? p1.places.length : 0;\nconst durum = (v) => (v === true ? 'evet' : v === false ? 'hayır' : 'bilinmiyor');\n\nlet marj = null, marjNeden = `sorgu '${sorgu}' ders listesinde yok`;\nconst d = DUSUK.find(basta);\nconst y = YUKSEK.find(basta);\nif (d) { marj = false; marjNeden = `düşük marj '${d}'`; }\nelse if (y) { marj = true; marjNeden = `yüksek marj '${y}'`; }\n// Pazar: aynı sorgu+yarıçapta dolu ilk sayfa ya da sonraki sayfa = yoğun pazar [TÜRETİLDİ]; azsa 'bilinmiyor' (nüfus ölçülmedi)\nconst pazar = ilkSayfa >= SAYFA || !!p1.nextPageToken ? true : null;\nconst pazarNeden = pazar ? `ilk sayfa ${ilkSayfa}${p1.nextPageToken ? ' + sonraki sayfa' : ''}` : `ilk sayfa ${ilkSayfa} < ${SAYFA}`;\n\nreturn $input.all().map((it) => {\n  const j = it.json || {};\n  const r = typeof j.rating === 'number' ? j.rating : null;\n  const kred = r === null ? null : r >= ESIK_PUAN;\n  const olcut = [kred, pazar, marj];\n  const aday = olcut.includes(false) ? false : olcut.every((v) => v === true) ? true : null;\n  const satir = {};\n  for (const k of IZINLI) if (k in j) satir[k] = j[k];\n  satir.kcs_kredibilite = durum(kred);\n  satir.kcs_pazar = durum(pazar);\n  satir.kcs_marj = durum(marj);\n  satir.kcs_adayi = durum(aday);\n  satir.kcs_neden = [r === null ? 'puan yok' : `puan ${r}`, pazarNeden, marjNeden].join(' · ');\n  return { json: satir };\n});"
+      },
+      "id": "m1-r002a",
+      "name": "İş ortağı süzgeci",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1210,
+        200
+      ],
+      "notes": "DERS DIŞI DÜĞÜM · R002 İş ortağı süzgeci · ders kuralı SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120 «But these are three things you're going to determine from the get go.» · :89 · :100 · :108 · M99JxKgy ASR:36-70 (marj listesi). İşletme atılmaz (DKS §CK1), kcs_* sütunları yazılır; kişi verisi 0 (§CC1).",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
         "operation": "append",
         "documentId": {
           "__rl": true,
@@ -433,6 +449,22 @@
         0
       ],
       "notes": "DERS DIŞI EK · DKS §CK1 (plan-anlik/20261012-DKS-SEF-KARARLARI-VE-SIRA.md CK1): sitesi olmayan işletme atılmaz, site_yok bayrağıyla kayda girer. Ders karşılığı pxc0C958 02-ALTYAZI-ASR-SES.txt:18 (e-posta yoksa satır atılmaz, yalnız o dal yazılmaz). Diğer bayraklar (Person Searched? · Hunter Search · kurumsal_eposta_yok) 2-c'nin akışında.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// R002 İş ortağı süzgeci (DERS DIŞI DÜĞÜM, ders kuralı SM): üç ölçüt işletme alanlarından; kişi verisi 0.\n// SM hdeDjMxG Exactly What To Look For In Your First Clients · ASR:120 «But these are three things you're going to determine from the get go.»\n//   · ASR:122 «You're going to filter the businesses online.» · ASR:89 (kredibilite/testimonial) · ASR:100 (pazar) · ASR:108 (marj)\n// İşletme ATILMAZ (DKS §CK1): bayrak yazılır, Sheets'te kcs_adayi sütunuyla süzülür.\nconst ESIK_PUAN = 4.0;   // [TÜRETİLDİ] ders eşik vermiyor (ASR:91 «They have happy customers.»)\nconst SAYFA = 20;        // Places sayfası en çok 20 yer (ders E3P2edQG ASR:9 «we have 20 items»)\n// Marj: ders M99JxKgy ASR:36-57 yedi kategori (yüksek) · ASR:64-70 restoran/kafe (düşük) · hdeDjMxG ASR:109-111\n// Sorgu katlanır (Recla CLAUDE.md §2: toLocaleLowerCase('tr') ASCII'yi bozar): İ/I/ı→i, aksan silinir; anahtar söz başında aranır.\nconst YUKSEK = ['dis hekim', 'dis klinig', 'disci', 'dentist', 'dental', 'ortodont', 'chiropract', 'fizyoterap',\n  'physical therap', 'roof', 'cati', 'plumb', 'tesisat', 'electrician', 'elektrikci', 'remodel', 'tadilat', 'renovasyon',\n  'interior design', 'ic mimar', 'real estate', 'emlak', 'gayrimenkul', 'car detail', 'oto detay', 'pool', 'havuz',\n  'mobile mechanic', 'mobil tamir', 'martial art', 'dovus', 'jiu', 'karate', 'yoga', 'gym', 'spor salonu', 'pet groom',\n  'pet kuafor', 'pet otel', 'pet hotel', 'info product'];\nconst DUSUK = ['restaurant', 'restoran', 'lokanta', 'cafe', 'kafe', 'coffee', 'kahve'];\n// Yalnız işletme sütunları geçer (sema/m1-isletme-sheets-sutun.json · DKS §CQ8); kişi alanı gelse de yazılmaz (§CC1).\nconst IZINLI = ['displayName', 'formattedAddress', 'priceLevel', 'nationalPhoneNumber', 'websiteUri', 'rating',\n  'internationalPhoneNumber', 'site_yok'];\n\nconst katla = (s) => String(s ?? '').replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nconst sorgu = katla($('Edit Fields').first().json.query);\nconst basta = (k) => (' ' + sorgu).includes(' ' + k);\nconst p1 = $('Get Places').first().json;\nconst ilkSayfa = Array.isArray(p1.places) ? p1.places.length : 0;\nconst durum = (v) => (v === true ? 'evet' : v === false ? 'hayır' : 'bilinmiyor');\n\nlet marj = null, marjNeden = `sorgu '${sorgu}' ders listesinde yok`;\nconst d = DUSUK.find(basta);\nconst y = YUKSEK.find(basta);\nif (d) { marj = false; marjNeden = `düşük marj '${d}'`; }\nelse if (y) { marj = true; marjNeden = `yüksek marj '${y}'`; }\n// Pazar: aynı sorgu+yarıçapta dolu ilk sayfa ya da sonraki sayfa = yoğun pazar [TÜRETİLDİ]; azsa 'bilinmiyor' (nüfus ölçülmedi)\nconst pazar = ilkSayfa >= SAYFA || !!p1.nextPageToken ? true : null;\nconst pazarNeden = pazar ? `ilk sayfa ${ilkSayfa}${p1.nextPageToken ? ' + sonraki sayfa' : ''}` : `ilk sayfa ${ilkSayfa} < ${SAYFA}`;\n\nreturn $input.all().map((it) => {\n  const j = it.json || {};\n  const r = typeof j.rating === 'number' ? j.rating : null;\n  const kred = r === null ? null : r >= ESIK_PUAN;\n  const olcut = [kred, pazar, marj];\n  const aday = olcut.includes(false) ? false : olcut.every((v) => v === true) ? true : null;\n  const satir = {};\n  for (const k of IZINLI) if (k in j) satir[k] = j[k];\n  satir.kcs_kredibilite = durum(kred);\n  satir.kcs_pazar = durum(pazar);\n  satir.kcs_marj = durum(marj);\n  satir.kcs_adayi = durum(aday);\n  satir.kcs_neden = [r === null ? 'puan yok' : `puan ${r}`, pazarNeden, marjNeden].join(' · ');\n  return { json: satir };\n});"
+      },
+      "id": "m1-r002b",
+      "name": "İş ortağı süzgeci1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3190,
+        200
+      ],
+      "notes": "DERS DIŞI DÜĞÜM · R002 İş ortağı süzgeci · ders kuralı SM hdeDjMxG 02-ALTYAZI-ASR-SES.txt:120 «But these are three things you're going to determine from the get go.» · :89 · :100 · :108 · M99JxKgy ASR:36-70 (marj listesi). İşletme atılmaz (DKS §CK1), kcs_* sütunları yazılır; kişi verisi 0 (§CC1).",
       "notesInFlow": true
     },
     {
@@ -695,6 +727,22 @@
         0,
         -480
       ]
+    },
+    {
+      "parameters": {
+        "content": "## Debugging & Testing (ders AmtQzSlo (14))\nDers: «That's exactly why we test.» (ASR:13). Bu akış AĞSIZ sınanır: `node --test test/m1-isletme-bulma.test.mjs test/m1-uctan-uca.test.mjs` (Places/Geocoding yanıtları pinli, ders Halxx7QP ASR:38 kredi yakmadan).\n\n**Canlıda ilk koşu (kullanıcı 'evet' + credential sonrası):**\n1. Edit Fields: maxItems SAYI olmalı (ders ASR:10-14 hatası: If2 'is greater than' sayı ister).\n2. Execute workflow → Wait'te duran çalıştırmayı **Executions** sekmesinde aç (Executions = loglar, ders 01M327NY Build-With-Me), kalan süreyi gör.\n3. Döngü bitişi: ikinci turda NextPageToken boş → If1 'true' (dur) dalı (ders ASR:21-23). Sheets satır sayısı ≤ maxItems + 20.\n4. Hata olursa: düğümün çıktısını + kodu birlikte modele ver; yalnız hatayı yapıştırıp 'fix it' deme (ders ZrgxfsUO ASR:335 · :367).\n\n**Durum (19 Eki):** kuru test ✓ (ağ 0 · kredi 0) · canlı koşu 0 (aktifleştirme kullanıcı 'evet'i ister).",
+        "height": 420,
+        "width": 620,
+        "color": 4
+      },
+      "id": "m1-a018",
+      "name": "Debugging & Testing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -480
+      ]
     }
   ],
   "connections": {
@@ -754,6 +802,17 @@
       ]
     },
     "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "İş ortağı süzgeci",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "İş ortağı süzgeci": {
       "main": [
         [
           {
@@ -854,6 +913,17 @@
       ]
     },
     "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "İş ortağı süzgeci1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "İş ortağı süzgeci1": {
       "main": [
         [
           {
