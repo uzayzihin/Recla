@@ -57,3 +57,18 @@ export function partiOnayKaydiVarMi(satirlar, partiId) {
 export function platformGonderimAcikMi(bayrakSatiri) {
   return !!bayrakSatiri && bayrakSatiri.value === true;
 }
+
+// ── Tek e-posta taslağı (recla_send_email) ─────────────────────────────────────
+// Sohbet aracı tek lead e-postasını GÖNDERMEZ: tek kalemlik parti olarak awaiting_approval kuyruğuna
+// düşer. Bu partiyi yalnız sahibin Onay ekranındaki dokunuşu (/approve-batch, sahibin oturumu) gönderir;
+// sohbetteki "evet/gönder" (recla_approve_batch) onay sayılmaz. Parti adı bu önekle başlar.
+export const TEK_EPOSTA_PARTI_ONEKI = "Tek e-posta · yalnız onay ekranı ·";
+
+/**
+ * Bu parti sohbet komutuyla onaylanamaz mı? Ad önekine bakar; ad yoksa false.
+ * @param {{ name?: unknown } | null | undefined} parti
+ * @returns {boolean}
+ */
+export function sohbetOnayiReddedilirMi(parti) {
+  return !!parti && typeof parti.name === "string" && parti.name.startsWith(TEK_EPOSTA_PARTI_ONEKI);
+}
