@@ -154,22 +154,34 @@
       if (!o || !o.provider_token) throw new Error('izin dönüşü okunamadı');
       var cr = { access_token: o.provider_token || null, refresh_token: o.provider_refresh_token || null, user_email: (o.user && o.user.email) || null, granted_at: new Date().toISOString() };
       var y = { status: 'connected', active: true, identifier: (o.user && o.user.email) || null, credentials: cr };
-      var sart = 'channels?select=id&owner_id=eq.' + sahip + '&type=eq.email&system_id=' + (SISTEM ? 'eq.' + SISTEM : 'is.null');
-      return O.iste(sart).then(function (l) {
+      /* aktif sistem dönüşte okunur (ayar okuması bağlamadan sonra gelir) */
+      return O.iste('owners?select=meta&id=eq.' + sahip).then(function (r) { var m = (r && r[0] && r[0].meta) || {}; SISTEM = m.active_system_id || null; })
+        .then(function () { return O.iste('channels?select=id&owner_id=eq.' + sahip + '&type=eq.email&system_id=' + (SISTEM ? 'eq.' + SISTEM : 'is.null')); }).then(function (l) {
         var c = l && l[0];
         return c ? O.iste('channels?id=eq.' + c.id, y, 'PATCH')
           : O.iste('channels', Object.assign({ owner_id: sahip, system_id: SISTEM, type: 'email' }, y));
       });
-    }).then(function () {
+    }).then(function () { return huniDamga(sahip, 'gmail_bound_at'); }).then(function () {
       try { history.replaceState(null, '', location.pathname + '#ayarlar'); } catch (e) {}
       return 'baglandi';
     });
+  }
+  /* Huni damgası: eski uygulamanın rcHuniDamga'sı (owners.meta.funnel; ilk yazan kazanır, üzerine yazılmaz; ölçüm ürünü bloklamaz) */
+  function huniDamga(sahip, alan) {
+    return O.iste('owners?select=meta&id=eq.' + sahip).then(function (r) {
+      var m = (r && r[0] && r[0].meta) || {}, f = m.funnel || {};
+      if (f[alan]) return null;
+      var yf = Object.assign({}, f); yf[alan] = new Date().toISOString();
+      return O.iste('owners?id=eq.' + sahip, { meta: Object.assign({}, m, { funnel: yf }) }, 'PATCH');
+    }).then(null, function () { return null; });
   }
   /* Bildirim izni: eski uygulamanın aboneOl'u (izin · /api/push-anahtar · pushManager · rpc push_abone_ol) */
   function b64uBayt(s) { var t = String(s).replace(/-/g, '+').replace(/_/g, '/'); var h = atob(t + '==='.slice((t.length + 3) % 4)); return Uint8Array.from(h, function (c) { return c.charCodeAt(0); }); }
   function b64u(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function bildirimDurum() {
     if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) return Promise.resolve('desteklenmiyor');
+    var bagimsiz = false; try { bagimsiz = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
+    if (!bagimsiz) return Promise.resolve('ana_ekran');   /* eski uygulamanın ekranBagimsiz denetimi: iPhone'da bildirim yalnız ana ekrana eklenmiş uygulamaya gelir */
     if (Notification.permission === 'denied') return Promise.resolve('reddedildi');
     return navigator.serviceWorker.getRegistration().then(function (k) { return k ? k.pushManager.getSubscription() : null; }).then(function (a) { return a && Notification.permission === 'granted' ? 'acik' : 'kapali'; }, function () { return 'kapali'; });
   }

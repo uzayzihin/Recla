@@ -3325,7 +3325,8 @@ function GorunumYazi() {
 const KANAL_DURUM = c => !c || !c.durum || c.durum === "disconnected" ? "Bağlı değil" : c.durum === "pending" ? "Bekliyor" : c.aktif ? "Bağlı, aktif" : "Bağlı, kapalı";
 const BILDIRIM_YAZI = {acik: "Açık. Robot onay istediğinde bu cihaza bildirim gelir.", kapali: "Robot dışarıya bir şey göndermeden önce bu cihaza bildirim gelsin.",
   reddedildi: "İzin verilmedi. iPhone Ayarlar → Bildirimler → Recla'dan açabilirsin.", izin_yok: "İzin verilmedi. iPhone Ayarlar → Bildirimler → Recla'dan açabilirsin.",
-  desteklenmiyor: "Bu tarayıcı bildirim desteklemiyor. iPhone'da iOS 16.4 ya da üstü gerekir.", anahtar_yok: "Bildirim anahtarı henüz kurulmadı (sunucu ayarı eksik)."};
+  desteklenmiyor: "Bu tarayıcı bildirim desteklemiyor. iPhone'da iOS 16.4 ya da üstü gerekir.",
+  ana_ekran: "iPhone'da bildirim yalnız ana ekrana eklenmiş uygulamaya gelir: Safari'de Paylaş → Ana Ekrana Ekle, sonra ana ekrandaki Recla simgesinden aç ve buraya dön.", anahtar_yok: "Bildirim anahtarı henüz kurulmadı (sunucu ayarı eksik)."};
 function IsletmeKaydi({a}) {
   const ui = useUI(), q = useQueryClient(); const i = a.isletme || {}; const [d, setD] = useState(null), [mesgul, setM] = useState(false);
   const ornek = !!(a.ornek || ORNEK);
@@ -3348,6 +3349,23 @@ function IsletmeKaydi({a}) {
         <button className="satir" data-ayar-duzenle="" onClick=${() => { if (ornek) { RC_OTURUM.girisAc(); return; } setD({ad: i.ad, icp: i.icp, sehir: i.sehir}); }}><span className="orta"><span>Düzenle</span></span><${Ik} ad="kalem"/></button>
       </div>`}</div>`;
 }
+/* eski uygulamanın kanal plan kilidi birebir (CHANNEL_MIN_TIER · TIER_RANK · planAllowsChannel): parça kurulu ama kapalı, açmak = yükseltme */
+const KANAL_PLAN = {email: "free", instagram: "pro", whatsapp: "business"};
+const PLAN_SIRA = {free: 0, pro: 1, business: 2};
+const planIzin = (plan, tur) => (PLAN_SIRA[plan || "free"] ?? 0) >= (PLAN_SIRA[KANAL_PLAN[tur] || "free"] ?? 0);
+const PLAN_ADI = {free: "Classic", pro: "Pro", business: "Business"};
+const KANAL_PLAN_ADI = {email: "Email", instagram: "Instagram DM", whatsapp: "WhatsApp Business"};
+function YukseltTabaka({plan, tur}) {
+  const gerek = KANAL_PLAN[tur] || "pro", kanal = KANAL_PLAN_ADI[tur] || tur, mevcut = plan || "free";
+  const KATMAN = [["free", ["Email"]], ["pro", ["Email", "Instagram DM"]], ["business", ["Email", "Instagram DM", "WhatsApp Business"]]];
+  return h`<div className="tabaka-ic" data-yukselt=${tur}>
+    <b style=${{fontSize: 20}}>${kanal} kanalı kilitli</b>
+    <span className="alt">Mevcut plan: ${PLAN_ADI[mevcut] || "Classic"}. ${kanal} için ${gerek === "pro" ? "Pro" : "Business"} gerek.</span>
+    <div className="liste">${KATMAN.map(([id, k]) => h`<div className="satir" key=${id}><span className="orta"><span>${PLAN_ADI[id]}</span><span className="alt">${k.join(" · ")}</span></span>
+      ${id === mevcut ? h`<span className="deger">Mevcut plan</span>` : id === gerek ? h`<span className="deger">Gerekli</span>` : null}</div>`)}</div>
+    <span className="alt">Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.</span>
+  </div>`;
+}
 function KanalBaglari({a}) {
   const ui = useUI(), q = useQueryClient(); const [mesgul, setM] = useState(null);
   const ornek = !!(a.ornek || ORNEK);
@@ -3363,6 +3381,13 @@ function KanalBaglari({a}) {
   };
   return h`<div className="grup" data-ayar="kanal"><div className="grup-bas"><span>Kanallar</span></div><div className="liste" style=${{"--girinti": "58px"}}>
     ${[["posta", "Email", "email"], ["wa", "WhatsApp", "whatsapp"]].map(([ik, ad, tur]) => { const c = (a.kanal || {})[tur]; const bagli = c && c.durum === "connected";
+      const plan = (a.isletme || {}).plan || "free";
+      if (!planIzin(plan, tur)) { const gerek = KANAL_PLAN[tur] || "pro";
+        return h`<div className="satir" key=${tur} data-kanal=${tur} data-kilit="" style=${{opacity: .65}}>
+          <span className="ikon-kutu" style=${{background: "var(--gri)"}}><${Ik} ad=${ik}/></span>
+          <span className="orta"><span>${ad}</span><span className="alt">🔒 ${gerek.charAt(0).toUpperCase()}${gerek.slice(1)} tier</span></span>
+          <button className="hap" data-yukselt-ac=${tur} onClick=${() => ui.tabakaAc(h`<${YukseltTabaka} plan=${plan} tur=${tur}/>`, "Plan yükseltme")}>Yükselt</button>
+        </div>`; }
       return h`<div className="satir" key=${tur} data-kanal=${tur}>
         <span className="ikon-kutu" style=${{background: bagli && c.aktif ? "var(--yesil)" : "var(--gri)"}}><${Ik} ad=${ik}/></span>
         <span className="orta"><span>${ad}</span><span className="alt">${KANAL_DURUM(c)}${bagli && c.kimlik && !ornek ? " · " + c.kimlik : ""}</span></span>
