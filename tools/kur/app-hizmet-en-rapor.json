@@ -1,0 +1,29 @@
+{
+ "_not": "EN kipte Türkçe gösterilen alan (KİKS §FE3, hedef 0); kapıya takılan İngilizce değer düşer, SM yazım sürecinde yeniden yazılır",
+ "en_kipte_tr": 290,
+ "tur": {
+  "ana_sira": 1,
+  "hizmet.ad": 1,
+  "hizmet.evre_ad": 23,
+  "kart.ai_oneri": 1,
+  "kart.alt_adimlar": 28,
+  "kart.baslik": 20,
+  "kart.bitti_olcutu": 1,
+  "kart.geri_donus": 6,
+  "kart.insan_ani": 7,
+  "kart.is": 1,
+  "kart.log": 1,
+  "kart.para": 4,
+  "kart.recla": 3,
+  "kart.sablon": 11,
+  "kart.tetik": 2,
+  "kart.tur_etiketi": 3,
+  "kart.yapilmaz": 4,
+  "kart.yer_satiri": 13,
+  "proje.evre_ad": 35,
+  "robot.ad": 20,
+  "robot.evre_ad": 88,
+  "robot.para_alt_satir": 3,
+  "yetenek": 14
+ }
+}
