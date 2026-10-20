@@ -4,7 +4,8 @@
 //   node --test test/kamu-suzgec.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -207,3 +208,23 @@ test('r9 · yayındaki 10 sözcüklük pencerelerin hiçbiri ders derleminde bir
   const taban = ['robotla-konus.html', 'assets/app-hizmet.json'].flatMap((f) => derlemSorun(f, t(f)));
   assert.equal(taban.length, 2, `kırmızı: taban ${taban.join(' · ')}`);
 });
+
+// §EE2 r10 (denetçi r9 ✗): özet listesi denetimi bu makinenin önbellek geçmişine bağlı olmamalı. Kural KAPSAMA: bu koşunun bulduğu her
+// eşleşen pencere listede (liste yalnız büyür). Kırmızı/yeşil: boş önbellekle (derlem baştan taranır) --sina GEÇER; taze bulunan bir pencere
+// eksik liste → KALIR. Önbellek ve eksik liste geçici klasörde (depo ve gerçek önbellek değişmez).
+test('r10 · boş önbellekle --sina yeşil (liste taze bulunanı kapsar); kırmızı: taze bulunan bir pencere eksik liste → KALIR',
+  { skip: !HAM ? 'ders haritası / Masters bu makinede yok' : TUZ_YOK, timeout: 1500000 }, () => {
+    const d = mkdtempSync(path.join(os.tmpdir(), 'recla-derlem-'));
+    const env = { ...process.env, RECLA_DERLEM_ONBELLEK: path.join(d, 'bos-onbellek.bin') };
+    assert.ok(!existsSync(env.RECLA_DERLEM_ONBELLEK));
+    const r1 = spawnSync('python3', ['tools/kur/kamu_suzgec.py', '--sina'], { cwd: KOK, encoding: 'utf8', env, timeout: 1400000 });
+    assert.equal(r1.status, 0, `boş önbellek: ${r1.stderr.slice(-1200)}`);
+    const b = readFileSync(env.RECLA_DERLEM_ONBELLEK);
+    const taze = JSON.parse(b.subarray(0, b.indexOf(10)).toString('utf8')).eslesen;
+    assert.ok(taze.length >= 50, `taze eşleşen ${taze.length}`);
+    const liste = path.join(d, 'eksik-liste.txt');
+    writeFileSync(liste, oku('tools/kur/kamu-alinti-ozet.txt').split('\n').filter((x) => x.trim() !== taze[0]).join('\n'));
+    const r2 = spawnSync('python3', ['tools/kur/kamu_suzgec.py', '--sina'], { cwd: KOK, encoding: 'utf8', env: { ...env, RECLA_OZET_LISTE: liste }, timeout: 1400000 });
+    assert.equal(r2.status, 1, 'eksik liste yeşil kaldı');
+    assert.match(r2.stderr, /1 eşleşen pencereyi kapsamıyor/);
+  });

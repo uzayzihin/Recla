@@ -195,7 +195,7 @@ def kod_parcalari(t):
 # (tools/kur/kamu-alinti-ozet.txt, sitenin kendi kataloğu): CI bu listeyle haritasız sınar.
 DERLEM_N = 10
 _HARF = re.compile("[a-z]")
-OZET_LISTE = BURASI / "kamu-alinti-ozet.txt"
+OZET_LISTE = pathlib.Path(os.environ.get("RECLA_OZET_LISTE") or (BURASI / "kamu-alinti-ozet.txt"))   # ortam: yalnız kırmızı sınaması
 ONBELLEK = pathlib.Path(os.environ.get("RECLA_DERLEM_ONBELLEK") or (pathlib.Path.home() / "Library/Caches/recla-kamu-derlem.bin"))
 _EKSIK = {}       # özet → pencere (derlemle henüz karşılaştırılmamış)
 _DERLEM = None    # {"parmak", "bakilan": set(int), "eslesen": set(str)}
@@ -755,10 +755,15 @@ def kaynak_tara(depo=DEPO):
     derlem_cozumle()
 
 
+def ozet_liste_satirlari():
+    return {l.strip() for l in OZET_LISTE.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")} if OZET_LISTE.is_file() else set()
+
+
 def ozet_liste_metni():
+    """Liste yalnız büyür (denetçi r9: eşitlik önbellek geçmişine bağlıydı): depodaki satırlar ∪ bu koşunun bulduğu pencereler."""
     return ("# KİKS §EE2 r9 · §EW: yayın kaynaklarında görülmüş, ders derleminde birebir geçen 10 sözcüklük pencerelerin sha256 özeti (ilk 16 hane).\n"
             "# Ham metin yok. Üreten: tools/kur/kamu_suzgec.py --uygula (derlem bu makinede). CI: yayındaki hiçbir pencerenin özeti burada olamaz.\n"
-            + "".join(x + "\n" for x in sorted(derlem()["eslesen"])))
+            + "".join(x + "\n" for x in sorted(ozet_liste_satirlari() | derlem()["eslesen"])))
 
 
 def yayin_kumesi(depo=DEPO):
@@ -962,8 +967,10 @@ def sina(depo=DEPO):
     if vercel_yaz(vj, p) != vj:
         hata.append("vercel.json yeniden yazımları güncel değil")
     hata += denetle(depo)[:20]
-    if derlem()["yollar"] and (not OZET_LISTE.is_file() or OZET_LISTE.read_text(encoding="utf-8") != ozet_liste_metni()):
-        hata.append("tools/kur/kamu-alinti-ozet.txt güncel değil (python3 tools/kur/kamu_suzgec.py --uygula)")
+    if derlem()["yollar"]:                             # KAPSAMA: bu koşunun (önbellek boşsa taze) bulduğu her pencere listede (r10)
+        eksik = derlem()["eslesen"] - ozet_liste_satirlari()
+        if eksik:
+            hata.append("tools/kur/kamu-alinti-ozet.txt %d eşleşen pencereyi kapsamıyor (python3 tools/kur/kamu_suzgec.py --uygula)" % len(eksik))
     etk = etiketler(depo)
     for ad, h, beklenen in (("çip", '<p>x <code class="k">XWobK9US</code></p>', "XWobK9US"),
                             ("B63", '<p><code class="k" id="k-Bodmxk4H-1">Bodmxk4H · Pricing</code></p>', "Pricing"),
