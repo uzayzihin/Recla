@@ -9,7 +9,7 @@
   var KARAR_YAZI = { muhur_uyusmuyor: 'Taslak değişmiş; yeni onay gerekir.', bulunamadi: 'Taslak bulunamadı.', giris_yok: 'Bunu yalnız işletme sahibi yapabilir.' };
   var ORNEK_TASLAK = function (ad) { return 'Merhaba,\n' + ad + ' olarak size kısa bir önerimiz var. Gerçek sürümde bu cümleyi sitenden okuduğum teklifle yazarım.\n15 dakikalık bir görüşme uygun mu?'; };
   /* Onay penceresi gönderilecek metnin tamamını gösterir, örnek kipte de: gövde + yasal imza + ret bağlantısı. Satırlar sunucunun yasal ekiyle
-     birebir (claude-proxy/uyum.js imzaBlogu, yer tutuculu); ret bağlantısı alıcıya özel olduğu için yerinde sabit yer tutucu durur. Örnekte
+     birebir (claude-proxy/uyum.js imzaBlogu, yer tutuculu); ret bağlantısı kişiye özel olduğu için yerinde sabit yer tutucu durur. Örnekte
      yalnız unvan satırı var (MERSİS · adres · telefon örnek kayıtta yok, uydurulmaz). Konu sunucunun öneğiyle. */
   var KONU_ONEKI = 'Tanıtım: ', RET_YER_TUTUCU = '[kişiye özel ret bağlantısı]';
   function yasalEk(unvan) { return [unvan, '', 'Bu ileti ticari elektronik iletidir.', 'Listeden çıkmak için: ' + RET_YER_TUTUCU].join('\n'); }
