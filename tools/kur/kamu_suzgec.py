@@ -13,6 +13,8 @@ Ne yapar (süz):
   · görünür metindeki ders başlığı (ders haritası "baslik") → ████ (EM1: kaynak başlığı kalkar)
   · §EN (19 Eki): HTML dışı her yayın dosyası da (JS · JSON · prototip · SVG · MD; sayfaların çalışırken okuduğu) aynı süzgeçten; ham
     dosyada ya da sözlükteki kaynak cümlesinde birebir geçen 6+ sözcüklük dizi ████ (EN4); denetim yayına giden BÜTÜN dosyalara bakar (EN5)
+  · §EE2 r9: yayındaki her 10 sözcüklük pencere BÜTÜN ders derlemine karşı (derlem bu makinede akış hâlinde, sonuç önbellekte);
+    düğme balonundaki kaynak cümlesi etikete; depoda yalnız eşleşen pencerelerin sha256 özeti (tools/kur/kamu-alinti-ozet.txt, CI ölçüsü)
 Nereye: süzülen sayfa _yayin/<aynı yol>.htm (HTML dışı: _yayin/<yol>.kamu + içerik türü başlığı); ham kaynak .vercelignore'da (yayına
 gitmez); adres vercel.json'da kopyaya yeniden yazılır. _arsiv/ bütünüyle yayın dışı (EN2).
 Tuz kasada, ders haritası bu makinede: süzgeç YEREL ve deterministik koşar (Vercel'de değil); çıktı depoya girer, CI onu sınar.
@@ -23,8 +25,10 @@ Kapsam dışı: app/** (/app kabuk süzgeci PR #203 · §EH3) · zaten kimliksiz
   python3 tools/kur/kamu_suzgec.py --sina      _yayin güncel mi + yayın kümesinde kimlik · başlık · alıntı 0 + kırmızı örnekler
   python3 tools/kur/kamu_suzgec.py --liste     yayına giden (adresi 200 dönen) dosyalar (tuz ve harita gerekmez)
 """
+import hashlib
 import html
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -185,6 +189,108 @@ def kod_parcalari(t):
     return out
 
 
+# §EE2 r9 (denetçi r8 ✗, §EW): alıntı ölçüsü dosyanın andığı kaynaklarla sınırlı kalmaz; yayındaki her 10 sözcüklük pencere BÜTÜN ders
+# derlemine (ders haritasının bütün ham dosyaları) karşı aranır. Ham metin depoya girmez: derlem bu makinede akış hâlinde taranır (paralel),
+# sonuç makinede önbellekte (bakılan · eşleşen pencere özetleri); depoya yalnız yayında görülmüş eşleşen pencerelerin sha256 özeti girer
+# (tools/kur/kamu-alinti-ozet.txt, sitenin kendi kataloğu): CI bu listeyle haritasız sınar.
+DERLEM_N = 10
+_HARF = re.compile("[a-z]")
+OZET_LISTE = BURASI / "kamu-alinti-ozet.txt"
+ONBELLEK = pathlib.Path(os.environ.get("RECLA_DERLEM_ONBELLEK") or (pathlib.Path.home() / "Library/Caches/recla-kamu-derlem.bin"))
+_EKSIK = {}       # özet → pencere (derlemle henüz karşılaştırılmamış)
+_DERLEM = None    # {"parmak", "bakilan": set(int), "eslesen": set(str)}
+
+
+def ozet10(p):
+    return hashlib.sha256(p.encode("utf-8")).hexdigest()[:16]
+
+
+def derlem_dosyalari():
+    h, m, out = KH.harita(), KH.MASTERS, set()
+    for x in h.values():
+        kok = (m / x["yol"]) if (x and m and x.get("yol")) else None
+        if kok and kok.is_dir():
+            for f in x.get("ham") or []:
+                q = kok / f
+                if f.endswith((".txt", ".vtt", ".md", ".jsonl", ".json")) and q.is_file():
+                    out.add(q)
+    return sorted(out)
+
+
+def _parmak(yollar):
+    z = hashlib.sha256()
+    for q in yollar:
+        st = q.stat()
+        z.update(("%s\t%d\t%d\n" % (q, st.st_size, st.st_mtime_ns)).encode("utf-8"))
+    return z.hexdigest()
+
+
+def derlem():
+    """Önbellek: derlem parmak izi tutarsa bakılan/eşleşen kümeleri; derlem değiştiyse boş başlar (hepsi yeniden taranır)."""
+    global _DERLEM
+    if _DERLEM is None:
+        yollar = derlem_dosyalari()
+        parmak = _parmak(yollar) if yollar else ""
+        _DERLEM = {"parmak": parmak, "bakilan": set(), "eslesen": set(), "yollar": yollar}
+        if yollar and ONBELLEK.is_file():
+            b = ONBELLEK.read_bytes()
+            bas = json.loads(b[:b.index(b"\n")].decode("utf-8"))
+            if bas.get("parmak") == parmak and bas.get("n") == DERLEM_N:
+                govde = b[b.index(b"\n") + 1:]
+                _DERLEM["bakilan"] = {govde[i:i + 8] for i in range(0, len(govde), 8)}
+                _DERLEM["eslesen"] = set(bas.get("eslesen") or [])
+        if not yollar and OZET_LISTE.is_file():       # derlem yok (başka makine): yalnız depodaki liste
+            _DERLEM["eslesen"] = {l.strip() for l in OZET_LISTE.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
+    return _DERLEM
+
+
+def _tara_dosya(q):
+    p, voc = _TARA
+    w = KH._katla(q.read_text(encoding="utf-8", errors="replace")).split()
+    bul, i, n = set(), 0, len(w)
+    while i <= n - DERLEM_N:                            # yalnız sözlüğü yayında olan sözcük dizileri (pencere bu dizinin içinde olmalı)
+        if w[i] not in voc:
+            i += 1
+            continue
+        j = i
+        while j < n and w[j] in voc:
+            j += 1
+        for a in range(i, j - DERLEM_N + 1):
+            x = " ".join(w[a:a + DERLEM_N])
+            if x in p:
+                bul.add(x)
+        i = j
+    return bul
+
+
+_TARA = None
+
+
+def derlem_cozumle():
+    """Bekleyen pencereler derlemle karşılaştırılır (paralel), önbellek yazılır. Döner: taranan pencere sayısı."""
+    global _TARA
+    d = derlem()
+    if not _EKSIK or not d["yollar"]:
+        _EKSIK.clear()
+        return 0
+    p = set(_EKSIK.values())
+    _TARA = (p, {x for y in p for x in y.split()})
+    import multiprocessing as mp
+    bul = set()
+    with mp.get_context("fork").Pool(os.cpu_count() or 4) as havuz:
+        for b in havuz.imap_unordered(_tara_dosya, d["yollar"], chunksize=16):
+            bul |= b
+    _TARA = None
+    n = len(_EKSIK)
+    d["bakilan"] |= {bytes.fromhex(k) for k in _EKSIK}
+    d["eslesen"] |= {ozet10(x) for x in bul}
+    _EKSIK.clear()
+    ONBELLEK.parent.mkdir(parents=True, exist_ok=True)
+    bas = json.dumps({"parmak": d["parmak"], "n": DERLEM_N, "eslesen": sorted(d["eslesen"])}).encode("utf-8")
+    ONBELLEK.write_bytes(bas + b"\n" + b"".join(sorted(d["bakilan"])))
+    return n
+
+
 def alinti_araliklari(t, kim):
     """Ham dosyada ya da sözlükteki kaynak cümlesinde birebir geçen 6 sözcüklük pencereler (birleşmiş) → [(baş, son)]. Pencere noktalama
     ve tırnak üstünden de sayılır («AI, they say “we need a…”» bölünmez): ölçü _katla'nınkiyle aynı (CI ölçüsü de bu)."""
@@ -197,13 +303,24 @@ def alinti_araliklari(t, kim):
     hit = kume & soz6()
     for k in kim:                                      # küme kesişimi (C hızında); pencere başına kimlik döngüsü yok
         hit |= kume & _yedi_k(k)
-    if not hit:
-        return []
     isaret = [False] * len(ks)
     for i, h in enumerate(hs):
         if h in hit:
             for n in range(i, i + ALINTI_N):
                 isaret[n] = True
+    d = derlem()                                       # bütün derlem: 10 sözcüklük pencere (özetle)
+    for i in range(len(ks) - DERLEM_N + 1):
+        if not all(_HARF.search(y) for y in w[i:i + DERLEM_N]):  # harfsiz sözcüklü pencere (1 2 3 … sayımı) cümle değil
+            continue
+        x = " ".join(w[i:i + DERLEM_N])
+        o = ozet10(x)
+        if o in d["eslesen"]:
+            for n in range(i, i + DERLEM_N):
+                isaret[n] = True
+        elif d["yollar"] and bytes.fromhex(o) not in d["bakilan"]:
+            _EKSIK[o] = x
+    if not any(isaret):
+        return []
     out, i = [], 0
     while i < len(ks):
         if not isaret[i]:
@@ -251,6 +368,24 @@ def alinti_parcalari(f, h):
     return dizgeler(f, h)
 
 
+def liste_sus(y, kim):
+    """Art arda dizge maddeleri (alt_adimlar …) okurun gözünde tek metindir: kaynak cümlesi maddelere bölünmüşse birleşik metinde bulunur,
+    örtüşen madde parçaları ████ (r9: app-hizmet A005 adımları 12 sözcüklük ders cümlesini maddelere bölüyordu)."""
+    ayrac = "\n"
+    birlesik, bas, n = ayrac.join(y), [], 0
+    for v in y:
+        bas.append(n)
+        n += len(v) + len(ayrac)
+    out = list(y)
+    for a, b in sorted(alinti_araliklari(birlesik, kim), reverse=True):
+        for i, v in enumerate(y):
+            s0, s1 = bas[i], bas[i] + len(v)
+            if a < s1 and b > s0:
+                x0, x1 = max(a, s0) - s0, min(b, s1) - s0
+                out[i] = out[i][:x0] + MASKE + out[i][x1:]
+    return out
+
+
 def json_suz(metin, etk):
     """JSON: kaynak[] → kimlik takma ad · ad "Kaynak İzi" · alıntı yerine kaydın etiketi · satır no çıkar; iz listeleri (iz_kodlari · iz)
     takma ad; anahtar ve dizgelerde ham kimlik takma ad, ders başlığı ████, ham dosyadaki 6+ kelimelik dizi ████. Döner: (metin, değişti)."""
@@ -268,7 +403,8 @@ def json_suz(metin, etk):
         if isinstance(x, list):
             if anahtar in ("iz_kodlari", "iz") and all(isinstance(v, str) for v in x):
                 return [v if re.fullmatch(r"kz[0-9a-f]{8}", v) else KK.takma(v) for v in x]   # "kzmbhxdm" gerçek kimlik, takma ad değil
-            return [gez(v, anahtar) for v in x]
+            y = [gez(v, anahtar) for v in x]
+            return liste_sus(y, kim) if len(y) > 1 and all(isinstance(v, str) for v in y) else y
         return dizge(x) if isinstance(x, str) else x
     y = gez(d)
     if y == d:
@@ -461,8 +597,13 @@ def cs_suz(h):
     return h
 
 
+BALON_I = re.compile(r'(<span class="k-balon"[^>]*>(?:\s*<b>[^<]*</b>)?\s*)<i>([^<]*)</i>(\s*</span>)')
+
+
 def suz(h, etk):
     """Tek süzgeç. Döner: süzülmüş sayfa (değişiklik yoksa aynısı)."""
+    # §EE2 r9: düğme balonu (<button class="k">…<span class="k-balon"><b>kaynak izi</b><i>KAYNAĞIN CÜMLESİ</i>) da etikete (robotla-konus)
+    h = BALON_I.sub(lambda m: m.group(1) + "<i>" + KH.ETIKET_VAR + "</i>" + m.group(3) if m.group(2).strip() != KH.ETIKET_VAR else m.group(0), h)
     b63 = set()
     kim = kaynaklar(h)                                                 # §EN4: sayfanın dayandığı ham dosyalar (ham kimlik + takma adın karşılığı)
     def b63_cip(m):
@@ -524,7 +665,15 @@ def url(rel):
 
 
 def plan(depo=DEPO):
-    """Döner: {rel: süzülmüş} (yalnız süzgeçten değişerek çıkanlar)."""
+    """Döner: {rel: süzülmüş} (yalnız süzgeçten değişerek çıkanlar). Derlemle karşılaştırılmamış pencere kaldıysa önce derlem taranır,
+    sonra süzgeç bir kez daha koşar (ikinci koşuda bekleyen 0)."""
+    out = _plan(depo)
+    if derlem_cozumle():
+        out = _plan(depo)
+    return out
+
+
+def _plan(depo=DEPO):
     etk = etiketler(depo)
     out = {}
     vi = (depo / ".vercelignore").read_text(encoding="utf-8")
@@ -587,7 +736,29 @@ def kos(yaz, depo=DEPO):
         vi.write_text(vercelignore_yaz(vi.read_text(encoding="utf-8"), p), encoding="utf-8")
         vj = depo / "vercel.json"
         vj.write_text(vercel_yaz(vj.read_text(encoding="utf-8"), p), encoding="utf-8")
+        if derlem()["yollar"]:
+            kaynak_tara(depo)                          # ham kaynakların ve yazılan kopyaların bütün parçaları derlemle karşılaştırılır
+            OZET_LISTE.write_text(ozet_liste_metni(), encoding="utf-8")
     return p, degisen, bayat
+
+
+def kaynak_tara(depo=DEPO):
+    """Özet listesi "yayın kaynaklarında görülmüş" pencereleri taşısın: süzgeç balonu etikete çevirdiği için ham balon cümlesi hiç
+    ölçülmezdi. Ham kaynakların (süzgeç bloğu yokmuş gibi) ve yayın kümesinin bütün alıntı parçaları + düğme balonları kaydedilir."""
+    vi = (depo / ".vercelignore").read_text(encoding="utf-8")
+    ds = desenler(re.sub(re.escape(BLOK_BAS) + r".*?" + re.escape(BLOK_SON), "", vi, flags=re.S))
+    for f, t in kamu_dosyalari(depo, ds) + kamu_dosyalari(depo):
+        if f.startswith("app/"):
+            continue
+        for x in alinti_parcalari(f, t) + ([html.unescape(m.group(2)) for m in BALON_I.finditer(t)] if html_mi(f) else []):
+            alinti_araliklari(x, set())
+    derlem_cozumle()
+
+
+def ozet_liste_metni():
+    return ("# KİKS §EE2 r9 · §EW: yayın kaynaklarında görülmüş, ders derleminde birebir geçen 10 sözcüklük pencerelerin sha256 özeti (ilk 16 hane).\n"
+            "# Ham metin yok. Üreten: tools/kur/kamu_suzgec.py --uygula (derlem bu makinede). CI: yayındaki hiçbir pencerenin özeti burada olamaz.\n"
+            + "".join(x + "\n" for x in sorted(derlem()["eslesen"])))
 
 
 def yayin_kumesi(depo=DEPO):
@@ -755,6 +926,13 @@ def dosya_sorun(f, h):
 
 
 def denetle(depo=DEPO, tum=None):
+    s = _denetle(depo, tum)
+    if derlem_cozumle():                               # derlemle karşılaştırılmamış pencere vardı: tarandı, denetim yeniden
+        s = _denetle(depo, tum)
+    return s
+
+
+def _denetle(depo=DEPO, tum=None):
     """§EN5 · yayına giden BÜTÜN dosyalar (HTML · JS · JSON · prototip · _yayin kopyaları; /app kabuğu §EH3 süzgecinde, #203). Sonuca bakar:
     kopyanın kendisi taranır, desen biçimine (RC_SOZ boşluklu/boşluksuz, ⟦…⟧ içinde kimlik) dayanmaz. Döner: [sorun, …]."""
     if tum is None:
@@ -784,6 +962,8 @@ def sina(depo=DEPO):
     if vercel_yaz(vj, p) != vj:
         hata.append("vercel.json yeniden yazımları güncel değil")
     hata += denetle(depo)[:20]
+    if derlem()["yollar"] and (not OZET_LISTE.is_file() or OZET_LISTE.read_text(encoding="utf-8") != ozet_liste_metni()):
+        hata.append("tools/kur/kamu-alinti-ozet.txt güncel değil (python3 tools/kur/kamu_suzgec.py --uygula)")
     etk = etiketler(depo)
     for ad, h, beklenen in (("çip", '<p>x <code class="k">XWobK9US</code></p>', "XWobK9US"),
                             ("B63", '<p><code class="k" id="k-Bodmxk4H-1">Bodmxk4H · Pricing</code></p>', "Pricing"),
@@ -808,11 +988,23 @@ def sina(depo=DEPO):
                ("JSON 6 kelimelik ham dizi", "assets/x.json", json.dumps({"k": KK.takma(k), "a": o.capitalize() + "."}), "alıntı"),
                ("tuzsuz takma ad", "assets/x.js", 'var a = "%s";' % tz, "tuzsuz"),
                ("EK 14 /old Masters", "old/x.html", "<p>Masters klasöründen 00-OCR-VISION.py okundu</p>", "eski sayfada"))
+    # r9 kırmızısı: gerçek cümle, depoya yazılmadan ham kaynaktan (robotla-konus balonu; dosyanın andığı kaynak yok → yalnız derlem yakalar)
+    gercek = [html.unescape(m.group(2)) for m in BALON_I.finditer((depo / "robotla-konus.html").read_text(encoding="utf-8"))
+              if len(KELIME.findall(m.group(2))) >= DERLEM_N + 2]
+    if derlem()["yollar"]:
+        if not gercek:
+            hata.append("r9 kırmızısı kurulamadı: robotla-konus balonunda 12+ sözcüklük cümle yok")
+        else:
+            kirmizi += (("derlem: gerçek balon cümlesi (JS)", "assets/x.js", "var a = %s;" % json.dumps(gercek[0]), "alıntı"),
+                        ("derlem: gerçek balon cümlesi (HTML)", "x.html", "<p>%s</p>" % html.escape(gercek[0]), "alıntı"))
+            for _, f, h, _ in kirmizi[-2:]:
+                dosya_sorun(f, h)
+            derlem_cozumle()
     for ad, f, h, beklenen in kirmizi:
         if not any(beklenen in x for x in dosya_sorun(f, h)):
             hata.append("EN5 kırmızı yakalanmadı: " + ad)
         if beklenen not in ("tuzsuz", "eski sayfada"):
-            y = dosya_suz(f, h, etk) or h
+            y = suz(h, etk) if html_mi(f) else (dosya_suz(f, h, etk) or h)
             if dosya_sorun(f, y):
                 hata.append("EN5 kırmızı süzülmedi: %s (%s)" % (ad, dosya_sorun(f, y)[0][:60]))
     return hata

@@ -184,3 +184,26 @@ test('EK 14 · /old/* yayın dosyaları: görünür Masters · OCR/betik adı 0;
   const t = (eskiSorun('t', execFileSync('git', ['show', '31d78e95:old/robots.html'], { cwd: KOK, encoding: 'utf8', maxBuffer: 1 << 26 }))[0] || '').match(/Masters (\d+) · betik (\d+)/);
   assert.ok(t && +t[1] >= 1 && +t[2] >= 300, `kırmızı taban ${t}`);
 });
+
+// §EE2 r9 (denetçi r8 ✗ · §EW): alıntı yalnız dosyanın andığı kaynakta değil BÜTÜN ders derleminde aranır. Derlem bu makinede; depoda yalnız
+// yayın kaynaklarında görülmüş, derlemde birebir geçen 10 sözcüklük pencerelerin sha256 özeti (tools/kur/kamu-alinti-ozet.txt). CI haritasız:
+// yayındaki hiçbir 10 sözcüklük pencerenin özeti listede olamaz. Kırmızı: taban 8b59049c (r8'in ölçtüğü /robotla-konus balonu + app-hizmet.json).
+const OZET = new Set(oku('tools/kur/kamu-alinti-ozet.txt').split('\n').map((x) => x.trim()).filter((x) => x && !x.startsWith('#')));
+const VARLIK = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
+const coz = (t) => t.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)) : VARLIK[e.toLowerCase()] ?? m));
+const jsonDizge = (t) => { try { const o = []; const g = (x) => { if (Array.isArray(x)) x.forEach(g); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { o.push(k); g(v); } else if (typeof x === 'string') o.push(x); }; g(JSON.parse(t)); return o.join('\n'); } catch { return t; } };
+export const derlemSorun = (f, h) => {
+  const w = katla(coz(/\.json(\.kamu)?$|\.webmanifest$/.test(f) ? jsonDizge(h) : h));
+  let n = 0;
+  for (let i = 0; i + 10 <= w.length; i++) if (w.slice(i, i + 10).every((x) => /[a-z]/.test(x)) && OZET.has(createHash('sha256').update(w.slice(i, i + 10).join(' ')).digest('hex').slice(0, 16))) n++;
+  return n ? [`${f}: derlemde birebir 10 sözcüklük pencere ${n}`] : [];
+};
+test('r9 · yayındaki 10 sözcüklük pencerelerin hiçbiri ders derleminde birebir değil (özet listesi, haritasız); kırmızı: taban 8b59049c', () => {
+  assert.ok(OZET.size >= 100, `özet listesi ${OZET.size}`);
+  assert.ok([...OZET].every((x) => /^[0-9a-f]{16}$/.test(x)), 'listede özet dışı satır (ham metin girmez)');
+  const s = kamuListe().flatMap((f) => derlemSorun(f, readFileSync(path.join(KOK, f), 'utf8')));
+  assert.deepEqual(s.slice(0, 8), [], `toplam ${s.length}`);
+  const t = (f) => execFileSync('git', ['show', `8b59049c:${f}`], { cwd: KOK, encoding: 'utf8', maxBuffer: 1 << 26 });
+  const taban = ['robotla-konus.html', 'assets/app-hizmet.json'].flatMap((f) => derlemSorun(f, t(f)));
+  assert.equal(taban.length, 2, `kırmızı: taban ${taban.join(' · ')}`);
+});

@@ -127,6 +127,7 @@
     { "source": "/assets/magician-app.js", "destination": "/_yayin/assets/magician-app.js.kamu" },
     { "source": "/assets/app-hizmet.json", "destination": "/_yayin/assets/app-hizmet.json.kamu" },
     { "source": "/_dil/fa9a24496e.js", "destination": "/_yayin/_dil/fa9a24496e.js.kamu" },
+    { "source": "/_dil/73f895ee07.js", "destination": "/_yayin/_dil/73f895ee07.js.kamu" },
     { "source": "/_dil/4b0cc28551.js", "destination": "/_yayin/_dil/4b0cc28551.js.kamu" },
     { "source": "/zincir", "destination": "/_yayin/zincir/index.htm" },
     { "source": "/yatirimci", "destination": "/_yayin/yatirimci/index.htm" },
@@ -181,6 +182,7 @@
   ],
   "headers": [
     { "source": "/_dil/4b0cc28551.js", "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },
+    { "source": "/_dil/73f895ee07.js", "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },
     { "source": "/_dil/fa9a24496e.js", "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },
     { "source": "/assets/app-hizmet.json", "headers": [{ "key": "Content-Type", "value": "application/json; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },
     { "source": "/assets/magician-app.js", "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },
