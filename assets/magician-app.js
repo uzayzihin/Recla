@@ -405,7 +405,7 @@
     } else { bosAlan = []; ayrintiAlanlari(k); bosOzet(k); }
     /* Kaynak İzi: yalnız etiket ve dayanak sayısı; kaynağın adı, alıntısı, satırı ve kimliği görünmez */
     var kz = el("div", "a-h-alan"); kz.setAttribute("data-kaynak-izi", ""); kz.appendChild(el("span", "a-h-et", "Kaynak İzi"));
-    kz.appendChild(el("p", null, r.kaynak_sayisi ? "dayanağı var · " + r.kaynak_sayisi + " dayanak" : "dayanağı var"));
+    kz.appendChild(el("p", null, en() ? (r.kaynak_sayisi ? "has a basis · " + r.kaynak_sayisi + (r.kaynak_sayisi === 1 ? " source" : " sources") : "has a basis") : (r.kaynak_sayisi ? "dayanağı var · " + r.kaynak_sayisi + " dayanak" : "dayanağı var")));   // tek dil: EN kipte etiket EN_SOZ ile, satır burada
     k.appendChild(kz); var ku = k.closest(".a-sayfa-kutu"); if (ku) ku.scrollTop = 0;
   }
 

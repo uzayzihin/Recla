@@ -388,7 +388,9 @@ test('§EM1 · kabuk HTML/JS ve sunduğu katalogda ders/kampüs adı 0; kırmız
 // altyazı alıntısı + satır numarası basıyordu (magician-app.js + app-hizmet.json). Kart artık yalnız "Kaynak İzi · dayanağı var · N dayanak";
 // veri dosyası tools/kur/app_hizmet_suz.py'den geçer (alıntı · ders adı · satır · kimlik · İngilizce katman 0). Süzgeç kampüs adıyla sınırlı
 // değil: kaynak başlıkları ve 6 kelimelik alıntı dizileri main'deki özet listesinden (tools/kur/kamu-suzgec-ozet.json, §EN5), dosya:satır deseniyle.
-const KAMU_OZET = JSON.parse(oku('tools/kur/kamu-suzgec-ozet.json'));
+// §EN5 listesi (/developers) + kataloğa özgü liste (tools/kur/kur_katalog_ozet.py; denetçi #220 r5: tek liste katalogda kördü)
+const KAMU_OZET = (() => { const l = ['tools/kur/kamu-suzgec-ozet.json', 'tools/kur/katalog-suzgec-ozet.json'].map((f) => JSON.parse(oku(f)));
+  const u = (k) => [...new Set(l.flatMap((d) => d[k]))].sort((a, b) => (a < b ? -1 : 1)); return { baslik: u('baslik'), alti: u('alti'), baslik_kelime: u('baslik_kelime') }; })();
 const kelime = (x) => (x.toLocaleLowerCase('en').match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) || []);
 import { createHash } from 'node:crypto';
 const ozet16 = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
@@ -404,7 +406,8 @@ export async function kamuIz(t, ad, kamu = KAMU_OZET) {
 }
 test('§EM · §EL3 · robot kartı «Kaynak İzi» yalnız etiket + dayanak sayısı; kabuk dosyaları ve katalogda kaynak başlığı · alıntı · dosya:satır 0', async () => {
   const js = oku('assets/magician-app.js');
-  assert.match(js, /kz\.appendChild\(el\("span", "a-h-et", "Kaynak İzi"\)\);\n    kz\.appendChild\(el\("p", null, r\.kaynak_sayisi \? "dayanağı var · " \+ r\.kaynak_sayisi \+ " dayanak" : "dayanağı var"\)\);/);
+  assert.match(js, /kz\.appendChild\(el\("span", "a-h-et", "Kaynak İzi"\)\);\n    kz\.appendChild\(el\("p", null, en\(\) \? \(r\.kaynak_sayisi \? "has a basis · "[^\n]*: \(r\.kaynak_sayisi \? "dayanağı var · " \+ r\.kaynak_sayisi \+ " dayanak" : "dayanağı var"\)\)\);/);
+  assert.match(js, /"Kaynak İzi":"Source Trail"/, 'EN kipte etiket İngilizce (tek dil: "Source Trail · has a basis")');
   assert.doesNotMatch(js, /\.alinti\b|alinti_en|kaynak_kimligi|gorunur_ozet|x\.satir|r\.kaynak\b/, 'kart alıntı/ders adı/satır basmaz');
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync('python3', [path.join(KOK, 'tools/kur/app_hizmet_suz.py'), '--sina'], { cwd: KOK, encoding: 'utf8' });
@@ -413,9 +416,34 @@ test('§EM · §EL3 · robot kartı «Kaynak İzi» yalnız etiket + dayanak say
     assert.deepEqual(await kamuIz(oku(f), f), [], f);
   // kırmızı: denetçinin gördüğü eski kart verisi (git geçmişinden) ve sentetik alıntı/başlık
   const eski = (() => { try { return execSync(`git -C "${KOK}" show f75267d2:assets/app-hizmet.json`, { maxBuffer: 1 << 26 }).toString(); } catch { return null; } })();
-  if (eski) assert.ok((await kamuIz(eski, 'eski')).length >= 2, 'eski katalog yakalanmadı');
-  const sb = 'Call Control Masterclass', sa = 'you install a system not a product today';
-  const sentetik = { baslik: [...KAMU_OZET.baslik, await ozet16(kelime(sb).join(' '))], alti: [...KAMU_OZET.alti, await ozet16(kelime(sa).slice(0, 6).join(' '))], baslik_kelime: [...new Set([...KAMU_OZET.baslik_kelime, 3])] };
+  if (eski) assert.ok((await kamuIz(eski.slice(0, 120000), 'eski')).length >= 2, 'eski katalog yakalanmadı');   // ilk 120 KB yeter (hız)
+  const sb = 'Sentetik Ders Basligi Ornegi', sa = 'bu sentetik cumle yalnizca kapinin kendini sinamasi icindir';
+  const sentetik = { baslik: [...KAMU_OZET.baslik, await ozet16(kelime(sb).join(' '))], alti: [...KAMU_OZET.alti, await ozet16(kelime(sa).slice(0, 6).join(' '))], baslik_kelime: [...new Set([...KAMU_OZET.baslik_kelime, 4])] };
   assert.deepEqual(await kamuIz(`<p>${sb} · ${sa}</p><span>vnigEOnG en.vtt:4709</span>`, 'x', sentetik), ['x: kaynak başlığı 1', 'x: 6 kelimelik kaynak alıntısı 1', 'x: dosya:satır 1']);
   assert.deepEqual(await kamuIz('<p>SEO/AEO/GEO temellerini tara</p>', 'x'), []);
+});
+
+// ── EK 38 (denetçi #220 r5): katalog kapısı kör değil — git geçmişindeki ham katalogdaki (f75267d2) GERÇEK ders adları ve alıntılar
+// birleşik listeyle yakalanır (ham metin depoya yazılmaz; yalnız test anında geçmişten okunur). Mutant: bugünkü kataloğa gerçek ders adı
+// ya da gerçek alıntı eklenirse kapı (kamuIz + app_hizmet_suz --sina mantığı) kırmızı.
+test('EK 38 · gerçek ders adlarının ve 6+ kelimelik gerçek alıntıların hepsi yakalanır; kataloğa geri gelirse RET', async (t) => {
+  let ham; try { ham = JSON.parse(execSync(`git -C "${KOK}" show f75267d2:assets/app-hizmet.json`, { maxBuffer: 1 << 26 }).toString()); } catch { t.skip('git geçmişi yok'); return; }
+  const adlar = new Set(), alintilar = new Set();
+  for (const r of Object.values(ham.robot_kartlari)) for (const k of r.kaynak || []) { if (k.ad) adlar.add(k.ad); if (k.alinti) alintilar.add(k.alinti); }
+  const ad2 = [...adlar].filter((a) => kelime(a).length >= 2 && !GENEL_TERIM.has(kelime(a).join(' ')));
+  const al6 = [...alintilar].filter((a) => kelime(a).length >= 6);
+  assert.ok(ad2.length >= 100 && al6.length >= 1600, `ölçek: ad ${ad2.length} · alıntı ${al6.length}`);
+  const B = new Set(KAMU_OZET.baslik), A = new Set(KAMU_OZET.alti);
+  const kacanAd = ad2.filter((a) => !B.has(ozet16(kelime(a).join(' '))));
+  const kacanAl = al6.filter((a) => { const w = kelime(a); return !A.has(ozet16(w.slice(0, 6).join(' '))); });
+  assert.equal(kacanAd.length, 0, `yakalanmayan ders adı ${kacanAd.length}/${ad2.length}`);
+  assert.equal(kacanAl.length, 0, `yakalanmayan alıntı ${kacanAl.length}/${al6.length}`);
+  // mutant: bugünkü kataloğa gerçek ders adı / gerçek alıntılar serbest metin olarak eklenir → RET (kamuIz)
+  const bugun = oku('assets/app-hizmet.json');
+  const sec = (l, n) => [...l].sort().filter((_, i) => i % Math.floor(l.length / n) === 0).slice(0, n);
+  for (const x of [...sec(ad2, 5), ...sec(al6, 3)]) {
+    const ek = JSON.stringify('Adım: ' + x), m = bugun.replace('"alt_adimlar":[', `"alt_adimlar":[${ek},`);
+    assert.notEqual(m, bugun);   // kapı bütün metni tarar; eklenen parça yakalanıyorsa katalog yakalanır (hız için yalnız parça taranır)
+    assert.ok((await kamuIz(ek, 'mutant')).some((s) => /kaynak başlığı|kaynak alıntısı/.test(s)), 'gerçek kaynak metni yakalanmadı (uzunluk ' + kelime(x).length + ')');
+  }
 });
