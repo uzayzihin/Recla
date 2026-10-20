@@ -8,6 +8,10 @@ normalleştirme; tarayıcılar iki listeyi birlikte kullanır).
   baslik       ders adlarının (ve İngilizce evre adlarının) kelime dizisi özeti; 2+ kelimeli adlar (tek kelime yanlış alarm üretir)
   baslik_kelime  bu adların kelime sayıları (sayfada aynı uzunlukta pencere aranır)
   alti         her alıntının ardışık 6 kelimelik dizilerinin özeti; 6 kelimeden kısa alıntı (3+ kelime) bütün hâliyle başlık kümesine girer
+  parca        adın noktalamayla ayrılan (: ( ) & , – —) 3+ kelimelik bölümlerinin özeti (EK 39: İngilizce katmanda başlık tam değil bölüm
+               olarak geçiyordu, ör. «Ad: alt başlık» · «Ad (ek)»); bölümün kendisi bir başlıktır. Her ardışık parça değil: o, sıradan
+               İngilizceyi de yakalıyordu (ölçüm: kabuk sözlüğünde 3 yanlış alarm)
+  parca_kelime bu bölümlerin kelime sayıları
 
   python3 tools/kur/kur_katalog_ozet.py [--kaynak YOL]             kaynaktan yeniden yazar (yalnız yerelde; ham kaynak gerekir)
   python3 tools/kur/kur_katalog_ozet.py --kaynakla [--kaynak YOL]  dosya kaynakla aynı mı (fark varsa çıkış 1)
@@ -24,6 +28,9 @@ DOSYA = KOK / "tools/kur/katalog-suzgec-ozet.json"
 _HAM = "Bilinc/orkestra/plan-anlik/20261019-APP-KABUK-CLAUDE/ham-merkez/app-hizmet-ham-20261020.json"
 KAYNAK = next((b / _HAM for b in (KOK.parent, KOK.parent.parent) if (b / _HAM).exists()), KOK.parent / _HAM)   # depo kökü ya da worktree
 ATLA = {"ai automation", "seo aeo geo"}   # genel terim (kur_kamu_suzgec_ozet.ATLA ilkesi)
+# bölüm olarak sıradan İngilizce zaman ifadesi (bir ders adının parantez içi eki; kabuğun EN sözlüğünde kendi cümlemizde geçer)
+ATLA_BOLUM = {"before the call"}
+BOLUM = re.compile(r"\s*[:()&,\u2013\u2014]\s*")
 
 
 def kelimeler(x):
@@ -51,11 +58,15 @@ def uret(kaynak):
         ki = h.get("kaynak_izi") or {}
         if ki.get("alinti"):
             alintilar.add(ki["alinti"])
-    baslik, boy, alti = set(), set(), set()
+    baslik, boy, alti, parca, pboy = set(), set(), set(), set(), set()
     for a in adlar:
         w = kelimeler(a)
         if len(w) >= 2 and " ".join(w) not in ATLA:
             baslik.add(ozet(w)); boy.add(len(w))
+        for b in BOLUM.split(a):
+            bw = kelimeler(b)
+            if len(bw) >= 3 and bw != w and " ".join(bw) not in ATLA | ATLA_BOLUM:
+                parca.add(ozet(bw)); pboy.add(len(bw))
     for a in alintilar:
         w = kelimeler(a)
         if len(w) >= 6:
@@ -65,7 +76,8 @@ def uret(kaynak):
             baslik.add(ozet(w)); boy.add(len(w))
     return {"_not": "sha256 ilk 16 hane; ham metin yok · üretici tools/kur/kur_katalog_ozet.py (ham katalog depo dışında)",
             "kaynak_sayisi": {"ad": len(adlar), "alinti": len(alintilar)},
-            "baslik_kelime": sorted(boy), "baslik": sorted(baslik), "alti": sorted(alti)}
+            "baslik_kelime": sorted(boy), "baslik": sorted(baslik), "alti": sorted(alti),
+            "parca_kelime": sorted(pboy), "parca": sorted(parca)}
 
 
 def yaz(d):
@@ -79,7 +91,7 @@ def sina():
     except (OSError, ValueError) as e:
         return ["dosya okunamadı: %s" % e]
     hx = re.compile(r"^[0-9a-f]{16}$")
-    for k in ("baslik", "alti"):
+    for k in ("baslik", "alti", "parca"):
         v = d.get(k)
         if not isinstance(v, list) or not v:
             h.append("%s boş" % k); continue
@@ -90,6 +102,9 @@ def sina():
     bk = d.get("baslik_kelime")
     if not isinstance(bk, list) or not bk or min(bk) < 2:
         h.append("baslik_kelime ≥ 2 değil")
+    pk = d.get("parca_kelime")
+    if not isinstance(pk, list) or not pk or min(pk) < 3:
+        h.append("parca_kelime ≥ 3 değil")
     ks = d.get("kaynak_sayisi") or {}
     if ks.get("ad", 0) < 100 or ks.get("alinti", 0) < 1600:
         h.append("kaynak sayısı beklenenin altında (ad %s · alıntı %s)" % (ks.get("ad"), ks.get("alinti")))
@@ -111,7 +126,7 @@ def main(a):
         return 0 if ayni else 1
     DOSYA.write_text(yeni, encoding="utf-8")
     d = json.loads(yeni)
-    print("yazıldı %s · ad %d · alıntı %d · başlık özeti %d · altılı %d" % (DOSYA.relative_to(KOK), d["kaynak_sayisi"]["ad"], d["kaynak_sayisi"]["alinti"], len(d["baslik"]), len(d["alti"])))
+    print("yazıldı %s · ad %d · alıntı %d · başlık özeti %d · altılı %d · başlık parçası %d" % (DOSYA.relative_to(KOK), d["kaynak_sayisi"]["ad"], d["kaynak_sayisi"]["alinti"], len(d["baslik"]), len(d["alti"]), len(d["parca"])))
     return 0
 
 
