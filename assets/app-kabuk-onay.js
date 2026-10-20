@@ -8,9 +8,14 @@
   var KANAL = { wa: 'WhatsApp', posta: 'E-posta', site: 'Site', magaza: 'App Store', ig: 'Instagram' };
   var KARAR_YAZI = { muhur_uyusmuyor: 'Taslak değişmiş; yeni onay gerekir.', bulunamadi: 'Taslak bulunamadı.', giris_yok: 'Bunu yalnız işletme sahibi yapabilir.' };
   var ORNEK_TASLAK = function (ad) { return 'Merhaba,\n' + ad + ' olarak size kısa bir önerimiz var. Gerçek sürümde bu cümleyi sitenden okuduğum teklifle yazarım.\n15 dakikalık bir görüşme uygun mu?'; };
+  /* Onay penceresi gönderilecek metnin tamamını gösterir, örnek kipte de: gövde + yasal imza + ret bağlantısı. Satırlar sunucunun yasal ekiyle
+     birebir (claude-proxy/uyum.js imzaBlogu, yer tutuculu); ret bağlantısı alıcıya özel olduğu için yerinde sabit yer tutucu durur. Örnekte
+     yalnız unvan satırı var (MERSİS · adres · telefon örnek kayıtta yok, uydurulmaz). Konu sunucunun öneğiyle. */
+  var KONU_ONEKI = 'Tanıtım: ', RET_YER_TUTUCU = '[kişiye özel ret bağlantısı]';
+  function yasalEk(unvan) { return [unvan, '', 'Bu ileti ticari elektronik iletidir.', 'Listeden çıkmak için: ' + RET_YER_TUTUCU].join('\n'); }
   function ornekParti(ad) {
     return [{ id: 'ornek-p1', kanal: 'posta', saat: '', ornek: true, parmak: 'ornek',
-      mesajlar: [1, 2, 3].map(function (n) { return { id: 'ornek-m' + n, kime: 'Müşteri ' + n + ' (örnek)', tur: 'örnek', ilce: '', konu: ad + ' ile tanışma', metin: ORNEK_TASLAK(ad), neden: 'örnek' }; }) }];
+      mesajlar: [1, 2, 3].map(function (n) { return { id: 'ornek-m' + n, kime: 'Müşteri ' + n + ' (örnek)', tur: 'örnek', ilce: '', konu: KONU_ONEKI + ad + ' ile tanışma', metin: ORNEK_TASLAK(ad) + '\n\n' + yasalEk(ad), neden: 'örnek' }; }) }];
   }
   function el(t, c, m) { var e = d.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; }
   function dugme(c, m, f) { var b = el('button', c, m); b.type = 'button'; b.addEventListener('click', f); return b; }
@@ -75,8 +80,9 @@
       gidiyor = true; ayrinti();
       sec.K.partiOnayla(p.id, p.parmak).then(function (s) { return s; }, function (h) { return { durum: 'hata', mesaj: h && h.message || String(h) }; }).then(function (s) {
         gidiyor = false;
-        if (s.durum === 'gonderildi') { acik = null; return tazele().then(function () { liste(); bildir('Tamam. ' + s.sayi + ' mesaj gönderildi.'); }); }
-        var yazi = s.durum === 'hata' ? 'Hata: ' + s.mesaj : KARAR_YAZI[s.durum] || '████ ' + (s.mesaj || s.durum);
+        if (s.durum === 'gonderildi') { acik = null; return tazele().then(function () { liste(); bildir('Tamam. ' + s.sayi + ' mesaj gönderildi.' + (s.hatalar && s.hatalar.length ? ' Gönderilemedi: ' + s.hatalar.join('; ') : '')); }); }
+        /* gönderilemedi (sunucu sent 0 + hata): sebep görünür, parti listede kalır (yeniden okuma yok, "Tamam" yok) */
+        var yazi = s.durum === 'hata' ? 'Hata: ' + s.mesaj : KARAR_YAZI[s.durum] || 'Gönderilemedi: ' + (s.mesaj || s.durum);
         return (s.durum === 'muhur_uyusmuyor' || s.durum === 'bulunamadi' ? tazele() : Promise.resolve()).then(function () { ayrinti(); bildir(yazi); });
       });
     }

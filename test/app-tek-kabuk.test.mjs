@@ -292,7 +292,8 @@ export function esIz(h, js) {
   for (const [b, rx] of yuva) if ((h.match(rx) || [])[1] !== BOS[b]) s.push(`${b} yuvası: ${(h.match(rx) || [])[1]}`);
   for (const [ekran, b] of [['raporlar', 'B3'], ['onay', 'B5'], ['musteriler', 'B6'], ['baglantilar', 'B7']]) {
     const i = h.indexOf(`data-ekran="${ekran}"`), blok = h.slice(i, h.indexOf('</section>', i));
-    if (!new RegExp(`<p class="a-kapi-not"(?: data-[a-z-]+)?>${BOS[b]}</p>`).test(blok)) s.push(`${b} yuvası (${ekran}) yok`);
+    const kac = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');   // yuva öznitelik taşıyabilir (ör. data-onay-bos: örnek kartla birlikte gizlenir, EK 42); metin birebir
+    if (!new RegExp(`<p class="a-kapi-not"(?: data-[\\w-]+)*>${kac(BOS[b])}</p>`).test(blok)) s.push(`${b} yuvası (${ekran}) yok`);
   }
   if (!h.includes(`<p class="a-son-bos" data-sistem-bos>${BOS.B4}</p>`)) s.push('B4 yuvası (sistemler) yok');
   // ES1 · B9 · B10: işletmenin kendi kaydı Ayarlar içinde ayrı pencere; «İş ortağı» hiçbir çekmece/ekran/pencere adında yok (B9-X RET)
