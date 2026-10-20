@@ -203,3 +203,81 @@ test('EF5 kırmızı (sahte sunucu): dokunuşsuz → 0 · metin onaydan önce de
   assert.equal(J(await d.R.partiOnayla('b-1', 'x')).durum, 'giris_yok');
   assert.equal(d.istek.length, 0);
 });
+
+// ── EK 42 (denetçi #222 @b29690bd DRIFTED): ✗1 örnek kipte yasal imza + ret bağlantısı · ✗2 örnek kart ile B5 aynı ekranda · ✗3 sunucu
+// sent 0 + errors → "Tamam" deyip hatayı gizliyordu · M6 Reddet onay sorusu testsizdi.
+const UYUM = 'supabase/functions/claude-proxy/uyum.js';
+export function onayEkIz({ h, onay, claude, veri }) {
+  const s = [];
+  // ✗1 · §EP2: örnek taslak da gövde + yasal imza + yer tutuculu ret bağlantısı; satırlar sunucunun yasal ekiyle birebir
+  if (!/metin: ORNEK_TASLAK\(ad\) \+ '\\n\\n' \+ yasalEk\(ad\)/.test(onay)) s.push('örnek taslakta yasal ek yok (§EP2)');
+  if (!/'Bu ileti ticari elektronik iletidir\.', 'Listeden çıkmak için: ' \+ RET_YER_TUTUCU/.test(onay) || !onay.includes("RET_YER_TUTUCU = '[kişiye özel ret bağlantısı]'")) s.push('yasal ek satırları sunucununkiyle aynı değil');
+  if (!/konu: KONU_ONEKI \+ ad/.test(onay) || !onay.includes("KONU_ONEKI = 'Tanıtım: '")) s.push('örnek konu sunucu öneki taşımıyor');
+  // ✗2: örnek kart çizilince B5 gizlenir
+  if (!/<p class="a-kapi-not" data-onay-bos>Şu an onay bekleyen mesaj yok\./.test(h) || !/var b5 = d\.querySelector\('\[data-ekran="onay"\] \[data-onay-bos\]'\); if \(b5\) b5\.hidden = true;/.test(claude)) s.push('örnek kart ile B5 aynı ekranda');
+  // ✗3: hiç gitmeyen gönderim başarı sayılmaz; ekranda "████" yok
+  if (!/if \(!sayi && hatalar\.length\) return \{ durum: 'gonderilemedi'/.test(veri)) s.push('sent 0 + errors başarı sayılıyor');
+  if (/'████ '/.test(onay)) s.push('onay sonucunda «████»');
+  // M6: Reddet önce sorar
+  if (!/function reddet\(p, ornek\) \{\n      if \(ornek\) \{ sec\.giris\(\); return; \}\n      if \(!window\.confirm\(/.test(onay)) s.push('Reddet onay sormadan iptal ediyor');
+  return s;
+}
+test('EK 42 · örnek kipte yasal ek tam · örnek kart varken B5 yok · sent 0 + hata görünür · Reddet sorar', () => {
+  assert.deepEqual(onayEkIz(dosyalar()), []);
+  const u = oku(UYUM);   // satırlar sunucunun yasal ekinde birebir var
+  for (const x of ['s.push("Bu ileti ticari elektronik iletidir.");', 's.push(`Listeden çıkmak için: ${yerTutucu ? RET_YER_TUTUCU : retLinki(compliance, token)}`);', 'export const RET_YER_TUTUCU = "[kişiye özel ret bağlantısı]";', 'export const KONU_ONEKI = "Tanıtım: ";'])
+    assert.ok(u.includes(x), 'sunucuda yok: ' + x);
+});
+test('EK 42 kırmızı: yasal eksiz örnek · başka ret metni · öneksiz konu · B5 gizlenmez · sent 0 başarı · «████» · Reddet sormaz → RET', () => {
+  const t = dosyalar();
+  const R = [
+    { onay: t.onay.replace("metin: ORNEK_TASLAK(ad) + '\\n\\n' + yasalEk(ad)", 'metin: ORNEK_TASLAK(ad)') },
+    { onay: t.onay.replace("'Listeden çıkmak için: ' + RET_YER_TUTUCU", "'Çıkmak için yazın'") },
+    { onay: t.onay.replace('konu: KONU_ONEKI + ad', 'konu: ad') },
+    { claude: t.claude.replace(' if (b5) b5.hidden = true;', '') },
+    { veri: t.veri.replace("if (!sayi && hatalar.length) return { durum: 'gonderilemedi', mesaj: hatalar.join('; ') };", '') },
+    { onay: t.onay.replace("KARAR_YAZI[s.durum] || 'Gönderilemedi: '", "KARAR_YAZI[s.durum] || '████ '") },
+    { onay: t.onay.replace("if (!window.confirm('Bu parti iptal edilsin mi? Mesajlar gönderilmeyecek.')) return;\n", '') },
+  ];
+  for (const [i, d] of R.entries()) {
+    const b = { ...t, ...d };
+    assert.ok(Object.keys(d).some((k) => b[k] !== t[k]), `kırmızı ${i + 1} kurulamadı`);
+    assert.ok(onayEkIz(b).length >= 1, `kırmızı ${i + 1} yakalanmadı`);
+  }
+});
+test('EK 42 · örnek ayrıntıda gönderilecek metnin tamamı: gövde + imza + yer tutuculu ret bağlantısı; konu önekli', () => {
+  const o = onayOrtam({ ornek: true });
+  bul(o.kap, 'data-parti', 'ornek-p1').click();
+  const t = o.kap.textContent;
+  assert.match(t, /15 dakikalık bir görüşme uygun mu\?\n\nÖrnek İşletme\n\nBu ileti ticari elektronik iletidir\.\nListeden çıkmak için: \[kişiye özel ret bağlantısı\]/);
+  assert.match(t, /Tanıtım: Örnek İşletme ile tanışma/);
+  assert.equal((t.match(/\[kişiye özel ret bağlantısı\]/g) || []).length, 3, 'her mesajda bir kez');
+});
+test('EK 42 · sent 0 + errors: "Gönderilemedi: sebep", parti listede kalır, "Tamam" yok · kısmi gönderim sayı + sebep · M6 Reddet sorusuna hayır → iptal 0', async () => {
+  const p = [{ id: 'b-1', kanal: 'posta', saat: '10:00', parmak: 'pz1', mesajlar: [{ id: 'm-1', kime: 'Örnek Kurum', tur: '', ilce: '', konu: 'Tanışma', metin: 'Merhaba', neden: '' }] }];
+  const o = onayOrtam({ ornek: false, partiler: p, onaylaCevap: { durum: 'gonderilemedi', mesaj: 'İYS kapısı kapalı — sebep' } });
+  bul(o.kap, 'data-parti', 'b-1').click(); bul(o.kap, 'data-parti-gonder', 'b-1').click(); await bekle(); await bekle(); await bekle();
+  assert.match(o.kap.textContent, /Gönderilemedi: İYS kapısı kapalı — sebep/);
+  assert.doesNotMatch(o.kap.textContent, /Tamam|████/);
+  assert.ok(bul(o.kap, 'data-parti-detay', 'b-1'), 'parti ekrandan düştü');
+  assert.equal(o.cagri.filter((x) => x[0] === 'oku').length, 0, 'başarısız gönderimde yeniden okuma (listeden düşürme) yok');
+  const k = onayOrtam({ ornek: false, partiler: p, onaylaCevap: { durum: 'gonderildi', sayi: 1, hatalar: ['bir adres kapalı'] } });
+  bul(k.kap, 'data-parti', 'b-1').click(); bul(k.kap, 'data-parti-gonder', 'b-1').click(); await bekle(); await bekle(); await bekle();
+  assert.match(k.kap.textContent, /Tamam\. 1 mesaj gönderildi\. Gönderilemedi: bir adres kapalı/);
+  // M6: confirm hayır → partiReddet çağrılmaz
+  const hayir = (() => { const cagri = [], window = { confirm: () => false };
+    const document = { createElement: ogeYap, createTextNode: (m) => ({ textContent: m, children: [], attrs: {} }) };
+    vm.runInContext(oku(ONAY), vm.createContext({ window, document, Promise, String }));
+    const K = { partiReddet: (id) => { cagri.push(['reddet', id]); return Promise.resolve(); }, partiOku: () => Promise.resolve([]) };
+    const kap = ogeYap('div'); window.RC_KABUK_ONAY.Onay(kap, { ornek: false, partiler: p, giris() {}, K }); return { kap, cagri }; })();
+  bul(hayir.kap, 'data-parti', 'b-1').click(); dugmeBul(hayir.kap, 'Reddet').click(); await bekle();
+  assert.deepEqual(hayir.cagri, [], 'onay sorusuna hayır denince iptal edildi');
+});
+test('EK 42 (sahte sunucu): approve-batch sent 0 + errors → gonderilemedi + sebep; kısmi → gonderildi + hatalar; eksi sayı (kuyruk) sayılmaz', async () => {
+  const a = ortam(); a.durum.onay = { batches: [{ batch_id: 'b-1', channel: 'email', sent: 0, errors: ['İYS kapısı kapalı — sebep'] }] };
+  const ka = await a.R.yukle();
+  assert.deepEqual(J(await a.R.partiOnayla(ka.parti[0].id, ka.parti[0].parmak)), { durum: 'gonderilemedi', mesaj: 'İYS kapısı kapalı — sebep' });
+  const b = ortam(); b.durum.onay = { batches: [{ batch_id: 'b-1', sent: 2, errors: ['bir adres kapalı'] }, { batch_id: 'b-2', sent: -1, errors: [] }] };
+  const kb = await b.R.yukle();
+  assert.deepEqual(J(await b.R.partiOnayla(kb.parti[0].id, kb.parti[0].parmak)), { durum: 'gonderildi', sayi: 2, test: false, hatalar: ['bir adres kapalı'] });
+});
