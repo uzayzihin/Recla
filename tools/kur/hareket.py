@@ -2600,10 +2600,10 @@ def sina():
     kümenin dışındaki her değer KAPIDA durur. YEŞİL: gerçek kayıt + git (n8n yoksa atlanır) kapıdan geçer."""
     import tempfile, shutil
     kok = pathlib.Path(tempfile.mkdtemp(prefix="hareket-sina-"))
-    SIR = {"musteri": "Kırlangıç Nakliyat", "slug": "kirlangic", "eposta": "ali.veli@kirlangic-nakliyat.com.tr",
+    SIR = {"musteri": "Kırlangıç Nakliyat", "slug": "kirlangic", "eposta": "ali.veli@kirlangic-nakliyat.example",
            "jeton": "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8", "yol": "/Users/ali/Documents/$/gizli.txt",
            "dal": "fiyat-kirlangic-ozel", "sha": "9f3c2a1b7e6d5c4b3a291807f6e5d4c3b2a19081", "telefon": "0532 111 22 33",
-           "akis": "Recla - Kırlangıç Özel Akış (ali.veli@kirlangic-nakliyat.com.tr)", "gorev": "ÖZ-DENETİM Kırlangıç Nakliyat için"}
+           "akis": "Recla - Kırlangıç Özel Akış (ali.veli@kirlangic-nakliyat.example)", "gorev": "ÖZ-DENETİM Kırlangıç Nakliyat için"}
     try:
         R = kok / "Robotlar"
         d1 = R / "organizasyon" / "kayit" / ("20260924-101500-pr77-" + SIR["slug"]); d1.mkdir(parents=True)
@@ -2791,7 +2791,7 @@ KONUSMA_KIRMIZI = [   # (beklenen sebep, özet): her biri süzgeçte KALMALI; se
     ("kisi", "Karar verici Hanife Hanım onay yazısını bekliyor."),
     ("kisi", "Toplantıda Kırlangıç Nakliyat için yeni plan konuşuldu."),
     ("kisi", "Genel müdür toplantıda onay verdi ve süreç başladı."),
-    ("eposta", "Rapor ali.veli@kirlangic-nakliyat.com.tr adresine iletildi."),
+    ("eposta", "Rapor ali.veli@kirlangic-nakliyat.example adresine iletildi."),
     ("eposta", "Başlıktaki @ işareti sayfadan kaldırıldı."),                # tek başına @: veritabanı CHECK'i reddeder
     ("telefon", "Müşteri 0532 111 22 33 numarasından geri arandı."),
     ("adres", "Sonuç https://ornek.com.tr/rapor sayfasında yayında."),
@@ -3166,7 +3166,7 @@ def sina_sinif(kok):
     YOL = "/Users/ali/Documents/$/gizli.txt"
     us1 = {"input_tokens": 10, "output_tokens": 100, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 50}
     satirlar += [
-        u(400, "Kırlangıç Nakliyat için mail at ali.veli@kirlangic-nakliyat.com.tr, dosya " + YOL, "human"),
+        u(400, "Kırlangıç Nakliyat için mail at ali.veli@kirlangic-nakliyat.example, dosya " + YOL, "human"),
         u(399, "[Cross-session] Nermin Hanım'ın notu", "peer"),
         u(398, "<task-notification>ajan bitti</task-notification>", "task-notification"),
         {"type": "attachment", "timestamp": utc(397), "uuid": "q1", "attachment": {"type": "queued_command", "prompt": "0532 111 22 33 ara",
@@ -3262,7 +3262,7 @@ def sina_sinif(kok):
     gg = lambda s, x="": gh.get(("depo", "-", G, s, x), 0)
     assert (gg("H6", "pr_acildi"), gg("H5", "pr_birlesti"), gg("H14", "pr_kapandi"), gg("H10", "pr_yorum"), gg("H5", "push"),
             gg("H6", "dal"), gg("H14", "dal_silindi"), gg("H5"), gg("H6"), gg("H14")) == (3, 1, 1, 2, 2, 1, 1, 3, 4, 2), gh
-    ak = [{"id": "W1", "name": "Recla - Kırlangıç Özel Akış (ali.veli@kirlangic-nakliyat.com.tr)", "updatedAt": utc(100), "createdAt": "2026-08-01T00:00:00Z"},
+    ak = [{"id": "W1", "name": "Recla - Kırlangıç Özel Akış (ali.veli@kirlangic-nakliyat.example)", "updatedAt": utc(100), "createdAt": "2026-08-01T00:00:00Z"},
           {"id": "W2", "name": "Recla - Robot Hareketi (toplayıcı → robot_hareket, webhook)"}, {"id": "W3", "name": "Deneme [SINAMA 27 Eyl]"}]
     ca = [{"workflowId": "W1", "status": "success", "mode": "webhook", "startedAt": utc(50)},
           {"workflowId": "W1", "status": "error", "mode": "trigger", "startedAt": utc(55)},

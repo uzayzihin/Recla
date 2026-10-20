@@ -19,7 +19,7 @@ import urllib.request
 
 KOK = "https://supervise.com.tr"
 CIKTI = pathlib.Path(__file__).resolve().parent / "pilot-panel"
-UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+UA = "ReclaBot/1.0 (+https://recla.app/robots)"
 
 
 def al(url, bas=False):

@@ -145,9 +145,9 @@ lead'i gunceller (yeni=false). Canlida ilk formdan sonra asagidaki 4 kontrol yap
 
 | # | Kontrol | Beklenen |
 |---|---|---|
-| 1 | `curl -X POST https://n8n.recla.app/webhook/teshis-formu -H 'content-type: application/json' -H 'x-recla-teshis-key: …' -d '{"ad":"Test","telefon":"0532 111 22 33","isletme":"Test Klima","eposta":"","iys_eposta":false,"dil":"tr"}'` | `{"ok":true,"lead_id":…,"yeni":true}` |
-| 2 | `select contact_name, phone, status, source, raw->'form' from leads where source='teshis_formu' order by created_at desc limit 1` | telefon `+905321112233`, status `replied` |
-| 3 | `select channel, state, source from iys_consents where address in ('+905321112233')` | `call · opt_in · manual` |
+| 1 | `curl -X POST https://n8n.recla.app/webhook/teshis-formu -H 'content-type: application/json' -H 'x-recla-teshis-key: …' -d '{"ad":"Test","telefon":"0532 000 00 00","isletme":"Test Klima","eposta":"","iys_eposta":false,"dil":"tr"}'` | `{"ok":true,"lead_id":…,"yeni":true}` |
+| 2 | `select contact_name, phone, status, source, raw->'form' from leads where source='teshis_formu' order by created_at desc limit 1` | telefon `+905320000000`, status `replied` |
+| 3 | `select channel, state, source from iys_consents where address in ('+905320000000')` | `call · opt_in · manual` |
 | 4 | Ayni curl bir daha | `yeni:false`, leads'te ikinci satir YOK |
 | 5 | hello@recla.app gelen kutusu | "Teşhis isteği: Test Klima · 5 dk sayacı başladı" |
 | 6 | E-postali gonderim → `messages` (kind notice, status queued→sent/blocked) + gelen kutuda "Bilgilendirme: Test Klima için teşhis saatin" ve alt bilgide **calisan** ret linki (eYc0AuQE arizasi) | |
