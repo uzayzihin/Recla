@@ -4,18 +4,17 @@
 //       (assets/app-oturum.js · RC_OTURUM.kapi): girişsiz ziyaretçi ilk boyamadan önce gerçek uygulamanın giriş ekranına (/app/uygulama#/connect) gider;
 //       prototipin doğrudan adresi /app'e döner. (Önce: /app → app/uygulama/index.html; kurucu örnek kabuğu girişsize açıktı, §AS.)
 //   2 · /app'e sunulan dosyada iş ortağı adı (CryptoHighway) · iç kimlik (KPnYjr42) · ders sayısı (müfredat) 0; kurucu adı yalnız ayarlar
-//       ekranındaki imza örneğinde (placeholder, girişli); "MONEY IN engine" kurucu bekliyor KB17
+//       ekranındaki imza örneğinde (placeholder, girişli); "MONEY IN engine" 0 (yeni kabukta üst çubuk yok, KB17 kapandı)
 //   3 · logo iç kimliği kalır (şef 12 Eki · kullanıcı 3 Eki tek logo kararı)
 //   4 · Recla Beyni katmanı veri okunamazsa ekrana hata kodu ("kayıt okunamadı (404)") basmaz; hata konsola (console.warn) gider
 // Girişsiz görünüm 390 px yerel tarayıcıda ölçüldü (plan-anlik/20261012-KA22-PR/gorsel/AS-*). Girişli görüntü ████ (gerçek giriş gerekir).
 //   node --test test/app-girissiz.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { kurucuAyikla } from './_kurucu-bekliyor.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
@@ -24,14 +23,18 @@ const ONCE = '067d902d';   // §AS öncesi dal ucu (kırmızı örnek)
 const ORNEKLI = '7b17ef55'; // #162 ucu: kabuk kurucunun örnek verisini taşıyordu (kırmızı örnek)
 const KAPI = /<script src="\/assets\/app-oturum\.js"><\/script><script>RC_OTURUM\.kapi\((\{ornek: true\})?\);<\/script>/;   // /app: örnek kip (KİKS §EB)
 
-export const KARDES = ['runkeyboard', 'moduller', 'hesaplar', 'mentor', 'ekip'];
+export const KARDES = ['uygulama', 'runkeyboard', 'moduller', 'hesaplar', 'mentor', 'ekip'];
 export function yonlendirme(vercel) {
   const v = JSON.parse(vercel), s = [];
   const rw = (v.rewrites || []).find((r) => r.source === '/app');
   if (!rw || rw.destination !== '/app/index.html') s.push(`/app → ${rw && rw.destination} (girişli kabuk değil)`);
   if (!(v.redirects || []).some((r) => r.source === '/app/index.html' && r.destination === '/app')) s.push('/app/index.html (kurucu prototipi) doğrudan sunuluyor');
-  // DKS §AT → app/kabuk-gercek: beş kardeş sayfa kendi oturum kapısını taşır (girişsiz → giriş ekranı); yayın rotası test/app-yayin-rota
-  for (const ad of KARDES) if (!kapiVar(oku(`app/${ad}/index.html`))) s.push(`/app/${ad} oturum kapısı yok`);
+  // KİKS §EO · §EQ: tek /app. Eski kardeş yüzeyler arşivde; adresleri kalıcı (308) yönlendirmeyle /app'e döner, depoda sunulan dosyaları yok.
+  const yon = (v.redirects || []);
+  for (const ad of KARDES) {
+    if (!yon.some((r) => r.source === `/app/${ad}` && r.permanent === true && /^\/app(#|$)/.test(r.destination))) s.push(`/app/${ad} kalıcı yönlendirme yok`);
+    if (vercel === oku('vercel.json') && existsSync(path.join(KOK, `app/${ad}`))) s.push(`/app/${ad} dosyası hâlâ sunuluyor`);
+  }
   return { s, hedef: rw && rw.destination.replace(/^\//, '') };
 }
 
@@ -64,9 +67,9 @@ test('1 · /app → kabuk; kabuğun başında oturum kapısı (girişsiz → nö
   assert.deepEqual(kapiIz(oku(y.hedef)), []);
 });
 
-test('2 · /app\'e sunulan dosyada iş ortağı adı · iç kimlik · ders sayısı · hata kodu 0; kurucu adı yalnız imza örneğinde; MONEY IN KB17', () => {
+test('2 · /app\'e sunulan dosyada iş ortağı adı · iç kimlik · ders sayısı · hata kodu · MONEY IN engine 0; kurucu adı yalnız imza örneğinde', () => {
   const { hedef } = yonlendirme(oku('vercel.json'));
-  assert.deepEqual(kurucuAyikla('KB17', girissizIz(oku(hedef), hedef)), []);
+  assert.deepEqual(girissizIz(oku(hedef), hedef), []);
 });
 
 // 3 · logodaki "KPnYjr42" KALIR (şef 12 Eki: kullanıcının 3 Eki tek logo kararının parçası, §AP emsali; test/app-v2.test.mjs:77-81).
@@ -80,7 +83,8 @@ test('kırmızı: §AS öncesi hâl yakalanır (yönlendirme prototipe · protot
   const v = eski(ONCE, 'vercel.json');
   if (v == null) { t.skip('git geçmişi yok'); return; }
   assert.ok(yonlendirme(v).s.length >= 1);                                   // §AS öncesi: prototip adresi doğrudan sunuluyordu
-  assert.deepEqual(yonlendirme(eski(ORNEKLI, 'vercel.json')).s, ['/app → /app/uygulama/index.html (girişli kabuk değil)']);
+  assert.equal(yonlendirme(eski(ORNEKLI, 'vercel.json')).s[0], '/app → /app/uygulama/index.html (girişli kabuk değil)');
+  assert.ok(yonlendirme(eski(ORNEKLI, 'vercel.json')).s.some((x) => /runkeyboard kalıcı yönlendirme yok/.test(x)), 'ikinci /app yüzeyi yakalanmadı');
   const k0 = eski(ORNEKLI, 'app/index.html');
   assert.ok(kapiIz(k0).length === 1, 'kapısız eski kabuk yakalanmadı');
   const p = girissizIz(k0, 'app/index.html').join(' | ');

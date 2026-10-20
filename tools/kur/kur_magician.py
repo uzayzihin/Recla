@@ -581,7 +581,7 @@ def sol_grup(logo_boy=32):
 # kullanıcı 8 Eki 02:5x "ya da r yazmasın burası ileride pcssoft.org un sitesi olacak çünkü": üst çubukta logonun yanında yazı YOK
 # (önceki "R" ve "Recla" kalktı); yalnız logo, anthropic işaret yerinde; bağın adı aria-label="Recla"
 # anthropic.com mobil birebir (kullanıcı 8 Eki 02:2x · şef): solda yalnız logo + ad; alt yazı ve /app ≡ yok — /app'e geçiş sağ menüde "Log in to Claude" yuvasında
-GIRIS_DUGME = '<a class="m-dugme m-dugme-kil m-giris" href="/m/app"><span>Giriş</span><small>recla.app/app</small></a>'
+GIRIS_DUGME = '<a class="m-dugme m-dugme-kil m-giris" href="/app"><span>Giriş</span><small>recla.app/app</small></a>'
 # ≡ = anthropic /news düğmesinin kendi çizimi (WebKit 8 Eki: svg 24×24 viewBox 40, dolgulu path, alt çizgi kısa)
 HABER_MENU_SVG = ('<svg class="h-simge-ac" width="24" height="24" viewBox="0 0 40 40" aria-hidden="true"><path d="M18.75 28C19.1641 28.0002 19.5 28.3359 19.5 28.75C19.4999 29.1641 19.164 29.4998 18.75 29.5H7.91699C7.50281 29.5 7.16705 29.1642 7.16699 28.75C7.16699 28.3358 7.50278 28 7.91699 28H18.75ZM32.084 19.25C32.4979 19.2504 32.834 19.586 32.834 20C32.8339 20.4139 32.4979 20.7496 32.084 20.75H7.91699C7.50281 20.75 7.16705 20.4142 7.16699 20C7.16699 19.5858 7.50278 19.25 7.91699 19.25H32.084ZM32.084 10.5C32.4979 10.5004 32.834 10.836 32.834 11.25C32.8339 11.6639 32.4979 11.9996 32.084 12H7.91699C7.50282 12 7.16706 11.6642 7.16699 11.25C7.16699 10.8358 7.50278 10.5 7.91699 10.5H32.084Z" fill="currentColor"/></svg>'
                   '<svg class="h-simge-kapa" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>')
@@ -1235,10 +1235,10 @@ def govde_kunye(h, hedef, alt_html=None):   # alt_html: sayımda canlı tarafa a
 
 
 # kullanıcı kararı (8 Eki 08:4x · şef): teşhis ücretsiz ama önce /app üyeliği → sitede teşhise giden HER bağ (düğmeler + metin içi bağlar;
-# şef "teşhis tek kapıdan") K7 akışı /m/app?teshis=1'e (sondaki "/" yok: trailingSlash:false yönlendirmesi olmasın). Bağ metni aynı.
+# şef "teşhis tek kapıdan") K7 akışı /app?teshis=1'e (sondaki "/" yok: trailingSlash:false yönlendirmesi olmasın). Bağ metni aynı.
 # /m/teshis sayfası şimdilik kalır (içerik kaybı 0).
 # DKS §AX1 (13 Eki 2026, K81·3 · plan :2910 "hesap istenmez"): 8 Eki "önce üyelik" kararı DKS K81·3 ile ezildi → teşhise giden her bağ
-# /teshis opt-in formuna (hesapsız; form /api/teshis → n8n). /m/app?teshis=1 akışının "Google ile devam et" adımı gerçek oturum açmıyordu.
+# /teshis opt-in formuna (hesapsız; form /api/teshis → n8n). /app?teshis=1 akışının "Google ile devam et" adımı gerçek oturum açmıyordu.
 TESHIS_HEDEF = "/teshis"
 # #6 (kullanıcı onayı 8 Eki "karar ve onerilerin iyi devam et · uzmanlari dinlicez" · SM kalem 6.1-6.2 · XJUqWH34 "credible proxies"):
 # ana sayfa hero altına anonim "önce" örneği (sayılar /m/calisan ölçümüyle birebir) + onaylı düğme; Recla Beyni SİLİNMEZ, bir bölüm aşağı iner.
@@ -1377,7 +1377,7 @@ def misyon_metin(h):
     return h[:m.start()] + yeni + h[m.end():]
 
 
-# #5 /m/yatirimci yapısı (şef fişi + kullanıcı onayları 8 Eki · SM kalem 5.1-5.10 · Y5 tablosu · şef: taşınanlar şimdilik /m/sss, /m/app'e
+# #5 /m/yatirimci yapısı (şef fişi + kullanıcı onayları 8 Eki · SM kalem 5.1-5.10 · Y5 tablosu · şef: taşınanlar şimdilik /m/sss, /app'e
 # içerik yok · kullanıcı "kaldir o zaman yaris olmasin": telefon iki yerden de kalkar). Silinen bölüm 0: işletme sahibine konuşan bölümler
 # /m/sss'ye TAŞINIR (kur_magician.main, sınanır); kalkanlar yalnız istek öğeleri (SONUC'ta birebir).
 YATIRIMCI_TASI_H2 = ["Tek proje nasıl seçilir, nasıl kurulur?", "Otuz günün sonunda hangi sayı değişmiş olmalı?",
@@ -1571,7 +1571,7 @@ def onayli_metin(h, hedef):
 
 # kullanıcı onayı (8 Eki ~11:0x, birebir: "iyi, \"İşletme profilini aç, ücretsiz teşhisi başlat\" olur." · şef fişi · kaynak
 # plan-anlik/20261008-SM-DUGME-TAKVIM-SONUC.md:25): bugün metni "On beş dakikalık ücretsiz teşhisi al" olan BİRİNCİL teşhis düğmeleri
-# (a.m-dugme / a.pill, hedef /m/app?teshis=1) yeni metne. Öteki teşhis bağları ve gövde metinleri DEĞİŞMEZ (copy 0). TR sözlük değeri
+# (a.m-dugme / a.pill, hedef /app?teshis=1) yeni metne. Öteki teşhis bağları ve gövde metinleri DEĞİŞMEZ (copy 0). TR sözlük değeri
 # de yeni metin (anahtar yalnız bu düğmelerde kullanılıyorsa; değilse DUR). EN değeri yazılmaz, eski kalır (kayıtta).
 DUGME_ESKI = "On beş dakikalık ücretsiz teşhisi al"
 DUGME_YENI = "Ücretsiz teşhisi başlat"   # DKS §AX-düzeltme (13 Eki): A3 değil, hesapsız formun düğmesi · DKS §AX3 (13 Eki): §Y düzeltildi, main'in onaylı A3 metni (8 Eki metni "İşletme profilini aç, …" düştü)
@@ -1657,7 +1657,7 @@ VAAT_KALKAN = [
 SOZLUK_VAAT = [("; cevap yoksa aynı gün bir hatırlatma, sonra biter.", "."), (" Cevap yoksa aynı gün bir hatırlatma, sonra biter.", ""),
                ("; if there's no answer, one reminder the same day, then it stops.", "."),
                (" If there's no answer, one reminder the same day, then it stops.", "")]
-# şef 8 Eki: /m/iletisim tablo satırı bir adres gösteriyor → yazı gittiği yerin adı (hedef /m/app?teshis=1, canlıda /app)
+# şef 8 Eki: /m/iletisim tablo satırı bir adres gösteriyor → yazı gittiği yerin adı (hedef /app?teshis=1, canlıda /app)
 ADRES_ESLE = [("m/iletisim/index.html", ">recla.app/teshis<", ">recla.app/app<", None, None)]
 
 
@@ -1758,7 +1758,7 @@ def vaat_kaldir(h, hedef):
 
 
 # şef fişi #4 · sohbet balonu KALIR (kullanıcı 28 Eyl "sağ altta Recla Asistan Robotu Chat bot vardı o olacak"), "henüz kurulmadı" paneli
-# kalkar: balon tek kapıya (/m/app?teshis=1) giden bağ olur; panel + betiği basılmaz; sayfada tek balon (vaka sayfasında 2 kopya vardı).
+# kalkar: balon tek kapıya (/app?teshis=1) giden bağ olur; panel + betiği basılmaz; sayfada tek balon (vaka sayfasında 2 kopya vardı).
 # Ekran okuyucu adı onaylı düğme metni (eski "asistanıyla konuş" artık yanlış olurdu; yeni metin değil). Görünüm ve 4,8 sn gecikme aynı.
 SOHBET_BTN = re.compile(r'<button type="button" class="sohbet-dugmesi" id="sohbet-dugmesi" data-sohbet[^>]*>(.*?)</button>', re.S)
 
@@ -1778,7 +1778,7 @@ def sohbet_tek_kapi(h):
 
 def dugme_metin_sayim(h):
     """içerik sayımında canlı tarafa aynı onaylı değişiklik: pill / m-dugme bağlarında eski teşhis düğme metni → onaylı metin (canlıda hedef
-    /#teshis-formu, prototipte /m/app?teshis=1 olduğu için hedefe bakılmaz)."""
+    /#teshis-formu, prototipte /app?teshis=1 olduğu için hedefe bakılmaz)."""
     def deg(m):
         sinif = re.search(r'class="([^"]*)"', m.group(1))
         duz = re.fullmatch(r'<a href="[^"]*">', m.group(1)) and "<" not in m.group(2)
@@ -1924,7 +1924,7 @@ def olcum_etiket(h, hedef):
 # şef fişi #10 (SEO işçisi local_f092efdc · plan-anlik/20261008-SEO-ISKELET/seo.json sürüm 2 → tools/kur/seo/seo.json kopyası): title (tekil ≤60) ·
 # meta description (≤155, sayfanın kendi söylediği) · og:title/og:description (= title/meta) · 9 sayfada H1 = ilk görünür h2 yükseltilir (yeni metin
 # 0). Görünüm aynı: h1'e o h2'nin WebKit'te ölçülen hesaplanmış stili satır içi (tools/kur/seo/h1_stil.json; mobil = masaüstü ölçüldü).
-# canonical + hreflang uygulanır (şef 8 Eki); robots ÖNİZLEMEDE uygulanmaz (noindex kalır). /m/app head'i elle (dosya K7'nin), h1 7→1 K7'de.
+# canonical + hreflang uygulanır (şef 8 Eki); robots ÖNİZLEMEDE uygulanmaz (noindex kalır). /app head'i elle (dosya K7'nin), h1 7→1 K7'de.
 _SEO = None
 
 

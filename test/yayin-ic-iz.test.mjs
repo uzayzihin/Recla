@@ -15,7 +15,7 @@ import { kurucuAyikla } from './_kurucu-bekliyor.mjs';   // KA22 · DKS §AN3
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const KOK = process.env.TEK_KOK || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DISARI = /^(tools|test|docs|n8n|n8n-workflows|supabase|infra|outputs|wa-worker|geo\/system-builder|\.github|\.git|node_modules|palet|pb)(\/|$)/;   // B31: api/ dağıtılıyor, taranır · B34: /karsilastirma yayında, taranır · palet/ pb/ .vercelignore'da (tek-son)
+const DISARI = /^(tools|test|docs|n8n|n8n-workflows|supabase|infra|outputs|wa-worker|geo\/system-builder|\.github|\.git|node_modules|palet|pb|_arsiv)(\/|$)/;   // B31: api/ dağıtılıyor, taranır · B34: /karsilastirma yayında, taranır · palet/ pb/ .vercelignore'da (tek-son)
 const UZANTI = /\.(html|js|css|json|xml|txt|webmanifest)$/;
 
 function yayin() {
@@ -265,13 +265,13 @@ test('B61 · kırmızı: "ders" geçen görünür metin, nitelik ve sözlük yak
 
 // B63 (hafıza kuralı: "kampüs/kurs adı da pazarlama cümlesine girmez"): görünür metinde kampüs adı 0. Kapsam: yayın HTML'inin betik/stil/yorum
 //   dışı metni + görünür nitelik (title · aria-label · alt · placeholder · content · data-tr · data-en · data-tr-title · data-en-title) +
-//   TR/EN sözlükleri + Kaynak İzi balonunun ad sözlüğü (RC_KIMLIK değerleri) + /app kaynak etiketi (ders: "…") + /app/runkeyboard adım adları.
+//   TR/EN sözlükleri + Kaynak İzi balonunun ad sözlüğü (RC_KIMLIK değerleri) + /app kaynak etiketi (ders: "…") (/app/runkeyboard adım adları KİKS §EO ile arşivde; veri.json yayında yok).
 //   Kaynak İzi çipi "<kimlik> · <başlık>" biçiminde kalır. Ayrık dal: zincir/. Alıntı (span.m-ham · <q> · <blockquote>) sayılmaz.
 //   İstisna (açıkça listeli): ölçülmüş rakip listesindeki firma adı "AI Automation Agency" (vaka/recla-geo). Üretim katmanı tools/kur/kur_kampus.py.
 const KAMPUS_AYRI = /^app\/uygulama\//;   // e-zincir-menu birleşti: zincir de taranır · tek tam: canlı uygulama kopyası, S4 'select system' alan adları (03-ANAYASA.md:12)
 const KAMPUS_DIS_AD = ['AI Automation Agency'];
 const KAMPUS = /(?<![A-Za-zÇĞİÖŞÜçğıöşü])(?:Strategic Marketing|AI Automation|Business Mastery|Profit Systems|Crypto Altcoins|Trading Campus|Self Improvement|Health (?:&amp;|&|and) Fitness|Social Media|Crypto Investing|AI Creative|Ecommerce)(?![A-Za-zÇĞİÖŞÜçğıöşü])/g;
-export function kampusSay(dosyalar = [...yayin().filter((r) => r.endsWith('.html') && !KAMPUS_AYRI.test(r)), 'app/runkeyboard/veri.json'], oku = (r) => readFileSync(path.join(KOK, k22Yeni(r)), 'utf8')) {
+export function kampusSay(dosyalar = yayin().filter((r) => r.endsWith('.html') && !KAMPUS_AYRI.test(r)), oku = (r) => readFileSync(path.join(KOK, k22Yeni(r)), 'utf8')) {
   const out = [];
   for (const r of dosyalar) {
     let s = oku(r);

@@ -1,7 +1,7 @@
 // /app?teshis=1 → teşhis ekranı (fix/app-teshis-link · şef e4f37a21 fişi 13 Eki; kullanıcı: "/app'te teşhis linki doğrudan teşhis ekranını açsın").
-// Teşhis ekranı /m/app'tedir (assets/magician-app.js git("teshis"), ilk karede teşhis: plan-anlik/20261013-APP-TESHIS/ilk-kare.js).
+// Teşhis ekranı /app'tedir (assets/magician-app.js git("teshis"), ilk karede teşhis: plan-anlik/20261013-APP-TESHIS/ilk-kare.js).
 // Ölçülenler (kabuğun <head> betikleri sahte tarayıcıda koşturulur):
-//   1 · girişli + ?teshis=1 → ilk boyamadan önce /m/app?teshis=1 (sorgu korunur → olcum.js giris() "site"), gövde gizli; teşhis akışının
+//   1 · girişli + ?teshis=1 → ilk boyamadan önce /app?teshis=1 (sorgu korunur → olcum.js giris() "site"), gövde gizli; teşhis akışının
 //       "Google ile devam et" üye adımı (magician-app rc-akis-uye, sekme deposu) girişli kişiye ikinci kez sorulmaz → akış formdan başlar
 //   2 · girişsiz + ?teshis=1 → giriş ekranı; dönüş işareti /app?teshis=1 (gerçek uygulama girişten sonra buraya yollar → 1)
 //   3 · girişli, teshis yok → yönlenme 0 (kabuk açılır) · teshis=10 gibi benzer sorgu tetiklemez
@@ -38,10 +38,10 @@ export function basKos(html, oturumJs, { arama, girisli }) {
 
 const SIMDI = () => [oku('app/index.html'), oku('assets/app-oturum.js')];
 
-test('1 · girişli + ?teshis=1 → ilk boyamadan önce /m/app?teshis=1 (sorgu korunur), gövde gizli', () => {
+test('1 · girişli + ?teshis=1 → ilk boyamadan önce /app?teshis=1 (sorgu korunur), gövde gizli', () => {
   const [h, o] = SIMDI();
-  assert.deepEqual(basKos(h, o, { arama: '?teshis=1', girisli: true }), { git: ['/m/app?teshis=1'], durum: ['yok'], don: null, uye: '1' });
-  assert.deepEqual(basKos(h, o, { arama: '?dil=en&teshis=1', girisli: true }).git, ['/m/app?dil=en&teshis=1']);
+  assert.deepEqual(basKos(h, o, { arama: '?teshis=1', girisli: true }), { git: ['/app?teshis=1'], durum: ['yok'], don: null, uye: '1' });
+  assert.deepEqual(basKos(h, o, { arama: '?dil=en&teshis=1', girisli: true }).git, ['/app?dil=en&teshis=1']);
 });
 
 test('2 · girişsiz + ?teshis=1 → giriş ekranı, dönüş işareti teşhis niyetini taşır', () => {

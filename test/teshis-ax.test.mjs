@@ -1,13 +1,13 @@
 // DKS §AX + §AY-ek (13 Eki 2026): teşhis CTA'ları /teshis opt-in formuna · düğme metni "Ücretsiz teşhisi başlat" (DKS §AX-düzeltme) · /teshis formu GERÇEKTEN gönderir
 // (#162'den beri canlı form talebi /api/teshis'e hiç göndermiyordu: _js/403ca9916e.js fetch kilidi + olcum-donusum yakalayıcısı) ·
 // formda web sitesi adresi + "Sitem yok" · m/app'in sahte "Google ile devam et" teşhis adımı yok.
-//   1 · kök sayfalarda /m/app?teshis=1 ve "İşletme profilini aç, ücretsiz teşhisi başlat" 0 (ka22_teshis --say)
+//   1 · kök sayfalarda /app?teshis=1 ve "İşletme profilini aç, ücretsiz teşhisi başlat" 0 (ka22_teshis --say)
 //   2 · /teshis formu: site alanı (ad `web`/`website` DEĞİL: bal küpü) + "Sitem yok"; yüklenen betik prototip-form.js'in yorumsuz kopyası,
 //       /api/teshis'e gönderir, kilit yok; olcum-donusum formu yakalamaz
 //   3 · gönderim betiği tarayıcısız koşturulur: başarıda /api/teshis gövdesi site alanlarını taşır ve teşekkür sayfasına geçer;
 //       502'de teşekkür YOK, hata yazılır
 //   4 · /api/teshis → n8n Kapı düğümü (akış dosyasının kendi kodu): site_adresi ham kayda (raw) iner
-//   5 · m/app: teşhis ekranında "Google ile devam et" yok, /teshis bağı var
+//   5 · /app (eski /m/app): teşhis ekranında "Google ile devam et" yok, /teshis bağı var
 //   6 · KIRMIZI: main 1fbcfdaf'in /teshis betiği /api/teshis'i reddeder ve 3'teki koşturmada sunucuya istek 0 iken teşekkür sayfasına geçer
 //   node --test test/teshis-ax.test.mjs
 import { test } from 'node:test';
@@ -106,11 +106,11 @@ test('4 · /api/teshis → n8n Kapı düğümü: site_adresi ham kayda iner', as
   assert.match(oku('n8n-workflows/teshis-formu.json'), /'Web sitesi: ' \+/, 'operatör bildiriminde site satırı yok');
 });
 
-test('5 · m/app: teşhis ekranında sahte Google adımı yok, /teshis bağı var', () => {
-  const h = oku('m/app/index.html');
+test('5 · /app: teşhis ekranında sahte Google adımı yok, /teshis bağı var', () => {
+  const h = oku('app/index.html');   // KİKS §EO: /m/app kabuğu artık tek /app
   const i = h.indexOf('data-ekran="teshis"'), ekran = h.slice(i, h.indexOf('</section>', i));
   assert.ok(!ekran.includes('Google ile devam et') && !ekran.includes('data-akis-uye'), 'teşhis ekranında Google adımı');
-  assert.ok(ekran.includes('href="/teshis">Ücretsiz teşhisi başlat</a>'));
+  assert.ok(ekran.includes('href="/teshis">Teşhisi başlat</a>'));   // KİKS §ES3 · §EA1: girişsiz /app'te "ücretsiz" yok
   assert.ok(!/el\("button", "a-koyu-dugme a-kapi-dugme", "Google ile devam et"\)/.test(oku('assets/magician-app.js')));
 });
 

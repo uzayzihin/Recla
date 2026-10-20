@@ -473,7 +473,7 @@ def dosya_suz(rel, metin, etk):
         return None
     dogrula(rel, y)
     return y
-KAPSAM_DISI = KH.YAYIN_DISI + (YAYIN, "app/")
+KAPSAM_DISI = KH.YAYIN_DISI + (YAYIN, "app/", "_arsiv/")   # §EN2: _arsiv/ bütünüyle yayın dışı (.vercelignore); yalnız _arsiv/old/ değil
 BLOK_BAS = "# KAMU SÜZGECİ · otomatik (tools/kur/kamu_suzgec.py --uygula; elle düzenleme yok) · ham kaynak yayına gitmez, _yayin/ kopyası gider"
 BLOK_SON = "# /KAMU SÜZGECİ"
 B63 = re.compile(r'<code class="k"((?:\s+id="k-[^"]*")?)>\s*([A-Za-z0-9]{4,40}) · [^<]+</code>')

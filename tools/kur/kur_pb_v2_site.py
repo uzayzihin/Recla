@@ -60,7 +60,8 @@ def adlar():
 #   /mentor (alt: /zincir/<site>/mentor) · /satin-al · /teshis/takip · /app/runkeyboard Giriş'in altında. Kısa ad = başlığın ilk parçası.
 # K10 (fabrika kararı 4 Eki, plan-anlik/20261004-FABRIKA-KARARLARI-K-U.md; R085 fKqscbp8 "When in doubt, delete it."): okuru eyleme
 #   götürmeyen sayfa yayından çekilir. Dosya kalır (silme yok): menü · alt bilgi · sitemap'ten çıkar + noindex (kur_onarim1 K10).
-YAYINDAN_CEKILEN = frozenset({'/karsilastirma', '/robots/olcum/log', '/satin-al', '/mentor', '/app/mentor'})
+YAYINDAN_CEKILEN = frozenset({'/karsilastirma', '/robots/olcum/log', '/satin-al', '/mentor', '/app/mentor',
+                              '/app/runkeyboard', '/app/uygulama', '/app/moduller', '/app/hesaplar', '/app/ekip', '/m/app'})   # KİKS §EQ1: tek /app
 MENU_EN = {"/zincir": "Chain", "/mentor": "Mentor", "/satin-al": "Buy", "/teshis/takip": "After the form", "/app/runkeyboard": "The Run Keyboard",
            "/zincir/pcssoft": "PCSsoft", "/zincir/cryptohighway": "CryptoHighway", "/zincir/uzayzihin": "uzayzihin",
            "/zincir/cryptohighway/mentor": "Where CryptoHighway stands"}
@@ -289,7 +290,7 @@ def tam_tara(kok=None, ek=None):
     bagli = set()
     for p in sorted(kok.rglob("*.html")):
         r = p.relative_to(kok).as_posix()
-        if r.startswith(("tools/", "node_modules/", ".git/", "docs/", "outputs/", "test/")):
+        if r.startswith(("tools/", "node_modules/", ".git/", "docs/", "outputs/", "test/", "_arsiv/")):
             continue
         h = oku(r)
         govde = _ETIKET.sub(" ", h)
@@ -333,7 +334,7 @@ def blok():
 def sayfalar():
     for p in sorted(K.rglob('*.html')):
         r = p.relative_to(K).as_posix()
-        if r in HARIC or r.startswith(('tools/', 'node_modules/', '.git/', 'old/', 'zincir/')):   # KA22 · DKS §AO3: old/ (site haritası dışı arşiv) ve zincir/ (ayrık dal, kendi bloğu) basılmaz
+        if r in HARIC or r.startswith(('tools/', 'node_modules/', '.git/', 'old/', 'zincir/', '_arsiv/')):   # _arsiv: KİKS §EO ile emekli yüzeyler, yayında yok   # KA22 · DKS §AO3: old/ (site haritası dışı arşiv) ve zincir/ (ayrık dal, kendi bloğu) basılmaz
             continue
         s = p.read_text()
         if s.count(SON) == 1:

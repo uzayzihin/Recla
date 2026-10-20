@@ -15,7 +15,7 @@ import { TUZ_YOK } from './_tuz.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
-const DISI = /^(?:tools|test|docs|outputs|infra|n8n|n8n-workflows|supabase|wa-worker|geo\/system-builder|palet|pb|_arsiv\/old|\.github|node_modules|_yayin|app)\//;
+const DISI = /^(?:tools|test|docs|outputs|infra|n8n|n8n-workflows|supabase|wa-worker|geo\/system-builder|palet|pb|_arsiv|\.github|node_modules|_yayin|app)\//;   // _arsiv/ bütünüyle yayın dışı (§EN2; EK 46: _arsiv/app-20261019)
 const BLOK = /# KAMU SÜZGECİ · otomatik[^\n]*\n([\s\S]*?)# \/KAMU SÜZGECİ/;
 const gizli = () => new Set((oku('.vercelignore').match(BLOK) || ['', ''])[1].split('\n').map((x) => x.trim().replace(/^\//, '')).filter(Boolean));
 const yayinKopya = (d = '_yayin', uz = '.htm') => existsSync(path.join(KOK, d)) ? readdirSync(path.join(KOK, d)).flatMap((x) => {
@@ -109,10 +109,13 @@ test('EK 12 · betik sözlükleri (boşluk-esnek) ve app-hizmet kopyası: 7+ kel
   const kopya = [...yayinKopya(), ...yayinKopya('_yayin', '.js.kamu')];
   const html = kopya.reduce((n, f) => n + sozlukIng(oku(f)), 0);
   assert.equal(html, 0, 'sözlükte alıntı');
-  const j = JSON.parse(oku('_yayin/assets/app-hizmet.json.kamu'));
-  const kaynak = Object.values(j.robot_kartlari).flatMap((r) => r.kaynak || []);
-  assert.ok(kaynak.length > 50);
-  assert.deepEqual(kaynak.filter((k) => !ETIKET.test(k.alinti) || k.ad !== 'Kaynak İzi' || !/^kz[0-9a-f]{8}$/.test(k.kimlik) || 'satir' in k).slice(0, 3), []);
+  // app-hizmet: kopya varsa kopya, yoksa sunulan dosya (EK 46: #220'nin kendi süzgeci kaynak[] → kaynak_sayisi; kamu süzgecine iş kalmadı, kopya yok)
+  const ap = existsSync(path.join(KOK, '_yayin/assets/app-hizmet.json.kamu')) ? '_yayin/assets/app-hizmet.json.kamu' : 'assets/app-hizmet.json';
+  const j = JSON.parse(oku(ap)), rk = Object.values(j.robot_kartlari);
+  const kaynak = rk.flatMap((r) => r.kaynak || []);
+  if (kaynak.length) assert.deepEqual(kaynak.filter((k) => !ETIKET.test(k.alinti) || k.ad !== 'Kaynak İzi' || !/^kz[0-9a-f]{8}$/.test(k.kimlik) || 'satir' in k).slice(0, 3), []);
+  else assert.ok(rk.reduce((n, r) => n + (r.kaynak_sayisi || 0), 0) > 50, 'dayanak sayısı');
+  assert.equal(sozlukIng(oku(ap)), 0, 'app-hizmet: 7+ kelimelik İngilizce dizi');
   const t = execFileSync('git', ['ls-tree', '-r', '--name-only', '00924c5f', '_yayin'], { cwd: KOK, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean);
   const taban = t.reduce((n, f) => n + sozlukIng(execFileSync('git', ['show', `00924c5f:${f}`], { cwd: KOK, encoding: 'utf8' })), 0);
   assert.ok(taban >= 150, `kırmızı: taban ${taban}`);

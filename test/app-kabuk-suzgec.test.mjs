@@ -2,6 +2,8 @@
 // Yasak: iç adlar (§CH3: aday · prototip · ulaşım · ödev · büyütme · yol bulma · upsell) · "lead" · "segment" · fiyat deseni (§BV1c) · "ürün" (§DX2).
 // Kavramın kamu adı "müşteri" (§EC1). Anlamı değişen ya da karşılığı olmayan yerler SM yazım sürecindedir (§DX): SM_BEKLIYOR'da gerekçesiyle durur;
 // listede olmayan her yeni geçiş RET. Kırmızı örnek: «Adaylar» RET · «Müşteriler» GEÇER.
+// Yeni claude.ai kabuğu (KİKS §EO · §FF): süzgeç birebir; eski kabuğun SM bekleyenleri ve eski "ilk adım" testi (EC3) eski kabukla birlikte
+// arşivde (test/_arsiv/app-kabuk-suzgec-eski-kabuk.test.mjs, koşulmaz). Yeni kabukta bekleyen 0: her geçiş RET.
 //   node --test test/app-kabuk-suzgec.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,28 +22,7 @@ const GIZLI = [/<style[^>]*>[\s\S]*?<\/style>/g, /<script type="application\/ld\
   /<meta name="keywords"[^>]*>/g, /class(?:Name)?="[^"]*"/g, /(?:src|href|srcset|srcSet)="[^"]*"/g, /fetch\("[^"]*"/g];
 
 // SM §DX bekleyenler (değişmez): bağlam alt dizesi → gerekçe. Her biri kaynakta birebir bulunmalı.
-export const SM_BEKLIYOR = [
-  ['<h1>Recla sana <em>aday bulur</em>', 'h1: anlam değişir'],
-  ['<h1>Adayını bulur, mesajını yazar', 'h1: anlam değişir'],
-  ['"Kazanıldı": "İş ortağın olmuş aday"', 'huni etiketi: "iş ortağın olmuş müşteri" çelişir'],
-  ['"Aiming leads"', 'İngilizce durum etiketi'],
-  ['"Hedef segment netleştiriliyor"', 'segment: karşılığı yok'],
-  ['segment uyumu', 'segment: karşılığı yok'],
-  ['lead update', 'araç eylemi adı (İngilizce)'],
-  [', segment ${m.tur', 'Recla bağlam öneki: segment alanı'],
-  ['Görsel at: ürün fotoğrafımı analiz et', 'iş ortağının ürünü: karşılığı yok'],
-  ['Ürün/menü/fiyat seviyesi', 'iş ortağının ürünü (araştırma istemi): karşılığı yok'],
-  ['"Prototip: akış ve renk"', 'yalnız çerçeve/karşılaştırma kipinde görünen ayar'],
-  ['satiraKaydir("Prototip: akış ve renk")', 'aynı ayarın kaydırma çağrısı'],
-  ['eli bağlı Gmail. PCS Yazılım ürünü." />', 'paylaşım açıklaması (og): Y1 metni SM sürecinde (#203 Y1-B3)'],
-  ['"Örn: Aylık 4.500₺ / Tek seferlik 25.000₺"', 'iş ortağının kendi fiyat örneği (satış DNA formu yer tutucusu), Recla fiyatı değil'],
-  ['para: "Aylık paket · işletme başına 1.500 ₺"', 'karşılama iş fikri: iş ortağının teklif fiyatı'],
-  ['para: "Ayda 12 gönderi · 4.000 ₺"', 'karşılama iş fikri: iş ortağının teklif fiyatı'],
-  ['para: "Kurulum 5.000 ₺ + aylık abonelik 500 ₺"', 'karşılama iş fikri: iş ortağının teklif fiyatı'],
-  ['para: "4 oturumluk paket · 2.400 ₺"', 'karşılama iş fikri: iş ortağının teklif fiyatı'],
-  ['para: "Kurulum 3.000 ₺ + aylık 750 ₺"', 'karşılama iş fikri: iş ortağının teklif fiyatı'],
-  ['[["0", "0 ₺"], ["1000", "1.000 ₺ altı"]', 'karşılama bütçe seçeneği: iş ortağının reklam bütçesi'],
-];
+export const SM_BEKLIYOR = [];
 // KOD/VERİ (görünür değil): satır başı → atlanır
 const KOD_SATIR = ['const F5_KURAL = ', '  const foundLeads = '];
 
@@ -90,32 +71,21 @@ test('EC2 · SM bekleyen listesi güncel: her girdi kaynakta birebir var ve en a
 });
 
 test('EC2 kırmızı: «Adaylar» RET · «Müşteriler» GEÇER · lead / segment / ürün / fiyat / prototip eklenince RET', () => {
-  const h = oku(SAYFA), kok = (x) => kabukSuz(h.replace('<span>Müşteriler</span>', `<span>${x}</span>`)).ret.length;
-  assert.ok(h.includes('<span>Müşteriler</span>'));
+  const capa = '<span class="a-satir-ad">Müşteriler</span>';
+  const h = oku(SAYFA), kok = (x) => kabukSuz(h.replace(capa, `<span class="a-satir-ad">${x}</span>`)).ret.length;
+  assert.ok(h.includes(capa));
   assert.equal(kok('Müşteriler'), 0);
   for (const x of ['Adaylar', 'Lead ara', 'Yeni segment', 'Ürün kataloğu', 'Ayda 1.500 ₺', 'Prototip', 'Ulaşım', 'Upsell', 'yol bulma']) assert.ok(kok(x) >= 1, `${x} yakalanmadı`);
   // denetçi #202: cümle sonu noktalamasıyla biten terim (mutant 11/11)
   const NOKTALI = ['aday.', 'lead?', 'Hangi lead?', 'en sıcak lead.', 'segment,', 'ürün:', 'aday)', 'lead!', '«aday»', 'lead (yeni)', 'Prototip.'];
   assert.equal(NOKTALI.length, 11);
   for (const x of NOKTALI) assert.ok(kok(x) >= 1, `${x} yakalanmadı`);
-  assert.ok(kabukSuz(h.replace('Recla\'dan müşteri iste', 'Recla\'dan aday iste')).ret.length >= 1, 'aria-label içindeki aday yakalanmadı');
   // denetçi #202 r2: virgüllü liste · parantez · dizge içi liste · büyük harfle başlayan "nokta + sözcük" metindir (mutant 9/9)
   for (const x of ['Sohbet, aday, sistem', '(aday)', '<p>Bugün: müşteri, lead, mesaj</p>', 'lead.Sayılarla', 'lead', 'Hangi aday?', 'lead = yeni']) assert.ok(kok(x) >= 1, `${x} yakalanmadı`);
-  const yer = 'placeholder="Sohbet, müşteri, sistem, ekran"', istem = '{cmd: "/musteri", label: "Müşteri ara", prompt: "Müşteri bul"}';
-  assert.ok(h.includes(yer) && h.includes(istem));
-  assert.ok(kabukSuz(h.replace(yer, 'placeholder="Sohbet, aday, sistem, ekran"')).ret.length >= 1, 'yer tutucu virgüllü liste yakalanmadı');
-  assert.ok(kabukSuz(h.replace(istem, istem.replace('prompt: "Müşteri bul"', 'prompt: "Sıcak müşteri, lead, takip"'))).ret.length >= 1, 'istem dizgesindeki liste yakalanmadı');
-  assert.ok(kabukSuz(h.replace('Recla\'dan müşteri iste', 'Yeni aday, hemen')).ret.length >= 1, 'aria-label virgüllü aday yakalanmadı');
+  // yeni kabukta yer tutucu ve öznitelik içi metin de görünür sayılır
+  const yer = 'placeholder="İşini yaz, müşteriyi Recla bulsun"';
+  assert.ok(h.includes(yer));
+  assert.ok(kabukSuz(h.replace(yer, 'placeholder="İşini yaz, aday bulsun"')).ret.length >= 1, 'yer tutucudaki aday yakalanmadı');
   // kod adları yanlış alarm vermez
   assert.equal(kabukSuz('<script>const lead = 1; x.lead; adayGuncelle(); f(lead, 2); y = {aday: 1}; z("ekle-aday"); lead.id; lead(1); leads[0]; m?.lead?.ad</script>').ret.length, 0);
-});
-
-test('EC3 · ilk adım komutu segment/lead istemez; nişanı Recla alır, adım yalnız başlatır', () => {
-  const h = oku(SAYFA);
-  assert.equal((h.match(/segmentinde \d+ yeni/g) || []).length, 0);
-  assert.equal((h.match(/\[SEGMENT\]/g) || []).length, 0);
-  assert.match(h, /const adimlar = \[\["Kime mesaj gideceğini bul", \(db\.musteri \|\| \[\]\)\.length > 0, \(\) => ui\.yeniSohbet\("Müşteri bul"\)\]/);
-  assert.match(h, /const IPUCU_ILK = "İşini yaz, müşteriyi Recla bulsun";/);
-  assert.match(h, /const E_ODUL = \["Ödülü: ilk mesajların kime gideceği belli",/);
-  assert.match(h, /\{id: "u2", ad: "Mesaj gidecek ilk liste", tamam:/);
 });
