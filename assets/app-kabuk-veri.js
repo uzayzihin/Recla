@@ -95,7 +95,11 @@
           if (!r.ok) return { durum: 'hata', mesaj: j.error || ('HTTP ' + r.status) };
           var b = j.batches || [];
           if (!b.length) return { durum: 'gonderilmedi', mesaj: j.note || '' };
-          return { durum: 'gonderildi', sayi: b.reduce(function (a, x) { return a + (x.sent_count || x.sent || 0); }, 0), test: !!j.sandbox };
+          /* sunucu parti başına { sent, errors } döner (İYS kapısı · kanal bağlı değil …): hiç gitmediyse başarı sayılmaz, sebep taşınır */
+          var hatalar = [].concat.apply([], b.map(function (x) { return x.errors || []; })).map(String);
+          var sayi = b.reduce(function (a, x) { return a + Math.max(0, x.sent_count || x.sent || 0); }, 0);
+          if (!sayi && hatalar.length) return { durum: 'gonderilemedi', mesaj: hatalar.join('; ') };
+          var s = { durum: 'gonderildi', sayi: sayi, test: !!j.sandbox }; if (hatalar.length) s.hatalar = hatalar; return s;
         });
       });
     });
