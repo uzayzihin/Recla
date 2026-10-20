@@ -18,7 +18,7 @@ const ifade = (s, ad) => (s.match(new RegExp('var ' + ad + ' = ([^\\n]*?);\\n'))
 
 export function ayarIz({ h, m, c, veri, eski }) {
   const s = [];
-  if (!/<script src="\/assets\/app-kabuk-ayarlar\.js" defer><\/script>\n<script src="\/assets\/app-kabuk-claude\.js" defer><\/script>/.test(h)) s.push('ayarlar betiği kabukta yok');
+  if (!/<script src="\/assets\/app-kabuk-ayarlar\.js" defer><\/script>\n(?:<script src="\/assets\/[\w-]+\.js" defer><\/script>\n)*<script src="\/assets\/app-kabuk-claude\.js" defer><\/script>/.test(h)) s.push('ayarlar betiği kabukta yok');
   if (/\/app\/uygulama/.test(h + m + c)) s.push('eski uygulamaya geçiş');
   // gizli değer: kanal okumasında credentials yok; işletme satırı ayıklanır; jeton günlüğe 0; ekran modülü gizli alana dokunmaz
   if (/channels\?select=[^'"]*credentials/.test(veri)) s.push('kanal okumasında credentials istendi');

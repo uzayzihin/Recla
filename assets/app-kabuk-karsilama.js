@@ -1,6 +1,6 @@
 /* /app kabuğu · karşılama (aşama 4): ilk girişte işletme kaydında arama için gereken üç alandan biri eksikse sohbet ekranında
    Recla'nın karşılama cümlesi ve tek ekranlık form (ne satıyorsun · kime · nerede) çıkar. Kaydedince üç alan işletme kaydına yazılır
-   (eski uygulamanın ilk giriş akışı) ve ilk arama komutu yazma kutusuna kurulur: gönderilmez, kullanıcı görüp kendisi gönderir.
+   (eski uygulamanın ilk giriş akışı) ve ilk arama komutu yazma kutusuna kurulur: gönderilmez, kişi görüp kendisi gönderir.
    Bir kez çıkar (bu cihazda kişi başına işaret); alanlar doluysa hiç çıkmaz. Girişsiz örnek kipte çıkmaz. */
 (function () {
   'use strict';

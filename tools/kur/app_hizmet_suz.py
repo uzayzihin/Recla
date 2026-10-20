@@ -25,6 +25,7 @@ import sys
 KOK = pathlib.Path(__file__).resolve().parents[2]
 DOSYA = KOK / "assets/app-hizmet.json"
 OZET = KOK / "tools/kur/kamu-suzgec-ozet.json"
+KATALOG_OZET = KOK / "tools/kur/katalog-suzgec-ozet.json"   # kataloğa özgü liste (kur_katalog_ozet.py; denetçi #220 r5)
 SIL = {"kaynak", "iz_kodlari", "iz", "bedel_kaynak", "kaynak_kimligi", "gorunur_ozet", "gorunur_ozet_en", "kart_en", "en", "alinti_en"}
 ISARET = re.compile(r"\s*\(?⟦[A-Za-z0-9]{8}⟧\)?")
 KIMLIK = re.compile(r"(?<![A-Za-z0-9])(?=[A-Za-z0-9]{8}(?![A-Za-z0-9]))(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*[0-9])[A-Za-z0-9]{8}")
@@ -34,8 +35,47 @@ GENEL = {"seo aeo geo"}
 DOSYA_SATIR = re.compile(r"[\w.-]+\.(?:vtt|srt|txt|md|json|py|js|html)[: ]\d+|\b(?:ASR|vtt|satır):\s?\d+", re.I)
 
 
+_KAMU = None
+
+
+def _kamu():
+    global _KAMU
+    if _KAMU is None:
+        _KAMU = birlesik() or {"baslik": [], "alti": [], "baslik_kelime": []}
+    return _KAMU
+
+
+def karart(s, kamu=None):
+    """Kaynak başlığı ya da 6 kelimelik kaynak alıntısıyla birebir örtüşen kelime dizisi "████" olur (§EN4); kalan metin aynen kalır."""
+    k = kamu or _kamu()
+    ms = list(re.finditer(r"[^\W_]+(?:'[^\W_]+)*", s))
+    w = [m.group(0).lower() for m in ms]
+    isaret = [False] * len(w)
+    alti, baslik = set(k["alti"]), set(k["baslik"])
+    for i in range(len(w) - 5):
+        if ozet(w[i:i + 6]) in alti:
+            isaret[i:i + 6] = [True] * 6
+    for n in k["baslik_kelime"]:
+        for i in range(len(w) - n + 1):
+            p = w[i:i + n]
+            if " ".join(p) not in GENEL and ozet(p) in baslik:
+                isaret[i:i + n] = [True] * n
+    if not any(isaret):
+        return s
+    out, son, i = [], 0, 0
+    while i < len(w):
+        if not isaret[i]:
+            i += 1; continue
+        j = i
+        while j + 1 < len(w) and isaret[j + 1]:
+            j += 1
+        out.append(s[son:ms[i].start()]); out.append("████"); son = ms[j].end(); i = j + 1
+    out.append(s[son:])
+    return "".join(out)
+
+
 def _metin(s):
-    return ISARET.sub("", s)
+    return karart(ISARET.sub("", s))
 
 
 def suz(x, anahtar=None):
@@ -130,12 +170,21 @@ def sorunlar(d, kamu=None):
     return s
 
 
+def birlesik():
+    """§EN5 listesi + katalog listesi: aynı biçim, birleşik küme (başlık · altılı · başlık uzunlukları)."""
+    l = [json.loads(p.read_text(encoding="utf-8")) for p in (OZET, KATALOG_OZET) if p.exists()]
+    if not l:
+        return None
+    return {"baslik": sorted({x for d in l for x in d["baslik"]}), "alti": sorted({x for d in l for x in d["alti"]}),
+            "baslik_kelime": sorted({x for d in l for x in d["baslik_kelime"]})}
+
+
 def main(a):
     ham = DOSYA.read_text(encoding="utf-8")
     d = json.loads(ham)
     y = suz(d)
     y["_meta"] = {}
-    kamu = json.loads(OZET.read_text(encoding="utf-8")) if OZET.exists() else None
+    kamu = birlesik()
     if "--uygula" in a:
         if yaz(y) != ham:
             DOSYA.write_text(yaz(y), encoding="utf-8")
@@ -149,12 +198,20 @@ def main(a):
             h.append("dosya süzülmemiş: python3 tools/kur/app_hizmet_suz.py --uygula")
         h += sorunlar(d, kamu)
         # kırmızı örnekler: süzgeç ve denetim kendini sınar
-        ornek = {"robot_kartlari": {"X": {"kaynak": [{"kimlik": "XWobK9US", "ad": "Money Loves Speed", "satir": 133, "alinti": "You don't build a product, you install a system."}],
-                                          "sira": {"sira": "pazarı seç (⟦iycsZcQC⟧)"}, "kart_en": {"is": "x"}}}}
+        # sentetik kırmızı örnek (ham kaynak metni depoda yok): uydurma başlık ve alıntının özeti geçici listeye eklenir
+        sb, sa = "Sentetik Ders Basligi Ornegi", "bu sentetik cumle yalnizca kapinin kendini sinamasi icindir"
+        global _KAMU
+        _KAMU = dict(_kamu()); _KAMU["baslik"] = list(_KAMU["baslik"]) + [ozet(kelimeler(sb))]
+        _KAMU["alti"] = list(_KAMU["alti"]) + [ozet(kelimeler(sa)[:6])]; _KAMU["baslik_kelime"] = sorted(set(_KAMU["baslik_kelime"]) | {4})
+        ornek = {"robot_kartlari": {"X": {"kaynak": [{"kimlik": "Ab3dEf7h", "ad": sb, "satir": 12, "alinti": sa}],
+                                          "sira": {"sira": "pazarı seç (⟦Ab3dEf7h⟧)"}, "kart_en": {"is": "x"}, "is": "Adımı " + sb + " ile kur; " + sa}}}
         if not sorunlar(ornek):
             h.append("kırmızı örnek yakalanmadı")
-        if sorunlar(suz(ornek)):
-            h.append("süzgeç kırmızı örneği temizlemedi: " + "; ".join(sorunlar(suz(ornek))))
+        if not sorunlar({"a": "Adımı " + sb + " ile kur"}, _KAMU) or not sorunlar({"a": sa}, _KAMU):
+            h.append("sentetik başlık/alıntı serbest metinde yakalanmadı")
+        if sorunlar(suz(ornek), _KAMU):
+            h.append("süzgeç kırmızı örneği temizlemedi: " + "; ".join(sorunlar(suz(ornek), _KAMU)))
+        _KAMU = None
         if suz(suz(ornek)) != suz(ornek):
             h.append("süzgeç eşgüçlü değil")
         if suz(ornek)["robot_kartlari"]["X"].get("kaynak_sayisi") != 1:
