@@ -279,8 +279,22 @@
       var p = c.split(">"), a = p[0] === "insan" ? KAPI_P : dugumBul[p[0]] && dugumBul[p[0]].p, b = lobBul[p[1]] && lobBul[p[1]].merkez;
       if (a && b) hatlar.push({ a: a, b: b, h: p[1] });
     });
+    var C = [], CL = [], CM = [0, 0.05, 0], rc = rnd(20261017);
+    function cNokta(x, y, z, l) { C.push(CM[0] + x, CM[1] + y, CM[2] + z); CL.push(l); }
+    for (var i0 = 0; i0 < 520; i0++) { var u0 = rc() * 2 - 1, p0 = rc() * Math.PI * 2, q0 = Math.sqrt(1 - u0 * u0), r0 = 0.015 * Math.sqrt(rc()); cNokta(q0 * Math.cos(p0) * r0, u0 * r0, q0 * Math.sin(p0) * r0, 19); }
+    for (var e0 = 0; e0 < 5; e0++) { var a0 = e0 / 5 * Math.PI * 2, ex = Math.cos(a0) * 0.027, ey = Math.sin(a0 * 2) * 0.004, ez = Math.sin(a0) * 0.027;
+      for (var j0 = 0; j0 < 60; j0++) { var v0 = rc() * 2 - 1, w0 = rc() * Math.PI * 2, s0 = Math.sqrt(1 - v0 * v0), t0 = 0.0065 * Math.pow(rc(), 0.4); cNokta(ex + s0 * Math.cos(w0) * t0, ey + v0 * t0, ez + s0 * Math.sin(w0) * t0, 20); } }
+    for (var k0 = 0; k0 < 9; k0++) { var b0 = k0 / 9 * Math.PI * 2; for (var m0 = 0; m0 < 10; m0++) { var bb0 = b0 + (m0 / 10) * (Math.PI * 2 / 9); cNokta(Math.cos(bb0) * 0.041, 0, Math.sin(bb0) * 0.041, m0 ? 24 : 23); } }
+    var altinOran0 = Math.PI * (3 - Math.sqrt(5));
+    for (var n0 = 0; n0 < 491; n0++) { var y0 = 1 - (n0 / 490) * 2, rr0 = Math.sqrt(1 - y0 * y0), th0 = altinOran0 * n0; cNokta(Math.cos(th0) * rr0 * 0.063, y0 * 0.063, Math.sin(th0) * rr0 * 0.063, n0 === 0 ? 23 : 21); }
+    var ph0 = (1 + Math.sqrt(5)) / 2, V0 = [[-1, ph0, 0], [1, ph0, 0], [-1, -ph0, 0], [1, -ph0, 0], [0, -1, ph0], [0, 1, ph0], [0, -1, -ph0], [0, 1, -ph0], [ph0, 0, -1], [ph0, 0, 1], [-ph0, 0, -1], [-ph0, 0, 1]];
+    var E0 = [[0, 1], [0, 5], [0, 7], [0, 10], [0, 11], [1, 5], [1, 7], [1, 8], [1, 9], [2, 3], [2, 4], [2, 6], [2, 10], [2, 11], [3, 4], [3, 6], [3, 8], [3, 9], [4, 5], [4, 9], [4, 11], [5, 9], [5, 11], [6, 7], [6, 8], [6, 10], [7, 8], [7, 10], [8, 9], [10, 11]];
+    E0.forEach(function (ed) { var A0 = V0[ed[0]], B0 = V0[ed[1]]; for (var s1 = 0; s1 <= 10; s1++) { var t1 = s1 / 10, x1 = A0[0] + (B0[0] - A0[0]) * t1, y1 = A0[1] + (B0[1] - A0[1]) * t1, z1 = A0[2] + (B0[2] - A0[2]) * t1, l1 = Math.hypot(x1, y1, z1); cNokta(x1 / l1 * 0.082, y1 / l1 * 0.082, z1 / l1 * 0.082, 22); } });
+    for (var s2 = 0; s2 <= 180; s2++) { var t2 = s2 / 180, an2 = t2 * Math.PI * 2 * 2.6; cNokta(Math.cos(an2) * 0.074, -0.05 + t2 * 0.1, Math.sin(an2) * 0.074, 19); }
+    for (var s3 = 0; s3 < 140; s3++) { var an3 = s3 / 140 * Math.PI * 2; cNokta(Math.cos(an3) * 0.069, Math.sin(an3) * 0.069 * Math.sin(0.35), Math.sin(an3) * 0.069 * Math.cos(0.35), 23); }
     return { N: N, P: P, Lob: Lob, R: new Float32Array(R), loblar: loblar, lobBul: lobBul, dugumler: dugumler, dugumBul: dugumBul,
-      olaylar: olaylar, hatlar: hatlar, toplam: toplam, oran: oran, simdi: simdi, KAPI_P: KAPI_P, canliDugum: canliDugum };
+      olaylar: olaylar, hatlar: hatlar, toplam: toplam, oran: oran, simdi: simdi, KAPI_P: KAPI_P, canliDugum: canliDugum,
+      C: new Float32Array(C), CL: new Float32Array(CL), CEKIRDEK: { p: CM, r: 0.085 } };
   }
 
   function egri(a, b, t, out) { // ikinci derece bezier; tepe noktası merkezden dışa
@@ -296,17 +310,20 @@
   // ortak: üç geçiş · (1) beyin+robot noktaları (statik tampon) (2) bağ çizgileri (statik) (3) ışık spriteları (her kare)
   var GLSL_HASH = "uint hs(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;return x;}float hf(uint x){return float(hs(x))/4294967295.0;}";
   var VS_NOKTA = "#version 300 es\nprecision highp float;" + GLSL_HASH +
-    "in vec3 aP;in float aL;uniform mat4 uM;uniform vec4 uPrm;uniform vec4 uLob[19];out vec4 vC;" +
+    "in vec3 aP;in float aL;uniform mat4 uM;uniform vec4 uPrm;uniform vec4 uLob[32];out vec4 vC;" +
     "void main(){uint id=uint(gl_VertexID);float robot=step(0.5,-aL);" +
     "vec3 s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+1e-4)*(1.6+2.4*hf(id+7u));" +
     "float d=hf(id*5u+11u)*.5;float k=clamp((uPrm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);" +
     "vec4 c=uM*vec4(mix(s,aP,k),1.);gl_Position=c;int li=int(max(aL,0.));vec4 L=uLob[li];" +
-    "float g=L.w;float sz=mix(1.7+g*1.0,5.0+uPrm.w*3.0,robot)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,64.);" +
-    "vec3 col=mix(L.rgb,vec3(.204,.78,.349),robot);float a=mix(.4+.22*g,1.,robot);" +
+    "float g=L.w;float cek=step(18.5,aL);float dis=step(24.5,aL);float sz=mix(mix(mix(1.7+g*1.0,5.0+uPrm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,mix(64.,10.,cek));" +
+    "vec3 col=mix(L.rgb,vec3(.204,.78,.349),robot);float a=mix(mix(.4+.22*g,1.,robot),.55+.45*g,cek);" +
     "float sis=clamp(1.-(c.w-uPrm.z)*.45,.25,1.);vC=vec4(col*a*sis*(.6+.4*k),1.);}";
   var FS_NOKTA = "#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r),1.);}";
   var VS_HAT = "#version 300 es\nprecision highp float;in vec4 aP;uniform mat4 uM;out float vA;void main(){gl_Position=uM*vec4(aP.xyz,1.);vA=aP.w;}";
   var FS_HAT = "#version 300 es\nprecision mediump float;in float vA;uniform vec4 uC;out vec4 o;void main(){o=vec4(uC.rgb*vA*uC.a,1.);}";
+  // renkli çizgi hattı: [x,y,z,alpha, r,g,b,a] · çekirdeğin halkaları, Kanca telleri, dış dünyanın kutuları (sahne/cekirdek); S.H2 yoksa çizilmez
+  var VS_HAT2 = "#version 300 es\nprecision highp float;in vec4 aP;in vec4 aC;uniform mat4 uM;out vec4 vC;void main(){gl_Position=uM*vec4(aP.xyz,1.);vC=vec4(aC.rgb*aP.w*aC.a,1.);}";
+  var FS_HAT2 = "#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){o=vC;}";
   var VS_ISIK = "#version 300 es\nprecision highp float;in vec4 aP;in vec4 aC;uniform mat4 uM;uniform vec4 uPrm;out vec4 vC;" +
     "void main(){vec4 c=uM*vec4(aP.xyz,1.);gl_Position=c;gl_PointSize=clamp(aP.w*uPrm.x/c.w,1.,128.);vC=aC;}";
   var FS_ISIK = "#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;float f=exp(-r*4.)+.35*(1.-r);o=vec4(vC.rgb*vC.a*f,1.);}";
@@ -319,11 +336,12 @@
       var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p;
     }
-    var pN = prog(VS_NOKTA, FS_NOKTA), pH = prog(VS_HAT, FS_HAT), pI = prog(VS_ISIK, FS_ISIK);
+    var pN = prog(VS_NOKTA, FS_NOKTA), pH = prog(VS_HAT, FS_HAT), pI = prog(VS_ISIK, FS_ISIK), pH2 = prog(VS_HAT2, FS_HAT2);
     // nokta tamponu: beyin (lob ≥1) + robot (lob = -1)
-    var n = S.N + S.R.length / 3, veri = new Float32Array(n * 4);
+    var nC = S.C ? S.C.length / 3 : 0, n = S.N + S.R.length / 3 + nC, veri = new Float32Array(n * 4);
     for (var i = 0; i < S.N; i++) { veri[i * 4] = S.P[i * 3]; veri[i * 4 + 1] = S.P[i * 3 + 1]; veri[i * 4 + 2] = S.P[i * 3 + 2]; veri[i * 4 + 3] = S.Lob[i]; }
     for (var j = 0; j < S.R.length / 3; j++) { var o = (S.N + j) * 4; veri[o] = S.R[j * 3]; veri[o + 1] = S.R[j * 3 + 1]; veri[o + 2] = S.R[j * 3 + 2]; veri[o + 3] = -1; }
+    for (var q = 0; q < nC; q++) { var oq = (S.N + S.R.length / 3 + q) * 4; veri[oq] = S.C[q * 3]; veri[oq + 1] = S.C[q * 3 + 1]; veri[oq + 2] = S.C[q * 3 + 2]; veri[oq + 3] = S.CL[q]; }
     var vaoN = gl.createVertexArray(); gl.bindVertexArray(vaoN);
     var bN = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bN); gl.bufferData(gl.ARRAY_BUFFER, veri, gl.STATIC_DRAW);
     var lP = gl.getAttribLocation(pN, "aP"), lL = gl.getAttribLocation(pN, "aL");
@@ -332,6 +350,14 @@
     var hat = hatVerisi(S), vaoH = gl.createVertexArray(); gl.bindVertexArray(vaoH);
     var bH = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bH); gl.bufferData(gl.ARRAY_BUFFER, hat, gl.STATIC_DRAW);
     var hP = gl.getAttribLocation(pH, "aP"); gl.enableVertexAttribArray(hP); gl.vertexAttribPointer(hP, 4, gl.FLOAT, false, 16, 0);
+    var h2 = S.H2 && S.H2.length ? S.H2 : null, vaoH2 = null;
+    if (h2) {
+      vaoH2 = gl.createVertexArray(); gl.bindVertexArray(vaoH2);
+      var bH2 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bH2); gl.bufferData(gl.ARRAY_BUFFER, h2, gl.STATIC_DRAW);
+      var h2P = gl.getAttribLocation(pH2, "aP"), h2C = gl.getAttribLocation(pH2, "aC");
+      gl.enableVertexAttribArray(h2P); gl.vertexAttribPointer(h2P, 4, gl.FLOAT, false, 32, 0);
+      gl.enableVertexAttribArray(h2C); gl.vertexAttribPointer(h2C, 4, gl.FLOAT, false, 32, 16);
+    }
     var vaoI = gl.createVertexArray(); gl.bindVertexArray(vaoI);
     var bI = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bI); gl.bufferData(gl.ARRAY_BUFFER, 4096 * 32, gl.DYNAMIC_DRAW);
     var iP = gl.getAttribLocation(pI, "aP"), iC = gl.getAttribLocation(pI, "aC");
@@ -341,7 +367,7 @@
     var u = {
       nM: gl.getUniformLocation(pN, "uM"), nP: gl.getUniformLocation(pN, "uPrm"), nL: gl.getUniformLocation(pN, "uLob"),
       hM: gl.getUniformLocation(pH, "uM"), hC: gl.getUniformLocation(pH, "uC"),
-      iM: gl.getUniformLocation(pI, "uM"), iP: gl.getUniformLocation(pI, "uPrm")
+      iM: gl.getUniformLocation(pI, "uM"), iP: gl.getUniformLocation(pI, "uPrm"), h2M: gl.getUniformLocation(pH2, "uM")
     };
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     return {
@@ -355,6 +381,7 @@
         }
         gl.useProgram(pN); gl.uniformMatrix4fv(u.nM, false, M); gl.uniform4fv(u.nP, prm); gl.uniform4fv(u.nL, lob);
         gl.bindVertexArray(vaoN); gl.drawArrays(gl.POINTS, 0, n);
+        if (vaoH2) { gl.useProgram(pH2); gl.uniformMatrix4fv(u.h2M, false, M); gl.bindVertexArray(vaoH2); gl.drawArrays(gl.LINES, 0, h2.length / 8); }
         if (isikN > 0) {
           gl.useProgram(pI); gl.uniformMatrix4fv(u.iM, false, M); gl.uniform4fv(u.iP, prm);
           gl.bindVertexArray(vaoI); gl.bindBuffer(gl.ARRAY_BUFFER, bI); gl.bufferSubData(gl.ARRAY_BUFFER, 0, isik, 0, isikN * 8);
@@ -366,7 +393,7 @@
   }
 
   var WGSL = [
-    "struct U{m:mat4x4<f32>,prm:vec4<f32>,vp:vec4<f32>,hc:vec4<f32>,lob:array<vec4<f32>,19>};",
+    "struct U{m:mat4x4<f32>,prm:vec4<f32>,vp:vec4<f32>,hc:vec4<f32>,lob:array<vec4<f32>,32>};",
     "@group(0)@binding(0) var<uniform> u:U;",
     "fn hs(xi:u32)->u32{var x=xi;x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;x^=x>>16u;return x;}",
     "fn hf(x:u32)->f32{return f32(hs(x))/4294967295.0;}",
@@ -376,10 +403,10 @@
     " let robot=step(0.5,-a.w);",
     " let s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+vec3(1e-4))*(1.6+2.4*hf(id+7u));",
     " let d=hf(id*5u+11u)*.5;var k=clamp((u.prm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);",
-    " var c=u.m*vec4(mix(s,a.xyz,k),1.);let L=u.lob[u32(max(a.w,0.))];let g=L.w;",
-    " let sz=clamp(mix(1.7+g*1.0,5.0+u.prm.w*3.0,robot)*u.prm.x/c.w,1.,64.);",
+    " var c=u.m*vec4(mix(s,a.xyz,k),1.);let L=u.lob[u32(max(a.w,0.))];let g=L.w;let cek=step(18.5,a.w);let dis=step(24.5,a.w);",
+    " let sz=clamp(mix(mix(mix(1.7+g*1.0,5.0+u.prm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*u.prm.x/c.w,1.,mix(64.,10.,cek));",
     " let q=kose(v);c=vec4(c.xy+q*sz/u.vp.xy*c.w,c.zw);",
-    " let col=mix(L.rgb,vec3(.204,.78,.349),robot);let al=mix(.4+.22*g,1.,robot);let sis=clamp(1.-(c.w-u.prm.z)*.45,.25,1.);",
+    " let col=mix(L.rgb,vec3(.204,.78,.349),robot);let al=mix(mix(.4+.22*g,1.,robot),.55+.45*g,cek);let sis=clamp(1.-(c.w-u.prm.z)*.45,.25,1.);",
     " var o:O;o.p=c;o.c=vec4(col*al*sis*(.6+.4*k),1.);o.q=q;return o;}",
     "@fragment fn fN(i:O)->@location(0) vec4<f32>{let r=dot(i.q,i.q);if(r>1.){discard;}return vec4(i.c.rgb*(1.-r)*(1.-r),1.);}",
     "@vertex fn vI(@builtin(vertex_index) v:u32,@location(0) a:vec4<f32>,@location(1) cc:vec4<f32>)->O{",
@@ -388,7 +415,10 @@
     "@fragment fn fI(i:O)->@location(0) vec4<f32>{let r=dot(i.q,i.q);if(r>1.){discard;}let f=exp(-r*4.)+.35*(1.-r);return vec4(i.c.rgb*i.c.a*f,1.);}",
     "struct OH{@builtin(position) p:vec4<f32>,@location(0) a:f32};",
     "@vertex fn vH(@location(0) a:vec4<f32>)->OH{var o:OH;o.p=u.m*vec4(a.xyz,1.);o.a=a.w;return o;}",
-    "@fragment fn fH(i:OH)->@location(0) vec4<f32>{return vec4(u.hc.rgb*i.a*u.hc.a,1.);}"
+    "@fragment fn fH(i:OH)->@location(0) vec4<f32>{return vec4(u.hc.rgb*i.a*u.hc.a,1.);}",
+    "struct OH2{@builtin(position) p:vec4<f32>,@location(0) c:vec4<f32>};",
+    "@vertex fn vH2(@location(0) a:vec4<f32>,@location(1) cc:vec4<f32>)->OH2{var o:OH2;o.p=u.m*vec4(a.xyz,1.);o.c=vec4(cc.rgb*a.w*cc.a,1.);return o;}",
+    "@fragment fn fH2(i:OH2)->@location(0) vec4<f32>{return i.c;}"
   ].join("\n");
 
   function gpuCizici(tuval, S) {
@@ -411,15 +441,18 @@
         var pN = boru("vN", "fN", [{ arrayStride: 16, stepMode: "instance", attributes: [{ shaderLocation: 0, offset: 0, format: "float32x4" }] }], "triangle-list");
         var pI = boru("vI", "fI", [{ arrayStride: 32, stepMode: "instance", attributes: [{ shaderLocation: 0, offset: 0, format: "float32x4" }, { shaderLocation: 1, offset: 16, format: "float32x4" }] }], "triangle-list");
         var pH = boru("vH", "fH", [{ arrayStride: 16, attributes: [{ shaderLocation: 0, offset: 0, format: "float32x4" }] }], "line-list");
-        var n = S.N + S.R.length / 3, veri = new Float32Array(n * 4);
+        var pH2 = boru("vH2", "fH2", [{ arrayStride: 32, attributes: [{ shaderLocation: 0, offset: 0, format: "float32x4" }, { shaderLocation: 1, offset: 16, format: "float32x4" }] }], "line-list");
+        var nC = S.C ? S.C.length / 3 : 0, n = S.N + S.R.length / 3 + nC, veri = new Float32Array(n * 4);
         for (var i = 0; i < S.N; i++) { veri[i * 4] = S.P[i * 3]; veri[i * 4 + 1] = S.P[i * 3 + 1]; veri[i * 4 + 2] = S.P[i * 3 + 2]; veri[i * 4 + 3] = S.Lob[i]; }
         for (var j = 0; j < S.R.length / 3; j++) { var o = (S.N + j) * 4; veri[o] = S.R[j * 3]; veri[o + 1] = S.R[j * 3 + 1]; veri[o + 2] = S.R[j * 3 + 2]; veri[o + 3] = -1; }
+    for (var q = 0; q < nC; q++) { var oq = (S.N + S.R.length / 3 + q) * 4; veri[oq] = S.C[q * 3]; veri[oq + 1] = S.C[q * 3 + 1]; veri[oq + 2] = S.C[q * 3 + 2]; veri[oq + 3] = S.CL[q]; }
         function tampon(d, k) { var b = dev.createBuffer({ size: Math.max(16, d.byteLength), usage: k | GPUBufferUsage.COPY_DST }); dev.queue.writeBuffer(b, 0, d); return b; }
         var bN = tampon(veri, GPUBufferUsage.VERTEX), hat = hatVerisi(S), bH = tampon(hat, GPUBufferUsage.VERTEX);
+        var h2 = S.H2 && S.H2.length ? S.H2 : null, bH2 = h2 ? tampon(h2, GPUBufferUsage.VERTEX) : null;
         var bI = dev.createBuffer({ size: 4096 * 32, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
-        var uB = dev.createBuffer({ size: 64 + 48 + 19 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+        var uB = dev.createBuffer({ size: 64 + 48 + 32 * 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
         var bg = dev.createBindGroup({ layout: bgl, entries: [{ binding: 0, resource: { buffer: uB } }] });
-        var uV = new Float32Array((64 + 48 + 19 * 16) / 4);
+        var uV = new Float32Array((64 + 48 + 32 * 16) / 4);
         return {
           ad: "WebGPU", nokta: n,
           ciz: function (M, prm, lob, isik, isikN, hatA) {
@@ -431,6 +464,7 @@
             pas.setBindGroup(0, bg);
             if (hatA > 0 && hat.length) { pas.setPipeline(pH); pas.setVertexBuffer(0, bH); pas.draw(hat.length / 4); }
             pas.setPipeline(pN); pas.setVertexBuffer(0, bN); pas.draw(6, n);
+            if (bH2) { pas.setPipeline(pH2); pas.setVertexBuffer(0, bH2); pas.draw(h2.length / 8); }
             if (isikN > 0) { pas.setPipeline(pI); pas.setVertexBuffer(0, bI); pas.draw(6, isikN); }
             pas.end(); dev.queue.submit([enc.finish()]);
           }
@@ -560,6 +594,20 @@
     if (!document.documentElement.classList.contains("gom")) $("#sb-kart-kapat").focus({ preventScroll: true });   // gömülüyken üst sayfanın odağını çalma
   }
   function kartKapat() { $("#sb-kart").hidden = true; kartDugum = null; }
+  var CEKIRDEK_DUGUM = { k: "cekirdek", ad: "Reader Core · Çekirdek", cekirdek: true, nabiz: 0, p: [0, 0.05, 0] };
+  function cekirdekKartAc() {
+    kartDugum = CEKIRDEK_DUGUM;
+    var k = $("#sb-kart"); k.hidden = false;
+    $("#sb-kart-ad").textContent = CEKIRDEK_DUGUM.ad;
+    $("#sb-kart-kosu").textContent = DIL === "en" ? "Recla's rulebook and source memory, at the centre of the brain" : "Recla'nın kural kitabı ve bilgi hafızası; beynin tam ortasında";
+    $("#sb-kart-canli").textContent = DIL === "en"
+      ? "Reader Core Essence (5) · operating rules (9) · 491 Source Trace Modules (one read) · reader ring · hook shell · seal record. Only The Reader writes, only by saying \"Lockrule\"."
+      : "Reader Core Essence (5 madde) · işleyiş kuralları (9) · 491 Kaynak İzi Modülü (1 okundu) · okuyucu halka · Kanca kabuğu · Mühür kaydı. Yalnız The Reader yazar, yalnız \"Lockrule\" diyerek.";
+    $("#sb-kart-kosu-son").textContent = (DIL === "en" ? "Source trace: " : "Kaynak İzi: ") + "doğrulandı · " + (DIL === "en" ? "Today: draft, not installed." : "Bugün: taslak, kurulu değil.");
+    var a = $("#sb-kart-iz"); a.hidden = false; a.href = "/sahne/cekirdek/"; a.querySelector("span").textContent = "/sahne/cekirdek";
+    if (window.__sahneUyan) window.__sahneUyan();
+    if (!document.documentElement.classList.contains("gom")) $("#sb-kart-kapat").focus({ preventScroll: true });
+  }
 
   function motor(tuval, C, S, veri) {
     var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0, boyutOldu = false;
@@ -573,8 +621,9 @@
     // kamera
     var yaw = 1.32, pitch = 0.1, uzak = 3.6, hedefYaw = yaw, hedefPitch = pitch, hedefUzak = uzak;
     var giris = HAREKET_AZ ? 1 : 0, girisSure = 1.6, girisBas = performance.now();
-    var lob = new Float32Array(19 * 4);
+    var lob = new Float32Array(32 * 4);
     S.loblar.forEach(function (l) { var i = sinifNo(l.h), c = RENK[l.h]; lob[i * 4] = c[0]; lob[i * 4 + 1] = c[1]; lob[i * 4 + 2] = c[2]; });
+    [[1, 0.77, 0.24, 1.0], [1, 0.60, 0.0, 1.0], [0.36, 0.62, 1.0, 0.32], [1, 0.27, 0.23, 0.42], [0.62, 0.82, 1.0, 1.0], [1, 0.82, 0.5, 0.85]].forEach(function (c, i) { var o = (19 + i) * 4; lob[o] = c[0]; lob[o + 1] = c[1]; lob[o + 2] = c[2]; lob[o + 3] = c[3]; });
     var parilti = new Float32Array(19), isik = new Float32Array(4096 * 8), M = null;
     // tekrar: son 60 dakika, TEKRAR_SN saniyede; olay zamanı ekranda saatle yazılır
     var olaylar = S.olaylar, oi = 0, tekrarBas = -1, canliKuyruk = [], darbeler = [];
@@ -638,6 +687,7 @@
     function sec(x, y) {
       if (!M) return;
       var r = tuval.getBoundingClientRect(), en = null, enD = 30;
+      if (S.CEKIRDEK) { var c0 = yansit(M, S.CEKIRDEK.p); if (c0[3] > 0) { var csx = r.left + (c0[0] / c0[3] * 0.5 + 0.5) * W, csy = r.top + (1 - (c0[1] / c0[3] * 0.5 + 0.5)) * H; if (Math.hypot(csx - x, csy - y) < 28) { cekirdekKartAc(); return; } } }
       S.dugumler.forEach(function (d) {
         var c = yansit(M, d.p); if (c[3] <= 0) return;
         var sx = r.left + (c[0] / c[3] * 0.5 + 0.5) * W, sy = r.top + (1 - (c[1] / c[3] * 0.5 + 0.5)) * H;
@@ -715,6 +765,10 @@
       var yandi = veri.odul && veri.odul.satir > 0;
       if (yandi) koy(0, 0.05, 0, 90, ALTIN[0], ALTIN[1], ALTIN[2], 0.9);
       else for (var b = 0; b < 24; b++) { var bb = b / 24 * Math.PI * 2; koy(Math.cos(bb) * 0.09, 0.05 + Math.sin(bb) * 0.09, 0, 4, ALTIN[0], ALTIN[1], ALTIN[2], 0.22); }
+      if (S.CEKIRDEK) {
+        var cp = S.CEKIRDEK.p, secC = kartDugum === CEKIRDEK_DUGUM; koy(cp[0], cp[1], cp[2], 24 + (secC ? 14 : 0), 1, 0.9, 0.62, 0.45 + (secC ? 0.3 : 0));
+        var ka = simdi * 0.0009; koy(cp[0] + Math.cos(ka) * 0.069, cp[1] + Math.sin(ka) * 0.069 * Math.sin(0.35), cp[2] + Math.sin(ka) * 0.069 * Math.cos(0.35), 9, 0.62, 0.82, 1, 0.9);
+      }
 
       var asp = W / Math.max(1, H), fov = asp < 0.8 ? 0.95 : 0.7;
       var goz = [Math.sin(yaw) * Math.cos(pitch) * uzak, 0.05 + Math.sin(pitch) * uzak, Math.cos(yaw) * Math.cos(pitch) * uzak];
@@ -774,5 +828,10 @@
     }, 2500);
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
+  // Paylaşılan parçalar: başka sahneler (sahne/cekirdek) aynı biçim formülünü, veri yükleyicisini ve çizicileri kullanır; kopya yok
+  window.ReclaBeyin = { al: al, rnd: rnd, RENK: RENK, SINIF: SINIF, YESIL: YESIL, ALTIN: ALTIN, KOK: KOK, DIL: DIL, HAREKET_AZ: HAREKET_AZ,
+    beyinNoktasi: beyinNoktasi, sahneKur: sahneKur, gl2Cizici: gl2Cizici, gpuCizici: gpuCizici, hatVerisi: hatVerisi,
+    perspektif: perspektif, bak: bak, carp: carp, yansit: yansit, egri: egri, sayi: sayi, sinifNo: sinifNo, tarih: tarih, once: once, LOB_SAYISI: 32 };
+  // beyin sayfası: tuvali varsa kendi başlar; başka sayfa yalnız parçaları alır
+  if (document.getElementById("sb-tuval")) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla(); }
 })();
