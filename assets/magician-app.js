@@ -201,7 +201,7 @@
   var KAMPUS = { SM: "Strategic Marketing", AA: "AI Automation" };
   var BOS_CANLI = "Girişten sonra bu ekran kendi verinle dolar. Sahte örnek göstermiyoruz.";
   var US = "uzman söylemiyor";
-  // durum çipleri (bDTiubjH): canlı /app robot hâli sözlüğünde karşılığı olan Türkçe (RECLA_STATUS_LABEL tool: "Çalışıyor"); karşılığı yoksa kaynak sözü kalır
+  // durum çipleri: canlı /app robot hâli sözlüğünde karşılığı olan Türkçe (RECLA_STATUS_LABEL tool: "Çalışıyor"); karşılığı yoksa kaynak sözü kalır
   var DURUM_TR = { "in progress": "Çalışıyor", "in review": "Onayında", "blocked": "Takıldı", "done": "Bitti" };
   var DURUM_HAP = { "in progress": "a-hap-calisiyor", "in review": "a-hap-onay", "done": "a-hap-bitti" };
   function durumCip(x) { return el("span", "a-cip" + (DURUM_HAP[x] ? " " + DURUM_HAP[x] : ""), (!en() && DURUM_TR[x]) || x); }   // EN: kaynak sözü birebir

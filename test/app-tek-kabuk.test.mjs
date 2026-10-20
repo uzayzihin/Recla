@@ -5,7 +5,7 @@
 //   EO5-2 · girişsiz kabukta kurucu verisi ve görünür kimlik 0 (ad · iş ortağı · iç kimlik · kaynak kimliği · e-posta)
 //   EQ5-1 · ikinci /app yüzeyi yok: app/ altında yayına giden dosya yalnız kabuk + Focus sayfaları; m/app · pb yok; eski adresler
 //           kalıcı yönlendirmede (rota benzetimi test/app-yayin-rota); depoda yayına giden bağlarda eski adres 0
-//   EQ5-2 · kamu sayfalarında "The Run Keyboard" menü/bağ 0 (robot kadrosu metni ayrı: aşağıdaki IZINLI)
+//   EQ5-2 · yayındaki her dosyada "The Run Keyboard" 0 (old/ · _dil dahil); kalan içerik gerekçeli açık listede (RK_IZINLI)
 //   EB    · girişsiz örnek kip: kapı sayfayı açık bırakır (yönlendirme yok); yazma kutusu ve "Google ile devam et" girişi açar
 //   EH    · aşama 1: girişli yazma kutusu claude-proxy /chat ucuna gider (sahte proxy, gerçek dosyalar sanal ortamda); sınır mesajı
 //           sunucunun message_user'ı; istemci gönderim/onay ucu çağırmaz
@@ -72,7 +72,7 @@ test('EO5-2 · girişsiz kabukta kurucu verisi · iş ortağı adı · iç/kayna
 // bağ = adres taşıyan öznitelik ya da JSON alanı (href · src · action · content · "url"/"href"/"start_url"); koddaki yol karşılaştırması bağ değildir
 const ESKI_YOL = /(?:\b(?:href|src|action|content)\s*=\s*|"(?:url|href|start_url)"\s*:\s*)["'](?:https:\/\/recla\.app)?\/(?:m\/app|app\/(?:uygulama|runkeyboard|moduller|hesaplar|mentor|ekip)|pb)(?=["'#?/])/;
 // yayına giden metin dosyaları (.vercelignore'un düşürdükleri dışı); yönlendirme kaynağı ve yayın listesi araçları sayılmaz
-const YAYIN_DISI = /^(?:_arsiv\/|old\/|tools\/|test\/|docs\/|Bilinc\/|design_handoff|outputs\/|node_modules\/|\.github\/|supabase\/|n8n)|^vercel\.json$|\.md$/;
+const YAYIN_DISI = /^(?:_arsiv\/|tools\/|test\/|docs\/|Bilinc\/|design_handoff|outputs\/|node_modules\/|\.github\/|supabase\/|n8n)|^vercel\.json$|\.md$/;
 export function ikinciYuzey(dosyalar, okuF = oku) {
   const s = [];
   for (const f of dosyalar) {
@@ -88,7 +88,8 @@ export function ikinciYuzey(dosyalar, okuF = oku) {
 }
 
 test('EQ5-1 · ikinci /app yüzeyi yok: app/ altında yalnız kabuk + Focus; m/app · pb yok; yayına giden dosyalarda eski /app bağı 0', () => {
-  assert.deepEqual(ikinciYuzey(izli()), []);
+  const yayin = new Set(yayinDosyalari());
+  assert.deepEqual(ikinciYuzey(izli().filter((f) => yayin.has(f) || /^(?:app|m\/app|pb)\//.test(f))), []);   // yayın kümesi (.vercelignore dışı, old/ dahil)
   for (const d of ['app/uygulama', 'app/runkeyboard', 'app/moduller', 'app/hesaplar', 'app/mentor', 'app/ekip', 'm/app', 'pb']) assert.ok(!existsSync(path.join(KOK, d)), d);
   // silme yok: hepsi arşivde
   for (const d of ['_arsiv/app-20261019/uygulama/index.html', '_arsiv/app-20261019/runkeyboard', '_arsiv/app-20261019/pb', '_arsiv/m-app-20261019/index.html']) assert.ok(existsSync(path.join(KOK, d)), d);
@@ -100,18 +101,38 @@ test('EQ5-1 · ikinci /app yüzeyi yok: app/ altında yalnız kabuk + Focus; m/a
     ['ikinci /app dosyası: app/uygulama/index.html', 'ikinci /app dosyası: m/app/index.html', 'robots/a.html: eski /app bağı 1', 'b.html: eski /app bağı 1', 'c.html: eski /app bağı 1']);
 });
 
-// ── EQ5-2 ──
-// İzinli (menü/bağ değil, içerik): /robots/kadro "The Reader · The Run Keyboard" rol metni (kullanıcının kanonik kimlik anlatımı) ve sözlükleri,
-// /robots/araclar-listesi geçmiş görev adları. Sahibi robots; kamudan kalkması ayrı karar (bu PR'ın SONUC'unda raporlandı).
-const IZINLI = /^(?:robots\/kadro\/|robots\/araclar-listesi\/|_dil\/)/;
-test('EQ5-2 · kamu sayfalarında "The Run Keyboard" menü/bağ 0', () => {
+// ── EQ5-2 ── (denetçi #220 ✗1, 20 Eki: old/ ve _dil önizlemede 200 döner → kapsam = .vercelignore'un düşürmediği HER izlenen dosya)
+// Kalan içerik (menü/bağ değil) yalnız açık dosya listesiyle, her biri gerekçeli; liste boşaldıkça kırmızı "liste bayat" uyarır.
+//   · /robots/kadro rol metni "The Reader · The Run Keyboard" + sözlükleri ve /robots/araclar-listesi görev adları: robots üreticilerinin
+//     çıktısı, metin kararı bekliyor (kanonik ad, hafıza the-reader-true-mind 15 Eki; copy SM sürecinden) — şefe raporlandı
+//   · old/robots.html · old/robots/kadro: /robots kopyası, §EI3 · §EM3 ile PR #206 (EK 14) arşive + 308 taşıyor (çift taşıma çakışırdı)
+//   · robots/hareket/gun/*.json: geçmiş hareket günlüğü (log everything; kayıt değiştirilmez)
+export const RK_IZINLI = {
+  'robots/kadro/index.html': 'rol metni · karar bekliyor', 'robots/araclar-listesi/index.html': 'görev adları · karar bekliyor',
+  '_dil/0847618a4c.js': '/robots/sss sözlüğü (kadro metni)', '_dil/0c44bf1207.js': '/robots sözlüğü', '_dil/3bc1b20cb4.js': '/robots/kadro sözlüğü',
+  '_dil/4abf69d4db.js': '/robots/araclar sözlüğü', '_dil/6d26b224ab.js': '/robots/sistemler sözlüğü', '_dil/bca7a33fcb.js': '/robots/kayitlar sözlüğü',
+  'old/robots.html': '#206 EK 14 taşır', 'old/robots/kadro/index.html': '#206 EK 14 kapsamı',
+  'robots/hareket/gun/20260927.json': 'günlük', 'robots/hareket/gun/20260928.json': 'günlük',
+};
+export function yayinDosyalari() {
+  const dusen = new Set(execSync(`git -C "${KOK}" ls-files -ci --exclude-from="${path.join(KOK, '.vercelignore')}"`).toString().split('\n').filter(Boolean));
+  return izli().filter((f) => !dusen.has(f) && !/^(?:tools|test)\//.test(f) && /\.(html|htm|js|json|txt|xml|webmanifest|svg|css)$/.test(f));
+}
+export function runKeyboard(dosyalar, okuF = oku) {
   const kalan = [];
-  for (const f of izli()) {
-    if (YAYIN_DISI.test(f) || IZINLI.test(f) || !/\.(html|js)$/.test(f)) continue;
-    const n = (oku(f).match(/Run Keyboard/g) || []).length; if (n) kalan.push(`${f}: ${n}`);
-  }
-  assert.deepEqual(kalan, []);
+  for (const f of dosyalar) { let t; try { t = okuF(f); } catch { continue; } const n = (t.match(/Run Keyboard/gi) || []).length; if (n) kalan.push(f); }
+  return kalan;
+}
+test('EQ5-2 · yayındaki her dosyada "The Run Keyboard" 0 (old/ · _dil dahil); kalan yalnız gerekçeli açık liste', () => {
+  const yayin = yayinDosyalari();
+  assert.ok(yayin.some((f) => f.startsWith('old/')) && yayin.some((f) => f.startsWith('_dil/')), 'old/ ve _dil kapsamda olmalı');
+  const kalan = runKeyboard(yayin);
+  assert.deepEqual(kalan.filter((f) => !RK_IZINLI[f]), [], 'listede olmayan yayın dosyası');
+  assert.deepEqual(Object.keys(RK_IZINLI).filter((f) => !kalan.includes(f)), [], 'liste bayat: temizlenen dosyayı listeden çıkar');
   assert.ok(!/runkeyboard|Run Keyboard/.test(oku('tools/kur/kur_pb_v2_site.py').match(/MENU_EK\s*=[\s\S]*?\n\n/)?.[0] || ''), 'menü kaynağı');
+  // kırmızı: old/ sayfasına menü bağı geri gelirse ya da yeni bir _dil sözlüğü taşırsa
+  const sahte = { 'old/x.html': '<a href="/robots/hareket"><span>The Run Keyboard</span></a>', '_dil/aaaaaaaaaa.js': '{"k2":"THE RUN KEYBOARD"}', 'a.html': '<p>temiz</p>' };
+  assert.deepEqual(runKeyboard(Object.keys(sahte), (f) => sahte[f]), ['old/x.html', '_dil/aaaaaaaaaa.js']);
 });
 
 // ── EB · girişsiz örnek kip (sanal ortam: gerçek app-oturum.js) ──
@@ -321,4 +342,30 @@ test('EQ5-3 kırmızı · emekli kapısı okumadan önce (Bilinç\'siz kopyada d
   const bozuk = eski.replace("if __name__ == '__main__':\n    a = sys.argv[1:]\n", "if __name__ == '__main__':\n    a = sys.argv[1:]\n    kampus = json.loads((K / 'x').read_text())\n    sys.exit('EMEKLİ')\n");
   assert.notEqual(bozuk, eski);
   assert.deepEqual(kapiSirasi(bozuk, 'x'), ['x: kapıdan önce okuma/içe aktarma']);
+});
+
+// ── EO5-2 ham kaynak (denetçi #220 ✗2): /app altında yayına giden her HTML'in HAM metninde (yorumlar dahil; curl ile görünür) kaynak kimliği ·
+// altyazı satırı · dosya:satır · iç karar kodu 0. Focus çipleri §EM1 biçiminde: "Kaynak İzi · dayanağı var".
+export function hamIz(t, ad) {
+  const s = [];
+  for (const [k, rx] of [['kaynak kimliği çipi', /Kaynak İzi · (?!dayanağı var|doğrulandı)[^<]{2,}/g], ['altyazı satırı', /(?:ASR|vtt):\d+/g],
+    ['iç karar kodu', /(?:DKS|KİKS) §[A-Z]|§[A-Z]{1,2}\d/g], ['iç dal adı', /app\/kabuk-gercek|<!-- *app\//g]]) {
+    const n = (t.match(rx) || []).length; if (n) s.push(`${ad}: ${k} ${n}`);
+  }
+  return s;
+}
+test('EO5-2 ham · /app altı HTML (Focus dahil) ham kaynağında kimlik · altyazı · iç kod 0; kırmızı: eski Focus çipi → RET', () => {
+  for (const f of izli().filter((x) => /^app\/.*\.html$/.test(x))) assert.deepEqual(hamIz(oku(f), f), [], f);
+  assert.deepEqual(hamIz('<span class="f-iz">Kaynak İzi · TD5WeDXC ASR:38</span><!-- app/kabuk-gercek · DKS §AF4 -->', 'x'),
+    ['x: kaynak kimliği çipi 1', 'x: altyazı satırı 1', 'x: iç karar kodu 1', 'x: iç dal adı 1']);
+  assert.deepEqual(hamIz('<span class="f-iz">Kaynak İzi · dayanağı var</span>', 'x'), []);
+});
+
+// ── B · servis çalışanı: önbellek adı v404+ (eski uygulama/kabuk betikleri cache-first kalmasın); kabuk açılışta kayıtlı çalışanı günceller ──
+test('B · sw.js önbellek v404+, kabuk açılışta servis çalışanını günceller; kırmızı: v403 → RET', () => {
+  const v = (t) => Number((/recla-shell-v(\d+)/.exec(t) || [])[1] || 0);
+  assert.ok(v(oku('sw.js')) >= 404, 'CACHE v' + v(oku('sw.js')));
+  assert.ok(v("const CACHE = 'recla-shell-v403';") < 404);
+  assert.match(oku(CLAUDE), /function swTazele\(\) \{[\s\S]*?getRegistrations\(\)\.then\(function \(l\) \{ l\.forEach\(function \(r\) \{ r\.update\(\); \}\);/);
+  assert.match(oku(CLAUDE), /function basla\(\) \{\n    swTazele\(\);/);
 });
