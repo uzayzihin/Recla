@@ -1,0 +1,9 @@
+{
+ "_not": "KİKS §EW2 · §EZ2: depodaki her özet dosyası, onu üreten araç ve ham kaynağı. Ham kaynak depoda değil merkezde durur (kok 'bilinc' = ~/Documents/$/Bilinc; 'depo' = H3'te merkeze taşınacak). Eşitliği yalnız merkez betiği Robotlar/motor/ozet_esitlik.py sınar, sonucu ESITLIK.json'a imzalı satır olarak yazar; CI (test/ozet-esitlik.test.mjs) satırın imzasını IMZA-ACIK.pem ile doğrular. Yeni özet dosyası = buraya satır + merkezde eşitlik koşusu.",
+ "ozetler": [
+  {"ozet": "tools/kur/gizlilik-kimlik-ozet.json", "uretici": "tools/kur/kur_kimlik_ozet.py", "islev": "haritadan", "kaynak_degisken": "HARITA",
+   "kaynak": {"kok": "bilinc", "yol": "orkestra/ders-haritasi", "desen": "*.jsonl"}, "bicim": {"ensure_ascii": true}},
+  {"ozet": "tools/kur/kamu-suzgec-ozet.json", "uretici": "tools/kur/kur_kamu_suzgec_ozet.py", "islev": "uret", "kaynak_degisken": "KAYNAK",
+   "kaynak": {"kok": "depo", "yol": "tools/kur/cevap-dayanak.json", "not": "H3: Bilinc/merkez/ham-ders/tools/kur/cevap-dayanak.json"}, "bicim": {"ensure_ascii": false}}
+ ]
+}
