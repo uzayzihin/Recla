@@ -31,7 +31,9 @@ KOK = pathlib.Path(__file__).resolve().parents[2]
 DOSYA = KOK / "assets/app-hizmet.json"
 OZET = KOK / "tools/kur/kamu-suzgec-ozet.json"
 KATALOG_OZET = KOK / "tools/kur/katalog-suzgec-ozet.json"
-EN_RAPOR = KOK / "tools/kur/app-hizmet-en-rapor.json"   # EN kipte Türkçe gösterilen alan sayısı (KİKS §FE3; hedef 0)   # kataloğa özgü liste (kur_katalog_ozet.py; denetçi #220 r5)
+EN_RAPOR = KOK / "tools/kur/app-hizmet-en-rapor.json"
+EN_KARAR = KOK / "tools/kur/en-karsilik-karar.json"   # KİKS §FG2: EN değer TR'nin karşılığı değil (soğuk okur) → alan düşer; yalnız yol + tür
+EN_IC_AD = KOK / "tools/kur/en-ic-ad-ozet.json"       # §ER3 EN katmanda: düşen kaynak etiketlerinin özeti; «…» atfında geçerse alan düşer   # EN kipte Türkçe gösterilen alan sayısı (KİKS §FE3; hedef 0)   # kataloğa özgü liste (kur_katalog_ozet.py; denetçi #220 r5)
 SIL = {"kaynak", "iz_kodlari", "iz", "bedel_kaynak", "kaynak_kimligi", "gorunur_ozet", "gorunur_ozet_en", "alinti_en"}
 EN_ALAN = ("kart_en", "en")   # ve "_en" ile biten her anahtar
 
@@ -121,14 +123,82 @@ def _temiz(x):
 
 
 DUS = object()
+_ICAD = None
+
+
+def _ic_ad():
+    global _ICAD
+    if _ICAD is None:
+        _ICAD = json.loads(EN_IC_AD.read_text(encoding="utf-8")) if EN_IC_AD.exists() else {"ic_ad": [], "ic_ad_kelime": []}
+    return _ICAD
+
+
+def ic_ad_var(t, ic=None):
+    """§ER3 · §FG1: FG1 terimi herhangi bir yerde ya da «…» atfının içinde kaynak iç adı (akış etiketi · düğüm adı · kaynağa özgü terim) var mı."""
+    ic = ic or _ic_ad(); L, H = set(ic["ic_ad"]), set(ic.get("her_yerde") or [])
+    w = kelimeler(t)   # FG1 terimleri cümle içinde de
+    if any(ozet(w[i:i + n]) in H for n in ic.get("her_yerde_kelime") or [] for i in range(len(w) - n + 1)):
+        return True
+    for parca in re.findall(r"«([^»]*)»", t):
+        w = kelimeler(parca)
+        if any(ozet(w[i:i + n]) in L for n in ic["ic_ad_kelime"] for i in range(len(w) - n + 1)):
+            return True
+    return False
+
+
+# §FG2 / §DN3: kart yüzündeki İngilizce adda marka (Türkçesinde yoksa) düşer
+MARKA = re.compile(r"(?i)(?<![a-z])(google|gmail|chatgpt|youtube|instagram|facebook|whatsapp|linkedin|excel|canva)(?![a-z])")
+
+
+def en_karsilik(y, karar=None):
+    """Soğuk okurun «karşılık değil» dediği EN alanlar düşer (alan yolu: tools/kur/en-karsilik-karar.json). Dönüş: düşen alan sayısı."""
+    karar = karar if karar is not None else (json.loads(EN_KARAR.read_text(encoding="utf-8"))["yol"] if EN_KARAR.exists() else {})
+    rk, hz, n = y.get("robot_kartlari") or {}, {h.get("id"): h for h in y.get("hizmetler") or []}, 0
+
+    def at(d, k):
+        nonlocal n
+        if isinstance(d, dict) and k in d:
+            del d[k]; n += 1
+    for yol in karar:
+        m = re.fullmatch(r"([A-Z]\d+)\.(ad|para_alt_satir|evre_ad|kart\.(\w+)|yetenek\.(\w+))", yol)
+        if m and m.group(1) in rk:
+            r = rk[m.group(1)]
+            if m.group(3):
+                at(r.get("kart_en"), m.group(3))
+            elif m.group(4):
+                at(((r.get("uretim") or {}).get("yetenek") or {}).get(m.group(4)), "en")
+            else:
+                at(r, m.group(2) + "_en")
+            continue
+        m = re.fullmatch(r"hizmet\[(\w+)\]\.(ad|konum)", yol)
+        if m and m.group(1) in hz:
+            at(hz[m.group(1)], m.group(2) + "_en"); continue
+        m = re.fullmatch(r"grup\[(\d+)\]\.ad", yol)
+        if m and int(m.group(1)) < len(y.get("gruplar") or []):
+            at(y["gruplar"][int(m.group(1))], "ad_en"); continue
+        m = re.fullmatch(r"ana_sira\.(\w+)", yol)
+        if m:
+            at(y.get("ana_sira_en"), m.group(1)); continue
+        raise SystemExit("en_karsilik: tanınmayan yol " + yol)
+    for r in rk.values():   # kart yüzü markası (TR'de yoksa)
+        tr = " ".join(str(r.get(k) or "") for k in ("ad", "yeni_ad", "baslik"))
+        for k, d in (("ad_en", r), ("baslik", r.get("kart_en"))):
+            v = (d or {}).get(k)
+            if isinstance(v, str) and MARKA.search(v) and not MARKA.search(tr):
+                at(d, k)
+    return n
+
+
+def _en_takildi(t, kamu=None):
+    return takildi(t, kamu) or ic_ad_var(t)
 
 
 def en_deger(v, kamu=None):
     """*_en değeri: içinde takılan bir dize varsa DUS; yoksa ön işlemden geçmiş hâli. kart_en ve ana_sira_en gibi sözlüklerde her anahtar
     ayrı alandır (alan alan): takılan anahtar düşer, ötekiler kalır."""
     if isinstance(v, dict):
-        return {k: _temiz(vv) for k, vv in v.items() if k not in SIL and not any(takildi(t, kamu) for t in _yapraklar(vv))}
-    if any(takildi(t, kamu) for t in _yapraklar(v)):
+        return {k: _temiz(vv) for k, vv in v.items() if k not in SIL and not any(_en_takildi(t, kamu) for t in _yapraklar(vv))}
+    if any(_en_takildi(t, kamu) for t in _yapraklar(v)):
         return DUS
     return _temiz(v)
 
@@ -242,37 +312,39 @@ KART_ALAN = ("ai_oneri", "alir", "alt_adimlar", "araclar", "baslik", "bitti_olcu
 
 
 def en_rapor(y):
-    """EN kipte Türkçe gösterilen yuva: Türkçesi dolu, İngilizcesi yok (kapıya takılıp düştü ya da hiç yazılmadı). Türe göre sayı."""
+    """EN kipte Türkçe gösterilen yuva: Türkçesi dolu, İngilizcesi yok (kapıya takılıp düştü, karşılığı olmadığı için düştü ya da hiç
+    yazılmadı). Türe göre sayı + kalem kalem alan yolu (KİKS §FG3; metin yok)."""
     bos = lambda x: x in (None, "", [], {})
-    say = {}
+    say, kalem = {}, []
 
-    def yuva(tur, tr, en):
+    def yuva(tur, yol, tr, en):
         if not bos(tr) and bos(en):
-            say[tur] = say.get(tur, 0) + 1
-    for g in y.get("gruplar") or []:
-        yuva("grup.ad", g.get("ad"), g.get("ad_en"))
+            say[tur] = say.get(tur, 0) + 1; kalem.append(yol)
+    for i, g in enumerate(y.get("gruplar") or []):
+        yuva("grup.ad", "grup[%d].ad" % i, g.get("ad"), g.get("ad_en"))
     for h in y.get("hizmetler") or []:
-        yuva("hizmet.ad", h.get("ad"), h.get("ad_en"))
-        for e in h.get("evreler") or []:
-            yuva("hizmet.evre_ad", e.get("evre_ad"), e.get("evre_ad_en"))
+        yuva("hizmet.ad", "hizmet[%s].ad" % h.get("id"), h.get("ad"), h.get("ad_en"))
+        for j, e in enumerate(h.get("evreler") or []):
+            yuva("hizmet.evre_ad", "hizmet[%s].evre[%d]" % (h.get("id"), j), e.get("evre_ad"), e.get("evre_ad_en"))
     for p in y.get("projeler") or []:
-        for ht in p.get("hatlar") or []:
-            for e in ht.get("evreler") or []:
-                yuva("proje.evre_ad", e.get("evre_ad"), e.get("evre_ad_en"))
+        for a, ht in enumerate(p.get("hatlar") or []):
+            for j, e in enumerate(ht.get("evreler") or []):
+                yuva("proje.evre_ad", "proje[%s].hat[%d].evre[%d]" % (p.get("id"), a, j), e.get("evre_ad"), e.get("evre_ad_en"))
     for k, v in (y.get("ana_sira") or {}).items():
-        yuva("ana_sira", v, (y.get("ana_sira_en") or {}).get(k))
-    for r in (y.get("robot_kartlari") or {}).values():
-        yuva("robot.ad", r.get("yeni_ad") or r.get("ad"), r.get("ad_en"))
-        yuva("robot.para_alt_satir", r.get("para_alt_satir"), r.get("para_alt_satir_en"))
-        yuva("robot.evre_ad", r.get("evre_ad"), r.get("evre_ad_en"))
+        yuva("ana_sira", "ana_sira." + k, v, (y.get("ana_sira_en") or {}).get(k))
+    for rid, r in (y.get("robot_kartlari") or {}).items():
+        yuva("robot.ad", rid + ".ad", r.get("yeni_ad") or r.get("ad"), r.get("ad_en"))
+        yuva("robot.para_alt_satir", rid + ".para_alt_satir", r.get("para_alt_satir"), r.get("para_alt_satir_en"))
+        yuva("robot.evre_ad", rid + ".evre_ad", r.get("evre_ad"), r.get("evre_ad_en"))
         ke = r.get("kart_en") or {}
         for k in KART_ALAN:
-            yuva("kart." + k, r.get(k), ke.get(k))
-        for v in ((r.get("uretim") or {}).get("yetenek") or {}).values():
+            yuva("kart." + k, rid + ".kart." + k, r.get(k), ke.get(k))
+        for yk, v in ((r.get("uretim") or {}).get("yetenek") or {}).items():
             if isinstance(v, dict):
-                yuva("yetenek", v.get("tr"), v.get("en"))
-    return {"_not": "EN kipte Türkçe gösterilen alan (KİKS §FE3, hedef 0); kapıya takılan İngilizce değer düşer, SM yazım sürecinde yeniden yazılır",
-            "en_kipte_tr": sum(say.values()), "tur": dict(sorted(say.items()))}
+                yuva("yetenek", rid + ".yetenek." + yk, v.get("tr"), v.get("en"))
+    return {"_not": "EN kipte Türkçe gösterilen alan (KİKS §FE3 · §FG3, hedef 0); kapıya takılan ya da Türkçenin karşılığı olmayan İngilizce "
+                    "değer düşer, SM yazım sürecinde Reader'ın kendi İngilizce cümlesiyle yeniden yazılır. kalem: alan yolu (metin yok)",
+            "en_kipte_tr": sum(say.values()), "tur": dict(sorted(say.items())), "kalem": kalem}
 
 
 def birlesik():
@@ -289,6 +361,7 @@ def main(a):
     ham = DOSYA.read_text(encoding="utf-8")
     d = json.loads(ham)
     y = suz(d)
+    en_karsilik(y)
     y["_meta"] = {}
     kamu = birlesik()
     rapor = json.dumps(en_rapor(y), ensure_ascii=False, indent=1) + "\n"
