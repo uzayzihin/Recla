@@ -7073,6 +7073,8 @@ async function showCustomersSheet(opts){
       }
     });
     // Manuel mesaj — Recla onay kuyruğu olmadan direkt gönder
+    // Metnin mührü (sha256, UTF-8) — sunucudaki metinMuhru ile aynı (claude-proxy/onay-kapisi.js).
+    const rcMetinMuhru = async (metin) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(metin)))), (b) => b.toString(16).padStart(2, '0')).join('');
     body.querySelector('[data-manual-send]')?.addEventListener('click', async (e) => {
       const ta = body.querySelector('[data-manual-content]');
       const channelSel = body.querySelector('[data-manual-channel]');
@@ -7080,21 +7082,30 @@ async function showCustomersSheet(opts){
       const channel = channelSel?.value || 'email';
       if (!content) { rcToast('Mesaj boş.', 'error'); return; }
       const chanLbl = { email: 'email', whatsapp: 'WhatsApp', instagram: 'Instagram DM' }[channel] || channel;
-      if (!confirm(`"${lead.business_name || lead.email || lead.phone}" lead'ine bu mesaj ${chanLbl} kanalından GÖNDERİLECEK (onay kuyruğu yok). Devam?`)) return;
       const btn = e.currentTarget;
-      btn.disabled = true; btn.textContent = 'Gönderiliyor…';
       try {
         const { data: { session } } = await sb.auth.getSession();
         const supaUrl = localStorage.getItem('recla.supabase_url');
         const supaKey = localStorage.getItem('recla.supabase_anon_key');
-        const resp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/owner/manual-send`, {
+        const uc = `${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/owner/manual-send`;
+        const basliklar = { 'Authorization': `Bearer ${session.access_token}`, 'apikey': supaKey, 'Content-Type': 'application/json' };
+        // §EP: e-postada onay penceresi TAM metni gösterir (konu + gövde + yasal imza + ret bağlantısı yer tutucusu);
+        // metni sunucu kurar, ekran aynen gösterir, mühür o metnin tamamını kapsar.
+        let gidecek = content;
+        if (channel === 'email') {
+          const on = await fetch(uc, { method: 'POST', headers: basliklar, body: JSON.stringify({ lead_id: lead.id, content, channel, onizleme: true }) });
+          const onv = await on.json();
+          if (!on.ok || !onv?.metin) { rcToast('Gönderilemedi: ' + (onv?.error || on.status), 'error', { duration: 4000 }); return; }
+          gidecek = onv.metin;
+        }
+        if (!confirm(`"${lead.business_name || lead.email || lead.phone}" lead'ine ${chanLbl} kanalından TAM OLARAK bu metin gidecek:\n\n${gidecek}\n\nGönderilsin mi?`)) return;
+        btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+        const resp = await fetch(uc, {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${session.access_token}`,
-            'apikey': supaKey,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ lead_id: lead.id, content, channel }),
+          headers: basliklar,
+          // §EK: yazılan gövde + ekranda görülen TAM metnin mührü + açık gönder eylemi. Sunucu gönderilecek metni
+          // kendisi kurar, mührünü bununla karşılaştırır; tutmazsa göndermez.
+          body: JSON.stringify({ lead_id: lead.id, content, channel, eylem: 'gonder', muhur: await rcMetinMuhru(gidecek) }),
         });
         const data = await resp.json();
         if (!resp.ok || data?.error) {

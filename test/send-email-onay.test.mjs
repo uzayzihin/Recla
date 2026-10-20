@@ -11,7 +11,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  INDEX, GMAIL, OK, LEAD, blokCikar, sahteGmail, tazeVt, onayVer, dagiticilar, ctx, arac,
+  INDEX, GMAIL, OK, U, UYUM, LEAD, blokCikar, sahteGmail, tazeVt, onayVer, dagiticilar, ctx, arac,
 } from "./_onay-duzenek.mjs";
 
 const GIRDI = { lead_id: "L1", subject: "Örnek Firma için kısa not", body: "Merhaba,\n\nSitenizde bir arıza gördük." };
@@ -52,7 +52,9 @@ test("onay kaydı yokken: Gmail çağrısı 0, tek kalemlik taslak awaiting_appr
   const m = vt.tablolar.messages[0];
   assert.equal(m.status, "drafted");
   assert.equal(m.direction, "out");
-  assert.equal(m.content, `Subject: ${GIRDI.subject}\n\n${GIRDI.body}`);
+  // §EP: onay ekranının göstereceği TAM metin (önekli konu + gövde + yasal ek, ret bağlantısı yer tutucu).
+  assert.equal(m.content, U.onayaHazirEposta(GIRDI.subject, GIRDI.body, UYUM));
+  assert.ok(m.content.includes(U.RET_YER_TUTUCU) && !m.content.includes("tok-"), "taslakta alıcıya özel ret anahtarı");
   assert.equal(vt.kayit.yazim.filter((y) => y.veri?.status === "sent").length, 0);
   assert.equal(vt.tablolar.approvals.length, 0, "araç onay kaydı yazdı");
 });
@@ -111,7 +113,7 @@ test("onay kaydı yokken dağıtıcı da göndermez; Onay ekranı onayıyla gön
   assert.equal(gmail.gmail(), 1);
   assert.equal(gmail.giden[0].to, LEAD.email);
   const konu = decodeURIComponent(escape(atob(gmail.giden[0].konu.replace(/^=\?UTF-8\?B\?|\?=$/g, ""))));
-  assert.equal(konu, GIRDI.subject);
+  assert.equal(konu, U.konuyaOnekEkle(GIRDI.subject));
   assert.equal(vt.tablolar.messages[0].status, "sent");
 });
 
@@ -167,8 +169,7 @@ test("kapı: güncel kod GEÇER; KIRMIZI örnekler (eski doğrudan gönderim · 
   assert.equal(k2.gecer, false);
   assert.ok(k2.sebep.includes("sohbet onay aracı durum değiştiriyor ya da gönderiyor"));
   // Kırmızı 3: taslak yerine 'sent' yazımı (eski sandbox kaydı).
-  const sentli = INDEX.replace('content: `Subject: ${subjectRaw}\\n\\n${bodyRaw}`,\n          status: "drafted",',
-    'content: `Subject: ${subjectRaw}\\n\\n${bodyRaw}`,\n          status: "sent",');
+  const sentli = INDEX.replace('content: tekMetin,\n          status: "drafted",', 'content: tekMetin,\n          status: "sent",');
   assert.notEqual(sentli, INDEX);
   assert.equal(tekEpostaKapisi(sentli).gecer, false);
 });
