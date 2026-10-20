@@ -2,7 +2,7 @@
 // §EP · 2 — lead ekranı önizleme akışı (Y11) uçtan uca + otomatik yanıt taslakları
 //   node --test test/onay-ep2.test.mjs
 //
-// Y11: lead ekranındaki "Gönder" düğmesinin GERÇEK kodu (app/uygulama/index.html) sahte DOM ile, GERÇEK sunucu
+// Y11: lead ekranındaki "Gönder" düğmesinin GERÇEK kodu (arşiv: _arsiv/app-20261019/uygulama/index.html) sahte DOM ile, GERÇEK sunucu
 // ucuna (/owner/manual-send, index.ts) bağlanarak koşar: önizleme (onizleme: true) → tam metin → onay penceresi →
 // dokunuş → mühür → 1 gönderim. Kırmızı: önizlemesiz dokunuş · pencerede vazgeç · önizleme başarısız → 0.
 // Otomatik yanıt (gelen mesaj · Gmail yoklaması) taslakları §EP biçiminde: önekli konu + gövde + yasal ek.
@@ -15,7 +15,9 @@ import {
   INDEX, OK, U, UYUM, LEAD, retAnahtari, blokCikar, derle, sahteGmail, tazeVt, onayVer, dagiticilar, elleGonderim,
 } from "./_onay-duzenek.mjs";
 
-const APP = readFileSync(new URL("../app/uygulama/index.html", import.meta.url), "utf8");
+// KİKS §EQ (#220): /app/uygulama yayından arşive taşındı (308 → /app); yeni kabukta elle gönderim yok (gönderim yalnız onay
+// ekranındaki dokunuş, #222). Y11 arşivdeki eski istemciyle sunucu §EK/§EP kapısının uçtan uca eşliğini sınamaya devam eder.
+const APP = readFileSync(new URL("../_arsiv/app-20261019/uygulama/index.html", import.meta.url), "utf8");
 const DUGME = "body.querySelector('[data-manual-send]')?.addEventListener('click', async (e) => {";
 const GOVDE = "Merhaba, yarın 10:00'da arayabilir miyim?";
 const TAM = U.onayaHazirEposta(`${LEAD.business_name} — mesaj`, GOVDE, UYUM);
