@@ -107,11 +107,12 @@ KABUK = (KOK + "{position:fixed;z-index:5;top:0;right:0;bottom:0;width:min(442px
          + KOK + " .kc-kapat{position:sticky;top:0;z-index:1;display:block;margin:0 0 8px auto;min-width:44px;min-height:44px;font:inherit;font-size:22px;"
          "line-height:1;border:1px solid var(--cizgi);border-radius:999px;background:var(--kart);color:var(--murekkep);cursor:pointer}")
 # §ER2 · şef EK 4: boş alan satırı çizilmez, yer tutucu yazılmaz (bileşenin "kaynakta yok"/"uzman söylemiyor" ve "kamuya yazılmaz"
-# satırları dahil); kart kapanmaz. Bileşen birimleri değişmez, katman çekmece çizildikten sonra.
+# satırları dahil); kart kapanmaz. §EY7: "ölçülmedi" kamu kartında yok → durumu ölçülmemiş kartın "Recla'da bugün" satırı çizilmez (§EU3). Bileşen birimleri değişmez, katman çekmece çizildikten sonra.
 BOS = r"""  var _cizBos=cizCekmece;cizCekmece=function(){_cizBos();var c=document.getElementById("cekmece"),Y="kamuya yazılmaz";
     [].forEach.call(c.querySelectorAll(".alan"),function(a){var e=a.querySelector(".etiket"),d=[].slice.call(a.children).filter(function(x){return x!==e});
       var dolu=d.some(function(x){return !x.classList.contains("bos")&&x.textContent.split(Y).join("").replace(/[\s·]/g,"")!==""});if(!dolu)a.remove()});
-    [].forEach.call(c.querySelectorAll(":scope > p"),function(x){if(x.textContent.trim()===Y||!x.textContent.trim())x.remove()})};
+    [].forEach.call(c.querySelectorAll(":scope > p"),function(x){if(x.textContent.trim()===Y||!x.textContent.trim())x.remove()});
+    [].forEach.call(c.querySelectorAll(".alan"),function(a){var p=a.querySelector(".cip");if(p&&/^ölçülmedi/.test(p.textContent))a.remove()})};
 """
 BASLAT = r"""  cizHat=function(){};
   var kabuk=document.getElementById("sahne-cekmece"),yuk=null,donus=null;

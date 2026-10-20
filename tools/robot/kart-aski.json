@@ -4,13 +4,15 @@
   "A262": "§EV3 · canlıda yalnız araç (telefon hattı), rezervasyon akışı yok",
   "A263": "§EV3 · canlıda yalnız araç (uygulama), taksi akışı yok",
   "A307": "§EV2 · tek eşleşme canlı görüşme serisi, kartın çıktısı canlıda yok",
-  "A304": "§EY5 · kart üretim hattında yok",
-  "A306": "§EY5 · kart üretim hattında yok",
+  "A304": "§EY5 · §EU · birleşti (A234/A235 adımı), hat.json'da yok",
+  "A306": "§EY5 · §EU · birleşti (A234/A235 adımı), hat.json'da yok",
   "A076": "§EY4 · kaynak dersi siteden kalkmış; ikiz araması sürüyor",
-  "A079": "§EY4 · kaynak dersi siteden kalkmış; ikiz araması sürüyor",
-  "A157": "§EY4 · kaynak dersi siteden kalkmış; ikiz araması sürüyor",
   "A352": "§EY4 · kaynak dersi siteden kalkmış; ikiz araması sürüyor",
   "A353": "§EY4 · kaynak dersi siteden kalkmış; ikiz araması sürüyor",
   "A309": "§EY6 · ekran yazısı atfı dosya:satıra çözülüyor"
+ },
+ "cikan": {
+  "A079": "§EY4 · KİB EK 6: canlı dayanak bulundu, alanlar canlı satırdan (SM EK 3)",
+  "A157": "§EY4 · KİB EK 6: canlı dayanak bulundu, alanlar canlı satırdan (SM EK 3)"
  }
 }

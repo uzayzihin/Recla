@@ -46,7 +46,7 @@ VERI = BURASI.parent.parent / "assets" / "sahne-fabrika" / "fabrika-kart.json"
 CIKAR = ("is", "alir", "verir", "alt_adimlar", "tetik", "siklik", "bitti_olcutu", "yapilmaz", "insan_ani", "sablon", "nisan")
 YUZ = ("ad", "is", "alir", "verir")                     # istasyon() kart yüzünde basılan serbest metin
 YAZILMAZ = "kamuya yazılmaz"
-TANINAN = re.compile(r"(?i)(?<![a-zçğıöşü])(google|gmail|chatgpt|youtube|instagram|facebook|whatsapp|linkedin|excel|canva)(?![a-zçğıöşü])")   # [TÜRETİLDİ] DN3
+TANINAN = re.compile(r"(?i)(?<![a-zçğıöşü])(google|gmail|chatgpt|youtube|instagram|facebook|whatsapp|linkedin|excel|canva|claude(?:\s+code)?|gemini|figma|gpt[\w.-]*)(?![a-zçğıöşü])")   # + denetçi #212 r3 ✗7   # [TÜRETİLDİ] DN3
 FIYAT = re.compile(r"(?i)\d[\d.,]*\s*(?:\$|₺|€|£|tl\b|usd\b|dolar|lira|euro|k\b(?!m))|[\$₺€£]\s*\d|(?:binlerce|milyon|milyar|çeyrek milyon)\s+(?:dolar|lira|\$)|%\s*\d|\d\s*%")
 KIMLIK = re.compile(r"(?<![A-Za-z0-9])(?:[A-Za-z0-9]{8}|[0-9A-Z]{26})(?![A-Za-z0-9])(?=[^A-Za-z0-9]*(?:\d{2}-[A-Za-z]|[\w-]+\.(?:txt|vtt|jsonl|md)|:\d|O:|Y:))")
 # çıplak kaynak kimliği (§EE2 · §EI: görünür kimlik 0), yanında dosya adı olmasa da: sitenin tek kuralı gizlilik.KIMLIK (8 harf biçimi +
@@ -82,6 +82,16 @@ IC_AD_RE = re.compile(r"(?<![a-z0-9])(?:" + "|".join(re.escape(a).replace("\\ ",
                       + r")(?![a-z0-9])", re.I | re.A) if IC_AD else re.compile(r"(?!x)x")
 
 
+# denetçi #212 r3 ✗4 (şef 07:4x): içerik alanlarında "müşteri" kartın kaynak bayrağıyla GEVŞEMEZ (bayrak kendini doğruluyordu: R004 "alıcı"
+# sözü "Get Your First Client" dersinden; client = iş ortağı). Kural r2 sertliğinde: KA23 çevirisi her zaman, tablo dışı "müşteri" düşer/RET.
+# Tek istisna §ER3'ün kendi GEÇER örneği: "müşteri aday-" (müşteri adaylarını listeler). Bayrak (musteri_kaynak) yalnız kart ADINDA (§EA2, ad_kapi).
+MUSTERI_ADAY = re.compile(r"(?i)müşteri\s+aday")
+
+
+def musteri_disi(x):
+    return bool(MM.gorunur_kalan(MUSTERI_ADAY.sub("aday", x))[0])
+
+
 def icerik_ret(x, mk=None):
     """§ER2 · §EA1 içerik desenleri (sözcük listesi DEĞİL): ders/kampüs · fiyat sayısı/yapısı · Recla'yı "ücretsiz" gösteren söz (aracın
     ücretsiz katmanı geçer) · kaynağı alıcı olmayan "müşteri" (client → müşteri çevirisi) · kaynak iç adı (§ER1). Döner: neden ya da None."""
@@ -92,7 +102,7 @@ def icerik_ret(x, mk=None):
         return "fiyat"
     if UCRETSIZ.search(kx) and not ARAC_KATMAN.search(kx):
         return "ucretsiz"
-    if MM.gorunur_kalan(x)[0] and mk != "alıcı":
+    if mk != "alıcı" and musteri_disi(x):   # mk="alıcı" yalnız temiz()'in ön denetimi (müşteri orada çeviriden SONRA ölçülür)
         return "musteri"
     if IC_AD_RE.search(x):
         return "ic_ad"
@@ -132,10 +142,8 @@ def temiz(t, yuz=False, ek_desen=None, mk=None):
         if neden or not p2:
             say[neden or "bos"] += 1
             continue
-        y = AG.cevir(re.sub(r"\(\s*\)", "", p2).strip())[0]
-        if mk != "alıcı":                             # §EA2: kaynağı alıcı olan kartta "müşteri" patronun müşterisidir, KA23 çevirisi uygulanmaz
-            y = MM.cevir(y)[0]
-        if MM.gorunur_kalan(y)[0] and mk != "alıcı":   # §EA2/§ER2: "müşteri" yalnız kartın kaynağı alıcıysa kalır (client → düşer)
+        y = MM.cevir(AG.cevir(re.sub(r"\(\s*\)", "", p2).strip())[0])[0]   # KA23 çevirisi her zaman (r2 sertliği)
+        if musteri_disi(y):                           # tablo dışı "müşteri" düşer (kart bayrağına bakılmaz; denetçi r3 ✗4)
             say["musteri_tablo_disi"] += 1
             continue
         kal.append(y)
@@ -294,7 +302,7 @@ def kamu_kapi(k, ek_desen=None):
             if IC_AD_RE.search(x) and IC_AD_BEKLEYEN.get(k["id"]) != x:
                 raise KamuRet("KAMU RET %s kart yüzü ad: kaynak iç adı (§ER1)" % k["id"])
         else:
-            n = icerik_ret(x, k.get("musteri_kaynak"))
+            n = icerik_ret(x)
             if n:
                 raise KamuRet("KAMU RET %s kart yüzü %s: %s (§ER2)" % (k["id"], f, n))
         if UZMAN.search(x):
@@ -316,7 +324,7 @@ def kamu_kapi(k, ek_desen=None):
             [("recla", k["recla"].get("kanit") or ""), ("log", k["recla"].get("log") or "")]:
         if not x:
             continue
-        n = icerik_ret(x, k.get("musteri_kaynak"))
+        n = icerik_ret(x)
         if n:
             raise KamuRet("KAMU RET %s ayrıntı %s: %s (§ER2)" % (k["id"], f, n))
         if UZMAN.search(x):
@@ -355,12 +363,15 @@ KIRMIZI = (("yüzde kaynak kimliği", {"is": "Aday topla (Ab12Cd34 02-ALTYAZI-AS
            ("iş: yarım cümle", {"is": "Tek bir pazar ve tek bir meslek seçer,  diye tek cümlelik konumu yazar."}),
            ("iş: boş parantez", {"is": "Listeyi () sırala."}),
            ("nişanda çıplak kaynak kimliği", {"nisan": "aranan: kETG9fgX"}),
+           ("client→müşteri, kart bayrağı alıcı olsa da (denetçi #212 r3 ✗4 · R004)", {"verir": "İlk killer case study projesi için müşteri", "musteri_kaynak": "alıcı"}),
+           ("kart yüzünde Claude Code (denetçi #212 r3 ✗7 · A246)", {"is": "Claude Code ile zamanlanmış iş kurar."}),
+           ("kart yüzünde Gemini / Figma", {"alir": "Gemini ve Figma ile hazırlanan taslak"}),
            ("nişanda rakamsız kaynak kimliği (denetçi #212)", {"nisan": "aranan: jIrinAUP"}),
            ("ayrıntıda 26 harflik kaynak kimliği", {"tetik": "01HQ3K7M2N8P4R6S9T0V1W2X3Y başlar"}),
            ("ayrıntıda kaynak topluluk adı", {"alt_adimlar": ["The Real World kanalındaki hazır projeyi kopyala."]}),
            ("eşleme karşı ad: fiyat sayısı", {"esleme": {"tur": "TAM", "gerekce": "", "karsi": [{"id": "A001", "ad": "Aylık 5.000 $ alır"}]}}),
            ("eşleme karşı ad: kaynağı bilinmeyen müşteri", {"esleme": {"tur": "TAM", "gerekce": "", "karsi": [{"id": "A001", "ad": "İlk müşteriyi bulur"}]}}))
-GECER_ALAN = ({"is": "Müşteri adaylarını listeler.", "musteri_kaynak": "alıcı"}, {"tetik": "Gmail'e yeni yanıt gelince"}, {"alt_adimlar": ["Aylık ücreti görüşmede konuş"]},
+GECER_ALAN = ({"is": "Müşteri adaylarını listeler."}, {"alt_adimlar": ["Claude Code'da zamanlanmış görevi açar"]}, {"tetik": "Gmail'e yeni yanıt gelince"}, {"alt_adimlar": ["Aylık ücreti görüşmede konuş"]},
               {"is": "Ödemeyi görüşmede alır."})   # §ER3 kırmızı örneğin GEÇER yarısı + §ER2: para sözcüğü işin adıysa kalır
 GECER_AD = ("Ödemeyi görüşmede alır", "Fiyatı görüşmeden önce koyar", "Ücreti kârın payından belirler", "Dört beş iş ortağıyla dolar",
             "Aracın ücretsiz katmanını kullanır")   # §EA4 + §EA1: işin adı ve aracın ücretsiz katmanı GEÇER

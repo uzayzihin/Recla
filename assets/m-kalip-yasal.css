@@ -41,6 +41,8 @@
 :root:root .m-ek-hukuk .r-yazi td :is(a,code){overflow-wrap:normal;word-break:normal;white-space:nowrap}
 /* teknik tablo (data-teknik): uzun kod değeri dar ekranda hücre içinde kırılır, tablo yatay kaymaz */
 :root:root .m-ek-hukuk .r-yazi table[data-teknik] td :is(a,code){white-space:normal;overflow-wrap:anywhere}
+/* örnek çağrı (pre): uzun komut dar ekranda satır içinde kırılır, sayfa yatay kaymaz */
+:root:root .m-ek-hukuk .r-yazi pre[data-ornek-cagri]{white-space:pre-wrap;overflow-wrap:anywhere;margin:var(--r-s2) 0 var(--r-s3)}
 /* tablo satırı 12+21+12 = 45: satır içi bağın 44 dokunma kutusu (yazı kutusu 18 + 2×13) komşu satıra taşmaz */
 :root:root .m-ek-hukuk .r-yazi td a{padding-block:13px}
 

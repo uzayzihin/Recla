@@ -60,15 +60,25 @@ export function platformGonderimAcikMi(bayrakSatiri) {
 
 // ── Tek e-posta taslağı (recla_send_email) ─────────────────────────────────────
 // Sohbet aracı tek lead e-postasını GÖNDERMEZ: tek kalemlik parti olarak awaiting_approval kuyruğuna
-// düşer. Bu partiyi yalnız sahibin Onay ekranındaki dokunuşu (/approve-batch, sahibin oturumu) gönderir;
-// sohbetteki "evet/gönder" (recla_approve_batch) onay sayılmaz. Parti adı bu önekle başlar.
+// düşer. Parti adı bu önekle başlar (onay ekranında ve ölçümde ayırt edilir).
 export const TEK_EPOSTA_PARTI_ONEKI = "Tek e-posta · yalnız onay ekranı ·";
 
+// ── 0108 · Parti onayı: tek kanıt approvals, gönderim öncesi metin kapısı ──────
+// Onay = sahibin Onay ekranındaki açık dokunuşu (parti_onay_ver, sahibin oturumu). Sohbetten ya da WA
+// mesajından gelen komut yalnız taslak kurar; bu bağlantıyı döndürür.
+export const ONAY_EKRANI_ADRESI = "https://recla.app/app/uygulama/onay";
+
 /**
- * Bu parti sohbet komutuyla onaylanamaz mı? Ad önekine bakar; ad yoksa false.
- * @param {{ name?: unknown } | null | undefined} parti
- * @returns {boolean}
+ * parti_onay_gecerli RPC cevabını kapı kararına çevirir. Varsayılan RET: hata, boş, izin≠true → gönderim 0.
+ * @param {{ data?: unknown, error?: unknown } | null | undefined} rpc
+ * @returns {{ izin: boolean, sebep: string }}
  */
-export function sohbetOnayiReddedilirMi(parti) {
-  return !!parti && typeof parti.name === "string" && parti.name.startsWith(TEK_EPOSTA_PARTI_ONEKI);
+export function partiOnayIzni(rpc) {
+  if (!rpc || rpc.error) return { izin: false, sebep: "onay_kapisi_okunamadi" };
+  const satir = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data;
+  if (!satir || typeof satir !== "object" || satir.izin !== true) {
+    const sebep = satir && typeof satir === "object" && typeof satir.sebep === "string" ? satir.sebep : "onay_kaydi_yok";
+    return { izin: false, sebep };
+  }
+  return { izin: true, sebep: "onaylandi" };
 }

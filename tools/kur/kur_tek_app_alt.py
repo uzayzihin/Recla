@@ -511,7 +511,7 @@ HM_MODULLER = [
     ('<p class="alt-baslik">Menü adları /app\'teki gibi duruyor; bu deneme yalnız beş modülü gösteriyor.</p>',
      '<p class="alt-baslik">Menü adları /app\'teki gibi duruyor; bu sayfa beş sistemi gösteriyor.</p>', 1),
     ('<p class="dip-satir">Recla · PCS Yazılım ürünü · deneme sürümü, veriler örnek. Küçük kodlar (K1, K2 …) bu ekranın Kaynak İzi’ni gösterir; kodun üstüne gelince kimliği görünür.</p>',
-     '<p class="dip-satir">Recla · PCS Yazılım ürünü · veriler örnek. Kaynak İzi etiketleri bu ekranın neye dayandığını adıyla gösterir.</p>', 1),
+     '<p class="dip-satir">Recla · PCS Yazılım · bu ekrandaki veriler örnek. Kaynak İzi etiketleri bu ekranın neye dayandığını adıyla gösterir.</p>', 1),
     ("'Gerçek sürümde önce sorulur, sonra silinir. Bu prototipte silme kapalı.'",
      "'Silmeden önce sorulur. Bu sayfada silme kapalı.'", 1),
     ("'Küçük düzenlemeler bu pencerede yapılır. Prototipte kaydetme kapalı.'",
