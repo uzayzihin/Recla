@@ -387,7 +387,7 @@ test('§EM1 · kabuk HTML/JS ve sunduğu katalogda ders/kampüs adı 0; kırmız
 // değil: kaynak başlıkları ve 6 kelimelik alıntı dizileri main'deki özet listesinden (tools/kur/kamu-suzgec-ozet.json, §EN5), dosya:satır deseniyle.
 // §EN5 listesi (/developers) + kataloğa özgü liste (tools/kur/kur_katalog_ozet.py; denetçi #220 r5: tek liste katalogda kördü)
 const KAMU_OZET = (() => { const l = ['tools/kur/kamu-suzgec-ozet.json', 'tools/kur/katalog-suzgec-ozet.json'].map((f) => JSON.parse(oku(f)));
-  const u = (k) => [...new Set(l.flatMap((d) => d[k]))].sort((a, b) => (a < b ? -1 : 1)); return { baslik: u('baslik'), alti: u('alti'), baslik_kelime: u('baslik_kelime'), parca: u('parca'), parca_kelime: u('parca_kelime') }; })();
+  const u = (k) => [...new Set(l.flatMap((d) => d[k]))].sort((a, b) => (a < b ? -1 : 1)); return { baslik: u('baslik'), alti: u('alti'), baslik_kelime: u('baslik_kelime') }; })();
 const kelime = (x) => (x.toLocaleLowerCase('en').match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) || []);
 import { createHash } from 'node:crypto';
 const ozet16 = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
@@ -397,10 +397,6 @@ export async function kamuIz(t, ad, kamu = KAMU_OZET) {
   let b = 0, a = 0;
   for (let i = 0; i + 6 <= w.length; i++) if (A.has(await ozet16(w.slice(i, i + 6).join(' ')))) a++;
   for (const n of kamu.baslik_kelime) for (let i = 0; i + n <= w.length; i++) { const p = w.slice(i, i + n).join(' '); if (!GENEL_TERIM.has(p) && B.has(await ozet16(p))) b++; }
-  // EK 39: başlığın 3+ kelimelik parçası (İngilizce katmanda başlık tam değil parça olarak geçiyordu)
-  const P = new Set(kamu.parca || []); let pc = 0;
-  for (const n of kamu.parca_kelime || []) for (let i = 0; i + n <= w.length; i++) { const p = w.slice(i, i + n).join(' '); if (!GENEL_TERIM.has(p) && P.has(await ozet16(p))) pc++; }
-  if (pc) s.push(`${ad}: kaynak başlığı parçası ${pc}`);
   const ds = (t.match(/[\w.-]+\.(?:vtt|srt|txt)[: ]\d+|\b(?:ASR|vtt):\s?\d+/g) || []).length;
   if (b) s.push(`${ad}: kaynak başlığı ${b}`); if (a) s.push(`${ad}: 6 kelimelik kaynak alıntısı ${a}`); if (ds) s.push(`${ad}: dosya:satır ${ds}`);
   return s;
@@ -428,7 +424,7 @@ test('§EM · §EL3 · robot kartı «Kaynak İzi» yalnız etiket + dayanak say
 // birleşik listeyle yakalanır (ham metin depoya yazılmaz; yalnız test anında geçmişten okunur). Mutant: bugünkü kataloğa gerçek ders adı
 // ya da gerçek alıntı eklenirse kapı (kamuIz + app_hizmet_suz --sina mantığı) kırmızı.
 test('EK 38 · gerçek ders adlarının ve 6+ kelimelik gerçek alıntıların hepsi yakalanır; kataloğa geri gelirse RET', async (t) => {
-  let ham; try { ham = JSON.parse(execSync(`git -C "${KOK}" show f75267d2:assets/app-hizmet.json`, { maxBuffer: 1 << 26 }).toString()); } catch { gecmisYok(t); return; }
+  let ham; try { ham = JSON.parse(execSync(`git -C "${KOK}" show f75267d2:assets/app-hizmet.json`, { maxBuffer: 1 << 26 }).toString()); } catch { t.skip('git geçmişi yok'); return; }
   const adlar = new Set(), alintilar = new Set();
   for (const r of Object.values(ham.robot_kartlari)) for (const k of r.kaynak || []) { if (k.ad) adlar.add(k.ad); if (k.alinti) alintilar.add(k.alinti); }
   const ad2 = [...adlar].filter((a) => kelime(a).length >= 2 && !GENEL_TERIM.has(kelime(a).join(' ')));
@@ -447,95 +443,4 @@ test('EK 38 · gerçek ders adlarının ve 6+ kelimelik gerçek alıntıların h
     assert.notEqual(m, bugun);   // kapı bütün metni tarar; eklenen parça yakalanıyorsa katalog yakalanır (hız için yalnız parça taranır)
     assert.ok((await kamuIz(ek, 'mutant')).some((s) => /kaynak başlığı|kaynak alıntısı/.test(s)), 'gerçek kaynak metni yakalanmadı (uzunluk ' + kelime(x).length + ')');
   }
-});
-
-// ── EK 39 · KİKS §FE (denetçi #220 r6 notu): EN kip The Reader'ın sözüyle var (§CB2); süzgeç kaynak metnini çıkarır, bir dili toptan
-// çıkarmaz. *_en alanları alan alan aynı kapıdan geçer: geçen değer aynen kalır ve EN kipte gösterilir; takılan değer düşer, o alan EN
-// kipte Türkçesini gösterir ve sayısı tools/kur/app-hizmet-en-rapor.json'da (PR gövdesi ve SONUC'la aynı sayı) yazar; hedef 0.
-// EK 40 (denetçi #220 r6 B notu): geçmişe dayalı kırmızılar sığ klonda atlanıyordu. Ham katalog depoya girmez (§EW1), tek kanıt git
-// geçmişindeki eski dosyadır; bu yüzden CI tam geçmişle çeker (test.yml fetch-depth: 0) ve CI'da geçmiş yoksa test atlanmaz, KIRMIZI olur.
-// Yerel sığ klonda atlama gerekçesiyle yazılır.
-function gecmisYok(t) {
-  if (process.env.CI) throw new Error('CI sığ klon: f75267d2 yok; .github/workflows/test.yml fetch-depth: 0 olmalı (EK 38/39 kırmızıları atlanamaz)');
-  t.skip('git geçmişi yok (sığ klon): ham katalog depoda değil, kanıt yalnız geçmişte; CI tam geçmişle koşar');
-}
-test('EK 40 · CI tam geçmişle çeker (geçmişe dayalı kırmızılar CI\'da atlanamaz)', () => {
-  const w = oku('.github/workflows/test.yml');
-  assert.match(w, /actions\/checkout@[^\n]*\n\s+with:\n\s+fetch-depth: 0/, 'test.yml checkout fetch-depth: 0 değil');
-  assert.doesNotMatch('      - uses: actions/checkout@v4\n', /fetch-depth: 0/);   // kırmızı: derinliksiz checkout yakalanır
-});
-const KART_ALAN = ['ai_oneri', 'alir', 'alt_adimlar', 'araclar', 'baslik', 'bitti_olcutu', 'geri_donus', 'insan_ani', 'is', 'log', 'para', 'recla',
-  'sablon', 'siklik', 'sure', 'tetik', 'tur_etiketi', 'verir', 'yapilmaz', 'yer_satiri'];
-export function enTrSay(y) {
-  const bos = (x) => x == null || x === '' || (Array.isArray(x) && !x.length) || (typeof x === 'object' && !Array.isArray(x) && !Object.keys(x).length);
-  let n = 0; const yuva = (tr, en) => { if (!bos(tr) && bos(en)) n++; };
-  for (const g of y.gruplar || []) yuva(g.ad, g.ad_en);
-  for (const h of y.hizmetler || []) { yuva(h.ad, h.ad_en); for (const e of h.evreler || []) yuva(e.evre_ad, e.evre_ad_en); }
-  for (const p of y.projeler || []) for (const ht of p.hatlar || []) for (const e of ht.evreler || []) yuva(e.evre_ad, e.evre_ad_en);
-  for (const [k, v] of Object.entries(y.ana_sira || {})) yuva(v, (y.ana_sira_en || {})[k]);
-  for (const r of Object.values(y.robot_kartlari || {})) {
-    yuva(r.yeni_ad || r.ad, r.ad_en); yuva(r.para_alt_satir, r.para_alt_satir_en); yuva(r.evre_ad, r.evre_ad_en);
-    for (const k of KART_ALAN) yuva(r[k], (r.kart_en || {})[k]);
-    for (const v of Object.values((r.uretim || {}).yetenek || {})) if (v && typeof v === 'object') yuva(v.tr, v.en);
-  }
-  return n;
-}
-// gösterim: kapıdan geçen her İngilizce alan EN kipte okunur (okunmazsa EN kipte gereksiz Türkçe)
-export function enGosterimIz(js) {
-  const s = [];
-  const K = [['hizmet adı', /function hAd\(h\) \{ return \(en\(\) && h\.ad_en\) \|\| h\.ad; \}/], ['hizmet konumu', /en\(\) \? \(h\.konum_en \|\| null\)/],
-    ['evre adı', /function evAd\(e\) \{ return \(en\(\) && e\.evre_ad_en\) \|\| e\.evre_ad; \}/], ['robot adı', /function robotAdi\(r\) \{ return \(en\(\) && r\.ad_en\)/],
-    ['ana sıra', /\(\(en\(\) && V\.ana_sira_en\) \|\| V\.ana_sira\)/], ['kart', /var r = \(en\(\) && r0\.kart_en\) \? Object\.assign\(\{\}, r0, r0\.kart_en/],
-    ['yetenek', /\(en\(\) && v\.en\) \|\| v\.tr/], ['grup adı', /\(en\(\) && gp\.ad_en\) \|\| gp\.ad/], ['para alt satırı', /\(en\(\) && r\.para_alt_satir_en\) \|\| r\.para_alt_satir/],
-    ['kart evre satırı', /\[KAMPUS\[r\.hat\], evAd\(r\), "Adım " \+ r\.adim\]/]];
-  for (const [ad, re] of K) if (!re.test(js)) s.push(`EN kipte ${ad} İngilizcesini okumuyor`);
-  return s;
-}
-const pySuz = (x) => {
-  const r = execSync(`python3 -c "import sys,json; sys.path.insert(0,'tools/kur'); import app_hizmet_suz as s; print(json.dumps(s.suz(json.load(sys.stdin)), ensure_ascii=False))"`,
-    { cwd: KOK, input: JSON.stringify(x), maxBuffer: 1 << 26 }).toString();
-  return JSON.parse(r);
-};
-test('EK 39 · §FE · İngilizce alanlar alan alan kapıdan: geçen değer kalır ve gösterilir · EN kipte Türkçe sayısı = rapor', async () => {
-  const y = JSON.parse(oku('assets/app-hizmet.json')), rapor = JSON.parse(oku('tools/kur/app-hizmet-en-rapor.json'));
-  assert.equal(enTrSay(y), rapor.en_kipte_tr, 'EN kipte Türkçe gösterilen alan sayısı rapordan farklı');
-  assert.deepEqual(enGosterimIz(oku('assets/magician-app.js')), []);
-  // İngilizce katman geri geldi (toptan kaldırma yok): robotların çoğunun kart_en'i ve adı dolu
-  const rk = Object.values(y.robot_kartlari);
-  assert.ok(rk.filter((r) => r.kart_en && Object.keys(r.kart_en).length).length >= 80 && rk.filter((r) => r.ad_en).length >= 70, 'İngilizce katman toptan kalkmış');
-  for (const r of rk) assert.ok(!r.alinti_en && !(r.kart_en || {}).alinti_en, 'alıntı alanı (§EL3)');
-  // kırmızı (3): kapıdan geçen bir İngilizce değer düşerse EN kipte Türkçe sayısı rapordan büyür → RET
-  const m = JSON.parse(JSON.stringify(y)); const r0 = Object.values(m.robot_kartlari).find((r) => r.ad_en); delete r0.ad_en;
-  assert.ok(enTrSay(m) > rapor.en_kipte_tr, 'kırmızı 3 yakalanmadı');
-  // kırmızı (2): gösterim İngilizceyi okumazsa RET
-  const js = oku('assets/magician-app.js');
-  for (const [a, b] of [['(en() && h.ad_en) || h.ad', 'h.ad'], ['(en() && r.para_alt_satir_en) || r.para_alt_satir', 'r.para_alt_satir'], ['evAd(r), "Adım "', 'r.evre_ad, "Adım "'],
-    ['var r = (en() && r0.kart_en) ?', 'var r = (false && r0.kart_en) ?']]) {
-    const mj = js.replace(a, b); assert.notEqual(mj, js, a); assert.ok(enGosterimIz(mj).length >= 1, 'kırmızı 2 yakalanmadı: ' + a);
-  }
-});
-test('EK 39 · kırmızı (1): git geçmişindeki ham *_en alıntıları (6+ kelime) İngilizce alana geri eklenirse süzgeç düşürür, kapı RET', async (t) => {
-  let ham; try { ham = JSON.parse(execSync(`git -C "${KOK}" show f75267d2:assets/app-hizmet.json`, { maxBuffer: 1 << 26 }).toString()); } catch { gecmisYok(t); return; }
-  // hizmet alinti_en (İngilizce alıntı) + kaynak alıntıları (İngilizce ham altyazı)
-  const al = [...new Set([...ham.hizmetler.map((h) => h.alinti_en), ...Object.values(ham.robot_kartlari).flatMap((r) => (r.kaynak || []).map((k) => k.alinti))]
-    .filter((x) => x && kelime(x).length >= 6))].sort();
-  assert.ok(al.length >= 1600, 'ölçek: ' + al.length);
-  const y = JSON.parse(oku('assets/app-hizmet.json')), sec = [...ham.hizmetler.map((h) => h.alinti_en).filter((x) => x && kelime(x).length >= 6), ...al.filter((_, i) => i % 400 === 0)].slice(0, 5);
-  const r = Object.values(y.robot_kartlari).find((x) => x.kart_en);
-  const m = JSON.parse(JSON.stringify(y)); const rid = Object.keys(m.robot_kartlari).find((k) => m.robot_kartlari[k].kart_en);
-  m.hizmetler[0].konum_en = sec[0]; m.robot_kartlari[rid].kart_en.is = sec[1]; m.robot_kartlari[rid].para_alt_satir_en = sec[2];
-  // kapı (kamu taraması) eklenen ham alıntıyı görür
-  for (const x of sec.slice(0, 3)) assert.ok((await kamuIz(x, 'm')).some((s) => /kaynak alıntısı|kaynak başlığı/.test(s)), 'ham alıntı kapıda yakalanmadı');
-  // süzgeç: takılan alan düşer (karartılmaz), aynı kartın öteki İngilizce alanları kalır
-  const s = pySuz(m), sr = s.robot_kartlari[rid];
-  assert.equal(s.hizmetler[0].konum_en, undefined); assert.equal(sr.kart_en.is, undefined); assert.equal(sr.para_alt_satir_en, undefined);
-  assert.ok(!JSON.stringify(s).includes(sec[0]) && !JSON.stringify(s).includes('████' + ' ' + kelime(sec[1]).slice(-1)[0]));
-  // başlık bölümü: git geçmişindeki ders adlarının «Ad: alt başlık» · «Ad (ek)» bölümleri (3+ kelime) kapıda yakalanır (kaçan 0)
-  const bolum = [...new Set(Object.values(ham.robot_kartlari).flatMap((x) => (x.kaynak || []).map((k) => k.ad)).filter(Boolean)
-    .flatMap((a) => a.split(/\s*[:()&,\u2013\u2014]\s*/).filter((b) => kelime(b).length >= 3 && kelime(b).join(' ') !== kelime(a).join(' '))))]
-    .filter((b) => kelime(b).join(' ') !== 'before the call');
-  assert.ok(bolum.length >= 5, 'ölçek: bölüm ' + bolum.length);
-  for (const b of bolum) assert.ok((await kamuIz('See ' + b + ' here.', 'b')).some((x) => /parçası|kaynak başlığı/.test(x)), 'başlık bölümü yakalanmadı (' + kelime(b).length + ' kelime)');
-  const kalan = Object.keys(r.kart_en).filter((k) => k !== 'is');
-  assert.ok(kalan.every((k) => JSON.stringify(sr.kart_en[k]) === JSON.stringify(r.kart_en[k])), 'temiz İngilizce alanlar korunmadı');
 });

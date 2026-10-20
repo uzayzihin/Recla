@@ -8,14 +8,9 @@ kaynağın adı, kimliği, alıntısı ve satır numarası görünmez. Sayfanın
 Ne yapar (süz, eşgüçlü: süz(süz(x)) = süz(x)):
   · robot kartı kaynak[] → kaynak_sayisi (yalnız sayı) · iz_kodlari · yetenek iz listeleri · kaynak_kimligi · gorunur_ozet kalkar
   · hizmet kaynak_izi → kimlik ve alıntı boş (tür kalır)
-  · İngilizce katman (kart_en · *_en · yetenek "en") alan alan aynı kapıdan geçer (KİKS §FE): aynı ön işlem (kimlik işareti kalkar), sonra
-    kimlik · dosya:satır · kaynak başlığı · 6 kelimelik kaynak alıntısı aranır. Geçen değer olduğu gibi kalır; takılan değer kaynak cümlesi
-    taşıyor demektir, karartılmaz, alan düşer ve kabuk EN'de o alanın Türkçesini gösterir (sayısı en_rapor() ile, hedef 0).
-    TR karşılığı yapı gereği kalkan alanların İngilizcesi de kalkar (gorunur_ozet_en · alinti_en: kartta alıntı yok, §EL3).
+  · İngilizce katman (kart_en · *_en · yetenek "en") kalkar: kaynak başlıkları ve kaynak cümleleri çeviriyle karışık; kabuk EN'de Türkçeye düşer
   · son_kosu saat damgası → yalnız gün (ölçüm saati iç kayıt)
   · metin içi kimlik işaretleri "⟦XXXXXXXX⟧" (ve çevresindeki parantez) kalkar · _meta (iç üretici yolu) boşalır
-  · Türkçe metin de aynı kapıdan geçer: kaynak başlığı/bölümü ya da 6 kelimelik alıntı taşıyan değer karartılmaz, alan (listede öğe) düşer
-    (KİKS §EY2: kamu kartında boş/«████» işareti yok; EK 40: r6'nın karartması üç alt adımda «████» bırakıyordu). Süzgeç «████» üretmez.
 Tuzlu takma ad (§EI2) kasadaki tuz ister; bu dosyada takma ad yazılmaz, yalnız sayı kalır.
 
   python3 tools/kur/app_hizmet_suz.py --sina     dosya süzülmüş mü + yasak alan · kimlik · dosya:satır · kamu özet listesi (başlık · 6 kelime) 0
@@ -30,14 +25,8 @@ import sys
 KOK = pathlib.Path(__file__).resolve().parents[2]
 DOSYA = KOK / "assets/app-hizmet.json"
 OZET = KOK / "tools/kur/kamu-suzgec-ozet.json"
-KATALOG_OZET = KOK / "tools/kur/katalog-suzgec-ozet.json"
-EN_RAPOR = KOK / "tools/kur/app-hizmet-en-rapor.json"   # EN kipte Türkçe gösterilen alan sayısı (KİKS §FE3; hedef 0)   # kataloğa özgü liste (kur_katalog_ozet.py; denetçi #220 r5)
-SIL = {"kaynak", "iz_kodlari", "iz", "bedel_kaynak", "kaynak_kimligi", "gorunur_ozet", "gorunur_ozet_en", "alinti_en"}
-EN_ALAN = ("kart_en", "en")   # ve "_en" ile biten her anahtar
-
-
-def en_mi(k):
-    return k in EN_ALAN or k.endswith("_en")
+KATALOG_OZET = KOK / "tools/kur/katalog-suzgec-ozet.json"   # kataloğa özgü liste (kur_katalog_ozet.py; denetçi #220 r5)
+SIL = {"kaynak", "iz_kodlari", "iz", "bedel_kaynak", "kaynak_kimligi", "gorunur_ozet", "gorunur_ozet_en", "kart_en", "en", "alinti_en"}
 ISARET = re.compile(r"\s*\(?⟦[A-Za-z0-9]{8}⟧\)?")
 KIMLIK = re.compile(r"(?<![A-Za-z0-9])(?=[A-Za-z0-9]{8}(?![A-Za-z0-9]))(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*[0-9])[A-Za-z0-9]{8}")
 # Genel terim (kaynak adı değil): bir ders klasörünün adıyla aynı kelime dizisi olsa da kendi Türkçe cümlemizde genel kısaltma olarak geçer
@@ -71,12 +60,6 @@ def karart(s, kamu=None):
             p = w[i:i + n]
             if " ".join(p) not in GENEL and ozet(p) in baslik:
                 isaret[i:i + n] = [True] * n
-    parca = set(k.get("parca") or [])
-    for n in k.get("parca_kelime") or []:
-        for i in range(len(w) - n + 1):
-            p = w[i:i + n]
-            if " ".join(p) not in GENEL and ozet(p) in parca:
-                isaret[i:i + n] = [True] * n
     if not any(isaret):
         return s
     out, son, i = [], 0, 0
@@ -95,59 +78,14 @@ def _metin(s):
     return karart(ISARET.sub("", s))
 
 
-def takildi(s, kamu=None):
-    """Kapı: ön işlemden sonra kimlik · dosya:satır · kaynak başlığı · 6 kelimelik kaynak alıntısı var mı."""
-    t = ISARET.sub("", s)
-    return bool("⟦" in t or KIMLIK.search(t) or DOSYA_SATIR.search(t) or karart(t, kamu) != t)
-
-
-def _yapraklar(x):
-    if isinstance(x, dict):
-        for v in x.values():
-            yield from _yapraklar(v)
-    elif isinstance(x, list):
-        for v in x:
-            yield from _yapraklar(v)
-    elif isinstance(x, str):
-        yield x
-
-
-def _temiz(x):
-    if isinstance(x, dict):
-        return {k: _temiz(v) for k, v in x.items()}
-    if isinstance(x, list):
-        return [_temiz(v) for v in x]
-    return ISARET.sub("", x) if isinstance(x, str) else x
-
-
-DUS = object()
-
-
-def en_deger(v, kamu=None):
-    """*_en değeri: içinde takılan bir dize varsa DUS; yoksa ön işlemden geçmiş hâli. kart_en ve ana_sira_en gibi sözlüklerde her anahtar
-    ayrı alandır (alan alan): takılan anahtar düşer, ötekiler kalır."""
-    if isinstance(v, dict):
-        return {k: _temiz(vv) for k, vv in v.items() if k not in SIL and not any(takildi(t, kamu) for t in _yapraklar(vv))}
-    if any(takildi(t, kamu) for t in _yapraklar(v)):
-        return DUS
-    return _temiz(v)
-
-
 def suz(x, anahtar=None):
     if isinstance(x, dict):
         y = {}
         for k, v in x.items():
-            if isinstance(v, str) and takildi(v):   # §EY2: geçmeyen değer kalkar, karartılmaz
-                continue
             if k == "kaynak" and isinstance(v, list):
                 y["kaynak_sayisi"] = len(v)
                 continue
-            if k in SIL:
-                continue
-            if en_mi(k):
-                e = en_deger(v)
-                if e is not DUS:
-                    y[k] = e
+            if k in SIL or k.endswith("_en"):
                 continue
             if k == "kaynak_izi" and isinstance(v, dict):
                 y[k] = {kk: (None if kk in ("kimlik", "alinti") else vv) for kk, vv in v.items()}
@@ -158,9 +96,9 @@ def suz(x, anahtar=None):
             y[k] = suz(v, k)
         return y
     if isinstance(x, list):
-        return [suz(v, anahtar) for v in x if not (isinstance(v, str) and takildi(v))]
+        return [suz(v, anahtar) for v in x]
     if isinstance(x, str):
-        return ISARET.sub("", x)
+        return _metin(x)
     return x
 
 
@@ -195,7 +133,7 @@ def sorunlar(d, kamu=None):
     def gez(x):
         if isinstance(x, dict):
             for k, v in x.items():
-                if k in SIL:
+                if (k in SIL or k.endswith("_en")) and k != "kaynak_sayisi":
                     alan.add(k)
                 if k == "kaynak" and isinstance(v, list):
                     alan.add("kaynak[]")
@@ -220,59 +158,16 @@ def sorunlar(d, kamu=None):
         s.append("dosya:satır %d" % n)
     if kamu:
         baslik, alti, boylar = set(kamu["baslik"]), set(kamu["alti"]), kamu["baslik_kelime"]
-        parca, pboy = set(kamu.get("parca") or []), kamu.get("parca_kelime") or []
-        b = a = pc = 0
+        b = a = 0
         for t in m:
             w = kelimeler(t)
             a += sum(1 for i in range(len(w) - 5) if ozet(w[i:i + 6]) in alti)
             b += sum(1 for n_ in boylar for i in range(len(w) - n_ + 1) if ozet(w[i:i + n_]) in baslik and " ".join(w[i:i + n_]) not in GENEL)
-            pc += sum(1 for n_ in pboy for i in range(len(w) - n_ + 1) if ozet(w[i:i + n_]) in parca and " ".join(w[i:i + n_]) not in GENEL)
         if b:
             s.append("kaynak başlığı %d" % b)
         if a:
             s.append("6 kelimelik kaynak alıntısı %d" % a)
-        if pc:
-            s.append("kaynak başlığı parçası %d" % pc)
     return s
-
-
-# Robot kartının EN kipte kart_en'den aldığı alanlar (gösterim: magician-app.js Object.assign(r0, r0.kart_en))
-KART_ALAN = ("ai_oneri", "alir", "alt_adimlar", "araclar", "baslik", "bitti_olcutu", "geri_donus", "insan_ani", "is", "log", "para", "recla",
-             "sablon", "siklik", "sure", "tetik", "tur_etiketi", "verir", "yapilmaz", "yer_satiri")
-
-
-def en_rapor(y):
-    """EN kipte Türkçe gösterilen yuva: Türkçesi dolu, İngilizcesi yok (kapıya takılıp düştü ya da hiç yazılmadı). Türe göre sayı."""
-    bos = lambda x: x in (None, "", [], {})
-    say = {}
-
-    def yuva(tur, tr, en):
-        if not bos(tr) and bos(en):
-            say[tur] = say.get(tur, 0) + 1
-    for g in y.get("gruplar") or []:
-        yuva("grup.ad", g.get("ad"), g.get("ad_en"))
-    for h in y.get("hizmetler") or []:
-        yuva("hizmet.ad", h.get("ad"), h.get("ad_en"))
-        for e in h.get("evreler") or []:
-            yuva("hizmet.evre_ad", e.get("evre_ad"), e.get("evre_ad_en"))
-    for p in y.get("projeler") or []:
-        for ht in p.get("hatlar") or []:
-            for e in ht.get("evreler") or []:
-                yuva("proje.evre_ad", e.get("evre_ad"), e.get("evre_ad_en"))
-    for k, v in (y.get("ana_sira") or {}).items():
-        yuva("ana_sira", v, (y.get("ana_sira_en") or {}).get(k))
-    for r in (y.get("robot_kartlari") or {}).values():
-        yuva("robot.ad", r.get("yeni_ad") or r.get("ad"), r.get("ad_en"))
-        yuva("robot.para_alt_satir", r.get("para_alt_satir"), r.get("para_alt_satir_en"))
-        yuva("robot.evre_ad", r.get("evre_ad"), r.get("evre_ad_en"))
-        ke = r.get("kart_en") or {}
-        for k in KART_ALAN:
-            yuva("kart." + k, r.get(k), ke.get(k))
-        for v in ((r.get("uretim") or {}).get("yetenek") or {}).values():
-            if isinstance(v, dict):
-                yuva("yetenek", v.get("tr"), v.get("en"))
-    return {"_not": "EN kipte Türkçe gösterilen alan (KİKS §FE3, hedef 0); kapıya takılan İngilizce değer düşer, SM yazım sürecinde yeniden yazılır",
-            "en_kipte_tr": sum(say.values()), "tur": dict(sorted(say.items()))}
 
 
 def birlesik():
@@ -281,8 +176,7 @@ def birlesik():
     if not l:
         return None
     return {"baslik": sorted({x for d in l for x in d["baslik"]}), "alti": sorted({x for d in l for x in d["alti"]}),
-            "baslik_kelime": sorted({x for d in l for x in d["baslik_kelime"]}),
-            "parca": sorted({x for d in l for x in d.get("parca", [])}), "parca_kelime": sorted({x for d in l for x in d.get("parca_kelime", [])})}
+            "baslik_kelime": sorted({x for d in l for x in d["baslik_kelime"]})}
 
 
 def main(a):
@@ -291,24 +185,18 @@ def main(a):
     y = suz(d)
     y["_meta"] = {}
     kamu = birlesik()
-    rapor = json.dumps(en_rapor(y), ensure_ascii=False, indent=1) + "\n"
     if "--uygula" in a:
         if yaz(y) != ham:
             DOSYA.write_text(yaz(y), encoding="utf-8")
             print("yazıldı", DOSYA.relative_to(KOK))
         else:
             print("değişiklik 0")
-        if not EN_RAPOR.exists() or EN_RAPOR.read_text(encoding="utf-8") != rapor:
-            EN_RAPOR.write_text(rapor, encoding="utf-8")
-        print("EN kipte Türkçe:", en_rapor(y)["en_kipte_tr"])
         return 0
     if "--sina" in a:
         h = []
         if yaz(y) != ham:
             h.append("dosya süzülmemiş: python3 tools/kur/app_hizmet_suz.py --uygula")
         h += sorunlar(d, kamu)
-        if not EN_RAPOR.exists() or EN_RAPOR.read_text(encoding="utf-8") != rapor:
-            h.append("EN raporu güncel değil: python3 tools/kur/app_hizmet_suz.py --uygula")
         # kırmızı örnekler: süzgeç ve denetim kendini sınar
         # sentetik kırmızı örnek (ham kaynak metni depoda yok): uydurma başlık ve alıntının özeti geçici listeye eklenir
         sb, sa = "Sentetik Ders Basligi Ornegi", "bu sentetik cumle yalnizca kapinin kendini sinamasi icindir"
@@ -319,10 +207,6 @@ def main(a):
                                           "sira": {"sira": "pazarı seç (⟦Ab3dEf7h⟧)"}, "kart_en": {"is": "x"}, "is": "Adımı " + sb + " ile kur; " + sa}}}
         if not sorunlar(ornek):
             h.append("kırmızı örnek yakalanmadı")
-        # §EY2: başlık taşıyan alt adım karartılmaz, düşer; süzgeç «████» üretmez
-        z = suz({"alt_adimlar": ["ilk adım", "örnek (" + sb + ")", "son adım"], "not": sb + " notu"})   # _KAMU: sentetik liste (yukarıda)
-        if z != {"alt_adimlar": ["ilk adım", "son adım"]} or "████" in json.dumps(z, ensure_ascii=False):
-            h.append("başlık taşıyan alan düşmedi ya da karartıldı: %r" % z)
         if not sorunlar({"a": "Adımı " + sb + " ile kur"}, _KAMU) or not sorunlar({"a": sa}, _KAMU):
             h.append("sentetik başlık/alıntı serbest metinde yakalanmadı")
         if sorunlar(suz(ornek), _KAMU):
@@ -332,14 +216,6 @@ def main(a):
             h.append("süzgeç eşgüçlü değil")
         if suz(ornek)["robot_kartlari"]["X"].get("kaynak_sayisi") != 1:
             h.append("dayanak sayısı korunmadı")
-        # §FE: İngilizce alan alan kapıdan geçer: temiz değer aynen kalır, alıntı taşıyan alan düşer (karartılmaz), kimlik işareti kalkar
-        _KAMU = dict(_kamu()); _KAMU["alti"] = list(_KAMU["alti"]) + [ozet(kelimeler(sa)[:6])]
-        e = suz({"r": {"is": "x", "kart_en": {"is": "Sets up the step", "sablon": "see " + sa, "yer_satiri": "step (⟦Ab3dEf7h⟧)"},
-                       "ad_en": "Finds the first list", "evre_ad_en": sa, "uretim": {"yetenek": {"u": {"tr": "a", "en": "plain words"}}}}})["r"]
-        _KAMU = None
-        if e.get("kart_en") != {"is": "Sets up the step", "yer_satiri": "step"} or e.get("ad_en") != "Finds the first list" or "evre_ad_en" in e \
-                or e["uretim"]["yetenek"]["u"].get("en") != "plain words":
-            h.append("İngilizce alan kapısı alan alan çalışmıyor: %r" % e)
         print("app_hizmet_suz --sina:", "GEÇTİ" if not h else "KALDI", *h, sep="\n  ")
         return 1 if h else 0
     print(__doc__)
