@@ -343,7 +343,7 @@ def en_rapor(y):
             if isinstance(v, dict):
                 yuva("yetenek", rid + ".yetenek." + yk, v.get("tr"), v.get("en"))
     return {"_not": "EN kipte Türkçe gösterilen alan (KİKS §FE3 · §FG3, hedef 0); kapıya takılan ya da Türkçenin karşılığı olmayan İngilizce "
-                    "değer düşer, SM yazım sürecinde Reader'ın kendi İngilizce cümlesiyle yeniden yazılır. kalem: alan yolu (metin yok)",
+                    "değer düşer, SM yazım sürecinde kendi İngilizce cümlemizle yeniden yazılır. kalem: alan yolu (metin yok)",
             "en_kipte_tr": sum(say.values()), "tur": dict(sorted(say.items())), "kalem": kalem}
 
 
