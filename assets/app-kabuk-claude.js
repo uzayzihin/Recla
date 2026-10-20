@@ -85,7 +85,10 @@
     });
     raporCiz(v);
     ayarCiz(v);
+    kurulumCiz(v);
   }
+  /* kurulum listesi (Ayarlar › Kurulum listesi): girişli kayıttan, girişsiz örnek kipte örnek */
+  function kurulumCiz(v) { var U = window.RC_KABUK_KURULUM, yer = d.querySelector('[data-kurulum]'); if (U && yer) U.Kurulum(yer, v || null); }
   /* aşama 3: işletme kaydı · kanallar · bildirim · hesap (girişli: gerçek kayıt; girişsiz: örnek kayıt, eylem girişi açar) */
   var kanalKutu = null;
   function ayarCiz(v) {
@@ -204,11 +207,11 @@
     swTazele();
     capaAc();
     if (O.oku()) { devam(); return; }
-    if (kip() === 'ornek') { ornekOnay(); ayarCiz(null); }
+    if (kip() === 'ornek') { ornekOnay(); ayarCiz(null); kurulumCiz(null); }
     if (kip() === 'tazele' || location.hash === '#giris') {
       O.tazele().then(function (o) {
         if (o) { if (O.izinDonusu()) { location.replace(O.donus() || '/app'); return; } devam(); return; }
-        k.setAttribute('data-oturum', 'ornek'); ornekOnay(); ayarCiz(null);
+        k.setAttribute('data-oturum', 'ornek'); ornekOnay(); ayarCiz(null); kurulumCiz(null);
         if (location.hash === '#giris') O.girisAc();
       });
     }
