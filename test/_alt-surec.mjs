@@ -42,6 +42,8 @@ export function sinirliSpawnSync(komut, arg, secenek = {}, sureMs = SURE_MS, den
   }
 }
 
+const BEKLE = new Int32Array(new SharedArrayBuffer(4));   // eşzamanlı kısa bekleme (olay döngüsü yok)
+
 function bekci(sureMs) {
   const d = mkdtempSync(path.join(os.tmpdir(), 'recla-asilma-'));
   // pay ≥ 5 sn (#214 r1: 4 sn sınırda 2 sn pay, yük 102→135'te ps yetişmedi 3/3): sınırın yarısı ya da sınırdan 10 sn önce
@@ -52,14 +54,25 @@ function bekci(sureMs) {
   // #214 B1: bekçi bizim çocuğumuz olmasın (olay döngüsü spawnSync'te bloklu, öldürülen çocuk toplanmıyor → <defunct> birikiyordu).
   // Dış sh arka plan işini başlatıp hemen çıkar (spawnSync onu toplar), iş ppid 1'e geçer. #214 r3: kendi süreç grubunu perl setpgrp
   // kurar — r2'deki `set -m` Linux'un /bin/sh'ı dash'te betikte iş denetimi açmıyordu (CI run 39322760134: bekçi öldürülemedi).
-  const is = `sleep ${once}; ps -axo pid,ppid,stat,wchan,etime,%cpu,command > "${d}/ps.tmp" && mv "${d}/ps.tmp" "${d}/ps"${sample}`;
-  const w = spawnSync('/bin/sh', ['-c', `perl -e 'setpgrp(0, 0); exec("/bin/sh", "-c", $ARGV[0]) or exit 127' "$0" </dev/null >/dev/null 2>&1 & echo $!`, is],
+  // #214 r4: bekçi beklerken HİÇ süreç doğurmaz — perl kendi içinde uyur (select), süre dolunca ps/sample betiğine exec eder. r3'te
+  // sh başta `sleep` doğuruyordu; lider o fork'un ortasında öldürülünce çocuk sonradan doğup grup öldürmesini kaçırıyordu (denetçi r3:
+  // yükte 200 çağrıda 2-11 kalan). Hızlı yolda öldürülecek tek süreç perl'dür; kapanış yine önce lider, lider gidince grup.
+  const is = `ps -axo pid,ppid,stat,wchan,etime,%cpu,command > "${d}/ps.tmp" && mv "${d}/ps.tmp" "${d}/ps"${sample}`;
+  const w = spawnSync('/bin/sh', ['-c', `perl -e 'setpgrp(0, 0); select(undef, undef, undef, $ARGV[0]); exec("/bin/sh", "-c", $ARGV[1]) or exit 127' "$0" "$1" </dev/null >/dev/null 2>&1 & echo $!`, String(once), is],
     { encoding: 'utf8', timeout: 10_000 });
   const grup = Number((w.stdout || '').trim()) || 0;
   return {
-    // önce lider, sonra grup (#214 r3; 40 hızlı çağrıda ölçüldü): yalnız −grup → perl setpgrp'den önce öldürülemiyor (ESRCH), bekçi
-    // kalıyor (40'ta ~29); −grup sonra lider → arada grup kurulup sleep doğabiliyor (40'ta 1). Lider ölünce yeni süreç doğmaz; kalanı −grup alır.
-    kapat() { if (!grup) return; for (const h of [grup, -grup]) try { process.kill(h, 'SIGKILL'); } catch {} },
+    // önce lider; lider gidene dek (ESRCH, en çok 1 sn) bekle; sonra −grup (#214 r4, denetçi r3'ün ölçtüğü sıra). Lider yaşarken
+    // fork ortasında olabilir: hemen −grup göndermek o anda doğan çocuğu kaçırır. Lider gidince yeni süreç doğmaz, kalanı −grup alır.
+    kapat() {
+      if (!grup) return;
+      try { process.kill(grup, 'SIGKILL'); } catch {}
+      for (let t = Date.now(); Date.now() - t < 1000;) {
+        try { process.kill(grup, 0); } catch { break; }
+        Atomics.wait(BEKLE, 0, 0, 2);
+      }
+      try { process.kill(-grup, 'SIGKILL'); } catch {}
+    },
     temizle() { rmSync(d, { recursive: true, force: true }); },
     oku(cocuk) {
       let ps = '';

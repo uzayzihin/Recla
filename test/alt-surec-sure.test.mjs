@@ -56,11 +56,12 @@ test('Ö2 · asılma izi öldürmeden önce alınır: asılan çocuğun kendi sa
 
 // #214 r3 kırmızı örneği: bekçi kendi süreç grubunda (perl setpgrp; Linux /bin/sh = dash'te `set -m` grup kurmuyordu, CI run 39322760134)
 // ve çok hızlı biten çağrıda da kapanır. Ölçüm: yalnız kill(−grup) ile 40 hızlı çağrıda ~29 bekçi kalıyordu (perl setpgrp'den önce
-// öldürülemiyor); −grup sonra lider sırasıyla 40'ta 1. Önce lider sonra grup: 200 çağrıda 0.
-test('Ö2 · bekçi çok hızlı biten çağrıda da kapanır (40 çağrı, kalan bekçi 0)', () => {
-  for (let i = 0; i < 40; i++) assert.equal(sinirliSpawnSync('/bin/sh', ['-c', 'exit 0'], { encoding: 'utf8' }, 60_999, 1).status, 0);
+// öldürülemiyor); −grup sonra lider sırasıyla 40'ta 1. #214 r4: r3 bekçisi (sh başta sleep doğurur) yapay yükte 200 çağrıda 7 ve 13
+// kalan (40 çağrılık test 3 koşunun 1'inde yakaladı) → 200 çağrı; r4 bekçisi (perl kendi içinde uyur) aynı yükte 0.
+test('Ö2 · bekçi çok hızlı biten çağrıda da kapanır (200 çağrı, kalan bekçi 0)', () => {
+  for (let i = 0; i < 200; i++) assert.equal(sinirliSpawnSync('/bin/sh', ['-c', 'exit 0'], { encoding: 'utf8' }, 60_999, 1).status, 0);
   spawnSync('sleep', ['0.5']);
-  const kalan = spawnSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).stdout.split('\n').filter((l) => /sleep 50\.999(;|$)/.test(l));
+  const kalan = spawnSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).stdout.split('\n').filter((l) => /(sleep |perl -e .* )50\.999( |;|$)/.test(l));   // r3 bekçisi sleep, r4 bekçisi perl
   for (const l of kalan) try { process.kill(Number(l.trim().split(/\s+/)[0]), 'SIGKILL'); } catch {}
   assert.deepEqual(kalan, [], 'hızlı çağrının bekçisi kaldı');
 });
