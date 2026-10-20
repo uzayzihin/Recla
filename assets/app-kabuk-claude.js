@@ -123,8 +123,9 @@
     K.yukle().then(function (v) { k.setAttribute('data-kayit', v && v.owner ? 'var' : 'yok'); if (v && v.owner) ciz(v); },
       function (h) { k.setAttribute('data-kayit', 'yok'); console.warn('[kabuk] kayıt okunamadı: ' + (h && h.message || h)); });
   }
-  /* eski adreslerin yönlendirme çapası (/app#sistemler · /app#ayarlar) ilgili ekranı açar */
-  var CAPA = { sistemler: '[data-git="sistemler"]', ayarlar: '[data-sayfa-ac="uc"]' };
+  /* eski adreslerin yönlendirme çapası (/app#sistemler · /app#ayarlar) ilgili ekranı açar; /app#onay = sunucunun
+     iş ortağına verdiği Onay ekranı bağlantısı (claude-proxy ONAY_EKRANI_ADRESI, WA komutu · sohbet onayı · taslak cevapları) */
+  var CAPA = { sistemler: '[data-git="sistemler"]', ayarlar: '[data-sayfa-ac="uc"]', onay: '[data-git="onay"]' };
   function capaAc() {
     var h = CAPA[(location.hash || '').slice(1)]; if (!h) return;
     var b = d.querySelector(h); if (!b) return;
