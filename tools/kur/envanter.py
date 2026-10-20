@@ -1919,6 +1919,8 @@ def sistem_tam(kok=KOK, liste=None, ev=None, mcp=(), musteri=frozenset(), arac_s
     # satır yalnız ████ basılıyordu).
     par = re.compile(r"(?<=/):[A-Za-z_]\w*(?:\([^)]*\))?[*+?]?")
     for r in rw:
+        if str(r.get("destination", "")).startswith("/_yayin/"):
+            continue                                     # KİKS §EM: kamu çıktı süzgecinin bire bir adres satırları ayrı yönlendirme sistemi değil
         src = r.get("source", "")                        # yalnız kaynak yolu: hedef adres ve anahtar basılmaz
         duz = par.sub("x", src)
         if duz != src and suz(duz, musteri, tanitici=True)[0] == duz:
@@ -2047,7 +2049,8 @@ def ek_kategoriler(kok=KOK, dokum=DOKUM, oturum_listesi=(), etiket_sayisi=0, mus
         for m in re.finditer(r"(?i)create\s+table\s+(?:if\s+not\s+exists\s+)?([\w.\"]+)", g.read_text(encoding="utf-8", errors="replace")):
             tablo.add(m.group(1).replace('"', "").split(".")[-1].lower())
     sm = (DEPO/"sitemap.xml").read_text(encoding="utf-8") if (DEPO/"sitemap.xml").is_file() else ""
-    rw = json.loads((DEPO/"vercel.json").read_text(encoding="utf-8")).get("rewrites", [])
+    rw = [r for r in json.loads((DEPO/"vercel.json").read_text(encoding="utf-8")).get("rewrites", [])
+          if not str(r.get("destination", "")).startswith("/_yayin/")]   # KİKS §EM: kamu süzgecinin bire bir adres satırları uç değil
     wh = 0
     for f in (DEPO/"n8n-workflows").glob("*.json"):
         try:

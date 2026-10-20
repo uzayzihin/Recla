@@ -2,6 +2,7 @@
 // Ölçer: uç aynı köken + anon anahtar · göç yetkileri (anon yalnız okur) · iki sayfada bölüm tek ve üreticiyle birebir ·
 // betikte sızıntı/em dash yok, açıklama kaçışlı · yerleştirici kırmızı örneği durdurur.
 import { test } from 'node:test';
+import { TUZ_YOK } from './_tuz.mjs';
 import { diskYok } from './_ortam.mjs';
 const OLCUM_YOK = diskYok();   // CI'da ölçüm kökü yoksa ölçüme bağlı testler sebebiyle atlanır; yerelde kök yoksa KIRMIZI
 import assert from 'node:assert/strict';
@@ -37,7 +38,7 @@ test('2 · göç: yazıcı yalnız service_role, okuyucu anon; satır silinmez/d
   assert.match(MIG, /least\(coalesce\(n, 200\), 500\)/, 'okuyucu n sınırı');
 });
 
-test('3 · sayfalar: bölüm tek ve üreticiyle birebir (defter_yerlestir --sina; kırmızı örnek durur)', { skip: OLCUM_YOK }, () => {
+test('3 · sayfalar: bölüm tek ve üreticiyle birebir (defter_yerlestir --sina; kırmızı örnek durur)', { skip: OLCUM_YOK || TUZ_YOK }, () => {
   for (const [y, kip] of [['robots/hareket/index.html', 'tam'], ['robots/index.html', 'ozet']]) {   // KA22 · DKS §AD: canlı sayfalar
     const d = oku(y);
     assert.equal(d.split('id="defter"').length - 1, 1, y);

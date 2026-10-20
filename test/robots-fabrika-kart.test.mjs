@@ -74,7 +74,7 @@ test('kırmızı: kart eksik ya da elle ad → sınama yakalar', () => {
 });
 
 test('/robots ve KA22 eski sayfa: fabrika bölümünde 18 kart, plan sırasıyla', () => {
-  for (const y of ['robots/index.html', 'old/robots.html']) assert.deepEqual(sayfaSorun(oku(y)), [], y);
+  for (const y of ['robots/index.html', '_arsiv/old/robots.html']) assert.deepEqual(sayfaSorun(oku(y)), [], y);
 });
 
 test('/app app-hizmet.json: 18 robotun hepsinde kart; hat.json\'dan basılanın adı hat.json\'la aynı', () => {
@@ -120,7 +120,7 @@ test('artifact kart bileşeni: 14 JS birimi bölümde birebir · panel sınıfı
     assert.match(js, new RegExp(`(^|\\n)  function ${f}\\(`), f);
   }
   assert.ok(!/Para · MONEY IN|Kaynak izi · /.test(js), 'kamuya çıkmayan blok bileşende (§DN DN4 · DN1)');
-  for (const y of ['robots/index.html', 'old/robots.html']) {
+  for (const y of ['robots/index.html', '_arsiv/old/robots.html']) {
     const d = oku(y);
     assert.ok(d.includes(js), `${y}: bileşen birimleri birebir değil`);
     const bolum = d.match(/<section class="bolum fk" id="fabrika-robotlar"[\s\S]*?<\/section><!--\/fabrika-robotlar-->/)[0];
@@ -136,7 +136,7 @@ test('artifact kart bileşeni: 14 JS birimi bölümde birebir · panel sınıfı
 test('yazı tipi depoda: her @font-face dosyası var · dış yazı tipi adresi 0 · OFL yanında · Türkçe harfler kapsamda · toplam ≤ 400 KB · öbür sayfalar bu aileleri adlamaz', () => {
   const TR = 'İıŞşĞğÜüÖöÇç'.split('').map((c) => c.codePointAt(0));
   const aralik = (u) => u.split(',').map((p) => p.trim().replace(/^U\+/, '').split('-').map((h) => parseInt(h, 16))).map(([a, b]) => [a, b ?? a]);
-  for (const y of ['robots/index.html', 'old/robots.html']) {
+  for (const y of ['robots/index.html', '_arsiv/old/robots.html']) {
     const stil = oku(y).match(/<style id="fabrika-robotlar-stil">([\s\S]*?)<\/style>/)[1];
     assert.ok(!/https?:\/\/|fonts\.(googleapis|gstatic)/.test(stil), `${y}: bileşen stilinde dış adres`);
     const yuz = [...stil.matchAll(/@font-face\{([^}]*)\}/g)].map((m) => m[1]);

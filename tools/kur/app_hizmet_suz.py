@@ -7,7 +7,7 @@ kaynağın adı, kimliği, alıntısı ve satır numarası görünmez. Sayfanın
 
 Ne yapar (süz, eşgüçlü: süz(süz(x)) = süz(x)):
   · robot kartı kaynak[] → kaynak_sayisi (yalnız sayı) · iz_kodlari · yetenek iz listeleri · kaynak_kimligi · gorunur_ozet kalkar
-  · hizmet kaynak_izi → kimlik ve alıntı boş (tür kalır)
+  · hizmet kaynak_izi → kalkar (kimlik ve alıntı kamuda boştu, tür kartta okunmuyor)
   · İngilizce katman (kart_en · *_en · yetenek "en") alan alan aynı kapıdan geçer (KİKS §FE): aynı ön işlem (kimlik işareti kalkar), sonra
     kimlik · dosya:satır · kaynak başlığı · 6 kelimelik kaynak alıntısı aranır. Geçen değer olduğu gibi kalır; takılan değer kaynak cümlesi
     taşıyor demektir, karartılmaz, alan düşer ve kabuk EN'de o alanın Türkçesini gösterir (sayısı en_rapor() ile, hedef 0).
@@ -219,9 +219,8 @@ def suz(x, anahtar=None):
                 if e is not DUS:
                     y[k] = e
                 continue
-            if k == "kaynak_izi" and isinstance(v, dict):
-                y[k] = {kk: (None if kk in ("kimlik", "alinti") else vv) for kk, vv in v.items()}
-                continue
+            if k == "kaynak_izi" and isinstance(v, dict):   # kimlik/alıntı kamuda boş; tür kartta okunmuyor → nesne kalkar (EK 46: kamu süzgeci
+                continue                                    # boş alanı takma adla doldurup her hizmete aynı çipi basıyordu)
             if k == "son_kosu" and isinstance(v, str):   # ölçüm saat damgası iç kayıttır; kartta yalnız gün kalır
                 y[k] = v[:10]
                 continue
