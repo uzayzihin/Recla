@@ -1731,6 +1731,7 @@ def bas():
     hedef = pathlib.Path(os.environ.get("RECLA_HEDEF", str(KUR.parent.parent)))
     yol = K22.yol(hedef, "robots/hareket/index.html")   # KA22
     yol.parent.mkdir(parents=True, exist_ok=True)
+    import kaynak_kimlik; doc = kaynak_kimlik.gizle(doc)[0]   # KİKS §EE2: kaynak kimliği kamu metninden kalkar (tools/kur/kaynak_kimlik.py)
     yol.write_text(doc, encoding="utf-8")
     print("robots/hareket/index.html %d bayt · satır %d · gün %d · çip %d · i18n %d · em dash %d" % (
         len(doc), len(v["son"]), doc.count('<h2 class="gozetim">'), doc.count('<code class="k">'), doc.count("data-i18n="), doc.count("—")))
