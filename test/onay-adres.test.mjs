@@ -21,7 +21,7 @@ const INDEX = oku("supabase/functions/claude-proxy/index.ts");
 const KAPI = oku("supabase/functions/claude-proxy/onay-kapisi.js");
 const YER_TUTUCU = "████";
 // Yeni kabuğun aday dosyaları (/app ve /m/app aynı kabuk, §EO); işaret bunlardan birinde aranır.
-const KABUK_DOSYALARI = ["app/index.html", "m/app/index.html", "assets/app-kabuk-veri.js"];
+const KABUK_DOSYALARI = ["assets/app-kabuk-claude.js", "app/index.html", "assets/app-kabuk-veri.js"];
 
 test("adres tek sabitten: kök + yol; yol '/' ile başlar, kök https://recla.app", () => {
   assert.equal(RECLA_KOKU, "https://recla.app");
@@ -44,11 +44,26 @@ test("bugünkü yol canlıda karşılanır (geçişe dek bağlantı kırılmaz)"
   assert.ok(kural, `${yol} için vercel yönlendirmesi yok`);
 });
 
-test("SIRA KAPISI · yeni kabuğun çekmece 'Onay' satırı var ve adres ona çevrildi (DL4 EK 31 birleşmeden kırmızı)", () => {
+test("SIRA KAPISI · yeni kabuğun çekmece 'Onay' satırı var ve adres ona çevrildi (#220 canlıda · /app#onay çapası)", () => {
   assert.notEqual(YENI_KABUK_ONAY_YOLU, YER_TUTUCU, "yeni kabuğun Onay yolu yer tutucu: DL4 EK 31 PR'ı (app/kabuk-claude-onay) bekleniyor");
   assert.notEqual(YENI_KABUK_ONAY_ISARETI, YER_TUTUCU, "yeni kabuğun Onay işareti yer tutucu: DL4 EK 31 PR'ı bekleniyor");
   const bulunan = KABUK_DOSYALARI.filter((y) => existsSync(new URL(`../${y}`, import.meta.url)) && oku(y).includes(YENI_KABUK_ONAY_ISARETI));
   assert.ok(bulunan.length > 0, `yeni kabukta '${YENI_KABUK_ONAY_ISARETI}' işareti yok (${KABUK_DOSYALARI.join(" · ")})`);
   assert.equal(ONAY_EKRANI_YOLU, YENI_KABUK_ONAY_YOLU, "adres yeni kabuğun Onay satırına çevrilmedi");
   assert.ok(!INDEX.includes("app/uygulama/onay") && !KAPI.includes('"/app/uygulama/onay"'), "eski uygulama yolu kaldı");
+});
+
+test("kabuk çapası #onay gerçekten Onay ekranını açar: CAPA.onay → çekmecedeki [data-git=\"onay\"] → <section data-ekran=\"onay\">", () => {
+  const js = oku("assets/app-kabuk-claude.js");
+  const m = js.match(/var CAPA = (\{[^}]*\});/);
+  assert.ok(m, "kabukta CAPA yok");
+  const CAPA = new Function(`return ${m[1]};`)();
+  const hash = new URL(ONAY_EKRANI_ADRESI).hash.slice(1);
+  assert.equal(hash, "onay");
+  assert.equal(CAPA[hash], '[data-git="onay"]', "adresin çapası kabukta tanımsız: /app#onay açılış ekranına düşer");
+  const kabuk = oku("app/index.html");
+  assert.match(kabuk, /<button[^>]*data-git="onay"/, "çekmecede Onay satırı yok");
+  assert.match(kabuk, /<section[^>]*data-ekran="onay"/, "kabukta Onay ekranı yok");
+  // Çapa açıcısı: hash'i okur, düğmeye tıklar, adresi /app'e sabitler.
+  assert.match(js, /function capaAc\(\) \{\s*var h = CAPA\[\(location\.hash \|\| ''\)\.slice\(1\)\]; if \(!h\) return;\s*var b = d\.querySelector\(h\); if \(!b\) return;\s*history\.replaceState\(null, '', '\/app'\); b\.click\(\);/);
 });
