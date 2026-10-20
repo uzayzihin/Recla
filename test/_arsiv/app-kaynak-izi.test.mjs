@@ -620,7 +620,7 @@ test('kapsam: /app\'in her doğrudan yazımı 0090 tetiğiyle eşli (koddan ve g
   assert.ok(yazim.some(([t, op]) => !eksikGoc.has(`${t}.${op}`)), 'leads tetikten düşünce yakalanmadı');
 
   const h = duz(KI.cozunurlukHtml({ goc: false, robot: null }, SIMDI));
-  assert.ok(h.includes(`İzlenmeyen: ████ metin SM yazım sürecinden (${yazim.length} yer) (henüz kurulmadı) · veritabanındaki her tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 105 yazım yeri, akışlar ve robot defteri dahil) (henüz kurulmadı).`), h);
+  assert.ok(h.includes(`İzlenmeyen: ████ metin SM yazım sürecinden (${yazim.length} yer) (henüz kurulmadı) · veritabanındaki her tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 108 yazım yeri, akışlar ve robot defteri dahil) (henüz kurulmadı).`), h);
   assert.ok(h.includes('"Her hareket" iddiası bu liste 0 olana dek yok.'));
   assert.ok(h.includes('Silinen sohbetin izi kalmaz (henüz kurulmadı).'));
   assert.ok(h.includes('Recla robot defteri bu hesaba bağlı değil · ████ henüz kurulmadı'));
@@ -633,7 +633,7 @@ test('kapsam: /app\'in her doğrudan yazımı 0090 tetiğiyle eşli (koddan ve g
     ayrinti: { sayi_24sa: 1234, son: once(1), listede: false } }, SIMDI));
   assert.ok(g.includes('Recla robotları: toplayıcı ~15-30 dk\'da bir yazar · 2 çalışıyor · son yazım 20 dk önce'), g);
   assert.ok(!g.includes('Silinen sohbetin izi kalmaz'));
-  assert.ok(g.includes(`İzlenen (ölçüldü): ████ metin SM yazım sürecinden (${yazim.length} yer) · veritabanındaki 49 tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 105 yazım yeri, akışlar ve robot defteri dahil) · giriş hesabı değişiklikleri (tablo · işlem · değişen alan · kim; değer kopyalanmaz). İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme) · ${AKTOR_SINIRI}. "Her hareket" iddiası bu liste 0 olana dek yok.`), g);
+  assert.ok(g.includes(`İzlenen (ölçüldü): ████ metin SM yazım sürecinden (${yazim.length} yer) · veritabanındaki 49 tablonun ekleme · değiştirme · silme · boşaltması (Recla sunucusunun 108 yazım yeri, akışlar ve robot defteri dahil) · giriş hesabı değişiklikleri (tablo · işlem · değişen alan · kim; değer kopyalanmaz). İzlenmeyen: okumalar · şema değişiklikleri (tablo açma/silme) · ${AKTOR_SINIRI}. "Her hareket" iddiası bu liste 0 olana dek yok.`), g);
   assert.ok(g.includes('Ayrıntı kaydı (etkinlik zamanı yoklaması · robot sayaçları · canlı pano nabzı): son 24 saatte 1.234 · son 1 dk önce · listede göster'), g);
   // Ölçülen eksik kapsam yazılır: izlenmeyen tablo (adı yalnız gelirse), giriş tetiği ve yeni tablo tetiği yoksa.
   const e = duz(KI.cozunurlukHtml({ goc: true, kapsam: { izli: 49, izsiz: 1, giris_izi: false, olay_tetigi: false, izsiz_adlar: ['robot_canli_nabiz', 'x<b>'] } }, SIMDI));
@@ -645,7 +645,7 @@ test('kapsam: /app\'in her doğrudan yazımı 0090 tetiğiyle eşli (koddan ve g
   assert.ok(o.includes('okunamadı. İzlenmeyen: ' + AKTOR_SINIRI + '.'), 'kapsam okunamayınca aktör sınırı yazılmadı: ' + o);
   // KİM'in üç değeri her durumda (göç uygulanmış · uygulanmamış · kapsam okunamamış) yazar.
   for (const x of [h, g, e, o]) assert.ok(x.includes(KIM_ACIKLAMA), 'KİM açıklaması yok: ' + x.slice(0, 200));
-  assert.ok(!/sayılmadı/.test(g) && !/sayılmadı/.test(h), 'sunucu yazımları hâlâ "sayılmadı" diyor (depoda sayıldı: 105)');
+  assert.ok(!/sayılmadı/.test(g) && !/sayılmadı/.test(h), 'sunucu yazımları hâlâ "sayılmadı" diyor (depoda sayıldı: 108)');
   assert.ok(g.includes('████ okunamadı: zaman çizelgesi · o kaynağın satırı listede yok'), 'Kaynak İzi okuma hatası yazılmadı');
   // Başlık (soğuk okur): "kayda düşen hareketler", "her hareket" iddiası YOK; iddia yalnız olumsuz kapsam cümlesinde geçer.
   assert.ok(MODUL.includes("senin ve Recla\\'nın kayda düşen hareketleri · kim · ne · sonuç · nereden."), 'soğuk okur tanımı');
@@ -1012,9 +1012,9 @@ function disaridakiler(goc) {
   const m = goc.match(/perform sunucu_yazim_izi_kur\(t\.tablo\);/) && goc.match(/and c\.relname not in \(([^)]*)\)\n\s+and not exists \(select 1 from pg_depend d where d\.classid = 'pg_class'::regclass and d\.objid = c\.oid and d\.deptype = 'e'\)\n  loop\n    perform sunucu_yazim_izi_kur/);
   return m ? [...m[1].matchAll(/'([a-z_]+)'/g)].map((x) => x[1]) : null;
 }
-test('E3 · kapsam: depodaki her yazım (claude-proxy 105 · n8n üç klasör SQL + REST + iç içe rpc · wa-worker · /app) göçlerin tablosuna gider, 0090 §8 hiçbirini dışlamaz', () => {
+test('E3 · kapsam: depodaki her yazım (claude-proxy 108 · n8n üç klasör SQL + REST + iç içe rpc · wa-worker · /app) göçlerin tablosuna gider, 0090 §8 hiçbirini dışlamaz', () => {
   const { k, proxyYazim, dosyalar } = sunucuYazanlar();
-  assert.equal(proxyYazim, 105, 'claude-proxy doğrudan yazım sayısı değişti: KAPSAM.sunucu.yer ve PR metni güncellenmeli');
+  assert.equal(proxyYazim, 108, 'claude-proxy doğrudan yazım sayısı değişti: KAPSAM.sunucu.yer ve PR metni güncellenmeli');
   assert.equal(KI.KAPSAM.sunucu.yer, proxyYazim, 'sayfadaki sunucu yazım sayısı koddan sayılanla tutmuyor');
   assert.ok(dosyalar.some((f) => f.startsWith('n8n/workflows/')) && dosyalar.some((f) => f.startsWith('n8n-workflows/_eski/')),
     'n8n/workflows ve n8n-workflows/_eski taranmıyor (doğrulayıcı NOT 2)');

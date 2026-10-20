@@ -44,6 +44,8 @@ import {
   platformGonderimAcikMi,
   partiOnayIzni,
   gonderimSonucuDurumu,
+  epostaGunlukSinir,
+  sonrakiPencere,
   ONAY_EKRANI_ADRESI,
   elleGonderimKapisi,
   metinMuhru,
@@ -4651,11 +4653,7 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
   const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
   const chCreatedAt = new Date(channel.created_at || Date.now());
   const daysActive = Math.max(0, Math.floor((Date.now() - chCreatedAt.getTime()) / 86400000));
-  let baseCap = 30; // email fresh tier default
-  if (daysActive >= 180) baseCap = 500;
-  else if (daysActive >= 90) baseCap = 200;
-  else if (daysActive >= 30) baseCap = 100;
-  else if (daysActive >= 7) baseCap = 50;
+  // §FH4(5): sınır kademesi + cevap payı kaynak tavanını (günde 50) aşamaz; kademe tablosu onay-kapisi.js'te.
   // 30g cevap oranı bonus
   const thirtyDayAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString();
   const [{ count: monthSent }, { data: monthIn }, { count: todaySent }] = await Promise.all([
@@ -4669,12 +4667,8 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
       .eq("owner_id", owner.id).eq("channel_id", channel.id).eq("direction", "out")
       .eq("status", "sent").gte("sent_at", todayStart.toISOString()),
   ]);
-  let dailyCap = baseCap;
-  if (monthSent && monthSent > 0) {
-    const replyRate = ((monthIn?.length || 0) / monthSent) * 100;
-    if (replyRate >= 50) dailyCap = Math.round(baseCap * 1.5);
-    else if (replyRate >= 30) dailyCap = Math.round(baseCap * 1.3);
-  }
+  const replyRate = monthSent && monthSent > 0 ? ((monthIn?.length || 0) / monthSent) * 100 : 0;
+  const dailyCap = epostaGunlukSinir(daysActive, replyRate);
   let dailyRemaining = Math.max(0, dailyCap - (todaySent || 0));
 
   const { data: links } = await admin.from("batch_leads")
@@ -4812,7 +4806,9 @@ async function dispatchEmailBatch(admin: any, batch: any, channel: any, owner: a
     errors.push(`Recla Reach günlük cap doldu (${dailyCap} mesaj). ${capReachedCount} mesaj yarına ertelendi — Reach tier'ı yükseldikçe cap artar.`);
   }
 
-  return { batch_id: batch.id, channel: "email", sent, errors };
+  // §FH1: sınır yüzünden ertelenenler sonraki pencereye zamanlanır (parti 'scheduled', onay korunur).
+  return { batch_id: batch.id, channel: "email", sent, errors, ertelenen: capReachedCount,
+    sonraki_pencere: capReachedCount > 0 ? sonrakiPencere(new Date()) : null };
 }
 
 // Instagram DM batch dispatcher — Reach cap'i ile uyumlu.
@@ -4941,10 +4937,15 @@ async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: st
     await admin.from("batches")
       .update({ status: "approved", approved_at: new Date().toISOString(), ...onayAlani(onaylayan), note: gecis.not })
       .eq("id", batch.id);
+  } else if (gecis.durum === "scheduled") {
+    // §FH1: sınır doldu, kalan zamanlandı — onay KORUNUR (onaylayan + zaman), pencere notta.
+    await admin.from("batches")
+      .update({ status: "scheduled", approved_at: new Date().toISOString(), ...onayAlani(onaylayan), note: gecis.not })
+      .eq("id", batch.id);
   } else {
     await admin.from("batches").update({ status: "awaiting_approval", note: gecis.not }).eq("id", batch.id);
   }
-  return { ...sonuc, parti_durumu: gecis.durum };
+  return { ...sonuc, parti_durumu: gecis.durum, pencere: gecis.pencere };
 }
 
 // ─── Inbound webhook ────────────────────────────────────────────────────
@@ -6758,6 +6759,13 @@ Deno.serve(async (req) => {
             ...onayAlani(user.id),
             note: elleGecis.not,
           }).eq("id", batch.id);
+        } else if (elleGecis.durum === "scheduled") {
+          await admin.from("batches").update({
+            status: "scheduled",
+            approved_at: new Date().toISOString(),
+            ...onayAlani(user.id),
+            note: elleGecis.not,
+          }).eq("id", batch.id);
         } else {
           await admin.from("batches").update({ status: "awaiting_approval", note: elleGecis.not }).eq("id", batch.id);
         }
@@ -7031,6 +7039,10 @@ Deno.serve(async (req) => {
           .eq("batch_id", batchId).eq("status", "queued");
 
         const result = await dispatchEmailBatch(admin, batch, channel, owner);
+        // §FH3: zamanlanmış gönderimde onay kaydı tek kalır; durum sonucuna göre: gitti → approved · yine sınır →
+        // scheduled · mühür/İYS/ret/kanal tutmadı → awaiting_approval + sebep. Onaylayan (approved_by) korunur.
+        const yenidenGecis = gonderimSonucuDurumu(result);
+        await admin.from("batches").update({ status: yenidenGecis.durum, note: yenidenGecis.not }).eq("id", batchId);
         retriedBatches++;
         totalSent += result.sent || 0;
         if (result.errors?.length) errors.push(...result.errors);

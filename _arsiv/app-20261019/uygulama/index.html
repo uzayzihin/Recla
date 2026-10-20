@@ -8181,7 +8181,11 @@ async function showApprovalsSheet(){
           });
           const result = await resp.json();
           if (!resp.ok) throw new Error(result.error || `HTTP ${resp.status}`);
-          status.textContent = `Tamam. ${result.batches?.[0]?.sent_count || 0} mesaj gönderildi.`;
+          // §FH5: sunucu 'sent' döndürür (test modu 'sent_count'); sınır doldu → zamanlandı + pencere.
+          const b0 = result.batches?.[0] || {};
+          status.textContent = b0.parti_durumu === 'scheduled'
+            ? `Zamanlandı: ${b0.pencere ? new Date(b0.pencere).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }) : 'sonraki gönderim penceresi'}`
+            : `Tamam. ${b0.sent ?? b0.sent_count ?? 0} mesaj gönderildi.`;
           setTimeout(renderQueue, 1500);
         } catch (e) {
           status.textContent = `Hata: ${e.message}`;
@@ -17806,7 +17810,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
                deger: 'değer', guncellendi: 'güncellenme zamanı', olcum_zamani: 'ölçüm zamanı', kosan: 'şu an koşan',
                olculemedi: 'ölçülemeyen', son60: 'son 60 sn', sayi: 'sayı', son_yazim: 'son yazım', kaynaklar: 'kaynak durumu',
                durum: 'durum', sonuc: 'sonuç' };
-  var PARTI = { draft: 'taslak', awaiting_approval: 'onay bekliyor', approved: 'onaylandı', sending: 'gönderiliyor', sent: 'gönderildi',
+  var PARTI = { draft: 'taslak', awaiting_approval: 'onay bekliyor', approved: 'onaylandı', scheduled: 'zamanlandı', sending: 'gönderiliyor', sent: 'gönderildi',
                 cancelled: 'iptal' };
   var ROL = { user: 'senin adına', assistant: 'Recla adına', tool: 'araç sonucu olarak' };
   var DEFTER_SAHIP = { recla: 'Recla', supervise: 'Supervise' };
@@ -17998,7 +18002,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   var KAPSAM = { toplam: 67, rpc: ['uyum_kaydet'],
                  tablolar: ['batch_leads', 'batches', 'channels', 'chat_messages', 'chat_sessions', 'leads', 'messages', 'offers',
                             'owners', 'upgrade_requests'],
-                 sunucu: { yer: 105 } };
+                 sunucu: { yer: 108 } };
   // Sınır açıkça yazılır: sunucu üstünden yapılan işlemde "sen" veritabanının kendi ölçümü değil, Recla sunucusunun bildirimidir.
   var KIM_ACIKLAMA = 'Kim: "sen" = oturumu doğrulanmış hesap sahibi (/app\'te kendi yazdığın kayıt ya da bastığın düğmeyle Recla sunucusunun yaptığı yazım) · '
     + '"Recla" = Recla kendiliğinden (sunucusu, zamanlı işi, sohbette kendi seçtiği araç) · "' + BILINMIYOR

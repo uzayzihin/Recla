@@ -43,12 +43,9 @@ test("EP-4 KIRMIZI · İYS kapalı (sent 0 + errors) → parti onay bekliyor KAL
   assert.equal(vt.kayit.yazim.filter((y) => y.t === "batches" && y.veri?.status === "approved").length, 0, "approved hiç yazılmamalı");
 });
 
-test("EP-4 KIRMIZI · kanal bağlı değil / onay kapısı / günlük sınır doldu → parti onay bekliyor kalır", async () => {
+test("EP-4 KIRMIZI · kanal bağlı değil / onay kapısı → parti onay bekliyor kalır (günlük sınır §FH: zamanlanır, onay-fh)", async () => {
   const durumlar = [
     ["kanal bağlı değil", (vt) => { vt.tablolar.channels[0].status = "disconnected"; }, /kanalı bağlı/],
-    ["günlük sınır doldu", (vt) => {
-      for (let i = 0; i < 30; i++) vt.tablolar.messages.push({ id: `S${i}`, owner_id: "O1", channel_id: "C1", direction: "out", status: "sent", content: "x" });
-    }, /cap doldu/],
   ];
   for (const [ad, kur, sebep] of durumlar) {
     const gmail = sahteGmail();

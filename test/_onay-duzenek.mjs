@@ -151,7 +151,7 @@ export function dagiticilar(gmail, ek = {}) {
   const ortak = {
     uyumKaydiniAl: async () => ({ ...UYUM }), iysKapisi: () => ({ gecer: true }), retVerdiMi: async () => false,
     leadAdresKapisi: U.leadAdresKapisi, extractRealCorporateDomain: ALAN, partiOnayIzni: OK.partiOnayIzni,
-    onayliEpostaAc: U.onayliEpostaAc,
+    onayliEpostaAc: U.onayliEpostaAc, epostaGunlukSinir: OK.epostaGunlukSinir, sonrakiPencere: OK.sonrakiPencere,
     konuyaOnekEkle: U.konuyaOnekEkle, ctaTazele: (m) => ({ degisti: false, metin: m }), appendCtaToBody: (b) => b,
     govdeyeImzaEkle: U.govdeyeImzaEkle, retTokenAl: async (_a, leadId) => retAnahtari(leadId), refreshGoogleAccessTokenDetayli: async () => ({}),
     refreshGoogleAccessToken: async () => null, fetch: gmail.fetch, unescape, btoa,

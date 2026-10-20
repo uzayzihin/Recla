@@ -373,6 +373,7 @@ test("dispatchEmailBatch: kapıdan geçmeyen lead'e Gmail çağrısı 0 (sahte g
     konuyaOnekEkle: (x) => x, ctaTazele: (m) => ({ degisti: false, metin: m }), appendCtaToBody: (b) => b,
     govdeyeImzaEkle: (b) => b, retTokenAl: async () => "t", refreshGoogleAccessTokenDetayli: async () => ({}),
     fetch: sahteFetch, partiOnayIzni: (r) => r.data[0],
+    epostaGunlukSinir: () => 50, sonrakiPencere: () => null,
   });
   const vt = sahteVt({
     leads: GONDERIM_LEADS,
