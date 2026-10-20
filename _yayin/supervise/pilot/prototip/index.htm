@@ -1,0 +1,149 @@
+<!doctype html><html lang="tr"><head><meta name="recla-kaynak" content="351538e2922b1f2476b1843283fa52c3171d577d13a128d30ffe5f1bec0442a5"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,follow"><meta property="og:url" content="https://recla.app/supervise/pilot/prototip"><meta property="og:title" content="Örnek · Supervise pilotu başlasaydı üretilecekler · Recla"><meta property="og:description" content="Supervise pilotu başlasaydı ilk teslim: 4 cevap sayfası örneği, llms.txt ve JSON-LD önizlemesi, önce ve sonra tablosu. Hepsi örnek; canlı sitede değil."><meta property="og:type" content="website"><meta property="og:site_name" content="Recla"><meta property="og:image" content="https://recla.app/public/og-cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><style>
+:root{color-scheme:light dark}
+html,body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Örnek · Supervise pilotu başlasaydı üretilecekler · Recla</title>
+<meta name="description" content="Supervise pilotu başlasaydı ilk teslim: 4 cevap sayfası örneği, llms.txt ve JSON-LD önizlemesi, önce ve sonra tablosu. Hepsi örnek; canlı sitede değil.">
+<style>
+:root{
+  --zemin:#F6F4EF; --kart:#FCFBF8; --cip:#EFEDE7; --cip2:#ECEAE3; --murekkep:#1E1D1A; --soluk:#5B564F; --cizgi:rgba(30,29,26,.10);
+  --vurgu:#C85A3A; --vurgu-metin:#A03F24; --vurgu-acik:#F3DCD3; --iyi:#1F7A3A; --pill:#1C1B18; --pill-yazi:#F6F4EF;
+  --golge:0 2px 14px rgba(0,0,0,.07); --golge-buyuk:0 6px 20px rgba(0,0,0,.14);
+  --serif:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --zemin:#1B1A17; --kart:#232220; --cip:#2E2C28; --cip2:#33312C; --murekkep:#F6F4EF; --soluk:#A9A69C; --cizgi:rgba(246,244,239,.12);
+  --vurgu:#E07A57; --vurgu-metin:#F0A188; --vurgu-acik:#4A2A20; --iyi:#6FC48A; --pill:#F6F4EF; --pill-yazi:#1B1A17;
+  --golge:0 2px 14px rgba(0,0,0,.35); --golge-buyuk:0 6px 20px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.sayfa{max-width:680px;margin:0 auto;padding-inline:20px;padding-block:28px 140px}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6.6vw,40px);line-height:1.12}
+h2{font-size:clamp(22px,5vw,27px);line-height:1.25}
+p{margin:0}
+.ust{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.ust svg{width:22px;height:32px;flex:none}
+.ust .marka{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:-.02em}
+.ust .alt{font-size:14px;color:var(--soluk)}
+.bolum{padding-block:30px;border-top:1px solid var(--cizgi)}
+.bolum:first-of-type{border-top:0;padding-top:0}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.02em;color:var(--soluk);background:var(--cip);border-radius:6px;padding:1px 6px;white-space:nowrap;vertical-align:middle;cursor:help;position:relative;border:0}
+.k:hover,.k:focus,.k.acik{color:var(--murekkep);background:var(--cip2);outline:none}
+.k.soz{background:var(--vurgu-acik);color:var(--vurgu-metin)}
+.k .k-balon{display:none;position:absolute;left:0;bottom:calc(100% + 8px);background:var(--pill);color:var(--pill-yazi);font-family:var(--sans);font-size:13px;line-height:1.4;padding:10px 12px;border-radius:12px;white-space:normal;width:max-content;max-width:300px;box-shadow:var(--golge-buyuk);z-index:30;letter-spacing:0;text-align:left;font-weight:400;cursor:default}
+.k.acik .k-balon{display:block;animation:k-gir .18s ease-out}
+.k .k-balon.alt{bottom:auto;top:calc(100% + 8px)}
+.k .k-balon b{display:block;font-weight:600}
+.k .k-balon u{display:block;margin-top:6px;text-decoration:none;opacity:.72;font-size:11.5px}
+.k .k-balon i{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);font-style:italic;font-size:14.5px;line-height:1.45}
+.k .k-balon i::before{content:"";display:inline-block;width:8px;height:10px;margin-right:6px;background:var(--vurgu);clip-path:polygon(0 0,0 100%,100% 100%);vertical-align:-1px}
+@keyframes k-gir{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.k.acik .k-balon{animation:none}}
+.tablo-kutu{overflow-x:auto}
+@media (prefers-reduced-motion:no-preference){[data-giris]{animation:gir .7s cubic-bezier(.32,.72,.33,1) both}
+[data-giris="2"]{animation-delay:90ms}
+[data-giris="3"]{animation-delay:180ms}
+[data-giris="4"]{animation-delay:220ms}
+[data-giris="5"]{animation-delay:270ms}
+[data-giris="6"]{animation-delay:360ms}
+@keyframes gir{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}}
+[data-sayac]{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.k.nabiz{animation:k-nabiz 1.3s ease-out 1}
+@keyframes k-nabiz{0%{box-shadow:0 0 0 0 var(--vurgu);color:var(--vurgu-metin)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}}
+.sayfa{padding-top:52px}
+@media (max-width:420px){table{table-layout:fixed;width:100%;font-size:12.5px}
+th,td{padding:8px 6px;overflow-wrap:anywhere;word-break:break-word}}
+.bolum:first-of-type{padding-top:30px;border-top:1px solid var(--cizgi)}
+.pp-bant{margin:0 0 22px;padding:12px 14px;border-radius:12px;background:var(--vurgu-acik);color:var(--vurgu-metin);font-size:15px;line-height:1.45}
+.pp-bant strong{letter-spacing:.02em}
+.pp-alt{margin-top:12px;color:var(--soluk)}
+.pp-bos{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--cip);font-size:15px}
+.pp-kod{margin:12px 0 0;padding:12px;border-radius:10px;background:var(--cip);font:12.5px/1.5 var(--mono);overflow-x:auto;white-space:pre}
+.pp-tablo{margin-top:14px}
+.pp-tablo td,.pp-tablo th{text-align:left;vertical-align:top;padding:8px 6px;border-top:1px solid var(--cizgi)}
+.pp-tablo th{font-weight:600;color:var(--soluk);font-size:13px}
+.pp-liste{margin:12px 0 0;padding-left:20px}
+.pp-liste li{margin-top:8px}
+.pp-kartlar{display:grid;gap:10px;margin-top:14px}
+.pp-kart{display:block;padding:12px 14px;border-radius:12px;background:var(--kart);border:1px solid var(--cizgi);text-decoration:none}
+.pp-kart b{display:block}
+.pp-kart span{display:block;font-size:14px;color:var(--soluk);margin-top:2px}
+.pp-geri{margin-top:30px;font-size:15px}
+</style>
+</head>
+<body><main class="sayfa"><header class="ust giris"><svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"/></svg><div><div class="marka">Recla</div><div class="alt">satış robotu</div></div></header><p class="pp-bant" role="note"><strong>ÖRNEK · pilot başlasaydı üretilecekler · canlı sitenizde değil.</strong> Bu sayfadaki hiçbir şey supervise.com.tr'de yayında değil; siteniz ve kod deponuz değişmedi. <code class="k" data-k="kz8a4f7f46">Kaynak İzi</code></p><h1>Pilot başlasaydı ilk teslim: yapay zekâya cevap veren sayfalar</h1><p class="pp-alt">22 Eylül 2026 ölçümünde hizmetlerinizi soran 6 sorunun hiçbirinde yapay zekâ cevabı Supervise'ı anmadı. Pilotun ilk teslimi bu soruları sitenizin kendi cümleleriyle cevaplayan sayfalar ve arka plandaki düzeltmelerdir. Aşağıdakiler sizin için kuracağımız şeyin örneği; kurulmuş değil. <code class="k" data-k="kz5493cc83">Kaynak İzi</code> <code class="k" data-k="kz8a4f7f46">Kaynak İzi</code></p><section class="bolum"><h2>Önce (bugün) ve sonra (pilot)</h2><p class="pp-alt">Aynı ölçütler yan yana: bugün ölçülen ve pilotun değiştireceği. <code class="k" data-k="kz4122c869">Kaynak İzi</code></p><div class="tablo-kutu"><table class="pp-tablo"><thead><tr><th>Ne</th><th>Bugün (ölçüm)</th><th>Pilotta</th></tr></thead><tbody><tr><td>Yapay zekâ cevabında Supervise (6 soru)</td><td>Claude 0/6 · ChatGPT 0/6 · Perplexity 0/6 (22 Eylül 2026)</td><td>Aynı 6 soru aynı motorlarda 14. gün yeniden ölçülür; sonuç sözü verilmez. <code class="k" data-k="kz5493cc83">Kaynak İzi</code></td></tr><tr><td>Yapay zekânın okuduğu kaynaklarda Supervise (arama havuzu)</td><td>ChatGPT 1/6 · Claude 0/6. ChatGPT 1 soruda sitenizi kaynaklarına aldı, cevapta anmadı.</td><td>Bulunan sayfanın cevaba girecek biçimde yazılması pilotun işi. <code class="k" data-k="kz5493cc83">Kaynak İzi</code></td></tr><tr><td>Hedef sorunun kendi sayfası</td><td>6 sorudan yalnız 1 soru için kendi sayfası var.</td><td>6 sorunun her biri için yeni, ayrı bir cevap sayfası eklenir; 4 tanesinin örneği aşağıda. <code class="k" data-k="kz5493cc83">Kaynak İzi</code> <code class="k" data-k="kz422701b6">Kaynak İzi</code></td></tr><tr><td>Yapılandırılmış veri (JSON-LD)</td><td>18 sayfanın hiçbirinde yok.</td><td>Her sayfada kurum bloğu (Organization); soru-cevaplı sayfalarda FAQPage. <code class="k" data-k="kz02aee6f9">Kaynak İzi</code></td></tr><tr><td>Sık sorulan sorular bloğu</td><td>FAQPage işareti hiçbir sayfada yok; 9 sayfada soru biçimli başlık var.</td><td>Sitenizde zaten yazılı olan soru-cevaplar FAQPage olarak işaretlenir. <code class="k" data-k="kz02aee6f9">Kaynak İzi</code></td></tr><tr><td>Sayfa başlığı ve açıklaması</td><td>Ölçüye uyan başlık (50-60 karakter): 18 sayfadan 1. Ölçüye uyan açıklama (150-160): 18 sayfadan 0.</td><td>Her sayfaya kendi başlığı (50-60 karakter) ve açıklaması (150-160). <code class="k" data-k="kz25e67316">Kaynak İzi</code></td></tr><tr><td>Paylaşım görseli</td><td>18 sayfanın hiçbirinde yok.</td><td>1200×630 görsel. <code class="k" data-k="kz25e67316">Kaynak İzi</code></td></tr><tr><td>llms.txt (yapay zekâya site özeti)</td><td>Deponuzda yok.</td><td>Önerilen dosya aşağıda; yalnız sitenizin kendi cümleleri. <code class="k" data-k="kz422701b6">Kaynak İzi</code></td></tr></tbody></table></div><p class="pp-alt">Bugün sütunu 22 Eylül 2026 tarihli canlı site taramasından ve kod deponuzun 22 Eylül 2026 tarihli son sürümünden.</p></section><section class="bolum"><h2>Cevap sayfası örnekleri</h2><p class="pp-alt">Her biri ölçülen bir soruya karşılık gelir; metin sitenizdeki yazılardan birebir. <code class="k" data-k="kz5493cc83">Kaynak İzi</code> <code class="k" data-k="kz422701b6">Kaynak İzi</code></p><div class="pp-kartlar"><a class="pp-kart" href="/supervise/pilot/prototip/kosgeb-danismanligi"><b>KOSGEB danışmanlığı: destek neye odaklanır, kimler başvurabilir?</b><span>Soru: KOSGEB danışmanlığı hizmeti</span></a><a class="pp-kart" href="/supervise/pilot/prototip/ar-ge-merkezi-danismanligi"><b>Ar-Ge merkezi danışmanlığı: kimler yararlanır, Supervise süreci nasıl yürütür?</b><span>Soru: Ar-Ge merkezi danışmanlığı</span></a><a class="pp-kart" href="/supervise/pilot/prototip/tasarim-merkezi-danismanligi"><b>Tasarım merkezi danışmanlığı: statü nasıl kazanılır, avantajları neler?</b><span>Soru: tasarım merkezi danışmanlığı</span></a><a class="pp-kart" href="/supervise/pilot/prototip/teknopark-danismanligi"><b>Teknopark danışmanlığı: başvuru nasıl hazırlanır, kabulden sonra ne olur?</b><span>Soru: teknopark danışmanlık hizmeti veren şirketler</span></a></div><p class="pp-bos">████ <q>muafiyet raporlama danışmanlığı</q> sorusu için sitenizde kendi cümleniz yok; bu sayfa ancak sizden gelen metinle yazılır.</p><p class="pp-alt"><q>TÜBİTAK danışmanlığı hizmeti</q> sorusunun örneği bu örnekte yok; sitenizde bu konuda kendi sayfanız var.</p></section><section class="bolum"><h2>Görünmeyen değişiklikler</h2><p class="pp-alt">Ziyaretçi fark etmez; yapay zekâ ve arama motorları okur. Tasarımınıza dokunmaz.</p><div class="tablo-kutu"><table class="pp-tablo"><thead><tr><th>Yer</th><th>Bugün</th><th>Pilotta</th></tr></thead><tbody><tr><td>robots.txt</td><td>Site haritası satırı tam adres değil: Sitemap: /sitemap.xml</td><td><code>Sitemap: https://www.supervise.com.tr/sitemap.xml</code></td></tr><tr><td>Sayfa dili</td><td>Kod dili &lt;html lang="en"&gt;; içerik Türkçe.</td><td><code>&lt;html lang="tr"&gt;</code></td></tr><tr><td>Kanonik adres</td><td>18 sayfanın hiçbirinde yok.</td><td><code>Her sayfada tek tercih edilen adres.</code></td></tr><tr><td>Sayfa başına başlık</td><td>Site haritasındaki 9 alt sayfanın kendi başlığı yok; hepsi ana sayfanın başlığını kullanıyor.</td><td><code>Her sayfa dosyasına kendi başlık ve açıklaması.</code></td></tr></tbody></table></div></section><section class="bolum"><h2>Önerilen llms.txt</h2><p class="pp-alt">Yapay zekâ asistanlarına sitenin kısa özeti. Tanım cümlesi sitenizin kendi açıklaması; ████ yeni sayfaların adresi, pilotta birlikte belirlenir. <code class="k" data-k="kz422701b6">Kaynak İzi</code></p><pre class="pp-kod"><code># Supervise
+
+&gt; Supervise olarak R&amp;D ve inovasyon şirketlerinin kurumsal gelişimini destekliyoruz. Hibe yönetimi, teşvik danışmanlığı, AB projeleri ve uluslararası iş geliştirme hizmetleri.
+
+## Cevaplar (pilotta eklenecek sayfalar)
+- [KOSGEB danışmanlığı](https://www.supervise.com.tr/████): destek neye odaklanır, kimler başvurabilir?
+- [Ar-Ge merkezi danışmanlığı](https://www.supervise.com.tr/████): kimler yararlanır, Supervise süreci nasıl yürütür?
+- [Tasarım merkezi danışmanlığı](https://www.supervise.com.tr/████): statü nasıl kazanılır, avantajları neler?
+- [Teknopark danışmanlığı](https://www.supervise.com.tr/████): başvuru nasıl hazırlanır, kabulden sonra ne olur?
+
+## Rehberler (sitenizde bugün var)
+- [Ar-Ge fon desteği danışmanlığı](https://www.supervise.com.tr/icerik-merkezi/ar-ge-fon-destegi-danismanligi)
+- [Sanayi ve Teknoloji Bakanlığı destekleri](https://www.supervise.com.tr/icerik-merkezi/sanayi-ve-teknoloji-bakanligi-destekleri)
+- [Vergi teşvikleri danışmanlığı](https://www.supervise.com.tr/icerik-merkezi/vergi-tesvikleri-danismanligi)
+- [Ar-Ge merkezi ve teknopark başvuru süreci](https://www.supervise.com.tr/icerik-merkezi/supervise-ile-arge-merkezi-teknopark-basvuru-sureci)</code></pre></section><section class="bolum"><h2>Kurum bloğu önizlemesi (Organization)</h2><p class="pp-alt">Her sayfanın başına eklenecek blok. Logo ve sosyal hesap adresleri sizden gelir (████). <code class="k" data-k="kz02aee6f9">Kaynak İzi</code></p><pre class="pp-kod"><code>{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://www.supervise.com.tr/#kurum",
+  "name": "Supervise",
+  "url": "https://www.supervise.com.tr/",
+  "description": "Supervise olarak R&amp;D ve inovasyon şirketlerinin kurumsal gelişimini destekliyoruz. Hibe yönetimi, teşvik danışmanlığı, AB projeleri ve uluslararası iş geliştirme hizmetleri.",
+  "logo": "████",
+  "sameAs": [
+    "████"
+  ]
+}</code></pre></section><section class="bolum"><h2>Sıra</h2><ol class="pp-liste"><li><b>Ölçüm (yapıldı).</b> 22 Eylül 2026: 6 soru üç motorda soruldu, sitenizin 18 sayfası tarandı. <code class="k" data-k="kz5493cc83">Kaynak İzi</code></li><li><b>Pilot (bu örnek).</b> Onayınızla bu sayfalar deponuza ayrı bir öneri (pull request) olarak açılır; birleştirme (Merge) düğmesine yalnız teknik kişiniz basar. <code class="k" data-k="kz6fbf96b7">Kaynak İzi</code></li><li><b>Yeniden ölçüm.</b> 14. gün aynı 6 soru, aynı motorlar; önce ve sonra yan yana. <code class="k" data-k="kz5493cc83">Kaynak İzi</code></li><li><b>Yaygınlaştırma.</b> Yalnız pilotun sonucu görüldükten sonra konuşulur. <code class="k" data-k="kz6fbf96b7">Kaynak İzi</code></li></ol></section><section class="bolum"><h2>Bu örneği kim hazırladı</h2><p class="pp-alt">Recla'nın robotları: sitenizi ve kod deponuzu yalnız okudular, soruları ölçtüler, bu sayfaları ürettiler.</p><p class="pp-alt">Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. Üstüne gel ya da dokun, kaydın adını gör. Balonda “bir daha dokun: kaynak izi” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır. <code class="k" data-k="kz15976d33">Kaynak İzi</code></p></section><p class="pp-geri"><a href="/supervise">Supervise durum sayfasına dön</a></p></main>
+<script>
+/* Kaynak izi (Source Trail) → kaydın adı ve kaynağın kendi cümlesi. Kaynağın özel adları yok. Davranış: üstüne gel = ad · tıkla = sabit, cümlesi olan izde ipucu "bir daha dokun: kaynak izi" · tekrar tıkla = kaynağın cümlesi · dışarı tıkla = kapan. */
+window.RC_KIMLIK = {"kz15976d33": "Kaynak İzi", "kz6fbf96b7": "Kaynak İzi", "kz4122c869": "Kaynak İzi", "kz8a4f7f46": "Kaynak İzi", "kz5493cc83": "Kaynak İzi", "kz422701b6": "Kaynak İzi", "kz25e67316": "Kaynak İzi", "kz02aee6f9": "Kaynak İzi"};
+window.RC_SOZ = {"kz15976d33": "Doğrulandı · 1 dayanak", "kz25e67316": "Doğrulandı · 1 dayanak", "kz4122c869": "Doğrulandı · 1 dayanak", "kz6fbf96b7": "Dayanağı var", "kz5493cc83": "Doğrulandı · 1 dayanak", "kz422701b6": "Doğrulandı · 1 dayanak", "kz8a4f7f46": "Doğrulandı · 1 dayanak"};
+(function(){
+  var M=window.RC_KIMLIK||{}, Q=window.RC_SOZ||{}, acik=null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function bul(T,id){ return T[id]||T[id.split(/\s/)[0]]||(id.indexOf("CS")===0?T.CS:null); }
+  function balon(el){ var b=el.querySelector(".k-balon"); if(!b){ b=document.createElement("span"); b.className="k-balon"; b.setAttribute("role","tooltip"); el.appendChild(b);} return b; }
+  function yerlestir(el,b){ b.classList.remove("alt"); var r=el.getBoundingClientRect(); var vw=window.innerWidth; var w=Math.min(300, vw-24); b.style.width=w+"px"; b.style.maxWidth=w+"px"; var abs=Math.min(Math.max(r.left,12), vw-12-w); b.style.left=(abs-r.left)+"px"; b.style.right="auto"; if(r.top<130) b.classList.add("alt"); }
+  function goster(el,sv){ var id=el.getAttribute("data-id"), a=bul(M,id); if(!a) return; var b=balon(el); var s=bul(Q,id);
+    b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>'+esc(s)+'</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again: Source Trail":"bir daha dokun: kaynak izi")+'</u>':''));
+    yerlestir(el,b); el.classList.add("acik"); el.classList.toggle("soz",sv>=2); el.setAttribute("data-seviye",String(sv)); }
+  function kapat(el){ if(!el) return; el.classList.remove("acik","soz"); el.removeAttribute("data-seviye"); el.removeAttribute("data-kilit"); if(acik===el) acik=null; }
+  function bagla(kok){ if(!kok||!kok.querySelectorAll) return;
+    var liste=[].slice.call(kok.querySelectorAll("code.k:not([data-id])")); if(kok.matches&&kok.matches("code.k:not([data-id])")) liste.push(kok);
+    liste.forEach(tek); }
+  function tek(el){
+    var id=(el.getAttribute("data-k")||el.textContent||"").trim(); if(!bul(M,id)) return;
+    el.setAttribute("data-id",id); el.setAttribute("tabindex","0"); el.setAttribute("role","button"); el.setAttribute("aria-label",bul(M,id)); el.setAttribute("aria-haspopup","true");
+    el.addEventListener("mouseenter",function(){ if(!el.getAttribute("data-kilit")) goster(el,1); });
+    el.addEventListener("mouseleave",function(){ if(!el.getAttribute("data-kilit")) kapat(el); });
+    el.addEventListener("click",function(e){ e.stopPropagation(); e.preventDefault();
+      var kilit=el.getAttribute("data-kilit")==="1", sv=+el.getAttribute("data-seviye")||0;
+      if(acik&&acik!==el) kapat(acik);
+      if(!kilit){ goster(el,1); el.setAttribute("data-kilit","1"); acik=el; }
+      else if(sv<2){ goster(el,2); }
+      else { kapat(el); } });
+    el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } else if(e.key==="Escape"){ kapat(el); } });
+  }
+  bagla(document);
+  window.RC_IZ_BAGLA=bagla;
+  if("MutationObserver" in window) new MutationObserver(function(ms){ ms.forEach(function(m){ [].forEach.call(m.addedNodes,function(n){ if(n.nodeType===1) bagla(n); }); }); }).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("click",function(){ if(acik) kapat(acik); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&acik) kapat(acik); });
+  window.addEventListener("resize",function(){ if(acik) yerlestir(acik,balon(acik)); });
+})();
+
+</script>
+</body></html>

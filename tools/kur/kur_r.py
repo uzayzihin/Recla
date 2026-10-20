@@ -24,7 +24,7 @@ KUR = pathlib.Path(__file__).resolve().parent
 if len(sys.argv) >= 2:
     CIKTI = pathlib.Path(sys.argv[1])
 elif os.environ.get("RECLA_HEDEF"):
-    CIKTI = K22.yol(os.environ["RECLA_HEDEF"], "robots.html")   # KA22: old/robots.html
+    CIKTI = K22.yol(os.environ["RECLA_HEDEF"], "robots.html")   # KA22 + EK 14: _arsiv/old/robots.html
 else:
     raise SystemExit("kullanım: python3 kur_r.py <cikti/robots.html>  ya da  RECLA_HEDEF=<dizin> python3 kur_r.py")
 CSS = (KUR / "ortak.css").read_text(encoding="utf-8")   # sessiz değiştirme yok: kaynak CSS basılan CSS'tir
@@ -971,7 +971,10 @@ import html as _html
 from kur_ortak import Metin as _Metin, meta as _meta, kafa as _kafa, ld as _ld, dil_ui as _dil_ui, ust as _ust, kuyruk as _kuyruk, cip_kapisi
 KADRO_REL = "robots/kadro/index.html"
 KADRO_URL = "https://recla.app" + _KD.KADRO_YOL
-KADRO_CIKTI = CIKTI.parent / KADRO_REL
+# KİKS §EI3: CIKTI KA22 yolundaysa (<kök>/old/robots.html) kadro sayfası ka22_yol'un verdiği yere (eski /robots alt sayfaları arşivde:
+#   _arsiv/old/robots/kadro); başka bir çıktı dizininde (sınama) yanına
+_KOK = CIKTI.parent.parent.parent if CIKTI.parent.parent.name == "_arsiv" else CIKTI.parent.parent   # EK 14: <kök>/_arsiv/old/robots.html
+KADRO_CIKTI = K22.yol(_KOK, KADRO_REL) if CIKTI.parent.name == "old" else CIKTI.parent / KADRO_REL
 km = _Metin()
 def _kkd(f, *a):
     """_kd'nin alt sayfa eşi: kesme işareti tek biçim (’) görünür metinde ve bu sayfanın TR/EN sözlüğünde."""
@@ -1069,6 +1072,8 @@ if _kb:
     raise SystemExit("kur_r: %s (kayıt bölümü). BASILMADI" % _kb[0])
 # Yayımlanan kayıt dosyaları da (robots/kalici.json · pano.json · <rol>/kosular.json; llms.txt tam kelime): ad iğnesi geçerse BASILMAZ
 # (#139 denetçi 2. tur ✗: maske yalnız HTML kartındaydı, JSON'da ad HAM'dı). Kaynakta maske tools/robot/kalici.py ad_maskesi.
+import kaynak_kimlik as _KKM   # KİKS §EE2: kaynak kimliği kamu metninden kalkar (tools/kur/kaynak_kimlik.py)
+doc, kdoc = _KKM.gizle(doc)[0], _KKM.gizle(kdoc)[0]
 _yd = _KL.yayin_dosya_sorunlari(os.environ.get("RECLA_HEDEF") or _KS.DEPO, _AD_IGNE, sabit=False)   # sayfa.veri() kökü; llms.txt kur_cevap'ta
 if _yd:
     raise SystemExit("kur_r: yayımlanan dosyada %s. BASILMADI" % _yd[0])

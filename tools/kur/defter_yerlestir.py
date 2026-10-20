@@ -62,6 +62,7 @@ def kos(yaz=True, bolum=None):
         eski = yol.read_text(encoding="utf-8")
         yeni = yerlestir(eski, kip, bolum)
         import site_log; yeni = site_log.cip_numarala(yeni)   # KA22 · FAZ 0 Kaynak İzi çapası (canlı sayfaların hepsi)
+        import kaynak_kimlik; yeni = kaynak_kimlik.gizle(yeni)[0]   # KİKS §EE2: kaynak kimliği kamu metninden kalkar (tools/kur/kaynak_kimlik.py)
         # KA22: canlı sayfanın tarih beyanı site_harita.py'de (sitemap lastmod ile tek kaynak); burada yazılmaz
         kapilar(yeni, yer)
         if yeni.count('id="defter"') != 1:

@@ -13,7 +13,8 @@ sys.path.insert(0, str(KOK / "tools/kur"))
 from ka22_cumle import _dil, _oku_dil, _yaz_dil   # noqa: E402
 
 CANLI = KOK / "robots/index.html"
-KAYNAK = KOK / "old/robots.html"
+import ka22_yol as K22   # noqa: E402
+KAYNAK = K22.yol(KOK, "robots.html")   # EK 14: _arsiv/old/robots.html
 SAR_BAS, SAR_SON = '<section class="m-n-bolum m-hk-bolum" id="canli-hareket">', "</section><!--/m-hk-bolum-->"
 ONEK = "hk"
 
@@ -35,7 +36,7 @@ def hareket_bolumu():
     s = KAYNAK.read_text(encoding="utf-8")
     i = s.find('id="hareket" data-hk data-hk-kip="ozet"')
     if i < 0:
-        raise SystemExit("old/robots.html: hareket özeti yok. YAZILMADI")
+        raise SystemExit("%s: hareket özeti yok. YAZILMADI" % KAYNAK.relative_to(KOK))
     a = s.rfind("<section", 0, i)
     b = oge_sonu(s, a)
     i0 = s.index("var TR=") + len("var TR=")

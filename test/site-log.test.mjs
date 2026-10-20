@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { TUZ_YOK } from './_tuz.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const py = (kod) => {
@@ -18,7 +19,7 @@ const py = (kod) => {
   return JSON.parse(r.stdout.trim().split('\n').pop());
 };
 
-test('1 · depo basılı: kuru koşu değişecek 0', () => {
+test('1 · depo basılı: kuru koşu değişecek 0', { skip: TUZ_YOK }, () => {
   const r = spawnSync('python3', ['tools/kur/site_log.py'], { cwd: KOK, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /değişecek 0 sayfa \(günlük bağı 0\) · sözlük 0/);
@@ -33,7 +34,7 @@ o, rozet = L.gunluk_olcu({r: (K / ("robots/%s/log/index.html" % r)).read_text(en
 sorun, say = [], 0
 for p in sorted(K.glob("**/*.html")):
     rel = p.relative_to(K).as_posix()
-    if rel.startswith(("old/", "node_modules/", "docs/", "test/", "tools/", "m/app/")) or re.match(r"robots/[^/]+/log/", rel): continue
+    if rel.startswith(("old/", "_arsiv/", "node_modules/", "docs/", "test/", "tools/", "m/app/")) or re.match(r"robots/[^/]+/log/", rel): continue
     h = p.read_text(encoding="utf-8")
     for m in L.BAG.finditer(h):
         t = re.sub(r"<[^>]+>", "", m.group(2)); n, kal, son = o.get(m.group(1), (None, None, None))
