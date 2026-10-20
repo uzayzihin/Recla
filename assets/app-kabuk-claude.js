@@ -115,6 +115,8 @@
     var s = d.querySelector('[data-ekran="onay"] .a-liste-govde'); if (!s || !window.RC_KABUK_ONAY || s.querySelector('[data-onay-ornek]')) return;
     var kap = el('div', 'a-onay'); kap.setAttribute('data-onay-ornek', ''); s.insertBefore(kap, s.firstChild);
     RC_KABUK_ONAY.Onay(kap, { ornek: true, partiler: RC_KABUK_ONAY.ornekParti('Örnek İşletme'), giris: O.girisAc, K: K });
+    /* örnek kart varken boş durum cümlesi aynı ekranda durmaz */
+    var b5 = d.querySelector('[data-ekran="onay"] [data-onay-bos]'); if (b5) b5.hidden = true;
   }
 
   /* girişli Projeler: proje kaydı henüz yok → boş durum metni hizmet listesinin üstünde (magician-app.js listeyi her açılışta yeniden çizer) */
