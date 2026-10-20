@@ -177,36 +177,8 @@ test('yeşil: bozulmamış ayna → --kilit yeşil (aynı girdi, bayt aynı)', (
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 });
 
-test('şef kararı (4): "kaydı yaz, hemen bas" (aynı saniye, 0,2 sn önce) yeni kuralla 3/3 yeşil, eski kuralla 3/3 kırmızı', () => {
-  const r = py(`import json\nfor e in (False, True):\n    x = K.sina_basim_ani('supervise', 3, eski=e)\n    print('SONUC', json.dumps({'eski': e, 'yesil': sum(1 for y in x if y[0]), 'ayni_saniye': sum(1 for y in x if y[2])}))\n    [print('GECERSIZ', e, y[3]) for y in x if y[2] is not True]`);
-  assert.equal(r.status, 0, cikti(r));
-  const s = r.stdout.split('\n').filter((l) => l.startsWith('SONUC ')).map((l) => JSON.parse(l.slice(6)));
-  // kurulamayan örnek (aynı saniye tutmadı) hükümden ÖNCE adıyla söylenir: eski kural ön koşulsuz yeşil çıkar, kapı arızası sanılmasın
-  const gecersiz = r.stdout.split('\n').filter((l) => l.startsWith('GECERSIZ '));
-  assert.deepEqual(gecersiz, [], `örnek kurulamadı (sina_basim_ani ön koşulu):\n${gecersiz.join('\n')}`);
-  assert.deepEqual(s, [{ eski: false, yesil: 3, ayni_saniye: 3 }, { eski: true, yesil: 0, ayni_saniye: 3 }]);
-});
-
-// ── onarım 7 (şef kararı 24 Eyl (a)-(c); sınayıcı KALDI @e91c7d3, Robotlar/site/kayit/20260924-fiyat-supervise-7tur-sinayici/saldiri1.py) ──
-// Kayda ters cümle (an korunur) + girdi kilidinde o kaydın sha256 satırı 'depo  -  KOK/…' (üreticinin biçimiyle) + üreticinin defter_bolumu()
-// ile gerekçeli iki defter satırı + --ozet-denetle → e91c7d3'te ters cümle basılıyordu, --kilit YEŞİL. Onarım: 'depo' yalnız DEPO/ · HEDEF/;
-// her satırın kipi üreticinin o yol için yazacağı kip (girdi_kipi), defter okunmaz. Senaryolar sina_onarim7'de, geçici aynada.
-test('KIRMIZI (onarım 7) sınayıcı saldiri1.py + aynı aile (teklif · beyaz · kapi · desen · DEPO/ bağı) → basım DURUR, --kilit KIRMIZI; karşı örnek DEPO/ yolunda depo geçer', () => {
-  const r = py(`K.sina_onarim7('supervise')`);
-  assert.equal(r.status, 0, cikti(r));
-  const m = r.stdout.match(/^onarım 7 \(KOK kaydında tür düşürme\) \+ onarım 8 \(belirteç yazımı\): kırmızı (\d+)\/(\d+) \((\d+) senaryo .*; onarım 8 türevi (\d+)\) · birim (\d+)\/(\d+) · karşı örnek yeşil adım (\d+) · yeşil şaşan (\d+)$/m);
-  assert.ok(m, cikti(r));
-  const [, dur, top, sen, s8, bt, b, ya, ys] = m.map(Number);
-  assert.equal(dur, top);
-  assert.equal(top, sen * 2);
-  assert.ok(sen >= 14, `senaryo ${sen}`);
-  assert.ok(s8 >= 7, `onarım 8 türevi ${s8}`);                       // yol_sha birebir · ilk ekleme · eski sha · HEDEF/.. · KOK/./ · // · cift
-  assert.equal(bt, b);
-  assert.ok(b >= 22, `birim ${b}`);
-  assert.equal(ya, 6);                                                // DEPO/ depo 2 + onarım 8 karşı örnek (kanonik · kanonik_tam) × 2
-  assert.equal(ys, 0);
-  assert.doesNotMatch(r.stdout, /ONARIM 7 KAÇIRDI|ONARIM 7 YEŞİLİ ŞAŞTI/);
-});
+// şef kararı (4) ve onarım 7 testleri (dosyanın en yavaş ikisi, yük altında 110-268 sn ve 69-147 sn) ayrı dosyalarda paralel koşar:
+// supervise-girdi-ani.test.mjs · supervise-girdi-onarim7.test.mjs (EK 4, 19 Eki: kapının 600 sn tavanı ↔ bu dosya tek başına 477 sn).
 
 // ── onarım 8 (2) (sınayıcı 8. tur, Robotlar/site/kayit/20260924-fiyat-supervise-8tur-sinayici/turevler/yol_sha): belirteç yazımı da üreticininki ──
 test('onarım 8 (2): takma yazımlı belirteç (DEPO/.. · HEDEF/.. · KOK/./ · //) "belirteç tutmuyor"; kanonik belirteç ve koddaki liste HEDEF geçer', () => {
