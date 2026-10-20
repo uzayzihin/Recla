@@ -86,10 +86,34 @@ IC_AD_RE = re.compile(r"(?<![a-z0-9])(?:" + "|".join(re.escape(a).replace("\\ ",
 # sözü "Get Your First Client" dersinden; client = iş ortağı). Kural r2 sertliğinde: KA23 çevirisi her zaman, tablo dışı "müşteri" düşer/RET.
 # Tek istisna §ER3'ün kendi GEÇER örneği: "müşteri aday-" (müşteri adaylarını listeler). Bayrak (musteri_kaynak) yalnız kart ADINDA (§EA2, ad_kapi).
 MUSTERI_ADAY = re.compile(r"(?i)müşteri\s+aday")
+# şef 07:5x · SM yazım EK 4: "müşteri"nin kimi andığı metin metin okundu; liste kapının tek yerinde (musteri-kamu.json):
+#   duzeltme = işletme sahibini/iş ortağını/karar vericiyi anan metnin düzeltilmiş hâli · kalir = patronun kendi müşterisini anan metin
+_MK_DOSYA = BURASI / "musteri-kamu.json"
+_MK = json.loads(_MK_DOSYA.read_text(encoding="utf-8")) if _MK_DOSYA.is_file() else {"duzeltme": {}, "kalir": []}
+MUSTERI_DUZELTME = sorted(_MK["duzeltme"].items(), key=lambda x: -len(x[0]))
+MUSTERI_KALIR = _MK["kalir"]
+
+
+def musteri_kalir_mi(x):
+    """parça, gerekçeli "kalır" metinlerinden birinin içinde mi (patronun kendi müşterisi)."""
+    x = x.strip(" .")
+    return bool(x) and any(x in k for k in MUSTERI_KALIR)
 
 
 def musteri_disi(x):
-    return bool(MM.gorunur_kalan(MUSTERI_ADAY.sub("aday", x))[0])
+    """parça düzeyinde (süzgeçle aynı birim): bir parça listede/tabloda değilse True."""
+    for p in (parcala(x) or [x]):
+        if not musteri_kalir_mi(p) and MM.gorunur_kalan(MUSTERI_ADAY.sub("aday", p))[0]:
+            return True
+    return False
+
+
+def musteri_duzelt(t):
+    """SM düzeltmesi: eski metin (ya da onu içeren metin) → yeni; yeni metin 0 (yalnız tablodaki)."""
+    for eski, yeni in MUSTERI_DUZELTME:
+        if eski in t:
+            t = t.replace(eski, yeni)
+    return t
 
 
 def icerik_ret(x, mk=None):
@@ -142,12 +166,14 @@ def temiz(t, yuz=False, ek_desen=None, mk=None):
         if neden or not p2:
             say[neden or "bos"] += 1
             continue
-        y = MM.cevir(AG.cevir(re.sub(r"\(\s*\)", "", p2).strip())[0])[0]   # KA23 çevirisi her zaman (r2 sertliği)
-        if musteri_disi(y):                           # tablo dışı "müşteri" düşer (kart bayrağına bakılmaz; denetçi r3 ✗4)
+        kal.append(MM.cevir(AG.cevir(re.sub(r"\(\s*\)", "", p2).strip())[0])[0])   # KA23 çevirisi her zaman (r2 sertliği)
+    son = []
+    for y in parcala(musteri_duzelt(" · ".join(kal))) if kal else []:
+        if musteri_disi(y):                           # listede/tabloda olmayan "müşteri" düşer (kart bayrağına bakılmaz; denetçi r3 ✗4)
             say["musteri_tablo_disi"] += 1
             continue
-        kal.append(y)
-    return " · ".join(kal)
+        son.append(y)
+    return " · ".join(son)
 
 
 # ——— iş alanı cümle sınırında (fiş 20261019-1245 EK · şef 13:2x): alıntı/atıf cümlenin İÇİNDEN silinince yarım cümle kalır
