@@ -1,6 +1,6 @@
 # İsim göçü (fiş 20260928-1805 · kullanıcı 28 Eyl 18:02: "Reader Claude'un adı Recla olsun.") · YALNIZ PROTOTİP
 # Robotun eski adları (Reader Claude · Reader Claud · Reader Robot · Reader Move · tek başına Reader) → Recla, Türkçe ekiyle.
-# Dokunmaz: "The Reader" (insan, kullanıcının kendisi) · "Your Reader"/"of your reader" (ders adı) · küçük harfli kod adları
+# Dokunmaz: "The Reader" (insan, kullanıcının kendisi) · "Reader Core" (kullanıcının çekirdek kavramı, KİKS §FD 20 Eki) · "Your Reader"/"of your reader" (ders adı) · küçük harfli kod adları
 # (reader_claud_tip gibi veritabanı sütunları) · kullanıcı sözü alıntısı (çağıran satırı atlar: KORU).
 # Çakışma (ürün adı = robot adı) tek cümleyle çözülür: CAKISMA_TR / CAKISMA_EN.
 # python3 tools/kur/isim_gocu.py --say <dosya>...   · kalan eski ad (0 olmalı)
@@ -102,7 +102,7 @@ _EK = {
 _TAMLAYAN = re.compile(r"(?:\w+(?:ın|in|un|ün|nın|nin|nun|nün)|senin|benim|bizim|kendi)\s+$", re.I)
 
 _AD = (r"(?P<ad>Reader[ _-]?Claude?|ReaderClaude?|Reader Robot|Reader Move|Reader Asistanlar\w*|"
-       r"(?<![Tt]he )(?<![Yy]our )(?<![Tt]he )Reader(?![ _-]?Claude?)(?! Robot)(?! Move)(?![ ]Asistan))")
+       r"(?<![Tt]he )(?<![Yy]our )(?<![Tt]he )Reader(?![ _-]?Claude?)(?! Robot)(?! Move)(?![ ]Asistan)(?! Core\b))")
 DESEN = re.compile(r"(?<![\w/.-])" + _AD + r"(?:(?P<k>" + _K + r")(?P<ek>\w+))?(?![\w-])")
 # kalan sayımı: yukarıdakiyle aynı tanım (The Reader · Your Reader hariç)
 KALAN = DESEN
@@ -172,6 +172,8 @@ def sina():
         ("A Reader in full", "Recla in full"),
         ('Sitenin üst satırında \\"Strategic Marketing · Reader Claude\\" yazar', 'Sitenin üst satırında \\"Strategic Marketing · The First Systemized\\" yazar'),
         ("The Reader’ın yazıp Enter’a bastığı", "The Reader’ın yazıp Enter’a bastığı"),
+        ("Reader Core'a yalnız The Reader yazar.", "Reader Core'a yalnız The Reader yazar."),
+        ("Reader Claude · Reader Core · Reader'ın", "Recla · Reader Core · Recla'nın"),
         ("In the Mind Of Your Reader", "In the Mind Of Your Reader"),
         ("Reader Move", "Recla Move"),
         ("reader_claud_tip = Reader Claud'un", "reader_claud_tip = Recla'nın"),
