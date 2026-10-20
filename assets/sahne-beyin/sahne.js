@@ -604,7 +604,7 @@
     $("#sb-kart-canli").textContent = DIL === "en"
       ? "Reader Core Essence (5) · operating rules (9) · 491 Source Trace Modules (one read) · reader ring · hook shell · seal record. Only The Reader writes, only by saying \"Lockrule\"."
       : "Reader Core Essence (5 madde) · işleyiş kuralları (9) · 491 Kaynak İzi Modülü (1 okundu) · okuyucu halka · Kanca kabuğu · Mühür kaydı. Yalnız The Reader yazar, yalnız \"Lockrule\" diyerek.";
-    $("#sb-kart-kosu-son").textContent = (DIL === "en" ? "Source trace: " : "Kaynak İzi: ") + "AI Agent Skills 00-ALTYAZI-yerel.vtt:88 — \"always true, always valid\" · " + (DIL === "en" ? "Today: draft, not installed." : "Bugün: taslak, kurulu değil.");
+    $("#sb-kart-kosu-son").textContent = (DIL === "en" ? "Source trace: " : "Kaynak İzi: ") + "doğrulandı · " + (DIL === "en" ? "Today: draft, not installed." : "Bugün: taslak, kurulu değil.");
     var a = $("#sb-kart-iz"); a.hidden = false; a.href = "/sahne/cekirdek/"; a.querySelector("span").textContent = "/sahne/cekirdek";
     if (window.__sahneUyan) window.__sahneUyan();
     if (!document.documentElement.classList.contains("gom")) $("#sb-kart-kapat").focus({ preventScroll: true });
