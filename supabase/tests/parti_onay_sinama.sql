@@ -33,7 +33,8 @@ insert into batches (id, owner_id, name, status) values
   ('00000000-0000-4000-8000-000001080b01', '00000000-0000-4000-8000-00000108a0a0', 'P1', 'awaiting_approval'),
   ('00000000-0000-4000-8000-000001080b02', '00000000-0000-4000-8000-00000108a0a0', 'P2', 'awaiting_approval'),
   ('00000000-0000-4000-8000-000001080b03', '00000000-0000-4000-8000-00000108a0a0', 'P3', 'cancelled'),
-  ('00000000-0000-4000-8000-000001080b04', '00000000-0000-4000-8000-00000108a0a0', 'P4', 'awaiting_approval')
+  ('00000000-0000-4000-8000-000001080b04', '00000000-0000-4000-8000-00000108a0a0', 'P4', 'awaiting_approval'),
+  ('00000000-0000-4000-8000-000001080b05', '00000000-0000-4000-8000-00000108a0a0', 'P5', 'awaiting_approval')
   on conflict do nothing;
 insert into messages (id, owner_id, lead_id, batch_id, direction, content, status) values
   ('00000000-0000-4000-8000-000001080c01', '00000000-0000-4000-8000-00000108a0a0', '00000000-0000-4000-8000-0000010801e1',
@@ -43,7 +44,9 @@ insert into messages (id, owner_id, lead_id, batch_id, direction, content, statu
   ('00000000-0000-4000-8000-000001080c03', '00000000-0000-4000-8000-00000108a0a0', '00000000-0000-4000-8000-0000010801e1',
    '00000000-0000-4000-8000-000001080b02', 'out', 'Subject: Onaysız\n\nMerhaba', 'drafted'),
   ('00000000-0000-4000-8000-000001080c04', '00000000-0000-4000-8000-00000108a0a0', '00000000-0000-4000-8000-0000010801e1',
-   '00000000-0000-4000-8000-000001080b03', 'out', 'Subject: İptal\n\nMerhaba', 'drafted');
+   '00000000-0000-4000-8000-000001080b03', 'out', 'Subject: İptal\n\nMerhaba', 'drafted'),
+  ('00000000-0000-4000-8000-000001080c05', '00000000-0000-4000-8000-00000108a0a0', '00000000-0000-4000-8000-0000010801e1',
+   '00000000-0000-4000-8000-000001080b05', 'out', 'Subject: Bekleyen\n\nMerhaba', 'drafted');
 
 -- ── Kırmızı · onay kaydı yokken gönderim izni 0 (service_role, gönderici) ──
 set local session authorization authenticator; set local role service_role;
@@ -172,6 +175,21 @@ set local request.jwt.claim.role = 'service_role'; set local request.jwt.claim.s
 insert into _b select 24, 'yeniden onaydan sonra izin 1 (en son onay sayılır)', t.izin, t.sebep
   from parti_onay_gecerli('00000000-0000-4000-8000-000001080b01') t;
 reset role; reset session authorization;
+-- ── B2 (denetçi #205) · KIRMIZI: onaylı OLMAYAN satır doğru özetle de izin vermez ──
+-- Tetikleyici bekleyen (pending) parti satırını robota açık bırakır (0048 biçimi); kapı durumu ayrıca sınamalı.
+set local session authorization authenticator; set local role service_role;
+set local request.jwt.claim.role = 'service_role'; set local request.jwt.claim.sub = '';
+insert into approvals (owner_id, kind, subject_type, subject_id, summary, status, content_hash)
+values ('00000000-0000-4000-8000-00000108a0a0', 'message_batch', 'batches', '00000000-0000-4000-8000-000001080b05',
+        'robot bekleyen', 'pending', parti_metin_ozeti('00000000-0000-4000-8000-000001080b05'));
+insert into _b select 26, 'B2 KIRMIZI bekleyen satır + doğru metin özeti → izin 0',
+  not t.izin and t.sebep = 'onaylanmadi_pending', t.sebep
+  from parti_onay_gecerli('00000000-0000-4000-8000-000001080b05') t;
+insert into _b select 27, 'B2 bekleyen satırın özeti gerçekten doğru (kırmızı örnek yalnız durumla ayrılır)',
+  a.content_hash = parti_metin_ozeti('00000000-0000-4000-8000-000001080b05'), a.status
+  from approvals a where a.subject_id = '00000000-0000-4000-8000-000001080b05';
+reset role; reset session authorization;
+
 insert into _b select 25, 'red izleri events''te (consume_denied ≥ 3)', count(*) >= 3, count(*)::text
   from events where type = 'approval.consume_denied' and owner_id = '00000000-0000-4000-8000-00000108a0a0';
 
@@ -184,7 +202,7 @@ do $$
 declare v_top int; v_kir int;
 begin
   select count(*), count(*) filter (where not gecti) into v_top, v_kir from _b;
-  if v_kir > 0 or v_top < 25 then
+  if v_kir > 0 or v_top < 27 then
     raise exception '0108 ❌ parti onayı sınaması: % / % kırmızı', v_kir, v_top;
   end if;
   raise notice '0108 ✅ parti onayı sınaması % / % (onay kaydı yok 0 · metin değişti 0 · ileti eklendi 0 · robot onaylayamaz · doğrudan SQL taklidi 0 · başka kiracı 0 · onaylı aynı metin 1)', v_top - v_kir, v_top;
