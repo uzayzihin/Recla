@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Recla Fabrikası sahnesinin veri dosyası: Bilinc/motor-ders/fabrika/uretim-hatti.json (521 kalem) → assets/sahne-fabrika/hat.json.
+"""Recla Fabrikası sahnesinin veri dosyası: Bilinc/motor-ders/fabrika/uretim-hatti.json (518 kalem; 3 kalem KİKS §EU ile birleşti, arşivde) → assets/sahne-fabrika/hat.json.
 
-Kamuya yalnız şunlar çıkar: kimlik · kampüs · aşama no · sıra · tür · Recla durumu (VAR/YARIM/YOK) · SM↔AA bağı · açık ad.
+Kamuya yalnız şunlar çıkar: kimlik · kampüs · aşama no · sıra · tür · Recla durumu (VAR/YARIM/YOK/ölçülmedi) · SM↔AA bağı · açık ad.
 Açık ad yalnız assets/app-hizmet.json robot_kartlari'ndaki 90 temiz Türkçe addan gelir (görünür ad kuralı: araç adı yüzde yok).
 Öteki 431 kalemin hat içi adı (araç adları içerir) ÇIKMAZ; sahne kimlik + tür + durum gösterir.
 Log yolu, kanıt metni, kaynak alıntısı, kapı, hesap bilgisi çıkmaz.
@@ -20,7 +20,7 @@ KART = os.path.join(KOK, "assets", "app-hizmet.json")
 CIKTI = os.path.join(KOK, "assets", "sahne-fabrika", "hat.json")
 
 TURLER = ["robot", "tool", "skill", "engine", "loop", "system", "workflow", "swarm", "belirsiz"]
-DURUM = ["VAR", "YARIM", "YOK"]
+DURUM = ["VAR", "YARIM", "YOK", "ölçülmedi"]   # ölçülmedi: KİKS §EU3 (20 Eki) · yeniden ölçülene kadar
 
 
 def bas(hat_yol):
@@ -98,7 +98,7 @@ def gom(c):
         raise SystemExit("sayfada hat-veri bloğu yok")
     say = Counter(c["durumlar"][k[5]] for k in c["kalem"])
     tr = lambda n: f"{n:,}".replace(",", ".")
-    for kimlik, deger in (("s-toplam", len(c["kalem"])), ("s-var", say["VAR"]), ("s-yarim", say["YARIM"]), ("s-yok", say["YOK"])):
+    for kimlik, deger in (("s-toplam", len(c["kalem"])), ("s-var", say["VAR"]), ("s-yarim", say["YARIM"]), ("s-yok", say["YOK"]), ("s-olc", say["ölçülmedi"])):
         h, n = re.subn(rf'(<b id="{kimlik}">)[^<]*(</b>)', lambda m: m.group(1) + tr(deger) + m.group(2), h)
         if n != 1:
             raise SystemExit("sayfada " + kimlik + " yok")
@@ -125,7 +125,7 @@ def sina():
     tur = Counter(c["turler"][k[4]] for k in c["kalem"])
     dur = Counter(c["durumlar"][k[5]] for k in c["kalem"])
     ad = sum(1 for k in c["kalem"] if k[6])
-    ok = n == 521 and dur == Counter({"YOK": 183, "VAR": 171, "YARIM": 167}) and ad == 521   # 19 Eki envanter basımı 2: #187 #188 birleşti → A325 A218 R151 YOK → YARIM · A217 YARIM → VAR (EK/recla.json)
+    ok = n == 518 and dur == Counter({"YOK": 182, "VAR": 169, "YARIM": 164, "ölçülmedi": 3}) and ad == 518   # 20 Eki envanter basımı 4: KİKS §EU A304 A305 → A234 · A306 → A235 (arşiv) · §EU3 A234 A235 A303 → ölçülmedi (EK/recla.json · EK/birlesme.json)
     metin = json.dumps(c, ensure_ascii=False)
     for yasak in ("Robotlar/", "kayit/", ".py", "kanit", "Hunter", "n8n", "Supabase", "Gemini"):
         if yasak in metin:
