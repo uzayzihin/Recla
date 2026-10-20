@@ -43,6 +43,7 @@ import {
   partiOnayliMi,
   platformGonderimAcikMi,
   partiOnayIzni,
+  gonderimSonucuDurumu,
   ONAY_EKRANI_ADRESI,
   elleGonderimKapisi,
   metinMuhru,
@@ -4918,10 +4919,8 @@ async function dispatchInstagramBatch(admin: any, batch: any, channel: any, owne
 
 // onaylayan: oturumu doğrulanmış hesap sahibinin giriş kimliği (yalnız onay ve elle gönderim uçları verir).
 async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: string | null, onaylayan: string | null = null) {
-  await admin.from("batches")
-    .update({ status: "approved", approved_at: new Date().toISOString(), ...onayAlani(onaylayan) })
-    .eq("id", batch.id);
-
+  // ⛔ EP-4 — parti gönderimden ÖNCE 'approved'a çekilmez: başarısız gönderim (sent 0) partiyi onay ekranından
+  // düşürüyordu. Durum gönderim SONUCUNA bağlı (gonderimSonucuDurumu); onay kaydı (approvals) önceden yazılmıştır.
   let channel: any = null;
   if (batch.channel_id) {
     const { data } = await admin.from("channels")
@@ -4930,11 +4929,22 @@ async function dispatchBatchById(admin: any, owner: any, batch: any, n8nBase: st
     channel = data;
   }
 
-  if (!channel) return dispatchWhatsAppBatch(admin, batch, n8nBase);
-  if (channel.type === "email") return dispatchEmailBatch(admin, batch, channel, owner);
-  if (channel.type === "instagram") return dispatchInstagramBatch(admin, batch, channel, owner);
-  if (channel.type === "whatsapp") return dispatchWhatsAppBatch(admin, batch, n8nBase);
-  return { batch_id: batch.id, channel: channel.type, sent: 0, errors: [`${channel.type} dispatch henüz wired değil`] };
+  let sonuc: any;
+  if (!channel) sonuc = await dispatchWhatsAppBatch(admin, batch, n8nBase);
+  else if (channel.type === "email") sonuc = await dispatchEmailBatch(admin, batch, channel, owner);
+  else if (channel.type === "instagram") sonuc = await dispatchInstagramBatch(admin, batch, channel, owner);
+  else if (channel.type === "whatsapp") sonuc = await dispatchWhatsAppBatch(admin, batch, n8nBase);
+  else sonuc = { batch_id: batch.id, channel: channel.type, sent: 0, errors: [`${channel.type} dispatch henüz wired değil`] };
+
+  const gecis = gonderimSonucuDurumu(sonuc);
+  if (gecis.durum === "approved") {
+    await admin.from("batches")
+      .update({ status: "approved", approved_at: new Date().toISOString(), ...onayAlani(onaylayan), note: gecis.not })
+      .eq("id", batch.id);
+  } else {
+    await admin.from("batches").update({ status: "awaiting_approval", note: gecis.not }).eq("id", batch.id);
+  }
+  return { ...sonuc, parti_durumu: gecis.durum };
 }
 
 // ─── Inbound webhook ────────────────────────────────────────────────────
@@ -6738,11 +6748,20 @@ Deno.serve(async (req) => {
       else if (reqChannel === "instagram") dispatchResult = await dispatchInstagramBatch(admin, batch, channel, o);
       else if (reqChannel === "whatsapp") dispatchResult = await dispatchBatchById(admin, o, { ...batch, channel_id: channel.id }, null, user.id);
       else dispatchResult = { sent: 0, errors: ["dispatcher yok"] };
-      await admin.from("batches").update({
-        status: "approved",
-        approved_at: new Date().toISOString(),
-        ...onayAlani(user.id),
-      }).eq("id", batch.id);
+      // EP-4: WhatsApp dalında durum dispatchBatchById'de yazıldı; öteki kanallarda burada, gönderim SONUCUNA göre.
+      if (reqChannel !== "whatsapp") {
+        const elleGecis = gonderimSonucuDurumu(dispatchResult);
+        if (elleGecis.durum === "approved") {
+          await admin.from("batches").update({
+            status: "approved",
+            approved_at: new Date().toISOString(),
+            ...onayAlani(user.id),
+            note: elleGecis.not,
+          }).eq("id", batch.id);
+        } else {
+          await admin.from("batches").update({ status: "awaiting_approval", note: elleGecis.not }).eq("id", batch.id);
+        }
+      }
 
       if (dispatchResult.errors?.length > 0 && dispatchResult.sent === 0) {
         return err(`gönderim başarısız: ${dispatchResult.errors.join("; ")}`, 500);

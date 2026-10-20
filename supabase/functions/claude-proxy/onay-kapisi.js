@@ -115,3 +115,26 @@ export function elleGonderimKapisi(istek, beklenenMuhur) {
   if (istek.muhur !== beklenenMuhur) return { gecer: false, durum: 409, sebep: "muhur_uyusmuyor" };
   return { gecer: true, durum: 200, sebep: "gecti" };
 }
+
+// ── EP-4 · parti durumu gönderim SONUCUNA bağlı ────────────────────────────────────────────────────────
+// Onay ekranı dokunuşu önce approvals kaydını yazar (kim · ne zaman · metin özeti, 0108 · §EP), sonra dağıtır.
+// Parti 'approved'a YALNIZ gönderim gerçekleşince geçer: sent > 0 ya da sent = -1 (n8n'e devredildi, sonucu oradan).
+// sent = 0 (İYS · kanal · onay kapısı · günlük sınır · ret …) → parti 'awaiting_approval'da kalır/geri döner, onay
+// ekranında görünmeye devam eder. Her iki durumda sayı + ilk sebepler partinin notuna yazılır (kısmi gönderim dahil).
+const NOT_AZAMI = 500;
+
+/**
+ * @param {{ sent?: unknown, errors?: unknown } | null | undefined} sonuc  dağıtıcı dönüşü
+ * @returns {{ durum: "approved" | "awaiting_approval", not: string }}
+ */
+export function gonderimSonucuDurumu(sonuc) {
+  const sent = Number.isFinite(Number(sonuc?.sent)) ? Number(sonuc?.sent) : 0;
+  const hatalar = Array.isArray(sonuc?.errors) ? sonuc.errors.map((e) => String(e)) : [];
+  const sebep = hatalar.slice(0, 3).join(" | ");
+  if (sent === -1) return { durum: "approved", not: `gönderim sıraya verildi (n8n)${sebep ? ` · ${sebep}` : ""}`.slice(0, NOT_AZAMI) };
+  if (sent > 0) {
+    const ek = hatalar.length ? ` · ${hatalar.length} sebep: ${sebep}` : "";
+    return { durum: "approved", not: `gönderim: ${sent} gönderildi${ek}`.slice(0, NOT_AZAMI) };
+  }
+  return { durum: "awaiting_approval", not: `gönderim 0 · onay bekliyor: ${sebep || "sebep bildirilmedi"}`.slice(0, NOT_AZAMI) };
+}
