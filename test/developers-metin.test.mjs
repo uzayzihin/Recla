@@ -7,6 +7,10 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, copyFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const oku = (r) => readFileSync(path.join(KOK, r), "utf8");
@@ -68,21 +72,69 @@ test('2 kırmızı · metin bir harf değişirse ya da örnek çağrı yerinden 
   assert.ok(setSorunlari(ust).some((x) => /M2: örnek çağrı/.test(x)));
 });
 
-// --- 3 · kamu süzgeci (görünür metin) -------------------------------------------------------------------------------------------
-export function kamuSorunlari(h) {
-  const t = coz(ana(h).replace(/<script[\s\S]*?<\/script>/g, '')), s = [];
-  if (/\b0[0-9A-Z]{7}\b|kareler-ocr|ALTYAZI|\.vtt\b/.test(t)) s.push('kaynak kimliği');
-  if (/(^|[^\p{L}])(ders|dersi|dersin|dersler\p{L}*|uzman\p{L}*)([^\p{L}]|$)/iu.test(t)) s.push('ders/uzman');
-  if (/\d[\d.,]*\s*(₺|TL|USD|\$|€)|(^|[^\p{L}])fiyat/iu.test(t)) s.push('fiyat');
+// --- 3 · kamu süzgeci (görünür metin) · KİKS §EN5 kırmızı seti -----------------------------------------------------------------
+// Ham kimlik · kaynak başlığı · 6+ kelimelik kaynak alıntısı (§EM4/§EE2/§EL4) + fiyat/para + ders/uzman adı → RET.
+// Depoda ham içerik okunmaz: yalnız sha256 özetleri (ilk 16 hane) —
+//   tools/kur/gizlilik-kimlik-ozet.json  ders haritasındaki 8 harflik kimlikler (tools/kur/kur_kimlik_ozet.py)
+//   tools/kur/kamu-suzgec-ozet.json       kaynak başlıkları + 6 kelimelik alıntı dizileri (tools/kur/kur_kamu_suzgec_ozet.py)
+const ozet = (x) => createHash('sha256').update(x, 'utf8').digest('hex').slice(0, 16);
+const KIMLIK_OZET = new Set(JSON.parse(oku('tools/kur/gizlilik-kimlik-ozet.json')));
+const KAMU = JSON.parse(oku('tools/kur/kamu-suzgec-ozet.json'));
+const BASLIK = new Set(KAMU.baslik), ALTI = new Set(KAMU.alti);
+const kelimeler = (x) => (x.toLocaleLowerCase('en').match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) || []);
+const pencere = (w, n, kume) => w.some((_, i) => i + n <= w.length && kume.has(ozet(w.slice(i, i + n).join(' '))));
+const SURUM_ADI = /^[A-Za-z]+\d+$/;   // iPhone15 · MacBook2: sürüm/model adı, kimlik değil (listede olmadıkça)
+// kamu_kart.py FIYAT deseninin para kısmı + "5 bin TL" · "$99"
+const FIYAT = /\d[\d.,]*\s*(?:(?:bin|milyon|milyar)\s*)?(?:\$|₺|€|£|tl(?![\p{L}])|usd(?![\p{L}])|eur(?![\p{L}])|dolar|lira|euro)|[₺€£$]\s*\d|(?:binlerce|milyon|milyar)\s+(?:dolar|lira|euro|\$)|(?:^|[^\p{L}])(?:lira|dolar|euro)(?![\p{L}])/giu;
+export function kamuSorunlari(h, { kimlik = KIMLIK_OZET, baslik = BASLIK, alti = ALTI, baslikKelime = KAMU.baslik_kelime } = {}) {
+  const t = coz(ana(h).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ')), s = [];
+  const jeton = t.match(/[A-Za-z0-9]+/g) || [];
+  if (jeton.some((x) => x.length === 8 && kimlik.has(ozet(x)))                                     // bilinen kimlik (rakamsız dahil)
+    || jeton.some((x) => x.length === 8 && /\d/.test(x) && /[a-z]/.test(x) && /[A-Z]/.test(x) && !SURUM_ADI.test(x))   // 8 harf karışık biçim
+    || jeton.some((x) => x.length === 26 && /\d/.test(x))                                               // 26 harflik uzun kimlik (büyük/küçük)
+    || /kareler-ocr|ALTYAZI|\.vtt(?![\p{L}])/u.test(t)) s.push('ham kimlik');
+  const w = kelimeler(t);
+  if (baslikKelime.some((n) => pencere(w, n, baslik))) s.push('kaynak başlığı');
+  if (pencere(w, 6, alti)) s.push('6+ kelime alıntı');
+  if (FIYAT.test(t)) s.push('fiyat/para');
+  FIYAT.lastIndex = 0;
+  if (/(^|[^\p{L}])(ders|uzman|eğitmen|egitmen|kampüs|kampus|campus|lesson|course|masterclass|masters|trw)\p{L}*|real world/iu.test(t)) s.push('ders/uzman adı');
   if (/@(?!recla\.app)[\w.-]+\.\w+/.test(t)) s.push('kişisel e-posta');
   return s;
 }
-test('3 · görünür metinde kaynak kimliği · ders/uzman · fiyat · kişisel e-posta 0', () => assert.deepEqual(kamuSorunlari(SAYFA), []));
-test('3 kırmızı · kaynak kimliği, ders ya da fiyat sızarsa RET', () => {
-  const k = (x) => kamuSorunlari(SAYFA.replace('<h2 id="d-eylem">Tek eylem</h2>', `<h2 id="d-eylem">Tek eylem</h2><p>${x}</p>`));
-  assert.deepEqual(k('kaynak 01M2JG0G'), ['kaynak kimliği']);
-  assert.deepEqual(k('bu dersin sözü'), ['ders/uzman']);
-  assert.deepEqual(k('aylık 5.000 ₺'), ['fiyat']);
+test('3 · özet dosyası sağlam (kur_kamu_suzgec_ozet --sina) ve ham kaynak okunmadan: --sina ham dosyasız klasörde geçer', () => {
+  // üretici + özet dosyası, ham kaynak (tools/kur/cevap-dayanak.json) OLMAYAN geçici klasöre kopyalanır: --sina orada geçer,
+  // --kaynakla (ham kaynakla karşılaştırma, yalnız yerel) orada düşer → --sina ham dosyayı açmıyor
+  const g = mkdtempSync(path.join(tmpdir(), 'kamu-ozet-'));
+  for (const f of ['kur_kamu_suzgec_ozet.py', 'kamu-suzgec-ozet.json']) copyFileSync(path.join(KOK, 'tools/kur', f), path.join(g, f));
+  const r = spawnSync('python3', [path.join(g, 'kur_kamu_suzgec_ozet.py'), '--sina'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /sorun 0/);
+  assert.notEqual(spawnSync('python3', [path.join(g, 'kur_kamu_suzgec_ozet.py'), '--kaynakla'], { encoding: 'utf8' }).status, 0, 'kırmızı: --kaynakla ham dosyasız geçmemeli');
+  assert.ok(!new RegExp("oku\\(['\"]tools/kur/cevap-" + 'dayanak').test(oku('test/developers-metin.test.mjs')), 'test ham kaynak dosyasını okumamalı');
+});
+test('3 · görünür metinde §EN5 seti 0 (ham kimlik · kaynak başlığı · 6+ kelime alıntı · fiyat/para · ders/uzman · kişisel e-posta)', () => {
+  assert.ok(KIMLIK_OZET.size > 1000 && BASLIK.size > 0 && ALTI.size > 0, 'özet listesi boş');
+  assert.deepEqual(kamuSorunlari(SAYFA), []);
+});
+test('3 kırmızı · §EN5 seti ve denetçi mutantları RET; 5 kelime, teknik ad, sürüm adı, "ücretsiz" geçer', () => {
+  // başlık/alıntı kırmızısı SENTETİK özet kümesiyle: testte de ham kaynak metni yok; gerçek listelerle aynı mekanizma (pencere + sha256)
+  const SB = 'kirmizi ornek kaynak basligi', SA = 'kirmizi ornek alti kelimelik alinti dizisi';
+  const sentetik = { baslik: new Set([...BASLIK, ozet(SB)]), alti: new Set([...ALTI, ozet(kelimeler(SA).slice(0, 6).join(' '))]), baslikKelime: [...new Set([...KAMU.baslik_kelime, 4])] };
+  // kimlik kırmızısı da SENTETİK: biçimi gerçek kimlikle aynı (8 harf, rakamsız karışık) uydurma kimlikler özet kümesine eklenir; testte gerçek kimlik 0
+  const SK = ['QxRvTmKw', 'ZpLqWnBe'];
+  sentetik.kimlik = new Set([...KIMLIK_OZET, ...SK.map(ozet)]);
+  const k = (x) => kamuSorunlari(SAYFA.replace('<h2 id="d-eylem">Tek eylem</h2>', `<h2 id="d-eylem">Tek eylem</h2><p>${x}</p>`), sentetik);
+  const k0 = (x) => kamuSorunlari(SAYFA.replace('<h2 id="d-eylem">Tek eylem</h2>', `<h2 id="d-eylem">Tek eylem</h2><p>${x}</p>`));
+  for (const x of SK) assert.deepEqual(k0(`iz ${x}`), [], `${x} gerçek listede olmamalı (sentetik)`);   // yakalayan yalnız özet kümesi
+  for (const [x, bek] of [[`kaynak ${SK[0]}`, 'ham kimlik'], [`iz ${SK[1]}.`, 'ham kimlik'], ['iz SENTETIKKIMLIK0123ORNEKXYZ', 'ham kimlik'],
+    ['iz sentetikkimlik0123ornekxyz', 'ham kimlik'], ['kod aB3dE5gH burada', 'ham kimlik'], ['bkz. kareler-ocr satırı', 'ham kimlik'],
+    ['Kirmizi Ornek Kaynak Basligi', 'kaynak başlığı'], ['Kırmızı: kirmizi ornek alti kelimelik alinti dizisi.', '6+ kelime alıntı'],
+    ['aylık 5.000 ₺', 'fiyat/para'], ['yalnız 200 lira', 'fiyat/para'], ['on beş dolar', 'fiyat/para'], ['$99', 'fiyat/para'], ['5 bin TL', 'fiyat/para'], ['€ 20', 'fiyat/para'],
+    ['dersten gelir', 'ders/uzman adı'], ['uzmanın sözü', 'ders/uzman adı'], ['eğitmen dedi', 'ders/uzman adı'], ['Masterclass kaydı', 'ders/uzman adı'], ['the lesson says', 'ders/uzman adı']])
+    assert.ok(k(x).includes(bek), `${x} → ${k(x)}`);
+  assert.deepEqual(k('kirmizi ornek alti kelimelik alinti'), []);   // 5 kelime: alıntı sayılmaz
+  assert.deepEqual(k('JSON-RPC 2.0 · OpenAPI 3.1 · recla_robot_sayac · iPhone15 · ücretsiz deneme'), []);   // yanlış alarm 0
 });
 
 // --- 4 · görünür iç adresler depoda -----------------------------------------------------------------------------------------------

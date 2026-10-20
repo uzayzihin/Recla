@@ -41,7 +41,7 @@ export function sahteGmail() {
     if (String(url).includes(GMAIL)) {
       const raw = JSON.parse(opt.body).raw.replace(/-/g, "+").replace(/_/g, "/");
       const metin = decodeURIComponent(escape(atob(raw)));
-      giden.push({ to: metin.match(/^To: (.*)$/m)[1], konu: metin.match(/^Subject: (.*)$/m)[1] });
+      giden.push({ to: metin.match(/^To: (.*)$/m)[1], konu: metin.match(/^Subject: (.*)$/m)[1], metin });
       return { ok: true, status: 200, json: async () => ({ id: "g" + giden.length }), text: async () => "" };
     }
     giden.push({ disUrl: String(url) });
@@ -132,6 +132,10 @@ export function sahteVt(tablolar) {
   return { kayit, tablolar, admin: { from, rpc } };
 }
 
+// İşletmenin yasal kimliği (owner_compliance) — §EP yasal ek bundan kurulur. Uydurma örnek, kişisel veri yok.
+export const UYUM = { owner_id: "O1", legal_name: "Örnek İşletme Ltd. Şti.", mersis_no: "0000000000000001",
+  address: "Örnek Mah. Örnek Sok. No:1 İstanbul", contact_phone: "0212 000 00 00", unsub_base_url: "https://recla.app/ret", iys_status: "approved" };
+export const retAnahtari = (leadId) => `tok-${leadId}`;
 export const PL = { addressComponents: [{ shortText: "TR", longText: "TR", types: ["country", "political"] }] };
 export const LEAD = { id: "L1", owner_id: "O1", business_name: "Örnek Firma", email: "info@ornekfirma.com.tr",
   website: "https://ornekfirma.com.tr", raw: PL, source: "google_places", contact_name: null, short_id: 7, system_id: null, status: "discovered" };
@@ -145,10 +149,11 @@ export const tazeVt = (ek = {}) => sahteVt({ leads: [{ ...LEAD }], channels: [{ 
 // Gerçek dağıtıcılar (onay kapısı + adres/İYS/ret kapıları kaynaktan), dış dünya sahte.
 export function dagiticilar(gmail, ek = {}) {
   const ortak = {
-    uyumKaydiniAl: async () => ({}), iysKapisi: () => ({ gecer: true }), retVerdiMi: async () => false,
+    uyumKaydiniAl: async () => ({ ...UYUM }), iysKapisi: () => ({ gecer: true }), retVerdiMi: async () => false,
     leadAdresKapisi: U.leadAdresKapisi, extractRealCorporateDomain: ALAN, partiOnayIzni: OK.partiOnayIzni,
-    konuyaOnekEkle: (x) => x, ctaTazele: (m) => ({ degisti: false, metin: m }), appendCtaToBody: (b) => b,
-    govdeyeImzaEkle: (b) => b, retTokenAl: async () => "t", refreshGoogleAccessTokenDetayli: async () => ({}),
+    onayliEpostaAc: U.onayliEpostaAc,
+    konuyaOnekEkle: U.konuyaOnekEkle, ctaTazele: (m) => ({ degisti: false, metin: m }), appendCtaToBody: (b) => b,
+    govdeyeImzaEkle: U.govdeyeImzaEkle, retTokenAl: async (_a, leadId) => retAnahtari(leadId), refreshGoogleAccessTokenDetayli: async () => ({}),
     refreshGoogleAccessToken: async () => null, fetch: gmail.fetch, unescape, btoa,
     Deno: { env: { get: () => null } }, ...ek,
   };
@@ -166,12 +171,13 @@ export const ctx = (vt, meta = {}) => ({ admin: vt.admin, owner: { id: "O1", pla
 export function arac(kaynak, ad, gmail, ek = {}) {
   return derle(`return async function (input: any, ctx: any) {${blokCikar(kaynak, `case "${ad}": {`).govde}}`, {
     planAllowsChannel: () => true, leadAdresKapisi: U.leadAdresKapisi, extractRealCorporateDomain: ALAN,
-    uyumKaydiniAl: async () => ({}), iysKapisi: () => ({ gecer: true }), retVerdiMi: async () => false,
+    uyumKaydiniAl: async () => ({ ...UYUM }), iysKapisi: () => ({ gecer: true }), retVerdiMi: async () => false,
+    onayaHazirEposta: U.onayaHazirEposta,
     gateCheck: (row) => (row ? { gecer: true } : { gecer: false, sebep: "denetim yok" }),
     sendViaReclaInfra: async () => ({ content: "Ayarlar → Mail Kanalım → Gmail bağla", isError: true }),
     TEK_EPOSTA_PARTI_ONEKI: OK.TEK_EPOSTA_PARTI_ONEKI, ONAY_EKRANI_ADRESI: OK.ONAY_EKRANI_ADRESI,
-    konuyaOnekEkle: (x) => x, appendCtaToBody: (b) => b, govdeyeImzaEkle: (b) => b,
-    retTokenAl: async () => "t", refreshGoogleAccessToken: async () => null, unescape, btoa,
+    konuyaOnekEkle: U.konuyaOnekEkle, appendCtaToBody: (b) => b, govdeyeImzaEkle: U.govdeyeImzaEkle,
+    retTokenAl: async (_a, leadId) => retAnahtari(leadId), refreshGoogleAccessToken: async () => null, unescape, btoa,
     fetch: gmail.fetch, ...ek,
   });
 }
