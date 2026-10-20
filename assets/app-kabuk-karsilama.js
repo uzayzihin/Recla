@@ -46,7 +46,7 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault(); e.stopImmediatePropagation(); if (!gecerli(a) || cta.disabled) return;
       cta.disabled = true;
-      sec.K.karsilamaKaydet(a).then(function () { yaz(ISARET + sec.uid, '1'); sec.bitti(komut(a)); },
+      sec.K.karsilamaKaydet(a).then(function () { yaz(ISARET + sec.uid, '1'); kap.textContent = ''; sec.bitti(komut(a)); },
         function (h) { cta.disabled = false; durum.textContent = 'Kaydedilemedi: ' + (h && h.message || h); });
     }, true);
     denetle();

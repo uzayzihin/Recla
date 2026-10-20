@@ -104,6 +104,8 @@ test('form: eksikken düğme kapalı + ipucu; doldurup gönderince tek kayıt, i
   assert.deepEqual(o.cagri, [['kaydet', { ne: 'temizlik hizmeti', kim: 'kuaförler', nerede: 'Kadıköy' }]]);
   assert.equal(o.ls.get('recla.karsilama.u-1'), '1');
   assert.deepEqual(bitti, ['Kadıköy bölgesindeki kuaförler için 20 yeni müşteri ara. Onlara temizlik hizmeti satıyorum.']);
+  // kırmızı (önizleme ölçümü): başarıdan sonra form gizli sohbet ekranında kalmaz, geri dönünce eski form görünmez
+  assert.equal(tumu(kap).some((x) => x.tagName === 'form' || x.attrs['data-karsilama'] === ''), false);
   // kırmızı: kayıt başarısız → işaret yok, komut yok, düğme yeniden açık
   const h = ortamK({ kaydet: () => Promise.reject(new Error('RLS')) }), k2 = oge('div'), b2 = [];
   h.Y.Karsilama(k2, { owner: { ozet: 'a b c', tur: 'xyz', sehir: 'ab' }, oturum: { uid: 'u-3' } }, { K: h.K, uid: 'u-3', bitti: (k) => b2.push(k) });
