@@ -198,7 +198,8 @@
   });
 
   var V = null, yukleniyor = null, geriYigin = [];
-  var KAMPUS = { SM: "Strategic Marketing", AA: "AI Automation" };
+  /* hat adı görünmez; yeni ad yazım sürecinden gelene dek boş */
+  var KAMPUS = { SM: "", AA: "" };
   var BOS_CANLI = "Girişten sonra bu ekran kendi verinle dolar. Sahte örnek göstermiyoruz.";
   var US = "uzman söylemiyor";
   // durum çipleri: canlı /app robot hâli sözlüğünde karşılığı olan Türkçe (RECLA_STATUS_LABEL tool: "Çalışıyor"); karşılığı yoksa kaynak sözü kalır
@@ -294,7 +295,7 @@
     tum.addEventListener("click", function () { ek.hidden = !ek.hidden; tum.setAttribute("aria-expanded", ek.hidden ? "false" : "true"); });
     var pl = el("ul", "a-pl-liste"); ek.appendChild(pl);
     V.projeler.forEach(function (p) {
-      satir(pl, projeAdi(p), p.hatlar.map(function (h) { return KAMPUS[h.hat]; }).join(" · ") + " · " + evreSayisi(p) + " evre · " + p.robot_sayisi + " robot", ["data-h-proje", p.id],
+      satir(pl, projeAdi(p), [p.hatlar.map(function (h) { return KAMPUS[h.hat]; }).filter(Boolean).join(" · "), evreSayisi(p) + " evre", p.robot_sayisi + " robot"].filter(Boolean).join(" · "), ["data-h-proje", p.id],
         p.sirasiz_sayisi ? el("span", "a-h-sirasiz", etiket("sıra derste yok") + " · " + p.sirasiz_sayisi) : null);
     });
     var hb2 = el("div"); ek.appendChild(hb2); baslik(hb2, "Hizmetler"); var hl = el("ul", "a-pl-liste"); ek.appendChild(hl);
@@ -323,7 +324,7 @@
     baslik(k, "Robotlar"); canliSatirlar(k);
     baslik(k, "Evreler");
     p.hatlar.forEach(function (hat) {
-      var hb = el("div", "a-h-hat"); hb.appendChild(el("b", null, KAMPUS[hat.hat])); yaz(hb.appendChild(el("p", "a-h-alt")), ((en() && V.ana_sira_en) || V.ana_sira)[hat.hat]); k.appendChild(hb);
+      var hb = el("div", "a-h-hat"); if (KAMPUS[hat.hat]) hb.appendChild(el("b", null, KAMPUS[hat.hat])); yaz(hb.appendChild(el("p", "a-h-alt")), ((en() && V.ana_sira_en) || V.ana_sira)[hat.hat]); k.appendChild(hb);
       hat.evreler.forEach(function (ev) {
         var e = el("section", "a-h-evre"); var eb = el("div", "a-h-evre-bas"); eb.appendChild(el("span", "a-evre-no", String(ev.evre_sira + 1))); eb.appendChild(el("span", null, evAd(ev))); e.appendChild(eb);
         ev.adimlar.forEach(function (ad) { e.appendChild(el("div", "a-h-adim", "Adım " + ad.adim)); var ul = satirListe(e); ad.robotlar.forEach(function (r) { robotSatiri(ul, r.id, r.sirasiz); }); });
@@ -349,7 +350,7 @@
     baslik(k, "Robotlar"); var rl = satirListe(k); h.robotlar.forEach(function (x) { robotSatiri(rl, x); });
     baslik(k, "Sistemler"); if (h.sistemler.length) { var sl = satirListe(k); h.sistemler.forEach(function (x) { robotSatiri(sl, x); }); } else k.appendChild(el("p", "a-h-bos", US));
     baslik(k, "Araçlar"); if (h.araclar.length) cipler(k, h.araclar, 18); else k.appendChild(el("p", "a-h-bos", US));
-    baslik(k, "Evreler"); if (h.evreler.length) { var el2 = satirListe(k); h.evreler.forEach(function (ev) { var li = el("li", "a-evre-satir"); li.appendChild(el("span", "a-evre-kod", KAMPUS[ev.hat].split(" ").map(function (w) { return w[0]; }).join("") + " " + (ev.evre_sira + 1))); li.appendChild(el("span", null, evAd(ev))); el2.appendChild(li); }); } else k.appendChild(el("p", "a-h-bos", US));
+    baslik(k, "Evreler"); if (h.evreler.length) { var el2 = satirListe(k); h.evreler.forEach(function (ev) { var li = el("li", "a-evre-satir"); li.appendChild(el("span", "a-evre-kod", String(ev.evre_sira + 1))); li.appendChild(el("span", null, evAd(ev))); el2.appendChild(li); }); } else k.appendChild(el("p", "a-h-bos", US));
   }
 
   function adimAdi(tr) { var x = Object.keys(V.robot_kartlari).map(function (k) { return V.robot_kartlari[k]; }).filter(function (y) { return y.yeni_ad === tr; })[0]; return x ? robotAdi(x) : tr; }
@@ -362,7 +363,7 @@
     var et = el("span", "a-h-et"); et.appendChild(el("span", "a-h-kod", r.id)); et.appendChild(d.createTextNode(" · " + (iki ? r.tur_etiketi : (r.tur || "belirsiz")) + (r.insan ? " · İNSAN anı" : ""))); k.appendChild(et);
     k.appendChild(el("h2", "a-h-kart-ad", iki && !en() ? r.baslik : robotAdi(r))); k.appendChild(yaz(el("p", "a-h-kart-is"), r.is));
     var c = el("div", "a-h-alan a-h-canli"); c.appendChild(el("span", "a-h-et", "Canlı")); k.appendChild(c);
-    var yer = el("p"); if (iki) yer.textContent = r.yer_satiri; else { yer.appendChild(el("span", "a-evre-no", String(r.evre_sira + 1))); yer.appendChild(d.createTextNode(KAMPUS[r.hat] + " · " + r.evre_ad + " · Adım " + r.adim)); } c.appendChild(yer);   // iki katmanda ders başlığı yalnız Kaynak İzi'nde
+    var yer = el("p"); if (iki) yer.textContent = r.yer_satiri; else { yer.appendChild(el("span", "a-evre-no", String(r.evre_sira + 1))); yer.appendChild(d.createTextNode([KAMPUS[r.hat], r.evre_ad, "Adım " + r.adim].filter(Boolean).join(" · "))); } c.appendChild(yer);   // iki katmanda ders başlığı yalnız Kaynak İzi'nde
     canliSatirlar(c, true, true, u || null);   // tekrar denetimi X9: kartta boş durum cümlesi yok (üst ekran söylüyor)
     var rc = r.recla || {}, a = el("div", "a-h-alan"); a.appendChild(el("span", "a-h-et", "Recla'da bugün")); var p = el("p");
     if (u) {

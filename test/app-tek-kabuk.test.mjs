@@ -369,3 +369,14 @@ test('B · sw.js önbellek v404+, kabuk açılışta servis çalışanını gün
   assert.match(oku(CLAUDE), /function swTazele\(\) \{[\s\S]*?getRegistrations\(\)\.then\(function \(l\) \{ l\.forEach\(function \(r\) \{ r\.update\(\); \}\);/);
   assert.match(oku(CLAUDE), /function basla\(\) \{\n    swTazele\(\);/);
 });
+
+// ── §EM1 · ders/kampüs adı kabukta 0 (şef 20 Eki 08:0x; hafıza gorunur-ad-kurali): çekmecedeki "Robotlar" grubu ve robot seç
+// satırları kalktı; hizmet ayrıntısında hat adı basılmaz. Yeni adlar SM yazım sürecinden gelene dek yer tutucu yok.
+export const KAMPUS_AD = /Strategic Marketing|AI Automation|Business Mastery|Profit Systems|Crypto Altcoins|Trading Campus|Self Improvement|Health (?:&amp;|&|and) Fitness|Client Acquisition|The Real World|\bMasters\b/g;
+test('§EM1 · kabuk HTML/JS ve sunduğu katalogda ders/kampüs adı 0; kırmızı: çekmeceye "Strategic Marketing" geri gelirse RET', () => {
+  for (const f of [KABUK, ...BETIK, 'assets/app-kabuk-onay.js', 'assets/app-hizmet.json'].filter((x) => existsSync(path.join(KOK, x))))
+    assert.deepEqual(oku(f).match(KAMPUS_AD) || [], [], f);
+  assert.ok(!/<div class="a-grup-bas">Robotlar<\/div>/.test(oku(KABUK)), 'çekmece Robotlar grubu');
+  assert.equal(('<span class="a-satir-ad">Strategic Marketing</span>'.match(KAMPUS_AD) || []).length, 1);
+  assert.equal(('Business Mastery · AI Automation'.match(KAMPUS_AD) || []).length, 2);
+});
