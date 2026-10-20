@@ -7,7 +7,7 @@
 //  FH1 sınır dolunca parti 'scheduled': onaylayan + onay zamanı korunur, sonraki pencere notta; kısmi → sayı + kalan
 //  FH2 'awaiting_approval'a yalnız işlem isteyen sebepler (İYS · hukuk · kanal · adres · mühür) döner
 //  FH3 onay kaydı tek; zamanlanmış gönderimde mühür + İYS + ret bağlantısı yeniden denetlenir
-//  FH4 kırmızılar (1)-(5) · FH5 eski /app/uygulama ekranı 'sent' okur, zamanlandı + pencere yazar
+//  FH4 kırmızılar (1)-(5) · FH5 düştü (eski ekran #220 ile arşivde)
 // Zamanlanmış yeniden deneme = claude-proxy /scheduled/queued-retry dalı (koddan kesilir). Düzenek: _onay-duzenek.mjs.
 // =============================================================================
 import { test } from "node:test";
@@ -174,23 +174,8 @@ test("FH2 · sebep sınıfı: kota → scheduled · öteki her sebep → awaitin
   assert.ok(OK.ONAYLI_PARTI_DURUMLARI.includes("scheduled"));
 });
 
-test("FH5 · eski /app/uygulama Onay ekranı: tekil onay 'sent' okur; zamanlandıysa pencereyi yazar", () => {
-  const app = readFileSync(new URL("../app/uygulama/index.html", import.meta.url), "utf8");
-  assert.ok(!/result\.batches\?\.\[0\]\?\.sent_count \|\| 0\} mesaj gönderildi/.test(app), "tekil satır hâlâ yalnız sent_count okuyor");
-  const i = app.indexOf("const b0 = result.batches?.[0] || {};");
-  assert.ok(i > 0);
-  const blok = app.slice(i, i + 600);
-  assert.match(blok, /b0\.parti_durumu === 'scheduled'\s*\? `Zamanlandı: \$\{b0\.pencere \?/);
-  assert.match(blok, /`Tamam\. \$\{b0\.sent \?\? b0\.sent_count \?\? 0\} mesaj gönderildi\.`/);
-  assert.match(app, /scheduled: 'zamanlandı'/, "Kaynak İzi durum adı yok");
-  // Davranış: aynı ifade başarıda gerçek sayıyı, zamanlamada pencereyi verir.
-  const ib = blok.indexOf("status.textContent = ") + "status.textContent = ".length;
-  const ifade = blok.slice(ib, blok.indexOf(";\n", ib));
-  const yaz = new Function("b0", `return ${ifade};`);
-  assert.equal(yaz({ sent: 3, parti_durumu: "approved" }), "Tamam. 3 mesaj gönderildi.");
-  assert.equal(yaz({ sent_count: 2 }), "Tamam. 2 mesaj gönderildi.");
-  assert.match(yaz({ sent: 0, parti_durumu: "scheduled", pencere: "2026-10-21T05:30:00.000Z" }), /^Zamanlandı: 21\.10\.2026 08:30$/);
-});
+// FH5 (eski /app/uygulama 'sent_count' okuması) düştü: #220 ile eski uygulama yayından kalktı, arşivde (KİKS §EQ);
+// yeni kabuğun Onay ekranı (#222) sunucunun 'sent' · 'parti_durumu' · 'pencere' alanlarını kendisi okur.
 
 test("göç 0109 · batch_status enum'una yalnız 'scheduled' eklenir", () => {
   const g = readFileSync(new URL("../supabase/migrations/0109_parti_zamanlandi.sql", import.meta.url), "utf8").replace(/--[^\n]*/g, "").trim();
