@@ -96,15 +96,14 @@ function denetle(h) {
   if (/Yapay zekâyla konuşuyorsun|You're talking to an AI/.test(HEPSI)) s.push('asistan kurulu değilken "yapay zekâyla konuşuyorsun" diyor');
   // 5 · ölçütler (02-METIN-v6.md:30)
   if (/[—–]/.test(HEPSI)) s.push('uzun/kısa tire var');
-  // fiyat cümlesi (Strategic Marketing fiyat kuralı) birebir verildi; birinci çoğul denetimi onun dışında kalan metne bakar
-  const TRk = trKatla(TR), ENk = trKatla(EN.split('The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.').join(' '));
+  // DKS §BV1 · §BW (14 Eki): fiyat yapısı cümlesi düştü; birinci çoğul denetimi artık bütün metne bakar (istisna yok)
+  const TRk = trKatla(TR), ENk = trKatla(EN);
   const biz = TRk.match(/(?<![a-z0-9])biz(im|imle|e|i|de|den|ler)?(?![a-z0-9])/);
   if (biz) s.push(`birinci çoğul (TR): "${biz[0]}"`);
   const we = ENk.match(/(?<![a-z0-9])(we|our|ours|us|let's|we're|we'll|we've)(?![a-z0-9])/);
   if (we) s.push(`birinci çoğul (EN): "${we[0]}"`);
-  // Fiyat rakamı 0 (v6 FIYAT-YENIDEN K1) → kullanıcı 30 Eyl sözüyle tek istisna: fiyat cümlesi (kârın %10-20'si, en az 5.000 $/ay; SSS "Ne kadar tutar?").
-  const FIYAT_IZINLI = ['Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.', 'The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business; at least $5,000 per month. A 10% performance share of the measured new profit.'];
-  const fiyat = FIYAT_IZINLI.reduce((t, c) => t.split(c).join(' '), HEPSI).match(/\d[\d.,]*\s*(?:TL|₺|\$|USD|EUR|€|lira|dolar|dollars?)(?![a-zçğıöşü])|(?:₺|\$|€)\s*\d/i);
+  // Fiyat rakamı 0 (v6 FIYAT-YENIDEN K1) · DKS §BV1 · §BW (14 Eki): fiyat görüşmede, sayfada fiyat cümlesi istisnası da yok
+  const fiyat = HEPSI.match(/\d[\d.,]*\s*(?:TL|₺|\$|USD|EUR|€|lira|dolar|dollars?)(?![a-zçğıöşü])|(?:₺|\$|€)\s*\d/i);
   if (fiyat) s.push(`fiyat rakamı: "${fiyat[0]}"`);
   if (/(?<![a-z0-9])bakim|maintenance|upkeep/.test(trKatla(HEPSI))) s.push('"bakım" sözcüğü var');
   const L2 = /(?<![a-z0-9])(her|every|everything|only|live|today|keys?|keyboard)(?![a-z0-9])|canli|bugun/;
@@ -165,7 +164,7 @@ const KIRMIZI = [
   ['Kapat düğmesi düşer', (h) => h.replace(/<button type="button" class="menu-kapat" data-menu-kapat>[\s\S]*?<\/button>/, ''), 'Kapat düğmesi'],
   ['hero\'ya kaynak izi kodu', (h) => h.replace('cevaplarında var mı?</span></h2>', 'cevaplarında var mı?</span> <code class="k">XJUqWH34</code></h2>'), 'kaynak izi kodu'],   // A9: hero h2 artık ikinci söz
   ['ilk ekran başlığına kaynak izi kodu', (h) => h.replace('daha çok alıcı.</span></h1>', 'daha çok alıcı.</span> <code class="k">XJUqWH34</code></h1>'), 'ilk ekranda kaynak izi kodu'],   // A9: ilk ekran h1 tek ana söz
-  ['izinli fiyat cümlesinden sapan fiyat', (h) => h.replaceAll('Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.', 'Aylık abonelik ayda 4.000 $.'), 'fiyat rakamı'],
+  ['fiyat cümlesi geri gelir (DKS §BW, main old/index.html taban hâli)', (h) => h.replaceAll('başlatıldığında başlar. Başlangıç\'ın fiyatı', 'başlatıldığında başlar. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Başlangıç\'ın fiyatı'), 'fiyat rakamı'],
   ['menüye altıncı bağlantı', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a href="/bulten">Bülten</a><a class="silik" href="/yatirimci">'), 'menü bağlantıları'],
   ['yatırım bağlantısı düğme', (h) => h.replace('<a class="silik" href="/yatirimci">', '<a class="pill" href="/yatirimci">'), 'silik değil'],
   ['kanıt hero\'nun altından iner', (h) => h.replace('id="kanit"', 'id="kanit-x"').replace('id="problem"', 'id="kanit"').replace('id="kanit-x"', 'id="problem"'), 'bölüm sırası'],
@@ -174,7 +173,7 @@ const KIRMIZI = [
   ['em dash', (h) => h.replace('Paran neden girmiyor?', 'Paran — neden girmiyor?'), 'tire'],
   ['birinci çoğul TR', (h) => h.replace('Onayın olmadan dışarı hiçbir mesaj gitmez.', 'Onayın olmadan bizden dışarı hiçbir mesaj gitmez.'), 'birinci çoğul (TR)'],
   ['birinci çoğul EN', (h) => h.replace('No message goes out without your yes.', 'We send no message without your yes.'), 'birinci çoğul (EN)'],
-  ['fiyat rakamı', (h) => h.replace('data-i18n="k117">Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20\'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.', 'data-i18n="k117">Başlangıç 990 TL.'), 'fiyat rakamı'],
+  ['fiyat rakamı', (h) => h.replace('data-i18n="k117">Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.', 'data-i18n="k117">Başlangıç 990 TL.'), 'fiyat rakamı'],
   ['"bakım"', (h) => h.replace('Ay-be-ay, yıllık kilit yok.', 'Ay-be-ay bakım, yıllık kilit yok.'), 'bakım'],
   ['izinsiz L2 (her)', (h) => h.replace('İş ortağı sonucum henüz yok.', 'Her iş ortağı sonucum henüz yok.'), 'L2 sözcüğü'],
   ['izinsiz L2 (only, EN)', (h) => h.replace('My client result: none yet.', 'My only client result: none yet.'), 'L2 sözcüğü'],

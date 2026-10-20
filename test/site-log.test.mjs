@@ -69,3 +69,20 @@ print(json.dumps({
   assert.equal(o.rozet_kisa, "220 hükümden 140'ı geçti.");
   assert.equal(o.iyelik, 'i');
 });
+
+test('4 · DKS §AW: günlük sayfalarında JSON-LD sayfa adı = <title>, yol izi son adı = başlığın ilk bölümü (sayı günlükten) · KIRMIZI: bayat ad düzelir', () => {
+  const o = py(`
+import re, html
+sorun = []
+for r in L.roller():
+    h = (L.KOK / ("robots/%s/log/index.html" % r)).read_text(encoding="utf-8")
+    t = html.unescape(re.search(r"<title>(.*?)</title>", h, re.S).group(1).strip())
+    n = re.search(r'"@type":"WebPage"[^}]*?"name":"([^"]*)"', h); k = re.search(r'"position":3,"name":"([^"]*)"', h)
+    if n and n.group(1) != t: sorun.append("%s: WebPage %s ≠ %s" % (r, n.group(1), t))
+    if k and k.group(1) != t.split(" · ")[0]: sorun.append("%s: iz %s" % (r, k.group(1)))
+bayat = '<title>Müşteri bulma robotunun kaydı · 11 koşu, tamamı · Recla</title><script type="application/ld+json" data-kaynak="main-jsonld">{"@graph":[{"@type":"WebPage","name":"Alıcı bulma robotunun kaydı · 4 koşu, tamamı · Recla"},{"@type":"ListItem","position":3,"name":"Alıcı bulma robotunun kaydı"}]}</script>'
+y = L.ld_esitle(bayat)
+print(json.dumps({"sorun": sorun, "kirmizi": ["11 koşu, tamamı · Recla" in y, "Alıcı" not in y, bayat != y]}, ensure_ascii=False))`);
+  assert.deepEqual(o.sorun, []);
+  assert.deepEqual(o.kirmizi, [true, true, true]);
+});

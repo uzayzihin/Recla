@@ -15,7 +15,7 @@ K = pathlib.Path(__file__).resolve().parents[2]
 CIKTI = K / 'karsilastirma/index.html'
 VERI = K / 'tools/kur/kars-duragan.json'
 ESKI_RENK = K / 'tools/kur/tek-kars.json.onceki-20261002-e'
-FIYAT_B56 = ("Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. "
+FIYAT_B56 = ("Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. "
              "Ölçülen yeni kârdan %10 performans payı.")   # B56 · /satin-al fiyat satırıyla birebir
 ESKI_KIRMIZI = ('#FF0033', '#E0002E')   # eski prototip /app rengi: sayfada hiçbir yerde görünmez (örnek kutusu da kalktı)
 SURUM = [('eski', 'En eski'), ('mevcut', 'Mevcut · canlı'), ('guncel', 'Yeni tasarım')]

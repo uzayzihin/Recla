@@ -413,7 +413,7 @@ ROBOT_METIN = {
   "kurulum": ("Kurulum robotu", "Setup robot",
       "Satışı kapanmış işi çalışan sisteme çevirir: sayfa, akış, ölçüm ve yayın kurulumu.",
       "Turns a closed sale into a working system: page, flow, measurement and launch setup."),
-  "musteri-bulma": ("Alıcı bulma robotu", "Customer-finding robot",
+  "musteri-bulma": ("Müşteri bulma robotu", "Customer-finding robot",
       "Niş ve şehirden işletmeye, oradan karar vericiye ve doğrulanmış adrese giden listeyi çıkarır.",
       "Goes from a niche and a city to businesses, then to decision makers with verified addresses."),
   "satis": ("Satış robotu", "Sales robot",

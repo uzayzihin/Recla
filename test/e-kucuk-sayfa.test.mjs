@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tabloDisiMusteri } from './_musteri.mjs';   // DKS §AV: KA23 tablosu dışı "müşteri" (patronun müşterisi izinli)
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const K = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,8 +19,8 @@ const tabandan = f => { const r = spawnSync('git', ['-C', K, 'show', `${TABAN}:$
 const py = (args, opt = {}) => spawnSync('python3', args, { cwd: K, encoding: 'utf8', ...opt });
 const govde = s => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, ' ');
 const metin = s => govde(s).replace(/<[^>]+>/g, ' ');
-const FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı.";
-const FIYAT_EN = 'The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business; at least $5,000/month. Plus a 10% performance share of the measured new profit.';
+const FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.";
+const FIYAT_EN = 'The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business. Plus a 10% performance share of the measured new profit.';
 const KAR = 'karsilastirma/index.html', TK = 'teshis/takip/index.html', SA = 'satin-al/index.html';
 // Onarım 1 (şef 2 Eki 23:5x): eski "aylık 5.000 $" dili meta ve /karsilastirma Fiyat bölümünde de B56'ya geçer; kırmızı örnek bu uçta
 const ONARIM1_TABAN = 'e4eee6f1';
@@ -67,12 +68,12 @@ const KURALLAR = {
     'fiyat satırı (B56) TR + EN + iki Kaynak İzi': s => { const p = (s.match(/<p class="sa-fiyat-not"><span data-tr="Aylık abonelik ücreti[\s\S]*?<\/p>/) || [''])[0];
       const h = []; if (!p.includes(`>${FIYAT_TR}</span>`)) h.push('TR cümle yok'); if (!p.includes(`data-en="${FIYAT_EN}"`)) h.push('EN yok');
       if (!/>Bodmxk4H · Pricing</.test(p) || !/>vnigEOnG · GET PAID NOW</.test(p)) h.push('Kaynak İzi çipi');   // B63: çip kimlik · başlık
-      if (!/<div class="sa-fiyat"><small data-tr="en az"[^>]*>en az<\/small> 5\.000 \$/.test(s)) h.push('büyük rakamda "en az" yok'); return h; },
+      if (/<div class="sa-fiyat">|5[.,]000 ?\$/.test(s)) h.push('büyük fiyat rakamı duruyor (DKS §BU6/§BV1: fiyat sayısı yüzeyde yazılmaz)'); return h; },
   },
 };
 // iki sayfada ortak: görünür kod çipinde kimlik varsa yanında okunur ad (kimlik · Başlık; B63 kampüs adı yok)
 const ADSIZ = s => [...govde(s).matchAll(/<code\b[^>]*>([^<]*)<\/code>/g)].map(m => m[1]).filter(t => /^[A-Za-z0-9]{8}$/.test(t.trim()));
-const ORTAK = { '#FF0033 · #E0002E 0': s => [...(s.match(/#FF0033|#E0002E/gi) || [])], '"müşteri" 0': s => [...(metin(s).match(/[Mm]üşteri|MÜŞTERİ/g) || [])], 'adsız kimlik çipi 0': ADSIZ };
+const ORTAK = { '#FF0033 · #E0002E 0': s => [...(s.match(/#FF0033|#E0002E/gi) || [])], 'tablo dışı "müşteri" 0 (KA23)': s => tabloDisiMusteri(metin(s)), 'adsız kimlik çipi 0': ADSIZ };
 
 test('üç sayfa: bütün kurallar geçer', () => {
   for (const [f, kk] of Object.entries(KURALLAR)) { const s = oku(f);

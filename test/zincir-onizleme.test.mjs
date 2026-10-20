@@ -7,6 +7,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tabloDisiMusteri } from './_musteri.mjs';   // DKS §AV: KA23 tablosu dışı "müşteri" (patronun müşterisi izinli)
 import { k22Eski, k22Yeni } from './_ka22.mjs';
 
 const K = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,8 +61,8 @@ test('renk kırmızı örnek: zincir sitelerinin kendi renkleri ve kırmızı iz
 
 // DİL: "müşteri" yok · "ders" tabiri yok (Kaynak İzi) · uzun tire yok
 const gorunenMetin = metin(SAYFA).replace(/<[^>]+>/g, ' ');
-test('dil: müşteri 0 · ders tabiri 0 · uzun tire 0 · Kaynak İzi var', () => {
-  assert.equal((gorunenMetin.match(/müşteri/gi) || []).length, 0);
+test('dil: tablo dışı "müşteri" 0 (KA23) · ders tabiri 0 · uzun tire 0 · Kaynak İzi var', () => {
+  assert.deepEqual(tabloDisiMusteri(gorunenMetin), []);   // DKS §AV: patronun müşterisi izinli, iş ortağına "müşteri" değil
   assert.equal((gorunenMetin.match(/(^|[\s«(])ders/gi) || []).length, 0);
   assert.equal((SAYFA.match(/—/g) || []).length, 0);
   assert.ok((gorunenMetin.match(/Kaynak İzi/g) || []).length >= 10);
@@ -69,7 +70,8 @@ test('dil: müşteri 0 · ders tabiri 0 · uzun tire 0 · Kaynak İzi var', () =
 
 test('dil kırmızı örnek: ders tabiri ve müşteri yakalanır', () => {
   const s = 'Ders HmSdY9kP: alıntı · müşteri kelimesi';
-  assert.ok(/(^|[\s«(])ders/i.test(s) && /müşteri/i.test(s));
+  assert.ok(/(^|[\s«(])ders/i.test(s) && tabloDisiMusteri(s).length > 0);
+  assert.deepEqual(tabloDisiMusteri("Recla'nın müşterisi"), ['müşterisi']);   // iş ortağına "müşteri" kırmızı
 });
 
 // GEZİNME: ana sayfa, /app ve üç zincir sitesi bağlı; görseller diskte var; sitemap'te /zincir yok; noindex var

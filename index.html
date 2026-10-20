@@ -1,299 +1,274 @@
 <!doctype html>
-<html lang="tr" class="m-kok m-sayfa-ana">
+<html lang="tr" data-sablon="beyin">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#04060c">
 <title>Reklamı büyütmeden daha çok müşteri · on beş dakika · Recla</title>
 <meta name="description" content="Reklama ya da teklife verdiğin para boşa mı gidiyor? Recla on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.">
+<link rel="canonical" href="https://recla.app/">
 <meta property="og:title" content="Reklamı büyütmeden daha çok müşteri · on beş dakika · Recla">
 <meta property="og:description" content="Reklama ya da teklife verdiğin para boşa mı gidiyor? Recla on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.">
-<meta name="robots" content="index,follow">
-<link rel="canonical" href="https://recla.app/">
 <meta property="og:locale" content="tr_TR">
-<meta name="ai-agents-guide" content="/developers">
-<link rel="help" href="/developers" title="Geliştiriciler ve yapay zekâ ajanları">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" as="image" href="/assets/sahne-beyin/on-kare-serit.jpg" fetchpriority="high" media="(max-width: 991px)">
-<link rel="preload" as="image" href="/assets/sahne-beyin/on-kare-genis.jpg" media="(min-width: 992px)">
-<link rel="stylesheet" href="/assets/magician.css">
-<link rel="stylesheet" href="/assets/m-kalip-ana.css">
-<link rel="stylesheet" href="/assets/recla-ortak.css"><style data-sayfa="ana">html.m-kok.m-sayfa-ana{--m-kenar:var(--r-kenar);--m-genislik:var(--r-kap-max)}
-html.m-kok.m-sayfa-ana body,html.m-kok.m-sayfa-ana .m-sayfa,html.m-kok.m-sayfa-ana main.m-ana{background:var(--r-zemin)}
-html.m-kok.m-sayfa-ana .m-ana>section,html.m-kok.m-sayfa-ana .m-hero-izgara{max-width:var(--r-kap-max);margin-inline:auto;padding-inline:var(--r-kenar)}
-/* Hero: çubuk 64 + 64 = h1 üstü 128 (token "h1 dikey yeri"); statik; tek sütun */
-html.m-kok.m-sayfa-ana .m-hero{padding:var(--r-bolum) 0 0}
-html.m-kok.m-sayfa-ana .m-hero-izgara{display:flex;flex-direction:column;row-gap:var(--r-s5);padding-bottom:0}
-html.m-kok.m-sayfa-ana .m-hero h1{margin:0;font:700 var(--r-h1-ana)/var(--r-h1-ana-lh) var(--r-font);letter-spacing:normal}
-html.m-kok.m-sayfa-ana .m-hero-alt{margin-top:0;padding-top:0}
-html.m-kok.m-sayfa-ana .m-hero-bump{padding:0}
-html.m-kok.m-sayfa-ana .m-hero-alt p.alt{margin:0;max-width:var(--r-sutun-max);font:400 var(--r-giris)/var(--r-giris-lh) var(--r-font)}
-html.m-kok.m-sayfa-ana .m-hero-alt p.alt+p.alt{margin-top:var(--r-s4)}
-html.m-kok.m-sayfa-ana .m-hero-cta{margin:var(--r-s6) 0 0}
-html.m-kok.m-sayfa-ana .m-hero-alt .m-hero-dugme{position:relative;display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;padding:8px 16px;border:1px solid var(--r-metin);border-radius:var(--r-rad-sm);background:var(--r-metin);color:var(--r-ters-metin)!important;font:400 var(--r-dugme-fs)/var(--r-dugme-lh) var(--r-font);letter-spacing:var(--r-dugme-ls);text-align:center;text-decoration:none}
-html.m-kok.m-sayfa-ana .m-hero-alt .m-hero-dugme::after{content:"";position:absolute;inset:-3px -1px}
-@media (max-width:991px){html.m-kok.m-sayfa-ana .m-hero-alt .m-hero-dugme{width:100%}}
-/* Bölüm ritmi: --r-bolum 64 */
-html.m-kok.m-sayfa-ana .m-once-ornek,html.m-kok.m-sayfa-ana .m-surumler,html.m-kok.m-sayfa-ana .m-beyin-kart-bolum{margin-top:var(--r-bolum);padding-top:0;padding-bottom:0;border-radius:0}
-/* "önce" örneği: tek sütun liste (≥992 12 sütunlu ızgara kalkar → tek sol eksen) */
-html.m-kok.m-sayfa-ana .m-once-izgara{display:flex;flex-direction:column;gap:var(--r-s5)}
-html.m-kok.m-sayfa-ana .m-once-bas{display:flex;flex-direction:column;gap:var(--r-s2)}
-html.m-kok.m-sayfa-ana .m-once-etiket{margin:0;font:400 var(--r-etiket)/var(--r-etiket-lh) var(--r-font);letter-spacing:0;color:var(--r-metin-2)}
-html.m-kok.m-sayfa-ana .m-once-h2,html.m-kok.m-sayfa-ana .m-surumler>h2{margin:0;font:600 var(--r-h2)/var(--r-h2-lh) var(--r-font)}
-html.m-kok.m-sayfa-ana .m-once-satirlar{max-width:var(--r-sutun-max)}
-html.m-kok.m-sayfa-ana .m-once-sayilar{margin:0;border-top:1px solid var(--r-cizgi)}
-html.m-kok.m-sayfa-ana .m-once-sayilar li{padding:var(--r-s3) 0;border-bottom:1px solid var(--r-cizgi);font:600 var(--r-giris)/1.3 var(--r-font)}
-html.m-kok.m-sayfa-ana .m-once-alt{margin:var(--r-s3) 0 0;font:400 var(--r-etiket)/var(--r-etiket-lh) var(--r-font);color:var(--r-metin-2)}
-html.m-kok.m-sayfa-ana .m-once-bag{margin:var(--r-s5) 0 0}
-/* İkincil eylem "Vakayı gör": çizgili düğme (r-dugme-2; anthropic menü "Download app"); dolgulu tek düğme hero CTA */
-html.m-kok.m-sayfa-ana .m-dugme-kap.m-dugme-koyu{position:relative;display:inline-flex;align-items:center;gap:var(--r-s2);align-self:flex-start;min-height:44px;padding:8px 16px;border:1px solid rgba(20,20,19,.12);border-radius:var(--r-rad-sm);background:transparent;color:var(--r-metin)!important;font:400 var(--r-dugme-fs)/var(--r-dugme-lh) var(--r-font);letter-spacing:var(--r-dugme-ls);text-decoration:none}
-html.m-kok.m-sayfa-ana .m-dugme-kap.m-dugme-koyu *{color:inherit;font:inherit}
-html.m-kok.m-sayfa-ana .m-dugme-kap.m-dugme-koyu:hover{background:var(--r-zemin-3)}
-html.m-kok.m-sayfa-ana a.m-dugme-kap.m-dugme-koyu::after{content:"";position:absolute;inset:-3px -1px}
-html.m-kok.m-sayfa-ana .m-dugme-kap .m-kaplayan{inset:-3px -1px;border-radius:var(--r-rad-sm)}
-/* Teklif kartları → zeminsiz satır (üst çizgi; anthropic /careers liste) · metin sol eksende */
-html.m-kok.m-sayfa-ana .m-surumler>h2{margin-bottom:var(--r-s5)}
-html.m-kok.m-sayfa-ana .m-kartlar{display:flex;flex-direction:column;gap:0}
-html.m-kok.m-sayfa-ana .m-kart{gap:0;padding:var(--r-s5) 0 var(--r-s6);border-radius:0;border-top:1px solid var(--r-cizgi);overflow:visible}
-html.m-kok.m-sayfa-ana .m-kart-zemin{display:none}
-html.m-kok.m-sayfa-ana .m-kart:last-child{padding-bottom:0}
-html.m-kok.m-sayfa-ana .m-meta-ad::first-letter{text-transform:uppercase}
-html.m-kok.m-sayfa-ana .m-kart-bas{margin:0 0 var(--r-s3);font:600 var(--r-h3)/var(--r-h3-lh) var(--r-font)}
-html.m-kok.m-sayfa-ana .m-kart .m-kart-sol .m-kart-p{margin:0;max-width:var(--r-sutun-max);font:400 var(--r-govde)/var(--r-govde-lh) var(--r-font)}
-html.m-kok.m-sayfa-ana .m-kart-bosluk{height:var(--r-s5)}
-html.m-kok.m-sayfa-ana .m-meta{max-width:var(--r-sutun-max);margin:0 0 var(--r-s5);border-bottom:1px solid var(--r-cizgi)}
-html.m-kok.m-sayfa-ana .m-meta li{flex-direction:column;justify-content:flex-start;gap:var(--r-s1);padding:var(--r-s3) 0;border-top:1px solid var(--r-cizgi)}
-html.m-kok.m-sayfa-ana .m-meta-ad{text-transform:lowercase;letter-spacing:0;font:400 var(--r-etiket)/var(--r-etiket-lh) var(--r-font);color:var(--r-metin-2)}
-html.m-kok.m-sayfa-ana .m-meta-deger{font:400 var(--r-kucuk)/var(--r-kucuk-lh) var(--r-font)}
-/* Recla Beyni satırı → zeminsiz (üst çizgi), metin sol eksende; bağ 44 dokunma */
-html.m-kok.m-sayfa-ana .m-kart-acik{gap:var(--r-s3);padding:var(--r-s5) 0 0;border-radius:0;border-top:1px solid var(--r-cizgi);background:none}
-html.m-kok.m-sayfa-ana .m-beyin-kart-durum{font:400 var(--r-etiket)/var(--r-etiket-lh) var(--r-font);color:var(--r-metin-2)}
-html.m-kok.m-sayfa-ana .m-beyin-kart-simdi{min-height:0;font:600 var(--r-govde-s)/var(--r-govde-s-lh) var(--r-font)}
-html.m-kok.m-sayfa-ana .m-kart-acik-alt{font:400 var(--r-govde-s)/var(--r-govde-s-lh) var(--r-font)}
-html.m-kok.m-sayfa-ana .m-kart-acik-alt a{display:inline-flex;align-items:center;min-height:44px}
-html.m-kok.m-sayfa-ana .m-hero-bump{max-width:var(--r-sutun-max);font:400 var(--r-giris)/var(--r-giris-lh) var(--r-font)}
-html.m-kok.m-sayfa-ana .m-hero-alt p.alt{display:inline}
-html.m-kok.m-sayfa-ana .m-hero-alt p.alt+p.alt{margin-top:0}
-html.m-kok.m-sayfa-ana .m-hero-alt p.alt::before,html.m-kok.m-sayfa-ana .m-hero-alt p.alt::after{content:none}
-html.m-kok.m-sayfa-ana .m-hero-alt p.alt:first-of-type{margin-right:.25em}
-@media (max-width:991px){html.m-kok.m-sayfa-ana .sohbet-dugmesi{width:44px;height:44px;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 2px 8px rgba(0,0,0,.12)}html.m-kok.m-sayfa-ana .sohbet-dugmesi img{width:22px;height:22px}}
-@media (min-width:992px){
-html.m-kok.m-sayfa-ana main.m-ana{display:flex;flex-direction:column}
-html.m-kok.m-sayfa-ana main.m-ana>.m-hero{order:1} html.m-kok.m-sayfa-ana main.m-ana>.m-beyin-kart-bolum{order:2} html.m-kok.m-sayfa-ana main.m-ana>.m-surumler{order:3} html.m-kok.m-sayfa-ana main.m-ana>.m-once-ornek{order:4} html.m-kok.m-sayfa-ana main.m-ana>details{order:5}
-html.m-kok.m-sayfa-ana main.m-ana>.m-hero{padding-top:96px}
-html.m-kok.m-sayfa-ana .m-hero-izgara{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;align-items:end}
-html.m-kok.m-sayfa-ana .m-hero-bas{grid-column:1/8}
-html.m-kok.m-sayfa-ana .m-hero-alt{grid-column:8/13}
-html.m-kok.m-sayfa-ana .m-hero-alt .m-hero-dugme{width:auto}
-/* Recla Beyni = büyük kart (anthropic "Claude Haiku 5.5" kartı: r24, açık zemin, ortalı) */
-html.m-kok.m-sayfa-ana .m-beyin-kart-bolum{margin-top:var(--r-s11)}
-html.m-kok.m-sayfa-ana .m-kart-acik{min-height:589px;justify-content:center;align-items:center;text-align:center;gap:var(--r-s4);padding:64px;border-top:0;border-radius:var(--r-rad-xl);background:var(--r-zemin-2)}
-html.m-kok.m-sayfa-ana .m-beyin-kart-durum{font-size:var(--r-etiket)}
-html.m-kok.m-sayfa-ana .m-beyin-kart-simdi{font:600 var(--r-h3)/var(--r-h3-lh) var(--r-font);max-width:var(--r-sutun-max)}
-/* Teklif kartları: üçlü ızgara, kart = 4 sütun, zemin + r8 + iç boşluk 32 */
-html.m-kok.m-sayfa-ana .m-surumler{margin-top:var(--r-s12)}
-html.m-kok.m-sayfa-ana .m-surumler>h2{font-size:var(--r-h3);line-height:var(--r-h3-lh)}
-html.m-kok.m-sayfa-ana .m-once-ornek{margin-top:var(--r-s10)}
-html.m-kok.m-sayfa-ana .m-kartlar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;row-gap:32px}
-html.m-kok.m-sayfa-ana .m-kart{padding:32px;border-top:0;border-radius:var(--r-rad-sm);background:var(--r-zemin-2)}
-html.m-kok.m-sayfa-ana .m-kart:last-child{padding-bottom:32px}
-html.m-kok.m-sayfa-ana .m-kart-sol{height:100%}
-html.m-kok.m-sayfa-ana .m-kart-bosluk{flex:1 1 auto;min-height:var(--r-s5)}
-/* "önce" örneği: başlık sol 1-4 ↔ satırlar 5-12 */
-html.m-kok.m-sayfa-ana .m-once-izgara{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;align-items:start}
-html.m-kok.m-sayfa-ana .m-once-bas{grid-column:1/5}
-html.m-kok.m-sayfa-ana .m-once-satirlar{grid-column:5/13;max-width:none}
-}</style>
-<script>document.documentElement.classList.add("m-js-anim");setTimeout(function(){document.documentElement.classList.remove("m-js-anim")},1500)</script>
-<script>window.RC_KOD_KAYNAK="\\{\\{[^{}<]{1,60}\\}\\}|\\b(?=[a-z0-9-]*[a-z])[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}/[^\\s<>\"'),;\\]]*[^\\s<>\"'),;.:\\]]|https?://[^\\s<>\"'),;\\]]+[^\\s<>\"'),;.:\\]]|(^|[^\\w\\u00C0-\\u024F/.])(/[a-z0-9_-]+(?:\\.[a-z0-9]+)?(?:/[a-z0-9_*-]+(?:\\.[a-z0-9]+)?)*/?)(?![\\w\\u00C0-\\u024F/])|[\\w\\u00C0-\\u024F][\\w\\u00C0-\\u024F*-]*(?:\\.[\\w\\u00C0-\\u024F*-]+)*\\.(?:txt|json|jsonl|js|mjs|cjs|jsx|py|md|html|css|svg|png|jpg|sh|yml|yaml|toml|csv|xml|ts|tsx|mts|cts|sql|pdf|mp4)(?![\\w\\u00C0-\\u024F])|=[A-Z]{2,}\\([^()\\s]*(?:\\([^()\\s]*\\))?[^()\\s]*\\)(?:[<>=!]+[\\w.]+)?|\\$[A-Za-z_]\\w*(?::\\$[A-Za-z_]\\w*)?(?:\\.[A-Za-z_]\\w*|\\[[^\\]\\s]{1,40}\\])*|\\b[A-Za-z_]\\w*\\(\\)|\\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\\b(?![\\w\\u00C0-\\u024F])|\\b(?!(?:iPhone|iPad|iPadOS|iOS|macOS|watchOS|tvOS|visionOS|eBay|iCloud|iMessage|iTunes|iMac|eSIM|YouTube|LinkedIn|WhatsApp|TikTok|PayPal|OpenAI|ChatGPT|jsDelivr|reCAPTCHA|nicheCRM|partnrUP)\\b)[a-z]{2,}[A-Z][A-Za-z0-9]*\\b(?![\\w\\u00C0-\\u024F])"</script>
-<script type="application/ld+json" data-kaynak="main-jsonld">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://recla.app/#kurum","name":"PCS Yazılım","legalName":"PCS Yazılım Organizasyon Limited Şirketi","url":"https://recla.app/","logo":"https://recla.app/public/pcs-yazilim-logo-150.jpg","email":"hello@recla.app","telephone":"+90 535 207 26 06","sameAs":["https://www.linkedin.com/company/pcssoft/","https://pcssoft.org/"],"address":{"@type":"PostalAddress","name":"Zaim Teknopark","streetAddress":"Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53","addressLocality":"Küçükçekmece","addressRegion":"İstanbul","postalCode":"34303","addressCountry":"TR"},"taxID":"7230822097","foundingDate":"2021","founder":{"@type":"Person","name":"Yusuf İslam Aydın","alumniOf":{"@type":"CollegeOrUniversity","name":"Özyeğin Üniversitesi","department":{"@type":"Organization","name":"Endüstri Mühendisliği"}}},"brand":{"@type":"Brand","@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg","image":"https://recla.app/public/og-cover.png","sameAs":["https://www.instagram.com/recla.app/","https://x.com/ReclaStrategic"]},"knowsAbout":["Müşteri kaçağı teşhisi","Otuz günlük ilk proje","Müşteri bulma","Lead makinesi: doğrulanmış karar verici listesi","Yapay zekâ görünürlüğü teşhisi"],"areaServed":{"@type":"Country","name":"Türkiye"},"contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"hello@recla.app","telephone":"+90 535 207 26 06","availableLanguage":["tr","en"]}]},{"@type":"WebSite","@id":"https://recla.app/#site","url":"https://recla.app/","name":"Recla","publisher":{"@id":"https://recla.app/#kurum"},"inLanguage":["tr","en"]},{"@type":"Service","@id":"https://recla.app/#hizmet","name":"Müşteri kaçağı teşhisi ve tek proje kurulumu","serviceType":"Müşteri kaçağı teşhisi","provider":{"@id":"https://recla.app/#kurum"},"brand":{"@id":"https://recla.app/#marka"},"areaServed":{"@type":"Country","name":"Türkiye"},"availableLanguage":["tr","en"],"description":"On beş dakikalık teşhisle işletmenin müşteri kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.","offers":[{"@type":"Offer","name":"Teşhis","description":"On beş dakikalık görüşme, yükümlülük yok."},{"@type":"Offer","name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."},{"@type":"Offer","name":"Profesyonel","description":"Aylık abonelik, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."}]},{"@type":"WebPage","@id":"https://recla.app/#sayfa","url":"https://recla.app/","name":"Reklamı büyütmeden daha çok müşteri · on beş dakika · Recla","description":"Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.","inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@id":"https://recla.app/#kurum"},"primaryImageOfPage":"https://recla.app/public/og-cover.png","dateModified":"2026-10-12"}]}</script>
 <meta property="og:url" content="https://recla.app/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://recla.app/public/og-cover.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="webmcp" content="enabled">
+<meta name="ai-agents-guide" content="/developers">
+<link rel="help" href="/developers" title="Geliştiriciler ve yapay zekâ ajanları">
+<link rel="mcp-server" href="https://recla.app/api/mcp">
+<script src="/_js/webmcp.js"></script>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json" data-kaynak="main-jsonld">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://recla.app/#kurum","name":"PCS Yazılım","legalName":"PCS Yazılım Organizasyon Limited Şirketi","url":"https://recla.app/","logo":"https://recla.app/public/pcs-yazilim-logo-150.jpg","email":"hello@recla.app","telephone":"+90 535 207 26 06","sameAs":["https://www.linkedin.com/company/pcssoft/","https://pcssoft.org/"],"address":{"@type":"PostalAddress","name":"Zaim Teknopark","streetAddress":"Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53","addressLocality":"Küçükçekmece","addressRegion":"İstanbul","postalCode":"34303","addressCountry":"TR"},"taxID":"7230822097","foundingDate":"2021","founder":{"@type":"Person","name":"Yusuf İslam Aydın","alumniOf":{"@type":"CollegeOrUniversity","name":"Özyeğin Üniversitesi","department":{"@type":"Organization","name":"Endüstri Mühendisliği"}}},"brand":{"@type":"Brand","@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg","image":"https://recla.app/public/og-cover.png","sameAs":["https://www.instagram.com/recla.app/","https://x.com/ReclaStrategic"]},"knowsAbout":["Müşteri kaçağı teşhisi","Otuz günlük ilk proje","Müşteri bulma","Lead makinesi: doğrulanmış karar verici listesi","Yapay zekâ görünürlüğü teşhisi"],"areaServed":{"@type":"Country","name":"Türkiye"},"contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"hello@recla.app","telephone":"+90 535 207 26 06","availableLanguage":["tr","en"]}]},{"@type":"WebSite","@id":"https://recla.app/#site","url":"https://recla.app/","name":"Recla","publisher":{"@id":"https://recla.app/#kurum"},"inLanguage":["tr"]},{"@type":"Service","@id":"https://recla.app/#hizmet","name":"Müşteri kaçağı teşhisi ve tek proje kurulumu","serviceType":"Müşteri kaçağı teşhisi","provider":{"@id":"https://recla.app/#kurum"},"brand":{"@id":"https://recla.app/#marka"},"areaServed":{"@type":"Country","name":"Türkiye"},"availableLanguage":["tr","en"],"description":"On beş dakikalık teşhisle işletmenin müşteri kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.","offers":[{"@type":"Offer","name":"Teşhis","description":"On beş dakikalık görüşme, yükümlülük yok."},{"@type":"Offer","name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."},{"@type":"Offer","name":"Profesyonel","description":"Aylık abonelik, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."}]},{"@type":"WebPage","@id":"https://recla.app/#sayfa","url":"https://recla.app/","name":"Reklamı büyütmeden daha çok müşteri · on beş dakika · Recla","description":"Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.","inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@id":"https://recla.app/#kurum"},"primaryImageOfPage":"https://recla.app/public/og-cover.png","dateModified":"2026-10-14"},{"@type":"WebAPI","@id":"https://recla.app/#mcp","name":"Recla MCP","url":"https://recla.app/api/mcp","documentation":"https://recla.app/developers","provider":{"@id":"https://recla.app/#kurum"}}]}</script>
+<style>
+:root{--zemin:#04060c;--yazi:#f2f4f8;--soluk:rgba(226,232,244,.66);--cizgi:rgba(150,170,210,.18);--yesil:#34c759;--altin:#ffc53d;--kapi:#ffd180;--mavi:#5c9eff;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--yazi);font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.sb-sahne{position:relative;height:100svh;min-height:560px;overflow:hidden;isolation:isolate}
+#sb-tuval{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline:none}
+#sb-tuval:active{cursor:grabbing}
+.sb-hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.sb-hud a,.sb-hud button,.sb-kart{pointer-events:auto}
+.sb-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.sb-marka{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.sb-marka img{width:28px;height:28px;display:block}
+.sb-durum{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soluk);background:rgba(10,14,26,.55);border:1px solid var(--cizgi);
+  border-radius:999px;padding:6px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-durum i{width:8px;height:8px;border-radius:50%;background:#6b7280;flex:none}
+.sb-durum[data-hal=canli] i{background:var(--yesil);box-shadow:0 0 10px var(--yesil)}
+.sb-durum[data-hal=durdu] i{background:#ff9f0a}
+.sb-durum[data-hal=okunamadi] i{background:#ff453a}
+.sb-bas{margin-top:18px;max-width:340px}
+.sb-bas h1{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+#sb-sayi{display:block;font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:6px;
+  text-shadow:0 0 28px rgba(92,158,255,.35)}
+#sb-birim{display:block;font-size:15px;font-weight:600;margin-top:2px}
+#sb-bag{display:block;font-size:13px;color:var(--soluk);margin-top:4px}
+#sb-alt{margin:8px 0 0;font-size:15px;line-height:1.4;color:var(--soluk);max-width:300px}
+.sb-alt-blok{display:flex;flex-direction:column;gap:10px}
+.sb-tekrar{font-size:13px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.sb-tekrar-s{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
+.sb-cubuk{height:2px;background:var(--cizgi);border-radius:2px;overflow:hidden;margin-top:6px}
+#sb-tekrar-c{height:100%;background:linear-gradient(90deg,var(--mavi),#9cc4ff);transform:scaleX(0);transform-origin:left}
+#sb-tekrar-d{flex:none;min-height:44px;margin:-10px 0;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);
+  font:600 15px var(--font);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sb-satirlar{display:grid;gap:6px;font-size:13px;line-height:1.35;color:var(--soluk)}
+.sb-satirlar b{color:var(--yazi);font-weight:600}
+.sb-satirlar .sb-i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.sb-yt{visibility:hidden;font-style:normal}
+@media (max-width:340px){.sb-satirlar>div:first-child{min-height:2.7em}}
+@media (max-width:440px){#sb-kapi,#sb-para{min-height:2.7em}}
+#sb-para .sb-i{border:1.5px solid var(--altin);background:transparent}
+#sb-para[data-yandi="1"] .sb-i{background:var(--altin);box-shadow:0 0 12px var(--altin)}
+#sb-kapi .sb-i{background:var(--kapi)}
+.sb-ipucu{font-size:12px;color:rgba(226,232,244,.45)}
+.sb-kart{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;background:rgba(14,18,32,.92);border:1px solid var(--cizgi);
+  border-radius:20px;padding:16px 16px 14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.5);max-width:520px;margin:0 auto}
+.sb-kart[hidden]{display:none}
+.sb-kart-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#sb-kart-ad{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+#sb-kart-ad::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--yesil);box-shadow:0 0 12px var(--yesil);flex:none}
+#sb-kart-kapat{width:44px;height:44px;margin:-10px -10px 0 0;border:0;background:transparent;color:var(--soluk);font-size:22px;cursor:pointer;border-radius:50%}
+.sb-kart p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--soluk)}
+#sb-kart-canli{color:var(--yazi)}
+#sb-kart-iz{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;font-size:14px;font-weight:600;text-decoration:none;color:#9cc4ff}
+#sb-kart-iz span{font-weight:400;color:var(--soluk);text-decoration:underline;text-underline-offset:3px}
+.sb-yok{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);text-align:center;color:var(--soluk);font-size:15px}
+.sb-oku{max-width:680px;margin:0 auto;padding:48px 16px 72px;border-top:1px solid var(--cizgi)}
+.sb-oku h2{font-size:22px;margin:0 0 16px;letter-spacing:-.01em}
+.sb-oku h3{font-size:15px;margin:28px 0 10px;color:var(--soluk);font-weight:600}
+#sb-lejant{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:14px}
+#sb-lejant li{display:flex;align-items:center;gap:8px}
+#sb-lejant i{width:8px;height:8px;border-radius:50%;flex:none}
+#sb-lejant b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+#sb-liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#sb-liste button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--yazi);font:500 14px var(--font);cursor:pointer}
+#sb-kaynak{margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--soluk)}
+#sb-kaynak a{display:inline-flex;align-items:center;min-height:44px}
+#sb-cizici{font-size:12px;color:rgba(226,232,244,.45);margin-top:20px}
+/* landing: aynı kurallar, yeni yuvalar (sahne.js'in yazdığı kimlikler gizli tutucuda) */
+.lp-tut{display:none}
+.sb-bas h1.lp-ust{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.sb-bas p.lp-birim{margin:2px 0 0;font-size:15px;font-weight:600;color:var(--yazi)}
+/* DKS §BJ (2): menü = açılır-kapanır ikinci katman (SSS · teşhis çıktısı · kart · son güncelleme) */
+#lp-panel h2.lp-k2{margin:32px 0 10px;font:700 20px/1.25 var(--font);letter-spacing:-.01em}
+.lp-kart{border:1px solid var(--cizgi);border-radius:16px;padding:14px 16px;margin:10px 0 0}
+.lp-kart h3{margin:0 0 4px!important;color:var(--yazi)!important;font-size:16px!important}
+.lp-cikti{list-style:none;margin:0;padding:0}
+.lp-cikti li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--cizgi);font-size:15px}
+.lp-cikti b{font-variant-numeric:tabular-nums}
+#lp-panel details{border-bottom:1px solid var(--cizgi)}
+#lp-panel summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:16px;color:var(--yazi);list-style:none}
+#lp-panel summary::-webkit-details-marker{display:none}
+#lp-panel summary::after{content:"+";margin-left:auto;color:var(--soluk);font-weight:400;font-size:20px}
+#lp-panel details[open] summary::after{content:"−"}
+#lp-panel .cevap{padding:0 0 12px}
+#lp-panel .cevap p{margin:6px 0}
+#lp-panel .cevap a{color:var(--yazi)}
+#lp-panel code.k{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soluk);opacity:.8;white-space:nowrap}
+.lp-guncel{margin-top:24px!important;font-size:12px!important}
+/* kaymaz: sayfa tek ekran; 2. ekranın içeriği sağ üstteki menüde */
+#sb-tuval{touch-action:none}
+/* robot kartı opak; açıkken alt blok gizli (yazılar üst üste binmez, tuş kesilmez) */
+.sb-kart{background:#0e1220}
+.sb-sahne:has(.sb-kart:not([hidden])) .sb-alt-blok{visibility:hidden}
+/* landing: beynin tekrar çubuğu burada açıklamasız ve "Süre" satırının altında yanıltıcıydı; gizli (sahne.js yine yazar) */
+.sb-cubuk{display:none}
+.lp-durum-bag{position:relative;text-decoration:none;color:var(--soluk)}
+.lp-durum-bag::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.lp-durum-bag{gap:6px;padding-right:10px}
+#lp-panel .lp-panel-cip{margin:14px 0 4px}
+.lp-panel-cip .sb-durum{max-width:100%}
+.lp-durum-bag #sb-durum-y{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lp-durum-bag b{flex:none;font-weight:400;color:var(--yazi);font-size:15px;line-height:1}
+.lp-durum-bag:active{opacity:.75}
+.lp-durum-bag:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
+.lp-cta:active{opacity:.85}
+.lp-cta:focus-visible,.lp-menu-d:focus-visible,.lp-git a:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+.lp-sag{display:flex;align-items:center;gap:8px;min-width:0}
+.lp-sag .sb-durum{max-width:none;min-width:0}
+.lp-menu-d{flex:none;width:44px;height:44px;border:0;border-radius:0;background:transparent;color:var(--yazi);display:flex;align-items:center;justify-content:center;cursor:pointer;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:5px;z-index:9}
+@media (min-width:992px){.lp-menu-d{top:24px;right:29px}}
+body.lp-menu-acik .lp-menu-d{color:#f4efe6}
+.lp-menu-d svg{width:22px;height:22px}
+#lp-panel{position:fixed;inset:0;z-index:7;background:rgba(13,13,12,.97);--yazi:#f4efe6;--soluk:#a8a297;--cizgi:rgba(244,239,230,.14);color:var(--yazi);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 68px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+#lp-panel[hidden]{display:none}
+#lp-panel h2{margin:0;font:700 28px/1.1 var(--font);letter-spacing:-.01em}
+.lp-panel-ust{position:fixed;left:0;right:0;top:0;z-index:7;display:flex;align-items:center;min-height:44px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:var(--zemin)}
+@media (min-width:992px){.lp-panel-ust{padding:24px 40px 12px}}
+#lp-panel{scrollbar-width:none;outline:none}
+#lp-panel>*:not(.lp-panel-ust){max-width:680px;margin-left:auto;margin-right:auto}
+body.lp-menu-acik{overflow:hidden}
+#lp-panel h3{margin:24px 0 8px;font-size:13px;font-weight:600;color:var(--soluk)}
+#lp-panel p{margin:8px 0 0;color:var(--soluk);font-size:14px;line-height:1.4}
+.lp-git{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--cizgi)}
+.lp-git a,.lp-git button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:0;border-bottom:1px solid var(--cizgi);background:transparent;padding:0;color:var(--yazi);text-decoration:none;font:600 17px var(--font);text-align:left;cursor:pointer}
+.lp-git a::after,.lp-git button::after{content:"→";color:var(--soluk);font-weight:400}
+#lp-panel .lp-yasal{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 16px;font-size:13px;line-height:normal}
+#lp-panel .lp-yasal a{display:inline-flex;align-items:center;min-height:44px;color:var(--soluk)}
+
+.sb-bas h1.lp-birim{margin:2px 0 0;font-size:15px;font-weight:600;letter-spacing:normal;text-transform:none;color:var(--yazi);line-height:normal}
+.lp-ust{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.lp-baslik{display:block;margin:6px 0 0;font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-.03em;text-shadow:0 0 28px rgba(92,158,255,.35)}
+.lp-birim{display:block;font-size:15px;font-weight:600;margin-top:2px}
+.lp-bag{display:block;font-size:13px;color:var(--soluk);margin-top:4px;font-variant-numeric:tabular-nums}
+.lp-cta{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 16px;border-radius:999px;border:1px solid var(--yazi);background:var(--yazi);color:var(--zemin);position:relative;z-index:1;
+  font:600 15px var(--font);text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.lp-satir .sb-i{background:var(--mavi)}
+.sb-ipucu a{color:inherit;display:inline-flex;align-items:center;min-height:44px;margin:-15px 0}
+.lp-lejant{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:14px}
+.lp-lejant li{display:flex;align-items:center;gap:8px}
+.lp-lejant i{width:8px;height:8px;border-radius:50%;flex:none}
+.lp-lejant b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+.lp-teklif h3{margin:0 0 6px;color:var(--yazi)}
+.lp-teklif p{margin:0;font-size:15px;line-height:1.5;color:var(--soluk)}
+.lp-teklif small{display:block;margin-top:6px;font-size:13px;color:var(--soluk)}
+.lp-liste{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.lp-liste a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--cizgi);color:var(--yazi);font:500 14px var(--font);text-decoration:none}
+.lp-yasal{margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--soluk)}
+.lp-yasal a{display:inline-flex;align-items:center;min-height:44px}
+@media (min-width:992px){
+  .lp-baslik{font-size:84px}
+  .sb-hud{padding:24px 40px 32px}
+  .sb-bas{margin-top:48px;max-width:420px}
+  #sb-sayi{font-size:84px}
+  #sb-alt{font-size:17px;max-width:380px}
+  .sb-alt-blok{max-width:460px}
+  .sb-kart{left:auto;right:40px;bottom:32px;width:400px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* deneme: tuş köşesi iPhone kasası gibi (sürekli eğri; desteklemeyen tarayıcıda 14 px yuvarlak) */
+.lp-cta{border-radius:14px}
+@supports (corner-shape:squircle){.lp-cta{border-radius:22px;corner-shape:squircle}}
+</style>
 </head>
-<body class="m-govde">
-<a class="m-atla" href="#m-ana">İçeriğe geç</a>
-<div class="m-sayfa">
-<header class="r-ust" data-m-cubuk><div class="r-kap">
-  <a class="r-logo" href="/" aria-label="Recla"><img src="/icon.svg" alt="" width="32" height="32"></a>
-  <ul class="r-ust-baglar"><li><a href="/vaka"><span data-i18n="k188">Vaka</span></a></li><li><a href="/robots"><span data-i18n="k187">Robotlar</span></a></li><li><a href="/hakkimizda"><span data-i18n="k4">Hakkımızda</span></a></li><li><a href="/yatirimci"><span data-i18n="k6">Recla'ya yatırım</span></a></li><li><a class="r-dugme r-dugme-1" href="/m/app?teshis=1"><span data-i18n="kcubuk">İşletme profilini aç, ücretsiz teşhisi başlat</span></a></li></ul>
-  <button type="button" class="r-menu-dugme" aria-label="Menü" aria-expanded="false" aria-controls="m-menu" data-m-ac><svg class="r-simge-ac" width="24" height="24" viewBox="0 0 40 40" aria-hidden="true"><path d="M18.75 28C19.1641 28.0002 19.5 28.3359 19.5 28.75C19.4999 29.1641 19.164 29.4998 18.75 29.5H7.91699C7.50281 29.5 7.16705 29.1642 7.16699 28.75C7.16699 28.3358 7.50278 28 7.91699 28H18.75ZM32.084 19.25C32.4979 19.2504 32.834 19.586 32.834 20C32.8339 20.4139 32.4979 20.7496 32.084 20.75H7.91699C7.50281 20.75 7.16705 20.4142 7.16699 20C7.16699 19.5858 7.50278 19.25 7.91699 19.25H32.084ZM32.084 10.5C32.4979 10.5004 32.834 10.836 32.834 11.25C32.8339 11.6639 32.4979 11.9996 32.084 12H7.91699C7.50282 12 7.16706 11.6642 7.16699 11.25C7.16699 10.8358 7.50278 10.5 7.91699 10.5H32.084Z" fill="currentColor"/></svg><svg class="r-simge-kapa" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="r-gizli"><span data-i18n="k7">Menü</span> <span data-i18n="k9">Kapat</span></span></button>
-</div></header>
-<nav class="r-menu" id="m-menu" aria-label="Ana menü" hidden data-m-menu data-m-anlik>
-  <ul class="r-menu-liste"><li class="r-menu-giris"><a href="/m/app"><span>Giriş</span><small>recla.app/app</small></a></li><li><a href="/vaka"><span data-i18n="k188">Vaka</span></a></li><li><a href="/robots"><span data-i18n="k187">Robotlar</span></a></li><li><a href="/hakkimizda"><span data-i18n="k4">Hakkımızda</span></a></li><li><a href="/yatirimci"><span data-i18n="k6">Recla'ya yatırım</span></a></li></ul>
-  <div class="r-menu-alt"><a class="r-dugme r-dugme-vurgu" href="/m/app?teshis=1"><span data-i18n="k13">İşletme profilini aç, ücretsiz teşhisi başlat</span></a></div>
-</nav>
-<main class="m-ana" id="m-ana">
-  <header class="m-hero">
-    <div class="m-kap m-hero-izgara">
-      <div class="m-hero-bas"><h1><span data-i18n="k11">Reklamı büyütmeden daha çok müşteri.</span></h1></div>
-      <div class="m-hero-alt"><div class="m-hero-bump"><p class="alt" data-giris="3"><span data-i18n="kpara">Reklama ya da teklife verdiğin para boşa mı gidiyor?</span></p><p class="alt" data-giris="3"><span data-i18n="k12">Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.</span></p><p class="m-hero-cta" data-olay-yer="hero"><a class="m-dugme m-dugme-kil m-hero-dugme" href="/m/app?teshis=1"><span data-i18n="k13">İşletme profilini aç, ücretsiz teşhisi başlat</span></a></p></div></div>
+<body>
+<main>
+<section class="sb-sahne" aria-label="Recla Beyni">
+  <canvas id="sb-tuval" tabindex="0" aria-label="Recla Beyni: robotların son 7 gündeki hareketleri, nokta bulutu. Robot listesi aşağıda."></canvas>
+  <p class="sb-yok" id="sb-yok" hidden>WebGL2 ya da WebGPU yok · sahne çizilemedi; sayılar aşağıda.</p>
+  <div class="sb-hud" id="sb-hud">
+    <div>
+      <div class="sb-ust">
+        <a class="sb-marka" href="/" aria-label="Recla"><img src="/icon.svg" alt="" width="28" height="28"></a>
+        
+      </div>
+      <div class="sb-bas">
+        <h1 class="lp-ust">Müşterin seni arıyor</h1>
+        <span class="lp-baslik" aria-hidden="true">Kim?</span>
+        <p class="lp-birim" style="margin:2px 0 0">Seni arayana senin yerine kim çıkıyor?</p>
+        <span class="lp-bag" id="lp-bag">Recla Beyni · kayıtlar okunuyor…</span>
+        <p id="lp-alt" style="margin:8px 0 0;font-size:15px;line-height:1.4;color:var(--soluk);max-width:300px">Google'da ve yapay zekâ cevabında nerede durduğunu gör.</p>
+        <div class="lp-tut"><span id="sb-sayi">—</span><span id="sb-birim">hareket · son 7 gün</span><span id="sb-bag"></span><p id="sb-alt"></p></div>
+      </div>
     </div>
-  <div class="m-kap r-sahne-kap"><figure class="r-sahne r-sahne-beyin r-sahne-hero" data-r-sahne="beyin"><iframe src="/sahne/beyin?gom=1&amp;kip=serit" title="Recla Beyni" loading="eager" fetchpriority="low" referrerpolicy="same-origin" allow="fullscreen"></iframe></figure></div></header>
-  
-  <section class="m-kap m-liste-bolum m-once-ornek" aria-label="Bir teşhisin çıktısı"><div class="m-once-izgara"><div class="m-once-bas"><p class="m-once-etiket">Adı gizli bir iş ortağı · önce</p><h2 class="m-once-h2">Bir teşhisin çıktısı</h2></div><div class="m-once-satirlar"><ul class="m-once-sayilar"><li>6 soru · 0 anılma</li><li>191 kaynak sayfa · 0'ı firmanın</li><li>2. sıra · adıyla aramada</li></ul><p class="m-once-alt">22 Eylül 2026'da ölçüldü. Sonrası henüz ölçülmedi.</p><p class="m-once-bag"><a class="m-dugme-kap m-dugme-koyu" href="/vaka/danismanlik-gorunurluk"><span class="m-dugme-metin">Vakayı gör</span><svg class="m-ok" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h9M6.5 2.5 10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a></p></div></div></section>
-  <section class="m-kap m-surumler" aria-label="teklif">
-    <h2><span data-i18n="k104">Nasıl başlanır</span></h2>
-    <div class="m-kartlar"><div class="m-kart">
-  <div class="m-kart-zemin"></div>
-  <div class="m-kart-sol">
-    <h3 class="m-kart-bas"><span data-i18n="k106">Müşteri Kaçağı Teşhisi</span></h3>
-    <p class="m-kart-p"><span data-i18n="k107">Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.</span> <code class="k" id="k-y7Od6Ha0-1">y7Od6Ha0</code> <code class="k" id="k-Bodmxk4H-1">Bodmxk4H</code></p>
-    <div class="m-kart-bosluk"></div>
-    <ul class="m-meta">
-      <li><div class="m-meta-ad">SÜRE</div><div class="m-meta-deger">on beş dakika</div></li>
-    </ul>
-    <div class="m-dugme-sar"><div class="m-dugme-kap m-dugme-koyu"><div class="m-dugme-metin">Vakayı gör</div><svg class="m-ok" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h9M6.5 2.5 10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><a class="m-kaplayan" href="/vaka/zincir" aria-label="Vakayı gör"></a></div></div>
+    <div class="sb-alt-blok">
+      <div>
+        <div class="sb-tekrar-s"><div class="sb-tekrar lp-yerler">Süre · on beş dakika</div><a class="lp-cta" href="/teshis" data-olay-yer="hero">Ücretsiz teşhisi başlat</a></div>
+        <div class="lp-tut"><div id="sb-tekrar-y"></div><button type="button" id="sb-tekrar-d" hidden></button></div>
+        <div class="sb-cubuk"><div id="sb-tekrar-c"></div></div>
+      </div>
+      <div class="sb-satirlar">
+        <div><span class="sb-i" style="background:var(--mavi)"></span><b>Son 60 dk</b> · <span id="sb-son60"><i class="sb-yt">      olay ·    robot şu an koşuyor</i></span></div>
+        <div id="sb-kapi"><span class="sb-i"></span><b>Onay kapısı</b> · sen onaylamadan gitmez <span id="sb-kapi-son"><i class="sb-yt">son insan onayı    sa önce</i></span></div>
+        <div id="sb-para" data-yandi="0"><span class="sb-i"></span><b>MONEY IN</b> · <span id="sb-para-y"><i class="sb-yt">gelir defterinde   satır · ödül ışığı yalnız gerçek ödemede yanar</i></span></div>
+      </div>
+      <div class="sb-ipucu">bir robota dokun: adı ve son hareketi · sürükle: döndür</div>
+    </div>
   </div>
-</div><div class="m-kart">
-  <div class="m-kart-zemin"></div>
-  <div class="m-kart-sol">
-    <h3 class="m-kart-bas"><span data-i18n="k110">Otuz Günlük İlk Proje</span></h3>
-    <p class="m-kart-p"><span data-i18n="k111">Parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.</span> <code class="k" id="k-y4NFj4Nv-1">y4NFj4Nv</code> <code class="k" id="k-IcFneFCE-1">IcFneFCE</code></p>
-    <div class="m-kart-bosluk"></div>
-    <ul class="m-meta">
-      <li><div class="m-meta-ad">SÜRE</div><div class="m-meta-deger">Otuz Günlük</div></li>
-    </ul>
-    <div class="m-dugme-sar"><div class="m-dugme-kap m-dugme-koyu"><div class="m-dugme-metin">Vakayı gör</div><svg class="m-ok" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h9M6.5 2.5 10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><a class="m-kaplayan" href="/vaka/zincir" aria-label="Vakayı gör"></a></div></div>
+  <div class="sb-kart" id="sb-kart" hidden role="dialog" aria-labelledby="sb-kart-ad">
+    <div class="sb-kart-ust"><div id="sb-kart-ad"></div><button type="button" id="sb-kart-kapat" aria-label="Kapat">×</button></div>
+    <p id="sb-kart-kosu"></p>
+    <p id="sb-kart-canli"></p>
+    <p id="sb-kart-kosu-son"></p>
+    <a id="sb-kart-iz" href="#" hidden>Kaynak İzi <span></span></a>
   </div>
-</div></div>
-  </section>
-  <section class="m-kap m-beyin-kart-bolum" aria-label="Recla Beyni"><div class="m-kart-acik m-beyin-kart"><p class="m-beyin-kart-durum"><span class="beyin-durum" data-mb="durum" role="status" aria-live="polite"><span class="beyin-nokta" aria-hidden="true"></span><span data-mb="durum-yazi"><span data-i18n="kb1">veri okunuyor…</span></span></span></p><p class="m-beyin-kart-simdi" data-mb="simdi"></p><p class="m-kart-acik-alt"><a href="/beyin"><span data-i18n="kb2">Recla Beyni: ışıklar gerçek kayıttan →</span></a></p></div><script>(function(){var K=[["organizasyon","Organizasyon","ORG","Organization","ORG"],["site","Site","SİTE","Site","SITE"],["satis","Satış","SATIŞ","Sales","SALES"],["kurulum","Kurulum","KURULUM","Setup","SETUP"],["musteri-bulma","Aday bulma","BULMA","Prospect finding","FIND"],["birlestirme","Birleştirme","BİRLEŞ","Merging","MERGE"],["yayin","Yayın","YAYIN","Publishing","PUBLISH"],["akis","Akış","AKIŞ","Flow","FLOW"]],S={tr:{insan:"İnsan",durduSon:"son kayıt ",canli:"son yazım ",durduVeri:"kayıt okunamadı",veriAlinmadi:"████ veri alınamadı: /robots/hareket.json cevap vermedi",satirYok:"satır yok",dk:" dk önce",sa:" sa önce",gun:" gün önce",sonuc:{basarili:"başarılı",gecti:"geçti",kaydedildi:"kaydedildi",bekliyor:"bekliyor",hata:"hata",kaldi:"kaldı",sapti:"saptı",eksik:"eksik",yarim:"yarım"}},en:{insan:"Human",durduSon:"last record ",canli:"last write ",durduVeri:"records unavailable",veriAlinmadi:"████ no data: /robots/hareket.json did not answer",satirYok:"no rows",dk:" min ago",sa:" h ago",gun:" days ago",sonuc:{basarili:"success",gecti:"passed",kaydedildi:"recorded",bekliyor:"waiting",hata:"error",kaldi:"failed",sapti:"drifted",eksik:"incomplete",yarim:"partial"}}},KAYNAK="/robots/hareket.json",veri=null,hata=null;function dil(){return document.documentElement.lang==="en"?"en":"tr";}var $=function(b){return document.querySelector('[data-mb="'+b+'"]');};function yaz(b,t){var e=$(b);if(e)e.textContent=t;}function ad(r){if(r==="insan")return S[dil()].insan;var k=K.filter(function(x){return x[0]===r;})[0];return k?k[dil()==="en"?3:1]:r;}function zamanYaz(iso){return new Intl.DateTimeFormat(dil()==="en"?"en-GB":"tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(iso));}function once(iso){var t=S[dil()],dk=Math.round((Date.now()-new Date(iso).getTime())/60000);if(dk<60)return dk+t.dk;var sa=Math.round(dk/60);return sa<48?sa+t.sa:Math.round(sa/24)+t.gun;}function sonKayit(){var z=0;((veri&&veri.son)||[]).forEach(function(r){var t=Date.parse(r&&r.zaman);if(t>z)z=t;});return z?new Date(z).toISOString():null;}function goster(){var t=S[dil()],d=$("durum");if(!veri){if(d)d.setAttribute("data-durdu","1");yaz("durum-yazi",t.durduVeri+" ("+(hata||"████")+")");yaz("simdi",t.veriAlinmadi);return;}var z=sonKayit()||veri.son_yazim,durdu=!z||(Date.now()-new Date(z).getTime())>3600000;if(d){if(durdu)d.setAttribute("data-durdu","1");else d.removeAttribute("data-durdu");}yaz("durum-yazi",dil()==="tr"?"Son kayıt: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(new Date(z))+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(new Date(z)):(durdu?t.durduSon:t.canli)+once(z));var s=null;((veri.son)||[]).forEach(function(r){if(!s||Date.parse(r.zaman)>Date.parse(s.zaman))s=r;});if(s)yaz("simdi",zamanYaz(s.zaman)+" · "+ad(s.robot)+" · "+((dil()==="en"?s.en:s.tr)||s.etiket)+" · "+(t.sonuc[s.sonuc]||s.sonuc));else yaz("simdi",t.satirYok);}if(window.fetch)fetch(KAYNAK,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(v){veri=v;goster();}).catch(function(e){hata=String(e&&e.message||e);goster();});else{hata="fetch yok";goster();}if("MutationObserver" in window)new MutationObserver(goster).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();</script></section>
-  
-  
-<p class="r-guncel">Son güncelleme: <time datetime="2026-10-12">12 Ekim 2026</time></p>
-<p class="aciklama"><span data-i18n="kka22iz">Cümlelerin yanındaki küçük kod o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği. Üstüne gel ya da dokun, kaydın adını gör. Balonda “bir daha dokun: kaynak izi” çıkarsa bir daha dokun, kaynağın kendi cümlesi açılır.</span></p></main>
-<footer class="r-alt"><div class="r-kap">
-  <a class="r-alt-logo" href="/" aria-label="Recla"><img src="/icon.svg" alt="" width="44" height="44"></a>
-  <nav class="r-alt-izgara" aria-label="Alt bilgi"><div><h3><span data-i18n="k184">Site haritası</span></h3><ul><li><a href="/"><span data-i18n="k185">Ana sayfa</span></a></li><li><a href="/misyon"><span data-i18n="k186">Misyon</span></a></li><li><a href="/robots"><span data-i18n="k187">Robotlar</span></a></li><li><a href="/vaka/danismanlik-gorunurluk"><span data-i18n="k188">Vaka</span></a></li><li><a href="/hakkimizda"><span data-i18n="k189">Hakkımızda</span></a></li><li><a href="/iletisim"><span data-i18n="k190">İletişim</span></a></li><li><a href="/yatirimci"><span data-i18n="k196">Recla'ya yatırım</span></a></li><li><a href="/geo"><span data-i18n="k1">GEO robotu</span></a></li></ul></div><div><h3><span data-i18n="k177s">Robotların koşu kayıtları</span></h3><ul><li><a href="/robots/hareket"><span data-i18n="k178">hareket akışı</span></a></li><li><a href="/robots/site/log"><span data-i18n="k179">site</span></a></li><li><a href="/robots/satis/log"><span data-i18n="k180">satış</span></a></li><li><a href="/robots/organizasyon/log"><span data-i18n="k181">denetçi</span></a></li><li><a href="/robots/kurulum/log"><span data-i18n="k182">kurulum</span></a></li><li><a href="/robots/musteri-bulma/log"><span data-i18n="k183">müşteri bulma</span></a></li></ul></div><div><h3><span data-i18n="k191">Yasal</span></h3><ul><li><a href="/kosullar"><span data-i18n="k192">Koşullar ve iade</span></a></li><li><a href="/gizlilik"><span data-i18n="k193">Gizlilik</span></a></li><li><a href="/kvkk"><span data-i18n="k194">KVKK</span></a></li><li><a href="/kvkk#cerezler" data-olcum-tercih><span data-i18n="kcerez">Çerez tercihi</span></a></li></ul></div></nav>
-  <div class="r-alt-dip"><p class="r-alt-not"><span data-i18n="k3">Robotların hareketleri saatiyle açık kayıtta.</span></p><p class="r-alt-imza">Recla · hello@recla.app<br>PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001</p><div class="r-alt-dil"><div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div></div><div class="r-alt-sosyal"><a class="r-sosyal" href="https://www.instagram.com/recla.app/" rel="me noopener" aria-label="Instagram @recla.app"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14.4" cy="5.6" r="1" fill="currentColor"/></svg></a><a class="r-sosyal" href="https://www.linkedin.com/company/pcssoft/" rel="me noopener" aria-label="LinkedIn: PCS Yazılım"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 8.5v5M6.5 6v.1M9.5 13.5v-5M9.5 10.5c0-1.2 1-2 2-2s2 .8 2 2v3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a><span class="r-sosyal r-eksik" hidden title="YouTube karşılığı yok"><span class="r-maske">████</span></span></div></div>
-</div></footer>
-</div>
-<a class="sohbet-dugmesi" id="sohbet-dugmesi" href="/m/app?teshis=1" aria-label="İşletme profilini aç, ücretsiz teşhisi başlat"><img src="/prototip/recla-logo-ana.svg" alt="" width="28" height="28"></a>
-<script>
-window.RC_KIMLIK = {"01M0TQER954B12GZPNR0K228JT": "Kaynak İzi · 01M0TQER954B12GZPNR0K228JT", "y7Od6Ha0": "Kaynak İzi · y7Od6Ha0", "IcFneFCE": "Kaynak İzi · IcFneFCE", "Bodmxk4H": "Kaynak İzi · Bodmxk4H", "XJUqWH34": "Kaynak İzi · XJUqWH34", "y4NFj4Nv": "Kaynak İzi · y4NFj4Nv", "CS": "Kaynak İzi · CS", "fsOHWDD4": "Kaynak İzi · fsOHWDD4"};
-window.RC_SOZ = {"IcFneFCE": "What we did. What we learned. Next move.", "Bodmxk4H": "Never have them pay you hourly.", "y7Od6Ha0": "Diagnosis earns the right to propose. Buyers don't fund guesses.", "y4NFj4Nv": "If it's not written, it will be assumed.", "XJUqWH34": "Proof is best. Proxies are acceptable. Lying is never allowed.", "CS": "Study the material. Do the work. Win.", "fsOHWDD4": "BIG LETTERS DON'T INSPIRE CURIOSITY — they DRAW ATTENTION."};
-(function(){
-var M=window.RC_KIMLIK||{}, Q=window.RC_SOZ||{}, acik=null;
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-function bul(T,id){ return T[id]||T[id.split(/\s/)[0]]||(id.indexOf("CS")===0?T.CS:null); }
-function balon(el){ var b=el.querySelector(".k-balon"); if(!b){ b=document.createElement("span"); b.className="k-balon"; b.setAttribute("role","tooltip"); el.appendChild(b);} return b; }
-function yerlestir(el,b){ b.classList.remove("alt"); var r=el.getBoundingClientRect(); var vw=window.innerWidth; var w=Math.min(300, vw-24); b.style.width=w+"px"; b.style.maxWidth=w+"px"; var abs=Math.min(Math.max(r.left,12), vw-12-w); b.style.left=(abs-r.left)+"px"; b.style.right="auto"; var u=document.querySelector("[data-m-cubuk]"); if(r.top-(u?Math.max(0,u.getBoundingClientRect().bottom):0)<130) b.classList.add("alt"); }
-function goster(el,sv){ var id=el.getAttribute("data-id"), a=bul(M,id); if(!a) return; var b=balon(el); var s=bul(Q,id);
-b.innerHTML='<b>'+esc(a)+'</b>'+((sv>=2&&s)?'<i>\u201c'+esc(s)+'\u201d</i>':(s?'<u>'+(document.documentElement.lang==="en"?"tap again: Source Trail":"bir daha dokun: kaynak izi")+'</u>':''))+(((sv>=2&&s)||!s)?'<a class="k-git" href="/kaynak-izi#'+encodeURIComponent(id.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,""))+'">'+(document.documentElement.lang==="en"?"Source Trail page →":"Kaynak İzi sayfası →")+'</a>':'');
-yerlestir(el,b); el.classList.add("acik"); el.classList.toggle("soz",sv>=2); el.setAttribute("data-seviye",String(sv)); }
-function kapat(el){ if(!el) return; el.classList.remove("acik","soz"); el.removeAttribute("data-seviye"); el.removeAttribute("data-kilit"); if(acik===el) acik=null; }
-function bagla(kok){ if(!kok||!kok.querySelectorAll) return;
-var liste=[].slice.call(kok.querySelectorAll("code.k:not([data-id])")); if(kok.matches&&kok.matches("code.k:not([data-id])")) liste.push(kok);
-liste.forEach(tek); }
-function tek(el){
-var id=(el.getAttribute("data-k")||el.textContent||"").trim(); if(!bul(M,id)) return;
-el.setAttribute("data-id",id); el.setAttribute("tabindex","0"); el.setAttribute("role","button"); el.setAttribute("aria-label",bul(M,id)); el.setAttribute("aria-haspopup","true");
-el.addEventListener("mouseenter",function(){ if(!el.getAttribute("data-kilit")) goster(el,1); });
-el.addEventListener("mouseleave",function(){ if(!el.getAttribute("data-kilit")) kapat(el); });
-el.addEventListener("click",function(e){ if(e.target.closest&&e.target.closest("a.k-git")){ e.stopPropagation(); return; } e.stopPropagation(); e.preventDefault();
-var kilit=el.getAttribute("data-kilit")==="1", sv=+el.getAttribute("data-seviye")||0;
-if(acik&&acik!==el) kapat(acik);
-if(!kilit){ goster(el,1); el.setAttribute("data-kilit","1"); acik=el; }
-else if(sv<2){ goster(el,2); }
-else { kapat(el); } });
-el.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } else if(e.key==="Escape"){ kapat(el); } });
-}
-bagla(document);
-window.RC_IZ_BAGLA=bagla;
-if("MutationObserver" in window) new MutationObserver(function(ms){ ms.forEach(function(m){ [].forEach.call(m.addedNodes,function(n){ if(n.nodeType===1) bagla(n); }); }); }).observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener("click",function(){ if(acik) kapat(acik); });
-document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&acik) kapat(acik); });
-window.addEventListener("resize",function(){ if(acik) yerlestir(acik,balon(acik)); });
-})();
-
-</script>
-<script>try{if(localStorage.getItem("rc-dil")==="en")document.write('<script src="/_dil/7d20d28d25.js"><\/script>')}catch(e){}</script>
-<script>
-
-(function(){
-var TR={}, EN={}; function sozluk(f){ var d=window.__rcDil&&window.__rcDil["7d20d28d25"]; if(d){ if(!sozluk.ok){ Object.assign(TR,d[0]); Object.assign(EN,d[1]); sozluk.ok=1; } return f(); } (sozluk.bek=sozluk.bek||[]).push(f); if(sozluk.bek.length>1) return; var s=document.createElement("script"); s.src="/_dil/7d20d28d25.js"; s.onload=function(){ sozluk(function(){}); sozluk.bek.splice(0).forEach(function(g){ g(); }); }; document.head.appendChild(s); } function uygula(l){ sozluk(function(){ uygula0(l); }); }
-function uygula0(l){ var d=l==="en"?EN:TR;
-document.querySelectorAll("[data-i18n]").forEach(function(e){ var kk=e.getAttribute("data-i18n"); if(d[kk]!=null) e.innerHTML=d[kk]; });
-document.querySelectorAll("[data-i18n-ph]").forEach(function(e){ var kk=e.getAttribute("data-i18n-ph"); if(d[kk]!=null) e.setAttribute("placeholder",d[kk]); });
-document.querySelectorAll("[data-i18n-aria]").forEach(function(e){ var kk=e.getAttribute("data-i18n-aria"); if(d[kk]!=null) e.setAttribute("aria-label",d[kk]); });
-document.documentElement.lang=l;
-document.querySelectorAll("[data-dil]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-dil")===l?"true":"false"); });
-try{ localStorage.setItem("rc-dil",l); }catch(e){}
-if(window.RC_CANLI_YENILE) window.RC_CANLI_YENILE();
-}
-var l="tr"; try{ l=localStorage.getItem("rc-dil")||"tr"; }catch(e){}
-document.documentElement.lang="tr"; if(l==="en") uygula("en");
-document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener("click",function(){ uygula(b.getAttribute("data-dil")); }); });
-})();
-
-</script>
-<script>
-(function(){
-var R=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-var IO="IntersectionObserver" in window;
-function gorunurde(el){ var r=el.getBoundingClientRect(); return r.top<window.innerHeight&&r.bottom>0; }
-function kur(secici, ac, esik){
-var liste=[].slice.call(document.querySelectorAll(secici));
-if(!liste.length) return;
-if(!IO||R){ liste.forEach(ac); return; }
-var io=new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting){ ac(x.target); io.unobserve(x.target); } }); },{threshold:esik,rootMargin:"0px 0px -6% 0px"});
-liste.forEach(function(el){ io.observe(el); });
-setTimeout(function(){ liste.forEach(function(el){ if(!el.getAttribute("data-acildi")&&gorunurde(el)) ac(el); }); },400);
-var bekle=false;
-window.addEventListener("scroll",function(){ if(bekle) return; bekle=true; requestAnimationFrame(function(){ bekle=false; liste.forEach(function(el){ if(!el.getAttribute("data-acildi")&&gorunurde(el)) ac(el); }); }); },{passive:true});
-}
-kur(".acil",function(el){ el.setAttribute("data-acildi","1"); el.classList.add("goruldu"); },0.05);
-[].slice.call(document.querySelectorAll("section")).forEach(function(s){ var c=s.querySelectorAll("code.k"); if(c.length) c[c.length-1].setAttribute("data-nabiz","1"); });
-kur("[data-nabiz]",function(el){ el.setAttribute("data-acildi","1"); if(R) return; el.classList.add("nabiz"); setTimeout(function(){ el.classList.remove("nabiz"); },1400); },1);
-kur(".sema",function(el){ el.setAttribute("data-acildi","1"); el.classList.add("cizildi"); },0.2);
-kur("[data-sayac]",function(b){
-b.setAttribute("data-acildi","1");
-if(R||!("requestAnimationFrame" in window)) return;
-var hedef=parseInt(String(b.textContent).replace(/\D/g,""),10);
-if(!(hedef>=50)) return;
-var d=getComputedStyle(b).display;
-if(d==="inline"||d==="inline-block"){
-var w=b.getBoundingClientRect().width;
-b.style.display="inline-block"; b.style.minWidth=Math.ceil(w)+"px"; b.style.textAlign="right";
-}
-var t0=null, sure=900;
-function adim(t){ if(t0===null) t0=t; var k=Math.min(1,(t-t0)/sure); var e=1-Math.pow(1-k,3);
-b.textContent=String(Math.round(hedef*e)); if(k<1) requestAnimationFrame(adim); else b.textContent=String(hedef); }
-b.textContent="0"; requestAnimationFrame(adim);
-},0.5);
-})();
-
-</script>
-<script>(function(){var s=document.querySelector("[data-ek=\"calisan\"]");if(!s)return;
-s.querySelectorAll(".serit-robot").forEach(function(li,i){li.style.setProperty("--s",i);});
-var ADLAR={"site": ["Site robotu", "Site robot"], "satis": ["Satış robotu", "Sales robot"], "kurulum": ["Kurulum robotu", "Build robot"], "organizasyon": ["Organizasyon robotu", "Organization robot"], "birlestirme": ["Birleştirme robotu", "Merge robot"], "yayin": ["Yayın robotu", "Release robot"], "akis": ["Akış robotu", "Flow robot"], "insan": ["İnsan", "Human"], "musteri-bulma": ["Aday bulma robotu", "Lead-finding robot"]},gor=false,sonAn={};
-function en(){return document.documentElement.lang==="en";}
-function once(z){var dk=Math.max(0,Math.round((Date.now()-new Date(z).getTime())/60000));
-if(dk<60)return en()?dk+" min ago":dk+" dk önce";var sa=Math.round(dk/60);if(sa<48)return en()?sa+" h ago":sa+" sa önce";var g=Math.round(sa/24);return en()?g+" days ago":g+" gün önce";}
-function uygula(d){if(!d||!d.sayac||!d.son)return;var r=d.sayac.robot||{},enc=1;
-s.querySelectorAll(".serit-robot").forEach(function(li){var k=li.getAttribute("data-robot");enc=Math.max(enc,+(r[k]||0));});
-s.querySelectorAll(".serit-robot").forEach(function(li){var k=li.getAttribute("data-robot"),n=+(r[k]||0);
-li.querySelector("[data-sayi]").textContent=n;li.querySelector(".cubuk i").style.setProperty("--y",Math.round(100*n/enc)+"%");
-var sat=null;for(var i=0;i<d.son.length;i++){if(d.son[i].robot===k){sat=d.son[i];break;}}
-var el=li.querySelector("[data-son]");
-if(sat){el.textContent=once(sat.zaman)+" · "+(en()?sat.en:sat.tr);var yeni=Date.now()-new Date(sat.zaman).getTime()<864e5;li.classList.toggle("son24",yeni);
-if(sonAn[k]&&sonAn[k]!==sat.zaman){li.classList.remove("nabiz");void li.offsetWidth;li.classList.add("nabiz");}sonAn[k]=sat.zaman;}
-else{el.textContent="";li.classList.remove("son24");}});
-var dur=s.querySelector("[data-durum]"),y=s.querySelector("[data-durum-yazi]"),dk=(Date.now()-new Date(d.son_yazim).getTime())/60000;
-dur.classList.toggle("canli",dk<=60);dur.classList.toggle("durdu",dk>60);
-var zs=0;(d.son||[]).forEach(function(r){var t=Date.parse(r&&r.zaman);if(t>zs)zs=t;});var zk=new Date(zs||d.son_yazim);y.textContent=(en()?(dk<=60?"live · last write ":"last record ")+once(d.son_yazim):"Son kayıt: "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"}).format(zk)+", "+new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit"}).format(zk))+" · "+(en()?d.sayac.g7+" rows in 7 days":"7 günde "+d.sayac.g7+" satır");
-if(!gor){gor=true;requestAnimationFrame(function(){s.classList.add("akti");});}}
-function cek(){fetch("/robots/hareket.json",{headers:{Accept:"application/json"}}).then(function(x){return x.ok?x.json():null;}).then(uygula).catch(function(){s.classList.add("akti");});}
-function basla(){cek();setInterval(function(){if(!document.hidden)cek();},300000);}
-if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){io.disconnect();basla();}},{rootMargin:"0px 0px -10% 0px"});io.observe(s);}else basla();
-setTimeout(function(){s.classList.add("akti");},4000);
-var eski=window.RC_CANLI_YENILE;window.RC_CANLI_YENILE=function(){if(eski)eski();cek();};})();</script>
-<script src="/_js/403ca9916e.js" defer></script>
-<script src="/_js/9628d7f49a.js" defer></script>
+</section>
+</main>
+<button type="button" class="lp-menu-d" id="lp-menu-d" aria-label="Menü" aria-expanded="false" aria-controls="lp-panel"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button>
+<nav id="lp-panel" hidden aria-label="Menü" tabindex="-1">
+  <h2>Recla</h2>
+  <p class="lp-panel-cip"><a class="sb-durum lp-durum-bag" id="sb-durum" data-hal="yukleniyor" href="/sahne/fabrika" aria-label="Recla Fabrikası: canlı hat"><i></i><span id="sb-durum-y" role="status">kayıtlar okunuyor…</span><b aria-hidden="true">›</b></a></p>
+  <p>Recla önce on beş dakikalık ücretsiz teşhisle paranın ve gelen talebin hangi adımda kaybolduğuna bakar.</p>
+  <ul class="lp-git" data-olay-yer="menu"><li><a href="/teshis">Ücretsiz teşhisi başlat</a></li><li><a href="/app">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots">Robotlar</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim">İletişim</a></li><li><a href="/yatirimci">Recla'ya yatırım</a></li><li><a href="/geo">GEO robotu</a></li></ul>
+  <h3>Nasıl başlanır</h3>
+  <div class="lp-kart"><h3>Müşteri Kaçağı Teşhisi</h3><p>Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. <code class="k">y7Od6Ha0</code> <code class="k">Bodmxk4H</code></p><p>Süre · on beş dakika · <a href="/vaka/zincir" style="color:inherit">Vakayı gör</a></p></div>
+  <div class="lp-kart"><h3>Otuz Günlük İlk Proje</h3><p>Parayı getiren tek proje: reklamlı karşılama sayfası, randevu sayfası ya da harita görünürlüğü. Dahil: kurulum, ölçüm, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme. <code class="k">y4NFj4Nv</code> <code class="k">IcFneFCE</code></p><p>Süre · Otuz Günlük · <a href="/vaka/danismanlik-gorunurluk" style="color:inherit">Vakayı gör</a></p></div>
+  <h2 class="lp-k2">Bir teşhisin çıktısı</h2>
+  <ul class="lp-cikti"><li><span>6 soru</span><b>0 anılma</b></li><li><span>191 kaynak sayfa</span><b>0'ı firmanın</b></li><li><span>2. sıra</span><b>adıyla aramada</b></li></ul>
+  <p>22 Eylül 2026'da ölçüldü. Sonrası henüz ölçülmedi. · <a href="/vaka/zincir" style="color:inherit">Vakayı gör</a></p>
+  <h2 class="lp-k2">Sık sorulan sorular</h2>
+  <details><summary>Ne kadar tutar?</summary><div class="cevap"><p>Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. <code class="k" id="k-01M1A5A5-1">01M1A5A5</code> <code class="k" id="k-vnigEOnG-1">vnigEOnG</code> <code class="k" id="k-y7Od6Ha0-1">y7Od6Ha0</code></p><p><a href="/vaka/zincir">Recla'nın vakası: kendi zinciri →</a></p></div></details>
+  <details><summary>Ne kadar sürer?</summary><div class="cevap"><p>Teşhis on beş dakika. Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.</p></div></details>
+  <details><summary>Ölçülmüş bir iş ortağı örneği var mı?</summary><div class="cevap"><p>Evet: adı gizli bir danışmanlık firması, taban 0/6 (22 Eylül 2026); sonrası henüz ölçülmedi. İş ortağı sonucu henüz yok. <code class="k" id="k-UlyZHxIs-1">UlyZHxIs</code></p><p><a href="/vaka/danismanlik-gorunurluk">Vakayı gör →</a></p></div></details>
+  <details><summary>Garanti veriyor musunuz?</summary><div class="cevap"><p>Hayır, sonuç garantisi verilmez. <code class="k" id="k-NYO8E9eD-1">NYO8E9eD</code></p></div></details>
+  <details><summary>Hangi yapay zekâyı kullanıyorsunuz?</summary><div class="cevap"><p>Ölçüm, soruyu soran kişinin kullandığı yapay zekâ motorlarında yapılır; motorların adı ölçüm tablosunda yazar. <code class="k" id="k-oAsDFGO7-1">oAsDFGO7</code></p></div></details>
+  <details><summary>Sitemin şifresini verecek miyim?</summary><div class="cevap"><p>Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın.</p></div></details>
+  <details><summary>Ödemeyi nasıl yaparım?</summary><div class="cevap"><p>E-fatura ve banka havalesiyle; kart bilgisi alınmaz.</p></div></details>
+  <details><summary>Aboneliği nasıl iptal ederim?</summary><div class="cevap"><p>E-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.</p></div></details>
+  <details><summary>Beni arayıp sıkıştırır mısınız?</summary><div class="cevap"><p>Bir kez aranırsın. <code class="k" id="k-JyW8M2wX-1">JyW8M2wX</code> <code class="k" id="k-xStRR0oy-1">xStRR0oy</code></p></div></details>
+  <details><summary>Yaptığınız işin kanıtı nerede?</summary><div class="cevap"><p>İş ortağı sonucu henüz sıfır. Robotların yaptığı işler saatiyle, robotuyla, türüyle ve sonucuyla hareket defterinde duruyor; geçmeyenler de listede. <code class="k" id="k-XJUqWH34-1">XJUqWH34</code> <code class="k" id="k-a0GjG6td-1">a0GjG6td</code></p><p><a href="/robots/hareket">Robotların hareket defteri</a></p></div></details>
+  <p><a href="/sss" style="color:inherit">Bütün sorular →</a></p>
+  <h3>Yasal</h3>
+  <ul class="lp-yasal"><li><a href="/kosullar">Koşullar ve iade</a></li><li><a href="/gizlilik">Gizlilik</a></li><li><a href="/kvkk">KVKK</a></li><li><a href="/kvkk#cerezler" data-olcum-tercih>Çerez tercihi</a></li></ul>
+  <p style="font-size:12px">Recla · hello@recla.app · PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Küçükçekmece/İSTANBUL</p>
+  <p class="lp-guncel">Son güncelleme: 14 Ekim 2026</p>
+  <div class="lp-tut"><span id="sb-liste-b"></span><ul id="sb-lejant"></ul><ul id="sb-liste"></ul><ul id="sb-kaynak"></ul><div id="sb-cizici"></div>
+</nav>
+<script src="/assets/sahne-beyin/sahne.js" defer></script>
+<script>(function(){var a=document.getElementById("sb-sayi"),b=document.getElementById("sb-bag"),h=document.getElementById("lp-bag");function y(){var n=(a.textContent||"").trim();if(!n||n==="—")return;h.textContent="Recla Beyni · "+n+" hareket · son 7 gün";}new MutationObserver(y).observe(a,{childList:true,characterData:true,subtree:true});new MutationObserver(y).observe(b,{childList:true,characterData:true,subtree:true});})();</script>
+<script>(function(){var d=document.getElementById("lp-menu-d"),p=document.getElementById("lp-panel"),ac='<path d="M2 5h14M2 9h14M2 13h14"/>',kp='<path d="M4 4l10 10M14 4L4 14"/>';
+function k(a){p.hidden=!a;document.body.classList.toggle("lp-menu-acik",a);if(a){p.focus({preventScroll:true});}d.setAttribute("aria-expanded",a?"true":"false");d.setAttribute("aria-label",a?"Kapat":"Menü");d.querySelector("svg").innerHTML=a?kp:ac;}
+d.addEventListener("click",function(){k(p.hidden)});addEventListener("keydown",function(e){if(e.key==="Escape"&&!p.hidden){k(false);d.focus()}});p.addEventListener("click",function(e){if(e.target.closest("a"))k(false)});window.lpMenu=k;})();</script>
 <script defer src="/assets/olcum.js?v=11889ac6" data-uc="vercel" data-clarity="yuoskl15gu"></script>
 </body>
 </html>

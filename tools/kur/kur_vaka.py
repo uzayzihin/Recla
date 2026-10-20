@@ -781,10 +781,11 @@ def geo_html(ana, robots, vaka):
                                        "çıkarılmış vakası yayında.")
     kaynak = _cumle(robots, "/robots", "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında "
                                        "işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor.")
-    # /'un SSS fiyat cevabı (ücretsiz yalnız teşhis; abonelik kârdan pay, en az 5.000 $/ay).
+    # /'un SSS fiyat cevabı (ücretsiz yalnız teşhis; abonelik kârdan pay).
     # Onarım 2 (5 Eki): / artık tek fiyat satırını taşıyor (kur_anasayfa_e.FIYAT_TR; C7 · A14 tek kaynak); eski SSS cümlesi sayfada yok → dizin duruyordu
     import kur_anasayfa_e as ke
-    ucret = _cumle(ana, "/", ke.FIYAT_TR)
+    # DKS §BV1 · §BW (14 Eki): / SSS cevabından fiyat yapısı cümlesi düştü; alıntı bugünkü cevabın kendisi (yeni copy yok)
+    ucret = _cumle(ana, "/", ke.SSS_TR[2])
     secim = _cumle(ana, "/", "Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde "
                              "birlikte seçilir.")
     for ad, rz in (("Yapay zekâ görünürlüğü teşhisi", "kurulu"), ("Yapay zekâya kaynak olmak", "inşa ediliyor")):
@@ -976,7 +977,7 @@ def dizin_sina():
 
     kirmizi = [
         ("/ görünürlük cümlesi değişti", "index.html", "kendisi taşıyan robot henüz hazır değil", "kendisi taşıyan robot hazır"),
-        ("/ ücret cümlesi değişti", "index.html", "en az 5.000 $/ay. Ölçülen", "en az 100 $/ay. Ölçülen"),
+        ("/ ücret cümlesi değişti", "index.html", "kapsam yazıldıktan sonra görüşmede verilir", "kapsam yazılmadan verilir"),   # DKS §BW: fiyat yapısı düştü, mutasyon canlı cevapta
         ("/robots teşhis rozeti değişti", "robots.html",
          re.compile(r'(<span data-i18n="k\d+">Yapay zekâ görünürlüğü teşhisi</span></div><span class=)"durum kurulu"(><span data-i18n="k\d+">)kurulu</span>'),
          r'\1"durum"\2inşa ediliyor</span>'),

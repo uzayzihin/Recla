@@ -1,6 +1,7 @@
 // /app/mentor + /app/runkeyboard · /app'in Claude iPhone dili (üst çubuk · 22 px kart · ≥44 dokunma · PPB) · şerit, kareli zemin, boş koyu kutu 0
 //   node --test test/e-mentor-rk.test.mjs
 // Kırmızı örnek: aynı denetleyici taban sürümde (7cd1a186) bulgu vermeli; vermiyorsa kör.
+import { tabloDisiMusteri } from './_musteri.mjs';   // DKS §AV: KA23 tablosu dışı "müşteri" (patronun müşterisi izinli)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
@@ -58,7 +59,7 @@ export function denetle(html, ad) {
   if (!acik || !/--(bekle|amber):#8A5A00/.test(acik[1])) b.push('açık tema bekleme rengi PPB değil');
   // 7 · iç iz · müşteri
   const m = metin(html);
-  if (/müşteri|musteri/i.test(m)) b.push('müşteri');
+  if (tabloDisiMusteri(m.replace(/<[^>]+>/g, ' ')).length) b.push('müşteri');   // DKS §AV: KA23 tablo dışı "müşteri" (patronun müşterisi izinli)
   if (/Bilinc\/|Robotlar\/|\/Users\/|fisler\/|E-ADIMI|(?<!\p{L})madde \d|Ö5|(?<!\p{L})şef(?!\p{L})/u.test(html)) b.push('iç iz');
   // onarım 2: K numarası iç izdir (sayfada basılmaz) · prototip katmanı (serit.js · ölü .prototip-serit CSS) yok
   if (/(?<![\w])K\d+/.test(metin(html).replace(/<script\b[^>]*src=[^>]*><\/script>/g, '')) || /el\("b", "kno", r\.k\)/.test(html)) b.push('K kodu');

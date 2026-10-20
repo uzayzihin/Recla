@@ -1,0 +1,10 @@
+{
+  "_iz": "SENTETİK kuru koşu şablonu: copy değildir, yalnız kuyruk/thread mantığını sınar. Gerçek metin SM yazım sürecinden gelir.",
+  "templates": {
+    "pitch": { "step_name": "Touch 1", "delay_days": 0, "subject_options": ["KURU {{company}}"], "body": "KURU pitch {{website_domain}}\n\n{{sender_name}}" },
+    "fu1":   { "step_name": "Touch 2", "delay_days": 3, "subject": "Re: {{original_subject}}", "in_reply_to": true, "body": "KURU fu1 {{company}}" },
+    "fu2":   { "step_name": "Touch 3", "delay_days": 2, "subject": "Re: {{original_subject}}", "in_reply_to": true, "body": "KURU fu2 {{company}}" },
+    "fu3":   { "step_name": "Touch 4", "delay_days": 2, "subject": "Re: {{original_subject}}", "in_reply_to": true, "body": "KURU fu3 {{position}}" }
+  },
+  "izinli_yer_tutucular": ["first_name", "last_name", "company", "position", "website_domain", "page", "subject_label", "website_problem", "recognizable_reason", "use_consequence", "micro_yes", "sender_name", "original_subject"]
+}

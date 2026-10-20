@@ -387,6 +387,36 @@ export const PG_BILINEN_KUSUR = {
 
 // ── IF / Switch düğümleri: koşul (parametrelerin tamamı) + sürüm + dallar (çıkış sırasıyla hedef düğümler) ──
 export const KOSUL_DUGUMLERI = {
+  // m1 ders yolu 2-b (14 Eki, DKS §CD · §CF): AA Lean Mean Lead Finder (03) If · If1 (token boşsa dur, Halxx7QP) · If2 (numBusinesses > maxItems dur, zuGOnW1X). Doğru dalı boş = dur.
+  "m1-isletme-bulma.json :: If": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.NextPageToken }}","rightValue":"","operator":{"type":"string","operation":"empty","singleValue":true}}],"combinator":"and"},"options":{}},
+    dallar: [[],["Wait"]] },
+  "m1-isletme-bulma.json :: If1": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.NextPageToken }}","rightValue":"","operator":{"type":"string","operation":"empty","singleValue":true}}],"combinator":"and"},"options":{}},
+    dallar: [[],["Get row(s) in sheet"]] },
+  "m1-isletme-bulma.json :: If2": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.numBusinesses }}","rightValue":"={{ $('Edit Fields').item.json.maxItems }}","operator":{"type":"number","operation":"gt"}}],"combinator":"and"},"options":{}},
+    dallar: [[],["Wait"]] },
+  // >>> m1 kişi akışı (2-c) · W2-C/kaynak/kilit_satirlari.py üretir
+  "m1-get-persons-hunter.json :: If": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"loose","version":2},"conditions":[{"id":"b5c60fbc-a816-5b1f-9ea1-ebf33d484a6e","leftValue":"={{ ($json.emails || []).length }}","rightValue":0,"operator":{"type":"number","operation":"gt"}}],"combinator":"and"},"options":{}},
+    dallar: [["Split Out"], ["Wait1"]] },
+  "m1-get-persons-hunter.json :: If1": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"loose","version":2},"conditions":[{"id":"0e6551cb-b6b9-54c4-9419-aaded300b0ce","leftValue":"={{ $json.kayit }}","rightValue":"","operator":{"type":"boolean","operation":"true"}}],"combinator":"and"},"options":{}},
+    dallar: [["Append row in sheet"], ["Wait"]] },
+  "m1-get-persons-v1.json :: If": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"loose","version":2},"conditions":[{"id":"b5c60fbc-a816-5b1f-9ea1-ebf33d484a6e","leftValue":"={{ $input.all().filter(i => Object.keys(i.json).length > 0).length }}","rightValue":0,"operator":{"type":"number","operation":"gt"}}],"combinator":"and"},"options":{}},
+    dallar: [["Loop Over Items"], ["Send a message"]] },
+  "m1-get-persons-v1.json :: Switch": { tur: "switch", surum: 3.2,
+    parametreler: {"rules":{"values":[{"conditions":{"options":{"caseSensitive":false,"leftValue":"","typeValidation":"loose","version":2},"conditions":[{"id":"4c219076-9260-548b-b92c-1f385e819a9e","leftValue":"={{ String($json.output ?? '').trim() }}","rightValue":"^(```json|\\{|\\[)","operator":{"type":"string","operation":"regex"}}],"combinator":"and"},"renameOutput":true,"outputKey":"all good"},{"conditions":{"options":{"caseSensitive":false,"leftValue":"","typeValidation":"loose","version":2},"conditions":[{"id":"dbbe98c3-21a5-55bc-a2a7-3120a41055a5","leftValue":"={{ String($json.output ?? $json.error ?? '') }}","rightValue":"too many requests","operator":{"type":"string","operation":"contains"}}],"combinator":"and"},"renameOutput":true,"outputKey":"too many"}]},"options":{"fallbackOutput":"extra","renameFallbackOutput":"Fallback"}},
+    dallar: [["Code in JavaScript"], ["AI Agent2"], ["Send a message1"]] },
+  "m1-get-persons-v1.json :: Switch2": { tur: "switch", surum: 3.2,
+    parametreler: {"rules":{"values":[{"conditions":{"options":{"caseSensitive":false,"leftValue":"","typeValidation":"loose","version":2},"conditions":[{"id":"cced37a1-3bcd-5d56-bc53-46006d1b6216","leftValue":"={{ String($json.output ?? '').trim() }}","rightValue":"^(```json|\\{|\\[)","operator":{"type":"string","operation":"regex"}}],"combinator":"and"},"renameOutput":true,"outputKey":"all good"},{"conditions":{"options":{"caseSensitive":false,"leftValue":"","typeValidation":"loose","version":2},"conditions":[{"id":"55670a9e-fd62-5905-8d3a-483fd607495b","leftValue":"={{ String($json.output ?? $json.error ?? '') }}","rightValue":"too many requests","operator":{"type":"string","operation":"contains"}}],"combinator":"and"},"renameOutput":true,"outputKey":"too many"}]},"options":{"fallbackOutput":"extra","renameFallbackOutput":"Fallback"}},
+    dallar: [["Code in JavaScript"], ["Send a message2"], ["Send a message2"]] },
+  "m1-get-persons-v1.json :: If1": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"loose","version":2},"conditions":[{"id":"0e6551cb-b6b9-54c4-9419-aaded300b0ce","leftValue":"={{ $json.kayit }}","rightValue":"","operator":{"type":"boolean","operation":"true"}}],"combinator":"and"},"options":{}},
+    dallar: [["Append row in sheet"], ["Update row in sheet1"]] },
+  // <<< m1 kişi akışı (2-c)
   // G20 (6 Eki): izin yoksa Anthropic isteği 0 (false dalı boş); boş metinle taslak yazılmaz.
   "cron-followup.json :: AI koşu izinli mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.izin === true }}","value2":true}]}},
@@ -518,6 +548,16 @@ export const KOSUL_DUGUMLERI = {
   "wa-outbound.json :: Kapi acik mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.gate_ok }}","value2":true}]}},
     dallar: [["Baileys worker'a forward"],["messages.status = suppressed/blocked"]] },
+  // S hat (19 Eki, fiş 20261019-1012): döngü durma ölçütleri — A325 tavan_tur 3 · A326 max_deneme 3 (test/s-donguler.test.mjs).
+  "s-seo-title-outline.json :: Yeniden dene?": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.karar }}","rightValue":"yeniden","operator":{"type":"string","operation":"equals"}}],"combinator":"and"},"options":{}},
+    dallar: [["Koşu sınırı"], ["Final Output"]] },
+  "s-fix-until-green.json :: Query Succeeded?": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.ok }}","rightValue":"","operator":{"type":"boolean","operation":"true","singleValue":true}}],"combinator":"and"},"options":{}},
+    dallar: [["Final Output - Success"], ["Log Fix If Retry"]] },
+  "s-fix-until-green.json :: Max Attempts Reached?": { tur: "if", surum: 2.2,
+    parametreler: {"conditions":{"options":{"caseSensitive":true,"leftValue":"","typeValidation":"strict","version":2},"conditions":[{"id":"k1","leftValue":"={{ $json.deneme }}","rightValue":"={{ $json.max_deneme }}","operator":{"type":"number","operation":"gte"}}],"combinator":"and"},"options":{}},
+    dallar: [["Final Output - Failed"], ["Prepare Retry"]] },
 };
 
 // ── 0077 sabitleri: nesne başına metin sırasıyla (test/sql-esleme.mjs sqlSabitleri) ──

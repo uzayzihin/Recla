@@ -81,7 +81,7 @@ def bas(hat_yol):
     return cikti
 
 
-SAYFA = os.path.join(KOK, "m", "sahne", "fabrika", "index.html")
+SAYFA = os.path.join(KOK, "sahne", "fabrika", "index.html")   # KA22 (12 Eki): /m/sahne/fabrika köke taşındı (567c591d)
 
 
 def gom(c):
@@ -125,7 +125,7 @@ def sina():
     tur = Counter(c["turler"][k[4]] for k in c["kalem"])
     dur = Counter(c["durumlar"][k[5]] for k in c["kalem"])
     ad = sum(1 for k in c["kalem"] if k[6])
-    ok = n == 521 and dur == Counter({"YOK": 188, "VAR": 170, "YARIM": 163}) and ad == 521
+    ok = n == 521 and dur == Counter({"YOK": 183, "VAR": 171, "YARIM": 167}) and ad == 521   # 19 Eki envanter basımı 2: #187 #188 birleşti → A325 A218 R151 YOK → YARIM · A217 YARIM → VAR (EK/recla.json)
     metin = json.dumps(c, ensure_ascii=False)
     for yasak in ("Robotlar/", "kayit/", ".py", "kanit", "Hunter", "n8n", "Supabase", "Gemini"):
         if yasak in metin:

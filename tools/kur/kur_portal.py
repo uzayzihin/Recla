@@ -616,11 +616,18 @@ def hazirla(kartlar, secili=None, hedef=None, kok=_OLCUM_KOK, calisma_kok=None):
             atlanan.append(v["yol"])
             continue
         doc, _ = sayfa_ayikla(sayfa(v), v["yol"])
+        doc = _alici_geri(doc)   # DKS §AV (13 Eki): çalışma dosyasındaki "alıcı" (patronun müşterisi) → "müşteri"; kapılar son metni görür
         plan.append((v, kapilar(v["yol"], doc, kay.ham, v["adlar"], v)))
     yollar = [v["yol"] for v, _ in plan]
     if len(set(yollar)) != len(yollar):
         dur("iki kart aynı yola basıyor: %s" % yollar)
     return plan, atlanan
+
+
+def _alici_geri(doc):
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import alici_geri
+    return alici_geri.cevir(doc)[0]
 
 
 def uret(secili=None, hedef=None, sessiz=False, kartlar=None, kok=_OLCUM_KOK, calisma_kok=None):

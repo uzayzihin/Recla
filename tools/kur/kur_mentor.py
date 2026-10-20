@@ -27,9 +27,8 @@ from ipucu import IZ_NASIL_TR   # çipli sayfanın açıklama cümlesi (ipucu ka
 ALAN = "Strategic Marketing"   # Mentor'un 12 adımı Strategic Marketing başvuru metninden (KAYNAK-ESLEME D1); çip okunur adla (GİZLİLİK)
 CAGRI_HREF = "/#teshis-formu"
 CAGRI_METIN = "On beş dakikalık alıcı kaçağı teşhisini al"          # index.html k13 · vaka sayfaları ile aynı metin (madde 3: aynı forma)
-CAGRI_NOT = "Basınca ana sayfadaki kısa form açılır: ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."   # madde 4 (K180 · K957)
+CAGRI_NOT = "Basınca ana sayfadaki kısa form açılır: ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."   # madde 4 (K180 · K957)
 YASAK = [
-    (re.compile(r"(?i)müşteri|musteri"), "müşteri (1 Eki kelime kararı)"),
     (re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])[Dd]ers"), "ders (S15: Kaynak İzi)"),
     (re.compile(r"(?i)bakım"), "bakım (abonelik dili)"),
     (re.compile(r"(?i)recla move|orkestra şefi|savaş lordu|lider robot|first systemized"), "iç unvan"),
@@ -447,9 +446,19 @@ def gorunen(t):
     return html.unescape(re.sub(r"<[^>]+>", " ", t))
 
 
+def _ag(t):
+    """DKS §AV (13 Eki): patronun müşterisi "müşteri" — kaynaktaki "alıcı" son katmanda (tools/kur/alici_geri.py)."""
+    import alici_geri
+    return alici_geri.cevir(t)[0]
+
+
 def kapilar(ad, govde, stil, izin):
     sorun = []
     metin = gorunen(govde)
+    # DKS §AV: 1 Eki "müşteri 0" yerine KA23 — iş ortağına "müşteri" ve tablo dışı biçim durur; patronun müşterisi izinli
+    import musteri_metin
+    for w in musteri_metin.gorunur_kalan(metin, ad)[0]:
+        sorun.append("%s: tablo dışı \"müşteri\" (KA23) → %r" % (ad, w))
     for rx, neden in YASAK:
         for m in rx.finditer(metin):
             sorun.append("%s: %s → %r" % (ad, neden, metin[max(0, m.start() - 25):m.end() + 25]))
@@ -551,8 +560,8 @@ def main():
         n = len(kirmizi) + len(gizli)
         print("kırmızı %d/%d yakalandı" % (yakalanan, n))
         sys.exit(0 if yakalanan == n and not yesil else 1)
-    t1, t2 = katman("mentor/index.html", t1), katman("zincir/cryptohighway/mentor/index.html", t2)
-    sorun = kapilar("mentor", G1, STIL, izin) + kapilar("portal", G2, STIL, izin) + gizli_kapi("mentor", t1) + gizli_kapi("portal", t2)
+    t1, t2 = katman("mentor/index.html", _ag(t1)), katman("zincir/cryptohighway/mentor/index.html", _ag(t2))
+    sorun = kapilar("mentor", _ag(G1), STIL, izin) + kapilar("portal", _ag(G2), STIL, izin) + gizli_kapi("mentor", t1) + gizli_kapi("portal", t2)
     if sorun:
         dur("\n  " + "\n  ".join(sorun))
     for yol, t in (("mentor/index.html", t1), ("zincir/cryptohighway/mentor/index.html", t2)):

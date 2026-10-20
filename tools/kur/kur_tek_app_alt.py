@@ -9,7 +9,7 @@
                    kabul:  Bilinc/orkestra/plan-anlik/20261002-ULTIMATE-PLAN-sef-e08cb329.md:44
 
 Kaynak okunur, DEĞİŞTİRİLMEZ. Her yama SAYIM KAPILI: beklenen eşleşme sayısı tutmazsa sys.exit ile durur.
-Tekrar koşturulabilir (aynı girdi → aynı bayt). Son kapılar: "müşteri" 0 · "bakım" 0 · görünür "ders" 0 · iç unvan 0 ·
+Tekrar koşturulabilir (aynı girdi → aynı bayt). Son kapılar: tablo dışı "müşteri" 0 (KA23) · "bakım" 0 · görünür "ders" 0 · iç unvan 0 ·
 #000 / rgba(0,0,0 0 · http(s) 0 (svg xmlns hariç) · fetch 0 · emoji simge 0.
 
   python3 tools/kur/kur_tek_app_alt.py
@@ -88,7 +88,8 @@ def gorunur_metin(s):
 def son_kapilar(ad, s):
     gm = gorunur_metin(s)
     olc = {
-        'müşteri': len(re.findall('müşteri', s, re.I)) + s.count('Müşteri') + s.count('MÜŞTERİ'),
+        # DKS §AV (13 Eki): patronun müşterisi "müşteri" (KA23 izinli); iş ortağına "müşteri" ve tablo dışı biçim yine DURUR
+        'müşteri (KA23 tablo dışı)': len(__import__('musteri_metin').gorunur_kalan(re.sub(r'<[^>]+>', ' ', re.sub(r'<style[\s\S]*?</style>|<!--[\s\S]*?-->', '', s)), ad)[0]),
         'bakım': len(re.findall('bakım', s, re.I)) + s.count('Bakım'),
         'ders (görünür)': len(re.findall(r'ders', gm, re.I)) + gm.count('Ders'),
         'iç unvan': sum(gm.count(x) for x in ['Lider robot', 'lider robot', 'Recla Move', 'Orkestra Şefi', 'orkestra şefi',
@@ -510,7 +511,7 @@ HM_MODULLER = [
     ('<p class="alt-baslik">Menü adları /app\'teki gibi duruyor; bu deneme yalnız beş modülü gösteriyor.</p>',
      '<p class="alt-baslik">Menü adları /app\'teki gibi duruyor; bu sayfa beş sistemi gösteriyor.</p>', 1),
     ('<p class="dip-satir">Recla · PCS Yazılım ürünü · deneme sürümü, veriler örnek. Küçük kodlar (K1, K2 …) bu ekranın Kaynak İzi’ni gösterir; kodun üstüne gelince kimliği görünür.</p>',
-     '<p class="dip-satir">Recla · PCS Yazılım ürünü · veriler örnek. Kaynak İzi etiketleri bu ekranın neye dayandığını adıyla gösterir.</p>', 1),
+     '<p class="dip-satir">Recla · PCS Yazılım · bu ekrandaki veriler örnek. Kaynak İzi etiketleri bu ekranın neye dayandığını adıyla gösterir.</p>', 1),
     ("'Gerçek sürümde önce sorulur, sonra silinir. Bu prototipte silme kapalı.'",
      "'Silmeden önce sorulur. Bu sayfada silme kapalı.'", 1),
     ("'Küçük düzenlemeler bu pencerede yapılır. Prototipte kaydetme kapalı.'",
@@ -698,7 +699,8 @@ def mentor(s):
     s = yama(s, '<link rel="stylesheet" href="/ortak.css">', '<style>\n' + css + '</style>', 1, 'M ortak.css göm')
     s = yama(s, '<script src="/ortak.js"></script>', '<script>\n' + js + '</script>', 1, 'M ortak.js göm')
     # E mentor-rk: /app'in Claude iPhone dili, gizlilik süzgecinden SONRA (süzgeç idempotent; bas() yine süzer)
-    return kampus_sil(mentor_claude(gizlilik.gizle(s)))   # B63
+    import alici_geri   # DKS §AV (13 Eki): kaynak prototipteki "alıcı" (patronun müşterisi) son katmanda "müşteri"
+    return alici_geri.cevir(kampus_sil(mentor_claude(gizlilik.gizle(s))))[0]   # B63
 
 
 # ─────────── E mentor-rk · /app/mentor'u /app'in Claude iPhone diline taşır (TEKD-IPHONE #25) ───────────

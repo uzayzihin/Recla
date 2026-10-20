@@ -65,7 +65,7 @@ test('anahtar · ?palet=taban ve eski ?palet= (boş) → palet yok (PB v2 site a
 // Şerit seçici 0: yayına giden prototip/serit.js (ve kaynağı) palet seçicisi, P4 anahtarı, senaryo seçicisi taşımaz; Gezin haritasında
 // "Müşteri kaçağı" girdisi yok. /app iç ekran listesi (harita.app) harita verisi olarak kalır: renk kapıları (tek_ff_olc · tek_fark/fr) onu okur.
 const SECICI = [['PALETLER', /\bPALETLER\b/], ['palet seçicisi', /rc-palet|rc-pal\b|paletKutu|"aria-label": "Palet"/], ['P4 anahtarı', /rc-ff\b|ffDugme|P4 anahtarı|\bonceki\b/],
-  ['senaryo seçicisi', /rc-senaryo|"aria-label": "Senaryo"|Senaryo:/], ['Müşteri kaçağı', /Müşteri kaçağı/]];
+  ['senaryo seçicisi', /rc-senaryo|"aria-label": "Senaryo"|Senaryo:/], ['Müşteri kaçağı', /"Müşteri kaçağı"/]];   // DKS §AV: eski senaryo girdisi (tam ad); "Müşteri kaçağı teşhisi" sayfa adı izinli
 const seciciIzi = (js) => SECICI.filter(([, r]) => r.test(js)).map(([ad]) => ad);
 test('şerit · seçici 0: PALETLER · palet seçicisi · P4 anahtarı · senaryo seçicisi · "Müşteri kaçağı" yok; /app ekran listesi dolu', () => {
   for (const d of ['prototip/serit.js', 'tools/kur/serit.src.js']) assert.deepEqual(seciciIzi(oku(d)), [], d);
@@ -76,7 +76,7 @@ test('şerit · seçici 0: PALETLER · palet seçicisi · P4 anahtarı · senary
   const geri = ser.replace('function temaSecici', 'var PALETLER = [["ppb", "PPB"], ["p4", "P4 kızıl"]]; function temaSecici');
   assert.deepEqual(seciciIzi(geri), ['PALETLER']);
   assert.deepEqual(seciciIzi(ser + 'el("button", {"class": "rc-ff"}); el("select", {id: "rc-senaryo"});'), ['P4 anahtarı', 'senaryo seçicisi']);
-  assert.deepEqual(seciciIzi(ser.replace('Alıcı kaçağı teşhisi"', 'Müşteri kaçağı teşhisi"')), ['Müşteri kaçağı']);
+  assert.deepEqual(seciciIzi(ser.replace('Müşteri kaçağı teşhisi"', 'Müşteri kaçağı"')), ['Müşteri kaçağı']);
 });
 
 test('anahtar · sürümsüz eski kayıt (ör. {palet:"p4"}) okunmaz → PPB; v2 kayıt okunur', () => {

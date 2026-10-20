@@ -91,6 +91,16 @@ test('VAPID: JWT ES256, aud = uç kökeni, exp ≤ 24 saat, imza açık anahtarl
   assert.ok(crypto.verify('sha256', Buffer.from(`${m[1]}.${m[2]}`), { key: dogrula, dsaEncoding: 'ieee-p1363' }, b64uCoz(m[3])));
 });
 
+// Oynaklık onarımı (19 Eki, #194 denetçisi B6): getPrivateKey baştaki 0 baytı atıyordu, ≈1/253 anahtar 31 bayt → yukarıdaki test
+// rastgele düşüyordu (ölçüm: 20.000 anahtarda 79). 3.000 anahtarda eski kodun hiç yakalanmama olasılığı (252/253)^3000 ≈ 7e-6.
+test('kırmızı: anahtarUret özel anahtarı her zaman 32 bayt (baştaki 0 bayt atılmaz) · her anahtarla VAPID başlığı kurulur', () => {
+  for (let i = 0; i < 3000; i++) {
+    const k = anahtarUret();
+    assert.equal(b64uCoz(k.privateKey).length, 32, `${i}. anahtar ${b64uCoz(k.privateKey).length} bayt`);
+    assert.match(vapidBasligi({ endpoint: 'https://fcm.googleapis.com/x', ...k, sub: 'mailto:bildirim@recla.app' }), /^vapid t=/);
+  }
+});
+
 test('kırmızı: VAPID exp 24 saati aşamaz, sub mailto/https olmalı', () => {
   const k = anahtarUret();
   assert.throws(() => vapidBasligi({ endpoint: 'https://fcm.googleapis.com/x', ...k, sub: 'mailto:a@b', sure: 24 * 3600 + 1 }), /24/);

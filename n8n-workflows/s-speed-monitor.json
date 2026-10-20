@@ -1,0 +1,281 @@
+{
+  "name": "Recla - S A294 Speed Monitoring (kimlik kartı, en çok 5 sayfa, PASİF)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "s-speed-monitor-01",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:46 «weekly automated schedule» · AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:34 «nightly cron jobs per client» · akış PASİF: zamanlayıcı açılmaz (kullanıcı 'evet')",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "kimlik_karti"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "anahtar",
+              "condition": "eq",
+              "keyValue": "izlenen_sayfa"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 20
+      },
+      "id": "s-speed-monitor-02",
+      "name": "Kimlik kartı",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:47 «Foxtons can now be added as a tracked client» (izlenen liste kayıtlı, akışa gömülü değil) · tek kod §CQ2/§CQ7: sayfa listesi iş ortağının kimlik kartından · [Data Table düğüm parametre şeması canlı n8n sürümünde ölçülmedi]",
+      "notesInFlow": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Kimlik kartı satırları → izlenecek adresler. Yalnız https, sorgusuz, tekil, google.* değil. Satır yoksa 0 öğe: istek 0, akış durur.\nconst gor = new Set();\nconst out = [];\nfor (const i of $input.all()) {\n  const u = String(i.json?.deger ?? '').trim();\n  if (!/^https:\\/\\/[^\\s/?#]+\\.[^\\s?#]+$/.test(u) || gor.has(u)) continue;   // sorgu dizesi / parça 0 (kişisel veri dışarı gitmez)\n  if (/^https:\\/\\/([^/]+\\.)?google\\.[a-z.]+(\\/|$)/i.test(u)) continue;          // Google arama sayfası robotla 0 (SWP §4)\n  gor.add(u);\n  out.push({ json: { url: u } });\n}\nreturn out;\n"
+      },
+      "id": "s-speed-monitor-03",
+      "name": "Sayfalar (kimlik kartı)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:31 «businesses that are being monitored are listed with their performance scores»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "id": "s-speed-monitor-04",
+      "name": "Limit",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "notes": "koşu sınırı (tavan): en çok 5 sayfa / koşu · AA AI Graph Engineering (06)/(03)/(02)/(02) 00-ALTYAZI-yerel.vtt:2440 «limit the amount of runs»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "s-speed-monitor-05",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "durma ölçütü: kuyruk boşalınca 'done' çıkışı → Haftalık özet · tek tek ölçüm AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:38 «the scan takes 30 to 40 seconds to run»",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/pagespeedonline/v5/runPagespeed",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "name": "strategy",
+              "value": "mobile"
+            },
+            {
+              "name": "category",
+              "value": "performance"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "s-speed-monitor-06",
+      "name": "PageSpeed Insights",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        200
+      ],
+      "notes": "AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:1 «how to use Google PageSpeed Insights API» · AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:2 «It's a free tool that monitors website loading speed» · AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:9 «create a new API key» · anahtar = httpHeaderAuth credential, başlık X-Goog-Api-Key (ADLA; adres ve dosyada 0) · yeniden deneme 0 · SWP #11 yolu Bilinc/orkestra/plan-anlik/20261012-SWP/11-psi/SONUC.md:3",
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "PageSpeed Insights API (X-Goog-Api-Key)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Performans puanı + ders metrikleri (sunucu yanıtı, render engelleyen kaynaklar, Core Web Vitals). Hata = 'ölçülemedi'.\nconst url = $('Loop Over Items').first().json.url;\nconst r = $input.first().json || {};\nif (r.error || !r.lighthouseResult) {\n  const msg = typeof r.error === 'string' ? r.error : (r.error?.message || 'yanıt yok');\n  // SWP #11 kapısı: 403/429 → DUR (yeniden deneme yok, kalan sayfalara da istek yok)\n  const kod = String(r.error?.httpCode ?? r.error?.code ?? '') + ' ' + msg;\n  if (/\\b(403|429)\\b/.test(kod)) throw new Error('PageSpeed 403/429: DUR (kota ya da erişim) · ' + url);\n  return [{ json: { url, durum: 'ölçülemedi', hata: String(msg).slice(0, 200) } }];\n}\nconst lh = r.lighthouseResult;\nconst a = lh.audits || {};\nconst dv = (k) => a[k]?.displayValue ?? null;\nconst puan = Math.round((lh.categories?.performance?.score ?? 0) * 100);\nconst lcpMs = a['largest-contentful-paint']?.numericValue ?? null;\nreturn [{ json: { url, durum: 'ölçüldü', puan, lcp_ms: lcpMs,\n  lcp: dv('largest-contentful-paint'), cls: dv('cumulative-layout-shift'), tbt: dv('total-blocking-time'),\n  sunucu_yaniti: dv('server-response-time'), render_engelleyen: dv('render-blocking-resources'), olcum_zamani: lh.fetchTime ?? null } }];\n"
+      },
+      "id": "s-speed-monitor-07",
+      "name": "Puanı çıkar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        200
+      ],
+      "notes": "AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:40 «a score of 55» · AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:43 «server response time, rendering block resources, and just any core web vitals» · 403/429 → DUR Bilinc/orkestra/plan-anlik/20261012-SWP/11-psi/SONUC.md:27",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Haftalık özet (\"all-green digest\"). Bant = PageSpeed'in kendi renkleri (0-49 kırmızı · 50-89 turuncu · 90-100 yeşil).\n// Dikkat listesi = SWP #11 kapısı: puan < 80 ya da LCP > 2,5 sn → yapılacaklar (bildirim/gönderim bu akışta 0).\nconst s = $input.all().map((i) => i.json);\nconst bant = (p) => (p >= 90 ? 'yeşil' : p >= 50 ? 'turuncu' : 'kırmızı');\nconst olculen = s.filter((x) => x.durum === 'ölçüldü').map((x) => ({ ...x, bant: bant(x.puan) }));\nconst olculemeyen = s.filter((x) => x.durum !== 'ölçüldü');\nconst enYavas = olculen.slice().sort((a, b) => a.puan - b.puan)[0] || null;\nconst dikkat = olculen.filter((x) => x.puan < 80 || (x.lcp_ms !== null && x.lcp_ms > 2500)).map((x) => ({ url: x.url, puan: x.puan, lcp: x.lcp }));\nreturn [{ json: {\n  sayfa: s.length, olculen: olculen.length, olculemeyen: olculemeyen.length,\n  hepsi_yesil: olculen.length === s.length && olculen.every((x) => x.bant === 'yeşil'),\n  bantlar: { 'yeşil': olculen.filter((x) => x.bant === 'yeşil').length, turuncu: olculen.filter((x) => x.bant === 'turuncu').length, 'kırmızı': olculen.filter((x) => x.bant === 'kırmızı').length },\n  dikkat, en_yavas: enYavas ? { url: enYavas.url, puan: enYavas.puan } : null, sayfalar: [...olculen, ...olculemeyen],\n} }];\n"
+      },
+      "id": "s-speed-monitor-08",
+      "name": "Haftalık özet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "notes": "AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:35 «weekly all-green digest report» · AA Speed Monitoring (06)/(01)/(01)/(30) 02-ALTYAZI-ASR-SES.txt:33 «a clean dashboard showing which clients have speed issues and how severe they are» · dikkat eşiği SWP #11 Bilinc/orkestra/plan-anlik/20261012-SWP/11-psi/SONUC.md:27 · teslim kanalı bağlanmadı (gönderim 0)",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Kimlik kartı",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kimlik kartı": {
+      "main": [
+        [
+          {
+            "node": "Sayfalar (kimlik kartı)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sayfalar (kimlik kartı)": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Haftalık özet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PageSpeed Insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PageSpeed Insights": {
+      "main": [
+        [
+          {
+            "node": "Puanı çıkar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puanı çıkar": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "executionTimeout": 900
+  },
+  "pinData": {},
+  "meta": {
+    "kaynak": "AA Speed Monitoring (30) · PageSpeed Insights API · SWP #11 · uzman döngü kuralı AI Graph Engineering :2440 · fiş 20261019-1012 · DKS §DO1",
+    "dongu": {
+      "tavan": "Limit 5 · yeniden deneme 0",
+      "durma": "Loop Over Items 'done' → Haftalık özet"
+    }
+  }
+}

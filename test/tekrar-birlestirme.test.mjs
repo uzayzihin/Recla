@@ -7,9 +7,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { sinirliSpawnSync } from './_alt-surec.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ENV = JSON.parse(readFileSync(path.join(KOK, 'tools/kur/envanter-son.json'), 'utf8'));
@@ -18,9 +18,9 @@ const satir = (ad, ilk = '2026-09-20T22:00:00', kaynak = 'is_akisi', kosu = 1) =
   ({ ad, kosu, asistan: 0, kaynak: [kaynak], sahip: ['reader'], ilk, son: ilk, gizli: 0, alt: [] });
 
 function birlestir(satirlar) {
-  const r = spawnSync('python3', ['-c', 'import sys, json; sys.path.insert(0, "tools/kur"); import envanter as E; '
+  const r = sinirliSpawnSync('python3', ['-c', 'import sys, json; sys.path.insert(0, "tools/kur"); import envanter as E; '
     + 'g, o = E.tekrar_birlestir(json.load(sys.stdin)); print(json.dumps({"g": g, "o": o}, ensure_ascii=False))'],
-  { cwd: KOK, input: JSON.stringify(satirlar), encoding: 'utf8' });
+  { cwd: KOK, input: JSON.stringify(satirlar), encoding: 'utf8' }, 60_000, 2);   // 2 × 60 sn: _alt-surec.mjs deneme notu
   assert.equal(r.status, 0, r.stderr);
   return JSON.parse(r.stdout);
 }

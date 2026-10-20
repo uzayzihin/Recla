@@ -279,7 +279,6 @@
       var p = c.split(">"), a = p[0] === "insan" ? KAPI_P : dugumBul[p[0]] && dugumBul[p[0]].p, b = lobBul[p[1]] && lobBul[p[1]].merkez;
       if (a && b) hatlar.push({ a: a, b: b, h: p[1] });
     });
-    // Reader Core (Çekirdek): beynin tam ortasında, beynin onda biri; aynı nokta hattında, lob 19-24
     var C = [], CL = [], CM = [0, 0.05, 0], rc = rnd(20261017);
     function cNokta(x, y, z, l) { C.push(CM[0] + x, CM[1] + y, CM[2] + z); CL.push(l); }
     for (var i0 = 0; i0 < 520; i0++) { var u0 = rc() * 2 - 1, p0 = rc() * Math.PI * 2, q0 = Math.sqrt(1 - u0 * u0), r0 = 0.015 * Math.sqrt(rc()); cNokta(q0 * Math.cos(p0) * r0, u0 * r0, q0 * Math.sin(p0) * r0, 19); }
@@ -624,7 +623,6 @@
     var giris = HAREKET_AZ ? 1 : 0, girisSure = 1.6, girisBas = performance.now();
     var lob = new Float32Array(32 * 4);
     S.loblar.forEach(function (l) { var i = sinifNo(l.h), c = RENK[l.h]; lob[i * 4] = c[0]; lob[i * 4 + 1] = c[1]; lob[i * 4 + 2] = c[2]; });
-    // Reader Core lobları (19-24): altın çekirdek · Essence · modül · Kanca · okuyucu/yanık modül · halka; w = sabit parıltı
     [[1, 0.77, 0.24, 1.0], [1, 0.60, 0.0, 1.0], [0.36, 0.62, 1.0, 0.32], [1, 0.27, 0.23, 0.42], [0.62, 0.82, 1.0, 1.0], [1, 0.82, 0.5, 0.85]].forEach(function (c, i) { var o = (19 + i) * 4; lob[o] = c[0]; lob[o + 1] = c[1]; lob[o + 2] = c[2]; lob[o + 3] = c[3]; });
     var parilti = new Float32Array(19), isik = new Float32Array(4096 * 8), M = null;
     // tekrar: son 60 dakika, TEKRAR_SN saniyede; olay zamanı ekranda saatle yazılır
@@ -767,7 +765,6 @@
       var yandi = veri.odul && veri.odul.satir > 0;
       if (yandi) koy(0, 0.05, 0, 90, ALTIN[0], ALTIN[1], ALTIN[2], 0.9);
       else for (var b = 0; b < 24; b++) { var bb = b / 24 * Math.PI * 2; koy(Math.cos(bb) * 0.09, 0.05 + Math.sin(bb) * 0.09, 0, 4, ALTIN[0], ALTIN[1], ALTIN[2], 0.22); }
-      // Reader Core: sıcak ışıltı + okuyucu kafası
       if (S.CEKIRDEK) {
         var cp = S.CEKIRDEK.p, secC = kartDugum === CEKIRDEK_DUGUM; koy(cp[0], cp[1], cp[2], 24 + (secC ? 14 : 0), 1, 0.9, 0.62, 0.45 + (secC ? 0.3 : 0));
         var ka = simdi * 0.0009; koy(cp[0] + Math.cos(ka) * 0.069, cp[1] + Math.sin(ka) * 0.069 * Math.sin(0.35), cp[2] + Math.sin(ka) * 0.069 * Math.cos(0.35), 9, 0.62, 0.82, 1, 0.9);

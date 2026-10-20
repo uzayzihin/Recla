@@ -67,7 +67,7 @@ test('e-posta: boş = verilmedi, bozuk = null, geçerli = küçük harf', () => 
 test('doğrula: 3 zorunlu + 1 opsiyonel; İYS kutusu adres yoksa düşer', () => {
   const tam = dogrula({ ad: '  Ayşe   Yılmaz ', telefon: '0535 207 26 06', isletme: 'Yılmaz Kuaför', eposta: 'Ayse@Ornek.com', iys_eposta: true });
   assert.equal(tam.ok, true);
-  assert.deepEqual(tam.veri, { ad: 'Ayşe Yılmaz', telefon: '+905352072606', isletme: 'Yılmaz Kuaför', eposta: 'ayse@ornek.com', iys_eposta: true });
+  assert.deepEqual(tam.veri, { ad: 'Ayşe Yılmaz', telefon: '+905352072606', isletme: 'Yılmaz Kuaför', eposta: 'ayse@ornek.com', iys_eposta: true, site_adresi: '', sitem_yok: false });
 
   const kutusuz = dogrula({ ad: 'Ayşe', telefon: '0535 207 26 06', isletme: 'Kuaför', iys_eposta: true });
   assert.equal(kutusuz.ok, true);
@@ -88,6 +88,21 @@ test('doğrula: 3 zorunlu + 1 opsiyonel; İYS kutusu adres yoksa düşer', () =>
   const uzun = dogrula({ ad: 'A'.repeat(500), telefon: '0535 207 26 06', isletme: 'B'.repeat(500) });
   assert.equal(uzun.veri.ad.length, 80);
   assert.equal(uzun.veri.isletme.length, 120);
+});
+
+// ── 4b · web sitesi adresi (DKS §AY-ek AYe1, 13 Eki) ─────────────────────────
+test('doğrula: site adresi normalize edilir; "Sitem yok" adresi düşürür; tanınmayan adres hata; bal küpü adı kullanılmaz', () => {
+  const { siteNormalle } = handler;
+  assert.equal(siteNormalle('ornek.com'), 'https://ornek.com');
+  assert.equal(siteNormalle('https://Ornek.com/'), 'https://ornek.com');
+  assert.equal(siteNormalle('http://www.ornek.com.tr/hakkimizda'), 'http://www.ornek.com.tr/hakkimizda');
+  for (const kotu of ['ornek', 'a b.com', 'ftp://a.com', 'javascript:alert(1)', 'https://u:p@a.com']) assert.equal(siteNormalle(kotu), null, kotu);
+  const v = dogrula({ ad: 'Ayşe', telefon: '0535 207 26 06', isletme: 'Kuaför', site_adresi: 'ornek.com' });
+  assert.equal(v.ok, true); assert.equal(v.veri.site_adresi, 'https://ornek.com'); assert.equal(v.veri.sitem_yok, false);
+  const yok = dogrula({ ad: 'Ayşe', telefon: '0535 207 26 06', isletme: 'Kuaför', site_adresi: 'bozuk', sitem_yok: 'on' });
+  assert.equal(yok.ok, true); assert.equal(yok.veri.site_adresi, ''); assert.equal(yok.veri.sitem_yok, true);
+  const kotu = dogrula({ ad: 'Ayşe', telefon: '0535 207 26 06', isletme: 'Kuaför', site_adresi: 'ornek' });
+  assert.equal(kotu.ok, false); assert.deepEqual(Object.keys(kotu.hatalar), ['site_adresi']);
 });
 
 test('gövde okuma: string/Buffer çözülür, dizi ve bozuk JSON reddedilir, büyük gövde 413', () => {

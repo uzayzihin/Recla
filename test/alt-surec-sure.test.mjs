@@ -1,0 +1,37 @@
+// Ö2 kırmızı örneği (DKS-KUYRUK #63): asılan alt süreç testi sonsuza dek tutmaz, süre sınırında anlaşılır hatayla düşer.
+// Sahte çocuk 20 sn uyur ve stdout'u tutan bir torun (3 sn, kendiliğinden biter) açar; sınır 1 sn. Sınır kalkarsa (mutant) hata fırlamaz → bu test kırmızı.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { sinirliSpawnSync } from './_alt-surec.mjs';
+
+test('Ö2 · asılan alt süreç süre sınırında anlaşılır hatayla durur (torun boruyu tutsa da)', () => {
+  const a = Date.now();
+  assert.throws(() => sinirliSpawnSync('python3', ['-c', 'import subprocess, time; subprocess.Popen(["sleep", "3"]); time.sleep(20)'],
+    { encoding: 'utf8' }, 1000), /alt süreç 1 sn süre sınırını aştı \(asılma\): python3 -c/);
+  assert.ok(Date.now() - a < 10_000, 'süre sınırı tutmadı: ' + (Date.now() - a) + ' ms');
+});
+
+test('Ö2 · süre içinde biten alt süreç olduğu gibi döner (çıkış kodu · çıktı · büyük çıktı)', () => {
+  const r = sinirliSpawnSync('python3', ['-c', 'import sys; sys.stdout.write("x" * 2_000_000); sys.exit(3)'], { encoding: 'utf8' }, 30_000);
+  assert.equal(r.status, 3);
+  assert.equal(r.stdout.length, 2_000_000, 'varsayılan 1 MiB tampon sınırı kalktı mı');
+});
+
+// EK 3 kırmızı örneği: ilk deneme asılır (bayrak yoksa yazar ve 20 sn uyur), ikinci yeni süreç hemen biter → deneme 2 geçer,
+// deneme 1 anlaşılır hatayla düşer. Yeniden deneme kalkarsa (mutant) ilk alt test kırmızı.
+test('Ö2 · asılan deneme öldürülür, yeni süreçle bir kez daha denenir · iki deneme de asılırsa hata', (t) => {
+  const d = mkdtempSync(path.join(os.tmpdir(), 'recla-alt-surec-')); t.after(() => rmSync(d, { recursive: true, force: true }));
+  const kod = (b) => `import os, time; b = ${JSON.stringify(path.join(d, b))}
+if not os.path.exists(b): open(b, "w").close(); time.sleep(20)
+print("ikinci")`;
+  const a = Date.now();
+  const r = sinirliSpawnSync('python3', ['-c', kod('b1')], { encoding: 'utf8' }, 1000, 2);
+  assert.equal(r.stdout.trim(), 'ikinci', 'ikinci deneme koşmadı');
+  assert.ok(Date.now() - a < 10_000, 'deneme süresi: ' + (Date.now() - a) + ' ms');
+  assert.throws(() => sinirliSpawnSync('python3', ['-c', kod('b2')], { encoding: 'utf8' }, 1000, 1), /alt süreç 1 sn süre sınırını aştı \(asılma\)/);
+  assert.throws(() => sinirliSpawnSync('python3', ['-c', 'import time; time.sleep(20)'], { encoding: 'utf8' }, 1000, 2),
+    /alt süreç 1 sn süre sınırını aştı \(asılma, 2 denemede\)/);
+});

@@ -267,7 +267,8 @@ function sahteVt(tablolar) {
     });
     return q;
   };
-  return { kayit, admin: { from } };
+  // parti_onay_gecerli (0108): bu dosya adres kapısını sınar; onay kapısı test/onay-ef.test.mjs'te.
+  return { kayit, admin: { from, rpc: async () => ({ data: [{ izin: true, sebep: "onaylandi" }], error: null }) } };
 }
 const PL = (ulke) => ({ addressComponents: [{ shortText: ulke, longText: ulke, types: ["country", "political"] }] });
 
@@ -365,16 +366,18 @@ test("dispatchEmailBatch: kapıdan geçmeyen lead'e Gmail çağrısı 0 (sahte g
     giden.push(to);
     return { ok: true, status: 200, json: async () => ({ id: "g" + giden.length }), text: async () => "" };
   };
+  const UYUM = { legal_name: "Örnek Ltd.", mersis_no: "1", address: "İstanbul", contact_phone: "0212", unsub_base_url: "https://recla.app/ret" };
   const disp = derle(`${blokCikar("async function dispatchEmailBatch(").tam}\nreturn dispatchEmailBatch;`, {
-    uyumKaydiniAl: async () => ({}), iysKapisi: () => ({ gecer: true }), retVerdiMi: async () => false,
+    onayliEpostaAc: U.onayliEpostaAc,
+    uyumKaydiniAl: async () => UYUM, iysKapisi: () => ({ gecer: true }), retVerdiMi: async () => false,
     konuyaOnekEkle: (x) => x, ctaTazele: (m) => ({ degisti: false, metin: m }), appendCtaToBody: (b) => b,
     govdeyeImzaEkle: (b) => b, retTokenAl: async () => "t", refreshGoogleAccessTokenDetayli: async () => ({}),
-    fetch: sahteFetch,
+    fetch: sahteFetch, partiOnayIzni: (r) => r.data[0],
   });
   const vt = sahteVt({
     leads: GONDERIM_LEADS,
     batch_leads: GONDERIM_LEADS.map((l) => ({ batch_id: "B1", lead_id: l.id })),
-    messages: GONDERIM_LEADS.map((l) => ({ id: "M-" + l.id, batch_id: "B1", lead_id: l.id, direction: "out", status: "pending", content: "Merhaba" })),
+    messages: GONDERIM_LEADS.map((l) => ({ id: "M-" + l.id, batch_id: "B1", lead_id: l.id, direction: "out", status: "pending", content: U.onayaHazirEposta("Konu", "Merhaba", UYUM) })),
   });
   const kanal = { id: "C1", active: true, status: "connected", credentials: { access_token: "x" }, created_at: new Date().toISOString() };
   const r = await disp(vt.admin, { id: "B1" }, kanal, { id: "O1" });
@@ -427,7 +430,7 @@ test("recla_enrich_emails: kayıtlı adres ret yanıtında görünmez; Hunter so
 test("index.ts: gönderim ve taslak yolları kayıtlı adresi yeniden sınar", () => {
   const blok = (bas, son) => { const i = INDEX.indexOf(bas); assert.ok(i > 0, bas); return INDEX.slice(i, INDEX.indexOf(son, i)); };
   const yollar = {
-    "recla_send_email": blok('case "recla_send_email": {', "gmail/v1/users/me/messages/send"),
+    "recla_send_email": blok('case "recla_send_email": {', 'case "recla_send_batch": {'),
     "dispatchEmailBatch": blok("async function dispatchEmailBatch(", "gmail/v1/users/me/messages/send"),
     "taslak (send_batch)": blok('const draftSysFor = (l: any)', "const auditBlock = buildDraftAuditBlock(auditByLead.get(leadId)"),
     "enrich kayıtlı adres": blok('case "recla_enrich_emails": {', "const domain = extractRealCorporateDomain(lead.website);"),

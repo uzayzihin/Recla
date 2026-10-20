@@ -49,7 +49,7 @@
   {
    "no": 2,
    "bolum": 1,
-   "ad": "Alıcı derdini nasıl düşünür",
+   "ad": "Müşteri derdini nasıl düşünür",
    "motor": "§2",
    "sistem": [
     "Pazar yürüyüşü"
@@ -60,7 +60,7 @@
    "ne": "Yaş ve cinsiyet yüzeydir. Kararı belirleyen, kişinin derdini ve isteğini nasıl düşündüğüdür. Beş kutu: şu anki hâl, istenen hâl, engeller, çözüm yolları, ürünler.",
    "neden": "Kafasındaki konuşmaya denk gelen metin kişiye kendini anlaşılmış hissettirir. Rakiplerin çoğu yaş ve semtte durduğu için bu açık bir üstünlüktür.",
    "nasil": "Şu anki hâlde neyden yorulduğunu ve neden korktuğunu yaz. İstenen hâlde ne olmak, neye sahip olmak istediğini yaz. Aradaki engelleri, bu engelleri aşan yolları ve her yolun içindeki somut teklifleri sırala.",
-   "hata": "Hedefi bir yaş aralığı ve semt diye bırakmak. İstenen hâli kendi kelimelerinle yazmak; aranan, alıcının kendi sözüdür.",
+   "hata": "Hedefi bir yaş aralığı ve semt diye bırakmak. İstenen hâli kendi kelimelerinle yazmak; aranan, müşterinin kendi sözüdür.",
    "iz": {
     "cs": "CS B2",
     "satir": [
@@ -161,7 +161,7 @@
   {
    "no": 6,
    "bolum": 2,
-   "ad": "Alıcı şu an nerede",
+   "ad": "Müşteri şu an nerede",
    "motor": "§5",
    "sistem": [
     "Huni seçimi"

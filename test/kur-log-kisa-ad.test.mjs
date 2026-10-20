@@ -294,7 +294,10 @@ def yakalar(metin, n): return len(kur_log.ad_araliklari(metin, ad)) >= n
 kucuk = [f for f in ifade if yakalar("bugün %s için teklif hazırlandı" % f, len(f.split()))]
 ekli = [f for f in ifade if yakalar("%s'a teklif gitti" % f, len(f.split()))]
 buyuk = [f for f in ifade if yakalar("%s İÇİN" % f.replace("i", "İ").upper(), len(f.split()))]
-k, kd = kalici.topla()
+# yayımlanmış kopya (robots/kalici.json + robots/<rol>/kosular.json, kalici.yaz): canlı kalici.topla() başka oturumların o an yazdığı
+# fiş/kadro/döküm dosyalarını okuyordu → 19 Eki "gerçek 1053 alanda isabet 1" bir koşuda kırmızı, sonrakinde yeşil (oynak, PR dışı)
+k = json.loads(pathlib.Path("robots/kalici.json").read_text(encoding="utf-8"))
+kd = {p.parent.name: json.loads(p.read_text(encoding="utf-8")) for p in sorted(pathlib.Path("robots").glob("*/kosular.json"))}
 alan = [v for b in [k] + list(kd.values()) for y, v in kalici._dolas(b) if y and y[-1] in kalici.YAYIN_ALAN and isinstance(v, str)]
 gercek = sum(len(kur_log.ad_araliklari(v, ad)) for v in alan)
 llms = len(kur_log.ad_araliklari(pathlib.Path("llms.txt").read_text(encoding="utf-8"), ad))
@@ -364,7 +367,7 @@ test('7 · küçük harfli ad: satış kaydının çok kelimeli ad ifadeleri N/N
   assert.equal(O7.buyuk, O7.n, `BÜYÜK ${O7.buyuk}/${O7.n}`);
 });
 
-test('7 · yanlış isabet 0: gerçek yayın alanları (kalici.topla) · llms.txt · asla örnekleri · M7 kelime ortası çiftleri', { skip: OLCUM_YOK }, (t) => {
+test('7 · yanlış isabet 0: gerçek yayın alanları (yayımlanmış robots/kalici.json + kosular.json) · llms.txt · asla örnekleri · M7 kelime ortası çiftleri', { skip: OLCUM_YOK }, (t) => {
   if (!O.ad_var) return t.skip('aday işletme adının kayıt dizini bu diskte yok');
   assert.ok(O7.alan > 0, 'gerçek alan 0: ölçüm boş');
   // gerçek veride bugün ad geçmiyor; yeni bir isabet çıkarsa elle sınıflanır (ad mı, sıradan kelime mi) ve bu satır güncellenir

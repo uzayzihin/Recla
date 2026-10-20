@@ -166,7 +166,9 @@ def kur(s):
     s = yama(s, KAPA_YER, KAPA_YER + GOVDE_KAPA, 1, 'gövde kapanışı')
     s = yama(s, BETIK_YER, BETIK + BETIK_YER, 1, 'betik')
     kapilar(s)
-    return kur_app_kabuk.bas('app/runkeyboard/index.html', s).replace(*KA22_CAPA)
+    import sys as _s, pathlib as _p; _s.path.insert(0, str(_p.Path(__file__).resolve().parents[1]))
+    import alici_geri   # DKS §AV (13 Eki): tabandaki "alıcı" (patronun müşterisi) son katmanda "müşteri"
+    return alici_geri.cevir(kur_app_kabuk.bas('app/runkeyboard/index.html', s).replace(*KA22_CAPA))[0]
 
 
 def kapilar(s):

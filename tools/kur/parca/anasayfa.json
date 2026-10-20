@@ -36,9 +36,9 @@
   },
   {
    "ne": "/geo ücret cümlesi ana sayfayla eşit (pzt-sayfalar testi)",
-   "metin_tr": "tools/kur/kur_vaka.py (geo_html) ana sayfanın SSS cümlesini birebir alıntılar: eski 'Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.' → yeni 'Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.' (kur_anasayfa_e.SSS_TR[1]); geo/index.html yeniden basım + test/pzt-sayfalar.test.mjs:144 sabiti aynı cümle. Test '/$/ sayısı' eşitliği de yeni cümleyle sayılır",
+   "metin_tr": "tools/kur/kur_vaka.py (geo_html) ana sayfanın SSS cümlesini birebir alıntılar: eski 'Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.' → yeni 'Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.' (kur_anasayfa_e.SSS_TR[1]); geo/index.html yeniden basım + test/pzt-sayfalar.test.mjs:144 sabiti aynı cümle. Test '/$/ sayısı' eşitliği de yeni cümleyle sayılır",
    "neden": "kullanıcı 29 Eyl 'ucretsiz yok artik' + 30 Eyl '5.000 dolar aylık' + şef EK; /geo ana sayfanın sahibinde değil → bu tek yeni kırık bilinçli bağımlılık"
   }
  ],
- "not": "Ana sayfa yalnız E-ADIMI 1 · 2 · 3 · 4 · 17 + şef EK (SSS fiyat cümlesi: kârın %10-20'si, en az 5.000 $/ay) + 29 Eyl 'ücretsiz ilk iş yok' kararı. Üst menü / sitemap / vercel.json'a dokunulmadı. Ayrıntı: SONUC 20261002-E-ANASAYFA-SONUC.md"
+ "not": "Ana sayfa yalnız E-ADIMI 1 · 2 · 3 · 4 · 17 + şef EK (SSS fiyat cümlesi: kârın %10-20'si) + 29 Eyl 'ücretsiz ilk iş yok' kararı. Üst menü / sitemap / vercel.json'a dokunulmadı. Ayrıntı: SONUC 20261002-E-ANASAYFA-SONUC.md"
 }

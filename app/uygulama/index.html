@@ -6,14 +6,14 @@
 <title>Recla: müşterini bulur, mesajını yazar, sen onaylarsın</title>
 <meta name="description" content="Bölgendeki potansiyel müşterileri bulur, her birine ne yazacağını hazırlar. Sen onaylamadan hiçbir mesaj gitmez. Gmail'ini sonra bağla." />
 <meta name="author" content="PCS Yazılım Organizasyon Limited Şirketi" />
-<meta name="keywords" content="satış robotu, AI asistan, lead bulma, işletme, esnaf, Türkiye, SaaS, Recla" />
+<meta name="keywords" content="kurulu sistem ve sonuç hizmeti, AI asistan, lead bulma, işletme, esnaf, Türkiye, Recla" />
 <link rel="canonical" href="https://recla.app/app" />
 <meta name="robots" content="noindex" />
 
 <!-- Open Graph (Facebook, WhatsApp, LinkedIn, vb.) -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Recla" />
-<meta property="og:title" content="Recla: işletmenin satış robotu" />
+<meta property="og:title" content="Recla: işletmenin kurulu sistem ve sonuç hizmeti" />
 <meta property="og:description" content="Lead bulur, mesaj atar, onay akışıyla gönderir. Beyni Anthropic Claude, eli bağlı Gmail. PCS Yazılım ürünü." />
 <meta property="og:url" content="https://recla.app/app" />
 <!-- İŞ 7 — önce icon.svg idi. WhatsApp, LinkedIn ve Twitter/X SVG önizleme
@@ -30,7 +30,7 @@
 
 <!-- Twitter/X Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Recla: işletmenin satış robotu" />
+<meta name="twitter:title" content="Recla: işletmenin kurulu sistem ve sonuç hizmeti" />
 <meta name="twitter:description" content="Lead bulur, mesaj atar, onay akışıyla gönderir. Beyni Anthropic Claude." />
 <meta name="twitter:image" content="https://recla.app/public/og-cover.png" />
 <meta name="twitter:image:alt" content="Müşterini Recla bulsun: sen gönder demeden hiçbir şey gitmez." />
@@ -4637,7 +4637,7 @@ function rcGirisKapisi(anahtar){
 const RC_BASLANGICLAR = [
   { et: 'İşimi tanı',            ik: '🏠', ms: 'İşimi tanı: ne sattığımı, kime sattığımı ve şehrimi sana anlatayım, sen de bana teklifimi netleştirmemde yardım et.' },
   { et: 'Bana müşteri bul',      ik: '🔍', ms: 'Bana hedef listesi çıkar: sektörümde, şehrimde, karar vereni belli olan firmalar. Önce kaç tane bulabildiğini söyle.' },
-  { et: 'Teklifimi kuralım',     ik: '📐', ms: 'Teklifimi sıfırdan kuralım. Tek alıcı, tek acı, ölçülebilir sonuç ve üç adımlık mekanizma: sırayla sor.' },
+  { et: 'Teklifimi kuralım',     ik: '📐', ms: 'Teklifimi sıfırdan kuralım. Tek müşteri, tek acı, ölçülebilir sonuç ve üç adımlık mekanizma: sırayla sor.' },
 ];
 
 // ⚠️ RC_ROBOTLAR bu noktaya TAŞINDI: aşağıdaki robot-seçimi fonksiyonları
@@ -4674,7 +4674,7 @@ const RC_ROBOTLAR = {
     ad: 'AI Automation', motor: 'ai-automation-core',
     ozet: 'Ne satacağını, kime ve nasıl ulaşacağını söyler. Teklif kilidinden karar görüşmesine.',
     adimlar: [
-      ['§3 Teklifimi kur','Sekiz adım: tek alıcı → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15sn kapısı.',
+      ['§3 Teklifimi kur','Sekiz adım: tek müşteri → acı → sonuç → mekanizma → sınır → fiyat → kanıt → 15sn kapısı.',
        'ai-automation-core motorunu çalıştır, §3 TEKLİF MOTORU bölümünü uygula. Sekiz adımı sırayla sor, her adımın kabul kriterini kontrol et. Mekanizma TAM ÜÇ ADIM olacak. Fiyat tabanı işletme maliyeti × 3. Sonunda 15 saniye kapısını uygula.'],
       ['§4 Hedef liste','Kaynak sırası, uydurma satır yasağı, DNS ve bounce taraması.',
        'ai-automation-core motorunu çalıştır, §4 HEDEF LİSTE MOTORU bölümünü uygula. Kaynak sırasını izle, her kayda kaynak URL yaz, uydurma e-posta üretme. Kapsama raporu ver.'],
@@ -7073,6 +7073,8 @@ async function showCustomersSheet(opts){
       }
     });
     // Manuel mesaj — Recla onay kuyruğu olmadan direkt gönder
+    // Metnin mührü (sha256, UTF-8) — sunucudaki metinMuhru ile aynı (claude-proxy/onay-kapisi.js).
+    const rcMetinMuhru = async (metin) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(metin)))), (b) => b.toString(16).padStart(2, '0')).join('');
     body.querySelector('[data-manual-send]')?.addEventListener('click', async (e) => {
       const ta = body.querySelector('[data-manual-content]');
       const channelSel = body.querySelector('[data-manual-channel]');
@@ -7080,21 +7082,30 @@ async function showCustomersSheet(opts){
       const channel = channelSel?.value || 'email';
       if (!content) { rcToast('Mesaj boş.', 'error'); return; }
       const chanLbl = { email: 'email', whatsapp: 'WhatsApp', instagram: 'Instagram DM' }[channel] || channel;
-      if (!confirm(`"${lead.business_name || lead.email || lead.phone}" lead'ine bu mesaj ${chanLbl} kanalından GÖNDERİLECEK (onay kuyruğu yok). Devam?`)) return;
       const btn = e.currentTarget;
-      btn.disabled = true; btn.textContent = 'Gönderiliyor…';
       try {
         const { data: { session } } = await sb.auth.getSession();
         const supaUrl = localStorage.getItem('recla.supabase_url');
         const supaKey = localStorage.getItem('recla.supabase_anon_key');
-        const resp = await fetch(`${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/owner/manual-send`, {
+        const uc = `${supaUrl.replace(/\/$/,'')}/functions/v1/claude-proxy/owner/manual-send`;
+        const basliklar = { 'Authorization': `Bearer ${session.access_token}`, 'apikey': supaKey, 'Content-Type': 'application/json' };
+        // §EP: e-postada onay penceresi TAM metni gösterir (konu + gövde + yasal imza + ret bağlantısı yer tutucusu);
+        // metni sunucu kurar, ekran aynen gösterir, mühür o metnin tamamını kapsar.
+        let gidecek = content;
+        if (channel === 'email') {
+          const on = await fetch(uc, { method: 'POST', headers: basliklar, body: JSON.stringify({ lead_id: lead.id, content, channel, onizleme: true }) });
+          const onv = await on.json();
+          if (!on.ok || !onv?.metin) { rcToast('Gönderilemedi: ' + (onv?.error || on.status), 'error', { duration: 4000 }); return; }
+          gidecek = onv.metin;
+        }
+        if (!confirm(`"${lead.business_name || lead.email || lead.phone}" lead'ine ${chanLbl} kanalından TAM OLARAK bu metin gidecek:\n\n${gidecek}\n\nGönderilsin mi?`)) return;
+        btn.disabled = true; btn.textContent = 'Gönderiliyor…';
+        const resp = await fetch(uc, {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${session.access_token}`,
-            'apikey': supaKey,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ lead_id: lead.id, content, channel }),
+          headers: basliklar,
+          // §EK: yazılan gövde + ekranda görülen TAM metnin mührü + açık gönder eylemi. Sunucu gönderilecek metni
+          // kendisi kurar, mührünü bununla karşılaştırır; tutmazsa göndermez.
+          body: JSON.stringify({ lead_id: lead.id, content, channel, eylem: 'gonder', muhur: await rcMetinMuhru(gidecek) }),
         });
         const data = await resp.json();
         if (!resp.ok || data?.error) {
@@ -7725,7 +7736,7 @@ function rcTeklifKartHtml(t){
       </div>
       <p class="rc-uyum__aciklama">
         <b>15 saniye testinden geçmeyen teklifle outreach başlatılmaz.</b>
-        Sekiz adımlık görüşme: tek alıcı → tek acı → sonuç → mekanizma → kapsam →
+        Sekiz adımlık görüşme: tek müşteri → tek acı → sonuç → mekanizma → kapsam →
         fiyat → kanıt → 15 saniye. Kapıyı veritabanı tutuyor, atlanamaz.
       </p>
       <div class="rc-uyum__kaydet-row">
@@ -8821,7 +8832,7 @@ function showHelpSheet(){
 
     <details class="rc-help__q" open>
       <summary>Recla nedir?</summary>
-      <div class="rc-help__a">PCS Yazılım'ın sattığı yapay zeka satış robotu. İşletmenin yerine lead bulur, mesaj atar, takibi tutar, onaylarsan gönderir. Tek başına yapacağın işin saatler sürmesi yerine Recla 7/24 arka planda yapar.</div>
+      <div class="rc-help__a">PCS Yazılım'ın sattığı kurulu sistem ve sonuç hizmeti. İşletmenin yerine lead bulur, mesaj atar, takibi tutar, onaylarsan gönderir. Tek başına yapacağın işin saatler sürmesi yerine Recla 7/24 arka planda yapar.</div>
     </details>
 
     <details class="rc-help__q">
@@ -17987,7 +17998,7 @@ input::placeholder, textarea::placeholder{color:var(--faint)}
   var KAPSAM = { toplam: 67, rpc: ['uyum_kaydet'],
                  tablolar: ['batch_leads', 'batches', 'channels', 'chat_messages', 'chat_sessions', 'leads', 'messages', 'offers',
                             'owners', 'upgrade_requests'],
-                 sunucu: { yer: 106 } };
+                 sunucu: { yer: 103 } };
   // Sınır açıkça yazılır: sunucu üstünden yapılan işlemde "sen" veritabanının kendi ölçümü değil, Recla sunucusunun bildirimidir.
   var KIM_ACIKLAMA = 'Kim: "sen" = oturumu doğrulanmış hesap sahibi (/app\'te kendi yazdığın kayıt ya da bastığın düğmeyle Recla sunucusunun yaptığı yazım) · '
     + '"Recla" = Recla kendiliğinden (sunucusu, zamanlı işi, sohbette kendi seçtiği araç) · "' + BILINMIYOR

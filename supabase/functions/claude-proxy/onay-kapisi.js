@@ -57,3 +57,54 @@ export function partiOnayKaydiVarMi(satirlar, partiId) {
 export function platformGonderimAcikMi(bayrakSatiri) {
   return !!bayrakSatiri && bayrakSatiri.value === true;
 }
+
+// ── Tek e-posta taslağı (recla_send_email) ─────────────────────────────────────
+// Sohbet aracı tek lead e-postasını GÖNDERMEZ: tek kalemlik parti olarak awaiting_approval kuyruğuna
+// düşer. Parti adı bu önekle başlar (onay ekranında ve ölçümde ayırt edilir).
+export const TEK_EPOSTA_PARTI_ONEKI = "Tek e-posta · yalnız onay ekranı ·";
+
+// ── 0108 · Parti onayı: tek kanıt approvals, gönderim öncesi metin kapısı ──────
+// Onay = sahibin Onay ekranındaki açık dokunuşu (parti_onay_ver, sahibin oturumu). Sohbetten ya da WA
+// mesajından gelen komut yalnız taslak kurar; bu bağlantıyı döndürür.
+export const ONAY_EKRANI_ADRESI = "https://recla.app/app/uygulama/onay";
+
+/**
+ * parti_onay_gecerli RPC cevabını kapı kararına çevirir. Varsayılan RET: hata, boş, izin≠true → gönderim 0.
+ * @param {{ data?: unknown, error?: unknown } | null | undefined} rpc
+ * @returns {{ izin: boolean, sebep: string }}
+ */
+export function partiOnayIzni(rpc) {
+  if (!rpc || rpc.error) return { izin: false, sebep: "onay_kapisi_okunamadi" };
+  const satir = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data;
+  if (!satir || typeof satir !== "object" || satir.izin !== true) {
+    const sebep = satir && typeof satir === "object" && typeof satir.sebep === "string" ? satir.sebep : "onay_kaydi_yok";
+    return { izin: false, sebep };
+  }
+  return { izin: true, sebep: "onaylandi" };
+}
+
+// ── KİKS §EK · elle gönderim (/owner/manual-send): ayrı onay ekranı yok, dört şart ─────────────────
+// (a) dokunuş anında metnin tamamı ekranda · (b) dokunuş tam o metni gönderir · (c) onay kaydı kim · zaman ·
+// gönderilen metnin özeti (0108) · (d) açık "gönder" eylemi. Ekran gördüğü metnin mührünü (sha256, UTF-8,
+// kırpılmış metin) ve eylem='gonder' yollar; sunucu aynı metinden mührü kendisi hesaplar, eşit değilse 0.
+export const ELLE_GONDER_EYLEMI = "gonder";
+
+/** Metnin mührü: sha256(UTF-8) onaltılık. Deno ve Node'da aynı (Web Crypto). */
+export async function metinMuhru(metin) {
+  const veri = new TextEncoder().encode(String(metin ?? ""));
+  const ozet = await globalThis.crypto.subtle.digest("SHA-256", veri);
+  return Array.from(new Uint8Array(ozet), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Elle gönderim kapısı. Varsayılan RET.
+ * @param {{ eylem?: unknown, muhur?: unknown }} istek  ekrandan gelen
+ * @param {string} beklenenMuhur  sunucunun gönderilecek metinden hesapladığı
+ * @returns {{ gecer: boolean, durum: number, sebep: string }}
+ */
+export function elleGonderimKapisi(istek, beklenenMuhur) {
+  if (!istek || istek.eylem !== ELLE_GONDER_EYLEMI) return { gecer: false, durum: 400, sebep: "dokunus_yok" };
+  if (typeof istek.muhur !== "string" || !/^[0-9a-f]{64}$/.test(istek.muhur)) return { gecer: false, durum: 400, sebep: "muhur_yok" };
+  if (istek.muhur !== beklenenMuhur) return { gecer: false, durum: 409, sebep: "muhur_uyusmuyor" };
+  return { gecer: true, durum: 200, sebep: "gecti" };
+}

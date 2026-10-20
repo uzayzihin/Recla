@@ -432,6 +432,10 @@ def bolum(m, v, k, kim, igneler=()):
          + '<div class="krl">' + kartlar + "</div>"
          + "</section>")
     bolum_kapisi(h, kl)
+    if kl.get("fabrika"):   # §DM: fabrika robot kartları kalıcı bölümün hemen ardından (fabrika_kart.yerlestir ile aynı yer)
+        import fabrika_kart as FK
+        FK.kapi_sayfa(FK.bolum_html(kl["fabrika"]), kl["fabrika"], "robots")
+        h += FK.bolum_html(kl["fabrika"])
     return h
 
 
@@ -521,6 +525,8 @@ CSS = """
 .kr dd{margin:2px 0 0;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere}
 .kr dd a{color:var(--murekkep);font-weight:600;text-underline-offset:2px}
 """
+import fabrika_kart as _FK   # noqa: E402  §DM/§DN: fabrika kart bileşeninin CSS'i kur_r sayfa başına (bölümde <style> yok; kapılar stil metnini tarar)
+CSS = CSS + "\n" + _FK.bolum_css()
 
 _YORUM = re.compile(r"(\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*')|/\*[\s\S]*?\*/|//[^\n]*")
 
