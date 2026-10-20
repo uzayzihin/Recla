@@ -116,7 +116,7 @@ export const RK_IZINLI = {
 };
 export function yayinDosyalari() {
   const dusen = new Set(execSync(`git -C "${KOK}" ls-files -ci --exclude-from="${path.join(KOK, '.vercelignore')}"`).toString().split('\n').filter(Boolean));
-  return izli().filter((f) => !dusen.has(f) && !/^(?:tools|test)\//.test(f) && /\.(html|htm|js|json|txt|xml|webmanifest|svg|css)$/.test(f));
+  return izli().filter((f) => !dusen.has(f));   // denetçi r4 ✗2: dışlama 0 — yayında 200 dönen her yol (kimlikler3.js · .md · .py · .sh dahil)
 }
 export function runKeyboard(dosyalar, okuF = oku) {
   const kalan = [];
@@ -379,4 +379,40 @@ test('§EM1 · kabuk HTML/JS ve sunduğu katalogda ders/kampüs adı 0; kırmız
   assert.ok(!/<div class="a-grup-bas">Robotlar<\/div>/.test(oku(KABUK)), 'çekmece Robotlar grubu');
   assert.equal(('<span class="a-satir-ad">Strategic Marketing</span>'.match(KAMPUS_AD) || []).length, 1);
   assert.equal(('Business Mastery · AI Automation'.match(KAMPUS_AD) || []).length, 2);
+});
+
+// ── §EM · §EL3 kamu süzgeci kabukta (denetçi #220 r4 ✗1): girişsiz /app → Projeler → proje → robot kartı «Kaynak izi» ders adı + ham
+// altyazı alıntısı + satır numarası basıyordu (magician-app.js + app-hizmet.json). Kart artık yalnız "Kaynak İzi · dayanağı var · N dayanak";
+// veri dosyası tools/kur/app_hizmet_suz.py'den geçer (alıntı · ders adı · satır · kimlik · İngilizce katman 0). Süzgeç kampüs adıyla sınırlı
+// değil: kaynak başlıkları ve 6 kelimelik alıntı dizileri main'deki özet listesinden (tools/kur/kamu-suzgec-ozet.json, §EN5), dosya:satır deseniyle.
+const KAMU_OZET = JSON.parse(oku('tools/kur/kamu-suzgec-ozet.json'));
+const kelime = (x) => (x.toLocaleLowerCase('en').match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) || []);
+import { createHash } from 'node:crypto';
+const ozet16 = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+const GENEL_TERIM = new Set(['seo aeo geo']);   // kendi Türkçe cümlemizde genel kısaltma (app_hizmet_suz.GENEL ile aynı)
+export async function kamuIz(t, ad, kamu = KAMU_OZET) {
+  const s = [], w = kelime(t), B = new Set(kamu.baslik), A = new Set(kamu.alti);
+  let b = 0, a = 0;
+  for (let i = 0; i + 6 <= w.length; i++) if (A.has(await ozet16(w.slice(i, i + 6).join(' ')))) a++;
+  for (const n of kamu.baslik_kelime) for (let i = 0; i + n <= w.length; i++) { const p = w.slice(i, i + n).join(' '); if (!GENEL_TERIM.has(p) && B.has(await ozet16(p))) b++; }
+  const ds = (t.match(/[\w.-]+\.(?:vtt|srt|txt)[: ]\d+|\b(?:ASR|vtt):\s?\d+/g) || []).length;
+  if (b) s.push(`${ad}: kaynak başlığı ${b}`); if (a) s.push(`${ad}: 6 kelimelik kaynak alıntısı ${a}`); if (ds) s.push(`${ad}: dosya:satır ${ds}`);
+  return s;
+}
+test('§EM · §EL3 · robot kartı «Kaynak İzi» yalnız etiket + dayanak sayısı; kabuk dosyaları ve katalogda kaynak başlığı · alıntı · dosya:satır 0', async () => {
+  const js = oku('assets/magician-app.js');
+  assert.match(js, /kz\.appendChild\(el\("span", "a-h-et", "Kaynak İzi"\)\);\n    kz\.appendChild\(el\("p", null, r\.kaynak_sayisi \? "dayanağı var · " \+ r\.kaynak_sayisi \+ " dayanak" : "dayanağı var"\)\);/);
+  assert.doesNotMatch(js, /\.alinti\b|alinti_en|kaynak_kimligi|gorunur_ozet|x\.satir|r\.kaynak\b/, 'kart alıntı/ders adı/satır basmaz');
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync('python3', [path.join(KOK, 'tools/kur/app_hizmet_suz.py'), '--sina'], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  for (const f of [KABUK, ...BETIK, 'assets/app-hizmet.json', 'assets/magician-app.css'].filter((x) => existsSync(path.join(KOK, x))))
+    assert.deepEqual(await kamuIz(oku(f), f), [], f);
+  // kırmızı: denetçinin gördüğü eski kart verisi (git geçmişinden) ve sentetik alıntı/başlık
+  const eski = (() => { try { return execSync(`git -C "${KOK}" show f75267d2:assets/app-hizmet.json`, { maxBuffer: 1 << 26 }).toString(); } catch { return null; } })();
+  if (eski) assert.ok((await kamuIz(eski, 'eski')).length >= 2, 'eski katalog yakalanmadı');
+  const sb = 'Call Control Masterclass', sa = 'you install a system not a product today';
+  const sentetik = { baslik: [...KAMU_OZET.baslik, await ozet16(kelime(sb).join(' '))], alti: [...KAMU_OZET.alti, await ozet16(kelime(sa).slice(0, 6).join(' '))], baslik_kelime: [...new Set([...KAMU_OZET.baslik_kelime, 3])] };
+  assert.deepEqual(await kamuIz(`<p>${sb} · ${sa}</p><span>vnigEOnG en.vtt:4709</span>`, 'x', sentetik), ['x: kaynak başlığı 1', 'x: 6 kelimelik kaynak alıntısı 1', 'x: dosya:satır 1']);
+  assert.deepEqual(await kamuIz('<p>SEO/AEO/GEO temellerini tara</p>', 'x'), []);
 });
