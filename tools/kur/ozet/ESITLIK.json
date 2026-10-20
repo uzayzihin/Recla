@@ -1,0 +1,24 @@
+{
+ "_not": "Merkez betiği Robotlar/motor/ozet_esitlik.py yazar ve her satırı imzalar (ed25519, özel anahtar kasada); elle yazılmaz. CI: test/ozet-esitlik.test.mjs imzayı tools/kur/ozet/IMZA-ACIK.pem ile doğrular.",
+ "surum": "ozet-esitlik/1",
+ "kayitlar": [
+  {
+   "yol": "tools/kur/gizlilik-kimlik-ozet.json",
+   "ozet_sha256": "05eabc415deba838a468fa593a1d02baa3906feba77d1f234df75c07659e98a4",
+   "kaynak_sha256": "1a661d016ae2f20310bed07d475ec500929d61d67f45f1d6332f5a69da61f1f9",
+   "sonuc": "esit",
+   "tarih": "2026-10-20",
+   "depo_commit": "cb370c62b0c9",
+   "imza": "PZD9db5enr/mtDIlYyygCU5Q2NS1YI7a7e7SEG54jcmMMU5nTzQZ/BQ/OV0fUHbiiqVtKP3/Ng2tlmoPCqO0AA=="
+  },
+  {
+   "yol": "tools/kur/kamu-suzgec-ozet.json",
+   "ozet_sha256": "be96e8e7b1efcb188fd19bba7412512b4936fe7cb6638666d1bcd629aadeec5c",
+   "kaynak_sha256": "5e31e2f54dbc04d11557756e5f93e5205d321b54b2be1a81cac793e77b4c506c",
+   "sonuc": "esit",
+   "tarih": "2026-10-20",
+   "depo_commit": "cb370c62b0c9",
+   "imza": "o25if7JSx+bFMyUtJTx/IzXDnOElVHCdlvWnhsdrisgPYRNbWjT89BLCIAvuQCZsqp6ztaACv/zMRIJYro06Dw=="
+  }
+ ]
+}
