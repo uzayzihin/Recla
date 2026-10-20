@@ -63,7 +63,7 @@ export function ornekIz(h, js) {
   if (!/, ornek: true\}$/.test(tohum)) s.push('örnek kayıt ornek bayrağı taşımıyor');
   if (!/VERI\.bos\.gercek = true; VERI\.ornek\.gercek = true;/.test(h)) s.push('örnek kayıt patron ekranı değil (iç MONEY IN kartı/bandı açılır)');
   if (!/\$\{is\.ornek \? "örnek" : is\.gercek \? "Senin kayıtlarından"/.test(h)) s.push('örnek kayıt "Senin kayıtlarından" diye etiketleniyor');
-  const senin = (gorunur(h).match(/senin kayıtlarından/gi) || []).length, ornekli = (h.match(/\$\{ORNEK \? "örnek" : "Adaylar, taslaklar ve cevaplar senin kayıtlarından\.?"\}/g) || []).length;
+  const senin = (gorunur(h).match(/senin kayıtlarından/gi) || []).length, ornekli = (h.match(/\$\{ORNEK \? "örnek" : "Müşteriler, taslaklar ve cevaplar senin kayıtlarından\.?"\}/g) || []).length;
   if (senin - 1 !== ornekli) s.push(`örnek kipte "senin kayıtlarından" diyen yer ${senin - 1 - ornekli}`);
   for (const [ad, rx] of [['kurucu işletmesi', /CryptoHighway|Satoshi/g], ['kurucu adı', /Yusuf/g], ['iç sayaç', /müfredat/gi], ['hata kodu', /kayıt okunamadı|\(404\)/g]]) {
     const n = (tohum.match(rx) || []).length; if (n) s.push(`örnek tohumunda ${ad} ${n}`);
@@ -177,7 +177,7 @@ test('EB kırmızı: kurucu adı / CryptoHighway / müfredat / 404 · eski giri�
   // denetçi #198: çerçeve içi giriş · örnek kart "Senin kayıtlarından" · yaşayan mutantlar (keydown · DENETIM · ornek bayrağı)
   assert.ok(ornekIz(h, js.replace('if (window.top && window.top !== window', 'if (false && window.top !== window')).includes('girisAc çekmece çerçevesinde açılıyor (üst pencere yok)'));
   assert.ok(ornekIz(h.replace('${is.ornek ? "örnek" : is.gercek ?', '${is.gercek ?'), js).includes('örnek kayıt "Senin kayıtlarından" diye etiketleniyor'));
-  assert.ok(ornekIz(h.replace('${ORNEK ? "örnek" : "Adaylar, taslaklar ve cevaplar senin kayıtlarından"}', 'Adaylar, taslaklar ve cevaplar senin kayıtlarından'), js).includes('örnek kipte "senin kayıtlarından" diyen yer 1'));
+  assert.ok(ornekIz(h.replace('${ORNEK ? "örnek" : "Müşteriler, taslaklar ve cevaplar senin kayıtlarından"}', 'Müşteriler, taslaklar ve cevaplar senin kayıtlarından'), js).includes('örnek kipte "senin kayıtlarından" diyen yer 1'));
   assert.ok(ornekIz(h.replace(', ornek: true}', '}'), js).includes('örnek kayıt ornek bayrağı taşımıyor'));
   assert.ok(ornekIz(h.replace('VERI.ornek.gercek = true;', 'VERI.ornek.gercek = false;'), js).includes('örnek kayıt patron ekranı değil (iç MONEY IN kartı/bandı açılır)'));
   assert.ok(ornekIz(h.replace('addEventListener("keydown", e => { if (e.key !== "Tab" && e.key !== "Shift") gir(e); }, true);', ''), js).includes('klavye eylemi girişi açmıyor'));
