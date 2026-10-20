@@ -8,10 +8,12 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const K = join(dirname(fileURLToPath(import.meta.url)), '..');
-// KİKS §EO · §EQ: tek /app kabuğu ve betikleri (eski kardeş sayfalar arşivde, adresleri /app'e yönlenir). Focus sayfalarından
-// Kaynak İzi satırı taşıyan üçü (focus · bagla · erisim) /m/app'ten olduğu gibi taşındı; görünür iz kararı Focus sahibinde, burada sayılmaz.
-const SAYFA = ['app/index.html', 'assets/app-oturum.js', 'assets/app-kabuk-veri.js', 'assets/app-kabuk-claude.js', 'assets/app-kabuk-onay.js',
-  'app/sistem/focus/degisiklik/index.html', 'app/sistem/focus/kopru/index.html', 'app/sistem/focus/rapor/index.html'];
+// KİKS §EO · §EQ: tek /app kabuğu ve betikleri + /app/sistem/focus sayfaları ve dosyaları (denetçi #220 ✗2: Focus iz çipleri §EM1 biçimine,
+// iç kodlu HTML yorumları kalktı). Eski kardeş sayfalar arşivde, adresleri /app'e yönlenir.
+const SAYFA = ['app/index.html', 'assets/app-oturum.js', 'assets/app-kabuk-veri.js', 'assets/app-kabuk-claude.js', 'assets/app-kabuk-onay.js', 'assets/magician-app.js', 'assets/magician-app.css',
+  'app/sistem/focus/index.html', 'app/sistem/focus/bagla/index.html', 'app/sistem/focus/erisim/index.html',
+  'app/sistem/focus/degisiklik/index.html', 'app/sistem/focus/kopru/index.html', 'app/sistem/focus/rapor/index.html',
+  'assets/m-app-focus.css', 'assets/m-app-focus-erisim.js', 'assets/m-app-focus-kopru.js', 'assets/m-app-focus-veri.js'];
 // KA22 · denetçi #162 B6: rakamsız ders kimlikleri depoda (tools/kur/gizlilik-rakamsiz-kimlik.json, B1) → kırmızı örnek her kopyada koşar, atlama yok
 const sina = (...f) => spawnSync('python3', [join(K, 'tools/kur/gizlilik.py'), '--sina', ...f], { cwd: K, encoding: 'utf8' });
 

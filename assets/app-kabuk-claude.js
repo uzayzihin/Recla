@@ -159,7 +159,12 @@
     var b = d.querySelector(h); if (!b) return;
     history.replaceState(null, '', '/app'); b.click();
   }
+  /* eski uygulamadan kalan servis çalışanı: yeni sürüm (eski önbelleği silen) hemen insin; kayıt ve bildirim aboneliği korunur */
+  function swTazele() {
+    try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) navigator.serviceWorker.getRegistrations().then(function (l) { l.forEach(function (r) { r.update(); }); }, function () {}); } catch (e) {}
+  }
   function basla() {
+    swTazele();
     capaAc();
     if (O.oku()) { devam(); return; }
     if (kip() === 'ornek') ornekOnay();
