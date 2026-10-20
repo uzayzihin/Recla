@@ -58,12 +58,12 @@ import { yerlesimHesap, kameraUydur, bakis, paylar, fovSec } from './cekirdek.js
   // MONEY IN: sönük halka (ödeme kaynağı bağlı değil)
   const pz = ek({ x: D.para.x, y: 5, z: D.para.z - 2 }), pr2 = ek({ x: D.para.x + 3.3, y: 5, z: D.para.z - 2 });
   g.strokeStyle = 'rgba(200,90,58,.45)'; g.lineWidth = 2; g.beginPath(); g.ellipse(pz.x, pz.y, Math.abs(pr2.x - pz.x), Math.abs(pr2.x - pz.x) * 0.35, 0, 0, Math.PI * 2); g.stroke();
-  // durum ışıkları (uzaktan yakına): kurulu yeşil + hale · yarım amber · yok sönük
+  // durum ışıkları (uzaktan yakına): kurulu yeşil + hale · yarım amber · yok ve ölçülmedi sönük
   const isik = D.kalem.map((k) => ({ k, p: ek({ x: k.x, y: k.tepe + 0.24, z: k.z }) })).sort((a, b) => b.p.d - a.p.d);
   for (const { k, p } of isik) {
     if (p.d <= 0) continue;
     const r = Math.max(1.2, 70 / p.d);
-    if (k.durum !== 'YOK') {
+    if (k.durum === 'VAR' || k.durum === 'YARIM') {
       const hr = r * (k.durum === 'VAR' ? 5 : 3.5), a = k.durum === 'VAR' ? 0.55 : 0.35;
       const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, hr);
       const c = k.durum === 'VAR' ? '52,199,89' : '240,164,58';

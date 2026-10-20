@@ -108,11 +108,14 @@ test('EQ5-1 · ikinci /app yüzeyi yok: app/ altında yalnız kabuk + Focus; m/a
 //   · old/robots.html · old/robots/kadro: /robots kopyası, §EI3 · §EM3 ile PR #206 (EK 14) arşive + 308 taşıyor (çift taşıma çakışırdı)
 //   · robots/hareket/gun/*.json: geçmiş hareket günlüğü (log everything; kayıt değiştirilmez)
 export const RK_IZINLI = {
-  'robots/kadro/index.html': 'rol metni · karar bekliyor', 'robots/araclar-listesi/index.html': 'görev adları · karar bekliyor',
+  'robots/kadro/index.html': 'rol metni · karar bekliyor',
   '_dil/0847618a4c.js': '/robots/sss sözlüğü (kadro metni)', '_dil/0c44bf1207.js': '/robots sözlüğü', '_dil/3bc1b20cb4.js': '/robots/kadro sözlüğü',
   '_dil/4abf69d4db.js': '/robots/araclar sözlüğü', '_dil/6d26b224ab.js': '/robots/sistemler sözlüğü', '_dil/bca7a33fcb.js': '/robots/kayitlar sözlüğü',
-  'old/robots.html': '#206 EK 14 taşır', 'old/robots/kadro/index.html': '#206 EK 14 kapsamı',
-  'robots/hareket/gun/20260927.json': 'günlük', 'robots/hareket/gun/20260928.json': 'günlük',
+  'robots/hareket/gun/20260927.json': 'günlük',
+  // main #206 (/robots kamu süzgeci, EK 46): araclar-listesi ve 20260928 günlüğü artık süzülmüş kopyadan yayında (ham .vercelignore'da);
+  // old/robots* #206 ile _arsiv/old'a taşındı (listeden çıktı); kaynak izi sayfası · KİKS §FD (The Reader'ın kendi kavramı, ona ait anlatılır)
+  '_yayin/robots/araclar-listesi/index.htm': '/robots/araclar-listesi süzülmüş kopyası (#206)', '_yayin/robots/hareket/gun/20260928.json.kamu': 'günlüğün süzülmüş kopyası (#206)',
+  'kaynak-izi/index.html': '§FD · #206',
 };
 export function yayinDosyalari() {
   const dusen = new Set(execSync(`git -C "${KOK}" ls-files -ci --exclude-from="${path.join(KOK, '.vercelignore')}"`).toString().split('\n').filter(Boolean));
@@ -578,7 +581,7 @@ export function fgIz(y) {
 test('EK 43 · §FG1 altı değer EN\'de 0 · karşılık olmayan 144 alan düştü · iç ad listesi · rapor kalem kalem · TR katmanı değişmedi', async (t) => {
   const y = JSON.parse(oku('assets/app-hizmet.json')), rapor = JSON.parse(oku('tools/kur/app-hizmet-en-rapor.json'));
   assert.deepEqual(fgIz(y), []);
-  assert.equal(Object.keys(EN_KARAR).length, 144); assert.ok(FG1.every((r) => EN_KARAR[r + '.ad'] && EN_KARAR[r + '.kart.baslik']), 'FG1 kararda');
+  const tur = Object.values(EN_KARAR); assert.equal(tur.filter((x) => /^E/.test(x)).length, 144, 'soğuk okur kararı'); assert.equal(tur.filter((x) => x === 'K1').length, 13, 'kamu süzgeci eşleşmesi (EK 46)'); assert.ok(FG1.every((r) => EN_KARAR[r + '.ad'] && EN_KARAR[r + '.kart.baslik']), 'FG1 kararda');
   assert.equal(rapor.kalem.length, rapor.en_kipte_tr); assert.equal(enTrSay(y), rapor.en_kipte_tr);
   let r7; try { r7 = JSON.parse(execSync(`git -C "${KOK}" show 390968d2:assets/app-hizmet.json`, { maxBuffer: 1 << 26 }).toString()); } catch { gecmisYok(t); return; }
   const deger = FG1.map((r) => r7.robot_kartlari[r].ad_en);
@@ -595,6 +598,7 @@ test('EK 43 · §FG1 altı değer EN\'de 0 · karşılık olmayan 144 alan düş
   const yesil = Object.keys(y.robot_kartlari).find((k) => !EN_KARAR[k + '.ad'] && y.robot_kartlari[k].ad_en);
   assert.deepEqual(M((m) => { m.robot_kartlari[yesil].ad_en = 'Finds the decision maker'; }), []);
   // TR katmanı r7 ile birebir (yalnız İngilizce alanlar değişti)
-  const tr = (x) => Array.isArray(x) ? x.map(tr) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([k]) => !(k === 'en' || k === 'kart_en' || k.endsWith('_en'))).map(([k, v]) => [k, tr(v)])) : x;
+  // (EK 46: hizmetin boş kaynak_izi nesnesi kalktı; karşılaştırma dışı)
+  const tr = (x) => Array.isArray(x) ? x.map(tr) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([k]) => !(k === 'en' || k === 'kart_en' || k.endsWith('_en') || k === 'kaynak_izi')).map(([k, v]) => [k, tr(v)])) : x;
   assert.deepEqual(tr(y), tr(r7));
 });
