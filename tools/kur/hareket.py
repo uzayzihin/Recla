@@ -2602,7 +2602,7 @@ def sina():
     kok = pathlib.Path(tempfile.mkdtemp(prefix="hareket-sina-"))
     SIR = {"musteri": "Kırlangıç Nakliyat", "slug": "kirlangic", "eposta": "ali.veli@kirlangic-nakliyat.example",
            "jeton": "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8", "yol": "/Users/ali/Documents/$/gizli.txt",
-           "dal": "fiyat-kirlangic-ozel", "sha": "9f3c2a1b7e6d5c4b3a291807f6e5d4c3b2a19081", "telefon": "0532 111 22 33",
+           "dal": "fiyat-kirlangic-ozel", "sha": "9f3c2a1b7e6d5c4b3a291807f6e5d4c3b2a19081", "telefon": "0532 000 00 00",
            "akis": "Recla - Kırlangıç Özel Akış (ali.veli@kirlangic-nakliyat.example)", "gorev": "ÖZ-DENETİM Kırlangıç Nakliyat için"}
     try:
         R = kok / "Robotlar"
@@ -2633,7 +2633,7 @@ def sina():
         ns, ng = n8n_satirlari(akis_ad, cal, simdi.astimezone(dt.timezone.utc))
         # git kırmızısı: geçici depo, konu satırında müşteri adı + dal adı
         g = kok / "depo"; g.mkdir()
-        e = dict(os.environ, GIT_AUTHOR_NAME="a", GIT_AUTHOR_EMAIL="a@b.c", GIT_COMMITTER_NAME="a", GIT_COMMITTER_EMAIL="a@b.c",
+        e = dict(os.environ, GIT_AUTHOR_NAME="a", GIT_AUTHOR_EMAIL="a@b.example", GIT_COMMITTER_NAME="a", GIT_COMMITTER_EMAIL="a@b.example",
                  GIT_AUTHOR_DATE="2026-09-24T15:00:00+03:00", GIT_COMMITTER_DATE="2026-09-24T15:00:00+03:00")
         for a in (["init", "-q", "-b", "main"], ["commit", "-q", "--allow-empty", "-m", "ilk"],
                   ["checkout", "-q", "-b", SIR["dal"]], ["commit", "-q", "--allow-empty", "-m", SIR["musteri"] + " " + SIR["eposta"]],
@@ -2793,8 +2793,8 @@ KONUSMA_KIRMIZI = [   # (beklenen sebep, özet): her biri süzgeçte KALMALI; se
     ("kisi", "Genel müdür toplantıda onay verdi ve süreç başladı."),
     ("eposta", "Rapor ali.veli@kirlangic-nakliyat.example adresine iletildi."),
     ("eposta", "Başlıktaki @ işareti sayfadan kaldırıldı."),                # tek başına @: veritabanı CHECK'i reddeder
-    ("telefon", "Müşteri 0532 111 22 33 numarasından geri arandı."),
-    ("adres", "Sonuç https://ornek.com.tr/rapor sayfasında yayında."),
+    ("telefon", "Müşteri 0532 000 00 00 numarasından geri arandı."),
+    ("adres", "Sonuç https://ornek.example/rapor sayfasında yayında."),
     ("adres", "Ofis Atatürk Mahallesi Çiçek Sokak No: 5 adresine taşındı."),
     ("adres", "recla.app için yeni ölçüm fişi tamamlandı."),
     ("fiyat", "Pilot için aylık 600 dolar konuşuldu."),
@@ -2944,9 +2944,9 @@ def sina_ajan(kok):
     utc = lambda dk: (simdi - dt.timedelta(minutes=dk)).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     C = kok / "claude"
     M = kok / "musteriler"; M.mkdir()
-    (M / "supervise.md").write_text("# sahte\n| Şirket | Supervise (supervise.com.tr) |\n| Sahibi | Hanife Hanım |\n"
-                                    "| Onay | hanife@supervise.com.tr |\n", encoding="utf-8")
-    (M / "kirlangic.md").write_text("# sahte\n| Şirket | Kırlangıç Nakliyat (kirlangic-nakliyat.com.tr) |\n| Karar verici | Ali Bey |\n",
+    (M / "supervise.md").write_text("# sahte\n| Şirket | Supervise (supervise.example) |\n| Sahibi | Hanife Hanım |\n"
+                                    "| Onay | hanife@supervise.example |\n", encoding="utf-8")
+    (M / "kirlangic.md").write_text("# sahte\n| Şirket | Kırlangıç Nakliyat (kirlangic-nakliyat.example) |\n| Karar verici | Ali Bey |\n",
                                     encoding="utf-8")
     SIR = ("Hanife", "Nermin", "Kırlangıç", "Kirlangic", "Ali Bey", "/Users/ali", "gizli.txt", "hanife@", "sess-1", "sess-9",
            "proje-ana", "proje-kopya", "a1a1a1a1a1a1a1a1a", "a2a2a2a2a2a2a2a2a", "a4a4a4a4a4a4a4a4a")
@@ -3169,7 +3169,7 @@ def sina_sinif(kok):
         u(400, "Kırlangıç Nakliyat için mail at ali.veli@kirlangic-nakliyat.example, dosya " + YOL, "human"),
         u(399, "[Cross-session] Nermin Hanım'ın notu", "peer"),
         u(398, "<task-notification>ajan bitti</task-notification>", "task-notification"),
-        {"type": "attachment", "timestamp": utc(397), "uuid": "q1", "attachment": {"type": "queued_command", "prompt": "0532 111 22 33 ara",
+        {"type": "attachment", "timestamp": utc(397), "uuid": "q1", "attachment": {"type": "queued_command", "prompt": "0532 000 00 00 ara",
                                                                                    "commandMode": "prompt", "origin": {"kind": "human"}}},
         {"type": "attachment", "timestamp": utc(396), "uuid": "h1", "attachment": {"type": "hook_success", "hookEvent": "SessionStart"}},
         {"type": "attachment", "timestamp": utc(395), "uuid": "h2", "attachment": {"type": "hook_additional_context",
@@ -3253,7 +3253,7 @@ def sina_sinif(kok):
     dg = lambda s, x="": d.get(("dagitim", "-", G, s, x), 0)
     assert (dg("H5"), dg("H5", "uretim"), dg("H18"), dg("H4"), dg("H4", "onizleme"), dg("H12"), dsay["suruyor"]) == (3, 2, 2, 1, 1, 4, 1)
     gh = github_siniflari([{"createdAt": utc(100), "mergedAt": utc(50), "title": "Kırlangıç", "comments": {"nodes": [{"createdAt": utc(40),
-                                                                                                                     "body": "ali.veli@x.com"}]}},
+                                                                                                                     "body": "ali.veli@x.example"}]}},
                            {"createdAt": utc(100), "closedAt": utc(20)}, {"createdAt": utc(10), "comments": {"nodes": [{"createdAt": utc(9)}]}}],
                           [{"type": "PushEvent", "created_at": utc(5), "actor": "ali"}, {"type": "PushEvent", "created_at": utc(6)},
                            {"type": "CreateEvent", "created_at": utc(7), "payload": {"ref_type": "branch", "ref": SIR[6]}},
@@ -3291,7 +3291,7 @@ def sina_sinif(kok):
     assert {k[4]: v for k, v in kd.items()} == {"commit": 2, "dosya": 4, "eklenen": 40, "silinen": 3}, kd
     # S6 · --first-parent: dala main'in alınması birleşme sayılmaz
     g = kok / "depo-sinif"; g.mkdir()
-    e = dict(os.environ, GIT_AUTHOR_NAME="a", GIT_AUTHOR_EMAIL="a@b.c", GIT_COMMITTER_NAME="a", GIT_COMMITTER_EMAIL="a@b.c",
+    e = dict(os.environ, GIT_AUTHOR_NAME="a", GIT_AUTHOR_EMAIL="a@b.example", GIT_COMMITTER_NAME="a", GIT_COMMITTER_EMAIL="a@b.example",
              GIT_AUTHOR_DATE="2026-09-27T10:00:00+03:00", GIT_COMMITTER_DATE="2026-09-27T10:00:00+03:00")
     for x in (["init", "-q", "-b", "main"], ["commit", "-q", "--allow-empty", "-m", "ilk"], ["checkout", "-q", "-b", SIR[6]],
               ["commit", "-q", "--allow-empty", "-m", "dal işi"], ["checkout", "-q", "main"], ["commit", "-q", "--allow-empty", "-m", "ana işi"],
@@ -4089,8 +4089,8 @@ def sina_gun():
     sozluk = {"kirlangic": {"sirket": {"kirlangic", "nakliyat"}, "kisi": {"ayten"}}}
     kirmizi = [
         ("sir", {"hedef": "anahtar sk-ant-abc123DEF456 kasaya", "sonuc": "tamam"}),
-        ("eposta", {"hedef": "rapor ali.veli@kirlangic.com.tr adresine", "sonuc": "gitti"}),
-        ("telefon", {"hedef": "müşteriyi 0532 123 45 67 ile aradı", "sonuc": "açmadı"}),
+        ("eposta", {"hedef": "rapor ali.veli@kirlangic.example adresine", "sonuc": "gitti"}),
+        ("telefon", {"hedef": "müşteriyi 0532 000 00 00 ile aradı", "sonuc": "açmadı"}),
         ("musteri", {"hedef": "Kırlangıç Nakliyat teklifi", "sonuc": "hazır"}),
         ("kisi", {"hedef": "Ayten Hanım geri dönüş istedi", "sonuc": "bekliyor"}),
         ("kisi", {"hedef": "görüşme: Mehmet ile ön görüşme", "sonuc": "olumlu"}),
@@ -4176,7 +4176,7 @@ def sina_gun():
         paket["kaynak"]["defter"] = len(out)
         assert gun_kapisi(paket, sozluk)
         ok += 1
-        for alan, deger in (("h", "rapor ali@x.com"), ("o", "Ayten Hanım aradı"), ("r", "/Users/x"), ("t", "vercel"), ("h", "ders notu"),
+        for alan, deger in (("h", "rapor ali@x.example"), ("o", "Ayten Hanım aradı"), ("r", "/Users/x"), ("t", "vercel"), ("h", "ders notu"),
                             ("h", "head 2529350"), ("o", "main cedacdb"), ("h", "döküm 93266895"), ("o", "conductor eki")):
             kotu = copy.deepcopy(paket); kotu["satirlar"][0][alan] = deger
             try:
