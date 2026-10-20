@@ -502,7 +502,8 @@ test('EK 39 · §FE · İngilizce alanlar alan alan kapıdan: geçen değer kal�
   assert.deepEqual(enGosterimIz(oku('assets/magician-app.js')), []);
   // İngilizce katman geri geldi (toptan kaldırma yok): robotların çoğunun kart_en'i ve adı dolu
   const rk = Object.values(y.robot_kartlari);
-  assert.ok(rk.filter((r) => r.kart_en && Object.keys(r.kart_en).length).length >= 80 && rk.filter((r) => r.ad_en).length >= 70, 'İngilizce katman toptan kalkmış');
+  // (EK 43: karşılığı olmayan robot adları §FG ile düştü; eşik adda değil, kartta ve toplam İngilizce dizede)
+  assert.ok(rk.filter((r) => r.kart_en && Object.keys(r.kart_en).length).length >= 80 && enDegerler(y).length >= 3000, 'İngilizce katman toptan kalkmış');
   for (const r of rk) assert.ok(!r.alinti_en && !(r.kart_en || {}).alinti_en, 'alıntı alanı (§EL3)');
   // kırmızı (3): kapıdan geçen bir İngilizce değer düşerse EN kipte Türkçe sayısı rapordan büyür → RET
   const m = JSON.parse(JSON.stringify(y)); const r0 = Object.values(m.robot_kartlari).find((r) => r.ad_en); delete r0.ad_en;
@@ -538,4 +539,58 @@ test('EK 39 · kırmızı (1): git geçmişindeki ham *_en alıntıları (6+ kel
   for (const b of bolum) assert.ok((await kamuIz('See ' + b + ' here.', 'b')).some((x) => /parçası|kaynak başlığı/.test(x)), 'başlık bölümü yakalanmadı (' + kelime(b).length + ' kelime)');
   const kalan = Object.keys(r.kart_en).filter((k) => k !== 'is');
   assert.ok(kalan.every((k) => JSON.stringify(sr.kart_en[k]) === JSON.stringify(r.kart_en[k])), 'temiz İngilizce alanlar korunmadı');
+});
+
+// ── EK 43 · KİKS §FG (kuyruk #104): kapıdan geçen ama Türkçenin karşılığı olmayan EN değerler düşer. FG1: A021 akış etiketi · A019 marka ·
+// A024-A027 kaynak teknik terimleri. FG2: soğuk okur 1396 EN↔TR çiftinde 144 «karşılık değil» saydı (tools/kur/en-karsilik-karar.json,
+// yalnız yol); §ER3 iç ad listesi EN katmanda (tools/kur/en-ic-ad-ozet.json, özet). Değerler teste yazılmaz: r7 dosyasından (git) okunur.
+const EN_KARAR = JSON.parse(oku('tools/kur/en-karsilik-karar.json')).yol, EN_IC = JSON.parse(oku('tools/kur/en-ic-ad-ozet.json'));
+const FG1 = ['A019', 'A021', 'A024', 'A025', 'A026', 'A027'];
+const MARKA_EN = /(?<![a-z])(google|gmail|chatgpt|youtube|instagram|facebook|whatsapp|linkedin|excel|canva)(?![a-z])/i;
+function enDegerler(y) {
+  const l = []; const gez = (x, yol, en) => {
+    if (x && typeof x === 'object') { for (const [k, v] of Object.entries(x)) gez(v, yol + '.' + k, en || k === 'en' || k === 'kart_en' || k.endsWith('_en')); }
+    else if (typeof x === 'string' && en) l.push([yol, x]);
+  }; gez(y, '', false); return l;
+}
+const pencere = (w, n, S) => { for (let i = 0; i + n <= w.length; i++) if (S.has(ozet16(w.slice(i, i + n).join(' ')))) return true; return false; };
+export function fgIz(y) {
+  const s = [], R = y.robot_kartlari || {}, H = new Set(EN_IC.her_yerde), I = new Set(EN_IC.ic_ad);
+  for (const yol of Object.keys(EN_KARAR)) {   // karşılık olmayan alan EN'de yok
+    const m = /^([A-Z]\d+)\.(ad|para_alt_satir|evre_ad|kart\.(\w+)|yetenek\.(\w+))$/.exec(yol);
+    if (!m || !R[m[1]]) continue; const r = R[m[1]];
+    const v = m[3] ? (r.kart_en || {})[m[3]] : m[4] ? (((r.uretim || {}).yetenek || {})[m[4]] || {}).en : r[m[2] + '_en'];
+    if (v != null && v !== '') s.push(`karşılık olmayan EN alan duruyor: ${yol}`);
+  }
+  for (const [yol, t] of enDegerler(y)) {
+    const w = kelime(t);
+    if (EN_IC.her_yerde_kelime.some((n) => pencere(w, n, H))) s.push(`FG1 kaynak terimi EN'de: ${yol}`);
+    for (const p of t.match(/«[^»]*»/g) || []) if (EN_IC.ic_ad_kelime.some((n) => pencere(kelime(p), n, I))) s.push(`«…» atfında kaynak iç adı: ${yol}`);
+  }
+  for (const [rid, r] of Object.entries(R)) for (const v of [r.ad_en, (r.kart_en || {}).baslik])
+    if (typeof v === 'string' && MARKA_EN.test(v) && !MARKA_EN.test(`${r.ad} ${r.yeni_ad || ''} ${r.baslik || ''}`)) s.push(`kart yüzü EN adında marka: ${rid}`);
+  return s;
+}
+test('EK 43 · §FG1 altı değer EN\'de 0 · karşılık olmayan 144 alan düştü · iç ad listesi · rapor kalem kalem · TR katmanı değişmedi', async (t) => {
+  const y = JSON.parse(oku('assets/app-hizmet.json')), rapor = JSON.parse(oku('tools/kur/app-hizmet-en-rapor.json'));
+  assert.deepEqual(fgIz(y), []);
+  assert.equal(Object.keys(EN_KARAR).length, 144); assert.ok(FG1.every((r) => EN_KARAR[r + '.ad'] && EN_KARAR[r + '.kart.baslik']), 'FG1 kararda');
+  assert.equal(rapor.kalem.length, rapor.en_kipte_tr); assert.equal(enTrSay(y), rapor.en_kipte_tr);
+  let r7; try { r7 = JSON.parse(execSync(`git -C "${KOK}" show 390968d2:assets/app-hizmet.json`, { maxBuffer: 1 << 26 }).toString()); } catch { gecmisYok(t); return; }
+  const deger = FG1.map((r) => r7.robot_kartlari[r].ad_en);
+  assert.ok(deger.every(Boolean), 'r7 değerleri okunamadı');
+  const metin = oku('assets/app-hizmet.json').toLowerCase();
+  for (const v of deger) assert.ok(!metin.includes(v.toLowerCase()), 'FG1 değeri dosyada (uzunluk ' + v.length + ')');
+  // kırmızı: altı değer geri gelirse RET (ad · cümle içi · «…» atfı · marka)
+  const M = (f) => { const m = JSON.parse(JSON.stringify(y)); f(m); return fgIz(m); };
+  assert.ok(M((m) => { m.robot_kartlari.A021.ad_en = deger[1]; }).length >= 1, 'A021 adı');
+  assert.ok(M((m) => { m.robot_kartlari.A016.uretim.yetenek.sistemize.en = 'A ' + deger[2] + ' was built'; }).length >= 1, 'cümle içi FG1 terimi');
+  assert.ok(M((m) => { const r = Object.values(m.robot_kartlari).find((x) => x.kart_en); r.kart_en.yer_satiri = 'Leads · step of «' + deger[1] + '»'; }).length >= 1, '«…» atfı');
+  assert.ok(M((m) => { m.robot_kartlari.A019.ad_en = deger[0]; }).length >= 1, 'marka adı');
+  // yeşil: Türkçe adın anlamıyla yazılmış İngilizce ad kapıdan geçer (karar listesi dışındaki bir robotta)
+  const yesil = Object.keys(y.robot_kartlari).find((k) => !EN_KARAR[k + '.ad'] && y.robot_kartlari[k].ad_en);
+  assert.deepEqual(M((m) => { m.robot_kartlari[yesil].ad_en = 'Finds the decision maker'; }), []);
+  // TR katmanı r7 ile birebir (yalnız İngilizce alanlar değişti)
+  const tr = (x) => Array.isArray(x) ? x.map(tr) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([k]) => !(k === 'en' || k === 'kart_en' || k.endsWith('_en'))).map(([k, v]) => [k, tr(v)])) : x;
+  assert.deepEqual(tr(y), tr(r7));
 });
