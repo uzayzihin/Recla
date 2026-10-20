@@ -596,3 +596,22 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-onay-sohbet{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 16px;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--a-cizgi);font:400 15px/20px var(--a-sans);color:var(--a-metin)}
 .a-onay-sohbet span{font-size:13px;color:var(--a-ikincil)}
 .a-onay-sohbet .a-koyu-dugme{margin-left:0;height:40px}
+/* Ayarlar ve bağla (aşama 3): işletme kaydı · kanallar · bildirim · hesap */
+.a-ayar{display:flex;flex-direction:column;gap:10px;padding:4px 0 12px;text-align:left}
+.a-ayar-liste{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font:400 15px/20px var(--a-sans);color:var(--a-metin)}
+.a-ayar-liste dt{color:var(--a-ikincil)}
+.a-ayar-liste dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.a-ayar-yok{color:var(--a-ikincil)}
+.a-ayar-alan{display:flex;flex-direction:column;gap:4px}
+.a-ayar-et{font:400 13px/18px var(--a-sans);color:var(--a-ikincil)}
+.a-ayar-girdi{height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--a-cizgi);background:var(--a-zemin);font:400 16px/20px var(--a-sans);color:var(--a-metin)}
+.a-ayar .a-acik-dugme,.a-ayar .a-koyu-dugme{align-self:flex-start;margin-left:0;height:40px}
+.a-ayar-kanal{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--a-cizgi)}
+.a-ayar-kanal[data-kilit]{opacity:.65}
+.a-ayar-metin{display:flex;flex-direction:column;flex:1;min-width:0;font:400 15px/20px var(--a-sans)}
+.a-ayar-anahtar{position:relative;width:51px;height:31px;border-radius:16px;background:var(--a-alfa3);flex:none}
+.a-ayar-anahtar::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.a-ayar-anahtar[aria-checked="true"]{background:#34C759}
+.a-ayar-anahtar[aria-checked="true"]::after{transform:translateX(20px)}
+.a-ayar-yukselt{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--a-cizgi)}
+[data-ayar-baglanti]{padding:0 16px}

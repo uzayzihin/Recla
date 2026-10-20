@@ -21,7 +21,7 @@ import vm from 'node:vm';
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
 const KABUK = 'app/index.html', OTURUM = 'assets/app-oturum.js', VERI = 'assets/app-kabuk-veri.js', CLAUDE = 'assets/app-kabuk-claude.js';
-const BETIK = ['assets/magician-app.js', OTURUM, VERI, CLAUDE];
+const BETIK = ['assets/magician-app.js', OTURUM, VERI, CLAUDE, 'assets/app-kabuk-onay.js', 'assets/app-kabuk-ayarlar.js'];
 const PROXY = 'supabase/functions/claude-proxy/index.ts';
 const izli = () => execSync(`git -C "${KOK}" ls-files`, { maxBuffer: 1 << 26 }).toString().split('\n').filter(Boolean);
 
@@ -292,13 +292,13 @@ export function esIz(h, js) {
   for (const [b, rx] of yuva) if ((h.match(rx) || [])[1] !== BOS[b]) s.push(`${b} yuvası: ${(h.match(rx) || [])[1]}`);
   for (const [ekran, b] of [['raporlar', 'B3'], ['onay', 'B5'], ['musteriler', 'B6'], ['baglantilar', 'B7']]) {
     const i = h.indexOf(`data-ekran="${ekran}"`), blok = h.slice(i, h.indexOf('</section>', i));
-    if (!blok.includes(`<p class="a-kapi-not">${BOS[b]}</p>`)) s.push(`${b} yuvası (${ekran}) yok`);
+    if (!new RegExp(`<p class="a-kapi-not"(?: data-[a-z-]+)?>${BOS[b]}</p>`).test(blok)) s.push(`${b} yuvası (${ekran}) yok`);
   }
   if (!h.includes(`<p class="a-son-bos" data-sistem-bos>${BOS.B4}</p>`)) s.push('B4 yuvası (sistemler) yok');
   // ES1 · B9 · B10: işletmenin kendi kaydı Ayarlar içinde ayrı pencere; «İş ortağı» hiçbir çekmece/ekran/pencere adında yok (B9-X RET)
   const ayar = (h.match(/data-sayfa="uc"[\s\S]*?<\/div><\/div><\/div>/) || [''])[0];
   if (!ayar.includes(`data-kutu-ac="isletme-kaydi">${BOS.B9}</button>`)) s.push('B9 Ayarlar satırı yok');
-  if (!new RegExp(`data-kutu-pencere="isletme-kaydi"[^>]*aria-label="${BOS.B9}"[\\s\\S]*?<h2 class="a-orta-bas">${BOS.B9}</h2><p class="a-kapi-not">${BOS.B10}</p>`).test(h)) s.push('B10 yuvası yok');
+  if (!new RegExp(`data-kutu-pencere="isletme-kaydi"[^>]*aria-label="${BOS.B9}"[\\s\\S]*?<h2 class="a-orta-bas">${BOS.B9}</h2><p class="a-kapi-not"(?: data-[a-z-]+)?>${BOS.B10}</p>`).test(h)) s.push('B10 yuvası yok');
   if (/(?:aria-label|data-[a-z-]*ad)="İş ortağı"|>İş ortağı</.test(h)) s.push('B9-X «İş ortağı» ad');
   return s;
 }
