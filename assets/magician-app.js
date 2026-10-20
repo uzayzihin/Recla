@@ -363,7 +363,7 @@
     var et = el("span", "a-h-et"); et.appendChild(el("span", "a-h-kod", r.id)); et.appendChild(d.createTextNode(" · " + (iki ? r.tur_etiketi : (r.tur || "belirsiz")) + (r.insan ? " · İNSAN anı" : ""))); k.appendChild(et);
     k.appendChild(el("h2", "a-h-kart-ad", iki && !en() ? r.baslik : robotAdi(r))); k.appendChild(yaz(el("p", "a-h-kart-is"), r.is));
     var c = el("div", "a-h-alan a-h-canli"); c.appendChild(el("span", "a-h-et", "Canlı")); k.appendChild(c);
-    var yer = el("p"); if (iki) yer.textContent = r.yer_satiri; else { yer.appendChild(el("span", "a-evre-no", String(r.evre_sira + 1))); yer.appendChild(d.createTextNode([KAMPUS[r.hat], r.evre_ad, "Adım " + r.adim].filter(Boolean).join(" · "))); } c.appendChild(yer);   // iki katmanda ders başlığı yalnız Kaynak İzi'nde
+    var yer = el("p"); if (iki) yer.textContent = r.yer_satiri; else { yer.appendChild(el("span", "a-evre-no", String(r.evre_sira + 1))); yer.appendChild(d.createTextNode([KAMPUS[r.hat], evAd(r), "Adım " + r.adim].filter(Boolean).join(" · "))); } c.appendChild(yer);   // iki katmanda ders başlığı yalnız Kaynak İzi'nde
     canliSatirlar(c, true, true, u || null);   // tekrar denetimi X9: kartta boş durum cümlesi yok (üst ekran söylüyor)
     var rc = r.recla || {}, a = el("div", "a-h-alan"); a.appendChild(el("span", "a-h-et", "Recla'da bugün")); var p = el("p");
     if (u) {
