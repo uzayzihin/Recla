@@ -1,6 +1,5 @@
 (function () {
   "use strict";
-  // /sahne/cekirdek · Reader Core sahnesi. Beyin programının (sahne-beyin/sahne.js) biçim formülü, veri yükleyicisi ve
   // çizicileri aynen kullanılır (window.ReclaBeyin); bu dosya yalnız dış dünyayı, kamerayı, akışları, HUD'u ve kartı ekler.
   var B = window.ReclaBeyin;
   var $ = function (s) { return document.querySelector(s); };
@@ -17,7 +16,7 @@
     27: [0.62, 0.90, 0.69, 0.9],    // telefon
     28: [0.36, 0.62, 1.0, 0.6],    // soru / hüküm hattı
     29: [1, 0.77, 0.24, 0.8],       // Lockrule yolu, Depo
-    30: [0.90, 0.95, 1.0, 1.0],    // The Reader halkası
+    30: [0.90, 0.95, 1.0, 1.0],
     31: [1, 0.27, 0.23, 0.35]       // Kanca çarpma yolu
   };
 
@@ -63,7 +62,6 @@
     var t = [p[0] + 0.55, p[1] - 0.25, p[2] + 0.25]; TELEFON.push(t); kutuC(t, 0.17, 0.34, 0.03, C_ACIKY, 0.9);
     cz(t, p, C_ACIKY, 0.5); kesikC([p, [0.09, 0.05, 0]], C_YESIL, 0.45, 0.06, 0.05);
   });
-  // The Reader: Max'in önünde altın halka; Air solda
   var OKUR = [0, -0.72, 2.1]; halkaC(OKUR, 0.22, 72, "xy", C_BEYAZ, 0.9); halkaC(OKUR, 0.19, 60, "xy", C_ALTIN, 0.6);
   kesikC([OKUR, PARMAK], C_ALTIN, 0.5, 0.05, 0.04);
   var AIR = [-2.6, -1.2, 1.6]; kutuC(AIR, 1.7, 0.05, 1.2, C_MAX, 0.8); kutuC([-2.6, -0.6, 1.0], 1.7, 1.15, 0.03, C_MAX, 0.8);
@@ -130,18 +128,15 @@
       var r = tuval.getBoundingClientRect(); W = r.width; H = r.height;
       var w = Math.max(1, Math.round(W * dpr)), h = Math.max(1, Math.round(H * dpr));
       if (tuval.width !== w) tuval.width = w; if (tuval.height !== h) tuval.height = h;   // telefonda adres çubuğu oynayınca tuval boşuna silinmesin
-      if (tumde) tumEvren(true); uyan();   // ekran dönünce bütün evren yeniden sığar (kullanıcı yaklaşmadıysa)
+      if (tumde) tumEvren(true); uyan();
     }
     // lob renkleri
     var lob = new Float32Array(B.LOB_SAYISI * 4);
     S.loblar.forEach(function (l) { var i = B.sinifNo(l.h), c = B.RENK[l.h]; lob[i * 4] = c[0]; lob[i * 4 + 1] = c[1]; lob[i * 4 + 2] = c[2]; lob[i * 4 + 3] = 0.18; });
     Object.keys(LOB_EK).forEach(function (k) { var c = LOB_EK[k], o = k * 4; lob[o] = c[0]; lob[o + 1] = c[1]; lob[o + 2] = c[2]; lob[o + 3] = c[3]; });
     var isik = new Float32Array(4096 * 8), M = null;
-    // kamera: TEK görünüm, TÜM evren (kullanıcı 17 Eki: "tek sayfa tek görüntülenme tüm evren istiyorum") ve Fable'ın sahnesi
-    // (kullanıcı: "bozdun fable dan gelen detayli guzelligi"): açılış Fable'ın EVREN açısı (yaw 0.9 · pitch 0.3), uzaklık ekrana
     // sığdırılır; iki parmak (ya da tekerlek) parmağın altındaki parçaya yaklaştırır, tek parmak döndürür, dokunmak kartı açar;
     // "Tüm evren" düğmesi geri getirir. MERKEZ HER ZAMAN ÇEKİRDEK: açılışta ve "Tüm evren"de kamera çekirdeğe bakar ve onun
-    // etrafında döner (kullanıcı 17 Eki: "merkez çekirdek değil mi ki?" · "tamam bozma bir daha"); resmi ortalamak için kaydırılmaz.
     var CEK = S.CEKIRDEK.p;
     var yaw = 0.9, pitch = 0.3, uzak = 11.5, hedef = CEK.slice(), hYaw = yaw, hPitch = pitch, hUzak = uzak, hHedef = hedef.slice(), tumde = true;
     var giris = HAREKET_AZ ? 1 : 0, girisBas = performance.now();
@@ -215,10 +210,10 @@
     kutuS(KLAVYE, 1.9, 0.06, 0.72, KART.klavye);
     kutuS(AIR, 1.7, 0.05, 1.2, KART.air);
     kutuS([-2.6, -0.6, 1.0], 1.7, 1.15, 0.03, KART.air);
-    SEKILLER.push({ tip: "beyin" });   // beynin kendisi (Reader kartı); kapak ve gövde beynin arkasında/altında
+    SEKILLER.push({ tip: "beyin" });
     kutuS([0, -0.14, -1.12], 3.2, 2.0, 0.03, KART.ekran);
     kutuS(MAX, 3.2, 0.08, 2.2, KART.kopya);
-    var BEYIN_M = [0, 0.02, 0];   // beynin kendisi: dokununca Reader kartı (en son çare)
+    var BEYIN_M = [0, 0.02, 0];
     function hullIcinde(P, x, y, pay) { // dışbükey zarf (monoton zincir) + içinde mi (pay: kenardan tolerans, px)
       P = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
       function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
@@ -241,7 +236,6 @@
       if (pxu * 0.09 < 26) { if (dMerkez < 26) { kartAc(KART.cekirdek); return; } }
       else {
         var u = dMerkez / pxu;
-        // 0 · Reader Core Essence kristalleri: parmak tam üstündeyse önce onlar; yaklaşınca öndeki halka ya da çekirdek merkezi onları örtmesin
         var ei0 = -1, ed0 = Math.max(16, 0.009 * pxu); ESSENCE_P.forEach(function (p, i) { var e = ekranda(p); if (!e) return; var d = Math.hypot(e[0] - x, e[1] - y); if (d < ed0) { ed0 = d; ei0 = i; } });
         if (ei0 >= 0) { kartAc(KART.essence[ei0]); return; }
         // 1 · iç: altın çekirdek (üstünden geçen halkadan önce gelir; göz önce onu görür)
@@ -277,7 +271,6 @@
     }
     window.__sahneCekirdek.sec = sec; window.__sahneCekirdek.ekranda = function (p) { return ekranda(p); }; window.__sahneCekirdek.hedefler = hedefler;
 
-    // etkileşim (kullanıcı 17 Eki: "zoom yapip tiklayamiyorum"): bütün parmak hareketleri sahnenin (touch-action:none)
     //   tek parmak = döndür · iki parmak = parmakların altındaki parçaya yaklaş / uzaklaş + sahneyi taşı · dokun = kart
     //   fare: sürükle = döndür · tekerlek, ctrl+tekerlek (dokunmatik yüzey sıkıştırma) ve çift tık = imlecin altına yaklaş
     function eksen() {   // şu anki kameranın sağ (s) ve üst (u) yönü, hedef düzleminde yarım genişlik (tw) ve yükseklik (th)
@@ -289,7 +282,6 @@
     function ekranNoktasi(x, y, E) { var r = tuval.getBoundingClientRect(), nx = (x - r.left) / Math.max(1, W) * 2 - 1, ny = 1 - (y - r.top) / Math.max(1, H) * 2; return [0, 1, 2].map(function (k) { return hedef[k] + E.s[k] * nx * E.tw + E.u[k] * ny * E.th; }); }
     // yaklaşma çapası: parmağa EKRANDA en yakın gerçek parça (çekirdek, kristaller, halkalar, yollar, probotlar, kutuların ortası).
     // Kamera çapaya doğru gider, onu hiç geçmez; çapa ekranda yerinde kalır. Beyin kabuğu ve kutu yüzeyleri çapa değil
-    // (17 Eki: çekirdeğe giderken kamera beynin kabuğuna takılıyordu, "yeterince zoom bile olmuyor"). Parça yoksa hedef düzlemi.
     var CAPA_NOKTA = [CEK, MODUL_AI].concat(ESSENCE_P);
     HALKALAR.forEach(function (h) { for (var i = 0; i < h.pts.length; i += 4) CAPA_NOKTA.push(h.pts[i]); });
     SEKILLER.forEach(function (sk) { if (sk.tip === "egri") sk.pts.forEach(function (p) { CAPA_NOKTA.push(p); }); });
@@ -393,7 +385,6 @@
       else for (var mb = 0; mb < 24; mb++) { var mbb = mb / 24 * Math.PI * 2; koy(Math.cos(mbb) * 0.09, 0.05 + Math.sin(mbb) * 0.09, 0, 4, 1, 0.77, 0.24, 0.22); }
       // düğüm haleleri
       S.dugumler.forEach(function (d) { var c = d.lider ? [0.9, 0.95, 1] : B.YESIL; koy(d.p[0], d.p[1], d.p[2], d.lider ? 26 : 16, c[0], c[1], c[2], 0.35); });
-      // Depo, parmak izi, The Reader ışıltıları
       koy(DEPO[0], DEPO[1], DEPO[2], 60, 1, 0.77, 0.24, 0.35); koy(PARMAK[0], PARMAK[1], PARMAK[2], 22, 1, 0.77, 0.24, 0.6); koy(OKUR[0], OKUR[1], OKUR[2], 40, 0.95, 0.97, 1, 0.3);
       // akış: her zaman (hareket azaltma açıksa yok)
       if (!HAREKET_AZ) { akisUret(dt); is = true; }

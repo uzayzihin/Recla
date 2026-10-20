@@ -1,7 +1,6 @@
 (function () {
   "use strict";
   // /sahne/cekirdek kartları: her parçanın Pokémon kartı gibi görseli, türü, güç sayısı, yaptıkları, yapamadıkları, Kaynak İzi, bugünü, nihai formu.
-  // Probot görseli tek logo dosyasıdır (/icon.svg); elle robot çizimi yok (The Reader 3 Eki: "Recla bir ve tek tane her zaman her yerde aynı şey").
   var ALTIN = "#ffc53d", KAPI = "#ffd180", MAVI = "#5c9eff", ACIK = "#9cc4ff", YESIL = "#34c759", KIRMIZI = "#ff453a", BEYAZ = "#f2f4f8", GRI = "#6b7a94";
   function svg(ic) { return '<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + ic + '</svg>'; }
   function parlak(cx, cy, r, renk, op) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + renk + '" opacity="' + (op || 0.18) + '"/>'; }
