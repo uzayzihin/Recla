@@ -169,12 +169,24 @@
     K.mesajlar(id).then(function (l) { l.forEach(function (x) { if (x.kim === 's') balon(m, x.metin); else cevap(m).textContent = x.metin; }); });
   }, true);
 
+  /* karşılama (aşama 4): ilk girişte arama için gereken üç alandan biri eksikse sohbet ekranında; kayıttan sonra ilk arama komutu
+     yazma kutusuna kurulur, gönderilmez */
+  function karsilamaBak(v) {
+    var Y = window.RC_KABUK_KARSILAMA; if (!Y || !Y.gerekli(v)) return;
+    ekran('sohbet'); var m = mesajKutusu(true); if (!m) return;
+    Y.Karsilama(m, v, { K: K, uid: v.oturum.uid, bitti: function (komut) {
+      ekran('yeni'); var y = d.querySelector('[data-ekran="yeni"] [data-yazi]'); if (!y) return;
+      y.value = komut; y.dispatchEvent(new Event('input', { bubbles: true })); try { y.focus({ preventScroll: true }); } catch (e) {}
+      K.yukle().then(function (x) { if (x && x.owner) ciz(x); });
+    } });
+  }
+
   /* ── açılış ── */
   function devam() {
     GERCEK = true; k.removeAttribute('data-oturum'); k.setAttribute('data-kayit', 'okunuyor');
     var don = O.donus(); if (don) { location.replace(don); return; }
     if (location.hash === '#giris') history.replaceState(null, '', '/app');
-    K.yukle().then(function (v) { k.setAttribute('data-kayit', v && v.owner ? 'var' : 'yok'); if (v && v.owner) ciz(v); },
+    K.yukle().then(function (v) { k.setAttribute('data-kayit', v && v.owner ? 'var' : 'yok'); if (v && v.owner) { ciz(v); karsilamaBak(v); } },
       function (h) { k.setAttribute('data-kayit', 'yok'); console.warn('[kabuk] kayıt okunamadı: ' + (h && h.message || h)); });
   }
   /* eski adreslerin yönlendirme çapası (/app#sistemler · /app#ayarlar) ilgili ekranı açar */
