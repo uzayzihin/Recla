@@ -121,7 +121,7 @@
     [].forEach.call(d.querySelectorAll("[data-olay-gorunce]"), function (x) { io.observe(x); });
   }
 
-  /* ── /m/app adımları: ekran · google · form (göründü) · gonderildi (bu açılışta formdan alındıya geçiş) · projeler · basla_uyeye ── */
+  /* ── /app adımları: ekran · google · form (göründü) · gonderildi (bu açılışta formdan alındıya geçiş) · projeler · basla_uyeye ── */
   function giris() { return /[?&]teshis=1(&|$)/.test(location.search) ? "site" : "app"; }
   function acik(el) { return !!el && !el.closest("[hidden]"); }
   function appOlc() {

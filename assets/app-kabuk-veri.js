@@ -39,12 +39,26 @@
     return { id: m.id, kim: kim, zaman: onceZaman(m.created_at), tur: 'gelen', metin: m.content || '', okundu: !!m.read_at, oneri: '', eylem: null, lead: m.lead_id };
   }
 
+  /* İlk giriş: işletme kaydı yoksa eski uygulamanın ilk girişteki kaydıyla aynı alanlar açılır (ad e-postanın yerel parçasından; ICP boş, Recla sorar).
+     Ana sayfada yazılan ilk iş cümlesi (recla.ilk_is) (24 saat) varsa paket özeti olur; okunduktan sonra silinir. */
+  function ilkIs() {
+    try { var o = JSON.parse(localStorage.getItem('recla.ilk_is') || 'null'); if (!o || !o.t || Date.now() - (o.at || 0) > 864e5) return ''; return String(o.t); } catch (e) { return ''; }
+  }
+  function isletmeAc(oturum) {
+    var yerel = String(oturum.eposta || '').split('@')[0];
+    var ad = yerel ? yerel.charAt(0).toLocaleUpperCase('tr-TR') + yerel.slice(1).toLocaleLowerCase('tr-TR') : 'İşletme';
+    var seed = { auth_user_id: oturum.uid, business_name: ad, city: null, icp: '', package_summary: ilkIs() || null, tone: 'samimi-profesyonel', language: 'tr',
+      meta: { funnel: { signed_up_at: new Date().toISOString() } } };
+    return O.iste('owners', seed).then(function () { try { localStorage.removeItem('recla.ilk_is'); } catch (e) {} });
+  }
+
   function yukle() {
     var oturum = O && O.oku();
     if (!oturum) return Promise.resolve(null);
     var hatalar = [];
     return O.iste('owners?select=id,business_name,city,icp,package_summary,brand_color&auth_user_id=eq.' + oturum.uid).then(function (r) {
       var o = r && r[0];
+      if (!o && !yukle.acildi) { yukle.acildi = true; return isletmeAc(oturum).then(yukle, function (h) { log('işletme kaydı', h); return { oturum: oturum, owner: null, kisi: ilkAd(null, oturum), hatalar: hatalar.concat('isletme') }; }); }
       if (!o) return { oturum: oturum, owner: null, kisi: ilkAd(null, oturum), hatalar: hatalar };
       var bugun = new Date(); bugun.setHours(0, 0, 0, 0); var b = bugun.toISOString();
       return Promise.all([
@@ -131,5 +145,47 @@
     BB.forEach(function (el) { ciz(el, son); });
   }
 
-  window.RC_KABUK = { beyin: beyin, yukle: yukle, mesajlar: mesajlar, karar: karar, adayGuncelle: adayGuncelle, LEAD_DURUM: LEAD_DURUM, DURUM_LEAD: DURUM_LEAD };
+  /* Aşama 1: kabuk sohbeti eski uygulamanın kullandığı sohbet ucuna bağlanır (aynı uç, jeton, gövde ve akış; yeni uç yok). Gövdede yalnız metin ve
+     sohbet kimliği (kişisel veri dış isteğe yazılmaz). Gönderim ve onay uçları bu katmandan çağrılmaz; dış ileti yalnız onay ekranındaki dokunuşla gider.
+     Olaylar: sohbet kimliği, metin parçası, araç başladı/bitti, hata, bitti. */
+  var SOHBET_OLAY = { session_ready: 'oturum', text: 'metin', tool_use_start: 'arac', tool_result: 'arac_bitti', error: 'hata', cap_hit: 'sinir', done: 'bitti' };
+  function sohbetOlay(blok, olay) {
+    var tur = '', veri = '';
+    blok.split('\n').forEach(function (s) { if (s.indexOf('event: ') === 0) tur = s.slice(7).trim(); else if (s.indexOf('data: ') === 0) veri += s.slice(6); });
+    var t = SOHBET_OLAY[tur]; if (!t) return;
+    var d = {}; try { d = veri ? JSON.parse(veri) : {}; } catch (e) { d = {}; }
+    if (t === 'oturum') { if (d.session_id) olay({ tur: t, id: d.session_id }); }
+    else if (t === 'metin') { if (d.delta) olay({ tur: t, parca: String(d.delta) }); }
+    else if (t === 'arac') olay({ tur: t, id: d.id, ad: d.name });
+    else if (t === 'arac_bitti') olay({ tur: t, id: d.id, hata: !!d.is_error });
+    else if (t === 'hata') olay({ tur: t, mesaj: String(d.message || d.error || tur) });
+    else if (t === 'sinir') olay(d.message_user ? { tur: t, mesaj: String(d.message_user) } : { tur: 'hata', mesaj: String(d.message || d.error || tur) });
+    else olay({ tur: t });
+  }
+  function sohbet(metin, oturumId, olay, kesKaydet) {
+    var o = O && O.oku(); if (!o) return Promise.reject(new Error('oturum yok'));
+    var ac = typeof AbortController === 'function' ? new AbortController() : null;
+    if (ac && kesKaydet) kesKaydet(function () { ac.abort(); });
+    var govde = { content: String(metin) }; if (oturumId) govde.session_id = oturumId;
+    return fetch(O.URL + '/functions/v1/claude-proxy/chat', {
+      method: 'POST', signal: ac ? ac.signal : undefined, body: JSON.stringify(govde),
+      headers: { Authorization: 'Bearer ' + o.token, apikey: O.ANON, 'Content-Type': 'application/json', Accept: 'text/event-stream' }
+    }).then(function (r) {
+      var yeni = r.headers && r.headers.get && r.headers.get('x-recla-session-id'); if (yeni) olay({ tur: 'oturum', id: yeni });
+      if (!r.ok) return r.text().then(function (t) { var m = t, j = null; try { j = JSON.parse(t); m = j.message || j.error || t; } catch (e) {} if (j && j.message_user) olay({ tur: 'sinir', mesaj: String(j.message_user) }); else olay({ tur: 'hata', mesaj: 'HTTP ' + r.status + ' · ' + String(m).slice(0, 200) }); });
+      if (!r.body || !r.body.getReader) { olay({ tur: 'hata', mesaj: 'akış yok' }); return; }
+      var ok = r.body.getReader(), dec = new TextDecoder(), tampon = '';
+      function adim() {
+        return ok.read().then(function (x) {
+          if (x.done) { if (tampon.trim()) sohbetOlay(tampon, olay); return; }
+          tampon += dec.decode(x.value, { stream: true });
+          var b = tampon.split('\n\n'); tampon = b.pop() || ''; b.forEach(function (k) { if (k.trim()) sohbetOlay(k, olay); });
+          return adim();
+        });
+      }
+      return adim();
+    });
+  }
+
+  window.RC_KABUK = { beyin: beyin, yukle: yukle, mesajlar: mesajlar, karar: karar, adayGuncelle: adayGuncelle, sohbet: sohbet, LEAD_DURUM: LEAD_DURUM, DURUM_LEAD: DURUM_LEAD };
 })();

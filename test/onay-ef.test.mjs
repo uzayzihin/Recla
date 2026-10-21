@@ -373,8 +373,10 @@ test("elleGonderimKapisi · metinMuhru: varsayılan RET, mühür UTF-8 sha256", 
   assert.deepEqual(OK.elleGonderimKapisi({ eylem: "gonder", muhur: m }, m), { gecer: true, durum: 200, sebep: "gecti" });
 });
 
-test("§EK · lead ekranı (/app/uygulama) gönderirken açık eylem + metnin mührünü yollar; ekran mührü sunucununkiyle aynı", async () => {
-  const app = readFileSync(new URL("../app/uygulama/index.html", import.meta.url), "utf8");
+// KİKS §EQ (#220): /app/uygulama yayından arşive taşındı (308 → /app); yeni kabukta elle gönderim yok (gönderim yalnız onay ekranındaki
+// dokunuş, #222). Bu test arşivdeki eski istemcinin mühür eşliğini sınamaya devam eder (sunucu §EK kapısının başvuru istemcisi).
+test("§EK · lead ekranı (arşivdeki /app/uygulama) gönderirken açık eylem + metnin mührünü yollar; ekran mührü sunucununkiyle aynı", async () => {
+  const app = readFileSync(new URL("../_arsiv/app-20261019/uygulama/index.html", import.meta.url), "utf8");
   const i = app.indexOf("body.querySelector('[data-manual-send]')?.addEventListener('click'");
   assert.ok(i > 0, "elle gönderim düğmesi bulunamadı");
   const tik = app.slice(i, app.indexOf("eylem: 'gonder'", i) + 200);

@@ -1,4 +1,5 @@
-// Onay sistemi (0095) · SW push/notificationclick + /api/push-anahtar + /app onay sayfası + vercel.json.
+// Onay sistemi (0095) · SW push/notificationclick + /api/push-anahtar + vercel.json. Eski ikinci kabuğun (app/uygulama) onay modülü
+// testleri arşivde (test/_arsiv/bildirim-uclar-eski-uygulama); /app kabuğunda onay dokunuşu sonraki aşamada (KİKS §EO aşama planı).
 // Koşum: node --test test/bildirim-uclar.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,8 +12,6 @@ import path from 'node:path';
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (y) => fs.readFileSync(path.join(KOK, y), 'utf8');
 const SW = oku('sw.js');
-// tek tam (4 Eki): canlı uygulama tek prototipte /app/uygulama'da (app/uygulama/index.html); /app prototip
-const APP = oku('app/uygulama/index.html');
 const VERCEL = JSON.parse(oku('vercel.json'));
 const require = createRequire(import.meta.url);
 
@@ -121,66 +120,8 @@ test('kırmızı: anahtar yok / biçimsiz / özel anahtar biçiminde → 500 con
   assert.equal(cagir('POST', ORNEK_ACIK).kod, 405);
 });
 
-// ---------- /app ----------
-test('app: onay sayfası karar RPC\'sine ekranda gösterilen mührü yollar; izin yalnız düğmeyle', () => {
-  const bas = APP.indexOf('<script id="rc-onay-js">');
-  assert.ok(bas > 0, 'onay modülü yok');
-  const blok = APP.slice(bas, APP.indexOf('</script>', bas));
-  assert.match(blok, /sb\.rpc\('onay_karar', \{ p_id: r\.id, p_karar: karar, p_muhur: r\.content_hash \}\)/);
-  assert.match(blok, /userVisibleOnly: true/);
-  // requestPermission yalnız aboneOl içinde; aboneOl yalnız düğme tıklamasında çağrılır.
-  assert.equal((blok.match(/requestPermission\(/g) || []).length, 1);
-  assert.equal((blok.match(/aboneOl\(/g) || []).length, 2, 'tanım + tek çağrı');
-  assert.match(blok, /addEventListener\('click', async \(ev\) => \{[\s\S]{0,200}aboneOl\(durumEl\)/);
-  // metin kaçışsız basılmaz
-  assert.ok(!/\$\{p\.metin\}|\$\{r\.summary\}|\$\{a\}<\/li>/.test(blok), 'kaçışsız alan');
-  // SW güncelleme dinleyicisi tek kalır (sw-yenileme kapısı)
-  assert.equal((APP.match(/navigator\.serviceWorker\.addEventListener\('message'/g) || []).length, 1);
-});
-
-test('app: ayarlar kartı kancası ve derin yol biçimi', () => {
-  assert.match(APP, /rcBildirimAyarKarti\(/);
-  const m = /const ONAY_YOLU = (\/.*\/i);/.exec(APP);
-  assert.ok(m);
-  const re = eval(m[1]);
-  assert.ok(re.test(`/app/onay/${ID}`));
-  for (const kotu of [`/onay/${ID}`, `/app/onay/${ID}/x`, '/app/onay/1', `/app/onay/${ID}?`.replace('?', '%3F')]) assert.ok(!re.test(kotu), kotu);
-});
-
-test('vercel: /app/onay/:id → canlı uygulama (tek tam: /app/uygulama)', () => {
+test('vercel: /app/onay/:id → tek /app kabuğu (KİKS §EO; ikinci kabuk yok)', () => {
   const r = VERCEL.rewrites.find((x) => x.source === '/app/onay/:id');
   assert.ok(r, 'rewrite yok');
-  assert.equal(r.destination, '/app/uygulama');
-});
-
-// ---------- /app · onay sistemi (0095) ----------
-const MODUL = (() => { const b = APP.indexOf('<script id="rc-onay-js">'); return APP.slice(b, APP.indexOf('</script>', b)); })();
-
-test('app: Onay ekranı iki bölüm (dış işler · mesaj partileri); menü adı Onay (S4)', () => {
-  assert.match(MODUL, /Recla'nın dış işleri/);
-  assert.match(MODUL, /Mesaj partileri/);
-  assert.match(MODUL, /\.from\('approvals'\)[\s\S]{0,200}\.like\('subject_type', 'dis_eylem:%'\)/);
-  const f = APP.slice(APP.indexOf('async function showApprovalsSheet(){'), APP.indexOf('async function showApprovalsSheet(){') + 2000);
-  assert.match(f, /window\.rcOnayIkiBolum\(sheet\.querySelector\("\.rc-ds__body"\)\)/, 'parti ekranı ikinci bölüme çizilmiyor');
-  assert.match(f, /\.eq\("status", "awaiting_approval"\)/, 'parti bölümü batches okumuyor');
-  assert.match(APP, /<\/svg>Onay<span class="v2-rozet" data-v2-onay-sayi/);
-});
-
-test('app: tek onay ayarı sunucuda; tarayıcı kopyaları kaldırıldı', () => {
-  assert.match(MODUL, /sb\.rpc\('onay_ayari_oku'\)/);
-  assert.match(MODUL, /sb\.rpc\('onay_ayari_yaz', \{ p_kip: i\.value \}\)/);
-  for (const k of ['her_eylem', 'kritik', 'kural']) assert.ok(MODUL.includes(`['${k}',`), k);
-  assert.match(MODUL, /Dışarıya giden her iş her kipte sorulur/);
-  const ayar = APP.slice(APP.indexOf('async function showSettingsSheet(){'), APP.indexOf('async function showSettingsSheet(){') + 40000);
-  assert.match(ayar, /rcOnayAyarKarti\?\.\(body\.querySelector\('\[data-onay-ayar\]'\)\)/);
-  // kırmızı: sunucuda okuyan kodu olmayan iki eski anahtar geri gelmez
-  assert.ok(!/auto_approve_cap_tl\s*:/.test(APP), 'auto_approve_cap_tl yazımı');
-  assert.ok(!/data-f="auto_cap"/.test(APP), 'otomatik onay tavanı kutusu');
-  assert.ok(!/toggleRow\("✓", lang\.set\.queue/.test(APP), 'localStorage onay kuyruğu anahtarı');
-});
-
-test('app: göç canlıda yoksa örnek veri yok, "kurulmadı" yazılır', () => {
-  assert.match(MODUL, /const kurulmamis = \(e\) =>/);
-  assert.match(MODUL, /göç 0095 bekliyor/);
-  assert.ok(!/ornek|örnek satır|demo/i.test(MODUL.replace('Burada örnek veri gösterilmez', '')), 'örnek veri');
+  assert.equal(r.destination, '/app');   // cleanUrls: .html hedefli yeniden yazma önizlemede 404 verdi (20 Eki ölçüm)
 });

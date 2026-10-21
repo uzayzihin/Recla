@@ -9,7 +9,7 @@
 //   (a) kosullar.html · kvkk.html: görünür metin (<script> ve <style> silinir).
 //   (b) yatirimci.html: görünür metin + TR sözlüğü (`var TR={…}` betikten çıkarılır, JSON olarak çözülür, her değer ayrı).
 //       EN sözlüğü eşitliğe girmez: EN çeviridir.
-//   (c) app/index.html: kaynak olduğu gibi (cümlelerin ikisi betikteki şablon dizgisinde, biri düz HTML'de).
+//   (c) app/index.html + assets/magician-app.js: kaynak olduğu gibi (tek /app kabuğu; bugün ödeme cümlesi taşımaz, en az 0).
 // Aday: "çevrim içi ödeme" gövdesini taşıyan cümle. Arama katlanmış uzayda (rcTrKatla eşdeğeri), `\b` yok (Recla/CLAUDE.md
 // §1 · §2). Cümle sınırı nokta, soru, ünlem ve HTML etiketi; (c)'de ters tırnak ve çift tırnak da. Noktalı virgül ve tek tırnak
 // sınır değil (tek cümlede iki noktalı virgül var; "Recla'ya" Türkçe kesme). Eşitlik katlamasız: tek harf farkı da düşer.
@@ -22,14 +22,15 @@ import path from 'node:path';
 import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
 
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DOSYA = ['kosullar.html', 'kvkk.html', 'yatirimci.html', 'app/uygulama/index.html'];
+const DOSYA = ['kosullar.html', 'kvkk.html', 'yatirimci.html', 'app/index.html', 'assets/magician-app.js'];
 const KAYNAK_BIRIM = 'kosullar.html · görünür metin';
 const EN_AZ = {
   'kosullar.html · görünür metin': 1,
   'kvkk.html · görünür metin': 1,
   'yatirimci.html · görünür metin': 1,
   'yatirimci.html · TR sözlüğü': 1,
-  'app/index.html · kaynak': 3,          // 4.12 showUpgradeSheet notu · 4.16 yükseltme talebi penceresi · 4.20 Faturalama sayfası
+  // KİKS §EO: tek /app kabuğu ödeme cümlesi taşımaz (eski ikinci kabuğun 4.12 · 4.16 · 4.20 pencereleri arşivde); yazılırsa eşit olmalı
+  'app/index.html · kaynak': 0,
 };
 
 // app/index.html rcTrKatla ile aynı: aksan silinir, İ · I · ı · i hepsi i.
@@ -76,7 +77,7 @@ function birimler(d) {
     { ad: 'yatirimci.html · görünür metin', metinler: [['', gorunur(d['yatirimci.html'])]], sinir: SINIR },
     { ad: 'yatirimci.html · TR sözlüğü', metinler: tr ? Object.entries(tr).map(([k, v]) => [k, String(v)]) : [], sinir: SINIR,
       hata: tr ? null : '`var TR=` sözlüğü bulunamadı ya da JSON olarak çözülemedi' },
-    { ad: 'app/index.html · kaynak', metinler: [['', d['app/uygulama/index.html']]], sinir: SINIR_KAYNAK },
+    { ad: 'app/index.html · kaynak', metinler: [['', d['app/index.html']], ['', d['assets/magician-app.js']]], sinir: SINIR_KAYNAK },
   ];
 }
 
@@ -113,14 +114,16 @@ test('yeşil: basılı sayfalar ve /app kaynağı kosullar.html\'deki ödeme cü
   assert.deepEqual(denetle(TEMIZ), []);
 });
 
-test('kırmızı 1: /app 4.16 penceresinde tek sözcük farkı ("alınmaz" → "istenmez") dosya adıyla düşer', () => {
+test('kırmızı 1: /app kabuğuna kaynaktan tek sözcük farklı ödeme cümlesi yazılırsa dosya adıyla düşer; aynısı geçer', () => {
   const d = kopya();
-  const once = d['app/uygulama/index.html'];
-  d['app/uygulama/index.html'] = once.replace(/(rc-upreq__lede">[^<]*?)alınmaz/, '$1istenmez');
-  assert.notEqual(d['app/uygulama/index.html'], once, 'kırmızı kurulamadı: 4.16 cümlesi bulunamadı');
+  const c = kaynakCumle();
+  assert.ok(c && c.includes('alınmaz'), 'kırmızı kurulamadı: kaynak cümlede "alınmaz" yok');
+  d['app/index.html'] = TEMIZ['app/index.html'].replace('</body>', `<p>${c.replace('alınmaz', 'istenmez')}.</p></body>`);
   const s = denetle(d);
   assert.equal(s.length, 1, s.join('\n'));
   assert.ok(s[0].startsWith('app/index.html · kaynak: ') && s[0].includes('istenmez'), s.join('\n'));
+  d['app/index.html'] = TEMIZ['app/index.html'].replace('</body>', `<p>${c}.</p></body>`);
+  assert.deepEqual(denetle(d), []);
 });
 
 // Anahtar basımla kayar (b13d4d3'te k162, #54 dört satırı kaldırınca k150): elle yazılmaz, cümleden bulunur.

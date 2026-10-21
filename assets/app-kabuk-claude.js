@@ -1,0 +1,151 @@
+/* /app kabuğu (KİKS §EO · §EQ): claude.ai anatomili kabuk (magician-app.js) gerçek kayda ve sohbet ucuna bağlanır.
+   Girişsiz (§EB): kabuk vitrin metinleriyle açılır, sahte veri yok; her eylem (yazma · Google ile devam) girişi açar.
+   Girişli: Aktif İşler = sohbetlerin · Onay = onay bekleyenler · Müşteriler = müşteri kayıtların · Raporlar = sayıların; yazma kutusu
+   claude-proxy /chat ucuna gider (§EH aşama 1, hazır cevap yok). Onay dokunuşu · ayarlar/bağla · karşılama sonraki aşamalarda. */
+(function () {
+  'use strict';
+  var d = document, k = d.documentElement, O = window.RC_OTURUM, K = window.RC_KABUK;
+  var GERCEK = false, oturumId = null, kes = null, son = null;
+  var kip = function () { return k.getAttribute('data-oturum'); };
+  function el(t, c, m) { var e = d.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; }
+
+  /* ekran: magician-app.js'in git() davranışı (çekmece kapanır, tek ekran görünür) */
+  function ekran(ad) {
+    [].forEach.call(d.querySelectorAll('[data-ekran]'), function (e) { e.hidden = e.getAttribute('data-ekran') !== ad; });
+    var c = d.querySelector('[data-cekmece]'); if (c) c.classList.remove('a-acik');
+    var x = d.querySelector('[data-cekmece-x]'); if (x) x.hidden = true;
+  }
+
+  /* giriş: "Google ile devam et" ve örnek kipteki yazma kutusu */
+  d.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.a-kapi-dugme[href="/app"]'); if (!t) return;
+    e.preventDefault(); O.girisAc();
+  }, true);
+  d.addEventListener('submit', function (e) {
+    if (!e.target.matches || !e.target.matches('[data-kutu]')) return;
+    if (!GERCEK) { e.preventDefault(); e.stopImmediatePropagation(); O.girisAc(); return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    var y = e.target.querySelector('[data-yazi]'); var v = ((y && y.value) || '').trim(); if (!v) return;
+    y.value = ''; y.dispatchEvent(new Event('input', { bubbles: true }));
+    sor(v, e.target.closest('[data-ekran="sohbet"]') ? 'devam' : 'yeni');
+  }, true);
+
+  /* ── girişli çizim ── */
+  var DURUM = { yeni: 'Yeni', kuyruk: 'Yeni', ulasildi: 'yazıldı', cevap: 'cevap geldi', gorusuyor: 'görüşme', randevu: 'görüşme', kazanildi: 'kazanıldı' };
+  var KANAL = { posta: 'E-posta', wa: 'WhatsApp', site: 'Site', magaza: 'App Store' };
+  function kapiYerine(adEkran, cizici) {
+    var s = d.querySelector('[data-ekran="' + adEkran + '"]'); if (!s) return;
+    var kap = s.querySelector('.a-kapi'); if (!kap) kap = s.querySelector('[data-gercek="' + adEkran + '"]'); if (!kap) return;
+    var g = el('div', 'a-gercek'); g.setAttribute('data-gercek', adEkran); cizici(g); kap.replaceWith(g);
+  }
+  function satirListe(g, satirlar) {
+    var ul = el('ul', 'a-evre-liste'); g.appendChild(ul);
+    satirlar.forEach(function (x) { var li = el('li', 'a-evre-satir a-iki-satir'); li.appendChild(el('b', null, x[0])); if (x[1]) li.appendChild(el('span', null, x[1])); ul.appendChild(li); });
+  }
+  function bos(g, bas, alt) { var p = el('p', 'a-kapi-ozet', bas); g.appendChild(p); if (alt) g.appendChild(el('p', 'a-kapi-not', alt)); }
+  function aktifCiz(liste) {
+    var ana = d.querySelector('[data-aktif-ana]'), anaL = d.querySelector('[data-aktif-ana-liste]'), ck = d.querySelector('[data-aktif-cekmece]');
+    var b = d.querySelector('[data-aktif-bos]');
+    if (anaL) { anaL.textContent = ''; liste.slice(0, 3).forEach(function (s) { var li = el('li'); li.appendChild(isDugme(s, true)); anaL.appendChild(li); }); }
+    if (b) b.hidden = liste.length > 0;
+    if (ana) ana.hidden = false;
+    if (ck) { ck.textContent = ''; liste.slice(0, 20).forEach(function (s) { ck.appendChild(isDugme(s, false)); }); }
+  }
+  function isDugme(s, ana) {
+    var b = el('button', ana ? 'a-son-oge' : 'a-satir a-satir-yalin'); b.type = 'button'; b.setAttribute('data-sohbet-ac', s.id);
+    if (ana) { b.appendChild(el('span', 'a-son-ad', s.ad)); if (s.saat) b.appendChild(el('span', 'a-son-alt', s.saat)); }
+    else b.appendChild(el('span', 'a-satir-ad', s.ad));
+    return b;
+  }
+  /* girişsiz vitrin notu ("Girişten sonra bu ekran kendi verinle dolar…") girişli kipte görünmez */
+  function vitrinNotuGizle() { [].forEach.call(d.querySelectorAll('.a-kapi-not, .a-son-bos'), function (p) { if (/^Girişten sonra bu ekran/.test((p.textContent || '').trim())) p.hidden = true; }); }
+  function ciz(v) {
+    son = v; vitrinNotuGizle();
+    var pa = d.querySelector('.a-profil-ad'), av = d.querySelector('.a-avatar'), ad = v.kisi || (v.owner && v.owner.ad) || '';
+    if (pa && ad) pa.textContent = ad; if (av && ad) av.textContent = ad.charAt(0).toLocaleUpperCase('tr-TR');
+    aktifCiz((v.sohbet || []).map(function (s) { return { id: s.id, ad: s.ad, saat: s.saat }; }));
+    kapiYerine('onay', function (g) {
+      if (!v.onay.length) { bos(g, 'Şu an onay bekleyen mesaj yok. Bekleyen olunca burada listelenir.'); return; }
+      satirListe(g, v.onay.map(function (o) { return [o.kime + ' · ' + (KANAL[o.kanal] || o.kanal), (o.konu ? o.konu + ' · ' : '') + o.metin]; }));
+    });
+    kapiYerine('musteriler', function (g) {
+      if (!v.musteri.length) { bos(g, 'Müşterilerin burada tek listede durur. Şu an boş.'); return; }
+      satirListe(g, v.musteri.map(function (m) { return [m.ad, [m.tur, m.ilce, DURUM[m.durum] || m.durum].filter(Boolean).join(' · ')]; }));
+    });
+    kapiYerine('raporlar', function (g) {
+      satirListe(g, [['müşteri', String(v.musteri.length)], ['onay bekliyor', String(v.onay.length)], ['cevap', String(v.cevap.length)], ['kazanılan', String(v.gun.kazanilan)]]);
+    });
+  }
+
+  /* girişli Projeler: proje kaydı henüz yok → boş durum metni hizmet listesinin üstünde (magician-app.js listeyi her açılışta yeniden çizer) */
+  var PROJE_BOS = 'Henüz proje yok. Aynı amaca giden işler burada tek başlık altında toplanır.';
+  function projeBos() {
+    var k = d.querySelector('[data-projeler]'); if (!k || !GERCEK || k.querySelector('[data-proje-bos]')) return;
+    var p = el('p', 'a-son-bos', PROJE_BOS); p.setAttribute('data-proje-bos', ''); k.insertBefore(p, k.firstChild);
+  }
+  if (window.MutationObserver) { var pk = d.querySelector('[data-projeler]'); if (pk) new MutationObserver(projeBos).observe(pk, { childList: true }); }
+
+  /* ── sohbet: claude-proxy /chat (§EH aşama 1) ── */
+  function mesajKutusu(temizle) { var m = d.querySelector('[data-ekran="sohbet"] [data-mesajlar]'); if (m && temizle) m.textContent = ''; return m; }
+  function balon(m, metin) { var b = el('div', 'a-balon', metin); m.appendChild(b); m.scrollTop = m.scrollHeight; }
+  function cevap(m) { var c = el('div', 'a-yanit'); var p = el('p'); c.appendChild(p); m.appendChild(c); return p; }
+  function hata(m, metin) { var c = el('div', 'a-cevap a-cevap-hata', metin); c.setAttribute('role', 'status'); m.appendChild(c); m.scrollTop = m.scrollHeight; }
+  function sor(metin, tur) {
+    if (tur === 'yeni') oturumId = null;
+    ekran('sohbet');
+    var bas = d.querySelector('[data-sohbet-baslik]'); if (bas && tur === 'yeni') bas.textContent = metin.slice(0, 60);
+    var m = mesajKutusu(tur === 'yeni'); if (!m) return;
+    balon(m, metin);
+    var p = null;
+    if (kes) { try { kes(); } catch (e) {} kes = null; }
+    K.sohbet(metin, oturumId, function (x) {
+      if (x.tur === 'oturum') oturumId = x.id;
+      else if (x.tur === 'metin') { if (!p) p = cevap(m); p.textContent += x.parca; m.scrollTop = m.scrollHeight; }
+      else if (x.tur === 'hata') hata(m, '████ ' + x.mesaj);
+      else if (x.tur === 'sinir') { var q = cevap(m); q.textContent = x.mesaj; }
+    }, function (f) { kes = f; }).then(function () { kes = null; return K.yukle().then(function (v) { if (v && v.owner) aktifCiz((v.sohbet || []).map(function (s) { return { id: s.id, ad: s.ad, saat: s.saat }; })); }); },
+      function (h) { kes = null; if (!(h && h.name === 'AbortError')) hata(m, '████ ' + (h && h.message || h)); });
+  }
+  d.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-sohbet-ac]'); if (!t || !GERCEK) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var id = t.getAttribute('data-sohbet-ac'); oturumId = id; ekran('sohbet');
+    var bas = d.querySelector('[data-sohbet-baslik]'); if (bas) bas.textContent = (t.textContent || '').trim().slice(0, 60);
+    var m = mesajKutusu(true);
+    K.mesajlar(id).then(function (l) { l.forEach(function (x) { if (x.kim === 's') balon(m, x.metin); else cevap(m).textContent = x.metin; }); });
+  }, true);
+
+  /* ── açılış ── */
+  function devam() {
+    GERCEK = true; k.removeAttribute('data-oturum'); k.setAttribute('data-kayit', 'okunuyor');
+    var don = O.donus(); if (don) { location.replace(don); return; }
+    if (location.hash === '#giris') history.replaceState(null, '', '/app');
+    K.yukle().then(function (v) { k.setAttribute('data-kayit', v && v.owner ? 'var' : 'yok'); if (v && v.owner) ciz(v); },
+      function (h) { k.setAttribute('data-kayit', 'yok'); console.warn('[kabuk] kayıt okunamadı: ' + (h && h.message || h)); });
+  }
+  /* eski adreslerin yönlendirme çapası (/app#sistemler · /app#ayarlar) ilgili ekranı açar */
+  var CAPA = { sistemler: '[data-git="sistemler"]', ayarlar: '[data-sayfa-ac="uc"]' };
+  function capaAc() {
+    var h = CAPA[(location.hash || '').slice(1)]; if (!h) return;
+    var b = d.querySelector(h); if (!b) return;
+    history.replaceState(null, '', '/app'); b.click();
+  }
+  /* eski uygulamadan kalan servis çalışanı: yeni sürüm (eski önbelleği silen) hemen insin; kayıt ve bildirim aboneliği korunur */
+  function swTazele() {
+    try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) navigator.serviceWorker.getRegistrations().then(function (l) { l.forEach(function (r) { r.update(); }); }, function () {}); } catch (e) {}
+  }
+  function basla() {
+    swTazele();
+    capaAc();
+    if (O.oku()) { devam(); return; }
+    if (kip() === 'tazele' || location.hash === '#giris') {
+      O.tazele().then(function (o) {
+        if (o) { if (O.izinDonusu()) { location.replace(O.donus() || '/app'); return; } devam(); return; }
+        k.setAttribute('data-oturum', 'ornek');
+        if (location.hash === '#giris') O.girisAc();
+      });
+    }
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', basla); else basla();
+  window.RC_KABUK_CLAUDE = { ciz: ciz, sor: sor, ekran: ekran };
+})();

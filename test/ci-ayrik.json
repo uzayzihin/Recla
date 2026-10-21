@@ -64,6 +64,14 @@
     "zincir-vaka.test.mjs": {
       "neden": "depo-disi-disk",
       "gerekce": "kur_zincir.py --sina, teshis-metni ile aynı (1 kırmızı yerel + CI koşulu)"
+    },
+    "supervise-girdi-ani.test.mjs": {
+      "gerekce": "sina_basim_ani gerçek ölçüm kökünün (RECLA_OLCUM_KOK) aynasını kurar (kok_aynasi); CI'da kök yok → ayrık küme. supervise-girdi.test.mjs'ten taşındı (EK 4, 19 Eki); bu dosyanın CI kırmızı sayısı ayrıca ölçülmedi",
+      "neden": "depo-disi-disk"
+    },
+    "supervise-girdi-onarim7.test.mjs": {
+      "gerekce": "sina_onarim7 gerçek ölçüm kökünün (RECLA_OLCUM_KOK) aynasını kurar (kok_aynasi); CI'da kök yok → ayrık küme. supervise-girdi.test.mjs'ten taşındı (EK 4, 19 Eki); bu dosyanın CI kırmızı sayısı ayrıca ölçülmedi",
+      "neden": "depo-disi-disk"
     }
   }
 }

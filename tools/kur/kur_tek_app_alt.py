@@ -17,6 +17,8 @@ Tekrar koşturulabilir (aynı girdi → aynı bayt). Son kapılar: tablo dışı
 import json
 import re
 import sys
+if __name__ == '__main__':   # KİKS §EQ: emekli, ağır içe aktarmalardan önce (Bilinç'siz kopyada da aynı çıkış)
+    sys.exit("EMEKLİ · hedef sayfalar arşivde (tek /app, KİKS §EQ); yazma 0")
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import gizlilik
 import kur_app_kabuk
@@ -845,6 +847,8 @@ def bas(kaynak, isle, hedef):
 
 
 if __name__ == '__main__':
+    # KİKS §EQ (19 Eki 2026): tek /app; bu üreticinin hedefleri (eski /app kardeş sayfaları) arşivde ve 308 ile /app'e yönlenir → yazma 0
+    sys.exit("EMEKLİ · hedef sayfalar arşivde (tek /app, KİKS §EQ); yazma 0")
     bas(E6, moduller, 'app/moduller/index.html')
     bas(E34, hesaplar, 'app/hesaplar/index.html')
     bas(MENTOR / 'app/index.html', mentor, 'app/mentor/index.html')

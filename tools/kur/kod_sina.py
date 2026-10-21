@@ -20,7 +20,7 @@ import kur_magician as km  # noqa: E402
 
 KIRMIZI = [("robots.txt ve llms.txt", "robots.txt"), ("sitemap.xml gönder", "sitemap.xml"), ("hat.json oku", "hat.json"),
            ("uret.py koş", "uret.py"), ("kanca.py", "kanca.py"), ("/llms.txt adresinde", "/llms.txt"), ("sayfa /app altında", "/app"),
-           ("(/m/app)", "/m/app"), ("/opt/n8n klasörü", "/opt/n8n"), ("/robots/hareket.json", "/robots/hareket.json"),
+           ("(/app)", "/app"), ("/opt/n8n klasörü", "/opt/n8n"), ("/robots/hareket.json", "/robots/hareket.json"),
            ("(/robots", "/robots"), ("/robots. Sonra", "/robots"), ("recla.app/app açılır", "recla.app/app"),
            ("recla.app/insider-test.", "recla.app/insider-test"), ("removatech.com/istanbul-ai-agency.html", "removatech.com/istanbul-ai-agency.html"),
            ("bkz. https://example.com, sonra", "https://example.com"), ("{{ $json.emails.length }} > 0", "{{ $json.emails.length }}"),
@@ -133,11 +133,11 @@ def main():
     # K7 (/app): tek kaynak — sayfadaki window.RC_KOD_KAYNAK site dizgisiyle aynı olmalı ve K7 kodParcala()
     # aynı metinlerde aynı parçaları vermeli. Dizgi bulunamazsa ya da fark varsa KALDI (sessiz geçmez; şef 8 Eki).
     # K7 artık bu dalda yaşıyor (prototip/app-hizmet donduruldu, 8 Eki): dizgi ve kodParcala aynı ağaçtan (git gerekmez)
-    k7_yol = KOK / "m" / "app" / "index.html"
+    k7_yol = KOK / "app" / "index.html"   # KİKS §EQ: /m/app kabuğu tek /app oldu
     k7_html = k7_yol.read_text(encoding="utf-8") if k7_yol.exists() else ""
     m = re.search(r'window\.RC_KOD_KAYNAK=("(?:[^"\\]|\\.)*")', k7_html)
     if not m:
-        hata.append("K7: m/app/index.html içinde window.RC_KOD_KAYNAK bulunamadı")
+        hata.append("K7: app/index.html içinde window.RC_KOD_KAYNAK bulunamadı")
         print("K7: dizgi bulunamadı → KALDI")
     else:
         k7_desen = json.loads(m.group(1))

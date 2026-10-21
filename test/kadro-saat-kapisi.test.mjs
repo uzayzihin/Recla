@@ -9,7 +9,7 @@
 // KA22 (#162, 12 Eki) sonrası gerçek basım yolu = yayın zinciri (19 Eki onarımı; 13-19 Eki canlı koşuda 3 test ENOENT ile kırmızıydı):
 // (1) kur_r taşınan eski sayfayı old/'a basar (ka22_yol.yol, RECLA_HEDEF ile aynı yol; robots-envanter k22Eski ile old/'da arar) ·
 // (2) X zincirinin metin adımı kur_kelime (--bas'ın dönüşümü: donustur + prototip_html; DKS §AI1 · test/_arsiv-ka22/ESLEME.md
-// "robots-envanter · kelime katmanı"). Yayımlı old/robots.html bu iki adımın çıktısıdır; robots-envanter beklentisi de (katman()).
+// "robots-envanter · kelime katmanı"). Arşivdeki _arsiv/old/robots.html (EK 14 öncesi yayımlı old/robots.html) bu iki adımın çıktısıdır; robots-envanter beklentisi de (katman()).
 // Kırmızı örnek: düz kök (old/ yok) → ENOENT · kelime katmansız ham basım → beklenti sapması.
 //   node --test test/kadro-saat-kapisi.test.mjs
 // Fikstür (12 Eki, KAPI-163): Python alt süreçleri envanter.ic_govdeler()'i canlı diskten (~/Documents/$/Bilinc + Robotlar)

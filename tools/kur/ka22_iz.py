@@ -66,7 +66,7 @@ def main():
     yap, sorun = [], []
     for p in I.depo_dosyalari(KOK):
         rel = pathlib.Path(p).resolve().relative_to(KOK.resolve()).as_posix()
-        if not rel.endswith(".html") or rel.startswith("old/"):
+        if not rel.endswith(".html") or rel.startswith(("old/", "_arsiv/old/")):   # KİKS §EI3: eski /robots alt sayfaları arşivde
             continue
         h = pathlib.Path(p).read_text(encoding="utf-8")
         y, soz, durum = onar(rel, h)

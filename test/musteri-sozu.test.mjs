@@ -2,9 +2,8 @@
 // 9 Eki KESİN · KA23 tools/kur/musteri_metin.py IFADE A satırları). 3 Eki Aşama 1b'nin "alıcı" artığı iki yüzeyde geri döner:
 //   1 · ana sayfa: sekme başlığı · og:title · JSON-LD sayfa adı sayfanın h1'iyle aynı sözü söyler ("daha çok müşteri"); hizmet düğümü
 //       "Müşteri kaçağı teşhisi" (ana sayfa kartı "Müşteri Kaçağı Teşhisi" ve knowsAbout ile aynı)
-//   2 · /app girişsiz: sekme başlığı · açıklama · paylaşım metinleri · h1 "Müşterini bulur" (main d80dbc77'nin hâli)
-//   3 · DEĞİŞMEZ: /app'te ileti alıcısı ve yönetmelik terimi olan "alıcı" (§2.1 alıcı testi · alıcıya özel ret bağlantısı · İYS alıcı bandı ·
-//       gönderim listesi "Alıcı (N)") — patronun müşterisi anlamında değil
+//   2 · /app girişsiz (KİKS §EO tek kabuk): sekme başlığı · açıklama · paylaşım metinleri "alıcı" 0; paylaşım açıklaması "müşteri"
+//   3 · /app kabuğunda "alıcı" 0. Eski ikinci kabuğun ileti alıcısı terimleri (§2.1 alıcı testi · İYS alıcı bandı) o kabukla arşivde
 //   4 · KA23 kapısı yeni ifadeleri izinli bağlam sayar; tablo dışı "müşteri" yine durur
 //   node --test test/musteri-sozu.test.mjs
 import { test } from 'node:test';
@@ -33,30 +32,31 @@ export function anaSorun(h) {
   return s;
 }
 
+// KİKS §EO · §EQ: /app tek kabuk (claude.ai anatomisi). Başlık ve açıklama kabuğun onaylı metni; "alıcı" hiçbirinde yok,
+// paylaşım açıklaması (onaylı aday) "müşteri" der. Eski ikinci kabuğun h1 · görsel alt metinleri arşivde.
+const ALICI = /(?<!\p{L})[Aa]lıcı/u;   // "kalıcı" sayılmaz (Türkçe gövde: CLAUDE.md §1, \b yok)
 export function appSorun(h) {
   const s = [];
-  for (const [ad, rx] of [['title', /<title>([^<]*)<\/title>/], ['açıklama', /name="description" content="([^"]*)"/],
-    ['og:image:alt', /property="og:image:alt" content="([^"]*)"/], ['twitter:image:alt', /name="twitter:image:alt" content="([^"]*)"/],
-    ['h1', /class="v2-giris__baslik">([^<]*)</]]) {
-    const v = (h.match(rx) || [])[1] || '';
-    if (/[Aa]lıcı/.test(v) || !/[Mm]üşteri/.test(v)) s.push(`${ad}: "${v}"`);
+  for (const [ad, rx, musteri] of [['title', /<title>([^<]*)<\/title>/], ['açıklama', /name="description" content="([^"]*)"/],
+    ['og:title', /property="og:title" content="([^"]*)"/], ['og:description', /property="og:description" content="([^"]*)"/, true]]) {
+    const v = (h.match(rx) || [])[1];
+    if (v == null) { s.push(`${ad}: yok`); continue; }
+    if (ALICI.test(v) || (musteri && !/[Mm]üşteri/.test(v))) s.push(`${ad}: "${v}"`);
   }
   return s;
 }
-
-const KORUNAN = ['§2.1 alıcı testi', '(alıcıya özel)', '0–5.000 alıcı bandında', 'Alıcı (${alicilar.length})', 'Alıcı testi: §2.1 hukuk kapısı'];
 
 test('1 · ana sayfa: sekme başlığı · og:title · JSON-LD adı h1 ile aynı söz ("daha çok müşteri"); hizmet "Müşteri kaçağı teşhisi"', () => {
   assert.deepEqual(anaSorun(oku('index.html')), []);
 });
 
-test('2 · /app girişsiz: başlık · açıklama · paylaşım metinleri · h1 "müşteri" (alıcı 0)', () => {
-  assert.deepEqual(appSorun(oku('app/uygulama/index.html')), []);
+test('2 · /app girişsiz: başlık · açıklama · paylaşım metinleri "alıcı" 0; paylaşım açıklaması "müşteri"', () => {
+  assert.deepEqual(appSorun(oku('app/index.html')), []);
 });
 
-test('3 · ileti alıcısı / yönetmelik terimi "alıcı" değişmez', () => {
-  const h = oku('app/uygulama/index.html');
-  for (const k of KORUNAN) assert.ok(h.includes(k), `korunan "${k}" kayboldu`);
+test('3 · /app kabuğu (sayfa + betik) patronun müşterisine "alıcı" demez ("kalıcı" sayılmaz)', () => {
+  for (const f of ['app/index.html', 'assets/magician-app.js', 'assets/app-kabuk-claude.js']) assert.ok(!ALICI.test(oku(f)), f);
+  assert.ok(ALICI.test('İş alıcıya gider') && !ALICI.test('kalıcı motor'));
 });
 
 test('4 · KA23 kapısı: yeni ifadeler izinli, tablo dışı "müşteri" durur', () => {
@@ -70,5 +70,6 @@ test('KIRMIZI: #162 birleşim hâli (c121cbb0) iki yüzeyde de durur', (t) => {
   const a = eski(ONCE, 'index.html'), b = eski(ONCE, 'app/uygulama/index.html');
   if (a == null || b == null) { t.skip('git geçmişi yok'); return; }
   assert.equal(anaSorun(a).length, 4, anaSorun(a).join(' | '));
-  assert.equal(appSorun(b).length, 5, appSorun(b).join(' | '));
+  assert.ok(appSorun(b).length >= 2, appSorun(b).join(' | '));   // eski ikinci kabuk: başlık ve açıklamada "alıcı"
+  assert.ok(appSorun(oku('app/index.html').replace(/(property="og:description" content=")[^"]*/, '$1Recla alıcını bulur')).length === 1);
 });

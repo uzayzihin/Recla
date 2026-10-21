@@ -222,7 +222,7 @@
       el("span", {"class": "rc-d"}, [dg, aa, zs, temaSecici()])]);
     var yer = d.getElementById("rc-serit-yer");
     if (yer) yer.parentNode.replaceChild(serit, yer); else d.body.insertBefore(serit, d.body.firstChild);
-    var KOPYA = '<b>Karşılaştırma kopyası</b><span>PB v2 · 28 Eyl 23:33 (0b87db8) · prototipin yerine geçmez</span><a href="/pb/karsilastirma">PB v2 karşılaştırması</a><a href="/app">güncel /app →</a>';
+    var KOPYA = '<b>Karşılaştırma kopyası</b><span>PB v2 · 28 Eyl 23:33 (0b87db8) · prototipin yerine geçmez</span><a href="/app">güncel /app →</a>';
     if (pb) {
       var kn = d.getElementById("rc-kopya");
       if (!kn) { kn = el("div", {id: "rc-kopya", role: "note"}); kn.innerHTML = KOPYA; }

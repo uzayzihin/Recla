@@ -32,8 +32,9 @@ test('2 · yayındaki dosyalarda "alıcı" artığı 0 (alici_geri --say)', () =
   assert.match(r.stdout, /kalan 0 dosyada 0 geçiş/);
 });
 
-test('3 · korunan "alıcı"lar yerinde; sihirbaz "tek müşteri → acı"', () => {
-  const h = oku('app/uygulama/index.html');
+// KİKS §EO: eski ikinci kabuk (app/uygulama) silinmedi, arşivde; korunan "alıcı" terimleri ve sihirbaz orada aynen durur (yayına gitmez)
+test('3 · korunan "alıcı"lar arşivdeki eski kabukta yerinde; sihirbaz "tek müşteri → acı"', () => {
+  const h = oku('_arsiv/app-20261019/uygulama/index.html');
   for (const k of ['§2.1 alıcı testi', '(alıcıya özel)', '0–5.000 alıcı bandında', 'Alıcı (${alicilar.length})', 'Biri eksikse o alıcı değildir'])
     assert.ok(h.includes(k), `korunan "${k}" kayboldu`);
   assert.ok(h.includes('Tek müşteri, tek acı') && h.includes('tek müşteri → acı') && !/[Tt]ek alıcı/.test(h));

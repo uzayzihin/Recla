@@ -21,6 +21,9 @@ import kur_pb_v2_site as kps  # noqa: E402
 BAS, SON = kb.BAS, kb.SON
 ILK = re.compile(re.escape(BAS) + r'<script>.*?</script>', re.S)
 APP = {'app/index.html', 'pb/index.html'}
+# KİKS §EO · §EQ: /app tek kabuk (claude.ai anatomisi, sahne/beyin rengi); eski prototipin palet bloğu ve /pb kopyası arşivde.
+# /app sayfası palet bloğu taşımıyorsa /app basamağı ve /app kırmızıları atlanır; site paleti kapısı aynen koşar.
+def app_paletli(s): return PALET_BAS in s and '<!--/rc-proto-->' in s
 VERI = re.compile(r'^  var V = (.+);$', re.M)
 PALET_BAS = '\n/* ── PALET PROTOTİPİ'
 
@@ -28,7 +31,7 @@ PALET_BAS = '\n/* ── PALET PROTOTİPİ'
 def sayfalar():
     for p in sorted(K.rglob('*.html')):
         r = p.relative_to(K).as_posix()
-        if r.startswith(('tools/', 'node_modules/', '.git/', '.claude/')): continue
+        if r.startswith(('tools/', 'node_modules/', '.git/', '.claude/', '_arsiv/')): continue
         s = p.read_text()
         if s.count(BAS) == 1 and s.count(SON) == 1: yield p, r, s
 
@@ -125,6 +128,7 @@ def basamak_kapisi(site_css, app_css_metin, app_taban_css):
                         ret.append(f'site {pid} zemin={zemin} tema={th} cihaz={"koyu" if koyu else "açık"} {oz}: kazanan {w and w["kaynak"]} {w and w["sec"]}')
                     elif ('[data-theme="dark"]' in w['sec'] or w['koyu']) != bekle_koyu:
                         ret.append(f'site {pid} tema={th} cihaz={"koyu" if koyu else "açık"} {oz}: yanlış tema kuralı {w["sec"]}')
+    if app_taban_css is None: return say, ret   # /app palet bloğu yok (KİKS §EO tek kabuk)
     # /app: baş bloğundaki Claude katmanı (--kart !important) + taban (iOS 'ff' + 'mevcut' iç paleti) karşısında; sıra: blok → ana stil → palet
     at = kurallar((K / 'tools/kur/pb2_katman.src.css').read_text(), 'pb2_katman', 0) + kurallar(app_taban_css, 'app-taban', 1000)
     ap = kurallar(app_css_metin, 'app-palet', 2000)
@@ -178,7 +182,7 @@ def kur(sina=False, surum=None):
     for p, r, s in sayfalar():
         y = ILK.sub(lambda m: BAS + kb.anahtar(r in APP), s, count=1)
         if r not in kps.HARIC: y = kps.ESKI.sub('', y).replace(SON, b2 + SON)
-        if r == 'app/index.html': y = app_palet(y)
+        if r == 'app/index.html' and app_paletli(y): y = app_palet(y)
         if r == 'index.html': y = _ana_suz(y)
         if y != s: yaz[p] = y; degisen.append(r)
     site = kp.css(False).strip() + '\n'
@@ -188,7 +192,7 @@ def kur(sina=False, surum=None):
     tablo = kp.aa()
     yaz[K / 'palet/paletler.json'] = json.dumps({'sira': kp.SIRA, 'varsayilan': 'ppb', 'paletler': kp.P, 'aa': tablo, 'kaynak': {'ppb': kp.PPB_KAYNAK}}, ensure_ascii=False, indent=1) + '\n'
     app = yaz.get(K / 'app/index.html') or (K / 'app/index.html').read_text()
-    say, hata = basamak_kapisi(site, kp.css(True), app_taban_css(app))
+    say, hata = basamak_kapisi(site, kp.css(True), app_taban_css(app) if app_paletli(app) else None)
     dusen = [x for x in tablo if not x['gecti']]
     gerekcesiz = [x for x in dusen if not x['gerekce']]
     print(f'AA {len(tablo) - len(dusen)}/{len(tablo)} · düşen {len(dusen)} (gerekçeli {len(dusen) - len(gerekcesiz)} · gerekçesiz {len(gerekcesiz)})')
@@ -213,8 +217,11 @@ def kirmizi():
     sonuc = []
     for ad, boz in (('html öneki yok', site.replace('html:root[data-pp', ':root[data-pp')), ('!important yok', site.replace('!important', ''))):
         assert boz != site
-        say, hata = basamak_kapisi(boz, kp.css(True), app_taban_css(app))
+        say, hata = basamak_kapisi(boz, kp.css(True), app_taban_css(app) if app_paletli(app) else None)
         sonuc.append((ad, len(hata))); print(f'kırmızı · {ad}: kaybeden {len(hata)} → {"DURDU ✓" if hata else "DURMADI ✗"}')
+    if not app_paletli(app):
+        print('kırmızı · /app palet bloğu yok (KİKS §EO tek kabuk): /app kırmızıları atlandı')
+        return 0 if all(n for _, n in sonuc) else 1
     # /app'te palet bloğu Claude bloğundan SONRA gelir (sıra korur); orada kırılma !important'ın düşmesidir (--kart Claude'da kalır)
     boz = kp.css(True).replace('!important', '')
     say, hata = basamak_kapisi(site, boz, app_taban_css(app))
