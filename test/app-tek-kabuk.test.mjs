@@ -116,6 +116,8 @@ export const RK_IZINLI = {
   // old/robots* #206 ile _arsiv/old'a taşındı (listeden çıktı); kaynak izi sayfası · KİKS §FD (The Reader'ın kendi kavramı, ona ait anlatılır)
   '_yayin/robots/araclar-listesi/index.htm': '/robots/araclar-listesi süzülmüş kopyası (#206)', '_yayin/robots/hareket/gun/20260928.json.kamu': 'günlüğün süzülmüş kopyası (#206)',
   'kaynak-izi/index.html': '§FD · #206',
+  'assets/sahne-cekirdek/adimlar.js': "§FD a · #224 (The Reader'ın kendi kavramı: Reader Core 36 adım)",
+  'assets/sahne-cekirdek/kartlar.js': "§FD a · #224 (The Reader'ın kendi kavramı: Reader Core 36 adım)",
 };
 export function yayinDosyalari() {
   const dusen = new Set(execSync(`git -C "${KOK}" ls-files -ci --exclude-from="${path.join(KOK, '.vercelignore')}"`).toString().split('\n').filter(Boolean));
@@ -252,8 +254,11 @@ test('EH · sahte proxy: tek istek /chat, gövde yalnız metin (+ oturum), akı�
   assert.ok(olay.some((x) => x.tur === 'oturum' && x.id === 's-1'));
   await R.sohbet('devam', 's-1', () => {});
   assert.deepEqual(JSON.parse(istek[1].o.body), { content: 'devam', session_id: 's-1' });
-  const uc = /claude-proxy\/(approve-batch|owner\/manual-send|owner\/followup-now|reply|draft|onboard\/approve)/;
-  for (const f of [KABUK, ...BETIK]) assert.ok(!uc.test(oku(f)), f + ': istemci gönderim/onay ucu');
+  // aşama 2 (§EH2): onay ucu yalnız veri katmanının partiOnayla'sında, dokunuşla (test/app-kabuk-onay); başka gönderim ucu hiçbir dosyada yok
+  const uc = /claude-proxy\/(owner\/manual-send|owner\/followup-now|reply|draft|onboard\/approve)/;
+  for (const f of [KABUK, ...BETIK, 'assets/app-kabuk-onay.js']) assert.ok(!uc.test(oku(f)), f + ': istemci gönderim ucu');
+  for (const f of [KABUK, CLAUDE, OTURUM, 'assets/magician-app.js', 'assets/app-kabuk-onay.js']) assert.ok(!/approve-batch/.test(oku(f)), f + ': onay ucu veri katmanı dışında');
+  assert.equal((oku(VERI).match(/claude-proxy\/approve-batch/g) || []).length, 1, 'onay ucu veri katmanında tek yerde');
 });
 
 test('EH · sınır cevabı (429) kullanıcıya sunucunun message_user metniyle gelir, kod adı ekrana gitmez; message_user yoksa hata ████ yolundan', async () => {
@@ -292,7 +297,8 @@ export function esIz(h, js) {
   for (const [b, rx] of yuva) if ((h.match(rx) || [])[1] !== BOS[b]) s.push(`${b} yuvası: ${(h.match(rx) || [])[1]}`);
   for (const [ekran, b] of [['raporlar', 'B3'], ['onay', 'B5'], ['musteriler', 'B6'], ['baglantilar', 'B7']]) {
     const i = h.indexOf(`data-ekran="${ekran}"`), blok = h.slice(i, h.indexOf('</section>', i));
-    if (!blok.includes(`<p class="a-kapi-not">${BOS[b]}</p>`)) s.push(`${b} yuvası (${ekran}) yok`);
+    const kac = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');   // yuva öznitelik taşıyabilir (ör. data-onay-bos: örnek kartla birlikte gizlenir, EK 42); metin birebir
+    if (!new RegExp(`<p class="a-kapi-not"(?: data-[\\w-]+)*>${kac(BOS[b])}</p>`).test(blok)) s.push(`${b} yuvası (${ekran}) yok`);
   }
   if (!h.includes(`<p class="a-son-bos" data-sistem-bos>${BOS.B4}</p>`)) s.push('B4 yuvası (sistemler) yok');
   // ES1 · B9 · B10: işletmenin kendi kaydı Ayarlar içinde ayrı pencere; «İş ortağı» hiçbir çekmece/ekran/pencere adında yok (B9-X RET)
