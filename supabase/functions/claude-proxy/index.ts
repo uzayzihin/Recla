@@ -6750,8 +6750,10 @@ Deno.serve(async (req) => {
       else if (reqChannel === "whatsapp") dispatchResult = await dispatchBatchById(admin, o, { ...batch, channel_id: channel.id }, null, user.id);
       else dispatchResult = { sent: 0, errors: ["dispatcher yok"] };
       // EP-4: WhatsApp dalında durum dispatchBatchById'de yazıldı; öteki kanallarda burada, gönderim SONUCUNA göre.
+      let elleDurum = dispatchResult?.parti_durumu ?? null, ellePencere = dispatchResult?.pencere ?? null, elleNot = null;
       if (reqChannel !== "whatsapp") {
         const elleGecis = gonderimSonucuDurumu(dispatchResult);
+        elleDurum = elleGecis.durum; ellePencere = elleGecis.pencere; elleNot = elleGecis.not;
         if (elleGecis.durum === "approved") {
           await admin.from("batches").update({
             status: "approved",
@@ -6771,6 +6773,18 @@ Deno.serve(async (req) => {
         }
       }
 
+      // §FH1: sınır doldu, ileti sonraki pencereye zamanlandı (parti 'scheduled', onay korundu) — başarısızlık değil, 500 dönmez.
+      if (elleDurum === "scheduled") {
+        return json({
+          ok: true,
+          sent: Math.max(0, dispatchResult.sent || 0),
+          errors: dispatchResult.errors || [],
+          parti_durumu: "scheduled",
+          pencere: ellePencere,
+          not: elleNot,
+          message: "Günlük sınır doldu; mesaj sonraki gönderim penceresine zamanlandı.",
+        });
+      }
       if (dispatchResult.errors?.length > 0 && dispatchResult.sent === 0) {
         return err(`gönderim başarısız: ${dispatchResult.errors.join("; ")}`, 500);
       }
