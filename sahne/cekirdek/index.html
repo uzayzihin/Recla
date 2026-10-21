@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#04060c">
+<title>Reader Core · Çekirdek</title>
+<meta name="description" content="Reader Core: Recla'nın kural kitabı, beynin tam ortasında. Çekirdeğin içi, dışı ve akışı; her parçada Kaynak İzi.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/robots/hareket.json" as="fetch" crossorigin="anonymous">
+<style>
+:root{--zemin:#04060c;--yazi:#f2f4f8;--soluk:rgba(226,232,244,.66);--cizgi:rgba(150,170,210,.18);--yesil:#34c759;--altin:#ffc53d;--kapi:#ffd180;--mavi:#5c9eff;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+/* tek sayfa, tek görünüm (Fable'ın EVREN açısı): sayfa kaymaz; yaklaşma iki parmakla (ya da tekerlekle), dönme tek parmakla */
+html,body{margin:0;height:100%;background:var(--zemin);color:var(--yazi);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+.ck-sahne{position:fixed;inset:0;overflow:hidden;isolation:isolate}
+#ck-tuval{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#ck-tuval:active{cursor:grabbing}
+.ck-hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.ck-hud a,.ck-hud button,.ck-kart{pointer-events:auto}
+.ck-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ck-marka{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ck-marka a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-weight:600;font-size:17px;letter-spacing:-.01em;min-height:44px}
+.ck-marka img{width:28px;height:28px;display:block}
+.ck-durum{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soluk);background:rgba(10,14,26,.55);border:1px solid var(--cizgi);
+  border-radius:999px;padding:6px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ck-durum i{width:8px;height:8px;border-radius:50%;background:#6b7280;flex:none}
+.ck-durum[data-hal=canli] i{background:var(--yesil);box-shadow:0 0 10px var(--yesil)}
+.ck-durum[data-hal=durdu] i{background:#ff9f0a}
+.ck-durum[data-hal=okunamadi] i{background:#ff453a}
+.ck-tum{min-height:40px;padding:0 14px;border:1px solid var(--cizgi);border-radius:999px;background:rgba(10,14,26,.55);color:var(--yazi);font:600 13px var(--font);letter-spacing:.02em;cursor:pointer;flex:none;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ck-tum:focus-visible{outline:2px solid var(--mavi);outline-offset:2px}
+.ck-bas{margin-top:14px;max-width:360px}
+.ck-bas h1{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.ck-bas p{margin:6px 0 0;font-size:15px;line-height:1.4;color:var(--soluk);max-width:320px}
+.ck-alt{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ck-sayilar{display:grid;gap:5px;font-size:13px;line-height:1.35;color:var(--soluk);font-variant-numeric:tabular-nums}
+.ck-sayilar b{color:var(--yazi);font-weight:600}
+.ck-sayilar .i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.ck-ipucu{font-size:12px;color:rgba(226,232,244,.45);max-width:230px;text-align:right}
+.ck-kart{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;max-width:420px;margin:0 auto;max-height:72vh;overflow:auto;overscroll-behavior:contain;border-radius:20px;padding:3px;
+  background:conic-gradient(from 200deg,var(--renk,#ffc53d),#5c9eff 30%,#34c759 55%,#ffd180 75%,var(--renk,#ffc53d));box-shadow:0 18px 50px rgba(0,0,0,.6);-webkit-overflow-scrolling:touch;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);will-change:transform;transform:translateZ(0)}
+.ck-kart[hidden]{display:none}
+.pk-ic{border-radius:17px;background:rgba(10,14,26,.97);padding:12px 14px 14px;color:var(--yazi);min-height:100%}
+.pk-ust{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#ck-pk-ad{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.2;text-wrap:balance}
+.pk-tur{display:block;margin-top:3px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+.pk-stat-kutu{display:flex;flex-direction:column;align-items:flex-end;flex:none;margin-left:auto}
+.pk-stat{font-size:20px;font-weight:700;color:var(--renk,#ffc53d);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1}
+.pk-stat-ad{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);margin-top:3px;white-space:nowrap}
+#ck-kart-kapat{width:40px;height:40px;margin:-8px -10px 0 0;border:0;background:transparent;color:var(--soluk);font-size:22px;cursor:pointer;border-radius:50%;flex:none}
+#ck-kart-kapat:focus-visible{outline:2px solid var(--mavi)}
+.pk-sanat{margin:10px 0 0;height:150px;border-radius:12px;border:1px solid var(--cizgi);display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 58%,color-mix(in srgb,var(--renk,#ffc53d) 18%,transparent),rgba(4,6,12,.95) 72%)}
+.pk-sanat svg{width:100%;height:100%}
+.pk-ne{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--yazi)}
+.pk-satir{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--soluk)}
+.pk-liste{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:13px;line-height:1.4}
+.pk-liste[hidden]{display:none}
+.pk-liste li{padding-left:14px;position:relative;color:var(--yazi)}
+.pk-liste li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--renk,#ffc53d)}
+.pk-liste.yok li{color:var(--soluk)} .pk-liste.yok li::before{background:#ff453a}
+.pk-iz{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--cizgi);font-size:12.5px;line-height:1.4;color:#9cc4ff}
+.pk-iz[hidden]{display:none} .pk-iz span{color:var(--soluk)}
+.pk-alt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:8px;font-size:12.5px;line-height:1.4;color:var(--soluk)}
+.pk-durum{display:inline-flex;align-items:center;gap:6px;font-weight:700;letter-spacing:.06em;color:var(--yazi);font-size:11px}
+.pk-durum::before{content:"";width:8px;height:8px;border-radius:50%;background:#5a5852}
+.pk-durum[data-d=VAR]::before{background:#34c759;box-shadow:0 0 8px #34c759} .pk-durum[data-d=YARIM]::before{background:#f0a43a} .pk-durum[data-d=YOK]::before{background:#ff453a}
+.pk-nihai{margin:6px 0 0;font-size:12.5px;line-height:1.4;color:var(--altin)} .pk-nihai:empty{display:none}
+.pk-bag{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pk-bag span,.pk-bag button{font:500 11px var(--font);padding:4px 9px;border-radius:999px;border:1px solid var(--cizgi);color:var(--soluk);background:transparent;min-height:28px}
+.pk-bag button{cursor:pointer;color:var(--yazi);border-color:rgba(92,158,255,.45)} .pk-bag button:hover,.pk-bag button:focus-visible{background:rgba(92,158,255,.18);outline:none}
+.pk-bag:empty{display:none}
+@media (prefers-reduced-motion:no-preference){.ck-kart{animation:pkGel .35s ease}} @keyframes pkGel{from{transform:translateY(12px);opacity:0}}
+.ck-yok{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);text-align:center;color:var(--soluk);font-size:15px}
+@media (max-width:480px){.ck-ipucu{display:none}.ck-bas p{display:none}}
+@media (min-width:992px){.ck-hud{padding-left:32px;padding-right:32px}.ck-kart{left:auto;right:32px;bottom:32px;width:420px;margin:0;max-height:calc(100vh - 64px)}}
+</style>
+</head>
+<body>
+<div class="ck-sahne">
+  <canvas id="ck-tuval" tabindex="0" aria-label="Reader Core: beynin ortasındaki çekirdek, dışı ve akışı; üç boyutlu sahne. Bir parçaya dokununca kartı açılır."></canvas>
+  <p class="ck-yok" id="ck-yok" hidden>WebGL2 ya da WebGPU yok, sahne çizilemedi. Reader Core: Recla'nın kural kitabı, beynin tam ortasında; Reader Core Essence 5 madde · işleyiş kuralları 9 · Kaynak İzi Modülleri 491.</p>
+  <div class="ck-hud">
+    <div class="ck-ust">
+      <div class="ck-marka">
+        <a href="/"><img src="/icon.svg" alt="" width="28" height="28">Recla</a>
+        <span class="ck-durum" id="ck-durum" data-hal="yukleniyor"><i></i><span id="ck-durum-y">yükleniyor</span></span>
+        <div class="ck-bas">
+          <h1>Reader Core · Çekirdek</h1>
+          <p>Recla'nın kural kitabı, beynin tam ortasında. Yalnız The Reader yazar; herkes uyar.</p>
+        </div>
+      </div>
+      <button class="ck-tum" id="ck-tum" type="button">Tüm evren</button>
+    </div>
+    <div class="ck-alt">
+      <div class="ck-sayilar">
+        <span><span class="i" style="background:var(--altin);box-shadow:0 0 10px var(--altin)"></span><b>5</b> madde Reader Core Essence · <b>0</b> Lockrule</span>
+        <span><span class="i" style="background:var(--kapi)"></span><b>9</b> işleyiş kuralı · <b>0</b> Lockrule</span>
+        <span><span class="i" style="background:var(--mavi)"></span><b>491</b> modül · <b>1</b> okundu · <b>0</b> tamam</span>
+        <span><span class="i" style="background:var(--yesil)"></span><span id="ck-hareket">…</span></span>
+        <span id="ck-cizici" style="color:rgba(226,232,244,.45)"></span>
+      </div>
+      <span class="ck-ipucu">iki parmak ya da tekerlek: oraya yaklaş · sürükle: döndür · dokun: parçayı aç</span>
+    </div>
+  </div>
+  <div class="ck-kart" id="ck-kart" hidden role="dialog" aria-labelledby="ck-pk-ad">
+    <div class="pk-ic">
+      <div class="pk-ust">
+        <div><h2 id="ck-pk-ad">—</h2><span class="pk-tur" id="ck-pk-tur"></span></div>
+        <div class="pk-stat-kutu"><span class="pk-stat" id="ck-pk-stat"></span><span class="pk-stat-ad" id="ck-pk-stat-ad"></span></div>
+        <button id="ck-kart-kapat" type="button" aria-label="Kapat">×</button>
+      </div>
+      <div class="pk-sanat" id="ck-pk-sanat"></div>
+      <p class="pk-ne" id="ck-pk-ne"></p>
+      <p class="pk-satir" id="ck-pk-nerede"></p>
+      <ul class="pk-liste" id="ck-pk-yapar"></ul>
+      <ul class="pk-liste yok" id="ck-pk-yapamaz"></ul>
+      <p class="pk-iz" id="ck-pk-iz"></p>
+      <div class="pk-alt"><span class="pk-durum" id="ck-pk-durum"></span><span id="ck-pk-bugun"></span></div>
+      <p class="pk-nihai" id="ck-pk-nihai"></p>
+      <div class="pk-bag" id="ck-pk-bag"></div>
+    </div>
+  </div>
+</div>
+<script src="/assets/sahne-beyin/sahne.js" defer></script>
+<script src="/assets/sahne-cekirdek/kartlar.js" defer></script>
+<script src="/assets/sahne-cekirdek/cekirdek.js" defer></script>
+</body>
+</html>

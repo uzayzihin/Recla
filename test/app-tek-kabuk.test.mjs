@@ -116,6 +116,8 @@ export const RK_IZINLI = {
   // old/robots* #206 ile _arsiv/old'a taşındı (listeden çıktı); kaynak izi sayfası · KİKS §FD (The Reader'ın kendi kavramı, ona ait anlatılır)
   '_yayin/robots/araclar-listesi/index.htm': '/robots/araclar-listesi süzülmüş kopyası (#206)', '_yayin/robots/hareket/gun/20260928.json.kamu': 'günlüğün süzülmüş kopyası (#206)',
   'kaynak-izi/index.html': '§FD · #206',
+  'assets/sahne-cekirdek/adimlar.js': "§FD a · #224 (The Reader'ın kendi kavramı: Reader Core 36 adım)",
+  'assets/sahne-cekirdek/kartlar.js': "§FD a · #224 (The Reader'ın kendi kavramı: Reader Core 36 adım)",
 };
 export function yayinDosyalari() {
   const dusen = new Set(execSync(`git -C "${KOK}" ls-files -ci --exclude-from="${path.join(KOK, '.vercelignore')}"`).toString().split('\n').filter(Boolean));

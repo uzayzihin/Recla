@@ -188,6 +188,8 @@ export const KURUCU_BEKLIYOR = [
    "index.html head robot izi",
    "sahne/fabrika/index.html head robot izi",
    "sahne/beyin/index.html head robot izi",
+   "sahne/cekirdek/index.html head robot izi",
+   "sahne/cekirdek/adimlar/index.html head robot izi",
    "zincir/index.html head robot izi",
    "zincir/cryptohighway/index.html icon",
    "zincir/cryptohighway/marka/index.html icon"
@@ -202,6 +204,8 @@ export const KURUCU_BEKLIYOR = [
    "index.html: head'de robot başı izi",
    "sahne/fabrika/index.html: head'de robot başı izi",
    "sahne/beyin/index.html: head'de robot başı izi",
+   "sahne/cekirdek/index.html: head'de robot başı izi",
+   "sahne/cekirdek/adimlar/index.html: head'de robot başı izi",
    "zincir/index.html: head'de robot başı izi",
    "zincir/cryptohighway/index.html: icon satır içi simge üçgen değil",
    "zincir/cryptohighway/marka/index.html: icon satır içi simge üçgen değil"
