@@ -16,6 +16,11 @@
     var x = d.querySelector('[data-cekmece-x]'); if (x) x.hidden = true;
   }
 
+  /* Oturumu kapat: girişli → çıkış; girişsiz → giriş */
+  d.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-cikis]'); if (!t) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (GERCEK) O.cikis(); else O.girisAc();
+  }, true);
   /* giriş: "Google ile devam et" ve örnek kipteki yazma kutusu */
   d.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('.a-kapi-dugme[href="/app"]'); if (!t) return;
@@ -79,6 +84,26 @@
       satirListe(g, v.musteri.map(function (m) { return [m.ad, [m.tur, m.ilce, DURUM[m.durum] || m.durum].filter(Boolean).join(' · ')]; }));
     });
     raporCiz(v);
+    ayarCiz(v);
+  }
+  /* aşama 3: işletme kaydı · kanallar · bildirim · hesap (girişli: gerçek kayıt; girişsiz: örnek kayıt, eylem girişi açar) */
+  var kanalKutu = null;
+  function ayarCiz(v) {
+    var A = window.RC_KABUK_AYAR; if (!A) return;
+    var a = v ? v.ayar : null, ornek = !v;
+    if (ornek) a = A.ornekAyar('Örnek İşletme'); if (!a) return;
+    var sec = { ornek: ornek, giris: O.girisAc, K: K, sonra: function (y) { if (v) { v.ayar = y; ayarCiz(v); } } };
+    var ik = d.querySelector('[data-ayar-isletme]'); if (ik) A.Isletme(ik, a, sec);
+    var i = a.isletme || {}, eksik = d.querySelector('[data-isletme-eksik]'); if (eksik) eksik.hidden = !ornek && !!(i.ad && i.icp && i.sehir);
+    var he = d.querySelector('[data-hesap-eposta]'), ho = d.querySelector('[data-hesap-ornek]');
+    if (ho) ho.hidden = !ornek; if (he && !ornek && v.oturum && v.oturum.eposta) he.textContent = v.oturum.eposta;
+    if (ornek) return;
+    var bk = d.querySelector('[data-ayar-baglanti]'); if (!bk) return;
+    var vit = d.querySelector('[data-baglanti-vitrin]'); if (vit) vit.hidden = true;
+    bk.textContent = ''; var kk = el('div'), bb = el('div'); bk.appendChild(kk); bk.appendChild(bb);
+    kanalKutu = A.Kanallar(kk, a, sec); A.Bildirim(bb, a, sec);
+    var bos = d.querySelector('[data-baglanti-bos]'), kn = a.kanal || {}; if (bos) bos.hidden = Object.keys(kn).some(function (t) { return kn[t] && kn[t].durum === 'connected'; });
+    if (a.bag) { var bg = a.bag; a.bag = null; var g = d.querySelector('[data-git="baglantilar"]'); if (g) g.click(); kanalKutu.durum(bg === 'baglandi' ? 'Email bağlandı.' : 'Bağlama kaydedilemedi.'); }
   }
   function raporCiz(v) {
     kapiYerine('raporlar', function (g) {
@@ -170,11 +195,11 @@
     swTazele();
     capaAc();
     if (O.oku()) { devam(); return; }
-    if (kip() === 'ornek') ornekOnay();
+    if (kip() === 'ornek') { ornekOnay(); ayarCiz(null); }
     if (kip() === 'tazele' || location.hash === '#giris') {
       O.tazele().then(function (o) {
         if (o) { if (O.izinDonusu()) { location.replace(O.donus() || '/app'); return; } devam(); return; }
-        k.setAttribute('data-oturum', 'ornek'); ornekOnay();
+        k.setAttribute('data-oturum', 'ornek'); ornekOnay(); ayarCiz(null);
         if (location.hash === '#giris') O.girisAc();
       });
     }
