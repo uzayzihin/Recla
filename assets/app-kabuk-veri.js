@@ -111,6 +111,110 @@
     return SAHIP ? O.iste('messages?id=eq.' + id + '&owner_id=eq.' + SAHIP, { content: ham }, 'PATCH') : Promise.reject(new Error('oturum yok'));
   }
 
+  /* KİKS §EH aşama 3 · §CW2 · §CZ3: ayarlar ve bağla, eski uygulamanın uçları birebir (yeni uç yok).
+     Gizli değer: kanal satırında credentials hiç istenmez; işletme satırından yalnız ekrana giden alanlar ayıklanır (meta'da anahtar olabilir,
+     ekrana ve günlüğe yazılmaz). Gmail: eski uygulamanın Google izni (gmail.send + gmail.readonly, offline + consent), dönüş /app'e;
+     dönüşte kanal satırı eski uygulamanın applyChannelBinding'i gibi yazılır. */
+  var SB_MODUL = 'https://esm.sh/@supabase/supabase-js@2.117.1';
+  var GMAIL_KAPSAM = 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly';
+  var BAG = 'recla.binding';
+  var SISTEM = null;
+  function isletmeAyikla(o) {
+    var m = o.meta || {};
+    return { ad: o.business_name || '', icp: o.icp || '', sehir: o.city || '', wa: o.whatsapp_phone || o.wa_phone || '', plan: o.plan || '', mailKanal: m.mail_channel || '' };
+  }
+  function ayarOku(sahip) {
+    return Promise.all([
+      O.iste('owners?select=*&id=eq.' + sahip).then(function (r) { var o = r && r[0]; SISTEM = o && o.meta ? o.meta.active_system_id || null : null; return o ? isletmeAyikla(o) : null; }),
+      O.iste('channels?select=type,status,active,identifier&owner_id=eq.' + sahip)
+    ]).then(function (x) {
+      var k = {};
+      (x[1] || []).forEach(function (c) { var o = k[c.type]; if (!o || c.status === 'connected') k[c.type] = { durum: c.status || 'disconnected', aktif: c.active !== false, kimlik: c.identifier || '' }; });
+      return { isletme: x[0], kanal: k };
+    });
+  }
+  /* İşletme kaydı: eski uygulamanın owners güncellemesi (business_name · icp · city); boş ad yazılmaz */
+  function isletmeKaydet(alan) {
+    if (!SAHIP) return Promise.reject(new Error('oturum yok'));
+    var g = {};
+    if (alan.ad != null && String(alan.ad).trim()) g.business_name = String(alan.ad).trim();
+    if (alan.icp != null) g.icp = String(alan.icp).trim();
+    if (alan.sehir != null) g.city = String(alan.sehir).trim();
+    if (!Object.keys(g).length) return Promise.resolve(null);
+    return O.iste('owners?id=eq.' + SAHIP, g, 'PATCH');
+  }
+  /* Kanal aç/kapa: eski uygulamanın persistChannelActive'i (bağlantı kalır, yalnız active) */
+  function kanalAktif(tur, aktif) {
+    return SAHIP ? O.iste('channels?owner_id=eq.' + SAHIP + '&type=eq.' + tur, { active: !!aktif }, 'PATCH') : Promise.reject(new Error('oturum yok'));
+  }
+  function sbIstemci() { return import(SB_MODUL).then(function (m) { return m.createClient(O.URL, O.ANON); }); }
+  /* Gmail bağla: eski uygulama önce mail kanalını meta'ya yazar, sonra Google iznine gider (tarayıcı Google'a geçer) */
+  function gmailBagla() {
+    if (!SAHIP) return Promise.reject(new Error('oturum yok'));
+    return O.iste('owners?select=meta&id=eq.' + SAHIP).then(function (r) {
+      var m = (r && r[0] && r[0].meta) || {}; m.mail_channel = 'user_gmail_oauth';
+      return O.iste('owners?id=eq.' + SAHIP, { meta: m }, 'PATCH');
+    }).then(sbIstemci).then(function (sb) {
+      try { localStorage.setItem(BAG, 'email'); } catch (e) {}
+      return sb.auth.signInWithOAuth({ provider: 'google', options: { scopes: GMAIL_KAPSAM, queryParams: { access_type: 'offline', prompt: 'consent' }, redirectTo: location.origin + '/app' } });
+    }).then(function (x) { if (x && x.error) { try { localStorage.removeItem(BAG); } catch (e) {} throw new Error(x.error.message || 'izin başlatılamadı'); } });
+  }
+  function bagBekliyor() {
+    var b = null; try { b = localStorage.getItem(BAG); } catch (e) {}
+    return b === 'email' && /(?:^|[#&?])(?:access_token|code)=/.test(location.hash + location.search);
+  }
+  /* Dönüş: supabase-js adresteki izni oturuma çevirir; sağlayıcı jetonu yalnız kanal satırına yazılır (ekran ve günlük 0) */
+  function bagDonus(sahip) {
+    try { localStorage.removeItem(BAG); } catch (e) {}
+    return sbIstemci().then(function (sb) { return sb.auth.getSession(); }).then(function (x) {
+      var o = x && x.data && x.data.session;
+      if (!o || !o.provider_token) throw new Error('izin dönüşü okunamadı');
+      var cr = { access_token: o.provider_token || null, refresh_token: o.provider_refresh_token || null, user_email: (o.user && o.user.email) || null, granted_at: new Date().toISOString() };
+      var y = { status: 'connected', active: true, identifier: (o.user && o.user.email) || null, credentials: cr };
+      /* aktif sistem dönüşte okunur (ayar okuması bağlamadan sonra gelir) */
+      return O.iste('owners?select=meta&id=eq.' + sahip).then(function (r) { var m = (r && r[0] && r[0].meta) || {}; SISTEM = m.active_system_id || null; })
+        .then(function () { return O.iste('channels?select=id&owner_id=eq.' + sahip + '&type=eq.email&system_id=' + (SISTEM ? 'eq.' + SISTEM : 'is.null')); }).then(function (l) {
+        var c = l && l[0];
+        return c ? O.iste('channels?id=eq.' + c.id, y, 'PATCH')
+          : O.iste('channels', Object.assign({ owner_id: sahip, system_id: SISTEM, type: 'email' }, y));
+      });
+    }).then(function () { return huniDamga(sahip, 'gmail_bound_at'); }).then(function () {
+      try { history.replaceState(null, '', location.pathname + '#ayarlar'); } catch (e) {}
+      return 'baglandi';
+    });
+  }
+  /* Huni damgası: eski uygulamanın rcHuniDamga'sı (owners.meta.funnel; ilk yazan kazanır, üzerine yazılmaz; ölçüm ürünü bloklamaz) */
+  function huniDamga(sahip, alan) {
+    return O.iste('owners?select=meta&id=eq.' + sahip).then(function (r) {
+      var m = (r && r[0] && r[0].meta) || {}, f = m.funnel || {};
+      if (f[alan]) return null;
+      var yf = Object.assign({}, f); yf[alan] = new Date().toISOString();
+      return O.iste('owners?id=eq.' + sahip, { meta: Object.assign({}, m, { funnel: yf }) }, 'PATCH');
+    }).then(null, function () { return null; });
+  }
+  /* Bildirim izni: eski uygulamanın aboneOl'u (izin · /api/push-anahtar · pushManager · rpc push_abone_ol) */
+  function base64Bayt(s) { var t = String(s).replace(/-/g, '+').replace(/_/g, '/'); var h = atob(t + '==='.slice((t.length + 3) % 4)); return Uint8Array.from(h, function (c) { return c.charCodeAt(0); }); }
+  function b64u(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function bildirimDurum() {
+    if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) return Promise.resolve('desteklenmiyor');
+    var bagimsiz = false; try { bagimsiz = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
+    if (!bagimsiz) return Promise.resolve('ana_ekran');   /* eski uygulamanın ekranBagimsiz denetimi: iPhone'da bildirim yalnız ana ekrana eklenmiş uygulamaya gelir */
+    if (Notification.permission === 'denied') return Promise.resolve('reddedildi');
+    return navigator.serviceWorker.getRegistration().then(function (k) { return k ? k.pushManager.getSubscription() : null; }).then(function (a) { return a && Notification.permission === 'granted' ? 'acik' : 'kapali'; }, function () { return 'kapali'; });
+  }
+  function bildirimAc() {
+    return Notification.requestPermission().then(function (izin) {
+      if (izin !== 'granted') return { durum: 'izin_yok' };
+      return fetch('/api/push-anahtar', { headers: { accept: 'application/json' } }).then(function (y) { return y.json().catch(function () { return {}; }).then(function (js) { return { ok: y.ok, js: js }; }); }).then(function (a) {
+        if (!a.ok || !a.js.anahtar) return { durum: 'anahtar_yok' };
+        /* yeni kabuk servis çalışanını kendiliğinden kaydetmez; bildirim izni açılırken kaydedilir (yoksa ready hiç dolmaz) */
+        return navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (k) { return k.pushManager.getSubscription().then(function (s) { return s || k.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64Bayt(a.js.anahtar) }); }); })
+          .then(function (ab) { return O.iste('rpc/push_abone_ol', { p_endpoint: ab.endpoint, p_p256dh: b64u(ab.getKey('p256dh')), p_auth: b64u(ab.getKey('auth')), p_cihaz: (navigator.userAgent || '').slice(0, 200) }); })
+          .then(function () { return { durum: 'acik' }; });
+      });
+    });
+  }
+
   function yukle() {
     var oturum = O && O.oku();
     if (!oturum) return Promise.resolve(null);
@@ -120,6 +224,7 @@
       if (!o && !yukle.acildi) { yukle.acildi = true; return isletmeAc(oturum).then(yukle, function (h) { log('işletme kaydı', h); return { oturum: oturum, owner: null, kisi: ilkAd(null, oturum), hatalar: hatalar.concat('isletme') }; }); }
       if (!o) return { oturum: oturum, owner: null, kisi: ilkAd(null, oturum), hatalar: hatalar };
       SAHIP = o.id;
+      var bag = bagBekliyor() ? bagDonus(o.id).then(function (x) { return x; }, function (h) { log('bağla', h && h.message); return 'hata'; }) : Promise.resolve(null);
       var bugun = new Date(); bugun.setHours(0, 0, 0, 0); var b = bugun.toISOString();
       return Promise.all([
         guvenli('onay', O.iste('approvals?select=id,summary,payload,content_hash,subject_type,created_at,expires_at&status=eq.pending&subject_type=like.dis_eylem:*&order=created_at.desc&limit=100'), [], hatalar),
@@ -128,8 +233,9 @@
         guvenli('cevap', O.iste('messages?select=id,lead_id,content,created_at,read_at,leads!lead_id(business_name)&direction=eq.in&order=created_at.desc&limit=50'), [], hatalar),
         guvenli('sohbet', O.iste('chat_sessions?select=id,title,updated_at&order=updated_at.desc&limit=50'), [], hatalar),
         guvenli('sayac', O.iste('daily_counters?select=today_reached,today_replies'), [], hatalar),
-        guvenli('kanal', O.iste('channels?select=type,status,active'), [], hatalar),
-        guvenli('parti', partiOku(o.id), [], hatalar)
+        bag.then(function () { return guvenli('kanal', O.iste('channels?select=type,status,active'), [], hatalar); }),
+        guvenli('parti', partiOku(o.id), [], hatalar),
+        bag.then(function (b) { return guvenli('ayar', ayarOku(o.id), null, hatalar).then(function (a) { if (a) a.bag = b; return a; }); })
       ]).then(function (x) {
         var onay = x[0].filter(function (r) { return !r.expires_at || new Date(r.expires_at).getTime() > Date.now(); }).map(onayaCevir);
         var kararlar = x[1], musteri = x[2].map(adayaCevir), cevap = x[3].map(cevabaCevir), say = x[5][0] || {};
@@ -145,7 +251,7 @@
           /* Gmail: gerçek uygulamanın e-posta kanalı (channels.type='email', status 'connected', active) */
           eposta: x[6].some(function (c) { return c.type === 'email' && c.status === 'connected' && c.active !== false; }),
           owner: { id: o.id, ad: ad, harf: ad.charAt(0).toLocaleUpperCase('tr-TR'), renk: o.brand_color || '#20201F', tur: o.icp || '', ozet: o.package_summary || '', sehir: o.city || '' },
-          onay: onay, musteri: musteri, cevap: cevap, parti: x[7],
+          onay: onay, musteri: musteri, cevap: cevap, parti: x[7], ayar: x[8],
           sohbet: x[4].map(function (s) { return { id: s.id, ad: s.title || 'Sohbet', onizleme: '', saat: gun(s.updated_at), okunmamis: 0, gercek: true }; }),
           gun: { onay: bugunOnay, hedef: bugunOnay + onay.length, seri: 0, cevaplanan: cevap.filter(function (c) { return c.okundu; }).length, kazanilan: kazanilan,
             ulasilan: say.today_reached || 0, cevapBugun: say.today_replies || 0 },
@@ -248,5 +354,6 @@
     });
   }
 
-  window.RC_KABUK = { beyin: beyin, yukle: yukle, mesajlar: mesajlar, karar: karar, adayGuncelle: adayGuncelle, sohbet: sohbet, partiOku: function () { return SAHIP ? partiOku(SAHIP) : Promise.resolve([]); }, partiOnayla: partiOnayla, partiReddet: partiReddet, mesajDuzenle: mesajDuzenle, LEAD_DURUM: LEAD_DURUM, DURUM_LEAD: DURUM_LEAD };
+  window.RC_KABUK = { beyin: beyin, yukle: yukle, mesajlar: mesajlar, karar: karar, adayGuncelle: adayGuncelle, sohbet: sohbet, partiOku: function () { return SAHIP ? partiOku(SAHIP) : Promise.resolve([]); }, partiOnayla: partiOnayla, partiReddet: partiReddet, mesajDuzenle: mesajDuzenle,
+    ayarOku: function () { return SAHIP ? ayarOku(SAHIP) : Promise.resolve(null); }, isletmeKaydet: isletmeKaydet, kanalAktif: kanalAktif, gmailBagla: gmailBagla, bildirimDurum: bildirimDurum, bildirimAc: bildirimAc, LEAD_DURUM: LEAD_DURUM, DURUM_LEAD: DURUM_LEAD };
 })();

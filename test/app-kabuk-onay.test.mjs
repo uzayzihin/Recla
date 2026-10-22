@@ -18,7 +18,7 @@ const fn = (s, ad) => { const i = s.indexOf('function ' + ad + '('); if (i < 0) 
 
 export function onayIz({ h, onay, claude, veri }) {
   const s = [];
-  if (!/<script src="\/assets\/app-kabuk-onay\.js" defer><\/script>\n<script src="\/assets\/app-kabuk-claude\.js" defer><\/script>/.test(h)) s.push('onay betiği kabukta yok (ya da sırası yanlış)');
+  if (!/<script src="\/assets\/app-kabuk-onay\.js" defer><\/script>\n(?:<script src="\/assets\/[\w-]+\.js" defer><\/script>\n)*<script src="\/assets\/app-kabuk-claude\.js" defer><\/script>/.test(h)) s.push('onay betiği kabukta yok (ya da sırası yanlış)');
   const liste = fn(onay, 'liste'), gonder = fn(onay, 'gonder'), ayrinti = fn(onay, 'ayrinti');
   if (!liste || !gonder || !ayrinti) s.push('liste / ayrıntı / gönder yok');
   if (/partiOnayla|gonder\(/.test(liste)) s.push('kartta onay: dokunuş yalnız ayrıntıda');
