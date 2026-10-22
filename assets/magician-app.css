@@ -422,6 +422,8 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-cip .a-yer{width:40px}
 .a-yer-satir{width:2.4em;height:.6em;margin:0 .15em;vertical-align:.05em}
 .a-orta-ic>.a-kapi-not{display:block;margin:auto 0;text-align:left}
+.a-orta-ic>.a-sayfa-grup{margin:auto -12px}
+.a-orta-ic>.a-sayfa-grup a.a-sayfa-satir{text-decoration:none;color:inherit}
 .a-sistem-alt .a-model{max-width:170px}
 .a-orta-ic>.a-orta-arac{margin-top:0}
 /* tekrar denetimi: Kaynak izi kaynağa göre gruplu (başlık bir kez) · alıntı + satır no */

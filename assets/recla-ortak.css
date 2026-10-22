@@ -460,3 +460,23 @@ section.sahne:has(> .r-sahne-tam) { background: none; padding: 0; min-height: 0;
 .r-sahne-beyin { background: #04060c url(/assets/sahne-beyin/on-kare-serit.jpg) center / cover no-repeat; }
 @media (min-width: 992px) { .r-sahne-beyin { background-image: url(/assets/sahne-beyin/on-kare-genis.jpg); } }
 .r-sahne iframe { background: transparent; }
+
+/* ---------- 14 · Görsel düzen ---------- */
+/* 14a · iletisim "Doğru kapı" tablosu: 375 px'te üç sütun 4-5 satıra kırılıyordu → dar ekranda her satır bir kart (konu · adres · süre) */
+@media (max-width:600px){
+:root:root .m-ek-hukuk .r-yazi table[data-kart]{display:block;overflow:visible}
+:root:root .m-ek-hukuk .r-yazi table[data-kart] thead{display:none}
+:root:root .m-ek-hukuk .r-yazi table[data-kart] :is(tbody,tr,td){display:block}
+:root:root .m-ek-hukuk .r-yazi table[data-kart] tr{padding:var(--r-s4) 0;border-bottom:var(--r-cizgi-k) solid var(--r-cizgi)}
+:root:root .m-ek-hukuk .r-yazi table[data-kart] td{padding:0;border:0}
+:root:root .m-ek-hukuk .r-yazi table[data-kart] td:first-child{font-weight:var(--r-w-yari);color:var(--r-metin)}
+:root:root .m-ek-hukuk .r-yazi table[data-kart] td:nth-child(2) a{display:inline-block;padding:10px 0;margin:-4px 0}
+:root:root .m-ek-hukuk .r-yazi table[data-kart] td:last-child{color:var(--r-metin-2)}
+:root:root .m-ek-hukuk .r-yazi table[data-kart] td:empty{display:none}
+}
+
+/* 14b · başlık hizası tek: yasal sayfalar ve vaka yazıları da öteki sayfalar gibi sola hizalı */
+:root:root .m-ek-hukuk .r-yasal-bas,:root:root .m-ek-hukuk .r-yasal-bas h1{text-align:left}
+:root:root .m-ek-yazi .m-yazi-hero,:root:root .m-ek-yazi .m-yazi-hero :is(.hero,section.giris),:root:root .m-ek-yazi .m-yazi-hero :is(.m-yazi-kategori,.hero h1,.hero p,section.giris h1,section.giris p){text-align:left}
+:root:root .m-ek-yazi .m-yazi-hero :is(.hero,section.giris){align-items:flex-start}
+:root:root .m-ek-yazi .m-yazi-hero :is(.vaka-rozet,section.giris .durum){justify-content:flex-start}
