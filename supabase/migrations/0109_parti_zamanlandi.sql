@@ -1,0 +1,11 @@
+-- ============================================================================
+-- 0109 · Parti durumu "scheduled" (zamanlandı) · KİKS §FH1
+-- ============================================================================
+-- Günlük gönderim sınırı dolunca onaylı parti "onay bekliyor"a dönmez: kaynak günlük tavanı aşmayı spam sayar
+-- (Q325 "50 a day maximum." · Q326) ve fazlasını sonraki güne zamanlatır (Q327 · Q328). Onay metne verilir, güne
+-- değil (§EP2). Bu durumda parti 'scheduled': onaylayan ve onay zamanı korunur, sonraki gönderim penceresi
+-- batches.note'ta; zamanlanmış yeniden deneme (claude-proxy /scheduled/queued-retry) ek dokunuş olmadan gönderir,
+-- gönderim anında mühür + İYS + ret bağlantısı yeniden denetlenir (§FH3).
+-- Yalnız enum değeri eklenir; tablo/tetik/RPC değişmez. Değer aynı işlemde kullanılmaz (Postgres kuralı).
+-- ============================================================================
+alter type batch_status add value if not exists 'scheduled' after 'approved';

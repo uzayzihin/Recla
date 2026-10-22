@@ -17,7 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripTypeScriptTypes } from 'node:module';
 import {
-  ONAYLI_PARTI_DURUMLARI, PARTI_ONAY_SOZLESMESI, partiOnayKaydiVarMi, partiOnayliMi, platformGonderimAcikMi,
+  ONAYLI_PARTI_DURUMLARI, PARTI_ONAY_SOZLESMESI, partiOnayKaydiVarMi, partiOnayliMi, platformGonderimAcikMi, gonderimSonucuDurumu,
 } from '../supabase/functions/claude-proxy/onay-kapisi.js';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,7 +39,7 @@ function isleyici() {
   // test #118'le birleşik ağaçta da koşar (#118 ⊕ #133: taklitsiz 4/8 ReferenceError, 4 Eki ölçüldü).
   return new Function('path', 'segments', 'req', 'Deno', 'createClient', 'yoneticiIstemci', 'SUPABASE_URL', 'SERVICE_KEY', 'json', 'err',
     'dispatchEmailBatch', 'partiOnayliMi', 'ONAYLI_PARTI_DURUMLARI', 'PARTI_ONAY_SOZLESMESI', 'partiOnayKaydiVarMi',
-    'platformGonderimAcikMi',
+    'platformGonderimAcikMi', 'gonderimSonucuDurumu',
     `${js}\nreturn __dal().then((r) => r ?? { yanit: 'dal-disi' });`);
 }
 
@@ -92,7 +92,7 @@ async function kos(partiDurumu, { onaylar = [ONAY_SATIRI], bayrak = { key: 'send
   const yoneticiIstemci = () => db;
   const r = await isleyici()('scheduled', ['scheduled', 'queued-retry'], req, Deno, () => db, yoneticiIstemci, 'u', 'k',
     (x) => x, (m, c) => ({ hata: m, kod: c }), dispatchEmailBatch, partiOnayliMi, ONAYLI_PARTI_DURUMLARI,
-    PARTI_ONAY_SOZLESMESI, partiOnayKaydiVarMi, platformGonderimAcikMi);
+    PARTI_ONAY_SOZLESMESI, partiOnayKaydiVarMi, platformGonderimAcikMi, gonderimSonucuDurumu);
   return { r, gonderim, tablolar, yazilan: db.yazilan };
 }
 
@@ -108,8 +108,8 @@ test('kırmızı örnek: onay bekleyen / iptal / taslak / durumsuz partideki que
   t.diagnostic('6 onaysız parti durumu · gönderim 0 · durum değişimi 0');
 });
 
-test('yeşil: onaylı parti (approved · sending · sent) yeniden denenir', async () => {
-  for (const d of ['approved', 'sending', 'sent']) {
+test('yeşil: onaylı parti (approved · scheduled · sending · sent) yeniden denenir', async () => {
+  for (const d of ['approved', 'scheduled', 'sending', 'sent']) {
     const { r, gonderim, tablolar } = await kos(d);
     assert.deepEqual(gonderim, ['b1'], d);
     assert.equal(r.retried_batches, 1, d);

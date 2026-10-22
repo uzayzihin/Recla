@@ -11,7 +11,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  INDEX, OK, U, UYUM, LEAD, retAnahtari, blokCikar, derle, sahteGmail, tazeVt, onayVer, dagiticilar, ctx, arac, elleGonderim,
+  INDEX, OK, U, UYUM, LEAD, retAnahtari, blokCikar, derle, sahteGmail, tazeVt, onayVer, dagiticilar, ctx, arac, elleGonderim, onayEkrani,
 } from "./_onay-duzenek.mjs";
 
 // Taslak parti kur (Onay ekranında görünen hâl).
@@ -29,19 +29,6 @@ function taslakParti(vt, { id = "B1", kanal = "C1", icerik = [hazir("Merhaba")] 
   return vt.tablolar.batches.find((b) => b.id === id);
 }
 
-// Onay ekranının ucu (/approve-batch): sahibin oturumu → parti_onay_ver → dağıtım.
-function onayEkrani(vt, gmail, { kararVer = (id) => onayVer(vt.tablolar, id) } = {}) {
-  const d = dagiticilar(gmail);
-  const userClient = {
-    auth: { getUser: async () => ({ data: { user: { id: "U1" } }, error: null }) },
-    rpc: async (ad, arg) => (ad === "parti_onay_ver" ? { data: kararVer(arg.p_batch_id), error: null } : { data: null, error: { message: "yok" } }),
-  };
-  return derle(`${blokCikar(INDEX, "async function handleApproveBatch(").tam}\nreturn handleApproveBatch;`, {
-    createClient: () => userClient, SUPABASE_URL: "https://ornek.invalid", SERVICE_KEY: "x",
-    yoneticiIstemci: () => vt.admin, json: (o) => ({ durum: 200, govde: o }), err: (m, c = 400) => ({ durum: c, hata: m }),
-    Deno: { env: { get: () => null } }, dispatchBatchById: d.byId, onayAlani: (u) => ({ approved_by: u }),
-  });
-}
 
 // WA komutu dalı (/mesaj N "...") — gelen WhatsApp mesajı.
 function waKomutu(kaynak) {

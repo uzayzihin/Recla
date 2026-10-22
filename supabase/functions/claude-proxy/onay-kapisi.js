@@ -13,7 +13,8 @@
 // İzin listesi, varsayılan RET: listede olmayan, boş ya da bilinmeyen durum onaysız sayılır.
 
 /** Gönderime izin veren parti durumları (batch_status enum'u, 0001_init). cron-retry.json ile aynı. */
-export const ONAYLI_PARTI_DURUMLARI = Object.freeze(["approved", "sending", "sent"]);
+// §FH1: "scheduled" = onaylı, günlük sınır yüzünden kalanı sonraki pencereye zamanlanmış parti (onay metne verilir, güne değil).
+export const ONAYLI_PARTI_DURUMLARI = Object.freeze(["approved", "scheduled", "sending", "sent"]);
 
 /**
  * Parti onaylı mı? Yalnız satırın KENDİ status alanına bakar; parti yoksa / durum bilinmiyorsa false.
@@ -114,4 +115,73 @@ export function elleGonderimKapisi(istek, beklenenMuhur) {
   if (typeof istek.muhur !== "string" || !/^[0-9a-f]{64}$/.test(istek.muhur)) return { gecer: false, durum: 400, sebep: "muhur_yok" };
   if (istek.muhur !== beklenenMuhur) return { gecer: false, durum: 409, sebep: "muhur_uyusmuyor" };
   return { gecer: true, durum: 200, sebep: "gecti" };
+}
+
+// ── EP-4 · parti durumu gönderim SONUCUNA bağlı · §FH sınır dolunca zamanlanır ─────────────────────────────
+// Onay ekranı dokunuşu önce approvals kaydını yazar (kim · ne zaman · metin özeti, 0108 · §EP), sonra dağıtır. Sonuç:
+//  · gönderim oldu (sent > 0 ya da sent = -1 n8n devri), ertelenen yok          → 'approved'
+//  · günlük sınır doldu, kalan ertelendi (ertelenen > 0; kısmi gönderim dahil)  → 'scheduled' (§FH1): onay KORUNUR,
+//    sonraki gönderim penceresi nota yazılır; ertesi pencerede ek dokunuş olmadan gider (zamanlanmış yeniden deneme)
+//  · hiçbir şey gitmedi ve ertelenen yok (İYS · hukuk · kanal · adres · onay kapısı · mühür) → 'awaiting_approval'
+//    (§FH2: yeni onayla ya da işlemle düzelecek sebep). Sayı + ilk sebepler her durumda partinin notunda.
+const NOT_AZAMI = 500;
+
+// §FH4(5) · kaynak günlük tavanı (Q325 "50 a day maximum."; aşan gönderen spamcı sayılır, Q326). Hiçbir kademe,
+// bonus ya da ayar bu değeri aşamaz; aşan ayar RET.
+export const EPOSTA_GUNLUK_TAVAN = 50;
+/** Günlük sınır ayarı geçerli mi: pozitif tam sayı ve tavanı aşmaz. */
+export function gunlukSinirAyariGecerliMi(deger) {
+  return Number.isInteger(deger) && deger >= 1 && deger <= EPOSTA_GUNLUK_TAVAN;
+}
+/** Kanal yaşına göre e-posta günlük sınır kademeleri: [en az gün, sınır]. Yüklenirken tavana karşı denetlenir. */
+export const EPOSTA_SINIR_KADEMELERI = Object.freeze([[0, 30], [7, 50]]);
+for (const [, sinir] of EPOSTA_SINIR_KADEMELERI) {
+  if (!gunlukSinirAyariGecerliMi(sinir)) throw new Error(`günlük sınır kademesi tavanı aşıyor: ${sinir} > ${EPOSTA_GUNLUK_TAVAN}`);
+}
+/**
+ * E-posta günlük sınırı: kademe (kanal yaşı) × cevap oranı payı, tavanla kırpılır.
+ * @param {number} gunAktif  kanalın açık olduğu gün
+ * @param {number} cevapOrani  son 30 gün cevap yüzdesi
+ */
+export function epostaGunlukSinir(gunAktif, cevapOrani = 0) {
+  let sinir = EPOSTA_SINIR_KADEMELERI[0][1];
+  for (const [gun, s] of EPOSTA_SINIR_KADEMELERI) if (gunAktif >= gun) sinir = s;
+  if (cevapOrani >= 50) sinir = Math.round(sinir * 1.5);
+  else if (cevapOrani >= 30) sinir = Math.round(sinir * 1.3);
+  return Math.min(sinir, EPOSTA_GUNLUK_TAVAN);
+}
+
+// Sonraki gönderim penceresi: günlük sayaç gün başında sıfırlanır; pencere ertesi gün 05:30 UTC (08:30 TSİ, eski
+// zamanlanmış yeniden deneme saati). Gösterim TSİ (UTC+3, yaz saati yok).
+export function sonrakiPencere(simdi = new Date()) {
+  const d = new Date(Date.UTC(simdi.getUTCFullYear(), simdi.getUTCMonth(), simdi.getUTCDate() + 1, 5, 30, 0));
+  return d.toISOString();
+}
+export function pencereMetni(iso) {
+  const d = new Date(new Date(iso).getTime() + 3 * 3600 * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(d.getUTCDate())}.${p(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} (TSİ)`;
+}
+
+/**
+ * @param {{ sent?: unknown, errors?: unknown, ertelenen?: unknown, sonraki_pencere?: unknown } | null | undefined} sonuc
+ * @returns {{ durum: "approved" | "scheduled" | "awaiting_approval", not: string, pencere: string | null }}
+ */
+export function gonderimSonucuDurumu(sonuc) {
+  const sent = Number.isFinite(Number(sonuc?.sent)) ? Number(sonuc?.sent) : 0;
+  const ertelenen = Number.isInteger(sonuc?.ertelenen) && sonuc.ertelenen > 0 ? sonuc.ertelenen : 0;
+  const hatalar = Array.isArray(sonuc?.errors) ? sonuc.errors.map((e) => String(e)) : [];
+  const sebep = hatalar.slice(0, 3).join(" | ");
+  if (ertelenen > 0 && sent >= 0) {
+    const pencere = typeof sonuc?.sonraki_pencere === "string" ? sonuc.sonraki_pencere : null;
+    const ne = pencere ? pencereMetni(pencere) : "sonraki gönderim penceresi";
+    return { durum: "scheduled", pencere,
+      not: `gönderim: ${sent} gönderildi · ${ertelenen} zamanlandı: ${ne}${sebep ? ` · ${sebep}` : ""}`.slice(0, NOT_AZAMI) };
+  }
+  if (sent === -1) return { durum: "approved", pencere: null, not: `gönderim sıraya verildi (n8n)${sebep ? ` · ${sebep}` : ""}`.slice(0, NOT_AZAMI) };
+  if (sent > 0) {
+    const ek = hatalar.length ? ` · ${hatalar.length} sebep: ${sebep}` : "";
+    return { durum: "approved", pencere: null, not: `gönderim: ${sent} gönderildi${ek}`.slice(0, NOT_AZAMI) };
+  }
+  return { durum: "awaiting_approval", pencere: null, not: `gönderim 0 · onay bekliyor: ${sebep || "sebep bildirilmedi"}`.slice(0, NOT_AZAMI) };
 }

@@ -151,7 +151,7 @@ export function dagiticilar(gmail, ek = {}) {
   const ortak = {
     uyumKaydiniAl: async () => ({ ...UYUM }), iysKapisi: () => ({ gecer: true }), retVerdiMi: async () => false,
     leadAdresKapisi: U.leadAdresKapisi, extractRealCorporateDomain: ALAN, partiOnayIzni: OK.partiOnayIzni,
-    onayliEpostaAc: U.onayliEpostaAc,
+    onayliEpostaAc: U.onayliEpostaAc, epostaGunlukSinir: OK.epostaGunlukSinir, sonrakiPencere: OK.sonrakiPencere,
     konuyaOnekEkle: U.konuyaOnekEkle, ctaTazele: (m) => ({ degisti: false, metin: m }), appendCtaToBody: (b) => b,
     govdeyeImzaEkle: U.govdeyeImzaEkle, retTokenAl: async (_a, leadId) => retAnahtari(leadId), refreshGoogleAccessTokenDetayli: async () => ({}),
     refreshGoogleAccessToken: async () => null, fetch: gmail.fetch, unescape, btoa,
@@ -162,7 +162,8 @@ export function dagiticilar(gmail, ek = {}) {
   const wa = derle(`${blokCikar(INDEX, "async function dispatchWhatsAppBatch(").tam}\nreturn dispatchWhatsAppBatch;`, {
     ...ortak, dispatchWhatsAppBaileys: async () => { gmail.giden.push({ disUrl: "wa-isci" }); return { sent: 1 }; } });
   const byId = derle(`${blokCikar(INDEX, "async function dispatchBatchById(").tam}\nreturn dispatchBatchById;`, {
-    onayAlani: (u) => (u ? { approved_by: u } : {}), dispatchEmailBatch: email, dispatchInstagramBatch: ig, dispatchWhatsAppBatch: wa });
+    onayAlani: (u) => (u ? { approved_by: u } : {}), dispatchEmailBatch: email, dispatchInstagramBatch: ig, dispatchWhatsAppBatch: wa,
+    gonderimSonucuDurumu: OK.gonderimSonucuDurumu });
   return { email, ig, wa, byId };
 }
 
@@ -194,7 +195,21 @@ export function elleGonderim(vt, gmail, { kararVer = (id) => onayVer(vt.tablolar
     createClient: () => userClient, SUPABASE_URL: "https://ornek.invalid", SERVICE_KEY: "x",
     yoneticiIstemci: () => vt.admin, json: (o) => ({ durum: 200, govde: o }), err: (m, c = 400) => ({ durum: c, hata: m }),
     dispatchEmailBatch: d.email, dispatchInstagramBatch: d.ig, dispatchBatchById: d.byId, onayAlani: (u) => ({ approved_by: u }),
-    elleGonderimKapisi: OK.elleGonderimKapisi, metinMuhru: OK.metinMuhru,
+    elleGonderimKapisi: OK.elleGonderimKapisi, metinMuhru: OK.metinMuhru, gonderimSonucuDurumu: OK.gonderimSonucuDurumu,
     uyumKaydiniAl: async () => ({ ...UYUM }), onayaHazirEposta: U.onayaHazirEposta,
+  });
+}
+
+// Onay ekranının ucu (/approve-batch): sahibin oturumu → parti_onay_ver → dağıtım.
+export function onayEkrani(vt, gmail, { kararVer = (id) => onayVer(vt.tablolar, id), ek = {} } = {}) {
+  const d = dagiticilar(gmail, ek);
+  const userClient = {
+    auth: { getUser: async () => ({ data: { user: { id: "U1" } }, error: null }) },
+    rpc: async (ad, arg) => (ad === "parti_onay_ver" ? { data: kararVer(arg.p_batch_id), error: null } : { data: null, error: { message: "yok" } }),
+  };
+  return derle(`${blokCikar(INDEX, "async function handleApproveBatch(").tam}\nreturn handleApproveBatch;`, {
+    createClient: () => userClient, SUPABASE_URL: "https://ornek.invalid", SERVICE_KEY: "x",
+    yoneticiIstemci: () => vt.admin, json: (o) => ({ durum: 200, govde: o }), err: (m, c = 400) => ({ durum: c, hata: m }),
+    Deno: { env: { get: () => null } }, dispatchBatchById: d.byId, onayAlani: (u) => ({ approved_by: u }),
   });
 }
