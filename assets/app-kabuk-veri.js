@@ -134,6 +134,17 @@
     });
   }
   /* İşletme kaydı: eski uygulamanın owners güncellemesi (business_name · icp · city); boş ad yazılmaz */
+  /* Karşılama (aşama 4): eski uygulamanın finishOnboarding'i birebir — üç alan kullanıcının onayladığı hâliyle düz yazılır
+     (icp = kime · city = nerede · package_summary = ne); boş alan yazılmaz, hepsi boşsa istek yok */
+  function karsilamaKaydet(a) {
+    if (!SAHIP) return Promise.reject(new Error('oturum yok'));
+    var g = {};
+    if (a && String(a.kim || '').trim()) g.icp = String(a.kim).trim();
+    if (a && String(a.nerede || '').trim()) g.city = String(a.nerede).trim();
+    if (a && String(a.ne || '').trim()) g.package_summary = String(a.ne).trim();
+    if (!Object.keys(g).length) return Promise.reject(new Error('boş'));
+    return O.iste('owners?id=eq.' + SAHIP, g, 'PATCH');
+  }
   function isletmeKaydet(alan) {
     if (!SAHIP) return Promise.reject(new Error('oturum yok'));
     var g = {};
@@ -355,5 +366,5 @@
   }
 
   window.RC_KABUK = { beyin: beyin, yukle: yukle, mesajlar: mesajlar, karar: karar, adayGuncelle: adayGuncelle, sohbet: sohbet, partiOku: function () { return SAHIP ? partiOku(SAHIP) : Promise.resolve([]); }, partiOnayla: partiOnayla, partiReddet: partiReddet, mesajDuzenle: mesajDuzenle,
-    ayarOku: function () { return SAHIP ? ayarOku(SAHIP) : Promise.resolve(null); }, isletmeKaydet: isletmeKaydet, kanalAktif: kanalAktif, gmailBagla: gmailBagla, bildirimDurum: bildirimDurum, bildirimAc: bildirimAc, LEAD_DURUM: LEAD_DURUM, DURUM_LEAD: DURUM_LEAD };
+    ayarOku: function () { return SAHIP ? ayarOku(SAHIP) : Promise.resolve(null); }, isletmeKaydet: isletmeKaydet, karsilamaKaydet: karsilamaKaydet, kanalAktif: kanalAktif, gmailBagla: gmailBagla, bildirimDurum: bildirimDurum, bildirimAc: bildirimAc, LEAD_DURUM: LEAD_DURUM, DURUM_LEAD: DURUM_LEAD };
 })();
