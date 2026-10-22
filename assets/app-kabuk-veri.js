@@ -67,14 +67,18 @@
     return { id: m.id, ham: ham, konu: k ? k[1] : '', metin: k ? k[2] : ham, kime: l.business_name || 'Adsız kayıt', tur: l.segment || '', ilce: l.district || '', neden: l.score_reasoning || '' };
   }
   function partiOku(sahip) {
-    return O.iste('batches?select=id,name,created_at,channels(type,identifier)&owner_id=eq.' + sahip + '&status=eq.awaiting_approval&order=created_at.desc&limit=50').then(function (b) {
-      b = b || []; if (!b.length) return [];
+    /* §FH: zamanlanan parti (status scheduled: sınır doldu, onay korundu, pencere notta) de okunur, ayrı sorguyla ve satırın kendi durumuyla;
+       durum ve not sunucunun yazdığı gibi taşınır */
+    var sutun = 'batches?select=id,name,created_at,status,note,channels(type,identifier)&owner_id=eq.' + sahip, sira = '&order=created_at.desc&limit=50';
+    return Promise.all([O.iste(sutun + '&status=eq.awaiting_approval' + sira),
+      O.iste(sutun + '&status=eq.scheduled' + sira).then(function (z) { return (z || []).filter(function (x) { return x.status === 'scheduled'; }); })]).then(function (r) {
+      var b = (r[0] || []).concat(r[1]); if (!b.length) return [];
       return O.iste('messages?select=id,batch_id,content,status,leads!lead_id(business_name,segment,district,score_reasoning)&owner_id=eq.' + sahip
         + '&direction=eq.out&status=not.in.(sent,failed)&batch_id=in.(' + b.map(function (x) { return x.id; }).join(',') + ')&order=created_at.asc&limit=500').then(function (m) {
         return b.map(function (x) {
           var l = (m || []).filter(function (y) { return y.batch_id === x.id; }).map(mesajaCevir), c = x.channels || {};
           return { id: x.id, kanal: KANAL_TUR[c.type] || 'posta', saat: saat(x.created_at), gun: gun(x.created_at), olusma: new Date(x.created_at).getTime(),
-            tek: String(x.name || '').indexOf('Tek e-posta') === 0, mesajlar: l, parmak: parmak(l) };
+            tek: String(x.name || '').indexOf('Tek e-posta') === 0, mesajlar: l, parmak: parmak(l), parti_durumu: x.status || 'awaiting_approval', not: x.note || '' };
         }).filter(function (x) { return x.mesajlar.length > 0; });
       });
     });
@@ -98,6 +102,10 @@
           /* sunucu parti başına { sent, errors } döner (İYS kapısı · kanal bağlı değil …): hiç gitmediyse başarı sayılmaz, sebep taşınır */
           var hatalar = [].concat.apply([], b.map(function (x) { return x.errors || []; })).map(String);
           var sayi = b.reduce(function (a, x) { return a + Math.max(0, x.sent_count || x.sent || 0); }, 0);
+          /* §FH1: sınır doldu, kalan sonraki pencereye zamanlandı (parti_durumu 'scheduled'): başarısızlık değil; parti_durumu · pencere · ertelenen sunucudan aynen */
+          var zam = b.filter(function (x) { return x.parti_durumu === 'scheduled'; })[0];
+          if (zam) return { durum: 'zamanlandi', parti_durumu: 'scheduled', pencere: zam.pencere || null, sayi: sayi,
+            ertelenen: b.reduce(function (a, x) { return a + (Number.isInteger(x.ertelenen) && x.ertelenen > 0 ? x.ertelenen : 0); }, 0), hatalar: hatalar, test: !!j.sandbox };
           if (!sayi && hatalar.length) return { durum: 'gonderilemedi', mesaj: hatalar.join('; ') };
           var s = { durum: 'gonderildi', sayi: sayi, test: !!j.sandbox }; if (hatalar.length) s.hatalar = hatalar; return s;
         });

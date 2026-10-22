@@ -105,9 +105,11 @@
     var bos = d.querySelector('[data-baglanti-bos]'), kn = a.kanal || {}; if (bos) bos.hidden = Object.keys(kn).some(function (t) { return kn[t] && kn[t].durum === 'connected'; });
     if (a.bag) { var bg = a.bag; a.bag = null; var g = d.querySelector('[data-git="baglantilar"]'); if (g) g.click(); kanalKutu.durum(bg === 'baglandi' ? 'Email bağlandı.' : 'Bağlama kaydedilemedi.'); }
   }
+  /* §FH: zamanlanan parti (parti_durumu 'scheduled') onaylıdır, "onay bekliyor" sayılmaz */
+  function bekleyenParti(l) { return (l || []).filter(function (x) { return x.parti_durumu !== 'scheduled'; }); }
   function raporCiz(v) {
     kapiYerine('raporlar', function (g) {
-      satirListe(g, [['müşteri', String(v.musteri.length)], ['onay bekliyor', String(v.onay.length + (v.parti || []).length)], ['cevap', String(v.cevap.length)], ['kazanılan', String(v.gun.kazanilan)]]);
+      satirListe(g, [['müşteri', String(v.musteri.length)], ['onay bekliyor', String(v.onay.length + bekleyenParti(v.parti).length)], ['cevap', String(v.cevap.length)], ['kazanılan', String(v.gun.kazanilan)]]);
     });
   }
   /* girişsiz örnek kip: Onay ekranında örnek parti ("örnek" işaretli); her dokunuş girişi açar, dış istek yok */
