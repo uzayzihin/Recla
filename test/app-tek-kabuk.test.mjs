@@ -21,7 +21,7 @@ import vm from 'node:vm';
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, f), 'utf8');
 const KABUK = 'app/index.html', OTURUM = 'assets/app-oturum.js', VERI = 'assets/app-kabuk-veri.js', CLAUDE = 'assets/app-kabuk-claude.js';
-const BETIK = ['assets/magician-app.js', OTURUM, VERI, CLAUDE, 'assets/app-kabuk-onay.js', 'assets/app-kabuk-ayarlar.js', 'assets/app-kabuk-karsilama.js'];
+const BETIK = ['assets/magician-app.js', OTURUM, VERI, CLAUDE, 'assets/app-kabuk-onay.js', 'assets/app-kabuk-ayarlar.js', 'assets/app-kabuk-karsilama.js', 'assets/app-kabuk-kurulum.js'];
 const PROXY = 'supabase/functions/claude-proxy/index.ts';
 const izli = () => execSync(`git -C "${KOK}" ls-files`, { maxBuffer: 1 << 26 }).toString().split('\n').filter(Boolean);
 
