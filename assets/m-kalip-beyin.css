@@ -183,3 +183,24 @@ html.m-kok:has(.r-menu:not([hidden])) .r-logo { opacity: .3; }
   html.m-kok .bk-sahne { position: fixed; top: 0; bottom: 0; height: auto; }
   html.m-kok .r-alt { position: relative; z-index: 2; }
 }
+/* ---------- denetim 3 ---------- */
+/* N1 · "Son güncelleme" satırı da metin sütununda (x16 / x40, en çok 520 px) */
+:root:root:root:root:root:root:root:root main p.r-guncel { text-align: left; margin-left: 0; margin-right: auto; padding-inline: 16px; max-width: calc(520px + 32px); }
+@media (min-width: 992px) { :root:root:root:root:root:root:root:root main p.r-guncel { padding-inline: 40px 0; max-width: calc(520px + 40px); } }
+/* N2 · robots fabrika robot bölümü: tek sütun, x40, en çok 520 px (çekmece kartların altına iner) */
+@media (min-width: 992px) {
+  :root:root:root:root:root:root:root:root #fabrika-robotlar .sar { max-width: 520px; margin: 0 0 0 40px; }
+  :root:root:root:root:root:root:root:root #fabrika-robotlar .govde { grid-template-columns: minmax(0, 1fr); }
+  :root:root:root:root:root:root:root:root #fabrika-robotlar .kart-cekmece { position: static; }
+}
+/* N3 · kenarsız açıklama paragrafı (robots günlük bölümü) */
+:root:root:root:root:root:root:root:root main.m-haber p.aciklama { padding-inline: 16px; max-width: calc(520px + 32px); }
+@media (min-width: 992px) { :root:root:root:root:root:root:root:root main.m-haber p.aciklama { padding-inline: 40px 0; max-width: calc(520px + 40px); } }
+/* N5 · robots sayı tablosu ekrana sığsın (kendi içinde kaymasın) */
+:root:root:root:root:root:root:root:root .hd-tablo { min-width: 0; font-size: 12px; }
+:root:root:root:root:root:root:root:root .hd-tablo :is(th, td) { padding: 5px 4px; white-space: normal; }
+:root:root:root:root:root:root:root:root .hd-tablo :is(th, td):first-child { min-width: 0; }
+/* N6 · ışık noktasının yanarken açılan halkası kenara taşmasın */
+:root:root:root:root:root:root:root:root main h2.r-isik::before { box-shadow: none !important; }
+@media (min-width: 992px) { :root:root:root:root:root:root:root:root #fabrika-robotlar { padding-inline: 0; } }
+:root:root:root:root:root:root:root:root .hd-tablo { table-layout: fixed; width: 100%; overflow-wrap: anywhere; }
