@@ -194,8 +194,8 @@ html.m-kok:has(.r-menu:not([hidden])) .r-logo { opacity: .3; }
   :root:root:root:root:root:root:root:root #fabrika-robotlar .kart-cekmece { position: static; }
 }
 /* N3 · kenarsız açıklama paragrafı (robots günlük bölümü) */
-:root:root:root:root:root:root:root:root main.m-haber p.aciklama { padding-inline: 16px; max-width: calc(520px + 32px); }
-@media (min-width: 992px) { :root:root:root:root:root:root:root:root main.m-haber p.aciklama { padding-inline: 40px 0; max-width: calc(520px + 40px); } }
+:root:root:root:root:root:root:root:root main.m-haber p.aciklama:not(.m-haber-kap *) { padding-inline: 16px; max-width: calc(520px + 32px); }
+@media (min-width: 992px) { :root:root:root:root:root:root:root:root main.m-haber p.aciklama:not(.m-haber-kap *) { padding-inline: 40px 0; max-width: calc(520px + 40px); } }
 /* N5 · robots sayı tablosu ekrana sığsın (kendi içinde kaymasın) */
 :root:root:root:root:root:root:root:root .hd-tablo { min-width: 0; font-size: 12px; }
 :root:root:root:root:root:root:root:root .hd-tablo :is(th, td) { padding: 5px 4px; white-space: normal; }
