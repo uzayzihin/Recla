@@ -1,0 +1,85 @@
+/* Beyin kalıbı · iç sayfalar landing standartından türetilir (ana sayfanın kendi kuralları: zemin #04060c · yazı #f2f4f8 ·
+   soluk rgba(226,232,244,.66) · çizgi rgba(150,170,210,.18) · mavi #5c9eff · 13 px büyük harf etiket · mavi parıltılı başlık ·
+   açık tuş, iPhone köşesi · ☰ menü paneli #0d0d0c %97). Sayfanın en son CSS'i; önce jetonlar, sonra jetonu okumayan bileşenler. */
+
+/* 1 · jetonlar: landing değerleri (anthropic açık jetonlarının yerine) */
+:root:root:root:root:root:root:root:root {
+  --r-zemin: #04060c; --r-zemin-2: #0b0f1a; --r-zemin-3: #121828; --r-kart: #0b0f1a;
+  --r-metin: #f2f4f8; --r-metin-koyu: #f2f4f8; --r-metin-2: rgba(226,232,244,.66); --r-metin-3: rgba(226,232,244,.66); --r-metin-4: rgba(226,232,244,.86);
+  --r-soluk: rgba(226,232,244,.45); --r-cizgi: rgba(150,170,210,.18); --r-cizgi-guclu: rgba(150,170,210,.32);
+  --r-vurgu: #f2f4f8; --r-vurgu-acik: #9cc4ff; --r-odak: #5c9eff; --r-ters-zemin: #04060c; --r-ters-metin: #f2f4f8;
+  --zemin: #04060c; --kart: #0b0f1a; --cip: rgba(150,170,210,.12); --cip2: rgba(150,170,210,.22);
+  --murekkep: #f2f4f8; --soluk: rgba(226,232,244,.66); --cizgi: rgba(150,170,210,.18);
+  --vurgu: #5c9eff; --vurgu-metin: #9cc4ff; --iyi: #34c759; --pill: #0e1220; --pill-yazi: #f2f4f8;
+  --m-fildisi-acik: #04060c; --m-fildisi: #0b0f1a; --m-fildisi-koyu: #121828; --m-yulaf: #121828;
+  --m-murekkep: #f2f4f8; --m-murekkep-orta: rgba(226,232,244,.86); --m-murekkep-acik: rgba(226,232,244,.66); --m-bulut: rgba(226,232,244,.45);
+  --m-cizgi: rgba(150,170,210,.18); --m-cizgi-2: rgba(150,170,210,.32); --m-soluk: rgba(226,232,244,.66);
+  --h-zemin: #04060c; --h-dugme: rgba(10,14,26,.55); --h-soluk: rgba(226,232,244,.66); --h-soluk-2: rgba(226,232,244,.55); --h-cizgi: rgba(150,170,210,.18);
+  --golge: 0 2px 14px rgba(0,0,0,.4); --golge-buyuk: 0 18px 50px rgba(0,0,0,.5);
+  color-scheme: dark;
+}
+html.m-kok, html.m-kok body { background: #04060c; color: #f2f4f8; }
+html.m-kok ::selection { background: rgba(92,158,255,.35); }
+
+/* 2 · Beyin: sayfanın tepesinde gerçek sahnenin durağan karesi (ana sayfanın ön karesi), aşağı doğru zemine söner; canlılık taklidi yok */
+html.m-kok body::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 420px; z-index: 0; pointer-events: none;
+  background: url(/assets/sahne-beyin/on-kare-serit.jpg) center top / cover no-repeat; opacity: .42;
+  -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
+@media (min-width: 992px) { html.m-kok body::before { height: 560px; background-image: url(/assets/sahne-beyin/on-kare-genis.jpg); opacity: .32; } }
+html.m-kok .m-sayfa { position: relative; z-index: 1; }
+
+/* 3 · üst çubuk = landing: solda 28 px logo, sağda ☰; zemin yok (sahne görünür), kaydırınca koyu cam */
+html.m-kok .r-ust { background: rgba(4,6,12,.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid transparent; }
+html.m-kok .r-logo img { width: 28px; height: 28px; }
+html.m-kok .r-menu-dugme { color: #f2f4f8; }
+@media (min-width: 992px) {
+  html.m-kok .r-ust-baglar a { color: rgba(226,232,244,.86); }
+  html.m-kok .r-ust-baglar a:hover { color: #f2f4f8; }
+}
+/* menü paneli = landing paneli */
+html.m-kok .r-menu { background: rgba(13,13,12,.97); color: #f4efe6; }
+html.m-kok .r-menu-liste li + li { border-top: 1px solid rgba(244,239,230,.14); }
+html.m-kok .r-menu-liste a { color: #f4efe6; font-size: 17px; min-height: 52px; }
+html.m-kok .r-menu-liste a::after { content: "→"; color: #a8a297; font-weight: 400; }
+html.m-kok .r-menu-giris small { color: #a8a297; }
+
+/* 4 · tuşlar = landing tuşu (açık dolgu, koyu yazı, iPhone köşesi) */
+html.m-kok .r-dugme { border-radius: 14px; font-weight: 600; font-size: 15px; }
+@supports (corner-shape: squircle) { html.m-kok .r-dugme { border-radius: 22px; corner-shape: squircle; } }
+html.m-kok .r-dugme-1, html.m-kok .r-dugme-vurgu, html.m-kok a.r-dugme.r-dugme-1, html.m-kok a.r-dugme.r-dugme-vurgu { background: #f2f4f8; border-color: #f2f4f8; color: #04060c; }
+html.m-kok a.r-dugme.r-dugme-1 *, html.m-kok a.r-dugme.r-dugme-vurgu * { color: #04060c; }
+html.m-kok .r-dugme-1:hover { background: #ffffff; border-color: #ffffff; }
+html.m-kok .r-dugme-2, html.m-kok .r-dugme-3 { background: rgba(10,14,26,.55); border-color: rgba(150,170,210,.18); color: #f2f4f8; }
+
+/* 5 · başlık dili = landing: üstte 13 px büyük harf etiket, başlık kalın, mavi parıltı */
+html.m-kok h1 { color: #f2f4f8; letter-spacing: -.03em; text-shadow: 0 0 28px rgba(92,158,255,.35); }
+:root:root:root:root:root:root:root:root :is(.m-yazi-kategori, .m-yazi-konu, .hero p.eksen, .r-yasal-meta, .m-ek-kategori, .vaka-rozet .rozetli) { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(226,232,244,.66); background: none; padding: 0; }
+html.m-kok :is(h2, h3, h4) { color: #f2f4f8; }
+html.m-kok :is(p, li, td, dd) { color: rgba(226,232,244,.86); }
+html.m-kok :is(th, small, time, figcaption, .aciklama, .vaka-lejant) { color: rgba(226,232,244,.66); }
+html.m-kok b, html.m-kok strong { color: #f2f4f8; }
+html.m-kok main a:not(.r-dugme) { color: #f2f4f8; text-decoration-color: rgba(156,196,255,.6); }
+html.m-kok main a:not(.r-dugme):hover { color: #9cc4ff; }
+html.m-kok :focus-visible { outline-color: #5c9eff; }
+html.m-kok hr, html.m-kok .r-cizgi { border-color: rgba(150,170,210,.18); }
+
+/* 6 · yüzeyler: kart · tablo · kutu · SSS = landing kartı (çizgi, 16 px köşe) ve menüdeki SSS (+/−) */
+html.m-kok :is(.r-kart-gorsel, .rc-legal__company, .rc-legal__callout, .m-kutu, .m-not, .m-ek-not) { background: rgba(11,15,26,.72); border: 1px solid rgba(150,170,210,.18); border-radius: 16px; }
+html.m-kok :is(table, th, td) { border-color: rgba(150,170,210,.18) !important; }
+html.m-kok details { border-color: rgba(150,170,210,.18); }
+html.m-kok summary { color: #f2f4f8; }
+html.m-kok summary::after, html.m-kok .r-kaynak summary::after { color: rgba(226,232,244,.66); }
+html.m-kok :is(pre, code:not(.k)) { background: rgba(150,170,210,.10); color: #f2f4f8; }
+html.m-kok input, html.m-kok select, html.m-kok textarea { background: #0b0f1a; color: #f2f4f8; border-color: rgba(150,170,210,.32); }
+
+/* 7 · Kaynak İzi çipi = landing menüsündeki çip (soluk, ince) */
+:root:root:root:root:root:root:root:root code.k { background: rgba(150,170,210,.12); color: rgba(226,232,244,.66); }
+:root:root:root:root:root:root:root:root code.k:hover, :root:root:root:root:root:root:root:root code.k:focus-visible, :root:root:root:root:root:root:root:root code.k.acik { background: rgba(150,170,210,.24); color: #f2f4f8; }
+:root:root:root:root:root:root:root:root code.k .k-balon { background: #0e1220; color: #f2f4f8; border: 1px solid rgba(150,170,210,.18); }
+
+/* 8 · alt bilgi: sayfa zemininin devamı, üstte ince çizgi */
+html.m-kok .r-alt { background: #04060c; border-top: 1px solid rgba(150,170,210,.18); }
+html.m-kok .r-alt :is(h3, .r-alt-not) { color: #f2f4f8; }
+html.m-kok .r-alt :is(a, .r-alt-imza) { color: rgba(226,232,244,.45); }
+html.m-kok .r-alt a:hover { color: #f2f4f8; }
+html.m-kok .sohbet-dugmesi { background: #0e1220; border: 1px solid rgba(150,170,210,.18); }
