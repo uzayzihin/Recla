@@ -72,7 +72,6 @@ html.m-kok summary::after, html.m-kok .r-kaynak summary::after { color: rgba(226
 html.m-kok :is(pre, code:not(.k)) { background: rgba(150,170,210,.10); color: #f2f4f8; }
 html.m-kok input, html.m-kok select, html.m-kok textarea { background: #0b0f1a; color: #f2f4f8; border-color: rgba(150,170,210,.32); }
 
-/* 7 · Kaynak İzi çipi = landing menüsündeki çip (soluk, ince) */
 :root:root:root:root:root:root:root:root code.k { background: rgba(150,170,210,.12); color: rgba(226,232,244,.66); }
 :root:root:root:root:root:root:root:root code.k:hover, :root:root:root:root:root:root:root:root code.k:focus-visible, :root:root:root:root:root:root:root:root code.k.acik { background: rgba(150,170,210,.24); color: #f2f4f8; }
 :root:root:root:root:root:root:root:root code.k .k-balon { background: #0e1220; color: #f2f4f8; border: 1px solid rgba(150,170,210,.18); }
@@ -85,7 +84,6 @@ html.m-kok .r-alt a:hover { color: #f2f4f8; }
 html.m-kok .sohbet-dugmesi { background: #0e1220; border: 1px solid rgba(150,170,210,.18); }
 
 /* ---------- landing ile birebir: simge · konum · yerleşim · canlı sahne · okunurluk ---------- */
-/* 1 · ☰ = landing simgesi (18'lik kutuda üç çizgi, 1,8 kalınlık, 22 px); konum = landing: logo x16 · merkez y34 (mobil), x40 · y46 (≥992) */
 html.m-kok { --r-nav-h: 68px; }
 html.m-kok .r-ust .r-kap { padding-inline: 16px; }
 html.m-kok .r-menu-dugme .r-simge-ac { display: none; }
