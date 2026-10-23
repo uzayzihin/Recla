@@ -6,13 +6,13 @@
 :root:root:root:root:root:root:root:root {
   --r-zemin: #04060c; --r-zemin-2: #0b0f1a; --r-zemin-3: #121828; --r-kart: #0b0f1a;
   --r-metin: #f2f4f8; --r-metin-koyu: #f2f4f8; --r-metin-2: rgba(226,232,244,.66); --r-metin-3: rgba(226,232,244,.66); --r-metin-4: rgba(226,232,244,.86);
-  --r-soluk: rgba(226,232,244,.45); --r-cizgi: rgba(150,170,210,.18); --r-cizgi-guclu: rgba(150,170,210,.32);
+  --r-soluk: rgba(226,232,244,.6); --r-cizgi: rgba(150,170,210,.18); --r-cizgi-guclu: rgba(150,170,210,.32);
   --r-vurgu: #f2f4f8; --r-vurgu-acik: #9cc4ff; --r-odak: #5c9eff; --r-ters-zemin: #04060c; --r-ters-metin: #f2f4f8;
   --zemin: #04060c; --kart: #0b0f1a; --cip: rgba(150,170,210,.12); --cip2: rgba(150,170,210,.22);
   --murekkep: #f2f4f8; --soluk: rgba(226,232,244,.66); --cizgi: rgba(150,170,210,.18);
   --vurgu: #5c9eff; --vurgu-metin: #9cc4ff; --iyi: #34c759; --pill: #0e1220; --pill-yazi: #f2f4f8;
   --m-fildisi-acik: #04060c; --m-fildisi: #0b0f1a; --m-fildisi-koyu: #121828; --m-yulaf: #121828;
-  --m-murekkep: #f2f4f8; --m-murekkep-orta: rgba(226,232,244,.86); --m-murekkep-acik: rgba(226,232,244,.66); --m-bulut: rgba(226,232,244,.45);
+  --m-murekkep: #f2f4f8; --m-murekkep-orta: rgba(226,232,244,.86); --m-murekkep-acik: rgba(226,232,244,.66); --m-bulut: rgba(226,232,244,.6);
   --m-cizgi: rgba(150,170,210,.18); --m-cizgi-2: rgba(150,170,210,.32); --m-soluk: rgba(226,232,244,.66);
   --h-zemin: #04060c; --h-dugme: rgba(10,14,26,.55); --h-soluk: rgba(226,232,244,.66); --h-soluk-2: rgba(226,232,244,.55); --h-cizgi: rgba(150,170,210,.18);
   --golge: 0 2px 14px rgba(0,0,0,.4); --golge-buyuk: 0 18px 50px rgba(0,0,0,.5);
@@ -80,6 +80,56 @@ html.m-kok input, html.m-kok select, html.m-kok textarea { background: #0b0f1a; 
 /* 8 · alt bilgi: sayfa zemininin devamı, üstte ince çizgi */
 html.m-kok .r-alt { background: #04060c; border-top: 1px solid rgba(150,170,210,.18); }
 html.m-kok .r-alt :is(h3, .r-alt-not) { color: #f2f4f8; }
-html.m-kok .r-alt :is(a, .r-alt-imza) { color: rgba(226,232,244,.45); }
+html.m-kok .r-alt :is(a, .r-alt-imza) { color: rgba(226,232,244,.66); }
 html.m-kok .r-alt a:hover { color: #f2f4f8; }
 html.m-kok .sohbet-dugmesi { background: #0e1220; border: 1px solid rgba(150,170,210,.18); }
+
+/* ---------- landing ile birebir: simge · konum · yerleşim · canlı sahne · okunurluk ---------- */
+/* 1 · ☰ = landing simgesi (18'lik kutuda üç çizgi, 1,8 kalınlık, 22 px); konum = landing: logo x16 · merkez y34 (mobil), x40 · y46 (≥992) */
+html.m-kok { --r-nav-h: 68px; }
+html.m-kok .r-ust .r-kap { padding-inline: 16px; }
+html.m-kok .r-menu-dugme .r-simge-ac { display: none; }
+html.m-kok .r-menu-dugme:not([aria-expanded="true"])::before { content: ""; width: 22px; height: 22px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2 5h14M2 9h14M2 13h14'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2 5h14M2 9h14M2 13h14'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.m-kok .r-menu-dugme .r-simge-kapa { width: 22px; height: 22px; }
+/* 2 · masaüstü üst çubuk = landing: yalnız logo + ☰ (bağlar ve tuş menüde) */
+@media (min-width: 992px) {
+  html.m-kok { --r-nav-h: 92px; }
+  html.m-kok .r-ust .r-kap { padding-inline: 40px; max-width: none; }
+  html.m-kok .r-ust-baglar { display: none; }
+  html.m-kok .r-menu-dugme { display: inline-grid; }
+  html.m-kok .r-menu-liste, html.m-kok .r-menu-alt { width: 100%; max-width: 680px; margin-inline: auto; }
+}
+/* 3 · başlık hiyerarşisi: landing'in dev kelimesine yaklaşan boy (uzun soru başlıkları için 38 / 64 px), dengeli satır */
+:root:root:root:root:root:root:root:root h1 { font-size: 38px; line-height: 1.06; font-weight: 700; letter-spacing: -.03em; text-wrap: balance; }
+@media (min-width: 992px) { :root:root:root:root:root:root:root:root h1 { font-size: 64px; line-height: 1.02; } }
+/* 4 · canlı Beyin: tepede gerçek sahne (gömme kipi, m-kalip-beyin.js); çizilene kadar durağan kare görünür; tıklanmaz */
+html.m-kok .bk-sahne { position: absolute; left: 0; right: 0; top: -150px; height: 560px; z-index: 0; pointer-events: none; opacity: .55;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent 92%); mask-image: linear-gradient(#000 35%, transparent 92%); }
+html.m-kok .bk-sahne:not(.hazir) { visibility: hidden; }
+html.m-kok .bk-sahne iframe { display: block; width: 100%; height: 100%; border: 0; background: #04060c; }
+/* masaüstü: landing gibi beyin sağda, metin solda; merkez metnin dışında */
+@media (min-width: 992px) { html.m-kok .bk-sahne { left: 46%; right: 0; top: -40px; height: 760px; opacity: .55;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent); mask-image: radial-gradient(closest-side, #000 55%, transparent); } }
+/* 6 · sayfa içi sahne kutuları (Recla Fabrikası) zeminden ayrılsın */
+html.m-kok .r-sahne { border: 1px solid rgba(150,170,210,.22); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+/* 7 · masaüstü metin sütunu: 640 → 720 px, gövde 18 px (boş koyu alan azalır, satır uzunluğu ~75 harf) */
+@media (min-width: 992px) {
+  :root:root:root:root:root:root:root:root { --r-sutun-max: 720px; --h-metin: 720px; }
+  html.m-kok main :is(p, li) { font-size: 18px; line-height: 1.6; }
+}
+/* robots · "Recla Fabrikası · fabrika robotları" bölümü kendi açık jetonlarını taşıyor (#fabrika-robotlar) → aynı jetonların koyu karşılığı
+   (vurgu = Recla Beyni koyu vurgusu #E07A57; iyi/kötü/bekle landing renkleri) */
+:root:root:root:root:root:root:root:root #fabrika-robotlar { --zemin: transparent; --kart: #0b0f1a; --cip: rgba(150,170,210,.12); --murekkep: #f2f4f8;
+  --soluk: rgba(226,232,244,.66); --cizgi: rgba(150,170,210,.18); --vurgu: #E07A57; --vurgu-metin: #f2a283; --iyi: #34c759; --kotu: #ff6b5e;
+  --bekle: #ffc53d; --hat: rgba(150,170,210,.32); background: transparent; color: #f2f4f8; }
+/* landing konumuna 2 px ve 1 px kalan fark: logo x16 · ☰ merkezi sağdan 27 px */
+html.m-kok .r-logo { margin-left: -8px; }
+html.m-kok .r-menu-dugme { margin-right: -11px; }
+:root:root:root:root:root:root:root:root #fabrika-robotlar .cip.insan { color: #04060c; }   /* zemin saydam olunca "İNSAN" çipinin yazısı kayboluyordu */
+/* masaüstü yerleşim = landing: metin solda (x40, landing HUD kenarı), Beyin sağda */
+@media (min-width: 992px) {
+  html.m-kok main :is(.m-yazi-kap, .m-ek-kap, .m-haber-kap, .m-yazi-govde-kap) { margin-left: 40px; margin-right: auto; padding-left: 0; }
+  :root:root:root:root:root:root:root:root main :is(.m-yazi-kap, details.r-kaynak, .m-ek-kap, .r-yasal) { margin-left: 40px; margin-right: auto; }
+}
