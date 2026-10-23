@@ -24,9 +24,9 @@ html.m-kok, html.m-kok body { background: #04060c; color: #f2f4f8; }
 html.m-kok ::selection { background: rgba(92,158,255,.35); }
 html.m-kok .m-sayfa { position: relative; }
 
-html.m-kok body { padding-top: var(--r-nav-h); }
+html.m-kok body { padding-top: 0; }
 :root:root:root:root:root:root:root:root .r-ust { position: fixed; left: 0; right: 0; top: 0; z-index: 50; height: var(--r-nav-h); background: transparent; transition: background-color .2s ease; }
-html.m-kok.bk-kaydi .r-ust { background: rgba(4,6,12,.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
 html.m-kok .r-ust .r-kap { padding-inline: 16px; max-width: none; }
 html.m-kok .r-logo { margin-left: -8px; }
 html.m-kok .r-logo img { width: 28px; height: 28px; }
@@ -162,3 +162,24 @@ html.m-kok .sohbet-dugmesi { display: none; }
   --soluk: rgba(226,232,244,.66); --cizgi: rgba(150,170,210,.18); --vurgu: #E07A57; --vurgu-metin: #f2a283; --iyi: #34c759; --kotu: #ff6b5e;
   --bekle: #ffc53d; --hat: rgba(150,170,210,.32); background: transparent; color: #f2f4f8; }
 :root:root:root:root:root:root:root:root #fabrika-robotlar .cip.insan { color: #04060c; }
+
+/* ---------- denetim 2 ---------- */
+:root:root:root:root:root:root:root:root.bk-kaydi .r-ust { background: rgba(4,6,12,.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+:root:root:root:root:root:root:root:root main.m-ana { padding-top: 74px; }
+:root:root:root:root:root:root:root:root main.m-ana > :first-child, :root:root:root:root:root:root:root:root main.m-ana > :first-child > :first-child,
+:root:root:root:root:root:root:root:root main .m-yazi-hero, :root:root:root:root:root:root:root:root main .r-yasal-bas, :root:root:root:root:root:root:root:root main .m-n-ust { padding-top: 0; margin-top: 0; }
+@media (min-width: 992px) { :root:root:root:root:root:root:root:root main.m-ana { padding-top: 116px; } }
+html.m-kok:has(.r-menu:not([hidden])) .r-logo { opacity: .3; }
+:root:root:root:root:root:root:root:root .r-menu { padding-top: calc(env(safe-area-inset-top) + 68px); }
+@media (min-width: 992px) {
+  :root:root:root:root:root:root:root:root main.m-haber :is(.m-n-one, .m-n-yan, .m-n-liste, .m-n-izgara) { display: block; }
+  :root:root:root:root:root:root:root:root main.m-haber .m-n-bolum .m-haber-kap > *, :root:root:root:root:root:root:root:root main.m-haber :is(.m-n-one-oge, .m-n-yan-oge) { max-width: 520px; margin-left: 0; }
+  :root:root:root:root:root:root:root:root main.m-haber :is(.m-n-one-oge, .m-n-yan-oge) + :is(.m-n-one-oge, .m-n-yan-oge) { margin-top: 32px; }
+  :root:root:root:root:root:root:root:root main.m-haber .m-n-icerik { display: block; }
+}
+:root:root:root:root:root:root:root:root main h2.r-isik { padding-left: 14px; position: relative; }
+:root:root:root:root:root:root:root:root main h2.r-isik::before { left: 0; }
+@media (min-width: 992px) {
+  html.m-kok .bk-sahne { position: fixed; top: 0; bottom: 0; height: auto; }
+  html.m-kok .r-alt { position: relative; z-index: 2; }
+}
