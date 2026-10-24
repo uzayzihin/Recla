@@ -62,6 +62,9 @@ async function olc(genislik) {
     await new Promise((r) => setTimeout(r, 2500));
     const r = await gonder('Runtime.evaluate', { returnByValue: true, expression: `(() => {
       const t = document.querySelector('table[data-arac-tablosu]');
+      // kaymaz düzen (assets/sahne/kaymaz-genel.js): tablo bölüm katmanında durur; ölçümden önce o katman açılır (kapalı katmanda ölçü 0 olur, sahte yeşil)
+      if (window.kzgAc && t.closest('.kzg-depo')) for (let i = -1; i < document.querySelectorAll('.kzg-cip').length && !t.closest('.kzg-ic'); i++) window.kzgAc(i);
+      if (t.closest('.kzg-depo')) return { kayma: -1, sayfa: -1, satir: [] };
       // satır = metin düğümlerinin satır kutularının farklı üst kenarları (2 px tolerans); kod öğesinin kendi kutusu sayılmaz
       const satir = [...t.querySelectorAll('tbody td:first-child code')].map((c) => {
         const ust = [];

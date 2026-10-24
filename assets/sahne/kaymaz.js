@@ -1,0 +1,53 @@
+/* Kaymayan dil · cevap sayfası. Sahne: window.kzSahne (yukle.js sayfanın kendi sahnesine bağlar); yoksa Beyin.
+   Kaymayan dil: cevap sayfası landing gibi tek ekran. Metin değişmez, yalnız yeri değişir:
+   ilk ekran = etiket + başlık + cevabın ilk paragrafı (üç satır) + bölüm şeridi + tek tuş; arkada Beyin.
+   Bölümler katman: şeritten dokununca landing panelinde açılır; panelde önceki / sonraki bölüm. */
+(function () {
+  var d = document, k = d.documentElement, main = d.querySelector("main.m-yazi");
+  if (!main) return;
+  k.classList.add("kz");
+  function el(t, c, x) { var e = d.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+
+  var hero = main.querySelector(".hero"), giris = main.querySelector(".m-yazi-giris"), kisa = giris && giris.querySelector("p.kisa");
+  var tus = main.querySelector(".m-cagri-ara .pill") || main.querySelector("a.pill");
+  var bolumler = [].slice.call(main.querySelectorAll("section.bolum")).filter(function (s) { return s.querySelector("h2"); });
+
+  /* sahne: Beyin tam ekran, arkada (landing) */
+  var sahne = el("div", "kz-sahne"); sahne.setAttribute("aria-hidden", "true");
+  var sakin = false; try { sakin = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  if (window.kzSahne && window.kzSahne(sahne)) {} /* sahne-feyz: sayfanın kendi sahnesi */ else if (sakin) sahne.classList.add("kz-kare"); else { var f = el("iframe"); f.src = "/sahne/beyin?gom=1&kip=serit"; f.tabIndex = -1; f.title = "Recla Beyni";
+    f.addEventListener("load", function () { try { var s = f.contentDocument.createElement("style"); s.textContent = ".sb-hud,.sb-kart,.sb-yok{display:none!important}html,body,.sb-sahne{background:#04060c!important}"; f.contentDocument.head.appendChild(s); } catch (e) {} sahne.classList.add("hazir"); });
+    sahne.appendChild(f); }
+
+  /* ekran: üst blok + alt blok */
+  var ekran = el("section", "kz-ekran"); ekran.setAttribute("aria-label", (hero && hero.querySelector("h1") || {}).textContent || "");
+  var ust = el("div", "kz-ust"); if (hero) ust.appendChild(hero);
+  if (kisa) { var ozet = kisa.cloneNode(true); ozet.className = "kz-ozet"; ozet.querySelectorAll("code.k").forEach(function (c) { c.remove(); });
+    var oz = el("button", "kz-ozet-d"); oz.type = "button"; oz.appendChild(ozet); oz.addEventListener("click", function () { ac(-1); }); ust.appendChild(oz); }
+  var alt = el("div", "kz-alt"), serit = el("nav", "kz-serit"); serit.setAttribute("aria-label", "Bölümler");
+  bolumler.forEach(function (s, i) { var b = el("button", "kz-cip", s.querySelector("h2").textContent.trim()); b.type = "button"; b.addEventListener("click", function () { ac(i); }); serit.appendChild(b); });
+  alt.appendChild(serit); if (tus) { var t = tus.cloneNode(true); t.classList.add("kz-tus"); alt.appendChild(t); }
+  ekran.appendChild(ust); ekran.appendChild(alt);
+
+  /* katman: landing paneli; bölümler buraya taşınır (aynı DOM, yalnız yer değişir) */
+  var kat = el("div", "kz-katman"); kat.hidden = true; kat.setAttribute("role", "dialog"); kat.setAttribute("aria-modal", "true");
+  var kap = el("button", "kz-kapat"); kap.type = "button"; kap.setAttribute("aria-label", "Kapat"); kap.innerHTML = '<svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg>';
+  var ic = el("div", "kz-ic"), gez = el("div", "kz-gez"); kat.appendChild(kap); kat.appendChild(ic); kat.appendChild(gez);
+  var depo = el("div", "kz-depo"); depo.hidden = true;
+  if (giris) depo.appendChild(giris); bolumler.forEach(function (s) { depo.appendChild(s); });
+  [].slice.call(main.children).forEach(function (c) { if (c !== ekran) c.classList.add("kz-gizli"); });
+  main.appendChild(depo); main.appendChild(ekran); d.body.appendChild(sahne); d.body.appendChild(kat);
+
+  var simdi = null, onceki = null;
+  function ac(i) {
+    if (simdi) depo.appendChild(simdi); ic.textContent = ""; gez.textContent = "";
+    simdi = i < 0 ? giris : bolumler[i]; ic.appendChild(simdi); simdi.hidden = false;
+    var once = i - 1, sonra = i + 1;
+    if (once >= 0) { var a = el("button", "kz-gez-d", "← " + bolumler[once].querySelector("h2").textContent.trim()); a.type = "button"; a.addEventListener("click", function () { ac(once); }); gez.appendChild(a); }
+    if (sonra < bolumler.length) { var b = el("button", "kz-gez-d kz-sonra", bolumler[sonra].querySelector("h2").textContent.trim() + " →"); b.type = "button"; b.addEventListener("click", function () { ac(sonra); }); gez.appendChild(b); }
+    if (kat.hidden) onceki = d.activeElement; kat.hidden = false; kat.scrollTop = 0; k.classList.add("kz-acik"); kap.focus();
+  }
+  function kapat() { if (simdi) { depo.appendChild(simdi); simdi = null; } kat.hidden = true; k.classList.remove("kz-acik"); if (onceki) onceki.focus(); }
+  kap.addEventListener("click", kapat);
+  d.addEventListener("keydown", function (e) { if (e.key === "Escape" && !kat.hidden) kapat(); });
+})();
