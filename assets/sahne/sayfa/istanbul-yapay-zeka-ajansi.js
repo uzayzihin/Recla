@@ -1,3 +1,4 @@
+/* feyz: Piri Reis haritası (1513; Topkapı Sarayı Müzesi Kütüphanesi), rüzgâr gülleri ve pusula çizgileri · https://en.wikipedia.org/wiki/Piri_Reis_map */
 (window.kzSahneSayfa = window.kzSahneSayfa || {})["istanbul-yapay-zeka-ajansi"] = function (kap, main) {
   /* --- ortak (otomasyon-ortak.js'den gömülü; her sayfa dosyası kendi kopyasını taşır) ---
      Veri yalnız bu sayfanın DOM'u: giriş + section.bolum içindeki p/li (data-kova="degil", .yazan, .aciklama hariç),

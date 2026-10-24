@@ -1,3 +1,4 @@
+/* feyz: Ludwig van Beethoven, 9. Senfoni el yazması partituru (1822-1824; Staatsbibliothek zu Berlin) · https://en.wikipedia.org/wiki/Symphony_No._9_(Beethoven) */
 (window.kzSahneSayfa = window.kzSahneSayfa || {})["best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses"] = function (kap, main) {
   /* --- ortak (otomasyon-ortak.js'den gömülü; her sayfa dosyası kendi kopyasını taşır) ---
      Veri yalnız bu sayfanın DOM'u: giriş + section.bolum içindeki p/li (data-kova="degil", .yazan, .aciklama hariç),

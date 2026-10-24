@@ -49,5 +49,15 @@
   }
   function kapat() { if (simdi) { depo.appendChild(simdi); simdi = null; } kat.hidden = true; k.classList.remove("kz-acik"); if (onceki) onceki.focus(); }
   kap.addEventListener("click", kapat);
-  d.addEventListener("keydown", function (e) { if (e.key === "Escape" && !kat.hidden) kapat(); });
+  /* odak tuzağı: katman açıkken Tab / Shift+Tab katmanın içinde döner (aria-modal) */
+  function odaklar() { return [].slice.call(kat.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, iframe, [tabindex]:not([tabindex="-1"])')).filter(function (e) { return e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"; }); }
+  d.addEventListener("keydown", function (e) {
+    if (kat.hidden) return;
+    if (e.key === "Escape") { kapat(); return; }
+    if (e.key !== "Tab") return;
+    var o = odaklar(); if (!o.length) { e.preventDefault(); return; }
+    var ilk = o[0], son = o[o.length - 1], a = d.activeElement, icinde = kat.contains(a);
+    if (e.shiftKey && (a === ilk || !icinde)) { e.preventDefault(); son.focus(); }
+    else if (!e.shiftKey && (a === son || !icinde)) { e.preventDefault(); ilk.focus(); }
+  });
 })();

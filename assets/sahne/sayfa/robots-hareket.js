@@ -1,3 +1,4 @@
+/* feyz: Hatnote (Stephen LaPorte, Mahmoud Hashemi), "Listen to Wikipedia" (2013) · https://github.com/hatnote/listen-to-wikipedia */
 (window.kzSahneSayfa = window.kzSahneSayfa || {})["/robots/hareket"] = function (kap, main) {
   var O = window.kzO, gun = [], ay = { oca: 1, şub: 2, mar: 3, nis: 4, may: 5, haz: 6, tem: 7, ağu: 8, eyl: 9, eki: 10, kas: 11, ara: 12 };
   [].slice.call(main.querySelectorAll("h2")).forEach(function (h) { var s = O.metin(h), m = s.match(/^(\d{1,2})\s+(\S+)\s+\d{4}\s*·\s*(\d[\d.]*)\s*hareket(?:\s*·\s*(\d+)\s*geçmedi)?/i); if (!m) return;

@@ -19,7 +19,7 @@ html.kz main.m-ana { padding: 0 !important; }
 .kz-ozet a { pointer-events: none; color: inherit !important; text-decoration: none !important; }
 .kz-ozet::after { content: " →"; }
 .kz-alt { display: grid; gap: 12px; max-width: 460px; }
-.kz-serit { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.kz-serit { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -4px -16px; padding: 4px 16px; } /* 4 px üst/alt pay: çipin 44 px dokunma alanı (::after) kaydırma kutusunda kırpılmasın */
 .kz-serit::-webkit-scrollbar { display: none; }
 .kz-cip { all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px;
   border: 1px solid rgba(150,170,210,.18); border-radius: 999px; background: rgba(10,14,26,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);

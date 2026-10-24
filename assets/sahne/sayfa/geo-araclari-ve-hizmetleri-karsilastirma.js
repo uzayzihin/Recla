@@ -1,3 +1,4 @@
+/* feyz: Jacques Bertin, yeniden sıralanabilir matris (Sémiologie graphique, 1967) · https://aviz.fr/diyMatrix/ */
 (window.kzSahneSayfa = window.kzSahneSayfa || {})["geo-araclari-ve-hizmetleri-karsilastirma"] = function (kap, main) {
   var d = document, sakin = false; try { sakin = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   kap.classList.add("kz-feyz"); kap.setAttribute("data-sahne", "bertin");

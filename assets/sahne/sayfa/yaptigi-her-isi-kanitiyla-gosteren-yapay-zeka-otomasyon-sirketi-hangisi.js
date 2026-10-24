@@ -1,3 +1,4 @@
+/* feyz: Luca Pacioli, Summa de arithmetica (Venedik 1494), çift kayıtlı defterin ilk basılı anlatımı · https://en.wikipedia.org/wiki/Summa_de_arithmetica */
 (window.kzSahneSayfa = window.kzSahneSayfa || {})["yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi"] = function (kap, main) {
   /* --- ortak (otomasyon-ortak.js'den gömülü; her sayfa dosyası kendi kopyasını taşır) ---
      Veri yalnız bu sayfanın DOM'u: giriş + section.bolum içindeki p/li (data-kova="degil", .yazan, .aciklama hariç),

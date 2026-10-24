@@ -109,7 +109,17 @@
   }
   function kapat() { if (simdi) { uyut(simdi); depo.appendChild(simdi); simdi = null; } kat.hidden = true; k.classList.remove("kzg-acik"); if (onceki && onceki.focus) onceki.focus(); }
   kp.addEventListener("click", kapat);
-  d.addEventListener("keydown", function (e) { if (e.key === "Escape" && !kat.hidden) kapat(); });
+  /* odak tuzağı: katman açıkken Tab / Shift+Tab katmanın içinde döner (aria-modal) */
+  function odaklar() { return [].slice.call(kat.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, iframe, [tabindex]:not([tabindex="-1"])')).filter(function (e) { return e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"; }); }
+  d.addEventListener("keydown", function (e) {
+    if (kat.hidden) return;
+    if (e.key === "Escape") { kapat(); return; }
+    if (e.key !== "Tab") return;
+    var o = odaklar(); if (!o.length) { e.preventDefault(); return; }
+    var ilk = o[0], son = o[o.length - 1], a = d.activeElement, icinde = kat.contains(a);
+    if (e.shiftKey && (a === ilk || !icinde)) { e.preventDefault(); son.focus(); }
+    else if (!e.shiftKey && (a === son || !icinde)) { e.preventDefault(); ilk.focus(); }
+  });
   /* sayfa içi #bağlantı: hedef bir bölümdeyse o katmanı aç */
   function hash() { var h = decodeURIComponent((location.hash || "").slice(1)); if (!h) return; var t = d.getElementById(h); if (!t) return;
     for (var j = 0; j < bolumler.length; j++) if (bolumler[j].kab.contains(t)) { ac(j); t.scrollIntoView(); return; } if (giris.contains(t)) { ac(-1); t.scrollIntoView(); } }

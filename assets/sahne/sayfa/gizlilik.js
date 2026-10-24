@@ -1,3 +1,4 @@
+/* feyz: Ben Fry, "The Preservation of Favoured Traces" (2009) · https://benfry.com/traces/ */
 (window.kzSahneSayfa = window.kzSahneSayfa || {})["/gizlilik"] = function (kap, main) {
   var O = window.kzO, kok = main.querySelector("article") || main, canli = kok.querySelectorAll("h2, h3, p, li").length;
   O.json("/assets/sahne/veri/gizlilik-iz.json").then(function (v) {

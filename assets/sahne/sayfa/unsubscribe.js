@@ -1,3 +1,4 @@
+/* feyz: Vera Molnár, "(Des)Ordres" (1974) · https://en.wikipedia.org/wiki/Vera_Molnár */
 (window.kzSahneSayfa = window.kzSahneSayfa || {})["/unsubscribe"] = function (kap, main) {
   var O = window.kzO, par = [].slice.call(main.querySelectorAll("p")).map(function (p) { return O.metin(p).split(/(?<=[.!?])\s+/).filter(function (s) { return s.length > 2; }).length; }).filter(Boolean);
   if (!par.length) return O.bos(kap);

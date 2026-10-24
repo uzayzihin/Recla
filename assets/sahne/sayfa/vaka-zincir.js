@@ -1,3 +1,4 @@
+/* feyz: Joseph Priestley, "A Chart of Biography" (1765) · https://en.wikipedia.org/wiki/A_Chart_of_Biography */
 (window.kzSahneSayfa = window.kzSahneSayfa || {})["/vaka/zincir"] = function (kap, main) {
   var O = window.kzO, siteler = [], gun = function (s) { var m = (s || "").match(/(\d{1,2})\s*Eyl/); return m ? +m[1] : null; };
   [].slice.call(main.querySelectorAll("section[id]")).forEach(function (s) { var tb = O.tablolar(s)[0]; if (!tb) return; var jo = -1, js = -1, jn = -1;

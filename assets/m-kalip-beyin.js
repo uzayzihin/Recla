@@ -22,7 +22,10 @@
     var sakin = false;
     try { sakin = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
     var c = navigator.connection; if (c && c.saveData) sakin = true;
-    if (sakin) { bant.classList.add("bk-kare", "hazir"); }
+    /* sayfanın kendi sahnesi yükleniyorsa (assets/sahne/yukle.js) Beyin çerçevesi açılmaz: bant yalnız yer tutar, sahne onu doldurur ya da kaldırır */
+    var sahneVar = !!d.querySelector('script[src*="/assets/sahne/yukle.js"]');
+    if (sahneVar) { bant.classList.add("hazir"); }
+    else if (sakin) { bant.classList.add("bk-kare", "hazir"); }
     else {
       var f = d.createElement("iframe"); f.src = "/sahne/beyin?gom=1&kip=serit"; f.title = "Recla Beyni"; f.tabIndex = -1;
       f.setAttribute("referrerpolicy", "same-origin");

@@ -1,3 +1,4 @@
+/* feyz: Danny Holten, "Hierarchical Edge Bundles" (IEEE InfoVis 2006) · https://doi.org/10.1109/TVCG.2006.147 */
 (window.kzSahneSayfa = window.kzSahneSayfa || {})["/cevaplar"] = function (kap, main) {
   var O = window.kzO, grup = [], yap = [], ix = {};
   [].slice.call(main.querySelectorAll(".kzg-depo > *")).forEach(function (b) { var l = []; b.querySelectorAll('a[href^="/cevap/"]').forEach(function (a) { var s = a.getAttribute("href").split(/[#?]/)[0].replace(/^\/cevap\//, "").replace(/\/$/, ""); if (!(s in ix) && l.indexOf(s) < 0) l.push(s); });
