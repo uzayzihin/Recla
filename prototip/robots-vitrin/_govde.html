@@ -1,0 +1,208 @@
+<main class="m-ana m-haber rv" id="m-ana">
+<style>
+/* Robot vitrini (prototip): motor → sistem → robot; ayrıntı çekmecede. Veri: /assets/sahne-fabrika/hat.json · fabrika-kart.json · /robots/kalici.json */
+.rv{--rv-yazi:#f2f4f8;--rv-soluk:rgba(226,232,244,.66);--rv-cizgi:rgba(150,170,210,.18);--rv-kart:#0b0f1a;--rv-iyi:#34c759;--rv-bekle:#ffc53d;--rv-kotu:#ff6b5e;--rv-mavi:#5c9eff}
+.rv-ust{padding:0 16px}
+.rv-ust .rv-etiket{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rv-soluk)}
+.rv-sahne{margin:24px 16px 0;border:1px solid rgba(150,170,210,.22);border-radius:16px;overflow:hidden;aspect-ratio:4/5;background:#0b0f1a}
+.rv-sahne iframe{display:block;width:100%;height:100%;border:0}
+.rv-bolum{padding:32px 16px 0}
+.rv-bolum>h2{margin:0 0 12px}
+.rv-motorlar{display:grid;gap:10px}
+.rv-motor{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:8px;padding:14px 16px;border:1px solid var(--rv-cizgi);border-radius:16px;background:rgba(11,15,26,.72);min-height:44px}
+.rv-motor[aria-pressed="true"]{border-color:var(--rv-yazi);box-shadow:0 0 0 1px var(--rv-yazi)}
+.rv-motor:focus-visible{outline:2px solid var(--rv-mavi);outline-offset:2px}
+.rv-motor b{font-size:17px;font-weight:700;color:var(--rv-yazi)}
+.rv-motor small{font-size:13px;color:var(--rv-soluk)}
+.rv-cubuk{display:flex;height:6px;border-radius:3px;overflow:hidden;background:rgba(150,170,210,.12)}
+.rv-cubuk i{display:block}
+.rv-cubuk .VAR{background:var(--rv-iyi)}.rv-cubuk .YARIM{background:var(--rv-bekle)}.rv-cubuk .YOK{background:var(--rv-kotu)}
+.rv-sayilar{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--rv-soluk);font-variant-numeric:tabular-nums}
+.rv-sayilar b{font-size:13px;font-weight:600}
+.rv-seritler{display:grid;gap:10px}
+.rv-serit{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.rv-serit::-webkit-scrollbar{display:none}
+.rv-cip{all:unset;box-sizing:border-box;flex:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--rv-cizgi);border-radius:999px;font-size:13px;color:var(--rv-soluk);white-space:nowrap;position:relative}
+.rv-cip::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.rv-cip[aria-pressed="true"]{color:#04060c;background:var(--rv-yazi);border-color:var(--rv-yazi)}
+.rv-cip span{font-variant-numeric:tabular-nums;opacity:.7}
+.rv-ara{box-sizing:border-box;width:100%;min-height:44px;padding:0 14px;border:1px solid rgba(150,170,210,.32);border-radius:14px;background:#0b0f1a;color:var(--rv-yazi);font:400 15px var(--r-font)}
+.rv-sonuc{font-size:13px;color:var(--rv-soluk);margin:14px 0 0}
+.rv-evre{margin-top:22px}
+.rv-evre>h3{display:flex;gap:10px;align-items:baseline;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--rv-cizgi);font-size:16px;color:var(--rv-yazi)}
+.rv-evre>h3 span{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--rv-soluk)}
+.rv-liste{display:grid;gap:8px}
+.rv-robot{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:6px;padding:12px 14px;border:1px solid var(--rv-cizgi);border-radius:12px;background:var(--rv-kart);min-height:44px}
+.rv-robot:hover{border-color:rgba(150,170,210,.42)}
+.rv-robot[aria-current="true"]{border-color:var(--rv-yazi);box-shadow:0 0 0 1px var(--rv-yazi)}
+.rv-robot:focus-visible{outline:2px solid var(--rv-mavi);outline-offset:2px}
+.rv-robot b{font-size:15px;font-weight:600;color:var(--rv-yazi);line-height:1.3}
+.rv-cipler{display:flex;flex-wrap:wrap;gap:4px}
+.rv-k{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 6px;border-radius:4px;border:1px solid var(--rv-cizgi);color:var(--rv-soluk);white-space:nowrap}
+.rv-k.VAR{color:var(--rv-iyi);border-color:var(--rv-iyi)}.rv-k.YARIM{color:var(--rv-bekle);border-color:var(--rv-bekle)}.rv-k.YOK{color:var(--rv-kotu);border-color:var(--rv-kotu)}
+.rv-daha{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;border:1px dashed var(--rv-cizgi);border-radius:12px;font-size:14px;color:var(--rv-soluk)}
+/* çekmece: mobilde alttan tam ekran katman, masaüstünde sağda sabit */
+.rv-cekmece{position:fixed;inset:0;z-index:60;background:rgba(13,13,12,.97);color:#f4efe6;overflow:auto;padding:calc(env(safe-area-inset-top) + 68px) 16px 32px;display:none}
+.rv-cekmece.acik{display:block}
+.rv-cekmece-kapat{all:unset;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:5px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;color:#f4efe6;z-index:61}
+.rv-cekmece h2{margin:6px 0 0;font:700 28px/1.1 var(--r-font);color:#f4efe6;text-shadow:none}
+.rv-cekmece .rv-etiket{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#a8a297}
+.rv-alan{display:grid;gap:4px;border-top:1px solid rgba(244,239,230,.14);padding:10px 0}
+.rv-alan>span{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#a8a297}
+.rv-alan p,.rv-alan li{margin:0;font-size:15px;line-height:1.45;color:#f4efe6}
+.rv-alan ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.rv-alan a{color:#f4efe6}
+.rv-bos{color:#a8a297;font-style:italic}
+.rv-bag{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;margin:-6px 8px -6px 0;color:#f4efe6;text-decoration:underline;text-underline-offset:3px}
+@media (min-width:992px){
+  .rv-ust,.rv-bolum{padding-inline:40px}
+  .rv-sahne{margin:24px 40px 0;aspect-ratio:21/9}
+  .rv-motorlar{grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px}
+  .rv-govde{display:grid;grid-template-columns:minmax(0,720px) 400px;gap:32px;align-items:start}
+  .rv-liste{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rv-cekmece{position:sticky;inset:auto;top:108px;display:block;max-height:calc(100vh - 124px);border:1px solid rgba(244,239,230,.14);border-radius:16px;padding:16px;background:#0e1220}
+  .rv-cekmece-kapat{display:none}
+}
+</style>
+<section class="rv-ust" aria-labelledby="rv-h1">
+  <span class="rv-etiket">Recla Fabrikası</span>
+  <h1 id="rv-h1">Recla’yı Recla’nın robotları inşa ediyor.</h1>
+</section>
+<figure class="rv-sahne r-sahne-fabrika" data-r-sahne="fabrika"><iframe src="/sahne/fabrika?gom=1" title="Recla Fabrikası" loading="lazy" referrerpolicy="same-origin" allow="fullscreen"></iframe></figure>
+
+<section class="rv-bolum" aria-labelledby="rv-motor-bas">
+  <h2 id="rv-motor-bas">Motorlar</h2>
+  <div class="rv-motorlar" id="rv-motorlar"></div>
+</section>
+
+<section class="rv-bolum" aria-labelledby="rv-sistem-bas">
+  <h2 id="rv-sistem-bas">Sistemler</h2>
+  <div class="rv-seritler">
+    <div class="rv-serit" id="rv-evreler" role="group" aria-label="Evre"></div>
+    <div class="rv-serit" id="rv-huniler" role="group" aria-label="Huni"></div>
+    <div class="rv-serit" id="rv-durumlar" role="group" aria-label="Recla'da"></div>
+    <input class="rv-ara" id="rv-ara" type="search" placeholder="Ara" aria-label="Robotlarda ara">
+  </div>
+</section>
+
+<section class="rv-bolum" aria-labelledby="rv-robot-bas">
+  <h2 id="rv-robot-bas">Robotlar</h2>
+  <div class="rv-govde">
+    <div><p class="rv-sonuc" id="rv-sonuc"></p><div id="rv-hat"></div></div>
+    <aside class="rv-cekmece" id="rv-cekmece" aria-live="polite"></aside>
+  </div>
+</section>
+<button type="button" class="rv-cekmece-kapat" id="rv-kapat" aria-label="Kapat" hidden><svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
+
+<script>
+(function () {
+  var d = document, H = null, KART = {}, KADRO = null, ix = {}, sec = null;
+  var S = { motor: "SM", evre: "hepsi", huni: "hepsi", durum: "hepsi", q: "" }, SINIR = 40, goster = SINIR;
+  var MOTOR_AD = { SM: "Strategic Marketing", AA: "AI Automation", RECLA: "Recla kadrosu" };
+  var DURUM = ["VAR", "YARIM", "YOK", "ölçülmedi"], YURUTME = ["bekliyor", "koşuyor", "elle", "denetlendi", "kapıda", "kapalı"];
+  function el(t, c, x) { var e = d.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function k(r, a) { return r[ix[a]]; }
+  function durumAd(r) { return H.durumlar[k(r, "durum")]; }
+  function evreAd(r) { var a = H.evre_ad[k(r, "kampus") + k(r, "evre")]; return a || ("Evre " + k(r, "evre")); }
+  function oge() {
+    if (S.motor === "RECLA") return KADRO.robotlar;
+    return H.kalem.filter(function (r) { return k(r, "kampus") === S.motor; });
+  }
+  function eslesir(r) {
+    if (S.motor === "RECLA") return !S.q || JSON.stringify(r).toLocaleLowerCase("tr").indexOf(S.q) >= 0;
+    if (S.evre !== "hepsi" && String(k(r, "evre")) !== S.evre) return false;
+    if (S.huni !== "hepsi" && String(k(r, "huni")) !== S.huni) return false;
+    if (S.durum !== "hepsi" && durumAd(r) !== S.durum) return false;
+    if (S.q && (k(r, "id") + " " + k(r, "ad") + " " + evreAd(r)).toLocaleLowerCase("tr").indexOf(S.q) < 0) return false;
+    return true;
+  }
+  function sayac(liste) { var c = { VAR: 0, YARIM: 0, YOK: 0, "ölçülmedi": 0 }; liste.forEach(function (r) { c[durumAd(r)]++; }); return c; }
+  function motorlar() {
+    var m = d.getElementById("rv-motorlar"); m.textContent = "";
+    ["SM", "AA", "RECLA"].forEach(function (id) {
+      var b = el("button", "rv-motor"); b.type = "button"; b.setAttribute("aria-pressed", String(S.motor === id));
+      var liste = id === "RECLA" ? KADRO.robotlar : H.kalem.filter(function (r) { return k(r, "kampus") === id; });
+      b.appendChild(el("b", null, MOTOR_AD[id])); b.appendChild(el("small", null, liste.length + (id === "RECLA" ? " robot · ölçüm " + KADRO.olcum.slice(0, 10) : " kalem · " + H.kaynak)));
+      if (id !== "RECLA") {
+        var c = sayac(liste), cb = el("div", "rv-cubuk"); ["VAR", "YARIM", "YOK"].forEach(function (x) { var i = el("i", x); i.style.width = (100 * c[x] / liste.length) + "%"; cb.appendChild(i); }); b.appendChild(cb);
+        var sy = el("div", "rv-sayilar"); ["VAR", "YARIM", "YOK"].forEach(function (x) { var s = el("span"); s.appendChild(el("b", null, String(c[x]))); s.appendChild(d.createTextNode(" " + x)); sy.appendChild(s); }); b.appendChild(sy);
+      } else {
+        var t = 0; KADRO.robotlar.forEach(function (r) { t += (r.kosu && r.kosu.toplam) || 0; }); var sy2 = el("div", "rv-sayilar"); var s2 = el("span"); s2.appendChild(el("b", null, String(t))); s2.appendChild(d.createTextNode(" koşu")); sy2.appendChild(s2); b.appendChild(sy2);
+      }
+      b.addEventListener("click", function () { S.motor = id; S.evre = S.huni = S.durum = "hepsi"; goster = SINIR; ciz(); });
+      m.appendChild(b);
+    });
+  }
+  function serit(id, secenekler, anahtar) {
+    var s = d.getElementById(id); s.textContent = ""; s.hidden = S.motor === "RECLA";
+    secenekler.forEach(function (o) { var b = el("button", "rv-cip"); b.type = "button"; b.setAttribute("aria-pressed", String(S[anahtar] === o[0])); b.appendChild(d.createTextNode(o[1])); if (o[2] != null) b.appendChild(el("span", null, String(o[2])));
+      b.addEventListener("click", function () { S[anahtar] = o[0]; goster = SINIR; ciz(); }); s.appendChild(b); });
+  }
+  function seritler() {
+    if (S.motor === "RECLA") { ["rv-evreler", "rv-huniler", "rv-durumlar"].forEach(function (i) { d.getElementById(i).hidden = true; }); return; }
+    var l = oge(), ev = {}, hu = {}, du = {};
+    l.forEach(function (r) { var e = String(k(r, "evre")); ev[e] = (ev[e] || 0) + 1; var h = String(k(r, "huni")); hu[h] = (hu[h] || 0) + 1; var x = durumAd(r); du[x] = (du[x] || 0) + 1; });
+    serit("rv-evreler", [["hepsi", "Bütün evreler", l.length]].concat(Object.keys(ev).sort(function (a, b) { return a - b; }).map(function (e) { var a = H.evre_ad[S.motor + e]; return [e, String(e).padStart(2, "0") + (a ? " · " + a : ""), ev[e]]; })), "evre");
+    serit("rv-huniler", [["hepsi", "Bütün huni", null]].concat(H.huniler.map(function (h, i) { return [String(i), h, hu[String(i)] || 0]; })), "huni");
+    serit("rv-durumlar", [["hepsi", "Recla'da: hepsi", null]].concat(DURUM.filter(function (x) { return du[x]; }).map(function (x) { return [x, x, du[x]]; })), "durum");
+  }
+  function kart(r) {
+    var b = el("button", "rv-robot"); b.type = "button";
+    if (S.motor === "RECLA") {
+      b.id = "r-" + r.anahtar; if (sec === r.anahtar) b.setAttribute("aria-current", "true");
+      var c = el("div", "rv-cipler"); c.appendChild(el("span", "rv-k", r.anahtar)); c.appendChild(el("span", "rv-k", ((r.kosu && r.kosu.toplam) || 0) + " koşu")); b.appendChild(c);
+      b.appendChild(el("b", null, r.ad)); b.addEventListener("click", function () { sec = r.anahtar; ac(); }); return b;
+    }
+    var id = k(r, "id"); b.id = "r-" + id; if (sec === id) b.setAttribute("aria-current", "true");
+    var c2 = el("div", "rv-cipler"); c2.appendChild(el("span", "rv-k", id)); c2.appendChild(el("span", "rv-k", H.turler[k(r, "tur")])); c2.appendChild(el("span", "rv-k " + durumAd(r), "Recla: " + durumAd(r))); c2.appendChild(el("span", "rv-k", H.huniler[k(r, "huni")])); b.appendChild(c2);
+    b.appendChild(el("b", null, k(r, "ad"))); b.addEventListener("click", function () { sec = id; ac(); }); return b;
+  }
+  function hat() {
+    var h = d.getElementById("rv-hat"); h.textContent = ""; var l = oge().filter(eslesir);
+    d.getElementById("rv-sonuc").textContent = l.length + " / " + oge().length;
+    var kalan = goster, grup = null, liste = null;
+    l.slice(0, goster).forEach(function (r) {
+      var g = S.motor === "RECLA" ? "kadro" : String(k(r, "evre"));
+      if (g !== grup) { grup = g; var e = el("div", "rv-evre"); if (S.motor !== "RECLA") { var t = el("h3"); t.appendChild(el("span", null, "EVRE " + g)); t.appendChild(d.createTextNode(H.evre_ad[S.motor + g] || "")); e.appendChild(t); } liste = el("div", "rv-liste"); e.appendChild(liste); h.appendChild(e); }
+      liste.appendChild(kart(r));
+    });
+    if (l.length > goster) { var m = el("button", "rv-daha", "+" + (l.length - goster)); m.type = "button"; m.addEventListener("click", function () { goster += SINIR * 3; hat(); }); h.appendChild(m); }
+  }
+  function alan(c, et, v) { var a = el("div", "rv-alan"); a.appendChild(el("span", null, et)); if (v == null || v === "" || (Array.isArray(v) && !v.length)) a.appendChild(el("p", "rv-bos", "uzman söylemiyor")); else if (Array.isArray(v)) { var u = el("ul"); v.forEach(function (x) { u.appendChild(el("li", null, x)); }); a.appendChild(u); } else a.appendChild(el("p", null, String(v))); c.appendChild(a); return a; }
+  function cekmece() {
+    var c = d.getElementById("rv-cekmece"); c.textContent = "";
+    if (!sec) { c.appendChild(el("span", "rv-etiket", "Robot")); c.appendChild(el("p", "rv-bos", "—")); return; }
+    if (S.motor === "RECLA") {
+      var r = KADRO.robotlar.filter(function (x) { return x.anahtar === sec; })[0]; if (!r) return;
+      c.appendChild(el("span", "rv-etiket", "Recla kadrosu · " + r.anahtar)); c.appendChild(el("h2", null, r.ad));
+      alan(c, "Ne yapar", r.ne_yapar && r.ne_yapar.metin); alan(c, "Koşu", r.kosu ? (r.kosu.toplam + " · bitti " + r.kosu.bitti + " · yarım " + r.kosu.yarim) : null);
+      alan(c, "Son koşu", r.son_kosu ? (r.son_kosu.baslik + " · " + r.son_kosu.durum) : null);
+      var a = alan(c, "Kayıt", " "); a.lastChild.textContent = ""; var l = el("a", null, r.log); l.href = r.log; a.lastChild.appendChild(l);
+      alan(c, "Ölçüm", KADRO.olcum.replace("T", " ").slice(0, 16)); return;
+    }
+    var R = H.kalem.filter(function (x) { return k(x, "id") === sec; })[0]; if (!R) return; var no = H.kalem.indexOf(R);
+    c.appendChild(el("span", "rv-etiket", MOTOR_AD[k(R, "kampus")] + " · " + sec)); c.appendChild(el("h2", null, k(R, "ad")));
+    alan(c, "Sistem", "Evre " + k(R, "evre") + (H.evre_ad[k(R, "kampus") + k(R, "evre")] ? " · " + H.evre_ad[k(R, "kampus") + k(R, "evre")] : "") + " · sıra " + k(R, "sira"));
+    alan(c, "Tür", H.turler[k(R, "tur")]); alan(c, "Recla'da bugün", durumAd(R)); alan(c, "Yürütme", H.yurutme[k(R, "yurutme")]); alan(c, "Huni", H.huniler[k(R, "huni")]);
+    var K = KART[sec]; if (K) { alan(c, "İş", K.is); alan(c, "Aldığı", K.alir); alan(c, "Verdiği", K.verir); alan(c, "Alt adımlar", K.alt_adimlar); }
+    var baglar = H.bag.filter(function (b) { return b[0] === no || b[1] === no; }).map(function (b) { return H.kalem[b[0] === no ? b[1] : b[0]]; });
+    var ab = el("div", "rv-alan"); ab.appendChild(el("span", null, "Bağlı robotlar · " + baglar.length)); if (!baglar.length) ab.appendChild(el("p", "rv-bos", "yok"));
+    var p = el("p"); baglar.slice(0, 12).forEach(function (o) { var bb = el("button", "rv-bag", k(o, "id") + " · " + k(o, "ad")); bb.type = "button"; bb.addEventListener("click", function () { S.motor = k(o, "kampus"); S.evre = S.huni = S.durum = "hepsi"; S.q = ""; d.getElementById("rv-ara").value = ""; sec = k(o, "id"); goster = 9999; ciz(); ac(); }); p.appendChild(bb); });
+    ab.appendChild(p); c.appendChild(ab);
+  }
+  function ac() {
+    hat(); cekmece(); try { history.replaceState(null, "", "#" + sec); } catch (e) {}
+    if (!matchMedia("(min-width:992px)").matches) { d.getElementById("rv-cekmece").classList.add("acik"); d.getElementById("rv-kapat").hidden = false; d.body.style.overflow = "hidden"; }
+  }
+  d.getElementById("rv-kapat").addEventListener("click", function () { d.getElementById("rv-cekmece").classList.remove("acik"); this.hidden = true; d.body.style.overflow = ""; var x = d.getElementById("r-" + sec); if (x) x.focus(); });
+  d.getElementById("rv-ara").addEventListener("input", function (e) { S.q = e.target.value.trim().toLocaleLowerCase("tr"); goster = SINIR; hat(); });
+  function ciz() { motorlar(); seritler(); hat(); cekmece(); }
+  Promise.all(["/assets/sahne-fabrika/hat.json", "/assets/sahne-fabrika/fabrika-kart.json", "/robots/kalici.json"].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); })).then(function (v) {
+    H = v[0]; H.alanlar.forEach(function (a, i) { ix[a] = i; }); v[1].robotlar.forEach(function (r) { KART[r.id] = r; }); KADRO = v[2];
+    var h = (location.hash || "").slice(1); var bul = h && H.kalem.filter(function (x) { return k(x, "id") === h; })[0];
+    if (bul) { S.motor = k(bul, "kampus"); sec = h; goster = 9999; }
+    ciz(); if (bul) { var x = d.getElementById("r-" + h); if (x) x.scrollIntoView({ block: "center" }); }
+  }).catch(function () { d.getElementById("rv-hat").appendChild(el("p", "rv-bos", "veri okunamadı")); });
+})();
+</script>
+</main>

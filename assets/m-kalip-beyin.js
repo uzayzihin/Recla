@@ -16,7 +16,7 @@
   /* başlık bloğu: etiket + başlık + alt satırlar (landing'de Beyin bunlardan sonra gelir) */
   var blok = h1 && (h1.closest(".hero, section.giris, .r-yasal-bas, .m-haber-kap") || h1);
   /* sayfanın kendi sahnesi varsa (robots: Recla Fabrikası) ikinci sahne eklenmez; landing'de tek sahne var */
-  var kendiSahne = blok && blok.parentElement && blok.parentElement.querySelector(".r-sahne");
+  var kendiSahne = d.querySelector("main .r-sahne, main [data-r-sahne]");
   if (blok && !kendiSahne) {
     var bant = d.createElement("div"); bant.className = "bk-sahne"; bant.setAttribute("aria-hidden", "true");
     var sakin = false;
