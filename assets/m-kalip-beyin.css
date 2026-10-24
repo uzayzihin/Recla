@@ -99,8 +99,8 @@ html.m-kok .bk-sahne.bk-kare { background: url(/assets/sahne-beyin/on-kare-serit
 }
 
 /* 5 · yazı = landing: etiket 13 px büyük harf · başlık 52 / 84 px 700 −.03em mavi parıltı · gövde .66 15 / 17 px · ara başlık 20 px 700 */
-:root:root:root:root:root:root:root:root h1 { font-size: 52px; line-height: 1.02; font-weight: 700; letter-spacing: -.03em; color: #f2f4f8; text-shadow: 0 0 28px rgba(92,158,255,.35); text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; }
-@media (min-width: 992px) { :root:root:root:root:root:root:root:root h1 { font-size: 84px; } }
+:root:root:root:root:root:root:root:root h1 { font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; color: #f2f4f8; text-shadow: 0 0 28px rgba(92,158,255,.35); text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; }
+@media (min-width: 992px) { :root:root:root:root:root:root:root:root h1 { font-size: 44px; } }   /* cümle başlığı: landing panel başlığı 28 px; 52/84 yalnız tek kelimelik kanca içindir */
 :root:root:root:root:root:root:root:root :is(.m-yazi-kategori, .m-yazi-konu, .hero p.eksen, .r-yasal-meta, .m-ek-kategori, .vaka-rozet .rozetli) { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(226,232,244,.66); background: none; padding: 0; }
 :root:root:root:root:root:root:root:root main h2:not(.lp-k2) { font: 700 20px/1.25 var(--r-font); letter-spacing: -.01em; color: #f2f4f8; }
 :root:root:root:root:root:root:root:root main :is(h3, h4) { color: #f2f4f8; }
