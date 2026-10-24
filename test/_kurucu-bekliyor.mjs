@@ -3,6 +3,8 @@
 // Kural: muafiyet YALNIZ listedeki bulguya ("dosya: terim" öneki birebir); listede olmayan yeni bulgu kırmızı; listedeki bulgu kapanırsa
 // "liste bayat" kırmızı (satır elle çıkar). Liste kurucu kararıyla ayrı PR'da boşalır. İnsan okur biçimi:
 // Bilinc/orkestra/plan-anlik/20261012-KA22-PR/KURUCU-BEKLIYOR.md (dosya:satır) · kalemler COPY-BEKLEYEN.md · fiş Bilinc/orkestra/fisler/uretilen/20261012-1142-162-seo-gerilemesi-171-k-rm-z.md
+// 24 Eki 2026 · KB3'ten "robots/index.html: prototip 2" çıktı: kullanıcı sözü "Robots sayfasını SM MONEY IN ve AA MONEY IN fabrika
+// artifactleri gibi istiyorum robot showcase açısından" ile /robots ziyaretçi vitrinine döndü; görünür "prototip" bu sayfada 0 (bulgu kapandı).
 export const KURUCU_BEKLIYOR = [
  {
   "no": "KB1",
@@ -59,7 +61,6 @@ export const KURUCU_BEKLIYOR = [
   "sorun": [
    "kaynak-izi/index.html: prototip 3",
    "robots/araclar-listesi/index.html: prototip 13",
-   "robots/index.html: prototip 2",
    "robots/kadro/index.html: prototip 4",
    "robots/prototip/log/index.html: prototip 3",
    "robots/sistemler/index.html: prototip 2"
