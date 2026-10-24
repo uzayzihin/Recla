@@ -50,7 +50,7 @@
   function kapat() { if (simdi) { depo.appendChild(simdi); simdi = null; } kat.hidden = true; k.classList.remove("kz-acik"); if (onceki) onceki.focus(); }
   kap.addEventListener("click", kapat);
   /* odak tuzağı: katman açıkken Tab / Shift+Tab katmanın içinde döner (aria-modal) */
-  function odaklar() { return [].slice.call(kat.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, iframe, [tabindex]:not([tabindex="-1"])')).filter(function (e) { return e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"; }); }
+  function odaklar() { return [].slice.call(kat.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, iframe, [tabindex]:not([tabindex="-1"])')).filter(function (e) { var k = e.closest("details:not([open])"); return e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && !(k && !(e.closest("summary") && e.closest("summary").parentElement === k)) && (!e.checkVisibility || e.checkVisibility()); }); }
   d.addEventListener("keydown", function (e) {
     if (kat.hidden) return;
     if (e.key === "Escape") { kapat(); return; }
