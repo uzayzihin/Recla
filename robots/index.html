@@ -166,9 +166,22 @@ html.m-kok main .rv-adimlar a[aria-current="true"] span{opacity:.6}
     ciz(); cekmece(); try { history.replaceState(null, "", "#" + id); } catch (e) {}
     var b = d.querySelector('.rv-is[data-id="' + id + '"]'); if (!b && R) { acik[huni(R)] = true; ciz(); b = d.querySelector('.rv-is[data-id="' + id + '"]'); }
     if (matchMedia("(min-width:992px)").matches) { if (b) b.scrollIntoView({ block: "nearest" }); }
-    else { d.getElementById("rv-cekmece").classList.add("acik"); d.getElementById("rv-kapat").hidden = false; d.body.style.overflow = "hidden"; }
+    else { var ck = d.getElementById("rv-cekmece"), kp = d.getElementById("rv-kapat"), bs = ck.querySelector("h2");
+      ck.classList.add("acik"); ck.setAttribute("role", "dialog"); ck.setAttribute("aria-modal", "true"); if (bs) ck.setAttribute("aria-label", bs.textContent);
+      kp.hidden = false; d.body.style.overflow = "hidden"; kp.focus(); }
   }
-  d.getElementById("rv-kapat").addEventListener("click", function () { d.getElementById("rv-cekmece").classList.remove("acik"); this.hidden = true; d.body.style.overflow = ""; var x = d.querySelector('.rv-is[data-id="' + sec + '"]'); if (x) x.focus(); });
+  /* mobil çekmece: odak içeride döner, Esc kapatır (kaymaz katmanıyla aynı) */
+  function kapat() { var ck = d.getElementById("rv-cekmece"); ck.classList.remove("acik"); ck.removeAttribute("role"); ck.removeAttribute("aria-modal"); ck.removeAttribute("aria-label");
+    d.getElementById("rv-kapat").hidden = true; d.body.style.overflow = ""; var x = d.querySelector('.rv-is[data-id="' + sec + '"]'); if (x) x.focus(); }
+  d.getElementById("rv-kapat").addEventListener("click", kapat);
+  d.addEventListener("keydown", function (e) {
+    var ck = d.getElementById("rv-cekmece"); if (!ck.classList.contains("acik")) return;
+    if (e.key === "Escape") { e.preventDefault(); kapat(); return; }
+    if (e.key !== "Tab") return;
+    var l = [d.getElementById("rv-kapat")].concat([].slice.call(ck.querySelectorAll("a[href],button:not([disabled]),[tabindex]:not([tabindex='-1'])"))).filter(function (x) { return x.offsetParent !== null || x.id === "rv-kapat"; });
+    if (!l.length) return; var i = l.indexOf(d.activeElement); e.preventDefault();   /* Kapat düğmesi DOM'da çekmecenin dışında: sırayı her adımda burada döndür */
+    l[(i === -1 ? 0 : (i + (e.shiftKey ? -1 : 1) + l.length) % l.length)].focus();
+  });
   /* şerit: görünen adımı işaretle */
   var io = null;
   function izle() { if (!("IntersectionObserver" in window)) return; if (io) io.disconnect(); io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { d.querySelectorAll("#rv-adimlar a").forEach(function (a) { a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + e.target.id)); }); } }); }, { rootMargin: "-40% 0px -55% 0px" }); d.querySelectorAll(".rv-adim").forEach(function (s) { io.observe(s); }); }
