@@ -75,7 +75,7 @@
   var ekran = el("div", "kzg-ekran"); ekran.setAttribute("role", "region"); ekran.setAttribute("aria-label", h1.textContent.trim());   /* section değil: sayfaların "section" kuralları çarpmasın */
   var ust = el("div", "kzg-ust"); if (onEtiket) ust.appendChild(onEtiket); ust.appendChild(blok);
   if (ozetP) { var oz = ozetP.cloneNode(true); oz.className = "kzg-ozet"; oz.removeAttribute("id"); oz.querySelectorAll("code.k, small.olcum-iz, [id]").forEach(function (c) { if (c.matches("code.k, small.olcum-iz")) c.remove(); else c.removeAttribute("id"); });
-    var od = el("button", "kzg-ozet-d"); od.type = "button"; od.appendChild(oz); od.addEventListener("click", function () { ac(-1); }); if (girisDolu) ust.appendChild(od); else ust.appendChild(oz); }
+    var od = el("button", "kzg-ozet-d"); od.type = "button"; od.appendChild(oz); od.setAttribute("aria-label", od.textContent.replace(/\s+/g, " ").trim()); od.addEventListener("click", function () { ac(-1); }); if (girisDolu) ust.appendChild(od); else ust.appendChild(oz); }
   else if (girisDolu) { /* özet yoksa giriş katmanı başlık bloğunun son satırından açılır (yeni metin yazılmaz) */
     var son = [].slice.call(blok.querySelectorAll("p")).filter(function (p) { return kzO.metin(p).length >= 12; }).pop();
     if (son) { son.classList.add("kzg-ozet-acar"); son.setAttribute("role", "button"); son.tabIndex = 0; son.addEventListener("click", function () { ac(-1); }); son.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ac(-1); } }); } }
@@ -96,7 +96,9 @@
   main.appendChild(depo); main.appendChild(ekran); d.body.appendChild(sahne); d.body.appendChild(kat);
   k.classList.add("kzg-hazir");
 
-  var simdi = null, onceki = null;
+  var simdi = null, onceki = null, tik = null;
+  /* Safari dokunulan düğmeye odak vermez: katmanı açan düğme tıklamadan tutulur, kapanınca odak ona döner */
+  d.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('button, a, [role="button"]'); if (b && !kat.contains(b)) tik = b; }, true);
   function ad(i) { return bolumler[i].h2.textContent.replace(/\s+/g, " ").trim(); }
   function ac(i) {
     if (simdi) { uyut(simdi); depo.appendChild(simdi); } ic.textContent = ""; gez.textContent = "";
@@ -105,7 +107,7 @@
     var once = i - 1, sonra = i + 1;
     if (i >= 0 && once >= 0) { var a = el("button", "kzg-gez-d", "← " + ad(once)); a.type = "button"; a.addEventListener("click", function () { ac(once); }); gez.appendChild(a); }
     if (sonra < bolumler.length) { var b = el("button", "kzg-gez-d kzg-sonra", ad(sonra) + " →"); b.type = "button"; b.addEventListener("click", function () { ac(sonra); }); gez.appendChild(b); }
-    if (kat.hidden) onceki = d.activeElement; kat.hidden = false; kat.scrollTop = 0; k.classList.add("kzg-acik"); kp.focus();
+    if (kat.hidden) onceki = d.activeElement && d.activeElement !== d.body && !kat.contains(d.activeElement) ? d.activeElement : tik; kat.setAttribute("aria-label", (i < 0 ? h1.textContent : ad(i)).replace(/\s+/g, " ").trim()); kat.hidden = false; kat.scrollTop = 0; k.classList.add("kzg-acik"); kp.focus();
   }
   function kapat() { if (simdi) { uyut(simdi); depo.appendChild(simdi); simdi = null; } kat.hidden = true; k.classList.remove("kzg-acik"); if (onceki && onceki.focus) onceki.focus(); }
   kp.addEventListener("click", kapat);
@@ -115,10 +117,9 @@
     if (kat.hidden) return;
     if (e.key === "Escape") { kapat(); return; }
     if (e.key !== "Tab") return;
-    var o = odaklar(); if (!o.length) { e.preventDefault(); return; }
-    var ilk = o[0], son = o[o.length - 1], a = d.activeElement, icinde = kat.contains(a);
-    if (e.shiftKey && (a === ilk || !icinde)) { e.preventDefault(); son.focus(); }
-    else if (!e.shiftKey && (a === son || !icinde)) { e.preventDefault(); ilk.focus(); }
+    /* her adım elle: Safari bağlantıları Tab sırasına almadığı için tarayıcıya bırakılmaz */
+    e.preventDefault(); var o = odaklar(); if (!o.length) return;
+    var i = o.indexOf(d.activeElement); o[i === -1 ? (e.shiftKey ? o.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + o.length) % o.length].focus();
   });
   /* sayfa içi #bağlantı: hedef bir bölümdeyse o katmanı aç */
   function hash() { var h = decodeURIComponent((location.hash || "").slice(1)); if (!h) return; var t = d.getElementById(h); if (!t) return;

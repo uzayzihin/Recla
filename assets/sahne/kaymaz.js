@@ -23,7 +23,7 @@
   var ekran = el("section", "kz-ekran"); ekran.setAttribute("aria-label", (hero && hero.querySelector("h1") || {}).textContent || "");
   var ust = el("div", "kz-ust"); if (hero) ust.appendChild(hero);
   if (kisa) { var ozet = kisa.cloneNode(true); ozet.className = "kz-ozet"; ozet.querySelectorAll("code.k").forEach(function (c) { c.remove(); });
-    var oz = el("button", "kz-ozet-d"); oz.type = "button"; oz.appendChild(ozet); oz.addEventListener("click", function () { ac(-1); }); ust.appendChild(oz); }
+    var oz = el("button", "kz-ozet-d"); oz.type = "button"; oz.appendChild(ozet); oz.setAttribute("aria-label", oz.textContent.replace(/\s+/g, " ").trim()); oz.addEventListener("click", function () { ac(-1); }); ust.appendChild(oz); }
   var alt = el("div", "kz-alt"), serit = el("nav", "kz-serit"); serit.setAttribute("aria-label", "Bölümler");
   bolumler.forEach(function (s, i) { var b = el("button", "kz-cip", s.querySelector("h2").textContent.trim()); b.type = "button"; b.addEventListener("click", function () { ac(i); }); serit.appendChild(b); });
   alt.appendChild(serit); if (tus) { var t = tus.cloneNode(true); t.classList.add("kz-tus"); alt.appendChild(t); }
@@ -38,14 +38,16 @@
   [].slice.call(main.children).forEach(function (c) { if (c !== ekran) c.classList.add("kz-gizli"); });
   main.appendChild(depo); main.appendChild(ekran); d.body.appendChild(sahne); d.body.appendChild(kat);
 
-  var simdi = null, onceki = null;
+  var simdi = null, onceki = null, tik = null;
+  /* Safari dokunulan düğmeye odak vermez: katmanı açan düğme tıklamadan tutulur, kapanınca odak ona döner */
+  d.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest('button, a, [role="button"]'); if (b && !kat.contains(b)) tik = b; }, true);
   function ac(i) {
     if (simdi) depo.appendChild(simdi); ic.textContent = ""; gez.textContent = "";
     simdi = i < 0 ? giris : bolumler[i]; ic.appendChild(simdi); simdi.hidden = false;
     var once = i - 1, sonra = i + 1;
     if (once >= 0) { var a = el("button", "kz-gez-d", "← " + bolumler[once].querySelector("h2").textContent.trim()); a.type = "button"; a.addEventListener("click", function () { ac(once); }); gez.appendChild(a); }
     if (sonra < bolumler.length) { var b = el("button", "kz-gez-d kz-sonra", bolumler[sonra].querySelector("h2").textContent.trim() + " →"); b.type = "button"; b.addEventListener("click", function () { ac(sonra); }); gez.appendChild(b); }
-    if (kat.hidden) onceki = d.activeElement; kat.hidden = false; kat.scrollTop = 0; k.classList.add("kz-acik"); kap.focus();
+    if (kat.hidden) onceki = d.activeElement && d.activeElement !== d.body && !kat.contains(d.activeElement) ? d.activeElement : tik; kat.setAttribute("aria-label", (i < 0 ? (hero && hero.querySelector("h1") || {}).textContent || "" : bolumler[i].querySelector("h2").textContent).replace(/\s+/g, " ").trim()); kat.hidden = false; kat.scrollTop = 0; k.classList.add("kz-acik"); kap.focus();
   }
   function kapat() { if (simdi) { depo.appendChild(simdi); simdi = null; } kat.hidden = true; k.classList.remove("kz-acik"); if (onceki) onceki.focus(); }
   kap.addEventListener("click", kapat);
@@ -55,9 +57,8 @@
     if (kat.hidden) return;
     if (e.key === "Escape") { kapat(); return; }
     if (e.key !== "Tab") return;
-    var o = odaklar(); if (!o.length) { e.preventDefault(); return; }
-    var ilk = o[0], son = o[o.length - 1], a = d.activeElement, icinde = kat.contains(a);
-    if (e.shiftKey && (a === ilk || !icinde)) { e.preventDefault(); son.focus(); }
-    else if (!e.shiftKey && (a === son || !icinde)) { e.preventDefault(); ilk.focus(); }
+    /* her adım elle: Safari bağlantıları Tab sırasına almadığı için tarayıcıya bırakılmaz */
+    e.preventDefault(); var o = odaklar(); if (!o.length) return;
+    var i = o.indexOf(d.activeElement); o[i === -1 ? (e.shiftKey ? o.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + o.length) % o.length].focus();
   });
 })();

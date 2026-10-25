@@ -63,3 +63,5 @@ html.kz-acik .r-menu-dugme { visibility: hidden; }
 /* sahne-feyz: kaymaz sahnesinin tuvali (Beyin iframe yerine) */
 .kz-sahne.kz-feyz { background: #04060c; }
 .kz-sahne .kz-tuval { display: block; }
+/* katman açıkken arkadaki ilk ekran sızmasın (kaymaz-genel ile aynı) */
+html.kz-acik .kz-ekran, html.kz-acik .kz-sahne { visibility: hidden; }
