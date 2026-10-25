@@ -130,11 +130,11 @@ html.kzg, html.kzg body { background: #04060c; color: #f2f4f8; }
 /* sayfanın kendi formu tuşa bağlanınca tuş düğmesi landing tuşuyla aynı */
 :root:root:root:root:root:root:root:root button.pill.kzg-tus { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid #f2f4f8; background: #f2f4f8; color: #04060c; font: 600 15px var(--r-font); cursor: pointer; box-shadow: none; }
 @supports (corner-shape: squircle) { :root:root:root:root:root:root:root:root button.pill.kzg-tus { border-radius: 22px; corner-shape: squircle; } }
-/* etiket tek satır: başlık her sayfada etiketin hemen altında aynı yerde (iki satıra kırılıp başlığı itmez) */
-:root:root:root:root:root:root:root:root .kzg-ust > .kzg-ust-etiket, :root:root:root:root:root:root:root:root .kz-ust .hero p.eksen { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 @media (min-width: 992px) { .kzg-serit.kzg-serit-uzun { flex-wrap: nowrap; overflow-x: auto; margin: -4px -40px -4px 0; padding: 4px 40px 4px 0; } }
 /* ilk ekran başlık bloğunda magician satır kırpması (::before/::after eksi pay) yok: başlık her kalıpta aynı satır kutusuyla 74 / 116'dan başlar */
 :root:root:root:root:root:root:root:root:root .kzg-ust :is(h1, h2, h3, p)::before, :root:root:root:root:root:root:root:root:root .kzg-ust :is(h1, h2, h3, p)::after { content: none; }
 :root:root:root:root:root:root:root:root:root .kzg-ust :is(h1, h2, h3, p):not(.kzg-ozet) { display: block; }
 /* tuş tek yer ve tek boy: alt bloğun sağında (masaüstünde solunda), içeriği kadar geniş */
 :root:root:root:root:root:root:root:root:root .kzg-tus { width: auto; max-width: 100%; flex: none; align-self: auto; }
+/* kalıp kurulduktan sonra ana gövdeye canlı betikle eklenen ya da boşalıp yerinde kalan kap ilk ekrana sızmaz (ilk ekran yalnız kalıp) */
+html.kzg:not(.kzg-vitrin) main > :not(.kzg-depo):not(.kzg-ekran):not(.kzg-katman) { display: none !important; }

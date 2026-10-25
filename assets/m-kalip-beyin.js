@@ -7,6 +7,11 @@
   var d = document, k = d.documentElement;
   if (!k.classList.contains("m-kok")) return;
 
+  /* 0 · odak halkası yalnız klavyede: katman/çekmece açılınca odak kapat düğmesine programla verilir; dokunma ya da fareyle açıldıysa
+       halka çizilmez (odak yine içeride), klavyeyle açıldıysa çizilir */
+  d.addEventListener("pointerdown", function () { k.setAttribute("data-odak", "imlec"); }, true);
+  d.addEventListener("keydown", function (e) { if (/^(Tab|Enter| |Escape|Arrow)/.test(e.key)) k.setAttribute("data-odak", "klavye"); }, true);
+
   /* 1 · kayınca cam */
   var kay = function () { k.classList.toggle("bk-kaydi", (window.scrollY || 0) > 8); };
   window.addEventListener("scroll", kay, { passive: true }); kay();

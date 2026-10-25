@@ -10,7 +10,7 @@
   function cagir(kap) { if (!sahneF) { if (kap) kap.dataset.bos = "1"; return; } try { if (!sahneF(kap, main)) kap.dataset.bos = kap.dataset.bos || "1"; } catch (e) { if (kap) kap.dataset.hata = String(e).slice(0, 120); if (window.console) console.error(e); } }
 
   /* gömülü sahne (iframe) hazır olmadan görünmez: zemin rengi ya da ön kare örter; yüklenince iç durum satırları gizlenir,
-     ilk kare (Beyin: html.cizildi · Fabrika: data-hazir, giriş yükselişi bitince) gelince açılır. Boş · beyaz · yarım kare görünmez. */
+     ilk kare gelip giriş hareketi bitince (Beyin: html.cizildi + toplanma · Fabrika: data-hazir + yükseliş) açılır. Boş · beyaz · yarım kare görünmez. */
   var GIZ = { beyin: ".sb-hud,.sb-kart,.sb-yok,.sb-durum{display:none!important}html,body,.sb-sahne{background:#04060c!important}", fabrika: ".ozet,.alt,#kart,#durum{display:none!important}" };
   function cerceveHazir(f, kap) {
     var tur = /fabrika/.test(f.getAttribute("src") || f.getAttribute("data-kzg-src") || "") ? "fabrika" : "beyin", bitti = false, t0 = 0;
@@ -19,7 +19,10 @@
     function ac() { if (bitti) return; bitti = true; f.classList.add("hazir"); kap.classList.add("hazir"); }
     function bak() { if (bitti) return; var doc; try { doc = f.contentDocument; } catch (e) { return ac(); }
       if (doc && doc.documentElement) { var h = doc.documentElement;
-        if (tur === "beyin" ? h.classList.contains("cizildi") : h.dataset.hazir === "1") { if (!t0) t0 = performance.now(); if (tur === "beyin" || az || performance.now() - t0 > 1900) return ac(); } }
+        if (tur === "beyin" ? h.classList.contains("cizildi") : h.dataset.hazir === "1") { if (!t0) t0 = performance.now();
+          /* Beyin: noktalar yıldız alanından toplanır (giriş 1,6 sn); Fabrika: kalemler yerden yükselir (1,8 sn). Giriş bitmeden açılmaz: ön kare → seyrek → dolu sıçraması yok */
+          var gb = null; if (tur === "beyin") try { gb = f.contentWindow.__sahneBeyin.olcum.is.giris; } catch (e) {}
+          if (az || (gb != null ? gb >= 1 : performance.now() - t0 > 1900)) return ac(); } }
       requestAnimationFrame(bak); }
     f.addEventListener("load", function () { try { var s = f.contentDocument.createElement("style"); s.textContent = GIZ[tur]; f.contentDocument.head.appendChild(s); } catch (e) {} requestAnimationFrame(bak); });
   }

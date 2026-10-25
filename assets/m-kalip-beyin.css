@@ -207,3 +207,8 @@ html.m-kok:has(.r-menu:not([hidden])) .r-logo { opacity: .3; }
 :root:root:root:root:root:root:root:root main h2.r-isik::before { box-shadow: none !important; }
 @media (min-width: 992px) { :root:root:root:root:root:root:root:root #fabrika-robotlar { padding-inline: 0; } }
 :root:root:root:root:root:root:root:root .hd-tablo { table-layout: fixed; width: 100%; overflow-wrap: anywhere; }
+/* menü paneli her sayfada aynı yerde: sayfanın magician satır kırpması (::before/::after eksi pay) panel başlığına ve satırlarına girmez */
+:root:root:root:root:root:root:root:root:root .r-menu :is(h1, h2, h3, h4, h5, h6, p)::before, :root:root:root:root:root:root:root:root:root .r-menu :is(h1, h2, h3, h4, h5, h6, p)::after { content: none; }
+:root:root:root:root:root:root:root:root:root .r-menu :is(h1, h2, h3, h4, h5, h6, p):not([hidden]) { display: block; }
+/* odak halkası yalnız klavyede (m-kalip-beyin.js data-odak): dokunma/fareyle açılan katman ve çekmecede kapat düğmesine verilen odak çerçeve çizmez */
+html[data-odak="imlec"] :focus { outline: none !important; }

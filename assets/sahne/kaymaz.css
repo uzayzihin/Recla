@@ -82,7 +82,8 @@ html.kz [data-giris] { animation: none !important; }
 /* katman ana gövdenin içinde durur: yerleşimi ve başlığı sayfa kurallarından güçlü */
 :root:root:root:root:root:root:root:root:root .kz-katman { position: fixed; inset: 0; z-index: 70; margin: 0; max-width: none; width: auto; transform: none; }
 :root:root:root:root:root:root:root:root:root .kz-katman .kz-ic h2 { margin: 0 0 12px; font: 700 28px/1.1 var(--r-font); color: #f4efe6; text-shadow: none; padding: 0; letter-spacing: -.01em; }
-:root:root:root:root:root:root:root:root .kz-ust .hero p.eksen { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 /* ilk ekran başlık bloğunda magician satır kırpması (::before/::after eksi pay) yok: başlık her kalıpta aynı satır kutusuyla 74 / 116'dan başlar */
 :root:root:root:root:root:root:root:root:root .kz-ust :is(h1, h2, h3, p)::before, :root:root:root:root:root:root:root:root:root .kz-ust :is(h1, h2, h3, p)::after { content: none; }
 :root:root:root:root:root:root:root:root:root .kz-ust :is(h1, h2, h3, p):not(.kz-ozet) { display: block; }
+/* kalıp kurulduktan sonra ana gövdeye eklenen ya da boşalıp yerinde kalan kap ilk ekrana sızmaz */
+html.kz main > :not(.kz-depo):not(.kz-ekran):not(.kz-katman) { display: none !important; }

@@ -16,10 +16,12 @@
   var sahne = el("div", "kz-sahne"); sahne.setAttribute("aria-hidden", "true");
   var sakin = false; try { sakin = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   if (window.kzSahne && window.kzSahne(sahne)) {} /* sahne-feyz: sayfanın kendi sahnesi */ else if (sakin) sahne.classList.add("kz-kare"); else { var f = el("iframe"); f.src = "/sahne/beyin?gom=1&kip=serit"; f.tabIndex = -1; f.title = "Recla Beyni";
-    /* yüklenince değil, Beyin ilk karesini çizince (html.cizildi) açılır; o zamana dek ön kare: boş siyah kare görünmez */
+    /* yüklenince değil, Beyin ilk karesini çizip noktaları toplayınca açılır; o zamana dek ön kare: boş/seyrek kare görünmez */
     sahne.classList.add("kz-cerceve");
     f.addEventListener("load", function () { try { var s = f.contentDocument.createElement("style"); s.textContent = ".sb-hud,.sb-kart,.sb-yok,.sb-durum{display:none!important}html,body,.sb-sahne{background:#04060c!important}"; f.contentDocument.head.appendChild(s); } catch (e) {}
-      (function bak() { var h; try { h = f.contentDocument.documentElement; } catch (e) {} if (!h || h.classList.contains("cizildi")) sahne.classList.add("hazir"); else requestAnimationFrame(bak); })(); });
+      var t0 = 0; (function bak() { var h, gb = null; try { h = f.contentDocument.documentElement; gb = f.contentWindow.__sahneBeyin.olcum.is.giris; } catch (e) {}
+        if (h && h.classList.contains("cizildi") && !t0) t0 = performance.now();
+        if (!h || (t0 && (gb != null ? gb >= 1 : performance.now() - t0 > 1700))) sahne.classList.add("hazir"); else requestAnimationFrame(bak); })(); });
     sahne.appendChild(f); }
 
   /* ekran: üst blok + alt blok */
