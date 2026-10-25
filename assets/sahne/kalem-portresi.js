@@ -35,14 +35,17 @@
   function kaynak(P, i, px, d) {
     var an = i + ":" + px + ":" + d; if (P.onbellek[an]) return P.onbellek[an];
     var H = P.H, ix = P.ix, k = H.kalem[i], A = {}; H.alanlar.forEach(function (a, j) { A[a] = k[j]; });
-    var cv = document.createElement("canvas"); cv.width = cv.height = px * d; var g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
-    var S = px, m = S * 0.12, w = S - 2 * m, N = 10, c = w / N, renk = HUNI_RENK[A.huni] || "226,232,244";
+    var cv = document.createElement("canvas"); cv.width = cv.height = Math.round(px * d); var g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
+    /* yerleşim: her çizgi çerçevenin içinde; çerçeve kenardan iç boşlukla (köşe yarıçapı kırpmaz). Çerçevenin içinde üç şerit:
+       sol = dalga noktaları · sağ = yürütme kareleri ve bağ çentikleri · alt = sıra çizgisi ve çentiği. Desen ızgarası (N×N) kalan karede. */
+    var S = px, pad = Math.max(2, S * 0.05), fw = S - 2 * pad, sol = fw * 0.07, sag = fw * 0.09, alt = fw * 0.09, ust = fw * 0.05;
+    var N = 10, w = Math.min(fw - sol - sag, fw - ust - alt), c = w / N, m = pad + sol + (fw - sol - sag - w) / 2, my = pad + ust, renk = HUNI_RENK[A.huni] || "226,232,244";
     g.fillStyle = "#04060c"; g.fillRect(0, 0, S, S);
-    g.strokeStyle = "rgba(226,232,244,.22)"; g.lineWidth = 1; g.setLineDash(A.iz_kalkti ? [3, 3] : []); g.strokeRect(m - c * 0.4, m - c * 0.4, w + c * 0.8, w + c * 0.8); g.setLineDash([]);
+    g.strokeStyle = "rgba(226,232,244,.22)"; g.lineWidth = 1; g.setLineDash(A.iz_kalkti ? [3, 3] : []); g.strokeRect(pad + 0.5, pad + 0.5, fw - 1, fw - 1); g.setLineDash([]);
     var durum = H.durumlar[A.durum];
     if (durum === "ölçülmedi") {   /* ölçülmemiş kalemde desen çizilmez, tarama */
-      g.save(); g.beginPath(); g.rect(m, m, w, w); g.clip(); g.strokeStyle = "rgba(226,232,244,.18)"; g.lineWidth = 1;
-      for (var z = -w; z < w * 2; z += 5) { g.beginPath(); g.moveTo(m + z, m); g.lineTo(m + z - w, m + w); g.stroke(); } g.restore();
+      g.save(); g.beginPath(); g.rect(m, my, w, w); g.clip(); g.strokeStyle = "rgba(226,232,244,.18)"; g.lineWidth = 1;
+      for (var z = -w; z < w * 2; z += 5) { g.beginPath(); g.moveTo(m + z, my); g.lineTo(m + z - w, my + w); g.stroke(); } g.restore();
     } else {
       var r = prng(h32(String(A.id), H.tohum)), dolu = [], yari = [], simetri = A.kampus === "AA" ? 4 : 2, yN = N / 2, x, y;
       for (y = 0; y < (simetri === 4 ? yN : N); y++) { dolu[y] = []; yari[y] = []; for (x = 0; x < yN; x++) { dolu[y][x] = r() < 0.5; yari[y][x] = r() < 0.5; } }
@@ -55,21 +58,24 @@
         var v = al(x, y); if (!v[0]) continue;
         var a = durum === "VAR" ? 0.95 : durum === "YARIM" ? (v[1] ? 0.95 : 0.2) : 0.16;
         g.strokeStyle = g.fillStyle = "rgba(" + renk + "," + a + ")"; g.lineWidth = durum === "YOK" ? 1 : Math.max(1.2, c * 0.12);
-        im(g, A.tur, m + x * c + c / 2, m + y * c + c / 2, c * 0.36);
+        im(g, A.tur, m + x * c + c / 2, my + y * c + c / 2, c * 0.36);
       }
     }
-    var ay = S - m * 0.35; g.strokeStyle = "rgba(226,232,244,.18)"; g.lineWidth = 1; g.beginPath(); g.moveTo(m, ay); g.lineTo(m + w, ay); g.stroke();
-    g.fillStyle = "rgba(226,232,244,.85)"; g.fillRect(m + w * (A.sira - 1) / Math.max(1, P.enSira - 1) - 1, ay - Math.max(2, S * 0.04), 2, Math.max(4, S * 0.08));
-    for (var dn = 0; dn < A.dalga; dn++) { g.fillStyle = "rgba(226,232,244,.6)"; g.beginPath(); g.arc(m * 0.35, m + dn * c * 0.9 + c / 2, Math.max(1.2, S * 0.008), 0, 7); g.fill(); }
-    for (var yu = 0; yu < 5; yu++) { var bx = S - m * 0.35 - 2, by = m + yu * S * 0.022; g.fillStyle = yu < A.yurutme ? "rgba(226,232,244,.8)" : "rgba(226,232,244,.14)"; g.fillRect(bx - S * 0.007, by, Math.max(1.5, S * 0.014), Math.max(1.5, S * 0.014)); }
-    (P.bag[i] || []).forEach(function (j) { var K = H.kalem[j], yy = m + w * (K[ix.sira] - 1) / Math.max(1, P.enSira - 1);
-      g.strokeStyle = "rgba(" + (HUNI_RENK[K[ix.huni]] || "226,232,244") + ",.9)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(S - m * 0.75, yy); g.lineTo(S - m * 0.45, yy); g.stroke(); });
+    var ay = pad + fw - alt / 2, ch = Math.min(alt * 0.7, Math.max(4, S * 0.08));   /* sıra çentiği alt şeridin içinde: çerçeveden taşmaz */
+    g.strokeStyle = "rgba(226,232,244,.18)"; g.lineWidth = 1; g.beginPath(); g.moveTo(m, ay); g.lineTo(m + w, ay); g.stroke();
+    g.fillStyle = "rgba(226,232,244,.85)"; g.fillRect(m + w * (A.sira - 1) / Math.max(1, P.enSira - 1) - 1, ay - ch / 2, 2, ch);
+    var dr = Math.min(sol * 0.3, Math.max(1.2, S * 0.008));
+    for (var dn = 0; dn < A.dalga; dn++) { var dy = my + dn * c * 0.9 + c / 2; if (dy > my + w) break; g.fillStyle = "rgba(226,232,244,.6)"; g.beginPath(); g.arc(pad + sol / 2, dy, dr, 0, 7); g.fill(); }
+    var bk = Math.min(sag * 0.4, Math.max(1.5, S * 0.014)), bx = pad + fw - sag / 2 - bk / 2;
+    for (var yu = 0; yu < 5; yu++) { var by = my + yu * Math.max(bk * 1.6, S * 0.022); g.fillStyle = yu < A.yurutme ? "rgba(226,232,244,.8)" : "rgba(226,232,244,.14)"; g.fillRect(bx, by, bk, bk); }
+    (P.bag[i] || []).forEach(function (j) { var K = H.kalem[j], yy = my + w * (K[ix.sira] - 1) / Math.max(1, P.enSira - 1);
+      g.strokeStyle = "rgba(" + (HUNI_RENK[K[ix.huni]] || "226,232,244") + ",.9)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(pad + fw - sag * 0.85, yy); g.lineTo(pad + fw - sag * 0.15, yy); g.stroke(); });
     return (P.onbellek[an] = cv);
   }
 
   function ciz(cv, P, i, px) {
-    var d = Math.min(2, window.devicePixelRatio || 1), k = kaynak(P, i, px, d);
-    cv.width = cv.height = px * d; cv.getContext("2d").drawImage(k, 0, 0); cv.dataset.cizildi = "1";
+    var d = Math.min(3, Math.ceil((window.devicePixelRatio || 1) * 2) / 2), k = kaynak(P, i, px, d);   /* cihaz pikseli: dpr 3'te 3× (bulanık büyütme yok) */
+    cv.width = cv.height = Math.round(px * d); cv.getContext("2d").drawImage(k, 0, 0); cv.dataset.cizildi = "1";
     return cv;
   }
 
