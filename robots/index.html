@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr" class="m-kok m-sayfa-haber">
+<html lang="tr" class="m-kok m-sayfa-haber kzg kzg-vitrin">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,80 +42,122 @@
 </nav>
 <main class="m-ana m-haber rv" id="m-ana">
 <style>
-/* Robot vitrini (prototip, ziyaretçi gözü): Recla'nın bugün yaptığı işler, işletmenin yolculuğuna göre (huni adımları).
+/* Robot vitrini (ziyaretçi gözü): Recla'nın bugün yaptığı işler, işletmenin yolculuğuna göre (huni adımları).
+   Tek dil: ilk ekran öteki iç sayfalarla aynı kalıp (kaymaz-genel.css · etiket, başlık, özet, adım şeridi, tuş); arkada Recla Fabrikası;
+   işler landing panelinde (katman) kayar, iş ayrıntısı aynı renkte çekmecede. Sayfa gövdesi kaymaz.
    İç bilgi yok: kimlik, tür kodu, evre/sıra, Recla'daki eksikler, kadro gösterilmez. Veri: /assets/sahne-fabrika/hat.json · fabrika-kart.json */
-.rv{--rv-yazi:#f2f4f8;--rv-soluk:rgba(226,232,244,.66);--rv-cizgi:rgba(150,170,210,.18);--rv-kart:#0b0f1a;--rv-mavi:#5c9eff}
-.rv-ust{padding:0 16px}
-.rv-ust .rv-etiket{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rv-soluk)}
-.rv-sahne{margin:24px 16px 0;border:1px solid rgba(150,170,210,.22);border-radius:16px;overflow:hidden;aspect-ratio:4/5;background:#0b0f1a;pointer-events:none}
+.rv{--rv-yazi:#f4efe6;--rv-soluk:#a8a297;--rv-cizgi:rgba(244,239,230,.14);--rv-mavi:#5c9eff;--rv-panel:#0d0d0c}
+html.kzg-vitrin main > :is(.m-hk-bolum, .r-guncel, .aciklama){display:none}
+.rv-ust{display:grid;gap:8px}
+.rv-ust .rv-etiket{display:block;font-size:13px;font-weight:600;line-height:1.35;letter-spacing:.08em;text-transform:uppercase;color:rgba(226,232,244,.66)}
+:root:root:root:root:root:root:root:root:root .rv-ust h1{margin:0;font-size:28px;line-height:1.1;text-shadow:none}
+/* arkadaki sahne: mobilde başlık bloğu ile alt blok arasında, masaüstünde sağda (kaymaz sahnesiyle aynı yer) */
+.rv-sahne{position:fixed;left:0;right:0;top:var(--rv-s-ust,210px);bottom:var(--rv-s-alt,140px);z-index:0;margin:0;pointer-events:none;background:#04060c;border:0;border-radius:0}
 .rv-sahne iframe{display:block;width:100%;height:100%;border:0}
-.rv-adimlar{position:sticky;top:68px;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 16px;margin-top:24px;background:rgba(4,6,12,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.rv-adimlar::-webkit-scrollbar{display:none}
-html.m-kok main > .rv-adimlar{position:sticky;z-index:20}
-.rv-adimlar a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--rv-cizgi);border-radius:999px;font-size:13px;color:var(--rv-soluk);text-decoration:none;white-space:nowrap;position:relative}
+.rv-sahne{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+:root:root:root:root:root:root:root:root:root .rv-sahne.r-sahne-fabrika{position:fixed;z-index:0;border:0;background:#04060c;aspect-ratio:auto;height:auto;width:auto;max-width:none;margin:0;border-radius:0}
+.kzg-motorlar{display:none}
+.rv-k-isler .kzg-motorlar{display:grid}
+/* adım şeridi = kaymaz bölüm şeridi; veri gelmeden yeri ayrılı (sonradan zıplama yok) */
+.rv-adimlar{min-height:36px}
+.rv-adimlar a{flex:none;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid rgba(150,170,210,.18);border-radius:999px;background:rgba(10,14,26,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;color:rgba(226,232,244,.86);text-decoration:none;white-space:nowrap;position:relative}
+html.m-kok main .rv-adimlar a{color:rgba(226,232,244,.86);text-decoration:none}
 .rv-adimlar a::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
-html.m-kok main .rv-adimlar a[aria-current="true"]{color:#04060c;background:var(--rv-yazi);border-color:var(--rv-yazi)}
-html.m-kok main .rv-adimlar a{color:var(--rv-soluk);text-decoration:none}
-html.m-kok main .rv-adimlar a[aria-current="true"] span{opacity:.6}
-.rv-adimlar span{font-variant-numeric:tabular-nums;opacity:.7}
-.rv-adim{padding:28px 16px 0;scroll-margin-top:100px}
-.rv-adim>h2{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+.rv-adimlar span{font-variant-numeric:tabular-nums;opacity:.6}
+.rv-adimlar a:focus-visible{outline:2px solid var(--rv-mavi);outline-offset:2px}
+/* katman (landing paneli): adımlar alt alta */
+.rv-katman .rv-k-giris,.rv-katman .rv-k-isler{display:none}
+.rv-katman[data-kip="giris"] .rv-k-giris,.rv-katman[data-kip="isler"] .rv-k-isler{display:block}
+.rv-adim{padding:0 0 28px;scroll-margin-top:72px}
+:root:root:root:root:root:root:root:root:root .rv-adim>h2{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font:700 28px/1.1 var(--r-font);color:var(--rv-yazi);text-shadow:none}
 .rv-adim>h2 span{font-size:13px;font-weight:600;color:var(--rv-soluk);font-variant-numeric:tabular-nums}
 .rv-liste{display:grid;gap:8px}
-.rv-is{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:52px;padding:8px 14px 8px 8px;border:1px solid var(--rv-cizgi);border-radius:12px;background:var(--rv-kart);font-size:15px;font-weight:600;color:var(--rv-yazi);line-height:1.3}
+/* tek kart dili: her iş aynı kart (portre + ad + ok); dokununca çekmecede büyük portresi */
+.rv-is{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;min-height:84px;padding:8px 14px 8px 8px;border:1px solid var(--rv-cizgi);border-radius:14px;background:none;font-size:15px;font-weight:600;color:var(--rv-yazi);line-height:1.3}
 .rv-is::after{content:"→";color:var(--rv-soluk);font-weight:400;margin-left:auto;padding-left:4px}
 .rv-ad{min-width:0}
-.rv-portre{flex:none;display:block;width:44px;height:44px;border-radius:8px;background:#04060c}
-.rv-portre-buyuk{display:block;width:160px;height:160px;border-radius:12px;background:#04060c;margin:0 0 14px}
-.rv-duz{cursor:default;font-weight:500;color:rgba(226,232,244,.86)}
-.rv-duz::after{content:none}
-.rv-duz:hover{border-color:var(--rv-cizgi)}
-.rv-is:hover{border-color:rgba(150,170,210,.42)}
+.rv-portre{flex:none;display:block;width:68px;height:68px;border-radius:6px;background:#04060c}
+.rv-portre-buyuk{display:block;width:160px;height:160px;border-radius:10px;background:#04060c;margin:0 0 14px}
+.rv-is:hover{border-color:rgba(244,239,230,.32)}
 .rv-is[aria-current="true"]{border-color:var(--rv-yazi);box-shadow:0 0 0 1px var(--rv-yazi)}
 .rv-is:focus-visible{outline:2px solid var(--rv-mavi);outline-offset:2px}
-.rv-daha{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;border:1px dashed var(--rv-cizgi);border-radius:12px;font-size:14px;color:var(--rv-soluk)}
-.rv-cekmece{position:fixed;inset:0;z-index:60;background:rgba(13,13,12,.97);color:#f4efe6;overflow:auto;padding:calc(env(safe-area-inset-top) + 68px) 16px 32px;display:none}
+.rv-daha{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;border:1px dashed var(--rv-cizgi);border-radius:14px;font-size:14px;color:var(--rv-soluk)}
+.kzg-huni{border-color:var(--rv-cizgi)!important}
+/* çekmece: katmanla aynı renk; mobilde katmanın üstünde tam ekran, masaüstünde listenin yanında */
+.rv-cekmece{position:fixed;inset:0;z-index:75;background:var(--rv-panel);color:var(--rv-yazi);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 68px) 16px 32px;display:none}
 .rv-cekmece.acik{display:block}
-.rv-cekmece-kapat{all:unset;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:5px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;color:#f4efe6;z-index:61}
-.rv-cekmece .rv-etiket{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#a8a297}
-.rv-cekmece h2{margin:6px 0 4px;font:700 28px/1.1 var(--r-font);color:#f4efe6;text-shadow:none}
-.rv-alan{display:grid;gap:4px;border-top:1px solid rgba(244,239,230,.14);padding:10px 0}
-.rv-alan>span{font-size:13px;font-weight:600;color:#a8a297}
-.rv-alan p{margin:0;font-size:15px;line-height:1.45;color:#f4efe6}
-.rv-bag{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid rgba(244,239,230,.14);color:#f4efe6;font-size:15px}
-.rv-bag::after{content:"→";color:#a8a297}
+.rv-cekmece-kapat{all:unset;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:5px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;color:#f4efe6;z-index:76}
+.rv-cekmece .rv-etiket{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rv-soluk)}
+:root:root:root:root:root:root:root:root:root .rv-cekmece h2{margin:6px 0 4px;font:700 28px/1.1 var(--r-font);color:var(--rv-yazi);text-shadow:none}
+.rv-alan{display:grid;gap:4px;border-top:1px solid var(--rv-cizgi);padding:10px 0}
+.rv-alan>span{font-size:13px;font-weight:600;color:var(--rv-soluk)}
+:root:root:root:root:root:root:root:root:root .rv-alan p{margin:0;font-size:15px;line-height:1.45;color:var(--rv-yazi)}
+.rv-bag{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid var(--rv-cizgi);color:var(--rv-yazi);font-size:15px}
+.rv-bag::after{content:"→";color:var(--rv-soluk)}
 @media (min-width:992px){
-  .rv-ust,.rv-adim{padding-inline:40px}
-  .rv-adimlar{top:92px;padding:12px 40px}
-  .rv-adim{scroll-margin-top:130px}
-  .rv-sahne{margin:24px 40px 0;aspect-ratio:21/9}
-  .rv-govde{display:grid;grid-template-columns:minmax(0,720px) 400px;gap:32px;align-items:start;padding-right:40px}
+  .rv-sahne{left:46%;right:0;top:0;bottom:0;-webkit-mask-image:linear-gradient(to right,transparent,#000 16%);mask-image:linear-gradient(to right,transparent,#000 16%)}
+  .rv-portre{width:72px;height:72px}
+  .rv-is{min-height:88px}
+  :root:root:root:root:root:root:root:root:root .rv-ust h1{font-size:44px}
+  :root:root:root:root:root:root:root:root:root .rv-katman > .kzg-ic{max-width:1160px}
+  .rv-govde{display:grid;grid-template-columns:minmax(0,720px) 400px;gap:32px;align-items:start}
   .rv-liste{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .rv-cekmece{position:sticky;inset:auto;top:160px;display:block;max-height:calc(100vh - 176px);margin-top:28px;border:1px solid rgba(244,239,230,.14);border-radius:16px;padding:16px;background:#0e1220}
+  .rv-cekmece{position:sticky;inset:auto;top:0;display:block;max-height:calc(100vh - 100px);border:1px solid var(--rv-cizgi);border-radius:16px;padding:16px;z-index:auto}
+  .rv-cekmece[hidden]{display:block;visibility:hidden}
   .rv-cekmece-kapat{display:none}
 }
 </style>
-<section class="rv-ust" aria-label="robotlar">
-  <span class="rv-etiket">Recla Fabrikası</span>
-  <h1 class="m-n-h1"><span data-i18n="k1">Recla’yı Recla’nın robotları inşa ediyor.</span></h1>
-  <ul class="m-n-satirlar">
-      <li><span class="m-n-etiket"><span data-i18n="k2">31 Ağustos 2026 tarihinden bu yana, her adımı kayıtlı:</span></span><a class="m-n-bag" href="/robots/hareket"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h9" stroke="currentColor" stroke-width="1.3" fill="none"/></svg><span><span data-i18n="k3">kayıt defteri</span></span></a></li>
-  </ul>
-</section>
-<figure class="rv-sahne r-sahne-fabrika" data-r-sahne="fabrika" aria-hidden="true"><iframe id="rv-fabrika" src="/sahne/fabrika?gom=1" title="Recla Fabrikası" tabindex="-1" loading="lazy" referrerpolicy="same-origin"></iframe></figure>
-
-<nav class="rv-adimlar" id="rv-adimlar" aria-label="İşler"></nav>
-<div class="rv-govde">
-  <div id="rv-isler"></div>
-  <aside class="rv-cekmece" id="rv-cekmece" aria-live="polite"></aside>
+<div class="kzg-ekran rv-ekran" role="region" aria-label="Recla’yı Recla’nın robotları inşa ediyor.">
+  <div class="kzg-ust">
+    <section class="rv-ust" aria-label="robotlar">
+      <span class="rv-etiket">Recla Fabrikası</span>
+      <h1 class="m-n-h1"><span data-i18n="k1">Recla’yı Recla’nın robotları inşa ediyor.</span></h1>
+      <button type="button" class="kzg-ozet-d" id="rv-ozet"><span class="kzg-ozet" data-i18n="k2">31 Ağustos 2026 tarihinden bu yana, her adımı kayıtlı:</span></button>
+    </section>
+  </div>
+  <div class="kzg-alt">
+    <nav class="kzg-serit rv-adimlar" id="rv-adimlar" aria-label="İşler"></nav>
+    <a class="pill kzg-tus" href="/teshis"><span data-i18n-ana="kcubuk">Ücretsiz teşhisi başlat</span></a>
+  </div>
+</div>
+<figure class="rv-sahne r-sahne-fabrika kzg-cerceve-kap" data-r-sahne="fabrika" aria-hidden="true"><iframe id="rv-fabrika" class="kzg-cerceve" data-src="/sahne/fabrika?gom=1" title="Recla Fabrikası" tabindex="-1" referrerpolicy="same-origin"></iframe></figure>
+<div class="kzg-katman rv-katman" id="rv-katman" role="dialog" aria-modal="true" aria-label="İşler" hidden>
+  <button type="button" class="kzg-kapat" id="rv-katman-kapat" aria-label="Kapat"><svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
+  <div class="kzg-ic">
+    <div class="rv-k-giris" id="rv-k-giris">
+      <ul class="m-n-satirlar">
+          <li><span class="m-n-etiket"><span data-i18n="k2">31 Ağustos 2026 tarihinden bu yana, her adımı kayıtlı:</span></span><a class="m-n-bag" href="/robots/hareket"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h9" stroke="currentColor" stroke-width="1.3" fill="none"/></svg><span><span data-i18n="k3">kayıt defteri</span></span></a></li>
+      </ul>
+    </div>
+    <div class="rv-k-isler" id="rv-k-isler">
+      <div class="rv-govde">
+        <div id="rv-isler"></div>
+        <aside class="rv-cekmece" id="rv-cekmece" aria-live="polite" hidden></aside>
+      </div>
+    </div>
+  </div>
 </div>
 <button type="button" class="rv-cekmece-kapat" id="rv-kapat" aria-label="Kapat" hidden><svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
 
 <script src="/assets/sahne/kalem-portresi.js"></script>
 <script>
+/* adım sahneleri portrelerin diliyle: dolu dikdörtgen ve dolu şekil yerine ince çizgi (sahne dosyasına dokunmadan, yalnız bu sayfada).
+   Sahne çizimi window.kzO.tuval'den aldığı kalemle çizer; o kalem burada dolguyu 1 px çizgiye çeviren bir vekille değişir. */
 (function () {
-  var d = document, H, ix = {}, KART = {}, sec = null, SINIR = 6, acik = {}, P = null, NO = {};
-  /* sayfa_ayikla · vitrinin çalışma anında bastığı sınıflar (m-kok kalıp betiğinden): class="m-kok rv-ad rv-adim rv-alan rv-bag rv-daha rv-duz rv-is rv-liste rv-portre rv-portre-buyuk" */
+  var VT = window.kzSahneVitrin = window.kzSahneVitrin || {}, hv = null, sarili = new WeakMap();
+  function ince(g) { return new Proxy(g, {
+    get: function (t, k) {
+      if (k === "fillRect") return function (x, y, w, h) { var s = t.strokeStyle, l = t.lineWidth; t.strokeStyle = t.fillStyle; t.lineWidth = 1; if (w > 1.5 && h > 1.5) t.strokeRect(x + .5, y + .5, w - 1, h - 1); else { t.beginPath(); t.moveTo(x, y); t.lineTo(x + w, y + h); t.stroke(); } t.strokeStyle = s; t.lineWidth = l; };
+      if (k === "fill") return function () { var s = t.strokeStyle, l = t.lineWidth; t.strokeStyle = t.fillStyle; t.lineWidth = 1; t.stroke(); t.strokeStyle = s; t.lineWidth = l; };
+      var v = t[k]; return typeof v === "function" ? v.bind(t) : v; },
+    set: function (t, k, v) { t[k] = v; return true; } }); }
+  function sar(f) { if (sarili.has(f)) return sarili.get(f); var w = function (kap, V) { var O = window.kzO, o = O.tuval; O.tuval = function (x) { var r = o(x); r.g = ince(r.g); return r; }; try { return f(kap, V); } finally { O.tuval = o; } }; sarili.set(f, w); return w; }
+  Object.defineProperty(VT, "huni", { configurable: true, enumerable: true, get: function () { return hv; },
+    set: function (o) { hv = new Proxy(o || {}, { get: function (t, k) { var f = t[k]; return typeof f === "function" ? sar(f) : f; } }); } });
+})();
+(function () {
+  var d = document, H, ix = {}, KART = {}, sec = null, SINIR = 6, acik = {}, P = null, NO = {}, PX = matchMedia("(min-width:992px)").matches ? 72 : 68;
+  /* sayfa_ayikla · vitrinin çalışma anında bastığı sınıflar (m-kok kalıp betiğinden): class="m-kok hazir kzg-cip kzg-huni kzg-motorlar kzg-vitrin rv-ad rv-adim rv-alan rv-bag rv-daha rv-is rv-liste rv-portre rv-portre-buyuk" */
   /* işletmenin yolculuğu sırası: görünür olmak → tıklanmak → aday → randevu → para → teslim → ölçüm → altyapı */
   var SIRA = ["Dikkat", "Site trafiği ve tıklama", "Aday", "Randevu", "Gerçek para", "Teslim", "Parayı ölçer", "Altyapı"];
   function el(t, c, x) { var e = d.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
@@ -123,34 +165,27 @@ html.m-kok main .rv-adimlar a[aria-current="true"] span{opacity:.6}
   function bugun(r) { return H.durumlar[k(r, "durum")] === "VAR"; }   /* yalnız bugün yapılan işler */
   function huni(r) { return H.huniler[k(r, "huni")]; }
   function kimlik(h) { return "is-" + SIRA.indexOf(h); }
-  function baglari(R) { var no = H.kalem.indexOf(R); return H.bag.filter(function (b) { return b[0] === no || b[1] === no; }).map(function (b) { return H.kalem[b[0] === no ? b[1] : b[0]]; }).filter(bugun); }
-  function ayrinti(R) { var K = KART[k(R, "id")]; return !!(K && ((K.is && !/kamuya yazılmaz/.test(K.is)) || K.verir)) || baglari(R).length > 0; }
   function gruplar() { var g = {}; H.kalem.filter(bugun).forEach(function (r) { (g[huni(r)] = g[huni(r)] || []).push(r); }); return g; }
-  /* kart: solda işin kalem portresi (kendi verisinden; yazı yok), sağda adı. Portre kart görünür olunca çizilir */
-  var pio = "IntersectionObserver" in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { portre(e.target, 44); pio.unobserve(e.target); } }); }, { rootMargin: "200px 0px" }) : null;
+  function kartBul(id) { return d.querySelector('.rv-is[data-id="' + id + '"]'); }
+  /* kart: solda işin kalem portresi (kendi verisinden; yazı yok), sağda adı. Portre kart kurulurken çizilir (boş kutu görünmez) */
   function portre(cv, px) { if (P && window.kzKalemPortre && NO[cv.dataset.id] != null) window.kzKalemPortre.ciz(cv, P, NO[cv.dataset.id], px); }
-  function kart(t, c, r) { var e = el(t, c); e.dataset.id = k(r, "id");
+  function kart(r) { var e = el("button", "rv-is"); e.type = "button"; e.dataset.id = k(r, "id");
     var cv = el("canvas", "rv-portre"); cv.setAttribute("aria-hidden", "true"); cv.dataset.id = k(r, "id"); e.appendChild(cv); e.appendChild(el("span", "rv-ad", k(r, "ad")));
-    if (pio) pio.observe(cv); else portre(cv, 44); return e; }
+    portre(cv, PX); if (sec === k(r, "id")) e.setAttribute("aria-current", "true"); e.addEventListener("click", function () { ac(k(r, "id")); }); return e; }
+  function adim(h, hepsi) {
+    var s = el("section", "rv-adim"); s.id = kimlik(h); var t = el("h2"); t.appendChild(d.createTextNode(h)); t.appendChild(el("span", null, String(hepsi.length))); s.appendChild(t);
+    var l = el("div", "rv-liste"), goster = acik[h] ? hepsi.length : Math.min(SINIR, hepsi.length);
+    hepsi.slice(0, goster).forEach(function (r) { l.appendChild(kart(r)); }); s.appendChild(l);
+    if (hepsi.length > goster) { var m = el("button", "rv-daha", "+" + (hepsi.length - goster)); m.type = "button"; m.addEventListener("click", function () { acik[h] = true; yenile(h); }); s.appendChild(m); }
+    return s; }
+  /* bir kez kurulur; sonra yalnız değişen adım yeniden kurulur (dokunuşta liste baştan kurulmaz) */
   function ciz() {
     var g = gruplar(), n = d.getElementById("rv-adimlar"), w = d.getElementById("rv-isler"); n.textContent = ""; w.textContent = "";
     SIRA.filter(function (h) { return g[h]; }).forEach(function (h) {
-      var a = el("a"); a.href = "#" + kimlik(h); a.addEventListener("click", function (e) { e.preventDefault(); git(kimlik(h)); }); a.appendChild(d.createTextNode(h)); a.appendChild(el("span", null, String(g[h].length))); n.appendChild(a);
-      var s = el("section", "rv-adim"); s.id = kimlik(h); var t = el("h2"); t.appendChild(d.createTextNode(h)); t.appendChild(el("span", null, String(g[h].length))); s.appendChild(t);
-      var l = el("div", "rv-liste"); var hepsi = g[h]; var goster = acik[h] ? hepsi.length : Math.min(SINIR, hepsi.length);
-      hepsi.slice(0, goster).forEach(function (r) {
-        if (!ayrinti(r)) { var x = kart("div", "rv-is rv-duz", r); l.appendChild(x); return; }   /* anlatacak ayrıntı yoksa dokunulmaz */
-        var b = kart("button", "rv-is", r); b.type = "button"; b.dataset.id = k(r, "id"); if (sec === k(r, "id")) b.setAttribute("aria-current", "true"); b.addEventListener("click", function () { ac(k(r, "id")); }); l.appendChild(b); });
-      s.appendChild(l);
-      if (hepsi.length > goster) { var m = el("button", "rv-daha", "+" + (hepsi.length - goster)); m.type = "button"; m.addEventListener("click", function () { acik[h] = true; ciz(); }); s.appendChild(m); }
-      w.appendChild(s);
-    });
-    izle();
+      var a = el("a", "kzg-cip"); a.href = "#" + kimlik(h); a.addEventListener("click", function (e) { e.preventDefault(); katmanAc("isler", kimlik(h)); }); a.appendChild(d.createTextNode(h)); a.appendChild(el("span", null, String(g[h].length))); n.appendChild(a);
+      w.appendChild(adim(h, g[h])); });
   }
-  /* adıma git: başlık yapışkan şeridin hemen altında dursun */
-  function git(id) { var s = d.getElementById(id), n = d.getElementById("rv-adimlar"); if (!s) return;
-    var y = s.getBoundingClientRect().top + scrollY - n.getBoundingClientRect().height - parseFloat(getComputedStyle(n).top) - 4;
-    scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+  function yenile(h) { var eski = d.getElementById(kimlik(h)); if (!eski) return; var g = gruplar(); eski.replaceWith(adim(h, g[h])); }
   function cekmece() {
     var c = d.getElementById("rv-cekmece"); c.textContent = ""; var R = sec && H.kalem.filter(function (x) { return k(x, "id") === sec; })[0];
     c.hidden = !R; if (!R) return;
@@ -159,38 +194,66 @@ html.m-kok main .rv-adimlar a[aria-current="true"] span{opacity:.6}
     var K = KART[sec];
     [["İş", K && K.is], ["Verdiği", K && K.verir]].forEach(function (x) { if (!x[1] || /kamuya yazılmaz/.test(x[1])) return; var a = el("div", "rv-alan"); a.appendChild(el("span", null, x[0])); a.appendChild(el("p", null, x[1])); c.appendChild(a); });
     var no = H.kalem.indexOf(R), bag = H.bag.filter(function (b) { return b[0] === no || b[1] === no; }).map(function (b) { return H.kalem[b[0] === no ? b[1] : b[0]]; }).filter(bugun);
-    if (bag.length) { var a = el("div", "rv-alan");   a.appendChild(el("span", null, "Birlikte çalıştığı işler")); bag.slice(0, 8).forEach(function (o) { var b = el("button", "rv-bag", k(o, "ad")); b.type = "button"; b.addEventListener("click", function () { acik[huni(o)] = true; ac(k(o, "id")); }); a.appendChild(b); }); c.appendChild(a); }
+    if (bag.length) { var a = el("div", "rv-alan"); a.appendChild(el("span", null, "Birlikte çalıştığı işler")); bag.slice(0, 8).forEach(function (o) { var b = el("button", "rv-bag", k(o, "ad")); b.type = "button"; b.addEventListener("click", function () { ac(k(o, "id")); }); a.appendChild(b); }); c.appendChild(a); }
   }
+  var masa = matchMedia("(min-width:992px)");
   function ac(id) {
-    sec = id; var R = H.kalem.filter(function (x) { return k(x, "id") === id; })[0]; if (R) acik[huni(R)] = acik[huni(R)] || false;
-    ciz(); cekmece(); try { history.replaceState(null, "", "#" + id); } catch (e) {}
-    var b = d.querySelector('.rv-is[data-id="' + id + '"]'); if (!b && R) { acik[huni(R)] = true; ciz(); b = d.querySelector('.rv-is[data-id="' + id + '"]'); }
-    if (matchMedia("(min-width:992px)").matches) { if (b) b.scrollIntoView({ block: "nearest" }); }
+    var onceki = sec; sec = id; var R = H.kalem.filter(function (x) { return k(x, "id") === id; })[0];
+    var b = kartBul(id); if (!b && R) { acik[huni(R)] = true; yenile(huni(R)); b = kartBul(id); }
+    if (onceki && onceki !== id) { var o = kartBul(onceki); if (o) o.removeAttribute("aria-current"); } if (b) b.setAttribute("aria-current", "true");
+    cekmece(); try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    if (masa.matches) { if (b) b.scrollIntoView({ block: "nearest" }); }
     else { var ck = d.getElementById("rv-cekmece"), kp = d.getElementById("rv-kapat"), bs = ck.querySelector("h2");
       ck.classList.add("acik"); ck.setAttribute("role", "dialog"); ck.setAttribute("aria-modal", "true"); if (bs) ck.setAttribute("aria-label", bs.textContent);
-      kp.hidden = false; d.body.style.overflow = "hidden"; kp.focus(); }
+      ck.scrollTop = 0; kp.hidden = false; kp.focus(); }
   }
-  /* mobil çekmece: odak içeride döner, Esc kapatır (kaymaz katmanıyla aynı) */
-  function kapat() { var ck = d.getElementById("rv-cekmece"); ck.classList.remove("acik"); ck.removeAttribute("role"); ck.removeAttribute("aria-modal"); ck.removeAttribute("aria-label");
-    d.getElementById("rv-kapat").hidden = true; d.body.style.overflow = ""; var x = d.querySelector('.rv-is[data-id="' + sec + '"]'); if (x) x.focus(); }
-  d.getElementById("rv-kapat").addEventListener("click", kapat);
+  function cekmeceKapat() { var ck = d.getElementById("rv-cekmece"); ck.classList.remove("acik"); ck.removeAttribute("role"); ck.removeAttribute("aria-modal"); ck.removeAttribute("aria-label");
+    d.getElementById("rv-kapat").hidden = true; var x = kartBul(sec); if (x) x.focus(); }
+  d.getElementById("rv-kapat").addEventListener("click", cekmeceKapat);
+  /* katman: landing paneli (öteki iç sayfaların katmanı); giriş = canlı hareket defteri, işler = huni adımları */
+  var kat = d.getElementById("rv-katman"), katOnceki = null, tik = null;
+  d.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button, a"); if (b && !kat.contains(b)) tik = b; }, true);
+  function katmanAc(kip, hedef) {
+    if (kat.hidden) katOnceki = d.activeElement && d.activeElement !== d.body ? d.activeElement : tik;
+    girisTasi(); kat.dataset.kip = kip; kat.setAttribute("aria-label", kip === "giris" ? d.querySelector(".rv-ust h1").textContent.trim() : "İşler");
+    kat.hidden = false; d.documentElement.classList.add("kzg-acik"); kat.scrollTop = 0;
+    window.dispatchEvent(new Event("resize"));   /* katmandaki sahneler gizliyken 0 boyda kurulmuştu: gerçek boyda son kare */
+    if (hedef) { var s = d.getElementById(hedef); if (s) s.scrollIntoView({ block: "start" }); }
+    d.getElementById("rv-katman-kapat").focus();
+  }
+  function katmanKapat() { cekmeceKapat(); kat.hidden = true; d.documentElement.classList.remove("kzg-acik"); if (katOnceki && katOnceki.focus) katOnceki.focus(); }
+  d.getElementById("rv-katman-kapat").addEventListener("click", katmanKapat);
+  d.getElementById("rv-ozet").addEventListener("click", function () { katmanAc("giris"); });
+  /* giriş katmanı: sayfanın canlı hareket defteri (metni aynen) ve kaynak izi açıklaması; motor sahneleri işlerin başında */
+  var gk = d.getElementById("rv-k-giris");
+  function girisTasi() { [].slice.call(d.querySelectorAll("main > .m-hk-bolum, main > p.aciklama")).forEach(function (x) { gk.appendChild(x); }); }   /* defter bu betikten sonra gelir */
+  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", girisTasi); else girisTasi();
+  new MutationObserver(function () { var m = d.querySelector("main > .kzg-motorlar"); if (m) d.getElementById("rv-k-isler").insertBefore(m, d.querySelector("#rv-k-isler .rv-govde")); }).observe(d.querySelector("main"), { childList: true });
+  /* odak katmanın (açıksa çekmecenin) içinde döner, Esc önce çekmeceyi sonra katmanı kapatır */
+  function odaklar(kok, ek) { return [ek].concat([].slice.call(kok.querySelectorAll("a[href],button:not([disabled]),summary,[tabindex]:not([tabindex='-1'])"))).filter(function (x) { return x && x.getClientRects().length && (!x.checkVisibility || x.checkVisibility()); }); }
   d.addEventListener("keydown", function (e) {
-    var ck = d.getElementById("rv-cekmece"); if (!ck.classList.contains("acik")) return;
-    if (e.key === "Escape") { e.preventDefault(); kapat(); return; }
+    var ck = d.getElementById("rv-cekmece"), ckAcik = ck.classList.contains("acik"); if (kat.hidden && !ckAcik) return;
+    if (e.key === "Escape") { e.preventDefault(); if (ckAcik) cekmeceKapat(); else katmanKapat(); return; }
     if (e.key !== "Tab") return;
-    var l = [d.getElementById("rv-kapat")].concat([].slice.call(ck.querySelectorAll("a[href],button:not([disabled]),[tabindex]:not([tabindex='-1'])"))).filter(function (x) { return x.offsetParent !== null || x.id === "rv-kapat"; });
-    if (!l.length) return; var i = l.indexOf(d.activeElement); e.preventDefault();   /* Kapat düğmesi DOM'da çekmecenin dışında: sırayı her adımda burada döndür */
-    l[(i === -1 ? 0 : (i + (e.shiftKey ? -1 : 1) + l.length) % l.length)].focus();
+    var l = ckAcik ? odaklar(ck, d.getElementById("rv-kapat")) : odaklar(kat, null); if (!l.length) return;
+    var i = l.indexOf(d.activeElement); e.preventDefault(); l[(i === -1 ? 0 : (i + (e.shiftKey ? -1 : 1) + l.length) % l.length)].focus();
   });
-  /* şerit: görünen adımı işaretle */
-  var io = null;
-  function izle() { if (!("IntersectionObserver" in window)) return; if (io) io.disconnect(); io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { d.querySelectorAll("#rv-adimlar a").forEach(function (a) { a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + e.target.id)); }); } }); }, { rootMargin: "-40% 0px -55% 0px" }); d.querySelectorAll(".rv-adim").forEach(function (s) { io.observe(s); }); }
-  /* Fabrika sahnesi burada yalnız görüntü: sayaç ve iç durum satırları gösterilmez */
-  var f = d.getElementById("rv-fabrika"); f.addEventListener("load", function () { try { var s = f.contentDocument.createElement("style"); s.textContent = ".ozet,.alt,#kart,#durum{display:none!important}"; f.contentDocument.head.appendChild(s); } catch (e) {} });
+  /* Fabrika sahnesi burada yalnız görüntü: üst yazı, sayaç ve iç durum satırları gösterilmez. Yeri yerleşim kurulunca bir kez ölçülür
+     (sonradan boyu değişip kamera yeniden kurulmasın); ilk kare ve giriş yükselişi bitene dek zemin rengi örter (boş · yarım kare görünmez) */
+  var f = d.getElementById("rv-fabrika"), fs = f.parentElement;
+  function yer() { if (masa.matches) return; var u = d.querySelector(".rv-ekran .kzg-ust").getBoundingClientRect(), a = d.querySelector(".rv-ekran .kzg-alt").getBoundingClientRect();
+    fs.style.setProperty("--rv-s-ust", Math.round(u.bottom + 8) + "px"); fs.style.setProperty("--rv-s-alt", Math.round(innerHeight - a.top + 8) + "px"); }
+  yer();
+  var az = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = 0;
+  function bak() { var h; try { h = f.contentDocument && f.contentDocument.documentElement; } catch (e) {}
+    if (h && h.dataset.hazir === "1") { if (!t0) t0 = performance.now(); if (az || performance.now() - t0 > 1900) { f.classList.add("hazir"); fs.classList.add("hazir"); return; } }
+    requestAnimationFrame(bak); }
+  f.addEventListener("load", function () { try { var s = f.contentDocument.createElement("style"); s.textContent = ".ust,.ozet,.alt,#kart,#durum{display:none!important}"; f.contentDocument.head.appendChild(s); } catch (e) {} requestAnimationFrame(bak); });
+  f.src = f.getAttribute("data-src");
   Promise.all(["/assets/sahne-fabrika/hat.json", "/assets/sahne-fabrika/fabrika-kart.json"].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); })).then(function (v) {
     H = v[0]; H.alanlar.forEach(function (a, i) { ix[a] = i; }); H.kalem.forEach(function (r, i) { NO[r[ix.id]] = i; }); if (window.kzKalemPortre) P = window.kzKalemPortre.hazirla(H); v[1].robotlar.forEach(function (r) { KART[r.id] = r; });
     var h = (location.hash || "").slice(1); ciz(); cekmece();
-    if (h && H.kalem.some(function (x) { return k(x, "id") === h && bugun(x); })) ac(h);
+    if (h && H.kalem.some(function (x) { return k(x, "id") === h && bugun(x); })) { katmanAc("isler"); ac(h); }
   }).catch(function () { d.getElementById("rv-isler").appendChild(el("p", null, "—")); });
 })();
 </script>
