@@ -54,6 +54,7 @@ html.kzg-vitrin main > :is(.m-hk-bolum, .r-guncel, .aciklama){display:none}
 /* arkadaki sahne: mobilde başlık bloğu ile alt blok arasında, masaüstünde sağda (kaymaz sahnesiyle aynı yer) */
 .rv-sahne{position:fixed;left:0;right:0;top:var(--rv-s-ust,210px);bottom:var(--rv-s-alt,140px);z-index:0;margin:0;pointer-events:none;background:#04060c;border:0;border-radius:0}
 .rv-sahne iframe{display:block;width:100%;height:100%;border:0}
+.rv-sahne:not(.yerli){visibility:hidden}
 .rv-sahne{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
 :root:root:root:root:root:root:root:root:root .rv-sahne.r-sahne-fabrika{position:fixed;z-index:0;border:0;background:#04060c;aspect-ratio:auto;height:auto;width:auto;max-width:none;margin:0;border-radius:0}
 .kzg-motorlar{display:none}
@@ -157,7 +158,7 @@ html.m-kok main .rv-adimlar a{color:rgba(226,232,244,.86);text-decoration:none}
 })();
 (function () {
   var d = document, H, ix = {}, KART = {}, sec = null, SINIR = 6, acik = {}, P = null, NO = {}, PX = matchMedia("(min-width:992px)").matches ? 72 : 68;
-  /* sayfa_ayikla · vitrinin çalışma anında bastığı sınıflar (m-kok kalıp betiğinden): class="m-kok hazir kzg-cip kzg-huni kzg-motorlar kzg-vitrin rv-ad rv-adim rv-alan rv-bag rv-daha rv-is rv-liste rv-portre rv-portre-buyuk" */
+  /* sayfa_ayikla · vitrinin çalışma anında bastığı sınıflar (m-kok kalıp betiğinden): class="m-kok hazir kzg-cip kzg-huni kzg-motorlar kzg-vitrin yerli rv-ad rv-adim rv-alan rv-bag rv-daha rv-is rv-liste rv-portre rv-portre-buyuk" */
   /* işletmenin yolculuğu sırası: görünür olmak → tıklanmak → aday → randevu → para → teslim → ölçüm → altyapı */
   var SIRA = ["Dikkat", "Site trafiği ve tıklama", "Aday", "Randevu", "Gerçek para", "Teslim", "Parayı ölçer", "Altyapı"];
   function el(t, c, x) { var e = d.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
@@ -241,7 +242,7 @@ html.m-kok main .rv-adimlar a{color:rgba(226,232,244,.86);text-decoration:none}
   /* Fabrika sahnesi burada yalnız görüntü: üst yazı, sayaç ve iç durum satırları gösterilmez. Yeri yerleşim kurulunca bir kez ölçülür
      (sonradan boyu değişip kamera yeniden kurulmasın); ilk kare ve giriş yükselişi bitene dek zemin rengi örter (boş · yarım kare görünmez) */
   var f = d.getElementById("rv-fabrika"), fs = f.parentElement;
-  function yer() { if (masa.matches) return; var u = d.querySelector(".rv-ekran .kzg-ust").getBoundingClientRect(), a = d.querySelector(".rv-ekran .kzg-alt").getBoundingClientRect();
+  function yer() { fs.classList.add("yerli"); if (masa.matches) return; var u = d.querySelector(".rv-ekran .kzg-ust").getBoundingClientRect(), a = d.querySelector(".rv-ekran .kzg-alt").getBoundingClientRect();
     fs.style.setProperty("--rv-s-ust", Math.round(u.bottom + 8) + "px"); fs.style.setProperty("--rv-s-alt", Math.round(innerHeight - a.top + 8) + "px"); }
   yer();
   var az = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = 0;

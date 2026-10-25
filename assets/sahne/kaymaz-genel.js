@@ -36,6 +36,10 @@
   /* ---------- KAYMAZ ---------- */
   k.classList.add("kzg");
   var bk2 = d.querySelector(".bk-sahne"); if (bk2) bk2.remove();   /* Beyin bandı: yazısız süs; yerine sayfanın kendi sahnesi */
+  /* sahne: sayfanın kendi sahnesi verisini sayfanın ASIL düzeninden okur (form alanları, makale cümleleri): yer değiştirmeden önce çağrılır.
+     Çizim alanı her karede ilk ekranın üst/alt bloğundan ölçülür (aynı görevde kurulur, arada kare boyanmaz) */
+  var sahne = el("div", "kzg-sahne"); sahne.setAttribute("aria-hidden", "true"); d.body.appendChild(sahne);
+  if (sahneF || yol !== "/beyin") cagir(sahne);
 
   /* bölüm başlıkları: kart başlığı (a içinde) ve açılır satır başlığı (summary içinde) bölüm değildir */
   var h2ler = [].slice.call(main.querySelectorAll("h2")).filter(function (h) { return !h.closest("a, summary, details, .kzg-ekran"); });
@@ -102,8 +106,6 @@
     if (!tusAc && !tus) tus = d.querySelector(".r-ust a.r-dugme-1[href]");
   }
 
-  /* sahne */
-  var sahne = el("div", "kzg-sahne"); sahne.setAttribute("aria-hidden", "true");
 
   /* ekran */
   var ekran = el("div", "kzg-ekran"); ekran.setAttribute("role", "region"); ekran.setAttribute("aria-label", h1.textContent.trim());   /* section değil: sayfaların "section" kuralları çarpmasın */
@@ -129,7 +131,7 @@
   /* katmandaki gömülü sahneler (iframe) katman açılana dek yüklenmez: gizli 0×0 çerçevede kendi çizimi bozulmasın */
   function uyut(kok) { [].slice.call(kok.querySelectorAll("iframe[src]")).forEach(function (f) { var c = f.cloneNode(false); c.setAttribute("data-kzg-src", f.getAttribute("src")); c.removeAttribute("src"); f.replaceWith(c); }); }
   uyut(depo);
-  main.appendChild(depo); main.appendChild(ekran); main.appendChild(kat); d.body.appendChild(sahne);   /* katman ana gövdenin içinde: sayfanın gövde kuralları (form, liste) katmanda da geçer */
+  main.appendChild(depo); main.appendChild(ekran); main.appendChild(kat);   /* katman ana gövdenin içinde: sayfanın gövde kuralları (form, liste) katmanda da geçer */
   k.classList.add("kzg-hazir");
 
   var simdi = null, onceki = null, tik = null;
@@ -171,5 +173,7 @@
     if (innerWidth < 992) { var ur = ust.getBoundingClientRect(), ar = alt.getBoundingClientRect(); sahne.style.top = Math.round(ur.bottom + 8) + "px"; sahne.style.bottom = Math.round(innerHeight - ar.top + 8) + "px"; }
     var sakin = false; try { sakin = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {} var cn = navigator.connection; if (cn && cn.saveData) sakin = true;
     if (!sakin) bf.src = "/sahne/beyin?gom=1&kip=serit"; else bf.remove();
-  } else cagir(sahne);
+  }
+  /* ilk ekran kalıbına göre yazılmış sahne (bölüm katmanı, bölüm şeridi verisi) asıl düzende veri bulamadıysa kalıp kurulduktan sonra bir kez daha */
+  else if (sahneF && sahne.dataset.bos === "1") { sahne.textContent = ""; delete sahne.dataset.bos; delete sahne.dataset.cizildi; sahne.classList.remove("hazir", "kzg-durgun"); cagir(sahne); }
 })();
