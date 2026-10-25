@@ -16,7 +16,10 @@
   var sahne = el("div", "kz-sahne"); sahne.setAttribute("aria-hidden", "true");
   var sakin = false; try { sakin = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   if (window.kzSahne && window.kzSahne(sahne)) {} /* sahne-feyz: sayfanın kendi sahnesi */ else if (sakin) sahne.classList.add("kz-kare"); else { var f = el("iframe"); f.src = "/sahne/beyin?gom=1&kip=serit"; f.tabIndex = -1; f.title = "Recla Beyni";
-    f.addEventListener("load", function () { try { var s = f.contentDocument.createElement("style"); s.textContent = ".sb-hud,.sb-kart,.sb-yok{display:none!important}html,body,.sb-sahne{background:#04060c!important}"; f.contentDocument.head.appendChild(s); } catch (e) {} sahne.classList.add("hazir"); });
+    /* yüklenince değil, Beyin ilk karesini çizince (html.cizildi) açılır; o zamana dek ön kare: boş siyah kare görünmez */
+    sahne.classList.add("kz-cerceve");
+    f.addEventListener("load", function () { try { var s = f.contentDocument.createElement("style"); s.textContent = ".sb-hud,.sb-kart,.sb-yok,.sb-durum{display:none!important}html,body,.sb-sahne{background:#04060c!important}"; f.contentDocument.head.appendChild(s); } catch (e) {}
+      (function bak() { var h; try { h = f.contentDocument.documentElement; } catch (e) {} if (!h || h.classList.contains("cizildi")) sahne.classList.add("hazir"); else requestAnimationFrame(bak); })(); });
     sahne.appendChild(f); }
 
   /* ekran: üst blok + alt blok */
@@ -36,7 +39,7 @@
   var depo = el("div", "kz-depo"); depo.hidden = true;
   if (giris) depo.appendChild(giris); bolumler.forEach(function (s) { depo.appendChild(s); });
   [].slice.call(main.children).forEach(function (c) { if (c !== ekran) c.classList.add("kz-gizli"); });
-  main.appendChild(depo); main.appendChild(ekran); d.body.appendChild(sahne); d.body.appendChild(kat);
+  main.appendChild(depo); main.appendChild(ekran); main.appendChild(kat); d.body.appendChild(sahne);   /* katman ana gövdenin içinde: kalıbın gövde kuralları katmanda da geçer */
 
   var simdi = null, onceki = null, tik = null;
   /* Safari dokunulan düğmeye odak vermez: katmanı açan düğme tıklamadan tutulur, kapanınca odak ona döner */

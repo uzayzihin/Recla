@@ -1,7 +1,10 @@
 // /developers araç tablosu tarayıcı ölçümü (denetçi #216 B5 + ✗ 1280): 320 · 390 px'te tablo iç kayması 0, 1280 px'te araç adı TEK satır.
 // Gerçek tarayıcı ister; yoksa atlanır (CI'da tarayıcı yok). Kalıp test/app-v2-tarayici.test.mjs (CDP, Node yerleşik WebSocket).
 // Depo kökü testin içinde açılan yerel sunucudan okunur; https istekleri kesilir (dış istek 0).
-// Kırmızı: (a) dar ekran kuralı @media dışına alınırsa 1280'de ad 2+ satıra düşer · (b) <wbr> + dar ekran kuralı kalkarsa 390'da tablo kayar.
+// Kırmızı: (a) dar ekran kuralı @media dışına alınırsa 1280'de ad 2+ satıra düşer · (b) <wbr> + dar ekran kuralı kalkarsa 320'de tablo kayar.
+// (b) neden 320: katmana taşınan bölüm artık sayfadaki ata sınıflarını taşıyor (kaymaz-genel.js sarmal), yani sayfanın kendi tablo kuralı
+//   (.m-ek-hukuk .r-yazi table · küçük yazı) katmanda da geçiyor. 390'da kırmızı örnek eskiden yalnız 2 px taşıyordu (17 px yazı);
+//   kendi 15 px yazısıyla 390'a sığıyor, kırmızı ısırmıyordu. 320'de aynı kırmızı örnek 69 px taşar; yeşil 320 ölçümü yukarıda aynen duruyor.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, execSync } from 'node:child_process';
@@ -104,9 +107,9 @@ test('kırmızı · dar ekran kuralı koşulsuz olursa 1280px\'te araç adı 2+ 
   DEGIS['/' + CSS] = kosulsuz;
   try { assert.ok((await olc(1280)).satir.some((x) => x > 1)); } finally { delete DEGIS['/' + CSS]; }
 });
-test('kırmızı · <wbr> ve dar ekran kuralı kalkarsa 390px\'te tablo kayar', { skip: atla }, async () => {
+test('kırmızı · <wbr> ve dar ekran kuralı kalkarsa 320px\'te tablo kayar', { skip: atla }, async () => {
   const css = readFileSync(path.join(KOK, CSS), 'utf8'), h = readFileSync(path.join(KOK, SAYFA), 'utf8');
   DEGIS['/' + CSS] = css.replace(/@media \(max-width:480px\)\{(?:[^{}]*\{[^{}]*\})+\}\n/, '');
   DEGIS['/' + SAYFA] = h.replaceAll('<wbr>', '');
-  try { assert.ok((await olc(390)).kayma > 0); } finally { delete DEGIS['/' + CSS]; delete DEGIS['/' + SAYFA]; }
+  try { assert.ok((await olc(320)).kayma > 0); } finally { delete DEGIS['/' + CSS]; delete DEGIS['/' + SAYFA]; }
 });

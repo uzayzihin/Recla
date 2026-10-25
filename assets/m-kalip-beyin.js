@@ -45,10 +45,25 @@
     fetch("/", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); }).then(function (h) {
       var p = new DOMParser().parseFromString(h, "text/html").getElementById("lp-panel"); if (!p) return;
       p.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); });   /* kimlik çakışmasın */
-      var cip = p.querySelector(".lp-durum-bag");
-      if (cip) { cip.removeAttribute("data-hal"); var y = cip.querySelector("span"); if (y) y.textContent = cip.getAttribute("aria-label") || ""; }   /* canlı durum burada okunmaz: sahte durum yazılmaz */
+      /* durum rozeti: landing'deki gibi canlı kayıttan (son yazım) dolar; kayıt okunamazsa rozet hiç görünmez (boş/gri rozet yok, sahte durum yazılmaz) */
+      var cipP = p.querySelector(".lp-panel-cip"); if (cipP) cipP.hidden = true;
       menu.innerHTML = p.innerHTML; menu.classList.add("bk-panel");
+      durum(menu.querySelector(".lp-panel-cip"));
     }).catch(function () { alindi = false; });
+  }
+  /* landing'in kuralı (assets/sahne-beyin/sahne.js akisHali · once): son yazım 20 dk içindeyse canlı, değilse akış durdu */
+  function durum(kap) {
+    if (!kap || !window.fetch) return;
+    var cip = kap.querySelector(".lp-durum-bag"), y = cip && cip.querySelector("span"); if (!y) return;
+    var en = (k.lang || "tr").slice(0, 2) === "en";
+    fetch("/robots/hareket.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(function (v) {
+      var sy = v && v.son_yazim, t = sy ? Date.parse(sy) : NaN; if (isNaN(t)) return;
+      var dk = (Date.now() - t) / 60000, canli = dk <= 20;
+      var once = dk < 1 ? (en ? "just now" : "az önce") : dk < 60 ? Math.round(dk) + (en ? " min ago" : " dk önce") : dk < 2880 ? Math.round(dk / 60) + (en ? " h ago" : " sa önce") : Math.round(dk / 1440) + (en ? " days ago" : " gün önce");
+      cip.setAttribute("data-hal", canli ? "canli" : "durdu");
+      y.textContent = (canli ? (en ? "live · last write " : "canlı · son yazım ") : (en ? "flow stopped · last write " : "akış durdu · son yazım ")) + once;
+      kap.hidden = false;
+    }).catch(function () {});
   }
   if (ac) { ac.addEventListener("pointerenter", al, { once: true }); ac.addEventListener("focus", al, { once: true }); ac.addEventListener("click", al); }
   if ("requestIdleCallback" in window) requestIdleCallback(al, { timeout: 3000 }); else setTimeout(al, 1500);

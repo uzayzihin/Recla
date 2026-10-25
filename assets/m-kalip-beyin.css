@@ -1,6 +1,6 @@
 /* Beyin kalıbı · iç sayfalar landing standartından türetilir: ana sayfanın kendi kuralları (zemin #04060c · yazı #f2f4f8 ·
    soluk rgba(226,232,244,.66) · çizgi rgba(150,170,210,.18) · mavi #5c9eff · 13 px büyük harf etiket · 52/84 px mavi parıltılı başlık ·
-   açık tuş, iPhone köşesi · ☰ · menü paneli #0d0d0c %97 · kenar 16/40 px). Sayfanın en son CSS'i; davranış m-kalip-beyin.js'te. */
+   açık tuş, iPhone köşesi · ☰ · menü paneli #0d0d0c tam opak · kenar 16/40 px). Sayfanın en son CSS'i; davranış m-kalip-beyin.js'te. */
 
 /* 1 · jetonlar */
 :root:root:root:root:root:root:root:root {
@@ -45,7 +45,7 @@ body.m-menu-acik .r-ust, html.m-kok:has(.r-menu:not([hidden])) .r-ust { backgrou
 
 /* 3 · menü paneli = landing paneli (#lp-panel kuralları; içerik betikle landing'den gelir: .bk-panel) */
 :root:root:root:root:root:root:root:root .r-menu { top: 0; padding: calc(env(safe-area-inset-top) + var(--r-nav-h)) 16px calc(env(safe-area-inset-bottom) + 24px);
-  background: rgba(13,13,12,.97); color: #f4efe6; --yazi: #f4efe6; --soluk: #a8a297; --cizgi: rgba(244,239,230,.14); display: block; scrollbar-width: none; }
+  background: #0d0d0c; color: #f4efe6; --yazi: #f4efe6; --soluk: #a8a297; --cizgi: rgba(244,239,230,.14); display: block; scrollbar-width: none; }
 html.m-kok .r-menu[hidden] { display: none; }
 :root:root:root:root:root:root:root:root .r-menu > * { max-width: 680px; margin-left: auto; margin-right: auto; }
 html.m-kok .r-menu-liste { padding: 0; border-top: 1px solid rgba(244,239,230,.14); }
@@ -58,7 +58,10 @@ html.m-kok .r-menu-alt { padding: 16px 0 0; }
 .r-menu.bk-panel h2.lp-k2 { margin: 32px 0 10px; font: 700 20px/1.25 var(--r-font); }
 .r-menu.bk-panel h3 { margin: 24px 0 8px; font-size: 13px; font-weight: 600; color: #a8a297; }
 .r-menu.bk-panel p { margin: 8px 0 0; color: #a8a297; font-size: 14px; line-height: 1.4; }
-.r-menu.bk-panel .lp-panel-cip { margin: 14px 0 4px; }
+:root:root:root:root:root:root:root:root .r-menu.bk-panel .lp-panel-cip { margin: 14px 0 4px; }
+:root:root:root:root:root:root:root:root .r-menu.bk-panel .lp-panel-cip[hidden] { display: none; }
+.r-menu.bk-panel .sb-durum[data-hal=canli] i { background: #34c759; box-shadow: 0 0 10px #34c759; }
+.r-menu.bk-panel .sb-durum[data-hal=durdu] i { background: #ff9f0a; }
 .r-menu.bk-panel .sb-durum { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #a8a297; background: rgba(10,14,26,.55); border: 1px solid rgba(244,239,230,.14);
   border-radius: 999px; padding: 6px 10px 6px 12px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; position: relative; }
 .r-menu.bk-panel .sb-durum::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
