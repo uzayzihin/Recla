@@ -267,10 +267,19 @@ def ice_aktar(a, esleme, aktif, manifest):
                if w.get("active") and (w["id"] == a["canli"] or a["yol"] in webhook_yollari(w))]
     log(f"== 4 · {a['dosya']} → '{wf['name'][:60]}' · eşleme {[(t, v['id']) for t, v in esleme.items()]} · "
         f"eski aktif {[w['id'] for w in eskiler]} · yeni {'AKTİF' if aktif else 'PASİF kalır'} ==")
+    # önceki koşunun PASİF bıraktığı kopya (ör. resend-inbound panel adımı bekliyordu) varsa yeniden kurulmaz
+    onceki = [w for w in n8n("/workflows?limit=250").get("data", [])
+              if not w.get("active") and w["name"] == wf["name"] and " -eski " not in w["name"]
+              and a["yol"] in webhook_yollari(w) and a["isaret"] in {n["name"] for n in w.get("nodes", [])}]
     if not UYGULA:
-        log("  PROVA — sıra: yeni kopya PASİF kurulur → eski pasife + ' -eski' → yeni aktive (ya da pasif kalır)"); return None
-    yeni = n8n("/workflows", govde)                                    # POST: pasif kurulur
-    log(f"  yeni kopya PASİF kuruldu: {yeni['id']}")
+        log(f"  PROVA — sıra: {'önceki pasif kopya ' + onceki[-1]['id'] + ' kullanılır' if onceki else 'yeni kopya PASİF kurulur'}"
+            " → eski pasife + ' -eski' → yeni aktive (ya da pasif kalır)"); return None
+    if onceki:
+        yeni = sorted(onceki, key=lambda w: w.get("updatedAt", ""))[-1]
+        log(f"  önceki koşunun pasif kopyası kullanılıyor: {yeni['id']}")
+    else:
+        yeni = n8n("/workflows", govde)                                # POST: pasif kurulur
+        log(f"  yeni kopya PASİF kuruldu: {yeni['id']}")
     for w in eskiler:
         n8n(f"/workflows/{w['id']}/deactivate", {}, "POST")
         tam = n8n(f"/workflows/{w['id']}")
