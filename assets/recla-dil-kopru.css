@@ -14,8 +14,8 @@ html[data-rd] .r-alt button { color: var(--rd-metin-2) !important; }
   --ink: var(--rd-metin) !important; --murekkep: var(--rd-metin) !important;
   --muted: var(--rd-metin-2) !important; --soluk: var(--rd-metin-2) !important;
   --hairline: var(--rd-cizgi) !important; --hairline-2: var(--rd-cizgi) !important; --cizgi: var(--rd-cizgi) !important;
-  --gold: var(--rd-vurgu) !important; --gold-dark: var(--rd-vurgu) !important; --gold-metin: var(--rd-vurgu) !important;
-  --vurgu: var(--rd-vurgu) !important; --vurgu-metin: var(--rd-vurgu) !important; --green: var(--rd-yesil) !important;
+  --gold: var(--rd-vurgu) !important; --gold-dark: var(--rd-vurgu) !important; --gold-metin: var(--rd-vurgu-metin) !important;
+  --vurgu: var(--rd-vurgu) !important; --vurgu-metin: var(--rd-vurgu-metin) !important;   /* küçük turuncu yazı AA tonunda; logo/nokta/zemin --rd-vurgu */ --green: var(--rd-yesil) !important;
   --sans: var(--rd-font) !important; --serif: var(--rd-font) !important; --yazi: var(--rd-font) !important; --mono: var(--rd-mono) !important;
   --golge-rgb: 0,0,0 !important;
   --pb2-bar: rgba(4,6,12,.86) !important; --pb2-yuvarlak: var(--rd-cip-zemin) !important; --pb2-yuvarlak-kenar: var(--rd-cizgi) !important;
@@ -30,15 +30,18 @@ html[data-rd][data-theme] body { background: var(--rd-zemin) !important; color: 
 /* eski üst satır (iki yuvarlak ikon + yazılı logo) yerine sözleşmenin logo ve menüsü */
 html:root:root:root:root:root[data-rd] header.rc-legal__top { display: none !important; }
 html[data-rd] .rd-ust ~ main { padding-top: calc(env(safe-area-inset-top) + var(--rd-ust-h)); }
-/* birincil tuş: beyaz, iPhone köşesi */
-html:root:root:root[data-rd] :is(a.cta, a.pb2-cta, a.tf-cagri, .pill.vurgu, .eylem .pill.vurgu, .alt-cubuk .pill.vurgu) {
+/* birincil tuş: beyaz, iPhone köşesi (.rd-tus) · beyaz hap .pill · satın al .sa-hap · /isletme-test gönder tuşu da */
+html:root:root:root[data-rd] :is(a.cta, a.pb2-cta, a.tf-cagri, .pill.vurgu, .eylem .pill.vurgu, .alt-cubuk .pill.vurgu, .pill:not(.cerceve, .sec), a.sa-hap, form > button#btn[type=submit]) {
   border-radius: var(--rd-r-tus) !important; background: var(--rd-metin) !important; color: var(--rd-zemin) !important; font: 600 15px var(--rd-font) !important;
   min-height: var(--rd-dokun) !important; padding: 0 16px !important; box-shadow: none !important; }
-@supports (corner-shape: squircle) { html:root:root:root[data-rd] :is(a.cta, a.pb2-cta, a.tf-cagri, .pill.vurgu, .eylem .pill.vurgu, .alt-cubuk .pill.vurgu) { border-radius: 22px !important; corner-shape: squircle; } }
+@supports (corner-shape: squircle) { html:root:root:root[data-rd] :is(a.cta, a.pb2-cta, a.tf-cagri, .pill.vurgu, .eylem .pill.vurgu, .alt-cubuk .pill.vurgu, .pill:not(.cerceve, .sec), a.sa-hap, form > button#btn[type=submit]) { border-radius: 22px !important; corner-shape: squircle; } }
 /* kartlar: tek kart (r16, ayraç kenarı, yüzey, gölgesiz) */
 html:root:root:root[data-rd] .tf :is(ol.tf-adim > li, .tf-posta, .tf-kutu, .tf-not) { background: var(--rd-yuzey) !important; border-color: var(--rd-cizgi) !important;
   border-radius: var(--rd-r-kart) !important; box-shadow: none !important; }
 html:root:root:root[data-rd] .tf ul.tf-yol a { background: var(--rd-cip-zemin) !important; border-color: var(--rd-cizgi) !important; font: 600 15px var(--rd-font); }
+/* başlık: MONEY IN kalıbının h1'i (30 · 1280 40, kalıbın "düz zemin" kuralı) sözleşme ölçüsünde 28 · 44; kalıbın yazı ölçeği çarpanı korunur */
+html:root:root:root:root:root[data-rd][data-theme] body h1:not(.rd-kanca) { font-size: calc(var(--rd-h1) * var(--rc-olcek, 1)) !important; line-height: var(--rd-h1-satir) !important;
+  letter-spacing: var(--rd-h1-aralik) !important; }
 html:root:root:root[data-rd] .tf h1 { font: 700 var(--rd-h1)/var(--rd-h1-satir) var(--rd-font) !important; letter-spacing: var(--rd-h1-aralik) !important; }
 /* gömülü Recla Beyni kartı (huni): koyu kalır, yüzey ve metin sözleşmeden */
 html:root:root:root:root:root[data-rd] .bb { background: var(--rd-yuzey) !important; color: var(--rd-metin) !important; border-radius: var(--rd-r-kart) !important; }

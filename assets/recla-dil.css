@@ -14,6 +14,7 @@
   --rd-cizgi: rgba(150,170,210,.18);        /* tek ayraç / kenar */
   --rd-amber: #ffc53d;                      /* tek amber: sınıf / anlam (yarım, kapı, MONEY IN) */
   --rd-vurgu: #c85a3a;                      /* tek vurgu turuncusu = logo üçgeni */
+  --rd-vurgu-metin: #e07a57;                /* aynı turuncunun küçük yazı tonu: koyu zeminde okunur; logo ve büyük vurgu --rd-vurgu */
   --rd-mavi: #5c9eff;                       /* tek mavi: odak, canlı akış */
   --rd-yesil: #34c759;                      /* tek yeşil: kurulu / canlı */
   --rd-kirmizi: #ff453a;                    /* hata / ret */

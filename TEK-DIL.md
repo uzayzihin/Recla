@@ -5,7 +5,7 @@ Kullanım: sayfa `<html data-rd="koyu">` taşır, `recla-dil.css`'i (gerekirse a
 
 Taban kararı: landing'in soğuk koyu sahne dili (13 Eki "tüm site = sahne/beyin" · landing standartı). Kapsam dışı: `/app` (claude.ai kabuğu) · uzayzihin iş ortağı markası.
 
-## 1 · Tokenlar (32)
+## 1 · Tokenlar (33)
 
 | token | değer | nereden |
 |---|---|---|
@@ -17,7 +17,8 @@ Taban kararı: landing'in soğuk koyu sahne dili (13 Eki "tüm site = sahne/beyi
 | `--rd-metin-2` | `rgba(226,232,244,.66)` | landing `--soluk` |
 | `--rd-cizgi` | `rgba(150,170,210,.18)` | landing `--cizgi` |
 | `--rd-amber` | `#ffc53d` | landing `--altin` |
-| `--rd-vurgu` | `#c85a3a` | logo üçgeni `icon.svg` |
+| `--rd-vurgu` | `#c85a3a` | logo üçgeni `icon.svg` · yalnız logo, nokta, zemin ve büyük vurgu |
+| `--rd-vurgu-metin` | `#e07a57` | aynı turuncunun küçük yazı tonu (K3'ün eski koyu tema tonu); koyu zeminde #04060c 6,8 · #0e1220 6,3 · #262626 5,1:1 (AA 4,5 üstü) |
 | `--rd-mavi` | `#5c9eff` | landing `--mavi` |
 | `--rd-yesil` | `#34c759` | landing `--yesil` |
 | `--rd-kirmizi` | `#ff453a` | landing `.sb-durum[data-hal=okunamadi]` |
@@ -56,7 +57,7 @@ Taban kararı: landing'in soğuk koyu sahne dili (13 Eki "tüm site = sahne/beyi
 | `.rd-ust` · `.rd-logo` | logo yeri | yazısız `icon.svg` 28×28, kutu 28×44 @16,12 · 1280 @40,24; kayınca cam |
 | `.rd-menu-d` | tek menü düğmesi | ≡ 44×44, sağ 5 üst 12 · 1280 sağ 29 üst 24 |
 | `.rd-menu` | tek menü paneli | tam ekran `--rd-yuzey`, içerik landing `#lp-panel`'den (aynı köken), bağlantı 600 17 px h52 |
-| `.rd-menu[data-rd-yerel]` | iş ortağı sayfasının menü paneli | aynı panel; içerik sayfanın kendi listesi (portal kapıları: fiyat sözü 0, "siz" hitabı), landing paneli alınmaz |
+| `.rd-menu[data-rd-yerel]` | iş ortağı sayfasının menü paneli | aynı panel ve kalıp (başlık · durum satırı · bağlantı 600 17 h52); bağlantılar sayfanın kendi listesi (portal kapıları: fiyat sözü 0, "siz" hitabı), landing paneli alınmaz; durum satırı bağlantı değil (recla-dil.js ekler) |
 
 ## 3 · Eşleme (eski değer → token), küme küme
 
@@ -67,7 +68,7 @@ Taban kararı: landing'in soğuk koyu sahne dili (13 Eki "tüm site = sahne/beyi
 | panel yazısı `#f4efe6` | `--rd-metin` |
 | panel soluk `#a8a297` | `--rd-metin-2` |
 | panel çizgi `rgba(244,239,230,.14)` | `--rd-cizgi` |
-| ikincil metin `rgba(226,232,244,.86)` · `.6` · `.56` | `--rd-metin-2` |
+| ikincil metin `rgba(226,232,244,.86)` · `.6` · `.56` (iç sayfa çip şeridi `.kzg-cip` · `.kz-cip` = landing `.sb-durum` çipi) | `--rd-metin-2` |
 | `--r-cizgi-guclu rgba(150,170,210,.32)` · çip kenarı `.22` · `.26` | `--rd-cizgi` |
 | `--r-zemin-2/--r-kart #0b0f1a` · `--r-zemin-3 #121828` · `--pill #0e1220` | `--rd-yuzey` |
 | `--r-vurgu-acik #9cc4ff` · `--vurgu-metin #9cc4ff` | `--rd-mavi` |
@@ -105,11 +106,12 @@ Taban kararı: landing'in soğuk koyu sahne dili (13 Eki "tüm site = sahne/beyi
 | `--murekkep` · `--ink` · `#0b0b0b` · `#1e1d1a` · `#f6f4ef` (koyu) | `--rd-metin` |
 | `--soluk` · `--muted` · `#5b564f` · `#6e6d68` · `#a9a69c` · `#97958d` | `--rd-metin-2` |
 | `--cizgi` · `--hairline` · `#e6e6e6` · `#363635` | `--rd-cizgi` |
-| `--gold #c85a3a` · `#c6613f` · `#a03f24` · `#e07a57` · `#f0a188` | `--rd-vurgu` |
+| `--gold #c85a3a` · `#c6613f` · `#a03f24` (nokta, zemin) | `--rd-vurgu` |
+| `--gold-metin` · `--vurgu-metin` (küçük vurgu yazısı) · `#e07a57` · `#f0a188` | `--rd-vurgu-metin` |
 | `--green #1f7a3a` · `#6fc48a` | `--rd-yesil` |
 | `#8a5a00` · `#e8b45a` | `--rd-amber` |
 | `--pb2-kod #284e90` · `#7aa5e6` | `--rd-metin-2` |
-| birincil tuş siyah/beyaz hap r99 h48–53 | `.rd-tus` |
+| birincil tuş siyah/beyaz hap r99 h48–53 (`.pill` · `.pill.vurgu` · `/satin-al .sa-hap` · `/isletme-test` gönder) | `.rd-tus` |
 | "Recla MONEY IN engine" logo 134×48 @16,12…64 · iki yuvarlak menü ikonu | `.rd-logo` + `.rd-menu-d` (eski üst satır gizli) |
 | h1 30/700 lh1.14 · 1280 40 | `--rd-h1` 28 · 44 |
 | stilsiz bağlantı `#0000ee` | `--rd-metin` (yayılmada) |
@@ -149,6 +151,12 @@ Taban kararı: landing'in soğuk koyu sahne dili (13 Eki "tüm site = sahne/beyi
 | ne | nerede | neden kaldı |
 |---|---|---|
 | `--kapi #ffd180` (onay kapısı noktası) · `#ff9f0a` (akış durdu) · `#9cc4ff` (kart bağlantısı) | landing | landing taban, bu turda yalnız menü paneli değişti |
-| koyu zemindeki vurgu yazısı `#c85a3a` kontrastı 4,0:1 (küçük yazıda 4,5 altı) | K3 bağlantıları | tek turuncu kararı; açık tonu ayrı token olarak istenirse eklenir |
 | ⚑ `/zincir/cryptohighway/mentor` menüsüz | K4 | K11 (iş ortağı sayfası Recla kabuğu taşımaz, tek eylem): dil ve yazısız logo var, menü düğmesi yok |
 | ⚑ `/sahne/cekirdek` HUD kenarı 1280'de 32 | K1s | sahne kompozisyonu değişmez kuralı; `--rd-kenar` 40 |
+
+## 5 · Yerleşim kuralı
+
+| ne | kural |
+|---|---|
+| sonradan dolan kart (`/ret` kartı + Recla Beyni) | kart baştan son yerinde (üstte) ve son boyunda durur: içerik gelince kayma yok (CLS ≤ 0,02) |
+| menü davranışı | her yüzeyde: ≡ açar · Esc ve ✕ kapatır · odak ≡'ye döner (`recla-dil.js` · K1 iç kabukta `magician.js`) |

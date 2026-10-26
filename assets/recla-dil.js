@@ -23,9 +23,19 @@
   pan.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a")) ac(false); });
   window.rdMenu = ac;
 
-  var alindi = false;
+  var alindi = false, yerel = pan.hasAttribute("data-rd-yerel") || pan.hasAttribute("data-yerel");
+  /* iş ortağı paneli kendi listesiyle kalır; üstüne ana sayfa panelinin durum satırı gelir (aynı kalıp: başlık · durum · liste).
+     Satır bağlantı değildir: panelin bağlantıları sayfanın kendi listesidir */
+  if (yerel && !pan.querySelector(".lp-panel-cip")) {
+    var bas = pan.querySelector("h2"), sat = d.createElement("p");
+    sat.className = "lp-panel-cip"; sat.hidden = true;
+    sat.innerHTML = '<span class="sb-durum lp-durum-bag" data-hal="yukleniyor"><i></i><span role="status"></span></span>';
+    if (bas) bas.insertAdjacentElement("afterend", sat); else pan.insertBefore(sat, pan.firstChild);
+    var dol = function () { durum(sat); };
+    if ("requestIdleCallback" in window) requestIdleCallback(dol, { timeout: 4000 }); else setTimeout(dol, 2000);
+  }
   function al() {
-    if (alindi || pan.hasAttribute("data-rd-yerel") || pan.hasAttribute("data-yerel") || !window.fetch || !window.DOMParser) return; alindi = true;   /* data-rd-yerel · data-yerel: panel sayfanın kendi listesi (iş ortağı sayfası) */
+    if (alindi || yerel || !window.fetch || !window.DOMParser) return; alindi = true;   /* data-rd-yerel · data-yerel: panel sayfanın kendi listesi (iş ortağı sayfası) */
     fetch("/", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); }).then(function (h) {
       var p = new DOMParser().parseFromString(h, "text/html").getElementById("lp-panel"); if (!p) return;
       p.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); });
