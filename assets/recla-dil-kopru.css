@@ -49,10 +49,23 @@ html:root:root:root:root:root[data-rd] .alt-bilgi { border-top-color: var(--rd-c
 html:root:root:root:root:root[data-rd] .rd-menu .lp-git a { font: 600 17px var(--rd-font) !important; color: var(--rd-metin) !important; }
 /* logo yeri landing ile aynı (eski kalıbın genel bağlantı ölçüsü ve kayması uygulanmaz) */
 html:root:root:root:root:root[data-rd] .rd-logo { width: 28px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; justify-content: flex-start !important; }
-/* okuma sütunu ortalı kalır; iç kenar sözleşmeden */
-html:root:root:root:root:root[data-rd][data-theme] body { padding-left: var(--rd-kenar) !important; padding-right: var(--rd-kenar) !important; max-width: calc(680px + 2 * var(--rd-kenar)) !important; box-sizing: border-box; }
+/* okuma sütunu landing gibi sola dayalı (kenar 16 · 1280: 40), ortalı sütun yok; sütun genişliği sayfanın kendi ana kutusundan */
+html:root:root:root:root:root[data-rd][data-theme] body { padding-left: var(--rd-kenar) !important; padding-right: var(--rd-kenar) !important; max-width: none !important;
+  margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box; }
+html:root:root:root:root:root[data-rd][data-theme] body > :is(main, footer) { margin-left: 0 !important; margin-right: auto !important; padding-left: 0 !important; padding-right: 0 !important; }
+html:root:root:root:root:root[data-rd][data-theme] body > main.tf { max-width: 680px !important; }
 html:root:root:root:root:root[data-rd] .rd-menu > * { max-width: 680px !important; margin-left: auto !important; margin-right: auto !important; }
 html:root:root:root:root:root[data-rd] .rd-menu .lp-git { padding: 0 !important; list-style: none !important; }
 html:root:root:root:root:root[data-rd] .rd-menu .lp-git li { margin: 0 !important; padding: 0 !important; }
 html:root:root:root:root:root[data-rd] .rd-menu .lp-git a { min-height: 52px !important; margin: 0 !important; padding: 0 !important; display: flex !important; text-decoration: none !important; border-bottom: 1px solid var(--rd-cizgi) !important; }
 html:root:root:root:root:root[data-rd] #rd-menu#rd-menu > h2:first-child { font: 700 28px/1.1 var(--rd-font) !important; letter-spacing: -.01em !important; margin: 0 auto !important; }
+/* MONEY IN kalıbının öteki yüzeyleri (huni · satın al · randevu · vaka): eski ortak çubuk ("Recla MONEY IN engine" + iki yuvarlak düğme)
+   yerine sözleşmenin logosu ve menüsü; çubuk gizlenir, silinmez (menü ve çekmece betikleri onu arar) */
+html:root:root:root:root:root[data-rd] header:is(.ust, .ust-menu, .pb2-ek, .pb2-yer):not(.rd-ust) { display: none !important; }
+/* gömülü Recla Beyni kartı geniş ekranda sütundan taşar ama ortalanmaz: soldan aynı kenarda başlar */
+@media (min-width: 992px) {
+  html:root:root:root:root:root[data-rd][data-theme] .bb { margin-left: 0 !important; margin-right: 0 !important; max-width: none !important;
+    width: min(1160px, calc(100vw - 2 * var(--rd-kenar) - 16px)) !important; }
+}
+/* stilsiz tarayıcı mavisi bağlantı (#0000ee) → birincil metin, alt çizgili */
+html:root:root:root[data-rd][data-theme] a:not([class]):not(.rd-menu a) { color: var(--rd-metin); }

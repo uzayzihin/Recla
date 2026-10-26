@@ -1,6 +1,7 @@
 /* Recla tek dil · ortak davranış: menü düğmesi ve paneli (ana sayfanın paneli), kayınca üst satır camı.
    Sayfada beklenen işaret: <button class="rd-menu-d" aria-controls="rd-menu"> + <nav class="rd-menu" id="rd-menu" hidden>.
-   Panelin ilk içeriği sayfada durur (ana sayfanın bağlantı listesi); boşta bir kez ana sayfanın tam paneli alınır. */
+   Panelin ilk içeriği sayfada durur (ana sayfanın bağlantı listesi); boşta bir kez ana sayfanın tam paneli alınır
+   (panel data-yerel taşıyorsa alınmaz: iş ortağı portalı kendi listesiyle kalır). */
 (function () {
   var d = document, k = d.documentElement;
   var dug = d.querySelector(".rd-menu-d"), pan = d.getElementById("rd-menu");
@@ -24,7 +25,7 @@
 
   var alindi = false;
   function al() {
-    if (alindi || !window.fetch || !window.DOMParser) return; alindi = true;
+    if (alindi || pan.hasAttribute("data-yerel") || !window.fetch || !window.DOMParser) return; alindi = true;
     fetch("/", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); }).then(function (h) {
       var p = new DOMParser().parseFromString(h, "text/html").getElementById("lp-panel"); if (!p) return;
       p.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); });

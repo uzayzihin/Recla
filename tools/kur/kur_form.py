@@ -18,6 +18,7 @@ Metin kaynağı (uydurma yok):
   python3 tools/kur/kur_form.py --denetle  # basmadan karşılaştırır (fark varsa çıkış 1)
 """
 import json, pathlib, re, sys
+import tek_dil as TD   # tek tasarım dili: sözleşme işareti yazmadan hemen önce (TEK-DIL.md §3 K3)
 import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
@@ -197,7 +198,7 @@ def bas():
 
 
 def main():
-    yeni = bas()
+    yeni = {ad: TD.uygula(s, ad) for ad, s in bas().items()}
     if "--denetle" in sys.argv:
         fark = [ad for ad, s in yeni.items() if not CIKTI[ad].exists() or CIKTI[ad].read_text(encoding="utf-8") != s]
         print("fark:", fark or 0)

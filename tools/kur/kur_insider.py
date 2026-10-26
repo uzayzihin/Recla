@@ -33,6 +33,7 @@ her alıntı kartında · tek h1 · noindex · CSS'te '#' satırı 0 · '@@' 0 �
 testte kartlar karar dosyasıyla birebir · resmî soru karar dosyasındaki biçim.
 """
 import binascii
+import tek_dil as TD   # tek tasarım dili: sözleşme işareti yazmadan hemen önce (TEK-DIL.md §3 K3)
 import hashlib
 import html as _html
 import json
@@ -2049,7 +2050,7 @@ def main():
         return sina()
     if "--tarayici" in arg:
         return tarayici(testler)
-    SAYFA.write_text(html, encoding="utf-8")
+    SAYFA.write_text(TD.uygula(html, "insider-test.html"), encoding="utf-8")
     UC.write_text(uc, encoding="utf-8")
     AKIS.write_text(akis, encoding="utf-8")
     print("basıldı: insider-test.html (%d bayt) · api/insider.js TESTLER · n8n-workflows/insider-test.json"

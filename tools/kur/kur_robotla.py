@@ -22,6 +22,7 @@ her kimlik Bilinc/kartlar'da · her alıntı kendi kartında birebir · sayfada 
 "yapay zekâ" satırı var · /gizlilik bağlantısı var · SDK sürümü sabit.
 """
 import html as _html
+import tek_dil as TD   # tek tasarım dili: sözleşme işareti yazmadan hemen önce (TEK-DIL.md §3 K3)
 import json
 import os
 import pathlib
@@ -526,6 +527,7 @@ def kapilar(html):
 def main():
     html = sayfa_bas()
     sonuc = kapilar(html)
+    html = TD.uygula(html, "robotla-konus.html")
     if "--kontrol" in sys.argv:
         eski = SAYFA.read_text(encoding="utf-8") if SAYFA.exists() else ""
         if eski != html:
