@@ -1,0 +1,89 @@
+html.kz, html.kz body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.kz .kz-gizli, html.kz .bk-sahne, html.kz .r-alt, html.kz .r-guncel { display: none !important; }
+html.kz main.m-ana { padding: 0 !important; }
+.kz-sahne { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.kz-sahne:not(.hazir):not(.kz-kare) { visibility: hidden; }
+.kz-sahne iframe { display: block; width: 100%; height: 100%; border: 0; background: #04060c; }
+.kz-sahne.kz-kare { background: url(/assets/sahne-beyin/on-kare-serit.jpg) center / cover no-repeat; }
+:root:root:root:root:root:root:root:root .kz-ekran { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 74px 16px calc(env(safe-area-inset-bottom) + 16px); pointer-events: none; }
+.kz-ekran :is(a, button) { pointer-events: auto; }
+.kz-ust { display: grid; gap: 8px; max-width: 420px; }
+:root:root:root:root:root:root:root:root .kz-ust .hero { display: grid; gap: 6px; padding: 0; margin: 0; }
+:root:root:root:root:root:root:root:root .kz-ust .hero p.eksen { margin: 0; }
+:root:root:root:root:root:root:root:root .kz-ust h1 { margin: 0; }
+.kz-ozet-d { all: unset; cursor: pointer; display: block; }
+.kz-ozet-d:focus-visible { outline: 2px solid #5c9eff; outline-offset: 4px; border-radius: 4px; }
+:root:root:root:root:root:root:root:root .kz-ozet { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: rgba(226,232,244,.66);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.kz-ozet a { pointer-events: none; color: inherit !important; text-decoration: none !important; }
+.kz-ozet::after { content: " →"; }
+.kz-alt { display: grid; gap: 12px; max-width: 460px; }
+.kz-serit { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -4px -16px; padding: 4px 16px; } /* 4 px üst/alt pay: çipin 44 px dokunma alanı (::after) kaydırma kutusunda kırpılmasın */
+.kz-serit::-webkit-scrollbar { display: none; }
+.kz-cip { all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px;
+  border: 1px solid rgba(150,170,210,.18); border-radius: 999px; background: rgba(10,14,26,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font-size: 13px; color: rgba(226,232,244,.86); white-space: nowrap; position: relative; }
+.kz-cip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.kz-cip:focus-visible { outline: 2px solid #5c9eff; outline-offset: 2px; }
+:root:root:root:root:root:root:root:root .kz-tus { justify-self: end; margin: 0; }
+/* katman = landing paneli */
+.kz-katman { position: fixed; inset: 0; z-index: 70; overflow: auto; overscroll-behavior: contain; background: rgba(13,13,12,.97); color: #f4efe6;
+  padding: calc(env(safe-area-inset-top) + 68px) 16px calc(env(safe-area-inset-bottom) + 24px); }
+.kz-katman[hidden] { display: none; }
+.kz-katman > * { max-width: 680px; margin-left: auto; margin-right: auto; }
+.kz-kapat { all: unset; position: fixed; top: calc(env(safe-area-inset-top) + 12px); right: 5px; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; color: #f4efe6; z-index: 71; }
+.kz-kapat:focus-visible { outline: 2px solid #5c9eff; }
+:root:root:root:root:root:root:root:root .kz-ic h2 { margin: 0 0 12px; font: 700 28px/1.1 var(--r-font); color: #f4efe6; text-shadow: none; padding: 0; }
+:root:root:root:root:root:root:root:root .kz-ic :is(p, li, h3, summary, td) { color: #f4efe6; }
+:root:root:root:root:root:root:root:root .kz-ic :is(p, li) { font-size: 15px; line-height: 1.5; }
+:root:root:root:root:root:root:root:root .kz-ic :is(.yazan, .aciklama, small) { color: #a8a297; font-size: 13px; }
+.kz-ic a { color: #f4efe6; }
+.kz-gez { display: grid; gap: 0; margin-top: 24px; border-top: 1px solid rgba(244,239,230,.14); }
+.kz-gez-d { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid rgba(244,239,230,.14); font: 600 17px var(--r-font); color: #f4efe6; }
+.kz-sonra { justify-content: flex-end; }
+html.kz-acik .r-menu-dugme { visibility: hidden; }
+@media (min-width: 992px) {
+  :root:root:root:root:root:root:root:root .kz-ekran { padding: 116px 40px 32px; }
+  .kz-sahne { left: 40%; }
+  .kz-serit { margin: 0; padding: 0; flex-wrap: wrap; overflow: visible; }
+  :root:root:root:root:root:root:root:root .kz-tus { justify-self: start; }
+  .kz-alt { max-width: 520px; }
+}
+/* başlık bloğu sola (landing); taşınınca kalıbın hero kuralı eşleşmiyordu */
+:root:root:root:root:root:root:root:root .kz-ust :is(.hero, .hero p.eksen, .hero h1) { text-align: left; align-items: flex-start; justify-items: start; }
+/* SSS katmanı = landing panelindeki SSS: 48 px satır, + / − */
+:root:root:root:root:root:root:root:root .kz-ic details { border: 0; border-bottom: 1px solid rgba(244,239,230,.14); padding: 0; margin: 0; background: none; }
+:root:root:root:root:root:root:root:root .kz-ic summary { min-height: 48px; display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; font-weight: 600; font-size: 16px; color: #f4efe6; padding: 0; }
+.kz-ic summary::-webkit-details-marker { display: none; }
+:root:root:root:root:root:root:root:root .kz-ic summary::before { content: none; }
+:root:root:root:root:root:root:root:root .kz-ic summary::after { content: "+"; margin-left: auto; color: #a8a297; font-weight: 400; font-size: 20px; }
+:root:root:root:root:root:root:root:root .kz-ic details[open] summary::after { content: "−"; }
+.kz-ic details .cevap { padding: 0 0 12px; }
+/* sahne-feyz: kaymaz sahnesinin tuvali (Beyin iframe yerine) */
+.kz-sahne.kz-feyz { background: #04060c; }
+.kz-sahne .kz-tuval { display: block; }
+/* katman açıkken arkadaki ilk ekran sızmasın (kaymaz-genel ile aynı) */
+html.kz-acik .kz-ekran, html.kz-acik .kz-sahne { visibility: hidden; }
+/* ---- tek dil · açılış ---- */
+/* kalıp kurulmadan ana gövde görünmez ve yer kaplamaz: eski uzun düzen hiçbir karede boyanmaz, sonradan sıçrama yok.
+   Betik hiç gelmezse içerik 1,5 sn sonra kendiliğinden görünür (yalnız css; betiğe bağlı değil). */
+html.m-kok:not(.kzg):not(.kz) main { visibility: hidden; height: 100vh; overflow: hidden; animation: kz-acil 0s linear 1.5s forwards; }
+@keyframes kz-acil { to { visibility: visible; height: auto; overflow: visible; } }
+/* ilk ekranda tek hareket: cevap kalıbının giriş canlandırması (soluk + 10 px kayma) kaymaz sayfada kapalı */
+html.kz [data-giris] { animation: none !important; }
+/* katman = landing paneli, tam opak */
+.kz-katman { background: #0d0d0c; }
+/* başlık bloğunun ilk satırı 74 / 116 (kaymaz-genel ile aynı) */
+:root:root:root:root:root:root:root:root .kz-ust, :root:root:root:root:root:root:root:root .kz-ust > :first-child, :root:root:root:root:root:root:root:root .kz-ust > :first-child > :first-child { margin-top: 0; padding-top: 0; }
+/* Beyin yedeği (sayfa sahnesi yoksa): hazır olana dek ön kare */
+.kz-sahne.kz-cerceve:not(.hazir) { visibility: visible; background: #04060c url(/assets/sahne-beyin/on-kare-serit.jpg) center / cover no-repeat; }
+.kz-sahne.kz-cerceve:not(.hazir) iframe { opacity: 0; }
+/* katman ana gövdenin içinde durur: yerleşimi ve başlığı sayfa kurallarından güçlü */
+:root:root:root:root:root:root:root:root:root .kz-katman { position: fixed; inset: 0; z-index: 70; margin: 0; max-width: none; width: auto; transform: none; }
+:root:root:root:root:root:root:root:root:root .kz-katman .kz-ic h2 { margin: 0 0 12px; font: 700 28px/1.1 var(--r-font); color: #f4efe6; text-shadow: none; padding: 0; letter-spacing: -.01em; }
+/* ilk ekran başlık bloğunda magician satır kırpması (::before/::after eksi pay) yok: başlık her kalıpta aynı satır kutusuyla 74 / 116'dan başlar */
+:root:root:root:root:root:root:root:root:root .kz-ust :is(h1, h2, h3, p)::before, :root:root:root:root:root:root:root:root:root .kz-ust :is(h1, h2, h3, p)::after { content: none; }
+:root:root:root:root:root:root:root:root:root .kz-ust :is(h1, h2, h3, p):not(.kz-ozet) { display: block; }
+/* kalıp kurulduktan sonra ana gövdeye eklenen ya da boşalıp yerinde kalan kap ilk ekrana sızmaz */
+html.kz main > :not(.kz-depo):not(.kz-ekran):not(.kz-katman) { display: none !important; }

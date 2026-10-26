@@ -3,6 +3,8 @@
 // Kural: muafiyet YALNIZ listedeki bulguya ("dosya: terim" öneki birebir); listede olmayan yeni bulgu kırmızı; listedeki bulgu kapanırsa
 // "liste bayat" kırmızı (satır elle çıkar). Liste kurucu kararıyla ayrı PR'da boşalır. İnsan okur biçimi:
 // Bilinc/orkestra/plan-anlik/20261012-KA22-PR/KURUCU-BEKLIYOR.md (dosya:satır) · kalemler COPY-BEKLEYEN.md · fiş Bilinc/orkestra/fisler/uretilen/20261012-1142-162-seo-gerilemesi-171-k-rm-z.md
+// 24 Eki 2026 · KB3'ten "robots/index.html: prototip 2" çıktı: kullanıcı sözü "Robots sayfasını SM MONEY IN ve AA MONEY IN fabrika
+// artifactleri gibi istiyorum robot showcase açısından" ile /robots ziyaretçi vitrinine döndü; görünür "prototip" bu sayfada 0 (bulgu kapandı).
 export const KURUCU_BEKLIYOR = [
  {
   "no": "KB1",
@@ -23,8 +25,8 @@ export const KURUCU_BEKLIYOR = [
    "_dil/0dd58ba491.js: lider robot 2",
    "_dil/bca7a33fcb.js: Recla Move 2",
    "_dil/bca7a33fcb.js: lider robot 28",
-   "_dil/0847618a4c.js: Recla Move 2",
-   "_dil/0847618a4c.js: lider robot 28",
+   "_dil/8273e4aff5.js: Recla Move 2",
+   "_dil/8273e4aff5.js: lider robot 26",
    "api/supervise-panel.js: lider robot 35",
    "robots/araclar-listesi/index.html: lider robot 3",
    "robots/araclar/index.html: lider robot 5",
@@ -36,7 +38,7 @@ export const KURUCU_BEKLIYOR = [
    "robots/organizasyon/log/index.html: lider robot 3",
    "robots/sistemler/index.html: Recla Move 1",
    "robots/sistemler/index.html: lider robot 7",
-   "robots/sss/index.html: lider robot 5",
+   "robots/sss/index.html: lider robot 4",
    "supervise/working-robots.html: lider robot 1",
    "vaka/recla-geo/index.html: lider robot 1"
   ]
@@ -59,7 +61,6 @@ export const KURUCU_BEKLIYOR = [
   "sorun": [
    "kaynak-izi/index.html: prototip 3",
    "robots/araclar-listesi/index.html: prototip 13",
-   "robots/index.html: prototip 2",
    "robots/kadro/index.html: prototip 4",
    "robots/prototip/log/index.html: prototip 3",
    "robots/sistemler/index.html: prototip 2"

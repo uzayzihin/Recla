@@ -32,7 +32,9 @@ DEPO = BURASI.parent.parent
 HAT = DEPO / "assets" / "sahne-fabrika" / "hat.json"
 KALICI = DEPO / "robots" / "kalici.json"
 APP = DEPO / "assets" / "app-hizmet.json"
-SAYFALAR = ("robots/index.html", "_arsiv/old/robots.html")   # EK 14: eski kök /robots arşivde (yayın dışı)   # canlı /robots + KA22 eski kök sayfa (tools/kur/ka22-tasima.json: robots.html)
+# 24 Eki 2026 kullanıcı: "Robots sayfasını SM MONEY IN ve AA MONEY IN fabrika artifactleri gibi istiyorum robot showcase açısından" ·
+# "özelimizi söyleme sunarken". Canlı /robots ziyaretçi vitrini (main.rv) oldu; iç kimlikli 18 kartlık bölüm yalnız KA22 eski sayfada kalır.
+SAYFALAR = ("_arsiv/old/robots.html",)   # EK 14: eski kök /robots arşivde (yayın dışı)   # canlı /robots + KA22 eski kök sayfa (tools/kur/ka22-tasima.json: robots.html)
 
 # TEK PLAN :53 m1 b1 (Bilinc/orkestra/plan-anlik/20261008-ULTIMATE-PLAN-sef-9ad7c796.md) · "Kapısı "iç" olan 18 robot"
 M1_B1 = ("R001 R002 R004 A002 A004 A011 A014 A016 A017 A018 A021 A022 A023 A024 A027 A029 A030 A031").split()

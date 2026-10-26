@@ -24,7 +24,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json" data-kaynak="ka22-seo">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://recla.app/#kurum","name":"PCS Yazılım","legalName":"PCS Yazılım Organizasyon Limited Şirketi","url":"https://recla.app/","logo":"https://recla.app/public/pcs-yazilim-logo-150.jpg","email":"hello@recla.app","telephone":"+90 535 207 26 06","sameAs":["https://www.linkedin.com/company/pcssoft/"],"address":{"@type":"PostalAddress","name":"Zaim Teknopark","streetAddress":"Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53","addressLocality":"Küçükçekmece","addressRegion":"İstanbul","postalCode":"34303","addressCountry":"TR"},"taxID":"7230822097","foundingDate":"2021","founder":{"@type":"Person","name":"Yusuf İslam Aydın","alumniOf":{"@type":"CollegeOrUniversity","name":"Özyeğin Üniversitesi","department":{"@type":"Organization","name":"Endüstri Mühendisliği"}}},"brand":{"@type":"Brand","@id":"https://recla.app/#marka","name":"Recla","url":"https://recla.app/","logo":"https://recla.app/icon.svg","image":"https://recla.app/public/og-cover.png","sameAs":["https://www.instagram.com/recla.app/","https://x.com/ReclaStrategic"]},"knowsAbout":["Müşteri kaçağı teşhisi","Otuz günlük ilk proje","Müşteri bulma","Lead makinesi: doğrulanmış karar verici listesi","Yapay zekâ görünürlüğü teşhisi"],"areaServed":{"@type":"Country","name":"Türkiye"},"contactPoint":[{"@type":"ContactPoint","contactType":"customer support","email":"hello@recla.app","telephone":"+90 535 207 26 06","availableLanguage":["tr","en"]}]},{"@type":"WebSite","@id":"https://recla.app/#site","url":"https://recla.app/","name":"Recla","publisher":{"@id":"https://recla.app/#kurum"},"inLanguage":["tr","en"]},{"@type":"WebPage","@id":"https://recla.app/robots/sistemler#sayfa","url":"https://recla.app/robots/sistemler","name":"Sistemler: Recla’nın otomasyon akışları ve betikleri · Recla","description":"Recla’nın kurulu sistemleri 12 sınıfta: otomasyon akışları, site üreticileri, robot motoru, veritabanı göçleri. Her satır diskten ya da kayıttan sayıldı.","inLanguage":"tr","isPartOf":{"@id":"https://recla.app/#site"},"about":{"@id":"https://recla.app/#marka"},"dateModified":"2026-10-19"}]}</script>
-</head>
+<link rel="stylesheet" href="/assets/m-kalip-beyin.css"><link rel="stylesheet" href="/assets/sahne/kaymaz-genel.css"><link rel="stylesheet" href="/assets/sahne/kab.css"><script src="/assets/m-kalip-beyin.js" defer></script><script src="/assets/sahne/yukle.js" defer></script></head>
 <body class="m-govde">
 <a class="m-atla" href="#m-ana">İçeriğe geç</a>
 <div class="m-sayfa">
@@ -301,9 +301,10 @@ var kp=document.querySelector("[data-ha-kosan]"), km=document.querySelector("[da
 if(kp&&km){ km.textContent=metin; kp.hidden=false; kp.classList.remove("ha-yok"); K.hidden=true; return; }
 var h=K.querySelector("[data-hk-anlik-metin]"); if(h) h.textContent=metin; K.hidden=false;
 }
+function gizle(){ if(window.RC_ANLIK_VAR){ var kp=document.querySelector("[data-ha-kosan]"); if(kp) kp.hidden=true; } window.RC_ANLIK_VAR=false; K.hidden=true; }   /* okunamayan ölçüm satırı basılmaz */
 function ciz(){
 var l=dil();
-if(!VERI){ if(HATA){ window.RC_ANLIK_VAR=true; yaz(l?"What is running now could not be measured: the live measurement could not be read.":"Şu an koşan ölçülemedi: canlı ölçüm okunamadı."); } return; }
+if(!VERI){ if(HATA) gizle(); return; }
 var v=VERI, yas=Math.max(0,Math.round((Date.parse(v.simdi)-Date.parse(v.olcum_zamani))/1000+(Date.now()-ALINDI)/1000));
 var p=[], sifir=[], yok=[];
 SIRA.forEach(function(s){
@@ -316,7 +317,7 @@ var bas=yas<=120?(l?"Running now (measured "+once(yas,l)+"): ":"Şu an koşan (�
 var pano=document.querySelector('[data-canli="kosan-toplam"]'), ot;
 if(pano) ot=l?"sessions and assistant robots: the 'running jobs' box above (one definition)":"oturum ve asistan robotu: üstteki 'koşan iş' kutusu (tek tanım)";
 else if(KC) ot=bic(KC.n,l)+(l?" sessions and assistant robots (one definition, /robots panel, measured "+once(Math.max(0,Math.round((Date.now()-KC.olcum)/1000)),l)+")":" oturum ve asistan robotu (tek tanım, /robots panosu, ölçüm "+once(Math.max(0,Math.round((Date.now()-KC.olcum)/1000)),l)+")");
-else ot=l?"sessions and assistant robots: ████ (the /robots panel could not be read)":"oturum ve asistan robotu: ████ (/robots panosu okunamadı)";
+else { gizle(); return; }
 var m=bas+ot+(p.length?" · "+p.join(" · "):"");
 if(sifir.length) m+=(l?" · measured 0: ":" · ölçülen 0: ")+sifir.join(", ");
 if(yok.length) m+=(l?" · not measured (\u2588\u2588\u2588\u2588): ":" · ölçülemedi (\u2588\u2588\u2588\u2588): ")+yok.join(", ");

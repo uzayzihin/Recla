@@ -50,13 +50,18 @@ def bas(h):
     blok, ftr, fen = hareket_bolumu()
     blok = re.sub(r'(data-i18n(?:-[a-z]+)?=")([^"]+)"', lambda m: m.group(1) + ONEK + m.group(2) + '"', blok)
     sar = SAR_BAS + '<div class="m-haber-kap">' + blok + "</div>" + SAR_SON
+    yer = -1
     if SAR_BAS in h:                                   # yeniden basım: sarmal (ve içine yerleşmiş defter) yerine yenisi
         i = h.index(SAR_BAS)
         h = h[:i] + h[h.index(SAR_SON, i) + len(SAR_SON):]
+        yer = i
     k = h.find('<section class="m-n-bolum m-n-one-bolum">')
-    if k < 0:
+    if k >= 0:
+        son = oge_sonu(h, k)
+    elif yer >= 0:                                     # 24 Eki vitrin (/robots = .rv): öne çıkan bölüm yok, sarmal olduğu yerde (vitrinin altı) yenilenir
+        son = yer
+    else:
         raise SystemExit("robots/index.html: öne çıkan bölüm yok. YAZILMADI")
-    son = oge_sonu(h, k)
     h = h[:son] + sar + h[son:]
     oz = _dil(h)
     tr, en = _oku_dil(oz)

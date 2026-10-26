@@ -1,0 +1,140 @@
+html.kzg, html.kzg body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.kzg .kzg-gizli, html.kzg .bk-sahne, html.kzg .r-alt, html.kzg .r-guncel { display: none !important; }
+html.kzg main.m-ana { padding: 0 !important; }
+.kzg-sahne { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.kzg-sahne:not(.hazir):not(.kzg-kare) { visibility: hidden; }
+:root:root:root:root:root:root:root:root .kzg-ekran { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between;
+  padding: 74px 16px calc(env(safe-area-inset-bottom) + 16px); pointer-events: none; }
+.kzg-ekran :is(a, button) { pointer-events: auto; }
+.kzg-ust { display: grid; gap: 8px; max-width: 420px; }
+:root:root:root:root:root:root:root:root .kzg-ust .hero { display: grid; gap: 6px; padding: 0; margin: 0; }
+:root:root:root:root:root:root:root:root .kzg-ust .hero p.eksen { margin: 0; }
+:root:root:root:root:root:root:root:root .kzg-ust h1 { margin: 0; }
+.kzg-ozet-d { all: unset; cursor: pointer; display: block; }
+.kzg-ozet-d:focus-visible { outline: 2px solid #5c9eff; outline-offset: 4px; border-radius: 4px; }
+:root:root:root:root:root:root:root:root .kzg-ozet { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: rgba(226,232,244,.66);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.kzg-ozet a { pointer-events: none; color: inherit !important; text-decoration: none !important; }
+.kzg-ozet::after { content: " →"; }
+.kzg-alt { display: grid; gap: 12px; max-width: 460px; }
+.kzg-serit { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -4px -16px; padding: 4px 16px; } /* 4 px üst/alt pay: çipin 44 px dokunma alanı (::after) kaydırma kutusunda kırpılmasın */
+.kzg-serit::-webkit-scrollbar { display: none; }
+.kzg-cip { all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px;
+  border: 1px solid rgba(150,170,210,.18); border-radius: 999px; background: rgba(10,14,26,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font-size: 13px; color: rgba(226,232,244,.86); white-space: nowrap; position: relative; }
+.kzg-cip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.kzg-cip:focus-visible { outline: 2px solid #5c9eff; outline-offset: 2px; }
+:root:root:root:root:root:root:root:root .kzg-tus { justify-self: end; margin: 0; }
+/* katman = landing paneli */
+.kzg-katman { position: fixed; inset: 0; z-index: 70; overflow: auto; overscroll-behavior: contain; background: rgba(13,13,12,.97); color: #f4efe6;
+  padding: calc(env(safe-area-inset-top) + 68px) 16px calc(env(safe-area-inset-bottom) + 24px); }
+.kzg-katman[hidden] { display: none; }
+.kzg-katman > * { max-width: 680px; margin-left: auto; margin-right: auto; }
+.kzg-kapat { all: unset; position: fixed; top: calc(env(safe-area-inset-top) + 12px); right: 5px; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; color: #f4efe6; z-index: 71; }
+.kzg-kapat:focus-visible { outline: 2px solid #5c9eff; }
+:root:root:root:root:root:root:root:root .kzg-ic h2 { margin: 0 0 12px; font: 700 28px/1.1 var(--r-font); color: #f4efe6; text-shadow: none; padding: 0; }
+:root:root:root:root:root:root:root:root .kzg-ic :is(p, li, h3, summary, td) { color: #f4efe6; }
+:root:root:root:root:root:root:root:root .kzg-ic :is(p, li) { font-size: 15px; line-height: 1.5; }
+:root:root:root:root:root:root:root:root .kzg-ic :is(.yazan, .aciklama, small) { color: #a8a297; font-size: 13px; }
+.kzg-ic a { color: #f4efe6; }
+.kzg-gez { display: grid; gap: 0; margin-top: 24px; border-top: 1px solid rgba(244,239,230,.14); }
+.kzg-gez-d { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid rgba(244,239,230,.14); font: 600 17px var(--r-font); color: #f4efe6; }
+.kzg-sonra { justify-content: flex-end; }
+html.kzg-acik .r-menu-dugme { visibility: hidden; }
+@media (min-width: 992px) {
+  :root:root:root:root:root:root:root:root .kzg-ekran { padding: 116px 40px 32px; }
+  .kzg-sahne { left: 40%; }
+  .kzg-serit { margin: 0; padding: 0; flex-wrap: wrap; overflow: visible; }
+  :root:root:root:root:root:root:root:root .kzg-tus { justify-self: start; }
+  .kzg-alt { max-width: 520px; }
+}
+/* başlık bloğu sola (landing); taşınınca kalıbın hero kuralı eşleşmiyordu */
+:root:root:root:root:root:root:root:root .kzg-ust :is(.hero, .hero p.eksen, .hero h1) { text-align: left; align-items: flex-start; justify-items: start; }
+/* SSS katmanı = landing panelindeki SSS: 48 px satır, + / − */
+:root:root:root:root:root:root:root:root .kzg-ic details { border: 0; border-bottom: 1px solid rgba(244,239,230,.14); padding: 0; margin: 0; background: none; }
+:root:root:root:root:root:root:root:root .kzg-ic summary { min-height: 48px; display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; font-weight: 600; font-size: 16px; color: #f4efe6; padding: 0; }
+.kzg-ic summary::-webkit-details-marker { display: none; }
+:root:root:root:root:root:root:root:root .kzg-ic summary::before { content: none; }
+:root:root:root:root:root:root:root:root .kzg-ic summary::after { content: "+"; margin-left: auto; color: #a8a297; font-weight: 400; font-size: 20px; }
+:root:root:root:root:root:root:root:root .kzg-ic details[open] summary::after { content: "−"; }
+.kzg-ic details .cevap { padding: 0 0 12px; }
+
+/* ---- genelleştirme ekleri ---- */
+html.kzg .bk-sahne { display: none !important; }
+html.kzg main { padding: 0 !important; min-height: 0 !important; }
+.kzg-sahne { background: #04060c; }
+.kzg-tuval { display: block; position: absolute; inset: 0; }
+/* başlık: landing ölçüsü 28/44; ilk satır üstten 74/116 */
+:root:root:root:root:root:root:root:root .kzg-ust { gap: 8px; }
+:root:root:root:root:root:root:root:root .kzg-ust > * { margin: 0; padding: 0; max-width: none; min-height: 0; border: 0; background: none; }
+:root:root:root:root:root:root:root:root .kzg-ust :is(.hero, header, .m-liste-bas, section, div) { display: grid; gap: 6px; padding: 0; margin: 0; text-align: left; justify-items: start; background: none; border: 0; min-height: 0; }
+:root:root:root:root:root:root:root:root .kzg-ust h1 { margin: 0; padding: 0; font-size: 28px; line-height: 1.1; text-align: left; }
+:root:root:root:root:root:root:root:root .kzg-ust :is(p, span, small, time):not(h1 *):not(.kzg-ozet *):not(.kzg-ozet) { margin: 0; font-size: 13px; line-height: 1.35; color: rgba(226,232,244,.66); }
+:root:root:root:root:root:root:root:root .kzg-ust p.kzg-ozet.kzg-ozet { font-size: 15px; color: rgba(226,232,244,.66); line-height: 1.4; margin-top: 4px; }
+:root:root:root:root:root:root:root:root .kzg-ust code.k { display: none; }
+:root:root:root:root:root:root:root:root .kzg-ust :is(.bk-sahne, iframe, canvas, img, figure) { display: none !important; }
+@media (min-width: 992px) { :root:root:root:root:root:root:root:root .kzg-ust h1 { font-size: 44px; } :root:root:root:root:root:root:root:root .kzg-ust { max-width: 480px; } :root:root:root:root:root:root:root:root .kzg-alt { max-width: 480px; } .kzg-sahne { left: 46%; } }
+/* katman içi: tablolar yatay kayar, kendi stillerini kaybeden bloklar düz akar */
+:root:root:root:root:root:root:root:root .kzg-ic :is(table) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+:root:root:root:root:root:root:root:root .kzg-ic :is(th, td) { color: #f4efe6; border-bottom: 1px solid rgba(244,239,230,.14); padding: 6px 8px; font-size: 13px; text-align: left; vertical-align: top; }
+:root:root:root:root:root:root:root:root .kzg-ic :is(section, div, article, header) { background: none; border-color: rgba(244,239,230,.14); box-shadow: none; }
+:root:root:root:root:root:root:root:root .kzg-ic :is(h3, h4) { color: #f4efe6; }
+:root:root:root:root:root:root:root:root .kzg-ic :is(iframe) { max-width: 100%; }
+.kzg-ic .kzg-giris > * + * { margin-top: 12px; }
+/* kayar sayfa: sahne üst bantta (Beyin bandının yerinde) */
+html.kzg-kayar .kzg-bant { visibility: visible !important; background: #04060c; overflow: hidden; }
+html.kzg-kayar .kzg-bant .kzg-tuval { position: absolute; inset: 0; }
+.kzg-bant-kendi { position: relative; display: block; height: 260px; margin: 8px -16px 0; pointer-events: none; }
+@media (min-width: 992px) { .kzg-bant-kendi { height: 320px; margin: 16px 0 0; } }
+html.kzg-acik .kzg-ekran, html.kzg-acik .kzg-sahne { visibility: hidden; }
+.kzg-ozet-acar { cursor: pointer; pointer-events: auto; }
+.kzg-ozet-acar::after { content: " →"; }
+.kzg-ozet-acar:focus-visible { outline: 2px solid #5c9eff; outline-offset: 4px; border-radius: 4px; }
+/* başlık bloğu sayfanın kendi ızgara düzenini taşımasın (ör. /geo .m-liste-bas, /cevaplar .m-haber-kap sütunları) */
+:root:root:root:root:root:root:root:root .kzg-ust :is(.hero, header, .m-liste-bas, section, div) { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: none !important; grid-auto-flow: row !important; width: auto !important; max-width: 100% !important; }
+:root:root:root:root:root:root:root:root .kzg-ust :is(.hero, header, .m-liste-bas, section, div) > * { grid-column: auto !important; grid-row: auto !important; grid-area: auto !important; position: static !important; transform: none !important; }
+:root:root:root:root:root:root:root:root .kzg-ust .kzg-ozet * { font-size: inherit; color: inherit; line-height: inherit; }
+/* kayar sayfa, ışık temalı eski şablon (/unsubscribe): bant koyu kart */
+.kzg-bant-kendi { border-radius: 16px; }
+/* katmana taşınan gömülü sahne (ör. /vaka kartındaki Recla Fabrikası): sayfa kuralı kalkınca 0×0 kalmasın */
+:root:root:root:root:root:root:root:root .kzg-ic .r-sahne { display: block; width: 100%; aspect-ratio: 16 / 10; min-height: 220px; margin: 0 0 12px; border-radius: 12px; overflow: hidden; }
+:root:root:root:root:root:root:root:root .kzg-ic .r-sahne iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* ---- tek dil · açılış ---- */
+/* kalıp kurulmadan ana gövde görünmez ve yer kaplamaz: eski uzun düzen hiçbir karede boyanmaz, sonradan sıçrama yok.
+   Betik hiç gelmezse içerik 1,5 sn sonra kendiliğinden görünür (yalnız css; betiğe bağlı değil). */
+html.m-kok:not(.kzg):not(.kz) main { visibility: hidden; height: 100vh; overflow: hidden; animation: kz-acil 0s linear 1.5s forwards; }
+@keyframes kz-acil { to { visibility: visible; height: auto; overflow: visible; } }
+/* ilk ekranda tek hareket: sayfanın giriş canlandırması kapalı (başlık soluk başlayıp kaymaz) */
+html.kzg [data-giris] { animation: none !important; }
+/* katman = landing paneli, tam opak: arkadaki başlık, kart, sahne sızmaz */
+.kzg-katman { background: #0d0d0c; }
+/* başlık bloğunun ilk satırı her sayfada 74 / 116: hiçbir öğe üstten pay eklemez */
+:root:root:root:root:root:root:root:root .kzg-ust, :root:root:root:root:root:root:root:root .kzg-ust > :first-child, :root:root:root:root:root:root:root:root .kzg-ust > :first-child > :first-child { margin-top: 0; padding-top: 0; }
+/* başlık bloğundaki bağlantı tuşa taşındıysa blokta ikinci kez görünmez */
+.kzg-ust .kzg-tus-kaynak { display: none !important; }
+/* gömülü sahne: hazır olana dek zemin ya da ön kare örter (beyaz kutu · boş kare · iç sayaç satırı görünmez) */
+.kzg-cerceve { transition: opacity .35s ease; }
+.kzg-cerceve:not(.hazir) { opacity: 0; }
+:root:root:root:root:root:root:root:root .kzg-cerceve-kap { background-color: #04060c; }
+:root:root:root:root:root:root:root:root .kzg-cerceve-beyin:not(.hazir) { background: #04060c url(/assets/sahne-beyin/on-kare-serit.jpg) center / cover no-repeat; }
+@media (min-width: 992px) { :root:root:root:root:root:root:root:root .kzg-cerceve-beyin:not(.hazir) { background-image: url(/assets/sahne-beyin/on-kare-genis.jpg); } }
+.kzg-sahne > iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+/* /beyin: sitenin geri kalanı gibi koyu */
+html.kzg, html.kzg body { background: #04060c; color: #f2f4f8; }
+/* katman ana gövdenin içinde durur (sayfanın gövde kuralları katmanda da geçsin): yerleşimi ve başlığı sayfa kurallarından güçlü */
+:root:root:root:root:root:root:root:root:root .kzg-katman { position: fixed; inset: 0; z-index: 70; margin: 0; max-width: none; width: auto; transform: none; }
+:root:root:root:root:root:root:root:root:root .kzg-katman .kzg-ic h2 { margin: 0 0 12px; font: 700 28px/1.1 var(--r-font); color: #f4efe6; text-shadow: none; padding: 0; letter-spacing: -.01em; }
+/* katmandaki ata sarmalı: yalnız sınıf taşır, kutu kuralı taşımaz */
+:root:root:root:root:root:root:root:root:root .kzg-sarmal { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important;
+  width: auto !important; max-width: none !important; min-height: 0 !important; height: auto !important; grid-column: auto !important; transform: none !important; overflow: visible !important; }
+/* sayfanın kendi formu tuşa bağlanınca tuş düğmesi landing tuşuyla aynı */
+:root:root:root:root:root:root:root:root button.pill.kzg-tus { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid #f2f4f8; background: #f2f4f8; color: #04060c; font: 600 15px var(--r-font); cursor: pointer; box-shadow: none; }
+@supports (corner-shape: squircle) { :root:root:root:root:root:root:root:root button.pill.kzg-tus { border-radius: 22px; corner-shape: squircle; } }
+@media (min-width: 992px) { .kzg-serit.kzg-serit-uzun { flex-wrap: nowrap; overflow-x: auto; margin: -4px -40px -4px 0; padding: 4px 40px 4px 0; } }
+/* ilk ekran başlık bloğunda magician satır kırpması (::before/::after eksi pay) yok: başlık her kalıpta aynı satır kutusuyla 74 / 116'dan başlar */
+:root:root:root:root:root:root:root:root:root .kzg-ust :is(h1, h2, h3, p)::before, :root:root:root:root:root:root:root:root:root .kzg-ust :is(h1, h2, h3, p)::after { content: none; }
+:root:root:root:root:root:root:root:root:root .kzg-ust :is(h1, h2, h3, p):not(.kzg-ozet) { display: block; }
+/* tuş tek yer ve tek boy: alt bloğun sağında (masaüstünde solunda), içeriği kadar geniş */
+:root:root:root:root:root:root:root:root:root .kzg-tus { width: auto; max-width: 100%; flex: none; align-self: auto; }
+/* kalıp kurulduktan sonra ana gövdeye canlı betikle eklenen ya da boşalıp yerinde kalan kap ilk ekrana sızmaz (ilk ekran yalnız kalıp) */
+html.kzg:not(.kzg-vitrin) main > :not(.kzg-depo):not(.kzg-ekran):not(.kzg-katman) { display: none !important; }

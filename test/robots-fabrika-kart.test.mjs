@@ -1,5 +1,11 @@
 // Fabrika robot kartları (tools/robot/fabrika_kart.py · DKS §DM · m1 b1 C1 (b)): tek envanterden üç görünüş.
 //
+// 24 Eki 2026 GÜNCELLEME · kullanıcı sözü: "Robots sayfasını SM MONEY IN ve AA MONEY IN fabrika artifactleri gibi istiyorum robot
+// showcase açısından" · "özelimizi söyleme sunarken · Recla ne tür işler yapıyor onları merak ediyor ziyaretçiler ona göre sun".
+// Canlı /robots artık ziyaretçi vitrini (main.rv): iç kimlik (R001/A011), durum etiketi (YARIM/YOK/VAR) ve iç kart bölümü yok.
+// 18 kartlık iç kimlikli bölüm yalnız KA22 eski sayfada (_arsiv/old/robots.html) kilitli kalır; /robots için vitrin kuralı kilitlenir
+// (vitrinSorun · kırmızı örnekleriyle).
+//
 // Neden: 19 Eki ölçümünde m1 b1'in 18 iç robotu /robots kartında 0/18 (robots/kalici.json yalnız 18 kadro rolü), /sahne/fabrika
 // hat.json 18/18, /app app-hizmet.json 15/18 çıktı. §DM1: kart yüzeyi /robots; /sahne/fabrika ve /app aynı envanterin görünüşleri,
 // tek envanterden basılır. Bu sınama yayımlanan dosyaları ölçer; kırmızı örnek: kart eksik ya da tek kaynak dışı ad → kırmızı.
@@ -55,7 +61,7 @@ test('fabrika_kart --sina: kırmızı örnekler durur, gerçek veri geçer', () 
 test('fabrika_kart: basılı dosyalar araçla aynı (elle düzenleme 0, yeniden koşu değişiklik 0)', () => {
   const r = spawnSync('python3', ['tools/robot/fabrika_kart.py', '--kuru'], { cwd: KOK, encoding: 'utf8', timeout: 120000 });
   assert.equal(r.status, 0, r.stderr);
-  assert.equal((r.stdout.match(/değişiklik yok/g) || []).length, 4, r.stdout);
+  assert.equal((r.stdout.match(/değişiklik yok/g) || []).length, 3, r.stdout);   // kalici.json · app-hizmet.json · eski sayfa (24 Eki: /robots vitrin)
 });
 
 test('/robots kalici.json: m1 b1 18 robotun kartı, ad ve durum tek kaynaktan (hat.json)', () => {
@@ -69,12 +75,71 @@ test('kırmızı: kart eksik ya da elle ad → sınama yakalar', () => {
   assert.notDeepEqual(kaliciSorun(eksik, H), []);
   const elle = { ...k, fabrika: { ...k.fabrika, robotlar: [{ ...k.fabrika.robotlar[0], ad: 'Elle yazılmış ad' }, ...k.fabrika.robotlar.slice(1)] } };
   assert.notDeepEqual(kaliciSorun(elle, H), []);
-  const sayfa = oku('robots/index.html').replace('{"id":"R004"', '{"id":"R999"');
+  const sayfa = oku('_arsiv/old/robots.html').replace('{"id":"R004"', '{"id":"R999"');
   assert.notDeepEqual(sayfaSorun(sayfa), []);
 });
 
-test('/robots ve KA22 eski sayfa: fabrika bölümünde 18 kart, plan sırasıyla', () => {
-  for (const y of ['robots/index.html', '_arsiv/old/robots.html']) assert.deepEqual(sayfaSorun(oku(y)), [], y);
+test('KA22 eski sayfa: fabrika bölümünde 18 kart, plan sırasıyla', () => {
+  assert.deepEqual(sayfaSorun(oku('_arsiv/old/robots.html')), []);
+});
+
+// 24 Eki vitrin kuralı: /robots ziyaretçi yüzü. Görünür metin = gövdenin betik/stil/yorum dışı metni + vitrin betiğinin çizdiği metin
+// (yalnız VAR işlerin adı · huni adımı · kartın "İş"/"Verdiği" alanı, "kamuya yazılmaz" süzülür).
+const IC = /\b[RA]\d{3}\b|\b(?:YARIM|YOK|VAR)\b/;
+function vitrinSorun(doc, H, K) {
+  const s = [];
+  if (!/<main class="[^"]*\brv\b[^"]*" id="m-ana">/.test(doc)) s.push('vitrin gövdesi (main.rv) yok');
+  for (const id of ['rv-adimlar', 'rv-isler', 'rv-cekmece']) if (!doc.includes(`id="${id}"`)) s.push(`#${id} yok`);
+  if (/id="fabrika-robotlar"|id="fabrika-veri"/.test(doc)) s.push('iç kimlikli kart bölümü vitrinde');
+  if (!doc.includes('<script src="/assets/sahne/kalem-portresi.js"></script>') || !/el\("canvas", "rv-portre"\)/.test(doc)) s.push('kartta kalem portresi yok');
+  if (!/function bugun\(r\) \{ return H\.durumlar\[k\(r, "durum"\)\] === "VAR"; \}/.test(doc)) s.push('vitrin yalnız VAR işleri süzmüyor');
+  const sira = doc.match(/var SIRA = (\[[^\]]*\]);/);
+  if (!sira) s.push('huni adımları yok');
+  else for (const h of new Set(H.kalem.map((r) => H.huniler[r[H.ix.huni]]))) if (!JSON.parse(sira[1]).includes(h)) s.push(`huni adımı eksik: ${h}`);
+  const govde = doc.slice(doc.indexOf('<body')).replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ');
+  const m = govde.match(IC);
+  if (m) s.push(`görünür metinde iç bilgi: ${m[0]}`);
+  for (const r of H.kalem.filter((r) => H.durumlar[r[H.ix.durum]] === 'VAR')) {
+    const k = K[r[H.ix.id]] || {};
+    const yuz = [r[H.ix.ad], H.huniler[r[H.ix.huni]], ...[k.is, k.verir].filter((x) => x && !/kamuya yazılmaz/.test(x))].join(' ');
+    const y = yuz.match(IC);
+    if (y) s.push(`çizilen metinde iç bilgi: ${y[0]}`);
+  }
+  return s;
+}
+function vitrinVeri() {
+  const H = JSON.parse(oku('assets/sahne-fabrika/hat.json'));
+  H.ix = Object.fromEntries(H.alanlar.map((a, n) => [a, n]));
+  const K = Object.fromEntries(JSON.parse(oku('assets/sahne-fabrika/fabrika-kart.json')).robotlar.map((r) => [r.id, r]));
+  return [H, K];
+}
+
+test('/robots vitrin (24 Eki): main.rv · huni adımları · yalnız VAR işler · görünür metinde R/A kimliği 0 · YARIM/YOK/VAR etiketi 0 · iç kart bölümü 0', () => {
+  const [H, K] = vitrinVeri();
+  assert.deepEqual(vitrinSorun(oku('robots/index.html'), H, K), []);
+});
+
+test('kalem portresi (feyz Autoglyphs): çizim yazısız (fillText/strokeText 0), hareketsiz (requestAnimationFrame 0), kimlik tohumu hat.json tohumundan', () => {
+  const js = oku('assets/sahne/kalem-portresi.js');
+  assert.doesNotMatch(js, /fillText|strokeText|requestAnimationFrame|setInterval/);
+  assert.match(js, /h32\(String\(A\.id\), H\.tohum\)/);
+  assert.match(js, /window\.kzKalemPortre = \{ hazirla: hazirla, ciz: ciz \}/);
+});
+
+test('kırmızı: vitrine kimlik, durum etiketi, iç kart bölümü girerse ya da VAR süzgeci kalkarsa vitrin kuralı durur', () => {
+  const [H, K] = vitrinVeri();
+  const d = oku('robots/index.html');
+  const h1 = '<span data-i18n="k1">Recla’yı Recla’nın robotları inşa ediyor.</span>';
+  assert.ok(d.includes(h1));
+  assert.notDeepEqual(vitrinSorun(d.replace(h1, h1 + ' R001'), H, K), []);
+  assert.notDeepEqual(vitrinSorun(d.replace(h1, h1 + ' YARIM'), H, K), []);
+  assert.notDeepEqual(vitrinSorun(d.replace('<div id="rv-isler"></div>', '<div id="rv-isler"></div><section class="bolum fk" id="fabrika-robotlar"></section>'), H, K), []);
+  assert.notDeepEqual(vitrinSorun(d.replace('=== "VAR"; }', '!== "x"; }'), H, K), []);
+  assert.notDeepEqual(vitrinSorun(d.replace('"Randevu", ', ''), H, K), []);
+  assert.notDeepEqual(vitrinSorun(d.replace('<script src="/assets/sahne/kalem-portresi.js"></script>', ''), H, K), []);
+  const H2 = { ...H, kalem: H.kalem.map((r, i) => (i === H.kalem.findIndex((x) => H.durumlar[x[H.ix.durum]] === 'VAR') ? Object.assign([...r], { [H.ix.ad]: 'Kart A011' }) : r)) };
+  assert.notDeepEqual(vitrinSorun(d, H2, K), []);
 });
 
 test('/app app-hizmet.json: 18 robotun hepsinde kart; hat.json\'dan basılanın adı hat.json\'la aynı', () => {
@@ -120,7 +185,7 @@ test('artifact kart bileşeni: 14 JS birimi bölümde birebir · panel sınıfı
     assert.match(js, new RegExp(`(^|\\n)  function ${f}\\(`), f);
   }
   assert.ok(!/Para · MONEY IN|Kaynak izi · /.test(js), 'kamuya çıkmayan blok bileşende (§DN DN4 · DN1)');
-  for (const y of ['robots/index.html', '_arsiv/old/robots.html']) {
+  for (const y of ['_arsiv/old/robots.html']) {   // 24 Eki: /robots vitrin, bileşen yalnız eski sayfada
     const d = oku(y);
     assert.ok(d.includes(js), `${y}: bileşen birimleri birebir değil`);
     const bolum = d.match(/<section class="bolum fk" id="fabrika-robotlar"[\s\S]*?<\/section><!--\/fabrika-robotlar-->/)[0];
@@ -136,7 +201,7 @@ test('artifact kart bileşeni: 14 JS birimi bölümde birebir · panel sınıfı
 test('yazı tipi depoda: her @font-face dosyası var · dış yazı tipi adresi 0 · OFL yanında · Türkçe harfler kapsamda · toplam ≤ 400 KB · öbür sayfalar bu aileleri adlamaz', () => {
   const TR = 'İıŞşĞğÜüÖöÇç'.split('').map((c) => c.codePointAt(0));
   const aralik = (u) => u.split(',').map((p) => p.trim().replace(/^U\+/, '').split('-').map((h) => parseInt(h, 16))).map(([a, b]) => [a, b ?? a]);
-  for (const y of ['robots/index.html', '_arsiv/old/robots.html']) {
+  for (const y of ['_arsiv/old/robots.html']) {   // 24 Eki: /robots vitrin, bileşen stili yalnız eski sayfada
     const stil = oku(y).match(/<style id="fabrika-robotlar-stil">([\s\S]*?)<\/style>/)[1];
     assert.ok(!/https?:\/\/|fonts\.(googleapis|gstatic)/.test(stil), `${y}: bileşen stilinde dış adres`);
     const yuz = [...stil.matchAll(/@font-face\{([^}]*)\}/g)].map((m) => m[1]);
@@ -162,7 +227,7 @@ test('yazı tipi depoda: her @font-face dosyası var · dış yazı tipi adresi 
     for (const f of readdirSync(d)) if (f.endsWith('.woff2')) toplam += statSync(path.join(d, f)).size;
   }
   assert.ok(toplam > 0 && toplam <= 400 * 1024, `woff2 toplamı ${toplam} bayt`);
-  for (const y of ['index.html', 'app/index.html', 'hakkimizda/index.html', 'kaynak-izi/index.html']) {
+  for (const y of ['index.html', 'robots/index.html', 'app/index.html', 'hakkimizda/index.html', 'kaynak-izi/index.html']) {
     assert.ok(!/IBM Plex|"Archivo"|\/assets\/font\//.test(oku(y)), `${y}: bileşen yazı tipi site geneline sızdı`);
   }
 });
