@@ -98,7 +98,8 @@
       "parameters": {
         "respondWith": "json",
         "responseCode": "={{ $json.code || 400 }}",
-        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}"
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}",
+        "options": {}
       },
       "id": "respond-red",
       "name": "Respond: reddedildi",
@@ -135,7 +136,8 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, matched: !!$json.lead_id, event: $('Kapı: Cal.com imzası + olay çözümleme').first().json.event }) }}"
+        "responseBody": "={{ JSON.stringify({ ok: true, matched: !!$json.lead_id, event: $('Kapı: Cal.com imzası + olay çözümleme').first().json.event }) }}",
+        "options": {}
       },
       "id": "respond-ok",
       "name": "Respond OK",
