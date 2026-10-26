@@ -45,3 +45,9 @@ html:root:root:root:root:root[data-rd] .bb { background: var(--rd-yuzey) !import
 html:root:root:root:root:root[data-rd] .bb-alt { border-top-color: var(--rd-cizgi) !important; color: var(--rd-metin-2) !important; }
 html:root:root:root:root:root[data-rd] .bb-alt a, html:root:root:root:root:root[data-rd] .bb-alt button { color: var(--rd-metin) !important; border-color: var(--rd-cizgi) !important; }
 html:root:root:root:root:root[data-rd] .alt-bilgi { border-top-color: var(--rd-cizgi) !important; color: var(--rd-metin-2) !important; }
+/* menü paneli bağlantı ölçüsü eski kalıbın genel bağlantı kuralına yenilmez */
+html:root:root:root:root:root[data-rd] .rd-menu .lp-git a { font: 600 17px var(--rd-font) !important; color: var(--rd-metin) !important; }
+/* logo yeri landing ile aynı (eski kalıbın genel bağlantı ölçüsü ve kayması uygulanmaz) */
+html:root:root:root:root:root[data-rd] .rd-logo { width: 28px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; justify-content: flex-start !important; }
+/* okuma sütunu ortalı kalır; iç kenar sözleşmeden */
+html:root:root:root:root:root[data-rd] body { padding-left: var(--rd-kenar) !important; padding-right: var(--rd-kenar) !important; max-width: calc(680px + 2 * var(--rd-kenar)) !important; box-sizing: border-box; }

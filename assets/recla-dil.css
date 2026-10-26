@@ -59,6 +59,7 @@ html[data-rd] ::selection { background: rgba(92,158,255,.35); }
 .rd-kucuk { font: 400 var(--rd-kucuk)/var(--rd-kucuk-satir) var(--rd-font); color: var(--rd-metin-2); }
 
 /* 4 · tuşlar */
+.rd-tus, .rd-tus-2, .rd-menu-d, .rd-logo, .rd-ust, .rd-menu { box-sizing: border-box; }
 .rd-tus { display: inline-flex; align-items: center; justify-content: center; min-height: var(--rd-dokun); padding: 0 16px; border-radius: var(--rd-r-tus);
   border: 1px solid var(--rd-metin); background: var(--rd-metin); color: var(--rd-zemin); font: 600 15px var(--rd-font); text-decoration: none; cursor: pointer;
   transition: opacity var(--rd-sure) var(--rd-egri); }

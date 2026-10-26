@@ -28,7 +28,7 @@ html.m-kok body { padding-top: 0; }
 :root:root:root:root:root:root:root:root .r-ust { position: fixed; left: 0; right: 0; top: 0; z-index: 50; height: var(--r-nav-h); background: transparent; transition: background-color .2s ease; }
 
 html.m-kok .r-ust .r-kap { padding-inline: 16px; max-width: none; }
-html.m-kok .r-logo { margin-left: -8px; }
+html.m-kok .r-logo { margin-left: 0; width: 28px; justify-content: flex-start; }
 html.m-kok .r-logo img { width: 28px; height: 28px; }
 html.m-kok .r-menu-dugme { color: #f2f4f8; margin-right: -11px; }
 html.m-kok .r-menu-dugme .r-simge-ac { display: none; }
