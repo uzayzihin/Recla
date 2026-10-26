@@ -67,5 +67,5 @@ html:root:root:root:root:root[data-rd] header:is(.ust, .ust-menu, .pb2-ek, .pb2-
   html:root:root:root:root:root[data-rd][data-theme] .bb { margin-left: 0 !important; margin-right: 0 !important; max-width: none !important;
     width: min(1160px, calc(100vw - 2 * var(--rd-kenar) - 16px)) !important; }
 }
-/* stilsiz tarayıcı mavisi bağlantı (#0000ee) → birincil metin, alt çizgili */
-html:root:root:root[data-rd][data-theme] a:not([class]):not(.rd-menu a) { color: var(--rd-metin); }
+/* rengi yazılmamış bağlantı (tarayıcı mavisi #0000ee · koyu temada #9e9eff) → birincil metin */
+:where(html[data-rd][data-theme]) :where(a) { color: var(--rd-metin); }   /* özgüllük 0: sayfanın kendi bağlantı kuralı (sekme, hap) üstte kalır */
