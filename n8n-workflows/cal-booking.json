@@ -97,9 +97,10 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseCode": "={{ $json.code || 400 }}",
         "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}",
-        "options": {}
+        "options": {
+          "responseCode": "={{ $json.code || 400 }}"
+        }
       },
       "id": "respond-red",
       "name": "Respond: reddedildi",
