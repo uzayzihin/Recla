@@ -361,9 +361,10 @@ document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener(
     if(kp&&km){ km.textContent=metin; kp.hidden=false; kp.classList.remove("ha-yok"); K.hidden=true; return; }
     var h=K.querySelector("[data-hk-anlik-metin]"); if(h) h.textContent=metin; K.hidden=false;
   }
+  function gizle(){ if(window.RC_ANLIK_VAR){ var kp=document.querySelector("[data-ha-kosan]"); if(kp) kp.hidden=true; } window.RC_ANLIK_VAR=false; K.hidden=true; }   /* okunamayan ölçüm satırı basılmaz */
   function ciz(){
     var l=dil();
-    if(!VERI){ if(HATA){ window.RC_ANLIK_VAR=true; yaz(l?"What is running now could not be measured: the live measurement could not be read.":"Şu an koşan ölçülemedi: canlı ölçüm okunamadı."); } return; }
+    if(!VERI){ if(HATA) gizle(); return; }
     var v=VERI, yas=Math.max(0,Math.round((Date.parse(v.simdi)-Date.parse(v.olcum_zamani))/1000+(Date.now()-ALINDI)/1000));
     var p=[], sifir=[], yok=[];
     SIRA.forEach(function(s){
@@ -377,7 +378,7 @@ document.querySelectorAll("[data-dil]").forEach(function(b){ b.addEventListener(
     var pano=document.querySelector('[data-canli="kosan-toplam"]'), ot;
     if(pano) ot=l?"sessions and assistant robots: the 'running jobs' box above (one definition)":"oturum ve asistan robotu: üstteki 'koşan iş' kutusu (tek tanım)";
     else if(KC) ot=bic(KC.n,l)+(l?" sessions and assistant robots (one definition, /robots panel, measured "+once(Math.max(0,Math.round((Date.now()-KC.olcum)/1000)),l)+")":" oturum ve asistan robotu (tek tanım, /robots panosu, ölçüm "+once(Math.max(0,Math.round((Date.now()-KC.olcum)/1000)),l)+")");
-    else ot=l?"sessions and assistant robots: ████ (the /robots panel could not be read)":"oturum ve asistan robotu: ████ (/robots panosu okunamadı)";
+    else { gizle(); return; }
     var m=bas+ot+(p.length?" · "+p.join(" · "):"");
     if(sifir.length) m+=(l?" · measured 0: ":" · ölçülen 0: ")+sifir.join(", ");
     if(yok.length) m+=(l?" · not measured (\u2588\u2588\u2588\u2588): ":" · ölçülemedi (\u2588\u2588\u2588\u2588): ")+yok.join(", ");
