@@ -27,6 +27,7 @@ const SOR = "Hunter'a sorulacak mı?";
 const HUNTER = 'Hunter.io domain-search';
 const SEC = 'Kurumsal adres seç (KVKK)';
 const YAZ = 'Lead güncelle (kurumsal e-posta + kaynak)';
+const KOTA = 'Hunter kotası al (istek sınırı)';   // 26 Eki istek sınırı (test/webhook-kimlik.test.mjs)
 const d = oku(F);
 const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
 const dizi = (metin, ad) => {
@@ -69,7 +70,7 @@ test('enrich-lead.json: yapı — parametreli Postgres (sorguda hiç {{ }} yok),
   assert.equal(wh.parameters.path, 'enrich-lead');
   assert.equal(wh.parameters.responseMode, 'responseNode');
   const pg = d.nodes.filter((n) => n.type === 'n8n-nodes-base.postgres');
-  assert.deepEqual(pg.map((n) => n.name), [OKU, YAZ]);
+  assert.deepEqual(pg.map((n) => n.name), [OKU, YAZ, KOTA]);
   for (const n of pg) {
     assert.equal(n.parameters.operation, 'executeQuery', `${n.name}: executeQuery (n8n "update" işlemi SQL denetimine girmiyor)`);
     assert.match(n.parameters.query, /\$1::uuid/, `${n.name}: bağlı parametre`);
@@ -80,7 +81,7 @@ test('enrich-lead.json: yapı — parametreli Postgres (sorguda hiç {{ }} yok),
   }
   const zincir = [];
   for (let k = wh.name; k; ) { zincir.push(k); k = d.connections[k]?.main?.[0]?.[0]?.node; }
-  assert.deepEqual(zincir, [wh.name, OKU, 'Hunter key + website var mı?', ALAN, SOR, HUNTER, SEC, YAZ, 'Respond OK']);
+  assert.deepEqual(zincir, [wh.name, 'Kapı: kimlik başlığı + alanlar', 'Geçerli mi?', OKU, 'Hunter key + website var mı?', ALAN, SOR, KOTA, 'Kota var mı?', HUNTER, SEC, YAZ, 'Respond OK']);
   assert.deepEqual(d.connections['Hunter key + website var mı?'].main[1].map((c) => c.node), ['Respond: key veya website yok']);
   assert.deepEqual(d.connections[SOR].main[1].map((c) => c.node), ["Respond: Hunter'a sorulmadı"]);
   // Hunter'dan yalnız rol kutuları istenir; kişisel adresler n8n'in çalıştırma kaydına hiç girmez
@@ -139,7 +140,7 @@ test("Hunter'a sorulacak mı?: e-postası olan lead'e ve kurumsal olmayan siteye
   assert.deepEqual(n.parameters.conditions.boolean, [{ value1: '={{ $json.sorulacak }}', value2: true }]);
   const dal = (json) => (ifadeCoz(n.parameters.conditions.boolean[0].value1, { $json: json }, SOR) === true ? 0 : 1);
   const hedef = (json) => d.connections[SOR].main[dal(json)][0].node;
-  assert.equal(hedef(await alanKos(LEAD)), HUNTER);
+  assert.equal(hedef(await alanKos(LEAD)), KOTA, "sorulacak lead önce istek sınırına (kota) gider, oradan Hunter");
   for (const [ad, lead, sebep] of [
     ['e-postası var (elle girilmiş)', { ...LEAD, email: 'elle@firma.com.tr' }, 'lead_zaten_epostali'],
     ['e-postası var + sosyal site', { ...LEAD, email: 'x@y.com', website: 'instagram.com/x' }, 'lead_zaten_epostali'],
@@ -154,7 +155,7 @@ test("Hunter'a sorulacak mı?: e-postası olan lead'e ve kurumsal olmayan siteye
     assert.ok(!JSON.stringify(govde).includes('SAHTE'), `${ad}: yanıtta anahtar olmamalı`);
   }
   // boşluktan ibaret e-posta "yok" sayılır → Hunter'a gidilir
-  assert.equal(hedef(await alanKos({ ...LEAD, email: '   ' })), HUNTER);
+  assert.equal(hedef(await alanKos({ ...LEAD, email: "   " })), KOTA);
 });
 
 // ── 4 · seçim: yalnız kurumsal kutu, kaynaklı; kişi verisi çıktıya girmez ─────

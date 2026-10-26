@@ -31,8 +31,9 @@ export const PG_ESLEME = {
   "cal-booking.json :: Lead eşle + durum + olay": [
     ["$json.email || ''", "kar:leads.email · kosul"],
     ["$json.phone_digits || ''", "kar:leads.phone · kosul"],
-    ["$json.durum", "kosul · ~col:leads.status · ~fn:log_event.p_type"],
-    ["JSON.stringify($json.cal)", "json:cal · json:cal_booking · ~col:leads.notes · ~col:leads.raw · ~fn:log_event.p_payload"],
+    // 26 Eki: canlıdaki 12 Eki tekrar kapısı depoya alındı ($3 tür adında · $4 cal.uid eşlemesinde de geçer)
+    ["$json.durum", "ifade · kosul · ~col:leads.status · ~fn:log_event.p_type"],
+    ["JSON.stringify($json.cal)", "json:cal · json:cal_booking · kosul · ~col:leads.notes · ~col:leads.raw · ~fn:log_event.p_payload · ~kar:events.payload->>cal->>uid"],
     ["$json.event", "json:event · ~col:leads.notes · ~fn:log_event.p_payload"],
   ],
   "channel-connect.json :: Channels upsert (Gmail)": [
@@ -92,6 +93,12 @@ export const PG_ESLEME = {
   "enrich-lead.json :: Lead + owner.meta oku": [
     ["$json.body.lead_id", "kar:leads.id"],
     ["$json.body.owner_id", "kar:owners.id"],
+  ],
+  // 26 Eki istek sınırı (0110): Hunter'dan ÖNCE kota; $1 owner · $2 lead · $3 alan adı
+  "enrich-lead.json :: Hunter kotası al (istek sınırı)": [
+    ["$json.owner_id", "fn:enrich_hunter_kota_al.p_owner_id"],
+    ["$json.id", "fn:enrich_hunter_kota_al.p_lead_id"],
+    ["$json.hunter_domain", "as:hunter_domain · fn:enrich_hunter_kota_al.p_alan_adi"],
   ],
   "enrich-lead.json :: Lead güncelle (kurumsal e-posta + kaynak)": [
     ["$json.lead_id", "kar:leads.id"],
@@ -169,6 +176,12 @@ export const PG_ESLEME = {
     ["(girdi alanları ad ad eşlenir)", "col:leads.*"],
     ["(eşleme anahtarı owner_id)", "kar:leads.owner_id"],
     ["(eşleme anahtarı place_id)", "kar:leads.place_id"],
+  ],
+  // 26 Eki: mail-bounce kapısının aynısı, 0110 ayrı Vault sırrı
+  "mail-inbound.json :: İmza sırrı: Vault (beklenen imza)": [
+    ["$json.id", "fn:resend_inbound_imza_beklenen.p_id"],
+    ["$json.ts", "fn:resend_inbound_imza_beklenen.p_ts"],
+    ["$json.govde_b64", "fn:resend_inbound_imza_beklenen.p_govde_b64"],
   ],
   "mail-bounce.json :: İmza sırrı: Vault (beklenen imza)": [
     ["$json.id", "fn:resend_imza_beklenen.p_id"],
@@ -438,7 +451,14 @@ export const KOSUL_DUGUMLERI = {
     dallar: [["Domain extract"],["Respond: key veya website yok"]] },
   "enrich-lead.json :: Hunter'a sorulacak mı?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.sorulacak }}","value2":true}]}},
-    dallar: [["Hunter.io domain-search"],["Respond: Hunter'a sorulmadı"]] },
+    dallar: [["Hunter kotası al (istek sınırı)"],["Respond: Hunter'a sorulmadı"]] },
+  // 26 Eki: kimlik kapısı + istek sınırı
+  "enrich-lead.json :: Geçerli mi?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
+    dallar: [["Lead + owner.meta oku"],["Respond: reddedildi"]] },
+  "enrich-lead.json :: Kota var mı?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.izin }}","value2":true}]}},
+    dallar: [["Hunter.io domain-search"],["Respond: istek sınırı (429)"]] },
   "ig-inbound.json :: Token dogru mu?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.verify_ok }}","value2":true}]}},
     dallar: [["Respond: hub.challenge"],["Respond: dogrulama basarisiz"]] },
@@ -478,6 +498,13 @@ export const KOSUL_DUGUMLERI = {
   "lead-search.json :: Google Places key var mı?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"string":[{"value1":"={{ $json.meta?.api_keys?.google_places }}","operation":"isNotEmpty"}]}},
     dallar: [["Google Places API (kullanıcı key)"],["Respond: key yok"]] },
+  // 26 Eki: mail-inbound svix kapısı (mail-bounce'unkinin aynısı)
+  "mail-inbound.json :: Başlıklar tamam mı?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
+    dallar: [["İmza sırrı: Vault (beklenen imza)"],["Respond: reddedildi"]] },
+  "mail-inbound.json :: İmza geçerli mi?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
+    dallar: [["To header parse (alias+lead_id)"],["Respond: reddedildi"]] },
   "mail-bounce.json :: Başlıklar tamam mı?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
     dallar: [["İmza sırrı: Vault (beklenen imza)"],["Respond: reddedildi"]] },
