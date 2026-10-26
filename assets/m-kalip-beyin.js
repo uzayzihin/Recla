@@ -22,7 +22,8 @@
   var blok = h1 && (h1.closest(".hero, section.giris, .r-yasal-bas, .m-haber-kap") || h1);
   /* sayfanın kendi sahnesi varsa (robots: Recla Fabrikası) ikinci sahne eklenmez; landing'de tek sahne var */
   var kendiSahne = d.querySelector("main .r-sahne, main [data-r-sahne]");
-  if (blok && !kendiSahne) {
+  /* sayfa sahne bandı istemiyorsa (<html data-bk-sahne="yok">) bant eklenmez */
+  if (blok && !kendiSahne && k.getAttribute("data-bk-sahne") !== "yok") {
     var bant = d.createElement("div"); bant.className = "bk-sahne"; bant.setAttribute("aria-hidden", "true");
     var sakin = false;
     try { sakin = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}

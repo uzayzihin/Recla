@@ -22,6 +22,7 @@ python3 tools/kur/kur_vaka_oncesi.py            # bas (sonra: python3 tools/kur/
 python3 tools/kur/kur_vaka_oncesi.py --sina     # kırmızı / yeşil (geçici dizinde; depoya yazmaz)
 """
 import os, sys, re, json, copy, pathlib, tempfile, shutil
+import tek_dil as TD   # tek tasarım dili: sözleşme işareti yazmadan hemen önce (TEK-DIL.md §3 K3)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kur_vaka as V
 import kur_ortak as O
@@ -268,7 +269,7 @@ def uret(hedef=None, kaynak=None, veri=VERI, kok=_OLCUM_KOK, sessiz=False):
     hedef = pathlib.Path(hedef or HEDEF)
     kaynak = pathlib.Path(kaynak or DEPO)
     vakalar = veri_oku(veri, kok)
-    doc = sayfa_html(vakalar)
+    doc = TD.uygula(sayfa_html(vakalar), CIKTI.as_posix())
     n_cip = kapilar(doc)
     sm = (kaynak / "sitemap.xml").read_text(encoding="utf-8")
     xml = C.sitemap_yaz(sm, [(URL, O.sayfa_tarihi(CIKTI.as_posix(), doc).isoformat(), "monthly", "0.6")])

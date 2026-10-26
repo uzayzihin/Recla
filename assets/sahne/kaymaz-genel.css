@@ -21,7 +21,7 @@ html.kzg main.m-ana { padding: 0 !important; }
 .kzg-serit::-webkit-scrollbar { display: none; }
 .kzg-cip { all: unset; box-sizing: border-box; flex: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px;
   border: 1px solid rgba(150,170,210,.18); border-radius: 999px; background: rgba(10,14,26,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  font-size: 13px; color: rgba(226,232,244,.86); white-space: nowrap; position: relative; }
+  font-size: 13px; color: rgba(226,232,244,.66); white-space: nowrap; position: relative; }   /* landing çipi .sb-durum ile aynı: --rd-metin-2 */
 .kzg-cip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
 .kzg-cip:focus-visible { outline: 2px solid #5c9eff; outline-offset: 2px; }
 :root:root:root:root:root:root:root:root .kzg-tus { justify-self: end; margin: 0; }

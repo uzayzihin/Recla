@@ -89,8 +89,9 @@ a{color:inherit}
 </style>
 <script>(function(){if(/[?&]gom=1/.test(location.search)){document.documentElement.classList.add("gom");if(/[?&]kip=serit/.test(location.search))document.documentElement.classList.add("serit");var b=document.createElement("base");b.target="_top";document.head.appendChild(b);}})();</script>
 <style>/* gömme kipi (site sayfalarında iframe): yalnız sahne + sayaçlar; bağlar üst pencerede açılır */html.gom,html.gom body{background:#04060c}html.gom .sb-oku,html.gom .sb-marka,html.gom .sb-ipucu,html.gom .sb-tekrar-s,html.gom .sb-cubuk{display:none!important}html.gom .sb-sahne{height:100vh;min-height:0}@media (max-width:640px){html.gom #sb-alt,html.gom #sb-bag{display:none!important}html.gom #sb-sayi{font-size:44px!important;line-height:1!important}html.gom .sb-hud{padding:14px!important}html.gom .sb-satirlar{font-size:12px!important;line-height:1.35!important}html.gom .sb-durum{font-size:12px!important}}html.gom .sb-kart{top:auto!important;bottom:10px!important;left:10px!important;right:10px!important;width:auto!important;max-height:52%!important;overflow:auto!important;padding:12px 14px!important;font-size:13px!important}html.gom .sb-kart h2{font-size:17px!important}/* rol kipi (log sayfası): genel sayaçlar gizli, beyin + o robotun kartı */html.gom.rol .sb-satirlar,html.gom.rol .sb-bas{display:none!important}/* ön kare: ilk canlı kare çizilene dek iframe saydam, üst sayfadaki gerçek sahne karesi görünür */html.gom:not(.cizildi),html.gom:not(.cizildi) body,html.gom:not(.cizildi) .sb-sahne{background:transparent!important}html.gom:not(.cizildi) #sb-tuval{opacity:0}html.gom .sb-kart{background:rgba(10,12,20,.96)!important}html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-alt-blok,html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-satirlar,html.gom .sb-sahne:has(.sb-kart:not([hidden])) .sb-bas{visibility:hidden!important}html.gom .sb-durum{white-space:normal!important;max-width:100%!important}/* şerit kipi (ana sayfa mobil hero): yalnız durum (üst) + sayı·birim (alt, tek satır); beyin ortada */@media (max-width:640px){html.gom.serit .sb-alt-blok,html.gom.serit #sb-alt,html.gom.serit #sb-bag,html.gom.serit .sb-bas h1{display:none!important}html.gom.serit .sb-bas{position:absolute!important;left:14px;bottom:10px;display:flex!important;align-items:baseline;gap:6px;margin:0!important}html.gom.serit #sb-sayi{font-size:22px!important;line-height:1!important}html.gom.serit #sb-birim{font-size:12px!important}}html.gom.rol .sb-kart{max-height:46%!important;background:rgba(10,12,20,.94)!important}html.gom.rol #sb-kart-kosu-son{display:none!important}</style>
-</head>
+<link rel="stylesheet" href="/assets/recla-dil.css"><script>try{if(self!==top||/[?&]gom=1/.test(location.search))document.documentElement.classList.add("rd-gomulu")}catch(e){document.documentElement.classList.add("rd-gomulu")}</script><style>/* tek dil: landing menüsü (sağ üst) için yer; gömülü sahnede (?gom=1 · çerçeve içi) menü yok */html.rd-gomulu .rd-menu-d,html.rd-gomulu .rd-menu{display:none!important}html:not(.rd-gomulu) .sb-ust{padding-right:48px}@media (min-width:992px){html:not(.rd-gomulu) .sb-ust{padding-right:32px}}</style></head>
 <body>
+<button type="button" class="rd-menu-d" aria-label="Menü" aria-expanded="false" aria-controls="rd-menu"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button><nav class="rd-menu" id="rd-menu" hidden aria-label="Menü" tabindex="-1"><h2>Recla</h2><ul class="lp-git"><li><a href="/teshis">Ücretsiz teşhisi başlat</a></li><li><a href="/app">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots">Robotlar</a></li><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim">İletişim</a></li><li><a href="/yatirimci">Recla'ya yatırım</a></li><li><a href="/geo">GEO robotu</a></li></ul></nav>
 <main>
 <section class="sb-sahne" aria-label="Recla Beyni">
   <canvas id="sb-tuval" tabindex="0" aria-label="Recla Beyni: robotların son 7 gündeki hareketleri, nokta bulutu. Robot listesi aşağıda."></canvas>
@@ -98,7 +99,7 @@ a{color:inherit}
   <div class="sb-hud" id="sb-hud">
     <div>
       <div class="sb-ust">
-        <a class="sb-marka" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Recla</span></a>
+        <a class="sb-marka" href="/" aria-label="Recla"><img src="/icon.svg" alt="" width="28" height="28"></a>
         <span class="sb-durum" id="sb-durum" data-hal="yukleniyor" role="status"><i></i><span id="sb-durum-y">kayıtlar okunuyor…</span></span>
       </div>
       <div class="sb-bas">
@@ -143,5 +144,6 @@ a{color:inherit}
 </section>
 </main>
 <script src="/assets/sahne-beyin/sahne.js" defer></script>
+<script src="/assets/recla-dil.js" defer></script>
 </body>
 </html>

@@ -46,7 +46,7 @@
    Tek dil: ilk ekran öteki iç sayfalarla aynı kalıp (kaymaz-genel.css · etiket, başlık, özet, adım şeridi, tuş); arkada Recla Fabrikası;
    işler landing panelinde (katman) kayar, iş ayrıntısı aynı renkte çekmecede. Sayfa gövdesi kaymaz.
    İç bilgi yok: kimlik, tür kodu, evre/sıra, Recla'daki eksikler, kadro gösterilmez. Veri: /assets/sahne-fabrika/hat.json · fabrika-kart.json */
-.rv{--rv-yazi:#f4efe6;--rv-soluk:#a8a297;--rv-cizgi:rgba(244,239,230,.14);--rv-mavi:#5c9eff;--rv-panel:#0d0d0c}
+.rv{--rv-yazi:var(--rd-metin,#f2f4f8);--rv-soluk:var(--rd-metin-2,rgba(226,232,244,.66));--rv-cizgi:var(--rd-cizgi,rgba(150,170,210,.18));--rv-mavi:var(--rd-mavi,#5c9eff);--rv-panel:var(--rd-yuzey,#0e1220)}
 html.kzg-vitrin main > :is(.m-hk-bolum, .r-guncel, .aciklama){display:none}
 .rv-ust{display:grid;gap:8px}
 .rv-ust .rv-etiket{display:block;font-size:13px;font-weight:600;line-height:1.35;letter-spacing:.08em;text-transform:uppercase;color:rgba(226,232,244,.66)}
@@ -79,7 +79,7 @@ html.m-kok main .rv-adimlar a{color:rgba(226,232,244,.86);text-decoration:none}
 .rv-ad{min-width:0}
 .rv-portre{flex:none;display:block;width:68px;height:68px;border-radius:6px;background:#04060c}
 .rv-portre-buyuk{display:block;width:160px;height:160px;border-radius:10px;background:#04060c;margin:0 0 14px}
-.rv-is:hover{border-color:rgba(244,239,230,.32)}
+.rv-is:hover{border-color:var(--rv-soluk)}
 .rv-is[aria-current="true"]{border-color:var(--rv-yazi);box-shadow:0 0 0 1px var(--rv-yazi)}
 .rv-is:focus-visible{outline:2px solid var(--rv-mavi);outline-offset:2px}
 .rv-daha{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;border:1px dashed var(--rv-cizgi);border-radius:14px;font-size:14px;color:var(--rv-soluk)}
@@ -103,7 +103,7 @@ html.m-kok main .rv-adimlar a{color:rgba(226,232,244,.86);text-decoration:none}
 /* çekmece: katmanla aynı renk; mobilde katmanın üstünde tam ekran, masaüstünde listenin yanında */
 .rv-cekmece{position:fixed;inset:0;z-index:75;background:var(--rv-panel);color:var(--rv-yazi);overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 68px) 16px 32px;display:none}
 .rv-cekmece.acik{display:block}
-.rv-cekmece-kapat{all:unset;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:5px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;color:#f4efe6;z-index:76}
+.rv-cekmece-kapat{all:unset;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:5px;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;color:var(--rd-metin,#f2f4f8);z-index:76}
 .rv-cekmece .rv-etiket{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--rv-soluk)}
 :root:root:root:root:root:root:root:root:root .rv-cekmece h2{margin:6px 0 4px;font:700 28px/1.1 var(--r-font);color:var(--rv-yazi);text-shadow:none}
 .rv-alan{display:grid;gap:4px;border-top:1px solid var(--rv-cizgi);padding:10px 0}

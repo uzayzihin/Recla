@@ -6,6 +6,7 @@
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { yerlesimHesap, kameraUydur, paylar, fovSec } from './cekirdek.js';
+import { paletYap, css } from './palet.js';
 
 const T0 = performance.now();
 const IZ = { modul: Math.round(T0) };
@@ -31,12 +32,8 @@ const DURUM_TR = { VAR: 'kurulu', YARIM: 'yarım', YOK: 'yok', 'ölçülmedi': '
 const YUR_TR = { bekliyor: 'bekliyor', kosuyor: 'koşuyor', 'elle-1': 'elle bir kez yapıldı', denetlendi: 'denetlendi', kapida: 'kapıda', kapali: 'kapandı' };
 const KAMPUS_TR = { SM: 'Strategic Marketing', AA: 'AI Automation' };
 
-// Renkler: zemin koyu sıcak; yeşil #34C759 = Recla "kurulu" (logo pili ile aynı anlam); amber = yarım; yok = sönük.
-const R = {
-  zemin: 0x0d0d0c, sis: 0x0d0d0c, doseme: 0x161614, salon: 0x1d1c1a, duvar: 0x2b2a27, kiris: 0x34332f,
-  govde: 0xcfc9bb, govdeYok: 0x45433f, yesil: 0x34c759, amber: 0xf0a43a, sonuk: 0x1a1918,
-  hat: 0x3a3833, kablo: 0x6b5f52, para: 0xc85a3a, nabiz: 0xfff1d6, hata: 0xff5a4e,
-};
+// Renkler tek tasarım dilinden (palet.js): zemin soğuk koyu; yeşil = kurulu; amber = yarım; yok = sönük; vurgu = MONEY IN; kırmızı = hata/ret.
+const R = paletYap();
 
 async function jsonAl(yollar, canli = true) {
   for (const y of yollar) {
@@ -65,7 +62,7 @@ const sahne = new THREE.Scene();
 sahne.background = new THREE.Color(R.zemin);
 sahne.fog = new THREE.Fog(R.sis, 120, 420);
 const kamera = new THREE.PerspectiveCamera(fovSec(innerWidth, innerHeight), innerWidth / innerHeight, 0.5, 900);
-sahne.add(new THREE.HemisphereLight(0xfff3e0, 0x1a1712, 1.6));
+sahne.add(new THREE.HemisphereLight(R.gok, R.yer, 1.6));
 const gunes = new THREE.DirectionalLight(0xffffff, 1.4);
 gunes.position.set(-60, 120, 80);
 sahne.add(gunes);
@@ -163,8 +160,8 @@ function kur(hat, logo) {
 
   // zemin: döşeme + ızgara
   const izgara = dokuYaz(256, 256, (g, w) => {
-    g.fillStyle = '#121211'; g.fillRect(0, 0, w, w);
-    g.strokeStyle = 'rgba(255,240,220,.07)'; g.lineWidth = 2;
+    g.fillStyle = css(R.cizim); g.fillRect(0, 0, w, w);
+    g.strokeStyle = css(R.metin, 0.07); g.lineWidth = 2;
     for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * w / 8, 0); g.lineTo(i * w / 8, w); g.stroke(); g.beginPath(); g.moveTo(0, i * w / 8); g.lineTo(w, i * w / 8); g.stroke(); }
   });
   izgara.wrapS = izgara.wrapT = THREE.RepeatWrapping;
@@ -178,7 +175,7 @@ function kur(hat, logo) {
     const B = D.bolge[kampus];
     const w = B.x1 - B.x0;
     const yazi = dokuYaz(1024, 128, (g, cw, ch) => {
-      g.fillStyle = 'rgba(255,244,228,.8)';
+      g.fillStyle = css(R.metin, 0.8);
       g.font = '700 84px -apple-system, "SF Pro Display", system-ui, sans-serif';
       g.textBaseline = 'middle'; g.textAlign = 'center';
       g.fillText(KAMPUS_TR[kampus].toUpperCase(), cw / 2, ch / 2, cw - 8);
@@ -215,7 +212,7 @@ function kur(hat, logo) {
     const oran = s.kalem.filter((k) => k.durum === 'VAR').length / s.kalem.length;
     s.oran = oran;
     koy(serit, i, s.cx, H - 0.1, s.cz, s.w * 0.86, 0.06, 0.22);
-    serit.setColorAt(i, C.set(0xfff4e0).multiplyScalar(0.08 + 0.92 * oran));
+    serit.setColorAt(i, C.set(R.metin).multiplyScalar(0.08 + 0.92 * oran));
   });
 
   // makineler: her tür kendi parçalarından; gövde rengi durumdan, lamba ışığı durumdan
@@ -299,8 +296,8 @@ function kur(hat, logo) {
   if (yuruyen.length) {
     const yh = ornek(new THREE.TorusGeometry(1.15, 0.06, 6, 40), DUZ, yuruyen.length);
     // halka rengi yürütme durumundan: koşuyor amber · elle bir kez beyaz · denetlendi yeşil · kapıda sıcak turuncu · kapandı sönük gri (kilitli)
-    const YR = { kosuyor: R.amber, 'elle-1': 0xfff1d6, denetlendi: R.yesil, kapida: R.para, kapali: 0x5a5852 };
-    yuruyen.forEach((k, i) => { koy(yh, i, k.x, 0.32, k.z, 1, 1, 1, 0, Math.PI / 2); yh.setColorAt(i, C.set(YR[k.yur] ?? 0xfff1d6)); });
+    const YR = { kosuyor: R.amber, 'elle-1': R.nabiz, denetlendi: R.yesil, kapida: R.para, kapali: R.kapali };
+    yuruyen.forEach((k, i) => { koy(yh, i, k.x, 0.32, k.z, 1, 1, 1, 0, Math.PI / 2); yh.setColorAt(i, C.set(YR[k.yur] ?? R.nabiz)); });
     yh.instanceColor.needsUpdate = true;
   }
 
@@ -310,7 +307,7 @@ function kur(hat, logo) {
     logoMesh = ornek(G.duzlem, new THREE.MeshBasicMaterial({ map: logo, transparent: true, alphaTest: 0.05, fog: true }), robotlar.length);
     robotlar.forEach((k, i) => {
       logoKonum.push({ x: k.x, y: 1.75, z: k.z });
-      logoMesh.setColorAt(i, C.set(k.durum === 'YOK' ? 0x5a5852 : 0xffffff));
+      logoMesh.setColorAt(i, C.set(k.durum === 'YOK' ? R.kapali : 0xffffff));
     });
   }
 
@@ -334,11 +331,11 @@ function kur(hat, logo) {
 
   // MONEY IN toplayıcı: gerçek ödeme olayı bağlı değil → ışık sönük (yalnız gerçek olayda yanar)
   const pz = D.para;
-  const kule = tek(new THREE.CylinderGeometry(3.2, 4.2, 5, 40, 1, false), LAMBERT, 0x24221f, pz.x, 2.5, pz.z - 2);
+  const kule = tek(new THREE.CylinderGeometry(3.2, 4.2, 5, 40, 1, false), LAMBERT, R.kule, pz.x, 2.5, pz.z - 2);
   tek(new THREE.TorusGeometry(3.3, 0.14, 12, 64), DUZ, new THREE.Color(R.para).multiplyScalar(0.35), pz.x, 5.05, pz.z - 2, Math.PI / 2);
   DUNYA.paraKule = kule;
   const paraYazi = dokuYaz(512, 96, (g, w, h) => {
-    g.fillStyle = 'rgba(232,140,110,.85)'; g.font = '700 64px -apple-system, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.fillStyle = css(R.para, 0.85); g.font = '700 64px -apple-system, system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center';
     g.fillText('MONEY IN', w / 2, h / 2);
   });
   const py = new THREE.Mesh(G.duzlem, new THREE.MeshBasicMaterial({ map: paraYazi, transparent: true, depthWrite: false }));
@@ -500,11 +497,11 @@ function sec(k) {
   if (secKablo) { sahne.remove(secKablo); secKablo.geometry.dispose(); secKablo = null; }
   if (k.kablo) {
     const pts = []; for (const e of k.kablo) for (let j = 1; j < e.length; j++) pts.push(e[j - 1], e[j]);
-    secKablo = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xfff1d6, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    secKablo = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: R.nabiz, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     sahne.add(secKablo);
   }
   koy(secimHalka, 0, k.x, 0.3, k.z, 1, 1, 1, 0, Math.PI / 2); secimHalka.instanceMatrix.needsUpdate = true;
-  secimHalka.setColorAt(0, C.set(k.durum === 'VAR' ? R.yesil : k.durum === 'YARIM' ? R.amber : 0x8a867d)); secimHalka.instanceColor.needsUpdate = true;
+  secimHalka.setColorAt(0, C.set(k.durum === 'VAR' ? R.yesil : k.durum === 'YARIM' ? R.amber : R.halka)); secimHalka.instanceColor.needsUpdate = true;
   const evreAd = (window.__evreAd || {})[k.kampus + k.evre];
   $('#kart-ad').textContent = k.ad || `${evreAd || KAMPUS_TR[k.kampus] + ' · ' + k.evre + '. aşama'} · ${TUR_TR[k.tur]}`;
   $('#kart-alt').textContent = `${k.id} · ${TUR_TR[k.tur]} · ${KAMPUS_TR[k.kampus]} · ${k.evre}. aşama${evreAd ? ' · ' + evreAd : ''}${k.kablo ? ' · öteki hatta ' + k.kablo.length + ' bağ' : ''}`;

@@ -32,7 +32,7 @@ html.kab-var :is(.kzg-ust, .kz-ust) :is(p, span, time, small, .kzg-ozet, .kz-oze
 .kab-arayuz { position: fixed; left: 0; right: 0; height: var(--kab-h); bottom: calc(var(--kab-alt) + env(safe-area-inset-bottom)); z-index: 3; pointer-events: none; }
 .kab-arayuz.kab-liste { position: relative; left: auto; right: auto; bottom: auto; height: 0; }
 .kab-liste-alt { position: absolute; left: 0; right: 0; bottom: 0; height: var(--kab-hud); }
-.kab-hud { position: absolute; left: 16px; right: 16px; bottom: 30px; display: grid; gap: 1px; font: 500 13px/1.35 Inter, system-ui, -apple-system, sans-serif; color: rgba(226,232,244,.66); letter-spacing: .01em; text-shadow: 0 0 8px #04060c; }
+.kab-hud { position: absolute; left: 16px; right: 16px; bottom: 30px; display: grid; gap: 1px; font: 500 13px/1.35 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: rgba(226,232,244,.66); letter-spacing: .01em; text-shadow: 0 0 8px #04060c; }
 .kab-hud > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 17px; }
 .kab-hud b { color: #f2f4f8; font-weight: 600; }
 /* sayı sözlüğü: "bu sayfanın kapsamı: …" (yalnız sahne alt küme gösteriyorsa; kab.js alanı 17 px kısaltır) */
@@ -52,7 +52,7 @@ html.kab-var :is(.kzg-ust, .kz-ust) :is(p, span, time, small, .kzg-ozet, .kz-oze
 .kab-ipucu.acik { opacity: 1; }
 .kab-ipucu i { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid rgba(242,244,248,.85); box-shadow: 0 0 14px rgba(92,158,255,.55); animation: kab-halka 2.4s ease-out infinite; }
 .kab-ipucu i + i { animation-delay: 1.2s; }
-.kab-ipucu span { position: absolute; left: 22px; top: -9px; white-space: nowrap; font: 600 12px/18px Inter, system-ui, -apple-system, sans-serif; color: #f2f4f8; padding: 0 8px; border-radius: 9px; background: rgba(10,14,26,.72); border: 1px solid rgba(150,170,210,.22); }
+.kab-ipucu span { position: absolute; left: 22px; top: -9px; white-space: nowrap; font: 600 12px/18px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: #f2f4f8; padding: 0 8px; border-radius: 9px; background: rgba(10,14,26,.72); border: 1px solid rgba(150,170,210,.22); }
 .kab-ipucu.sola span { left: auto; right: 22px; }
 @keyframes kab-halka { 0% { transform: scale(.55); opacity: .95; } 80%, 100% { transform: scale(1.9); opacity: 0; } }
 html.kz-acik .kab-arayuz:not(.kab-liste), html.kzg-acik .kab-arayuz:not(.kab-liste), html.kz-acik .kab-bant:not(.kab-liste), html.kzg-acik .kab-bant:not(.kab-liste) { visibility: hidden; }

@@ -1,0 +1,74 @@
+/* Recla tek dil · köprü: eski kalıpların kendi değişken adlarını ve sabit değerlerini sözleşme tokenlarına bağlar
+   (assets/recla-dil.css'ten sonra yüklenir; sayfa <html data-rd="koyu"> taşır). Eşleme tablosu: TEK-DIL.md §3. */
+
+html[data-rd] .m-yat-dugme, html[data-rd] .m-dugme.m-dugme-kil { background: var(--rd-metin) !important; color: var(--rd-zemin) !important; border: 1px solid var(--rd-metin) !important;
+  border-radius: var(--rd-r-tus) !important; min-height: var(--rd-dokun); padding: 0 16px; font: 600 15px var(--rd-font) !important; box-shadow: none !important; }
+@supports (corner-shape: squircle) { html[data-rd] .m-yat-dugme, html[data-rd] .m-dugme.m-dugme-kil { border-radius: 22px !important; corner-shape: squircle; } }
+html[data-rd] .r-alt-dip, html[data-rd] .r-alt button { border-color: var(--rd-cizgi) !important; }
+html[data-rd] .r-alt button { color: var(--rd-metin-2) !important; }
+
+:root:root:root:root:root[data-rd][data-theme] {
+  --bg: var(--rd-zemin) !important; --zemin: var(--rd-zemin) !important; --kagit: var(--rd-zemin) !important;
+  --surface: var(--rd-yuzey) !important; --kart: var(--rd-yuzey) !important;
+  --cip: var(--rd-cip-zemin) !important; --cip2: var(--rd-cip-zemin) !important; --gold-soft: var(--rd-cip-zemin) !important;
+  --ink: var(--rd-metin) !important; --murekkep: var(--rd-metin) !important;
+  --muted: var(--rd-metin-2) !important; --soluk: var(--rd-metin-2) !important;
+  --hairline: var(--rd-cizgi) !important; --hairline-2: var(--rd-cizgi) !important; --cizgi: var(--rd-cizgi) !important;
+  --gold: var(--rd-vurgu) !important; --gold-dark: var(--rd-vurgu) !important; --gold-metin: var(--rd-vurgu-metin) !important;
+  --vurgu: var(--rd-vurgu) !important; --vurgu-metin: var(--rd-vurgu-metin) !important;   /* küçük turuncu yazı AA tonunda; logo/nokta/zemin --rd-vurgu */ --green: var(--rd-yesil) !important;
+  --sans: var(--rd-font) !important; --serif: var(--rd-font) !important; --yazi: var(--rd-font) !important; --mono: var(--rd-mono) !important;
+  --golge-rgb: 0,0,0 !important;
+  --pb2-bar: rgba(4,6,12,.86) !important; --pb2-yuvarlak: var(--rd-cip-zemin) !important; --pb2-yuvarlak-kenar: var(--rd-cizgi) !important;
+  --pb2-cekmece: var(--rd-yuzey) !important; --pb2-hap: var(--rd-metin) !important; --pb2-hap-yazi: var(--rd-zemin) !important;
+  --pb2-kutu: var(--rd-yuzey) !important; --pb2-kutu-yaz: var(--rd-yuzey) !important; --pb2-hap2: var(--rd-cip-zemin) !important;
+  --pb2-kod: var(--rd-metin-2) !important; --pb2-kod-zemin: transparent !important; --pb2-secili: var(--rd-yuzey) !important;
+  --pb2-anahtar-acik: var(--rd-vurgu) !important;
+  --pill: var(--rd-metin) !important; --pill-yazi: var(--rd-zemin) !important; --iyi: var(--rd-yesil) !important;
+  color-scheme: dark;
+}
+html[data-rd][data-theme] body { background: var(--rd-zemin) !important; color: var(--rd-metin); }
+/* eski üst satır (iki yuvarlak ikon + yazılı logo) yerine sözleşmenin logo ve menüsü */
+html:root:root:root:root:root[data-rd] header.rc-legal__top { display: none !important; }
+html[data-rd] .rd-ust ~ main { padding-top: calc(env(safe-area-inset-top) + var(--rd-ust-h)); }
+/* birincil tuş: beyaz, iPhone köşesi (.rd-tus) · beyaz hap .pill · satın al .sa-hap · /isletme-test gönder tuşu da */
+html:root:root:root[data-rd] :is(a.cta, a.pb2-cta, a.tf-cagri, .pill.vurgu, .eylem .pill.vurgu, .alt-cubuk .pill.vurgu, .pill:not(.cerceve, .sec), a.sa-hap, form > button#btn[type=submit]) {
+  border-radius: var(--rd-r-tus) !important; background: var(--rd-metin) !important; color: var(--rd-zemin) !important; font: 600 15px var(--rd-font) !important;
+  min-height: var(--rd-dokun) !important; padding: 0 16px !important; box-shadow: none !important; }
+@supports (corner-shape: squircle) { html:root:root:root[data-rd] :is(a.cta, a.pb2-cta, a.tf-cagri, .pill.vurgu, .eylem .pill.vurgu, .alt-cubuk .pill.vurgu, .pill:not(.cerceve, .sec), a.sa-hap, form > button#btn[type=submit]) { border-radius: 22px !important; corner-shape: squircle; } }
+/* kartlar: tek kart (r16, ayraç kenarı, yüzey, gölgesiz) */
+html:root:root:root[data-rd] .tf :is(ol.tf-adim > li, .tf-posta, .tf-kutu, .tf-not) { background: var(--rd-yuzey) !important; border-color: var(--rd-cizgi) !important;
+  border-radius: var(--rd-r-kart) !important; box-shadow: none !important; }
+html:root:root:root[data-rd] .tf ul.tf-yol a { background: var(--rd-cip-zemin) !important; border-color: var(--rd-cizgi) !important; font: 600 15px var(--rd-font); }
+/* başlık: MONEY IN kalıbının h1'i (30 · 1280 40, kalıbın "düz zemin" kuralı) sözleşme ölçüsünde 28 · 44; kalıbın yazı ölçeği çarpanı korunur */
+html:root:root:root:root:root[data-rd][data-theme] body h1:not(.rd-kanca) { font-size: calc(var(--rd-h1) * var(--rc-olcek, 1)) !important; line-height: var(--rd-h1-satir) !important;
+  letter-spacing: var(--rd-h1-aralik) !important; }
+html:root:root:root[data-rd] .tf h1 { font: 700 var(--rd-h1)/var(--rd-h1-satir) var(--rd-font) !important; letter-spacing: var(--rd-h1-aralik) !important; }
+/* gömülü Recla Beyni kartı (huni): koyu kalır, yüzey ve metin sözleşmeden */
+html:root:root:root:root:root[data-rd] .bb { background: var(--rd-yuzey) !important; color: var(--rd-metin) !important; border-radius: var(--rd-r-kart) !important; }
+html:root:root:root:root:root[data-rd] .bb-alt { border-top-color: var(--rd-cizgi) !important; color: var(--rd-metin-2) !important; }
+html:root:root:root:root:root[data-rd] .bb-alt a, html:root:root:root:root:root[data-rd] .bb-alt button { color: var(--rd-metin) !important; border-color: var(--rd-cizgi) !important; }
+html:root:root:root:root:root[data-rd] .alt-bilgi { border-top-color: var(--rd-cizgi) !important; color: var(--rd-metin-2) !important; }
+/* menü paneli bağlantı ölçüsü eski kalıbın genel bağlantı kuralına yenilmez */
+html:root:root:root:root:root[data-rd] .rd-menu .lp-git a { font: 600 17px var(--rd-font) !important; color: var(--rd-metin) !important; }
+/* logo yeri landing ile aynı (eski kalıbın genel bağlantı ölçüsü ve kayması uygulanmaz) */
+html:root:root:root:root:root[data-rd] .rd-logo { width: 28px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; justify-content: flex-start !important; }
+/* okuma sütunu landing gibi sola dayalı (kenar 16 · 1280: 40), ortalı sütun yok; sütun genişliği sayfanın kendi ana kutusundan */
+html:root:root:root:root:root[data-rd][data-theme] body { padding-left: var(--rd-kenar) !important; padding-right: var(--rd-kenar) !important; max-width: none !important;
+  margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box; }
+html:root:root:root:root:root[data-rd][data-theme] body > :is(main, footer) { margin-left: 0 !important; margin-right: auto !important; padding-left: 0 !important; padding-right: 0 !important; }
+html:root:root:root:root:root[data-rd][data-theme] body > main.tf { max-width: 680px !important; }
+html:root:root:root:root:root[data-rd] .rd-menu > * { max-width: 680px !important; margin-left: auto !important; margin-right: auto !important; }
+html:root:root:root:root:root[data-rd] .rd-menu .lp-git { padding: 0 !important; list-style: none !important; }
+html:root:root:root:root:root[data-rd] .rd-menu .lp-git li { margin: 0 !important; padding: 0 !important; }
+html:root:root:root:root:root[data-rd] .rd-menu .lp-git a { min-height: 52px !important; margin: 0 !important; padding: 0 !important; display: flex !important; text-decoration: none !important; border-bottom: 1px solid var(--rd-cizgi) !important; }
+html:root:root:root:root:root[data-rd] #rd-menu#rd-menu > h2:first-child { font: 700 28px/1.1 var(--rd-font) !important; letter-spacing: -.01em !important; margin: 0 auto !important; }
+/* MONEY IN kalıbının öteki yüzeyleri (huni · satın al · randevu · vaka): eski ortak çubuk ("Recla MONEY IN engine" + iki yuvarlak düğme)
+   yerine sözleşmenin logosu ve menüsü; çubuk gizlenir, silinmez (menü ve çekmece betikleri onu arar) */
+html:root:root:root:root:root[data-rd] header:is(.ust, .ust-menu, .pb2-ek, .pb2-yer):not(.rd-ust) { display: none !important; }
+/* gömülü Recla Beyni kartı geniş ekranda sütundan taşar ama ortalanmaz: soldan aynı kenarda başlar */
+@media (min-width: 992px) {
+  html:root:root:root:root:root[data-rd][data-theme] .bb { margin-left: 0 !important; margin-right: 0 !important; max-width: none !important;
+    width: min(1160px, calc(100vw - 2 * var(--rd-kenar) - 16px)) !important; }
+}
+/* rengi yazılmamış bağlantı (tarayıcı mavisi #0000ee · koyu temada #9e9eff) → birincil metin */
+:where(html[data-rd][data-theme]) :where(a) { color: var(--rd-metin); }   /* özgüllük 0: sayfanın kendi bağlantı kuralı (sekme, hap) üstte kalır */
