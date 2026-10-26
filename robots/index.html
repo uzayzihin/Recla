@@ -233,7 +233,7 @@ html.m-kok main .rv-adimlar a{color:rgba(226,232,244,.86);text-decoration:none}
   }
   function cekmeceKapat() { var ck = d.getElementById("rv-cekmece"); ck.classList.remove("acik"); ck.removeAttribute("role"); ck.removeAttribute("aria-modal"); ck.removeAttribute("aria-label");
     d.getElementById("rv-kapat").hidden = true; var x = kat.dataset.kip === "atlas" ? d.getElementById("rv-a-govde") : kartBul(sec); if (x && !kat.hidden) x.focus(); }
-  var PA = null, AT = null, BANT = 256, KAZI = d.createElement("canvas"), istendi = 0,
+  var PA = null, AT = null, BANT = 192, KAZI = d.createElement("canvas"), istendi = 0,
       DS = ["VAR", "YARIM", "YOK", "ölçülmedi"], DURUM_AD = { VAR: "kurulu", YARIM: "yarım", YOK: "yok", "ölçülmedi": "ölçülmedi" };   /* durum adları /sahne/fabrika'nın sözü */
   function bul(id) { return TUM[NO[id]]; }
   function arsivde(r) { return NO[k(r, "id")] >= H.kalem.length; }
@@ -284,7 +284,7 @@ html.m-kok main .rv-adimlar a{color:rgba(226,232,244,.86);text-decoration:none}
     var eksik = [], t0 = performance.now();
     for (n = Math.max(0, ilk - on); n <= Math.min(son, sn + on); n++) if (!AT.bant[n]) eksik.push(n);
     eksik.sort(function (a, b) { return Math.min(Math.abs(a - ilk), Math.abs(a - sn)) - Math.min(Math.abs(b - ilk), Math.abs(b - sn)); });
-    while (eksik.length && performance.now() - t0 < 6) bantCiz(eksik.shift());
+    while (eksik.length && performance.now() - t0 < 3) bantCiz(eksik.shift());
     Object.keys(AT.bant).forEach(function (s) { var m = +s; if (m < ilk - on || m > sn + on) { var cv = AT.bant[m]; delete AT.bant[m]; cv.remove(); if (AT.havuz.length < 3) AT.havuz.push(cv); else cv.width = cv.height = 0; } });
     if (eksik.length) iste();
   }
