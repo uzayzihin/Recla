@@ -10,6 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { WF_DIR as DIR, oku, kodKos, ifadeCoz, pgArgumanlar, sqlImza } from './n8n-taklit.mjs';
+// ret kodu: respondToWebhook v1 options.responseCode altında okur; eski üst düzey alan geriye uyum için
+const rk = (n) => n?.parameters?.options?.responseCode ?? n?.parameters?.responseCode;
 
 const dosyalar = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
 // Emekli akışlar (n8n-workflows/_eski/): canlıya import edilmez, ama bütünlük ve sır taramasından çıkmaz
@@ -261,7 +263,7 @@ test('mail-bounce.json: yapı — Raw Body, iki kapı + Vault, her olay events\'
   assert.deepEqual(dal('Suppress edilecek mi?'), ['email_suppressions upsert', 'Respond: kaydedildi']);
   assert.deepEqual(dal('email_suppressions upsert'), ['En son mesajı bounced işaretle']);
   assert.deepEqual(dal('En son mesajı bounced işaretle'), ['Respond OK']);
-  assert.equal(by['Respond: reddedildi'].parameters.responseCode, '={{ $json.code || 401 }}');
+  assert.equal(rk(by['Respond: reddedildi']), '={{ $json.code || 401 }}');
   // Kapılar: sır adı yalnız Kapı 2'de; kapalı arıza; dış modül yok
   const k1 = by[KAPI1].parameters.jsCode; const k2 = by['Kapı 2: imza doğrula'].parameters.jsCode;
   assert.ok(!k1.includes('$env'), 'Kapı 1 sır okumaz');
@@ -565,7 +567,7 @@ test('mail-bounce.json: IF kapıları — imzasız/bozuk istek AKIŞ düzeyinde 
     const KAPI1_RED = ['missing_signature_headers', 'invalid_timestamp', 'stale_timestamp', 'raw_body_missing', 'raw_body_unreadable'];
     const beklenenIf = KAPI1_RED.includes(reason) ? 'Başlıklar tamam mı?' : 'İmza geçerli mi?';
     assert.equal(r.duran, beklenenIf, `${ad}: yanlış kapıda durdu`);
-    assert.equal(ifadeCoz(reddet.parameters.responseCode, { $json: r.json }, reddet.name), code, `${ad}: HTTP kodu`);
+    assert.equal(ifadeCoz(rk(reddet), { $json: r.json }, reddet.name), code, `${ad}: HTTP kodu`);
     say++;
   }
   assert.equal(say, 18);
@@ -869,7 +871,7 @@ function kimlikKusurlari(f, d, b = KIMLIKLI[f]) {
   if (JSON.stringify(once) !== JSON.stringify(izinli)) k.push(`${f}: Kapı geçilmeden ulaşılan düğümler ${JSON.stringify(once)}`);
   const kalan = JSON.stringify(d.nodes.filter((n) => n.name !== b.kapi));
   if (kalan.includes(`$('${b.webhook}')`) || kalan.includes(`$(\\"${b.webhook}\\")`)) k.push(`${f}: Kapı'dan sonra webhook gövdesi yeniden okunuyor (doğrulanmamış alan)`);
-  if (by['Respond: reddedildi']?.parameters.responseCode !== '={{ $json.code || 401 }}') k.push(`${f}: Respond: reddedildi Kapı'nın kodunu dönmüyor`);
+  if (rk(by['Respond: reddedildi']) !== '={{ $json.code || 401 }}') k.push(`${f}: Respond: reddedildi Kapı'nın kodunu dönmüyor`);
   return k.concat(pgKusurlari(f, d));
 }
 function igKusurlari(d) {
@@ -896,7 +898,7 @@ function igKusurlari(d) {
   const yorumsuz = (n) => JSON.stringify(n.type === 'n8n-nodes-base.code'
     ? n.parameters.jsCode.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n') : n.parameters);
   if (d.nodes.some((n) => yorumsuz(n).includes('$env'))) k.push(`${f}: bir düğüm $env okuyor (bu n8n'de kapalı)`);
-  if (by['Respond: reddedildi']?.parameters.responseCode !== '={{ $json.code || 401 }}') k.push(`${f}: Respond: reddedildi Kapı'nın kodunu dönmüyor`);
+  if (rk(by['Respond: reddedildi']) !== '={{ $json.code || 401 }}') k.push(`${f}: Respond: reddedildi Kapı'nın kodunu dönmüyor`);
   return k.concat(pgKusurlari(f, d));
 }
 
@@ -977,7 +979,7 @@ test('lead-search.json: Kapı — başlık, owner_id, segment, ülke, limit (eş
     const r = await kapi(h, b);
     assert.deepEqual({ ok: r.ok, reason: r.reason, code: r.code }, { ok: false, reason, code }, ad);
     assert.equal(ifHedef(d, 'Geçerli mi?', { $json: r }), 'Respond: reddedildi', ad);
-    assert.equal(ifadeCoz(by['Respond: reddedildi'].parameters.responseCode, { $json: r }), code, ad);
+    assert.equal(ifadeCoz(rk(by['Respond: reddedildi']), { $json: r }), code, ad);
     assert.ok(!JSON.stringify(r).includes('gizli'), `${ad}: anahtar değeri çıktıda`);
   }
   // ── eşleşenler ──
@@ -1213,7 +1215,7 @@ test('ig-inbound.json: Meta X-Hub-Signature-256 kapısı — Node crypto oracle,
     assert.equal(r.hedef, 'Respond: reddedildi', `${ad}: ${r.hedef}`);
     assert.deepEqual({ ok: r.json.ok, reason: r.json.reason, code: r.json.code }, { ok: false, reason, code }, ad);
     assert.equal(r.vaultCagrildi, vaultBeklenen, `${ad}: Vault (DB) çağrısı`);
-    assert.equal(ifadeCoz(by['Respond: reddedildi'].parameters.responseCode, { $json: r.json }), code, ad);
+    assert.equal(ifadeCoz(rk(by['Respond: reddedildi']), { $json: r.json }), code, ad);
     assert.equal(r.json.body, undefined, `${ad}: gövde geçmemeli`);
   }
 });
@@ -1230,7 +1232,7 @@ test('ig-inbound.json: GET doğrulaması Vault\'tan — mod + jeton parametre, c
     { $: (ad) => { assert.equal(ad, IG_GET); return { item: { json: { query: q } } }; } }, 'challenge'), '1158201444');
   // IF "Token dogru mu?" değişmedi: verify_ok (SQL boolean) — true/yanlış dalı
   assert.deepEqual(dallar(d, 'Token dogru mu?'), [['Respond: hub.challenge'], ['Respond: dogrulama basarisiz']]);
-  assert.equal(by['Respond: dogrulama basarisiz'].parameters.responseCode, 403);
+  assert.equal(rk(by['Respond: dogrulama basarisiz']), 403);
   assert.ok(!('requires_env' in d.meta)); assert.deepEqual(d.meta.requires_vault, ['meta_app_secret', 'meta_webhook_verify_token']);
   assert.ok(d.meta.requires_sql.includes('0079'));
   assert.ok(!d.meta.arastirilmadi.some((x) => /x-hub-signature/i.test(x)), 'imza artık araştırılmamış kalem değil');

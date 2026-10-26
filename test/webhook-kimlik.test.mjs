@@ -13,6 +13,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { WF_DIR, oku, kodKos, ifadeCoz, pgArgumanlar, sqlImza } from './n8n-taklit.mjs';
+// ret kodu: respondToWebhook v1 options.responseCode altında okur; eski üst düzey alan geriye uyum için
+const rk = (n) => n?.parameters?.options?.responseCode ?? n?.parameters?.responseCode;
 
 const MIG = path.join(WF_DIR, '..', 'supabase', 'migrations', '0110_webhook_kimlik.sql');
 const byAd = (d) => Object.fromEntries(d.nodes.map((n) => [n.name, n]));
@@ -61,7 +63,7 @@ function elKusurlari(d) {
   const kotasiz = kapiOncesi(d, EL_WH, EL_KIF);
   if (kotasiz.has('Hunter.io domain-search')) k.push('Hunter kota kapısı geçilmeden çağrılıyor');
   if (JSON.stringify(dallar(d, EL_KIF)) !== JSON.stringify([['Hunter.io domain-search'], ['Respond: istek sınırı (429)']])) k.push(`Kota var mı? dalları ${JSON.stringify(dallar(d, EL_KIF))}`);
-  if (by['Respond: istek sınırı (429)']?.parameters.responseCode !== 429) k.push('sınır cevabı 429 değil');
+  if (rk(by['Respond: istek sınırı (429)']) !== 429) k.push('sınır cevabı 429 değil');
   if (!/from enrich_hunter_kota_al\(\$1::uuid, \$2::uuid, \$3::text\) k;$/.test(by[EL_KOTA]?.parameters.query || '')) k.push('kota sorgusu 0110 fonksiyonunu bağlı parametreyle çağırmıyor');
   if (/\{\{/.test(by[EL_KOTA]?.parameters.query || '')) k.push('kota sorgusunda {{ }}');
   if (by['Hunter.io domain-search']?.parameters.queryParameters.parameters.find((p) => p.name === 'domain')?.value !== '={{ $json.hunter_domain }}') k.push('Hunter alan adı kota satırından okunmuyor');
@@ -107,7 +109,7 @@ test('enrich-lead: Kapı — başlıksız / boş başlık / başka başlık 401,
     const r = await kapi(h, b);
     assert.deepEqual({ ok: r.ok, reason: r.reason, code: r.code }, { ok: false, reason, code }, ad);
     assert.equal(ifDal(d, 'Geçerli mi?', { $json: r }), 'Respond: reddedildi', ad);
-    assert.equal(ifadeCoz(by['Respond: reddedildi'].parameters.responseCode, { $json: r }), code, ad);
+    assert.equal(ifadeCoz(rk(by['Respond: reddedildi']), { $json: r }), code, ad);
     assert.ok(!JSON.stringify(r).includes('gizli'), `${ad}: anahtar çıktıda`);
   }
   const ok = await kapi(H, { lead_id: ` ${UUID_L} `, owner_id: UUID_O, fazla: 'x' });
@@ -252,7 +254,7 @@ test('resend-inbound: imzasız / eski / yanlış sırla / değişmiş gövde RET
   for (const [ad, [item, vs, reason, code, duran]] of Object.entries(RED)) {
     const r = await miKos(item, vs);
     assert.equal(r.son, 'Respond: reddedildi', `${ad}: ${r.son}`);
-    assert.equal(r.json.reason, reason, ad); assert.equal(ifadeCoz(red.parameters.responseCode, { $json: r.json }), code, ad);
+    assert.equal(r.json.reason, reason, ad); assert.equal(ifadeCoz(rk(red), { $json: r.json }), code, ad);
     assert.equal(r.yol.at(-1), duran, `${ad}: yanlış kapıda durdu`);
     // yan etki: imza geçilmeden koşan tek DB düğümü Vault okuması (yalnız beklenen imza; yazma yok)
     assert.ok(r.yol.every((a) => a === SV_V || !YAN_ETKI.test(byAd(d)[a]?.type || '')), `${ad}: yan etkili düğüm koştu`);
@@ -330,7 +332,7 @@ test('cal-booking: imzasız / no-secret-provided / yanlış imza / değişmiş g
   for (const [ad, [h, bek, reason, code]] of Object.entries(RED)) {
     const { r, hedef } = await kos(h, govde, bek);
     assert.equal(hedef, 'Respond: reddedildi', ad); assert.equal(r.reason, reason, ad);
-    assert.equal(ifadeCoz(by['Respond: reddedildi'].parameters.responseCode, { $json: r }), code, ad);
+    assert.equal(ifadeCoz(rk(by['Respond: reddedildi']), { $json: r }), code, ad);
     assert.ok(!JSON.stringify(r).includes(sir), `${ad}: sır çıktıda`);
   }
   // tekrar kapısı canlıdaki (12 Eki) sürümden: aynı cal.uid + aynı tür ikinci kez yazılmaz
@@ -346,7 +348,7 @@ test('ig-inbound: Meta imza kapısı yerinde (26 Eki canlı = depo, bu PR dokunm
   const item = { json: { headers: {}, body: { object: 'instagram' } }, binary: { data: { data: Buffer.from('{}').toString('base64') } } };
   const k1 = (await kodKos(by['Kapı 1: imza başlığı + ham gövde'].parameters.jsCode, { $input: { first: () => item }, $json: item.json }))[0].json;
   assert.equal(k1.ok, false); assert.equal(ifDal(d, 'İmza başlığı var mı?', { $json: k1 }), 'Respond: reddedildi');
-  assert.equal(ifadeCoz(by['Respond: reddedildi'].parameters.responseCode, { $json: k1 }), 401);
+  assert.equal(ifadeCoz(rk(by['Respond: reddedildi']), { $json: k1 }), 401);
 });
 
 test('tools/n8n/webhook_kimlik_uygula.sh: prova varsayılan · uygula söz ister · sır basılmaz · pasif-onar-aktif · ret sınaması · geri alma', () => {
@@ -366,7 +368,8 @@ test('tools/n8n/webhook_kimlik_uygula.sh: prova varsayılan · uygula söz ister
 
 // Ret kodu (26 Eki canlı ölçümü): n8n respondToWebhook v1, `options` alanı olmayan düğümde `responseCode`'u yok
 // sayıp 200 döndürdü (cal-booking · ig-inbound imzasız POST → 200, ret dalı koştuğu hâlde); aynı ifadeyle
-// `options: {}` taşıyan enrich-lead 403 döndü. Kural: responseCode veren her Respond düğümü `options` taşır.
+// `options: {}` eklemek de yetmedi (13:40 canlı: yine 200); enrich-lead'in 403'ü n8n'in kendi Header Auth'undan geliyordu.
+// v1 düğümde yanıt kodu `options.responseCode` altında okunur. Kural: dış girişlerde responseCode üst düzeyde YOK.
 // Kapsam: dış sağlayıcının çağırdığı girişler. İç çağrılı akışlarda (teshis-formu → send-mail, mail-outbound) aynı
 // tuzak var ama 200 → 4xx dönüşü çağıran HTTP düğümünü hataya düşürüp bildirim zincirini kesebilir; ayrı ölçüm ister.
 const DIS_GIRIS = ['cal-booking.json', 'ig-inbound.json', 'mail-inbound.json'];
@@ -375,12 +378,12 @@ test('ret kodu: dış girişlerde responseCode veren her Respond düğümünde o
   for (const f of DIS_GIRIS) {
     const d = oku(f);
     for (const n of d.nodes || []) {
-      if (n.type === 'n8n-nodes-base.respondToWebhook' && n.parameters && 'responseCode' in n.parameters && !('options' in n.parameters)) eksik.push(`${f} · ${n.name}`);
+      if (n.type === 'n8n-nodes-base.respondToWebhook' && n.parameters && 'responseCode' in n.parameters) eksik.push(`${f} · ${n.name}`);
     }
   }
   assert.deepEqual(eksik, [], 'options alanı eksik: ' + eksik.join(', '));
 });
-test('ret kodu kırmızı örnek: options alanı olmayan ret düğümü yakalanır', () => {
-  const n = { type: 'n8n-nodes-base.respondToWebhook', parameters: { respondWith: 'json', responseCode: '={{ $json.code || 401 }}' } };
-  assert.equal('responseCode' in n.parameters && !('options' in n.parameters), true);
+test('ret kodu kırmızı örnek: üst düzey responseCode (options: {} olsa da) yakalanır', () => {
+  const n = { type: 'n8n-nodes-base.respondToWebhook', parameters: { respondWith: 'json', responseCode: '={{ $json.code || 401 }}', options: {} } };
+  assert.equal('responseCode' in n.parameters, true);
 });

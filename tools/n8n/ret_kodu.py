@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Ret kodu onarımı (26 Eki): n8n respondToWebhook v1 düğümünde `options` yoksa `responseCode` yok sayılıyor ve
-ret yanıtı 200 dönüyor. Canlı akışlarda yalnız EKSİK `options: {}` alanını ekler; başka hiçbir alana dokunmaz.
+"""Ret kodu onarımı (26 Eki): n8n respondToWebhook v1 yanıt kodunu `options.responseCode` altında okur; üst düzey
+`responseCode` yok sayılıp 200 dönüyordu (ilk deneme `options: {}` eklemek yetmedi, 13:40 canlı ölçüm). Canlı akışlarda
+yalnız üst düzey `responseCode`'u `options.responseCode`'a TAŞIR; başka hiçbir alana dokunmaz.
 
   prova (varsayılan): canlı akışı okur, eklenecek düğümleri yazar, canlıya yazmaz.
   --uygula: yedek (akış JSON'u; credential değeri akışta yoktur) → PUT → önceden aktifse yeniden aktive →
@@ -28,7 +29,7 @@ def api(yontem, yol, govde=None):
 
 def eksikler(akis):
     return [n["name"] for n in akis["nodes"]
-            if n["type"] == "n8n-nodes-base.respondToWebhook" and "options" not in n.get("parameters", {})]
+            if n["type"] == "n8n-nodes-base.respondToWebhook" and "responseCode" in n.get("parameters", {})]
 
 
 def ret_sinamasi(yol):
@@ -53,7 +54,7 @@ def main():
     for ad, wid, yol in AKISLAR:
         akis = api("GET", f"/api/v1/workflows/{wid}")
         ek = eksikler(akis)
-        print(f"== {ad} · {wid} · {'AKTİF' if akis.get('active') else 'PASİF'} · options eksik: {ek or 'yok'}")
+        print(f"== {ad} · {wid} · {'AKTİF' if akis.get('active') else 'PASİF'} · üst düzey responseCode: {ek or 'yok'}")
         if not ek:
             continue
         if not a.uygula:
@@ -64,7 +65,8 @@ def main():
             json.dump(akis, f, ensure_ascii=False, indent=2)
         for n in akis["nodes"]:
             if n["name"] in ek:
-                n["parameters"]["options"] = {}
+                p = n["parameters"]
+                p.setdefault("options", {})["responseCode"] = p.pop("responseCode")
         govde = {k: akis[k] for k in ("name", "nodes", "connections", "settings") if k in akis}
         govde["settings"] = {k: v for k, v in (govde.get("settings") or {}).items()
                              if k in ("executionOrder", "saveManualExecutions", "saveExecutionProgress",
@@ -75,7 +77,7 @@ def main():
         if aktifti and not api("GET", f"/api/v1/workflows/{wid}").get("active"):
             api("POST", f"/api/v1/workflows/{wid}/activate")
         son = api("GET", f"/api/v1/workflows/{wid}")
-        print(f"   yazıldı · aktif {son.get('active')} · options eksik: {eksikler(son) or 'yok'}")
+        print(f"   yazıldı · aktif {son.get('active')} · üst düzey responseCode: {eksikler(son) or 'yok'}")
         if aktifti and not son.get("active"):
             hata += 1
     for ad, wid, yol in AKISLAR:

@@ -226,9 +226,10 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseCode": "={{ $json.code || 401 }}",
         "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}",
-        "options": {}
+        "options": {
+          "responseCode": "={{ $json.code || 401 }}"
+        }
       },
       "id": "respond-red",
       "name": "Respond: reddedildi",
@@ -318,8 +319,9 @@
       "parameters": {
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok: false, error: 'verify token mismatch or meta_webhook_verify_token not in Vault' }) }}",
-        "options": {},
-        "responseCode": 403
+        "options": {
+          "responseCode": 403
+        }
       },
       "id": "respond-verify-fail",
       "name": "Respond: dogrulama basarisiz",
