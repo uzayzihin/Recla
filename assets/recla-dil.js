@@ -24,7 +24,7 @@
 
   var alindi = false;
   function al() {
-    if (alindi || !window.fetch || !window.DOMParser) return; alindi = true;
+    if (alindi || !window.fetch || !window.DOMParser || pan.hasAttribute("data-rd-yerel")) return; alindi = true;   /* data-rd-yerel: panel sayfanın kendi listesi (iş ortağı sayfası) */
     fetch("/", { credentials: "same-origin" }).then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); }).then(function (h) {
       var p = new DOMParser().parseFromString(h, "text/html").getElementById("lp-panel"); if (!p) return;
       p.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); });

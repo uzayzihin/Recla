@@ -23,6 +23,7 @@ K = pathlib.Path(__file__).resolve().parents[2]
 KUR = K / "tools" / "kur"
 sys.path.insert(0, str(KUR))
 E = html.escape
+import tek_dil
 from ipucu import IZ_NASIL_TR   # çipli sayfanın açıklama cümlesi (ipucu kapısı, kural 4): elle yazılmaz
 ALAN = "Strategic Marketing"   # Mentor'un 12 adımı Strategic Marketing başvuru metninden (KAYNAK-ESLEME D1); çip okunur adla (GİZLİLİK)
 CAGRI_HREF = "/#teshis-formu"
@@ -560,6 +561,9 @@ def main():
         n = len(kirmizi) + len(gizli)
         print("kırmızı %d/%d yakalandı" % (yakalanan, n))
         sys.exit(0 if yakalanan == n and not yesil else 1)
+    # tek tasarım dili (TEK-DIL.md K4): iş ortağı sayfası sözleşmenin dilini giyer (yazısız logo · koyu kip); K11 (iş ortağı sayfası
+    # Recla kabuğu taşımaz, tek eylem) yüzünden menüsüz; /mentor bu işin dışında · EN katmanı kabuğu da çevirsin diye katmandan önce
+    t2 = tek_dil.giydir(t2, eski_ust=re.compile(r'<header class="ust giris">.*?</header>', re.S), ek_css=tek_dil.KREM_CSS, menu=False)
     t1, t2 = katman("mentor/index.html", _ag(t1)), katman("zincir/cryptohighway/mentor/index.html", _ag(t2))
     sorun = kapilar("mentor", _ag(G1), STIL, izin) + kapilar("portal", _ag(G2), STIL, izin) + gizli_kapi("mentor", t1) + gizli_kapi("portal", t2)
     if sorun:

@@ -6140,7 +6140,7 @@ def yaz(slug, sayfalar, og):
     hedef.mkdir(parents=True, exist_ok=True)
     og_yol, og_yeni = og_bas(slug, og, og_veri)
     out = [(str(og_yol.relative_to(HEDEF)) + (" · yeniden basıldı" if og_yeni else " · kart aynı, dokunulmadı"), og_yol.stat().st_size)]
-    for a, doc in sayfalar.items():
+    for a, doc in tek_dil_giydir(sayfalar).items():
         p = hedef / ("%s.html" % a)
         p.write_text(doc, encoding="utf-8")
         out.append((str(p.relative_to(HEDEF)), len(doc.encode("utf-8"))))
@@ -6189,6 +6189,13 @@ def _fark_yeri(disk, taze):
     bas = max(0, n - 40)
     return "ilk fark bayt %d · disk %r · taze %r" % (n, disk[bas:n + 80].decode("utf-8", "replace"), taze[bas:n + 80].decode("utf-8", "replace"))
 
+def tek_dil_giydir(sayfalar):
+    """Tek tasarım dili (TEK-DIL.md K4): kapılardan geçmiş sayfalar sözleşmenin kabuğunu giyer (logo · menü · koyu kip). Metin, sayı,
+    bağlantı ve form aynı kalır; kapılar sayfanın kendi metnini ölçer, kabuk her sayfada aynı sabittir (tools/kur/tek_dil.py)."""
+    import tek_dil as _td
+    ust_ = re.compile(r'<header class="ust[^"]*">.*?</header>', re.S)
+    return {a: _td.giydir(d, eski_ust=ust_, ek_css=_td.KREM_CSS, ortak=True) for a, d in sayfalar.items()}
+
 def taze_basim(slug, an):
     """Dondurulmuş saatle taze basım: sayfalar, görsel baytları, kapı sonucu (dokunma hariç), en geç kaynak anı. Hiçbir şey yazmaz.
     Onarım 5: girdi kilidi ve okuma denetimi açık (uret içinde); kilitsiz kipte kurulmaz."""
@@ -6203,6 +6210,7 @@ def taze_basim(slug, an):
         except KapiKaldi as e:
             kh.append("taze basım bugünkü kapılardan geçmiyor (kapısız basılmış sayfa): %s" % str(e)[:300])
         en_gec = max(kayit_anlari(v))
+    sayfalar = tek_dil_giydir(sayfalar)
     return {"sayfalar": sayfalar, "og": og, "kapi": kh, "en_gec": en_gec}
 
 def cikti_kilidi_hatalari(slug, klasor=None, onbellek=None):

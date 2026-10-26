@@ -32,6 +32,7 @@ python3 tools/kur/kur_portal.py --sina           # kırmızı/yeşil (geçici di
 import os, sys, re, json, html, pathlib, tempfile, subprocess, importlib.util
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kur_ortak as O
+import tek_dil
 from kur_ortak import _OLCUM_KOK, DEPO, ust, kafa, css_kapisi, cip_kapisi, sayfa_ayikla
 
 HEDEF = pathlib.Path(os.environ.get("RECLA_HEDEF", DEPO))
@@ -492,7 +493,7 @@ def sayfa(v):
            '<meta property="og:title" content="%s"><meta property="og:description" content="%s">%s'
            '<style>:root{color-scheme:light dark}html,body{margin:0}img{max-width:100%%}[hidden]{display:none!important}</style>\n'
            % (ROBOTS, IMZA, url, attr(title), attr(desc), BAS_EK)
-           + kafa(esc(title), attr(desc), EK_CSS) + "</head>\n<body><main class=\"sayfa\">" + ust(None, menu=False) + "".join(govde)
+           + kafa(esc(title), attr(desc), EK_CSS) + "</head>\n<body><main class=\"sayfa\">" + tek_dil.YER + "".join(govde)
            + "</main>\n</body></html>\n")
     return doc
 
@@ -617,7 +618,9 @@ def hazirla(kartlar, secili=None, hedef=None, kok=_OLCUM_KOK, calisma_kok=None):
             continue
         doc, _ = sayfa_ayikla(sayfa(v), v["yol"])
         doc = _alici_geri(doc)   # DKS §AV (13 Eki): çalışma dosyasındaki "alıcı" (patronun müşterisi) → "müşteri"; kapılar son metni görür
-        plan.append((v, kapilar(v["yol"], doc, kay.ham, v["adlar"], v)))
+        # tek tasarım dili (TEK-DIL.md K4): kabuk (logo · menü · ana sayfanın bağlantı listesi) kapılardan SONRA giydirilir;
+        # kapılar portalın kendi metnini ölçer, kabuk her sayfada aynı sabittir
+        plan.append((v, tek_dil.giydir(kapilar(v["yol"], doc, kay.ham, v["adlar"], v), eski_ust=tek_dil.YER, ek_css=tek_dil.KREM_CSS, ortak=True)))
     yollar = [v["yol"] for v, _ in plan]
     if len(set(yollar)) != len(yollar):
         dur("iki kart aynı yola basıyor: %s" % yollar)

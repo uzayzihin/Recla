@@ -56,6 +56,7 @@ Taban kararı: landing'in soğuk koyu sahne dili (13 Eki "tüm site = sahne/beyi
 | `.rd-ust` · `.rd-logo` | logo yeri | yazısız `icon.svg` 28×28, kutu 28×44 @16,12 · 1280 @40,24; kayınca cam |
 | `.rd-menu-d` | tek menü düğmesi | ≡ 44×44, sağ 5 üst 12 · 1280 sağ 29 üst 24 |
 | `.rd-menu` | tek menü paneli | tam ekran `--rd-yuzey`, içerik landing `#lp-panel`'den (aynı köken), bağlantı 600 17 px h52 |
+| `.rd-menu[data-rd-yerel]` | iş ortağı sayfasının menü paneli | aynı panel; içerik sayfanın kendi listesi (portal kapıları: fiyat sözü 0, "siz" hitabı), landing paneli alınmaz |
 
 ## 3 · Eşleme (eski değer → token), küme küme
 
@@ -148,5 +149,6 @@ Taban kararı: landing'in soğuk koyu sahne dili (13 Eki "tüm site = sahne/beyi
 | ne | nerede | neden kaldı |
 |---|---|---|
 | `--kapi #ffd180` (onay kapısı noktası) · `#ff9f0a` (akış durdu) · `#9cc4ff` (kart bağlantısı) | landing | landing taban, bu turda yalnız menü paneli değişti |
-| `--rv-panel #0d0d0c` · `--rv-yazi` | `robots/index.html` | başka bir işte açık dosya |
 | koyu zemindeki vurgu yazısı `#c85a3a` kontrastı 4,0:1 (küçük yazıda 4,5 altı) | K3 bağlantıları | tek turuncu kararı; açık tonu ayrı token olarak istenirse eklenir |
+| ⚑ `/zincir/cryptohighway/mentor` menüsüz | K4 | K11 (iş ortağı sayfası Recla kabuğu taşımaz, tek eylem): dil ve yazısız logo var, menü düğmesi yok |
+| ⚑ `/sahne/cekirdek` HUD kenarı 1280'de 32 | K1s | sahne kompozisyonu değişmez kuralı; `--rd-kenar` 40 |
