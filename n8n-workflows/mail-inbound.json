@@ -130,7 +130,8 @@
       "parameters": {
         "respondWith": "json",
         "responseCode": "={{ $json.code || 401 }}",
-        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}"
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}",
+        "options": {}
       },
       "id": "respond-red",
       "name": "Respond: reddedildi",
@@ -246,7 +247,8 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, matched: true, action: $json.ret_turu === 'kanal' ? 'email_opt_out' : 'unsubscribed', ret_turu: $json.ret_turu, lead_status: $json.lead_status, lead_id: $('To header parse (alias+lead_id)').item.json.lead_id, email: $json.email, iys_queued: Number($json.iys_queue_rows || 0) > 0 }) }}"
+        "responseBody": "={{ JSON.stringify({ ok: true, matched: true, action: $json.ret_turu === 'kanal' ? 'email_opt_out' : 'unsubscribed', ret_turu: $json.ret_turu, lead_status: $json.lead_status, lead_id: $('To header parse (alias+lead_id)').item.json.lead_id, email: $json.email, iys_queued: Number($json.iys_queue_rows || 0) > 0 }) }}",
+        "options": {}
       },
       "id": "respond-unsub",
       "name": "Respond: unsubscribed",
@@ -332,7 +334,8 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, matched: true, action: 'reply', lead_id: $('To header parse (alias+lead_id)').item.json.lead_id }) }}"
+        "responseBody": "={{ JSON.stringify({ ok: true, matched: true, action: 'reply', lead_id: $('To header parse (alias+lead_id)').item.json.lead_id }) }}",
+        "options": {}
       },
       "id": "respond-matched",
       "name": "Respond: matched",
@@ -346,7 +349,8 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, matched: false, reason: 'To/Cc/Delivered-To icinde alias+lead_id bulunamadi; system_replies a kaydedildi' }) }}"
+        "responseBody": "={{ JSON.stringify({ ok: true, matched: false, reason: 'To/Cc/Delivered-To icinde alias+lead_id bulunamadi; system_replies a kaydedildi' }) }}",
+        "options": {}
       },
       "id": "respond-no-match",
       "name": "Respond: no match",

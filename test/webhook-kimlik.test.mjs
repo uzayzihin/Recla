@@ -363,3 +363,24 @@ test('tools/n8n/webhook_kimlik_uygula.sh: prova varsayılan · uygula söz ister
   assert.ok(py.indexOf("/deactivate") < py.lastIndexOf("/activate"), 'önce eski pasif, sonra yeni aktif');
   assert.match(py, /resend-inbound[\s\S]*PASİF/);
 });
+
+// Ret kodu (26 Eki canlı ölçümü): n8n respondToWebhook v1, `options` alanı olmayan düğümde `responseCode`'u yok
+// sayıp 200 döndürdü (cal-booking · ig-inbound imzasız POST → 200, ret dalı koştuğu hâlde); aynı ifadeyle
+// `options: {}` taşıyan enrich-lead 403 döndü. Kural: responseCode veren her Respond düğümü `options` taşır.
+// Kapsam: dış sağlayıcının çağırdığı girişler. İç çağrılı akışlarda (teshis-formu → send-mail, mail-outbound) aynı
+// tuzak var ama 200 → 4xx dönüşü çağıran HTTP düğümünü hataya düşürüp bildirim zincirini kesebilir; ayrı ölçüm ister.
+const DIS_GIRIS = ['cal-booking.json', 'ig-inbound.json', 'mail-inbound.json'];
+test('ret kodu: dış girişlerde responseCode veren her Respond düğümünde options alanı var (n8n v1 200 tuzağı)', () => {
+  const eksik = [];
+  for (const f of DIS_GIRIS) {
+    const d = oku(f);
+    for (const n of d.nodes || []) {
+      if (n.type === 'n8n-nodes-base.respondToWebhook' && n.parameters && 'responseCode' in n.parameters && !('options' in n.parameters)) eksik.push(`${f} · ${n.name}`);
+    }
+  }
+  assert.deepEqual(eksik, [], 'options alanı eksik: ' + eksik.join(', '));
+});
+test('ret kodu kırmızı örnek: options alanı olmayan ret düğümü yakalanır', () => {
+  const n = { type: 'n8n-nodes-base.respondToWebhook', parameters: { respondWith: 'json', responseCode: '={{ $json.code || 401 }}' } };
+  assert.equal('responseCode' in n.parameters && !('options' in n.parameters), true);
+});
