@@ -14,6 +14,11 @@ AKISLAR = [  # (ad, canlı kimlik, ret sınaması yolu ya da None)
     ("cal-booking", "JiyjlAC5YflU8jAm", "/webhook/cal-booking"),
     ("ig-inbound", "OAHEbl4E297SBpuo", "/webhook/ig-inbound"),
     ("mail-inbound", "isE7638SSTLzaLgA", None),  # PASİF: sınama 404 döner, yapılmaz
+    # İç zincir (26 Eki ölçüldü: api/teshis.js 4xx ile ok:false'u aynı 502'ye çevirir; send-mail çağıranları neverError /
+    # continueRegularOutput). Webhook'ları n8n Header Auth'lu: imzasız POST akışa girmeden 403 alır → düğüm kodu
+    # imzasız sınamayla ölçülemez; doğrulama yapısal (üst düzey responseCode kalmadı) + sonraki gerçek çalışma kaydı.
+    ("teshis-formu", "9gJuJIf8tcAgWAyX", None),
+    ("mail-outbound", "NP7jSGMCIkwy8sbh", None),
 ]
 B = os.environ.get("N8N_API_URL", "https://n8n.recla.app").rstrip("/")
 K = os.environ.get("N8N_API_KEY", "")

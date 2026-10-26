@@ -372,7 +372,10 @@ test('tools/n8n/webhook_kimlik_uygula.sh: prova varsayılan · uygula söz ister
 // v1 düğümde yanıt kodu `options.responseCode` altında okunur. Kural: dış girişlerde responseCode üst düzeyde YOK.
 // Kapsam: dış sağlayıcının çağırdığı girişler. İç çağrılı akışlarda (teshis-formu → send-mail, mail-outbound) aynı
 // tuzak var ama 200 → 4xx dönüşü çağıran HTTP düğümünü hataya düşürüp bildirim zincirini kesebilir; ayrı ölçüm ister.
-const DIS_GIRIS = ['cal-booking.json', 'ig-inbound.json', 'mail-inbound.json'];
+const DIS_GIRIS = ['cal-booking.json', 'ig-inbound.json', 'mail-inbound.json',
+  // 26 Eki: iç zincir ölçüldü (api/teshis.js 4xx'i ve ok:false'u aynı 502'ye çevirir · teshis-formu send-mail çağrısı
+  // neverError + Sonuç özeti yalnız gövdedeki ok'u okur · cron-retry continueRegularOutput) → kod düzeltmesi zinciri bozmaz
+  'teshis-formu.json', 'mail-outbound.json'];
 test('ret kodu: dış girişlerde responseCode veren her Respond düğümünde options alanı var (n8n v1 200 tuzağı)', () => {
   const eksik = [];
   for (const f of DIS_GIRIS) {
@@ -386,4 +389,13 @@ test('ret kodu: dış girişlerde responseCode veren her Respond düğümünde o
 test('ret kodu kırmızı örnek: üst düzey responseCode (options: {} olsa da) yakalanır', () => {
   const n = { type: 'n8n-nodes-base.respondToWebhook', parameters: { respondWith: 'json', responseCode: '={{ $json.code || 401 }}', options: {} } };
   assert.equal('responseCode' in n.parameters, true);
+});
+
+test('iç zincir kilidi: send-mail çağıranları 4xx yanıtta akışı düşürmez (ret kodu düzeltmesinin ön koşulu)', () => {
+  const ts = byAd(oku('teshis-formu.json'))['send-mail çağrısı (mail-outbound)'];
+  assert.equal(ts?.parameters?.options?.response?.response?.neverError, true, 'teshis-formu send-mail çağrısı neverError taşımalı');
+  const cr = byAd(oku('cron-retry.json'))['Mail outbound workflow tetikle'];
+  assert.equal(cr?.onError, 'continueRegularOutput', 'cron-retry çağrısı hata dalında devam etmeli');
+  const oz = JSON.stringify(byAd(oku('teshis-formu.json'))['Sonuç özeti'].parameters);
+  assert.ok(oz.includes('r.ok === true') && !/statusCode/.test(oz), 'Sonuç özeti durum kodunu değil gövdedeki ok alanını okumalı');
 });

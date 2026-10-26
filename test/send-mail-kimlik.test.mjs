@@ -24,6 +24,8 @@ import path from 'node:path';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { WF_DIR, oku, kodKos, ifadeCoz, pgArgumanlar } from './n8n-taklit.mjs';
+// ret kodu: respondToWebhook v1 options.responseCode altında okur; eski üst düzey alan geriye uyum için
+const rk = (n) => n?.parameters?.options?.responseCode ?? n?.parameters?.responseCode;
 
 const KOK = path.join(WF_DIR, '..');
 const MO = 'mail-outbound.json';
@@ -69,7 +71,7 @@ async function yuru(d, wh, $json) {
       assert.equal(k.length, 1, `${ad}: tek boolean koşul bekleniyor`);
       cikis = ifadeCoz(k[0].value1, { $json: girdi }, ad) === k[0].value2 ? 0 : 1;
     } else if (n.type === 'n8n-nodes-base.respondToWebhook') {
-      const kod = Number(ifadeCoz(n.parameters.responseCode ?? 200, { $json: girdi }, ad));
+      const kod = Number(ifadeCoz(rk(n) ?? 200, { $json: girdi }, ad));
       return { kod, govde: ifadeCoz(n.parameters.responseBody, { $json: girdi }, ad), iz, veritabani: false };
     } else if (n.type === 'n8n-nodes-base.postgres') {
       return { kod: 200, govde: JSON.stringify({ veritabani: ad }), iz, veritabani: true, girdi };
@@ -237,7 +239,7 @@ test('mail-outbound.json: webhook Header Auth (teşhis deseni) + Kapı veritaban
   const onayKaynak = Object.entries(d.connections).filter(([, v]) => (v.main || []).some((dal) => dal.some((c) => c.node === 'Onay tuket (onay_tuket · B13)'))).map(([k]) => k);
   assert.deepEqual(onayKaynak, ['Kimlik gecerli mi?']);
   assert.deepEqual(by['Onay gecerli mi?'].parameters, { conditions: { boolean: [{ value1: '={{ $json.onay_izin }}', value2: true }] } });
-  assert.equal(by['Respond: onaysiz'].parameters.responseCode, 403);
+  assert.equal(rk(by['Respond: onaysiz']), 403);
   const kapi = by['Kapi: kimlik basligi + message_id'].parameters.jsCode;
   assert.ok(kapi.includes(`headers['${BASLIK}']`), 'ikinci hat aynı başlığı arar');
   assert.ok(kapi.includes("red('unauthorized', 401)"));
@@ -404,7 +406,7 @@ test('günlük temas tavanı: GERÇEK sorgu satırlarıyla (supabase/tests/gunlu
 test('erteleme yanıtı 429, kalıcı engellerin kodu değişmedi; THROW yok; durum yazılmaz', async () => {
   const d = oku(MO);
   const by = Object.fromEntries(d.nodes.map((n) => [n.name, n]));
-  const yanit = (sebep) => ifadeCoz(by['Respond: engellendi'].parameters.responseCode,
+  const yanit = (sebep) => ifadeCoz(rk(by['Respond: engellendi']),
     { $: () => ({ first: () => ({ json: { block_reason: sebep } }) }) }, 'Respond: engellendi');
   assert.equal(yanit('daily_touch_cap'), 429);
   assert.equal(yanit('daily_touch_unknown'), 429);
@@ -522,7 +524,7 @@ test('onay kapısı: kalıcı engeller önce (durum yazımı değişmez) · onay
   const { dizi } = pgArgumanlar(d, 'messages.status = blocked/suppressed', null, { $json: g });
   assert.deepEqual(kopya(dizi.slice(0, 3)), [UUID, 'drafted', 'batch_not_approved']);
   assert.equal((await onayKapi({ batch_status: 'awaiting_approval' })).block_status, 'queued');
-  const yanit = (sebep) => ifadeCoz(by['Respond: engellendi'].parameters.responseCode,
+  const yanit = (sebep) => ifadeCoz(rk(by['Respond: engellendi']),
     { $: () => ({ first: () => ({ json: { block_reason: sebep } }) }) }, 'Respond: engellendi');
   for (const s of ['not_approved_status_failed', 'batch_not_approved', 'approval_unknown']) {
     assert.equal(yanit(s), 422, s);
