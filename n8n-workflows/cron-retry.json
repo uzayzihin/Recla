@@ -119,7 +119,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1080,
+        1300,
         300
       ],
       "onError": "continueRegularOutput",
@@ -129,6 +129,27 @@
           "name": "Recla Send-Mail Webhook Header Auth"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ !!($json.id) }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "b2a8184b-f16c-4ca8-8455-915514babe52",
+      "name": "Mesaj var mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        300
+      ],
+      "notes": "Postgres v2 boş sonuçta da tek öğe ({success:true}) üretir; o öğeyle send-mail message_id'siz çağrılıp her gün 400 message_id_invalid alıyordu (26 Eki ölçüm). Yalnız gerçek mesaj satırı geçer."
     }
   ],
   "connections": {
@@ -169,11 +190,23 @@
       "main": [
         [
           {
-            "node": "Mail outbound workflow tetikle",
+            "node": "Mesaj var mı?",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Mesaj var mı?": {
+      "main": [
+        [
+          {
+            "node": "Mail outbound workflow tetikle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },
