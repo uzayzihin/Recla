@@ -224,8 +224,10 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseCode": 501,
-        "responseBody": "={{ JSON.stringify({ ok: false, error: 'Gmail OAuth / SMTP saglayicisi workflowa eklenmedi (v2). Simdilik Resend veya trial kullan.' }) }}"
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'Gmail OAuth / SMTP saglayicisi workflowa eklenmedi (v2). Simdilik Resend veya trial kullan.' }) }}",
+        "options": {
+          "responseCode": 501
+        }
       },
       "id": "respond-todo",
       "name": "Respond: Gmail/SMTP TODO",
@@ -263,8 +265,10 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseCode": "={{ ['daily_touch_cap','daily_touch_unknown'].includes($('Kapi karari (TR uyum)').first().json.block_reason) ? 429 : (['suppressed','lead_unsubscribed','iys_opt_out'].includes($('Kapi karari (TR uyum)').first().json.block_reason) ? 409 : 422) }}",
-        "responseBody": "={{ JSON.stringify({ ok: false, reason: $('Kapi karari (TR uyum)').first().json.block_reason, missing_fields: $('Kapi karari (TR uyum)').first().json.missing_fields, checks_skipped: $('Kapi karari (TR uyum)').first().json.checks_skipped, bugun_temas: $('Kapi karari (TR uyum)').first().json.bugun_temas, gunluk_temas_tavani: $('Kapi karari (TR uyum)').first().json.gunluk_temas_tavani }) }}"
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: $('Kapi karari (TR uyum)').first().json.block_reason, missing_fields: $('Kapi karari (TR uyum)').first().json.missing_fields, checks_skipped: $('Kapi karari (TR uyum)').first().json.checks_skipped, bugun_temas: $('Kapi karari (TR uyum)').first().json.bugun_temas, gunluk_temas_tavani: $('Kapi karari (TR uyum)').first().json.gunluk_temas_tavani }) }}",
+        "options": {
+          "responseCode": "={{ ['daily_touch_cap','daily_touch_unknown'].includes($('Kapi karari (TR uyum)').first().json.block_reason) ? 429 : (['suppressed','lead_unsubscribed','iys_opt_out'].includes($('Kapi karari (TR uyum)').first().json.block_reason) ? 409 : 422) }}"
+        }
       },
       "id": "respond-blocked",
       "name": "Respond: engellendi",
@@ -324,8 +328,10 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseCode": "={{ $json.code || 401 }}",
-        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}"
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}",
+        "options": {
+          "responseCode": "={{ $json.code || 401 }}"
+        }
       },
       "id": "respond-yetkisiz",
       "name": "Respond: yetkisiz",
@@ -382,8 +388,10 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseCode": 403,
-        "responseBody": "={{ JSON.stringify({ ok: false, reason: 'onay_' + $json.onay_sebep }) }}"
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: 'onay_' + $json.onay_sebep }) }}",
+        "options": {
+          "responseCode": 403
+        }
       },
       "id": "onay-yok",
       "name": "Respond: onaysiz",
