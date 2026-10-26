@@ -3,6 +3,7 @@
 # Hukuk sayfaları ve satin-al altın (#B8893A) ve karanlık modsuzdu; ret.html zaten terracottaydı.
 # Kullanım:  RECLA_HEDEF=/yol/dal python3 kur_cerceve.py
 import os, pathlib, re, sys, json
+import tek_dil as TD   # tek tasarım dili: sözleşme işareti yazmadan hemen önce (TEK-DIL.md §3 K3)
 import ka22_yol as K22   # KA22: taşınan eski sayfa old/ altında
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 # B15 (birleştirici 2 Eki): yayın kopyası ortak yorum süzgecinden geçer (zincirin son adımı). Bu üreticinin yazdığı .html/.css/.js de
@@ -1074,10 +1075,11 @@ def yama(dosya):
     kendi, nav = SAYFALAR[dosya]
     n_h = len(re.findall(r'<header[\s>]', s))
     n_f = len(re.findall(r'<footer[\s>]', s))
-    if n_h: s = re.sub(r'<header[^>]*>.*?</header>', lambda m: ust(kendi,nav), s, count=1, flags=re.S)
+    if n_h: s = re.sub(r'<header(?![^>]*class="rd-ust")[^>]*>.*?</header>', lambda m: ust(kendi,nav), s, count=1, flags=re.S)
     else:   s = re.sub(r'(<body[^>]*>)', lambda m: m.group(1)+"\n"+ust(kendi,nav), s, count=1)
     if n_f: s = re.sub(r'<footer[^>]*>.*?</footer>', lambda m: alt(kendi), s, count=1, flags=re.S)
     else:   s = s.replace("</body>", alt(kendi)+"\n</body>", 1)
+    if dosya in TD.SAYFALAR: s = TD.uygula(s, dosya)
     p.write_text(s, encoding="utf-8")
     return n_h, n_f
 

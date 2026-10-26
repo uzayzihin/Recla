@@ -17,6 +17,7 @@ stilinde rgba(0,0,0,…) · izin dışı hex (fr.mjs izin kümesi) · tanımsız
   python3 tools/kur/kur_mentor.py --sina     # kırmızı örnekler: her kapı yakalamalı, yazmaz
 """
 import datetime, html, json, pathlib, re, subprocess, sys
+import tek_dil as TD   # tek tasarım dili: sözleşme işareti yazmadan hemen önce (TEK-DIL.md §3 K3)
 import sys as _s22, pathlib as _p22; _s22.path.insert(0, str(_p22.Path(__file__).resolve().parent)); import ka22_yol as K22   # KA22: taşınan eski sayfa old/
 
 K = pathlib.Path(__file__).resolve().parents[2]
@@ -565,6 +566,7 @@ def main():
     # Recla kabuğu taşımaz, tek eylem) yüzünden menüsüz; /mentor bu işin dışında · EN katmanı kabuğu da çevirsin diye katmandan önce
     t2 = tek_dil.giydir(t2, eski_ust=re.compile(r'<header class="ust giris">.*?</header>', re.S), ek_css=tek_dil.KREM_CSS, menu=False)
     t1, t2 = katman("mentor/index.html", _ag(t1)), katman("zincir/cryptohighway/mentor/index.html", _ag(t2))
+    t1 = TD.uygula(t1, "mentor/index.html")   # iş ortağı kopyası (zincir/cryptohighway) kendi markasında kalır
     sorun = kapilar("mentor", _ag(G1), STIL, izin) + kapilar("portal", _ag(G2), STIL, izin) + gizli_kapi("mentor", t1) + gizli_kapi("portal", t2)
     if sorun:
         dur("\n  " + "\n  ".join(sorun))
