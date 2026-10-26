@@ -7,17 +7,57 @@
         "httpMethod": "POST",
         "path": "enrich-lead",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {},
+        "authentication": "headerAuth"
       },
       "id": "webhook-trigger",
       "name": "Webhook POST /enrich-lead",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        200,
+        100,
         300
       ],
-      "webhookId": "enrich-lead"
+      "webhookId": "enrich-lead",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "recla-enrich-lead-header-auth",
+          "name": "Recla Enrich-Lead Webhook Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// =============================================================================\n// KAPI — kimlik başlığı (ikinci hat) + alan doğrulama. Buraya kadar hiçbir şey okunmadı,\n// hiçbir şey yazılmadı, Hunter'a gidilmedi.\n//\n// Asıl kapı webhook düğümünün Header Auth credential'ı: \"Recla Enrich-Lead Webhook Header\n// Auth\" (başlık x-recla-enrich-key). Anahtarsız ya da yanlış anahtarlı istek bu düğüme HİÇ\n// gelmez (n8n 403). Aynı desen: lead-search.json · teshis-formu.json.\n// İkinci hat: credential yanlışlıkla kaldırılır ya da webhook \"None\"a çevrilirse başlık yine\n// aranır; boşsa 401. Anahtar DEĞERİ hiçbir çıktıya yazılmaz.\n// Temiz gövde sonraki düğümlerin TEK kaynağıdır; webhook gövdesi bir daha okunmaz.\n//   lead_id · owner_id  UUID (bozuksa Postgres cast hatası 500 değil, 400)\n// Dayanak: Zq08YOqu 04-…:1741 \"Then only requests from retail can use that webhook\" ·\n//          jUr8cr0P 09-kurulum-prosedurleri.md:806 (webhook sırrıyla doğrulama)\n// =============================================================================\nconst w = $json || {};\nconst headers = w.headers || {};\nconst body = (w.body && typeof w.body === 'object' && !Array.isArray(w.body)) ? w.body : {};\n\nfunction red(reason, code) { return [{ json: { ok: false, reason, code } }]; }\n\nconst gelen = headers['x-recla-enrich-key'];\nif (!gelen || !String(gelen).trim()) return red('unauthorized', 401);\n\nconst UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst lead_id = typeof body.lead_id === 'string' ? body.lead_id.trim() : '';\nif (!UUID.test(lead_id)) return red('lead_id_invalid', 400);\nconst owner_id = typeof body.owner_id === 'string' ? body.owner_id.trim() : '';\nif (!UUID.test(owner_id)) return red('owner_id_invalid', 400);\n\nreturn [{ json: { ok: true, reason: null, code: 200, body: { lead_id, owner_id } } }];"
+      },
+      "id": "kimlik-kapisi",
+      "name": "Kapı: kimlik başlığı + alanlar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "kimlik-gecerli",
+      "name": "Geçerli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        400,
+        300
+      ]
     },
     {
       "parameters": {
@@ -32,7 +72,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.4,
       "position": [
-        400,
+        500,
         300
       ],
       "credentials": {
@@ -214,6 +254,97 @@
         1200,
         400
       ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": "={{ $json.code || 401 }}",
+        "responseBody": "={{ JSON.stringify({ ok: false, reason: $json.reason }) }}",
+        "options": {}
+      },
+      "id": "respond-red",
+      "name": "Respond: reddedildi",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        500,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- İstek sınırı (0110 enrich_hunter_kota_al): Hunter'a gitmeden ÖNCE. Lead başına 24 saatte 1 sorgu, owner başına\n-- İstanbul günü içinde üst sınır (varsayılan 20 · owners.meta.hunter_gunluk_tavan 1-100). İzin varsa sayaç satırı\n-- events'e yazılır ('enrich.hunter_sorgu'); yoksa hiçbir şey yazılmaz → 429, Hunter çağrılmaz.\n-- Dayanak: jUr8cr0P 09-kurulum-prosedurleri.md:882 \"Rate limited … to avoid abuse\"; sayılar [TÜRETİLDİ].\n-- Her zaman tam 1 satır döner. Parametreler: $1 owner_id · $2 lead_id · $3 alan adı (Hunter'a sorulacak)\nselect k.izin, k.neden, k.lead_24s, k.owner_gun, k.tavan, $3::text as hunter_domain\n  from enrich_hunter_kota_al($1::uuid, $2::uuid, $3::text) k;",
+        "options": {
+          "queryReplacement": "={{ [ $json.owner_id, $json.id, $json.hunter_domain ] }}"
+        }
+      },
+      "id": "hunter-kota",
+      "name": "Hunter kotası al (istek sınırı)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.4,
+      "position": [
+        1100,
+        100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "recla-postgres",
+          "name": "Recla Supabase Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.izin }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "hunter-kota-if",
+      "name": "Kota var mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1150,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 429,
+        "responseBody": "={{ JSON.stringify({ ok: false, sebep: $json.neden, lead_24s: $json.lead_24s, owner_gun: $json.owner_gun, tavan: $json.tavan, error: 'İstek sınırı: bu lead için 24 saatte bir, bu hesap için günde ' + $json.tavan + ' Hunter sorgusu. Hunter çağrılmadı.' }) }}",
+        "options": {}
+      },
+      "id": "respond-429",
+      "name": "Respond: istek sınırı (429)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1250,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Kimlik + istek sınırı (26 Eki) · canlıya ALINMADI\n\nWebhook Header Auth: credential **Recla Enrich-Lead Webhook Header Auth** (başlık `x-recla-enrich-key`). Değeri kurucu betiği üretir, kasaya `enrich-lead-webhook-key.txt` + n8n credential'a yazar; ekrana basılmaz.\n\nZincir: Webhook (Header Auth) → Kapı (başlık ikinci hat + UUID) → Lead oku → … → Hunter kotası al (0110: lead 24 saatte 1 · owner günde 20) → Kota var mı? → Hunter.\n\nRed: başlık yok → 403 (n8n) / 401 (Kapı) · UUID bozuk → 400 · sınır → 429, Hunter çağrılmaz.\nCanlıya alma: `tools/n8n/webhook_kimlik_uygula.sh`. Sır DEĞERİ bu dosyada yok.",
+        "height": 420,
+        "width": 700,
+        "color": 3
+      },
+      "id": "sticky-kimlik",
+      "name": "Kimlik + istek sınırı",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        60,
+        -260
+      ]
     }
   ],
   "connections": {
@@ -221,7 +352,7 @@
       "main": [
         [
           {
-            "node": "Lead + owner.meta oku",
+            "node": "Kapı: kimlik başlığı + alanlar",
             "type": "main",
             "index": 0
           }
@@ -272,7 +403,7 @@
       "main": [
         [
           {
-            "node": "Hunter.io domain-search",
+            "node": "Hunter kotası al (istek sınırı)",
             "type": "main",
             "index": 0
           }
@@ -318,13 +449,71 @@
           }
         ]
       ]
+    },
+    "Kapı: kimlik başlığı + alanlar": {
+      "main": [
+        [
+          {
+            "node": "Geçerli mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Geçerli mi?": {
+      "main": [
+        [
+          {
+            "node": "Lead + owner.meta oku",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: reddedildi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hunter kotası al (istek sınırı)": {
+      "main": [
+        [
+          {
+            "node": "Kota var mı?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kota var mı?": {
+      "main": [
+        [
+          {
+            "node": "Hunter.io domain-search",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond: istek sınırı (429)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
     "executionOrder": "v1"
   },
   "meta": {
-    "description": "Lead enrichment — owner.meta.api_keys.hunter ile Hunter.io domain-search (type=generic). Lead'in KURUMSAL alan adından yalnız kurumsal rol kutusu (KVKK: kişi adına kayıtlı adres ve kişi adı alınmaz), yalnız Hunter doğrulaması 'valid' olan, kaynak URL'siyle; yalnız e-postası boş lead'e yazar. Alan adı ve KVKK kuralı claude-proxy ile aynı. Recla'nın paylaşımlı Hunter hesabı YOK.",
-    "version": "2.1"
+    "description": "Lead enrichment — owner.meta.api_keys.hunter ile Hunter.io domain-search (type=generic). Lead'in KURUMSAL alan adından yalnız kurumsal rol kutusu (KVKK: kişi adına kayıtlı adres ve kişi adı alınmaz), yalnız Hunter doğrulaması 'valid' olan, kaynak URL'siyle; yalnız e-postası boş lead'e yazar. Alan adı ve KVKK kuralı claude-proxy ile aynı. Recla'nın paylaşımlı Hunter hesabı YOK. 2.2 (26 Eki): webhook Header Auth (x-recla-enrich-key) + istek sınırı (lead 24 saatte 1 · owner günde 20, aşımda 429).",
+    "version": "2.2"
   }
 }

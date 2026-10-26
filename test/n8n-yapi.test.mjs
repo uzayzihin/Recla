@@ -120,13 +120,14 @@ test('teshis-formu + insider-test: bildirim gönderen adresi sabit sistem@bildir
   assert.ok(!JSON.stringify(oku('mail-outbound.json')).includes('bildirim.recla.app'), 'Mail Outbound eski yolda kalır');
 });
 
-test('cal-booking.json: paylaşılan anahtar kapısı, tek Postgres, Respond ile biter', () => {
+// 26 Eki: ?k= + $env (canlıda kapalı) yerine Cal.com X-Cal-Signature-256 HMAC (ham gövde); imza sınaması test/webhook-kimlik.test.mjs
+test('cal-booking.json: Cal.com imza kapısı, tek Postgres, Respond ile biter', () => {
   const d = oku('cal-booking.json');
   const wh = d.nodes.find((n) => n.type === 'n8n-nodes-base.webhook');
   assert.equal(wh.parameters.path, 'cal-booking');
   const kapi = d.nodes.find((n) => n.name.startsWith('Kapı'));
-  assert.ok(kapi.parameters.jsCode.includes('CAL_WEBHOOK_SECRET'));
-  assert.ok(kapi.parameters.jsCode.includes("red('secret_not_configured', 500)"));
+  assert.ok(!kapi.parameters.jsCode.includes('CAL_WEBHOOK_SECRET'), 'eski $env sırrı yok');
+  assert.ok(kapi.parameters.jsCode.includes("red('signature_not_computed', 500)"));
   assert.ok(kapi.parameters.jsCode.includes('BOOKING_CANCELLED'));
   const pg = d.nodes.filter((n) => n.type === 'n8n-nodes-base.postgres');
   assert.equal(pg.length, 1);
@@ -808,6 +809,9 @@ const KIMLIKLI = {
     credential: { id: 'recla-lead-search-header-auth', name: 'Recla Lead-Search Webhook Header Auth' } },
   [WA_PANEL]: { webhook: "Webhook POST /wa-command (Baileys'ten)", kapi: 'Kapı: kimlik başlığı + gönderen', baslik: 'x-recla-wa-command-key',
     credential: { id: 'recla-wa-command-header-auth', name: 'Recla WA-Command Webhook Header Auth' } },
+  // 26 Eki kimliksiz webhook onarımı (istek sınırı ayrıca test/webhook-kimlik.test.mjs)
+  'enrich-lead.json': { webhook: 'Webhook POST /enrich-lead', kapi: 'Kapı: kimlik başlığı + alanlar', baslik: 'x-recla-enrich-key',
+    credential: { id: 'recla-enrich-lead-header-auth', name: 'Recla Enrich-Lead Webhook Header Auth' } },
 };
 const IG_POST = 'Webhook POST /ig-inbound';
 const IG_GET = 'Webhook GET /ig-inbound (hub.challenge)';
