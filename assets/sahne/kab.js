@@ -6,7 +6,12 @@
    (bant pikseli; t = 0..1 kaydın oynatmadaki sırası; r,g,b 0..1; boy = çap px).
    İsteğe bağlı: tanim.oran (masaüstünde bandın en/boy oranı; verilmezse bant kutunun tamamı) · tanim.tozTaban (ilk karedeki toz ışığı 0..1, varsayılan .2).
    Dil: <html lang="en"> sayfada sürgü adı İngilizce kalıpla ("in 12 s").
-   Ortak GL: tek WebGL2 bağlamı + saydam bölge (seffaf); window.kzV3Ortak boşsa kabınki olur (sayfada tek bağlam). Bu dosya sahne paketlerinden önce yüklenir. */
+   Ortak GL: tek WebGL2 bağlamı + saydam bölge (seffaf); window.kzV3Ortak boşsa kabınki olur (sayfada tek bağlam). Bu dosya sahne paketlerinden önce yüklenir.
+   SAYI SÖZLÜĞÜ (2026-10-26d, isteğe bağlı; kullanmayan sahne eskisi gibi): HUD sayısı kzKab.sayi(anahtar, deger, kapsam) ile basılır →
+     "<b>N</b> <sabit etiket>" (etiket kzKab.SOZLUK'ten; sözlükte olmayan anahtar ya da toplamı tutmayan sayı GÖSTERİLMEZ, "" döner).
+     deger: sayı ya da { toplam, parcalar } (parcalar sayı dizisi ya da { ad: sayı }; toplam ≠ parçaların toplamı → "").
+     kapsam (ya da tanim.kapsam: dizge | function(K)): sayfa bütünün alt kümesini gösteriyorsa HUD'a üçüncü satır "bu sayfanın kapsamı: …" eklenir
+     (kab bunun için sahne alanından 17 px ayırır; kapsam ilk kez görünürse yerleşim bir kez yeniden kurulur). */
 (function () {
   if (window.kzKab) return;
   var d = document, H = d.documentElement, w = window, SURE = 12000;
@@ -111,6 +116,34 @@
   function el(t, c) { var e = d.createElement(t); if (c) e.className = c; return e; }
   function katmanAcik() { return H.classList.contains("kz-acik") || H.classList.contains("kzg-acik"); }
   var KABLAR = [], MIN_H = 280;
+
+  /* ================= sayı sözlüğü ================= */
+  /* "#" = sayı. tr dizgeleri sahnelerde zaten basılan etiketler; en karşılıkları ⚑ SM (sitede İngilizce karşılık yok). "bu sayfanın kapsamı" ⚑ SM. */
+  var SOZ = {
+    kayit: ["# kayıt", "# records"], degisiklik: ["# değişiklik kaydı", "# change records"],
+    kosu: ["# koşu", "# runs"], hukum: ["# hüküm", "# verdicts"], kalem: ["# kalem", "# items"],
+    sistem: ["# sistem", "# systems"], sinif: ["# sınıf", "# classes"], gun: ["# gün", "# days"],
+    robot: ["# kalıcı robot", "# standing robots"], parca: ["# parça", "# parts"],
+    gecti: ["# geçti", "# passed"], kaldi: ["# kaldı ya da saptı", "# failed or drifted"], eksik: ["# eksik", "# missing"],
+    kurulu: ["# kurulu", "# built"], yapimda: ["# yapımda", "# in progress"],
+    acik: ["● açık #", "● on #"], kapali: ["○ kapalı #", "○ off #"], bekler: ["◐ #", "◐ #"], olculmedi: ["ölçülmedi #", "not measured #"]
+  };
+  var KAPSAM = EN ? "scope of this page: " : "bu sayfanın kapsamı: ", sayiK = null, uyarildi = {};
+  function sayiUyar(m) { if (uyarildi[m]) return; uyarildi[m] = 1; try { w.console && console.warn("kzKab.sayi: " + m); } catch (e) {} }
+  function toplamTutar(top, par) {
+    if (typeof top !== "number" || !isFinite(top) || par == null || typeof par !== "object") return false;
+    var v = Array.isArray(par) ? par : Object.keys(par).map(function (k) { return par[k]; }), s = 0;
+    for (var i = 0; i < v.length; i++) { if (typeof v[i] !== "number" || !isFinite(v[i])) return false; s += v[i]; }
+    return Math.abs(s - top) < 1e-9;
+  }
+  function sayi(anahtar, deger, kapsam) {
+    var e = SOZ[anahtar]; if (!e) { sayiUyar("sözlükte yok: " + anahtar); return ""; }
+    var n = deger;
+    if (deger && typeof deger === "object") { if (!toplamTutar(deger.toplam, deger.parcalar)) { sayiUyar("toplam tutmuyor: " + anahtar); return ""; } n = deger.toplam; }
+    if (typeof n !== "number" || !isFinite(n)) { sayiUyar("sayı değil: " + anahtar); return ""; }
+    if (kapsam && sayiK) sayiK.push(String(kapsam));
+    return (EN ? e[1] : e[0]).replace("#", "<b>" + n.toLocaleString(EN ? "en-US" : "tr-TR") + "</b>");
+  }
   /* masaüstü (≥992): oran verilmişse bant, CSS kutusunun (sol %46 → sağ 24 · üst 96 → alt 88) içinde sahnenin doğal en/boy oranına iner,
      kutunun ortasına yerleşir; boş kalan yer bandın değil sayfanın zemini olur. Oran yoksa kutunun tamamı. */
   function masaOran(els, oran) {
@@ -159,7 +192,7 @@
     /* arayüz: aria-hidden kabın dışında */
     var ara = el("div", "kab-arayuz" + (liste ? " kab-liste" : "")), ic = liste ? el("div", "kab-liste-alt") : ara;
     if (liste) ara.appendChild(ic);
-    var hud = el("div", "kab-hud"), s1 = el("div"), s2 = el("div"); hud.appendChild(s1); hud.appendChild(s2);
+    var hud = el("div", "kab-hud"), s1 = el("div"), s2 = el("div"), s3 = el("div", "kab-kapsam"); hud.appendChild(s1); hud.appendChild(s2); s3.hidden = true; hud.appendChild(s3);
     var zl = el("label", "kab-zaman"), gir = el("input"); gir.type = "range"; gir.min = "0"; gir.max = "1000"; gir.step = "1"; gir.value = "0";
     gir.setAttribute("aria-label", (tanim.zamanAdi || (EN ? "time" : "zaman")) + ZEK); zl.appendChild(gir);
     var ip = el("div", "kab-ipucu"), ipS = el("span"); ip.setAttribute("aria-hidden", "true"); ip.appendChild(el("i")); ip.appendChild(el("i")); ip.appendChild(ipS);
@@ -201,17 +234,27 @@
     /* ---- yerleşim ---- */
     function boyut() {
       var r = bant.getBoundingClientRect(); K.W = Math.max(1, r.width); K.H = Math.max(1, r.height); K.mobil = w.innerWidth < 992;
-      var hh = K.mobil ? 70 : 76, gx = K.mobil ? 16 : 24;
+      if (tanim.kapsam) K.kapsamVar = true; var hh = (K.mobil ? 70 : 76) + (K.kapsamVar ? 17 : 0), gx = K.mobil ? 16 : 24;
       K.alan = { x0: gx, y0: 10, x1: K.W - gx, y1: K.H - hh }; K.alan.cx = (K.alan.x0 + K.alan.x1) / 2; K.alan.cy = (K.alan.y0 + K.alan.y1) / 2;
       [taban, isik].forEach(function (c) { c.width = Math.round(K.W * DPR); c.height = Math.round(K.H * DPR); });
     }
 
     /* ---- HUD + şerit ---- */
-    var hs1 = "", hs2 = "";
+    var hs1 = "", hs2 = "", hs3 = "", yenidenKur = false;
     function hudYaz() {
-      var h = null; try { h = tanim.hud ? tanim.hud(K) : null; } catch (e) {}
+      var h = null, kl = [], once = sayiK; sayiK = kl;
+      try { h = tanim.hud ? tanim.hud(K) : null; } catch (e) {}
+      sayiK = once;
       if (!h) return; if (h[0] !== hs1) { hs1 = h[0]; s1.innerHTML = h[0]; } if ((h[1] || "") !== hs2) { hs2 = h[1] || ""; s2.innerHTML = hs2; }
-      gir.setAttribute("aria-valuetext", s1.textContent + (s2.textContent ? " · " + s2.textContent : ""));
+      /* kapsam: tanim.kapsam + bu HUD'da sayi(…, kapsam) ile verilenler (tekrarsız) */
+      var tk = null; try { tk = typeof tanim.kapsam === "function" ? tanim.kapsam(K) : tanim.kapsam; } catch (e) {}
+      if (tk) kl.unshift(String(tk));
+      var ks = kl.filter(function (x, i) { return x && kl.indexOf(x) === i; }).join(" · "), k3 = ks ? KAPSAM + ks : "";
+      if (k3 !== hs3) { hs3 = k3; s3.textContent = k3; s3.hidden = !k3; }
+      gir.setAttribute("aria-valuetext", s1.textContent + (s2.textContent ? " · " + s2.textContent : "") + (k3 ? " · " + k3 : ""));
+      /* kapsam ilk kez görünür: sahne alanı HUD'un üçüncü satırı kadar kısalır (bir kez) */
+      if (k3 && !K.kapsamVar && !yenidenKur) { K.kapsamVar = true;
+        if (kurulu || liste) { yenidenKur = true; boyut(); try { tanim.boyut && tanim.boyut(K); } catch (e) { w.console && console.error(e); } tozKur(); yenidenKur = false; K.uyar(); } }
     }
     function seritYaz() { var v = Math.round(K.T / SURE * 1000); if (+gir.value !== v && !K.surukle) gir.value = String(v); gir.style.setProperty("--p", (K.T / SURE * 100).toFixed(1) + "%"); }
     gir.addEventListener("input", function () { K.surukle = true; dokunuldu(); var e = K.T; K.T = +gir.value / 1000 * SURE; K.oynuyor = false; if (K.T < SURE) { K.bitti = false; nabiz(false); }
@@ -304,6 +347,7 @@
     return K;
   }
 
-  w.kzKab = { SURUM: "2026-10-26c", SURE: SURE, AZ: AZ, DPR: DPR, sahne: sahne, yerlesim: yerlesim, MIN_H: MIN_H,
+  w.kzKab = { SURUM: "2026-10-26d", SURE: SURE, AZ: AZ, DPR: DPR, sahne: sahne, yerlesim: yerlesim, MIN_H: MIN_H,
+    sayi: sayi, toplamTutar: toplamTutar, SOZLUK: (function () { var o = {}; Object.keys(SOZ).forEach(function (k) { o[k] = SOZ[k][EN ? 1 : 0]; }); return o; })(),
     olcum: function () { return KABLAR.map(function (K) { var r = K.bant.getBoundingClientRect(); return { y: Math.round(r.top), h: Math.round(r.height), x: Math.round(r.left), w: Math.round(r.width), T: Math.round(K.T), bitti: K.bitti, toz: +K.bant.dataset.toz || 0, yanan: +K.bant.dataset.yanan || 0, nabiz: K.bant.classList.contains("kab-nabiz"), hud: K.arayuz.querySelector(".kab-hud").innerText, ipucu: K.bant.dataset.ipucu === "1", kare: K.ciz || 0 }; }); } };
 })();
