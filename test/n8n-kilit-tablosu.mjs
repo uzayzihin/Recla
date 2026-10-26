@@ -523,6 +523,10 @@ export const KOSUL_DUGUMLERI = {
   "mail-inbound.json :: Ret (unsubscribe) mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $('To header parse (alias+lead_id)').item.json.is_unsubscribe }}","value2":true}]}},
     dallar: [["RET: suppression + lead + IYS"],["Lead bilgisi oku"]] },
+  // 26 Eki: Postgres v2 boş sonuçta {success:true} üretir → send-mail message_id'siz çağrılıyordu (her gün 400).
+  "cron-retry.json :: Mesaj var mı?": { tur: "if", surum: 1,
+    parametreler: {"conditions":{"boolean":[{"value1":"={{ !!($json.id) }}","value2":true}]}},
+    dallar: [["Mail outbound workflow tetikle"],[]] },
   "mail-outbound.json :: Kimlik gecerli mi?": { tur: "if", surum: 1,
     parametreler: {"conditions":{"boolean":[{"value1":"={{ $json.ok }}","value2":true}]}},
     dallar: [["Onay tuket (onay_tuket · B13)"],["Respond: yetkisiz"]] },

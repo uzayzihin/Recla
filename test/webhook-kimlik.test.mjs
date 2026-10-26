@@ -399,3 +399,21 @@ test('iç zincir kilidi: send-mail çağıranları 4xx yanıtta akışı düşü
   const oz = JSON.stringify(byAd(oku('teshis-formu.json'))['Sonuç özeti'].parameters);
   assert.ok(oz.includes('r.ok === true') && !/statusCode/.test(oz), 'Sonuç özeti durum kodunu değil gövdedeki ok alanını okumalı');
 });
+
+// cron-retry boş kuyruk (26 Eki canlı ölçüm): Postgres v2 boş sonuçta da tek öğe ({success:true}) üretir; o öğeyle
+// send-mail message_id'siz çağrılıp her gün 02:30 UTC'de 400 message_id_invalid ("Respond: yetkisiz") alıyordu.
+test('cron-retry: send-mail çağrısından önce "Mesaj var mı?" kapısı — boş kuyruk öğesi geçmez, mesaj satırı geçer', () => {
+  const d = oku('cron-retry.json');
+  const Q = 'Queued mesajlar (TR uyum + batch filtreli)', G = 'Mesaj var mı?', T = 'Mail outbound workflow tetikle';
+  assert.deepEqual(dallar(d, Q), [[G]], 'sorgu yalnız kapıya bağlı');
+  assert.deepEqual(dallar(d, G)[0], [T], 'kapının doğru dalı çağrı');
+  assert.ok(!(dallar(d, G)[1] || []).length, 'yanlış dalda düğüm yok');
+  assert.equal(ifDal(d, G, { $json: { success: true } }), null, 'boş kuyruk öğesi ({success:true}) çağrıya varmaz');
+  assert.equal(ifDal(d, G, { $json: {} }), null, 'boş öğe çağrıya varmaz');
+  assert.equal(ifDal(d, G, { $json: { id: '7d8c5b0e-1111-4c2a-9a10-2f6b1f3a9e01' } }), T, 'gerçek mesaj satırı çağrıya varır');
+});
+test('cron-retry kırmızı örnek: kapısız bağ (sorgu → çağrı) yakalanır', () => {
+  const d = JSON.parse(JSON.stringify(oku('cron-retry.json')));
+  d.connections['Queued mesajlar (TR uyum + batch filtreli)'] = { main: [[{ node: 'Mail outbound workflow tetikle', type: 'main', index: 0 }]] };
+  assert.notDeepEqual(dallar(d, 'Queued mesajlar (TR uyum + batch filtreli)'), [['Mesaj var mı?']]);
+});
