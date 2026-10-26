@@ -55,3 +55,4 @@ html:root:root:root:root:root[data-rd] .rd-menu > * { max-width: 680px !importan
 html:root:root:root:root:root[data-rd] .rd-menu .lp-git { padding: 0 !important; list-style: none !important; }
 html:root:root:root:root:root[data-rd] .rd-menu .lp-git li { margin: 0 !important; padding: 0 !important; }
 html:root:root:root:root:root[data-rd] .rd-menu .lp-git a { min-height: 52px !important; margin: 0 !important; padding: 0 !important; display: flex !important; text-decoration: none !important; border-bottom: 1px solid var(--rd-cizgi) !important; }
+html:root:root:root:root:root[data-rd] #rd-menu#rd-menu > h2:first-child { font: 700 28px/1.1 var(--rd-font) !important; letter-spacing: -.01em !important; margin: 0 auto !important; }

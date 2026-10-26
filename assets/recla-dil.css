@@ -98,7 +98,8 @@ html.rd-kaydi .rd-ust { background: rgba(4,6,12,.86); -webkit-backdrop-filter: b
 .rd-menu[hidden] { display: none; }
 .rd-menu > * { max-width: 680px; margin-left: auto; margin-right: auto; }
 html.rd-menu-acik, html.rd-menu-acik body { overflow: hidden; }
-html.rd-menu-acik .rd-ust { background: var(--rd-yuzey); z-index: 58; }
+html.rd-menu-acik .rd-ust { visibility: hidden; }
+.rd-menu * { box-sizing: border-box; }
 .rd-menu h2 { margin: 0; font: 700 28px/1.1 var(--rd-font); letter-spacing: -.01em; color: var(--rd-metin); }
 .rd-menu h2.lp-k2 { margin: 32px 0 10px; font: 700 20px/1.25 var(--rd-font); }
 .rd-menu h3 { margin: 24px 0 8px; font-size: 13px; font-weight: 600; color: var(--rd-metin-2); }

@@ -172,7 +172,7 @@ html.m-kok .sohbet-dugmesi { display: none; }
 :root:root:root:root:root:root:root:root main.m-ana > :first-child, :root:root:root:root:root:root:root:root main.m-ana > :first-child > :first-child,
 :root:root:root:root:root:root:root:root main .m-yazi-hero, :root:root:root:root:root:root:root:root main .r-yasal-bas, :root:root:root:root:root:root:root:root main .m-n-ust { padding-top: 0; margin-top: 0; }
 @media (min-width: 992px) { :root:root:root:root:root:root:root:root main.m-ana { padding-top: 116px; } }
-html.m-kok:has(.r-menu:not([hidden])) .r-logo { opacity: .3; }
+html.m-kok:has(.r-menu:not([hidden])) .r-logo { opacity: 0; }
 :root:root:root:root:root:root:root:root .r-menu { padding-top: calc(env(safe-area-inset-top) + 68px); }
 @media (min-width: 992px) {
   :root:root:root:root:root:root:root:root main.m-haber :is(.m-n-one, .m-n-yan, .m-n-liste, .m-n-izgara) { display: block; }
