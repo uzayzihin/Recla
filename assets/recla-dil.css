@@ -94,7 +94,7 @@ html.rd-kaydi .rd-ust { background: rgba(4,6,12,.86); -webkit-backdrop-filter: b
 
 /* 8 · menü paneli (landing paneli, soğuk yüzey) */
 .rd-menu { position: fixed; inset: 0; z-index: 55; background: var(--rd-yuzey); color: var(--rd-metin); overflow: auto; overscroll-behavior: contain; outline: none;
-  scrollbar-width: none; padding: calc(env(safe-area-inset-top) + 68px) 16px calc(env(safe-area-inset-bottom) + 24px); font-family: var(--rd-font); text-align: left; }
+  scrollbar-width: none; padding: calc(env(safe-area-inset-top) + var(--rd-ust-h)) 16px calc(env(safe-area-inset-bottom) + 24px); font-family: var(--rd-font); text-align: left; }
 .rd-menu[hidden] { display: none; }
 .rd-menu > * { max-width: 680px; margin-left: auto; margin-right: auto; }
 html.rd-menu-acik, html.rd-menu-acik body { overflow: hidden; }
