@@ -156,8 +156,8 @@
     "bloklar": [
      {
       "tur": "p",
-      "tr": "Aşağıdaki parçalar Recla'da kurulu, yani çalıştırılabilir durumda; ama bugün yalnız Recla'nın kendi satışında çalışıyor, hiçbir iş ortağına teslim edilmedi.",
-      "en": "The parts below are installed at Recla, meaning they can be run; but today they run only on Recla's own sales and have not been delivered to any client.",
+      "tr": "Aşağıdaki parçalar Recla'da kurulu, yani çalıştırılabilir durumda; ama henüz Recla'nın kendi satışında da çalıştırılmadı: bugüne kadar adaya giden e-posta yok, kayıtlı teklif ve karar görüşmesi yok. Hiçbir iş ortağına teslim edilmedi.",
+      "en": "The parts below are installed at Recla, meaning they can be run; but they have not yet been run even on Recla's own sales: so far no email has gone to a lead, and there is no recorded offer or decision call. None has been delivered to a client.",
       "iz": [
        "XJUqWH34"
       ]
@@ -167,16 +167,16 @@
       "maddeler": [
        {
         "tur": "p",
-        "tr": "Aday listesi: niş ve şehir verilince, doğrulanmış adresleriyle bir karar verici listesi çıkar; gönderim ayrı bir sistemdir.",
-        "en": "Lead list: given a niche and a city, it produces a list of decision makers with verified addresses; sending is a separate system.",
+        "tr": "Aday listesi: niş ve şehir verilince işletme ve karar verici listesi çıkar, adreslerin geçerliliği sınanır; sınamayı geçen adres henüz çıkmadı. Gönderim ayrı bir sistemdir.",
+        "en": "Lead list: given a niche and a city, it produces a list of businesses and decision makers and runs the addresses through a check; no address has passed it yet. Sending is a separate system.",
         "iz": [
          "XWobK9US"
         ]
        },
        {
         "tur": "p",
-        "tr": "Ulaşma: on dört günlük, dört e-postalık bir takip dizisi; her aday ilerler, durur ya da kapanır. Türkiye'nin izin kuralları gönderimden önce ayrı bir kontrolden geçer.",
-        "en": "Outreach: a fourteen-day follow-up sequence of four emails; every lead advances, stops or closes. Türkiye's consent rules go through a separate check before sending.",
+        "tr": "Ulaşma: on dört günlük, dört e-postalık bir takip dizisinin akışı kurulu ama şu an kapalı; bugüne kadar hiçbir adaya gönderim yapılmadı. Türkiye'nin izin kuralları gönderimden önce ayrı bir kontrolden geçer.",
+        "en": "Outreach: the flow for a fourteen-day, four-email follow-up sequence is installed but switched off right now; nothing has been sent to any lead so far. Türkiye's consent rules go through a separate check before sending.",
         "iz": [
          "qSMgFypg"
         ]
@@ -201,8 +201,8 @@
      },
      {
       "tur": "p",
-      "tr": "{adim_tr} Bu üç adımda bugün toplam on altı sistem kurulu. Teklif ve karar görüşmesi teşhis adımında. Üçüncü adım, [robot listesindeki](/robots) tanımıyla, gelen alıcıyı takip etmenin yanında Recla'nın kendi iş ortağını bulmayı da kapsar; bu adımın on üç hizmet satırından kurulu olan ikisi aday listesi ve ulaşma. Gelen aramaları karşılayacak hizmet dâhil kalanlar inşa ediliyor. Bu kayıtlar vekil kanıttır: sistemlerin bir iş ortağında değil, Recla'nın kendi işinde çalıştığını gösterir.",
-      "en": "{adim_en} Sixteen systems are installed across these three steps today. The offer and the decision call belong to the diagnosis step. The third step, as [the list of robots](/robots) defines it, covers finding Recla's own customers as well as following up with incoming ones; of its thirteen service rows, the two installed are the lead list and outreach. The rest, including the service that would answer incoming calls, is being built. These records are proxy evidence: they show the systems working on Recla's own business, not at a client.",
+      "tr": "{adim_tr} Bu üç adımda bugün toplam on altı sistem kurulu. Teklif ve karar görüşmesi teşhis adımında. Üçüncü adım, [robot listesindeki](/robots) tanımıyla, gelen alıcıyı takip etmenin yanında Recla'nın kendi iş ortağını bulmayı da kapsar; bu adımın on üç hizmet satırından kurulu olan ikisi aday listesi ve ulaşma. Gelen aramaları karşılayacak hizmet dâhil kalanlar inşa ediliyor. Bu kayıtlar yalnız sistemlerin Recla'da kurulu olduğunu gösterir; bir iş ortağında çalıştığını göstermez.",
+      "en": "{adim_en} Sixteen systems are installed across these three steps today. The offer and the decision call belong to the diagnosis step. The third step, as [the list of robots](/robots) defines it, covers finding Recla's own customers as well as following up with incoming ones; of its thirteen service rows, the two installed are the lead list and outreach. The rest, including the service that would answer incoming calls, is being built. These records only show that the systems are installed at Recla; they do not show them running at a client.",
       "iz": [
        "XJUqWH34"
       ]
@@ -238,8 +238,8 @@
      "Yapay zekâ ile alıcı bulma nasıl olur?",
      "How does finding customers with AI work?"
     ],
-    "tr": "Niş ve şehir tanımlanır, o nişteki karar vericiler bulunur, adresleri doğrulanır; gönderim ayrı bir adımdır ve izin kuralına bağlıdır. Recla'daki kurulu karşılığı: Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir. Gönderme işi başka sistemde.",
-    "en": "A niche and a city are defined, the decision makers in that niche are found and their addresses verified; sending is a separate step and depends on the consent rules. The installed counterpart at Recla: You name a niche and a city, and back comes a list of decision makers with verified addresses. Sending is a different system’s job.",
+    "tr": "Niş ve şehir tanımlanır, o nişteki karar vericiler bulunur, adresleri doğrulanır; gönderim ayrı bir adımdır ve izin kuralına bağlıdır. Recla'daki kurulu karşılığı: Nişini ve şehrini söylersin, işletmeler ve karar vericiler listelenir, adreslerin geçerliliği sınanır. Sınamayı geçen adres henüz çıkmadı. Gönderme işi başka sistemde.",
+    "en": "A niche and a city are defined, the decision makers in that niche are found and their addresses verified; sending is a separate step and depends on the consent rules. The installed counterpart at Recla: You name a niche and a city; businesses and decision makers are listed and their addresses go through a check. No address has passed the check yet. Sending is a different system’s job.",
     "iz": [
      "XWobK9US"
     ]
@@ -293,8 +293,8 @@
      "Recla bunu benim için kurar mı?",
      "Will Recla set this up for me?"
     ],
-    "tr": "Bu sayfadaki satış parçaları bugün Recla'nın kendi satışında çalışıyor. İşletmelere sunulan teklif ise şu: önce on beş dakikalık alıcı kaçağı teşhisi, sonra parayı getiren tek proje. Teşhis bir kezdir. İlk projeden sonra isteyen aylık aboneliğe geçer: ay-be-ay, yıllık kilit yok, fiyatı kapsam yazıldıktan sonra görüşmede verilir; abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer. İş ortağı sonucu henüz sıfır.",
-    "en": "The sales parts on this page run on Recla's own sales today. The offer to businesses is this: first a fifteen-minute customer-leak diagnosis, then the one project that brings in money. The diagnosis happens once. After the first project, you can move to a monthly subscription: month to month, no yearly lock-in, priced in the call after the scope is written; with it, diagnosis, setup and customer finding continue every month. Client results are still zero.",
+    "tr": "Bu sayfadaki satış parçaları Recla'da kurulu; henüz Recla'nın kendi satışında da çalıştırılmadı. İşletmelere sunulan teklif ise şu: önce on beş dakikalık alıcı kaçağı teşhisi, sonra parayı getiren tek proje. Teşhis bir kezdir. İlk projeden sonra isteyen aylık aboneliğe geçer: ay-be-ay, yıllık kilit yok, fiyatı kapsam yazıldıktan sonra görüşmede verilir; abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer. İş ortağı sonucu henüz sıfır.",
+    "en": "The sales parts on this page are installed at Recla; they have not yet been run even on Recla's own sales. The offer to businesses is this: first a fifteen-minute customer-leak diagnosis, then the one project that brings in money. The diagnosis happens once. After the first project, you can move to a monthly subscription: month to month, no yearly lock-in, priced in the call after the scope is written; with it, diagnosis, setup and customer finding continue every month. Client results are still zero.",
     "iz": [
      "y7Od6Ha0",
      "XJUqWH34"
@@ -312,8 +312,8 @@
   "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit.",
   "Onayın olmadan dışarı hiçbir mesaj gitmez.",
   "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
-  "Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir. Gönderme işi başka sistemde.",
-  "You name a niche and a city, and back comes a list of decision makers with verified addresses. Sending is a different system’s job.",
+  "Nişini ve şehrini söylersin, işletmeler ve karar vericiler listelenir, adreslerin geçerliliği sınanır. Sınamayı geçen adres henüz çıkmadı. Gönderme işi başka sistemde.",
+  "You name a niche and a city; businesses and decision makers are listed and their addresses go through a check. No address has passed the check yet. Sending is a different system’s job.",
   "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
   "The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.",
   "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",

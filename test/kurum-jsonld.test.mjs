@@ -33,7 +33,8 @@ const KAYNAK = {
   'Müşteri kaçağı teşhisi': ['index.html', 'Müşteri Kaçağı Teşhisi'],   // ana sayfa "Nasıl başlanır" kartı başlığı (landing §BJ: menü kartı)
   'Otuz günlük ilk proje': ['index.html', 'Otuz Günlük İlk Proje Parayı getiren tek proje'],   // ana sayfa kartı (landing §BJ: menü kartı)
   'Müşteri bulma': ['robots/kadro.html', 'Müşteri bulma robotu kurulu'],   // önceki "Alıcı bulma"
-  'Lead makinesi: doğrulanmış karar verici listesi': ['robots/sistemler.html', 'Lead makinesi kurulu Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir.'],
+  // V6 (27 Eki, tools/kur/vaat_gercek.py): "doğrulanmış" düştü, ölçümde doğrulamayı geçen adres 0
+  'Lead makinesi: karar verici listesi': ['robots/sistemler.html', 'Lead makinesi kurulu Nişini ve şehrini söylersin, işletmeler ve karar vericiler listelenir, adreslerin geçerliliği sınanır.'],
   'Yapay zekâ görünürlüğü teşhisi': ['robots/sistemler.html', 'Yapay zekâ görünürlüğü teşhisi kurulu İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer'],
 };
 
@@ -182,7 +183,7 @@ test('kırmızı: görünür kaynağı olmayan knowsAbout ("Pazarlama teşhisi v
 
 test('kırmızı: kaynak cümlesi görünür metinden düşen knowsAbout durur', () => {
   const g = { ...GORUNEN, 'robots/sistemler.html': GORUNEN['robots/sistemler.html'].replace('Lead makinesi kurulu', 'Lead makinesi inşa ediliyor') };
-  assert.deepEqual(sorunlar('kd', sar(temiz()), g), ['kd: knowsAbout "Lead makinesi: doğrulanmış karar verici listesi" kaynağı robots/sistemler.html görünür metninde yok']);
+  assert.deepEqual(sorunlar('kd', sar(temiz()), g), ['kd: knowsAbout "Lead makinesi: karar verici listesi" kaynağı robots/sistemler.html görünür metninde yok']);
 });
 
 test('kırmızı: sayfada tanımlı olmayan düğüme başvuru ve bozuk JSON-LD durur', () => {

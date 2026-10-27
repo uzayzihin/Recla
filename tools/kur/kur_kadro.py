@@ -30,8 +30,8 @@ AY_UZUN_EN = {1: "January", 2: "February", 3: "March", 4: "April", 5: "May", 6: 
 # Akış metni dosya adına bağlı (akışın kendi adı basılmaz: iç sözcük taşıyabiliyor). envanter.py'den taşındı (25 Eyl):
 # test/kur-teshis-uretici.test.mjs akış yazabilecek betiği metninden tanıyor; ölçüm betiği yalnız okur.
 AKIS_METIN = {
-  "teshis-formu": ("Teşhis formu", "Diagnosis form", "Sitedeki formdan gelen başvuruyu kaydeder, rızayı yazar, onay e-postasını gönderir.",
-                   "Records an application from the site form, stores consent and sends the confirmation email."),
+  "teshis-formu": ("Teşhis formu", "Diagnosis form", "Sitedeki formdan gelen başvuruyu kaydeder, rızayı yazar, ekibe haber verir; onay e-postası şu an gönderilmiyor.",
+                   "Records an application from the site form, stores consent and notifies the team; the confirmation email is not being sent right now."),
   "cal-booking": ("Randevu kaydı", "Booking record", "Takvimden gelen randevuyu adayın kaydına işler.", "Writes a calendar booking onto the lead's record."),
   "mail-outbound": ("Giden e-posta", "Outgoing email", "Uyum kapısından geçen e-postayı gönderir.", "Sends the emails that pass the compliance gate."),
   "mail-inbound": ("Gelen e-posta", "Incoming email", "Gelen e-postayı doğru kayda bağlar.", "Attaches an incoming email to the right record."),

@@ -259,8 +259,8 @@
      "Yaptığı işin kanıtını ve kaydını yayımlayan ajans nasıl anlaşılır?",
      "How can you tell an agency publishes real proof and logs of its work?"
     ],
-    "tr": "Kayıt adresini sor: her işin saati, türü ve sonucu, geçmeyenler dâhil görünmeli. Recla'nın kaydı açık: [robotların hareket defteri](/robots/hareket); geçmeyen ve hata veren işler de listede, iş ortağı adı basılmaz. Bu kayıtlar vekil kanıttır: sistemlerin bir iş ortağında değil, Recla'nın kendi işinde çalıştığını gösterir.",
-    "en": "Ask for the log address: every job's time, type and result should be visible, failed ones included. Recla's log is public: [the robots' movement log](/robots/hareket); failed and erroring jobs are listed too, and client names are never printed. These records are proxy evidence: they show the systems working on Recla's own business, not at a client.",
+    "tr": "Kayıt adresini sor: her işin saati, türü ve sonucu, geçmeyenler dâhil görünmeli. Recla'nın kaydı açık: [robotların hareket defteri](/robots/hareket); geçmeyen ve hata veren işler de listede, iş ortağı adı basılmaz. Bu kayıtlar yalnız sistemlerin Recla'da kurulu olduğunu gösterir; bir iş ortağında çalıştığını göstermez.",
+    "en": "Ask for the log address: every job's time, type and result should be visible, failed ones included. Recla's log is public: [the robots' movement log](/robots/hareket); failed and erroring jobs are listed too, and client names are never printed. These records only show that the systems are installed at Recla; they do not show them running at a client.",
     "iz": [
      "SJ9l98kf",
      "XJUqWH34"

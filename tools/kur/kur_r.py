@@ -675,8 +675,8 @@ P.append('<section class="bolum" id="systemized"><div class="robot-bas"><h2 clas
   '' + __import__("kur_ortak").rol_kosu_satiri(m, "systemized") + ''
   '<div class="sistemler">' + grup("systemized") +
   sistem("Lead makinesi", "Lead machine",
-         "Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir. Gönderme işi başka sistemde.",
-         "You name a niche and a city, and back comes a list of decision makers with verified addresses. Sending is a different system’s job.",
+         "Nişini ve şehrini söylersin, işletmeler ve karar vericiler listelenir, adreslerin geçerliliği sınanır. Sınamayı geçen adres henüz çıkmadı. Gönderme işi başka sistemde.",
+         "You name a niche and a city; businesses and decision makers are listed and their addresses go through a check. No address has passed the check yet. Sending is a different system’s job.",
          "musteri-bulma/skills/lead-makinesi", ("bnMfjCpP", "XiV0bImT", "nlun6CvF", "pxc0C958", "hyPcJJpW", "HodNXn88")) +
   sistem("Ulaşma motoru", "Outreach engine",
          "Elindeki ritim on dört gün sürer ve dört e-posta iskeletiyle gelir. Her yol üç çıkıştan birine gider: ilerler, durur ya da kapanır. Türkiye’nin izin kuralları ayrı bir kapıdan geçer.",

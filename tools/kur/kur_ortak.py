@@ -1057,8 +1057,9 @@ def _jsonyaz(veri):
 #   Müşteri kaçağı teşhisi ................. / "On beş dakikalık müşteri kaçağı teşhisini al"
 #   Tek proje kurulumu ..................... / "Parayı getiren tek proje kurulur" (landing v6 2.9 Başlangıç; 27 Eyl)
 #   Müşteri bulma .......................... / "Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer." (v6 2.9)
-#   Lead makinesi .......................... /robots "Lead makinesi · kurulu · Nişini ve şehrini söylersin, karşılığında
-#                                            doğrulanmış adresleriyle bir karar verici listesi gelir."
+#   Lead makinesi .......................... /robots "Lead makinesi · kurulu · Nişini ve şehrini söylersin, işletmeler ve karar
+#                                            vericiler listelenir, adresler doğrulamadan geçer." (27 Eki V6: "doğrulanmış" düştü,
+#                                            doğrulamayı geçen adres 0; tools/kur/vaat_gercek.py)
 #   Yapay zekâ görünürlüğü teşhisi ......... /robots "Yapay zekâ görünürlüğü teşhisi · kurulu · İşletmenin yapay zekâ
 #                                            aramalarında anılıp anılmadığını ölçer" (skill: kurulum/skills/geo; satır kurulu
 #                                            olduğu için girdi). "Yapay zekâya kaynak olmak" satırı inşa ediliyor: GİRMEZ.
@@ -1066,7 +1067,7 @@ def _jsonyaz(veri):
 # /robots/kadro "Müşteri bulma robotu kurulu" · /robots/sistemler "Lead makinesi kurulu …" · "Yapay zekâ görünürlüğü teşhisi kurulu …"
 # (test/kurum-jsonld.test.mjs KAYNAK; araç tools/kur/ka22_kurum.py). Görünür karşılığı olmayan değer girmez.
 KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Otuz günlük ilk proje", "Müşteri bulma",
-               "Lead makinesi: doğrulanmış karar verici listesi", "Yapay zekâ görünürlüğü teşhisi"]
+               "Lead makinesi: karar verici listesi", "Yapay zekâ görünürlüğü teşhisi"]
 # Aşama 1 (3 Eki): ana sayfa "müşteri" demiyor (hafıza musteri-kelimesi-yok; COPY-SM 02-TASLAKLAR.md:10-11 "alıcı"); ana sayfanın
 # kurum düğümü kendi görünür adlarını taşır. Kaynak cümleler (ana sayfa): "Alıcı kaçağı teşhisi: on beş dakikalık görüşme." ·
 # "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer." Öteki sayfalar KNOWS_ABOUT'u basmayı sürdürür (adları orada görünür).
