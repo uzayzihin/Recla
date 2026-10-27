@@ -42,7 +42,7 @@
 
   function renk(r) { return typeof r === "string" ? (RGB[r] || RGB.soluk) : r; }
 
-  window.kzMotor3b = { RGB: RGB, SINIF: SINIF, perspektif: perspektif, bak: bak, carp: carp, yansit: yansit, rnd: rnd, SURUM: "2026-10-27" };
+  window.kzMotor3b = { RGB: RGB, SINIF: SINIF, perspektif: perspektif, bak: bak, carp: carp, yansit: yansit, rnd: rnd, SURUM: "2026-10-27 tur3" };
   /* kur: tuval + seçenekler → motor. o.sakin (reduced-motion) · o.dpr */
   window.kzMotor3b.kur = function (tuval, o) {
     var gl = null;
@@ -58,7 +58,7 @@
     var U = { nM: gl.getUniformLocation(pN, "uM"), nP: gl.getUniformLocation(pN, "uPrm"), hM: gl.getUniformLocation(pH, "uM"), hP: gl.getUniformLocation(pH, "uPrm"), hG: gl.getUniformLocation(pH, "uG"), iM: gl.getUniformLocation(pI, "uM"), iP: gl.getUniformLocation(pI, "uPrm") };
     function vao(p, adlar, boylar, adim) { var v = gl.createVertexArray(); gl.bindVertexArray(v); var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); var off = 0;
       adlar.forEach(function (a, i) { var l = gl.getAttribLocation(p, a); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, boylar[i], gl.FLOAT, false, adim, off); off += boylar[i] * 4; }); gl.bindVertexArray(null); return { v: v, b: b, n: 0 }; }
-    var vN = vao(pN, ["aP", "aC", "aS", "aT"], [3, 3, 1, 1], 32), vH = vao(pH, ["aP", "aC"], [4, 4], 32), vI = vao(pI, ["aP", "aC"], [4, 4], 32);
+    var vN = vao(pN, ["aP", "aC", "aS", "aT"], [3, 3, 1, 1], 32), vH = vao(pH, ["aP", "aC"], [4, 4], 32), vI = vao(pI, ["aP", "aC"], [4, 4], 32), vY = vao(pH, ["aP", "aC"], [4, 4], 32), vG = vao(pH, ["aP", "aC"], [4, 4], 32), sonGrup = null;
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     var kayip = false; tuval.addEventListener("webglcontextlost", function (e) { e.preventDefault(); kayip = true; });
     var dpr = Math.min(2, o.dpr || window.devicePixelRatio || 1), sakin = !!o.sakin;
@@ -68,7 +68,7 @@
       goz0: o.goz0 || [1.1, -0.55], sisUzak: o.sisUzak == null ? 0.9 : o.sisUzak, cizgiKazanc: o.cizgiKazanc || 1.6,
       /* yörünge kamerası (tur 2, landing/çekirdek düzeni): kamera = { yaw, pitch, uzak, hedef:[x,y,z] } verilirse eksen dışı paralaks yerine
          kamera sahnenin içinde döner (goz = hedef + (sin yaw·cos pitch, sin pitch, cos yaw·cos pitch)·uzak); perspektif telafisi kapanır (gerçek uzay) */
-      kamera: o.kamera || null };
+      kamera: o.kamera || null, yakinEsik: 0, grup: null, G: {}, yakinCizgi: 0 };
     function doldur(v, dizi, n) { gl.bindBuffer(gl.ARRAY_BUFFER, v.b); gl.bufferData(gl.ARRAY_BUFFER, dizi, gl.STATIC_DRAW); v.n = n; }
     /* px (bant koordinatı; z px, eksi = derin) → dünya; perspektif telafisi */
     function w(x, y, z) { z = (z || 0) / M.s; var f = M.kamera ? 1 : (M.D - z) / M.D; return [(x - M.W / 2) / M.s * f, (M.H / 2 - y) / M.s * f, z]; }
@@ -79,8 +79,9 @@
     };
     /* geometri kurucu: f(E) sahnenin derinlik tanımı */
     M.kur = function (f) {
-      var N = [], H = [], I = [], hedefler = [], bicim = [], kayit = 0;
+      var N = [], H = [], I = [], hedefler = [], bicim = [], kayit = 0, Y = [], G = {};
       function nokta(p, r, boy, t, kay) { var c = renk(r); N.push(p[0], p[1], p[2], c[0], c[1], c[2], boy == null ? 2.2 : boy, t == null ? -1 : t); if (kay !== false) kayit++; }
+      function cizgiD(D, a, b, r, al) { var c = renk(r); D.push(a[0], a[1], a[2], 1, c[0], c[1], c[2], al == null ? 0.3 : al, b[0], b[1], b[2], 1, c[0], c[1], c[2], al == null ? 0.3 : al); }
       function cizgi(a, b, r, al) { var c = renk(r); H.push(a[0], a[1], a[2], 1, c[0], c[1], c[2], al == null ? 0.3 : al, b[0], b[1], b[2], 1, c[0], c[1], c[2], al == null ? 0.3 : al); }
       var E = {
         W: M.W, H: M.H, s: M.s, D: M.D, RGB: RGB, SINIF: SINIF, rnd: rnd, w: w,
@@ -90,6 +91,9 @@
         nd: function (p, r, boy, t, kay) { nokta(p, r, boy, t, kay); },
         c: function (a, b, r, al) { cizgi(w(a[0], a[1], a[2]), w(b[0], b[1], b[2]), r, al); },
         cd: function (a, b, r, al) { cizgi(a, b, r, al); },
+        /* yakın tel: yalnız kamera yakınlaşınca (uzak < yakinEsik) görünür, eşiğe doğru söner · grup teli: yalnız o gruptan bir hedefin kartı açıkken */
+        cy: function (a, b, r, al) { cizgiD(Y, w(a[0], a[1], a[2]), w(b[0], b[1], b[2]), r, al); },
+        cg: function (a, b, r, al, grup) { cizgiD(G[grup] = G[grup] || [], w(a[0], a[1], a[2]), w(b[0], b[1], b[2]), r, al); },
         yol: function (pts, z, r, al, kapali) { for (var i = 1; i < pts.length + (kapali ? 1 : 0); i++) { var a = pts[i - 1], b = pts[i % pts.length]; E.c([a[0], a[1], z], [b[0], b[1], z], r, al); } },
         halka: function (cx, cy, rx, ry, z, r, al, n, a0, a1) { var pts = [], A0 = a0 || 0, A1 = a1 == null ? Math.PI * 2 : a1; n = n || 40; for (var i = 0; i <= n; i++) { var a = A0 + (A1 - A0) * i / n; pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } E.yol(pts, z, r, al); },
         /* tel kafes kutu (Çekirdek dili); acik: üst yüz yok (tank) */
@@ -100,7 +104,7 @@
         },
         isik: function (x, y, z, boy, r, al) { var p = w(x, y, z), c = renk(r); I.push(p[0], p[1], p[2], boy, c[0], c[1], c[2], al == null ? 0.5 : al); },
         /* dokununca ad: px nokta + metin (dizge ya da işlev); yalnız sayfadaki/kayıttaki gerçek ad */
-        hedef: function (x, y, z, metin) { hedefler.push({ p: w(x, y, z), m: metin }); },
+        hedef: function (x, y, z, metin, renk, grup) { hedefler.push({ p: w(x, y, z), m: metin, renk: renk, grup: grup }); },
         /* biçim örtüşmesi ölçümü: 2B kutusu (px) ↔ derinlikteki aynı öğenin kutusu */
         bicim: function (ad, x0, y0, x1, y1, z0, z1) { var dd = []; [x0, x1].forEach(function (x) { [y0, y1].forEach(function (y) { [z0 || 0, z1 || 0].forEach(function (z) { dd.push(w(x, y, z)); }); }); }); bicim.push({ ad: ad, px: [[x0, y0], [x1, y1]], d: dd }); },
         /* git rayı: sayfa dosyasının geçmişi; tik = commit, nokta = değişen satır (ek yeşil · sil mercan), derinliğe dizilir */
@@ -150,8 +154,16 @@
         }
       };
       try { f(E); } catch (e) { if (window.console) console.error("motor3b kur", e); }
-      doldur(vN, new Float32Array(N), N.length / 8); doldur(vH, new Float32Array(H), H.length / 8); doldur(vI, new Float32Array(I), I.length / 8);
-      M.nokta = vN.n; M.cizgi = vH.n / 2; M.isik = vI.n; M.kayit = kayit; M.hedefler = hedefler; M.bicim = bicim;
+      doldur(vN, new Float32Array(N), N.length / 8); doldur(vH, new Float32Array(H), H.length / 8); doldur(vI, new Float32Array(I), I.length / 8); doldur(vY, new Float32Array(Y), Y.length / 8); M.G = G; sonGrup = null; vG.n = 0;
+      /* geometrik (hacimsel) merkez: bütün geometrinin (nokta · çizgi · ışık · yakın/grup telleri) 3B sınır kutusu merkezi; ağırlık merkezi (noktaların ortalaması) yalnız rapor için */
+      var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9], ag = [0, 0, 0], an = 0;
+      function tara(D, adim) { for (var i = 0; i + 2 < D.length; i += adim) for (var k = 0; k < 3; k++) { var v = D[i + k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; } }
+      tara(N, 8); tara(H, 8); tara(I, 8); tara(Y, 8); Object.keys(G).forEach(function (g) { tara(G[g], 8); });
+      for (var ai = 0; ai + 2 < N.length; ai += 8) { ag[0] += N[ai]; ag[1] += N[ai + 1]; ag[2] += N[ai + 2]; an++; }
+      if (mn[0] > mx[0]) { mn = [0, 0, 0]; mx = [0, 0, 0]; }
+      M.sinir = [mn, mx]; M.merkez = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2]; M.agirlik = an ? [ag[0] / an, ag[1] / an, ag[2] / an] : M.merkez.slice();
+      M.yaricap = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 2;
+      M.nokta = vN.n; M.cizgi = vH.n / 2; M.yakinCizgi = vY.n / 2; M.grupCizgi = Object.keys(G).reduce(function (t, k) { return t + G[k].length / 16; }, 0); M.isik = vI.n; M.kayit = kayit; M.hedefler = hedefler; M.bicim = bicim;
       return M;
     };
     /* eksen dışı paralaks (sahne-3b tur 5): göz (ex,ey) kayar, z=0 düzlemi piksel piksel sabit, derinlik katmanları z ile orantılı kayar */
@@ -169,7 +181,11 @@
       var uz = M.kamera ? M.kamera.uzak : M.D;
       var prm = new Float32Array([Math.min(M.W, M.H) * dpr / 400 * (M.asp < 0.8 ? 1.9 : 1.1) * uz / (M.asp < 0.8 ? 5.0 : 3.2), M.giris, uz + M.sisUzak, T]), m4 = new Float32Array(Mx);
       gl.viewport(0, 0, tuval.width, tuval.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      if (vH.n) { gl.useProgram(pH); gl.uniformMatrix4fv(U.hM, false, m4); gl.uniform4fv(U.hP, prm); gl.uniform1f(U.hG, M.cizgiKazanc); gl.bindVertexArray(vH.v); gl.drawArrays(gl.LINES, 0, vH.n); }
+      if (vH.n || vY.n || M.grup != null) { gl.useProgram(pH); gl.uniformMatrix4fv(U.hM, false, m4); gl.uniform4fv(U.hP, prm);
+        if (vH.n) { gl.uniform1f(U.hG, M.cizgiKazanc); gl.bindVertexArray(vH.v); gl.drawArrays(gl.LINES, 0, vH.n); }
+        var yf = (vY.n && M.kamera && M.yakinEsik) ? Math.max(0, Math.min(1, (M.yakinEsik - M.kamera.uzak) / (M.yakinEsik * 0.35))) : 0; M.yakinOran = yf;
+        if (yf > 0) { gl.uniform1f(U.hG, M.cizgiKazanc * yf); gl.bindVertexArray(vY.v); gl.drawArrays(gl.LINES, 0, vY.n); }
+        if (M.grup != null && M.G[M.grup]) { if (sonGrup !== M.grup) { doldur(vG, new Float32Array(M.G[M.grup]), M.G[M.grup].length / 8); sonGrup = M.grup; } gl.uniform1f(U.hG, M.cizgiKazanc); gl.bindVertexArray(vG.v); gl.drawArrays(gl.LINES, 0, vG.n); } }
       if (vN.n) { gl.useProgram(pN); gl.uniformMatrix4fv(U.nM, false, m4); gl.uniform4fv(U.nP, prm); gl.bindVertexArray(vN.v); gl.drawArrays(gl.POINTS, 0, vN.n); }
       if (vI.n) { gl.useProgram(pI); gl.uniformMatrix4fv(U.iM, false, m4); gl.uniform4fv(U.iP, prm); gl.bindVertexArray(vI.v); gl.drawArrays(gl.POINTS, 0, vI.n); }
       gl.bindVertexArray(null);
