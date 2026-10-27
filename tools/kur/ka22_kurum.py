@@ -19,7 +19,8 @@ import kur_ortak as O   # noqa: E402
 # eski değer → magician'da görünen onaylı terim (kaynak: index.html "Müşteri Kaçağı Teşhisi" kartı · "Otuz Günlük İlk Proje" kartı ·
 # /robots/kadro "Müşteri bulma robotu kurulu" · /robots/sistemler "Lead makinesi kurulu …" · "Yapay zekâ görünürlüğü teşhisi kurulu …")
 ESLE = {"Alıcı kaçağı teşhisi": "Müşteri kaçağı teşhisi", "Tek proje kurulumu": "Otuz günlük ilk proje",
-        "Alıcı bulma": "Müşteri bulma"}
+        "Alıcı bulma": "Müşteri bulma",
+        "Lead makinesi: doğrulanmış " "karar verici listesi": "Lead makinesi: karar verici listesi"}   # V6 · doğrulamayı geçen adres 0 (vaat_gercek)
 CIKAR = set()   # ölçüm 12 Eki: beş değerin beşinin de görünür karşılığı var
 HARIC = ("old/", "m/", "_arsiv/", "tools/", "test/", "docs/", "node_modules/", "app/")
 KA = re.compile(r'("knowsAbout":\s*\[)([^\]]*)(\])')
@@ -29,7 +30,8 @@ X_BLOK = re.compile(r'<script type="application/ld\+json">\s*\{"@context":\s*"ht
 def knows(h):
     def bir(m):
         degerler = json.loads("[" + m.group(2) + "]")
-        if not {"Alıcı kaçağı teşhisi", "Tek proje kurulumu", "Lead makinesi: doğrulanmış karar verici listesi"} & set(degerler):
+        if not {"Alıcı kaçağı teşhisi", "Tek proje kurulumu", "Lead makinesi: karar verici listesi",
+             "Lead makinesi: doğrulanmış " "karar verici listesi"} & set(degerler):   # ikincisi eski değer (vaat_gercek V6, 27 Eki)
             return m.group(0)   # başka liste (portal donustur · /app)
         yeni = [ESLE.get(d, d) for d in degerler if d not in CIKAR]
         ayrac = ", " if '", "' in m.group(2) else ","

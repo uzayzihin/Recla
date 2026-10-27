@@ -109,8 +109,8 @@ test('EQ5-1 · ikinci /app yüzeyi yok: app/ altında yalnız kabuk + Focus; m/a
 //   · robots/hareket/gun/*.json: geçmiş hareket günlüğü (log everything; kayıt değiştirilmez)
 export const RK_IZINLI = {
   'robots/kadro/index.html': 'rol metni · karar bekliyor',
-  '_dil/8273e4aff5.js': '/robots/sss sözlüğü (kadro metni)', '_dil/0c44bf1207.js': '/robots sözlüğü', '_dil/3bc1b20cb4.js': '/robots/kadro sözlüğü',
-  '_dil/4abf69d4db.js': '/robots/araclar sözlüğü', '_dil/6d26b224ab.js': '/robots/sistemler sözlüğü', '_dil/bca7a33fcb.js': '/robots/kayitlar sözlüğü',
+  '_dil/02b06f8b2c.js': '/robots/sss sözlüğü (kadro metni)', '_dil/df661f6982.js': '/robots sözlüğü', '_dil/bc01060e6d.js': '/robots/kadro sözlüğü',
+  '_dil/126313a1f7.js': '/robots/araclar sözlüğü', '_dil/b8dc78e767.js': '/robots/sistemler sözlüğü', '_dil/1efdeb1356.js': '/robots/kayitlar sözlüğü',
   'robots/hareket/gun/20260927.json': 'günlük',
   // main #206 (/robots kamu süzgeci, EK 46): araclar-listesi ve 20260928 günlüğü artık süzülmüş kopyadan yayında (ham .vercelignore'da);
   // old/robots* #206 ile _arsiv/old'a taşındı (listeden çıktı); kaynak izi sayfası · KİKS §FD (The Reader'ın kendi kavramı, ona ait anlatılır)

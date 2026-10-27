@@ -126,9 +126,8 @@ def tesekkur():
 <li><b>Beş dakika içinde aranırsın.</b> <span data-tf="tel" data-tf-dolu="&lt;b&gt;{{tel}}&lt;/b&gt; numaran bir kez aranır.">Formdaki numaran bir kez aranır.</span> Cevap veremezsen aynı gün bir hatırlatma gelir, sonra biter.</li>
 <li><b>On beş dakika konuşulur.</b> İki şey çıkar: alıcının nereden kaçtığı ve parayı getiren tek proje önerisi.</li>
 </ol></section>
-<section class="tf-kutu" aria-labelledby="tf-gelen"><h2 id="tf-gelen">Gelen kutuna bak</h2>
-<p data-tf="eposta" data-tf-var="Az sonra bir e-posta gelir. Konusu: “{{is}} için teşhis saatin”. Gelen kutunda yoksa istenmeyen (spam) klasörüne bak." data-tf-yok="E-posta adresi yazmadın, o yüzden e-posta gelmez. Her şey telefonla olur.">E-posta adresini yazdıysan az sonra bir e-posta gelir. Konusu: “işletmenin adı + için teşhis saatin”. Gelen kutunda yoksa istenmeyen (spam) klasörüne bak.</p>
-<p><a href="/teshis/takip#eposta">E-postada ne yazdığını gör</a></p></section>
+<section class="tf-kutu" aria-labelledby="tf-gelen"><h2 id="tf-gelen">Onay e-postası</h2>
+<p data-tf="eposta" data-tf-var="E-posta adresin kayda geçti; onay e-postası şu an gönderilmiyor." data-tf-yok="E-posta adresi yazmadın, o yüzden e-posta gelmez. Her şey telefonla olur.">E-posta adresini yazdıysan kayda geçti; onay e-postası şu an gönderilmiyor.</p></section>
 <section aria-labelledby="tf-saat"><h2 id="tf-saat">Şimdi konuşamıyor musun?</h2>
 <p>Kendine bir saat seç. Görüşme on beş dakika sürer.</p>
 <a class="tf-cagri" href="/randevu">15 dakikalık teşhis saati seç</a></section>
@@ -150,28 +149,12 @@ def takip():
 <section aria-labelledby="tf-sira"><h2 id="tf-sira">Sırayla</h2>
 <ol class="tf-adim tf-zaman">
 <li><span class="tf-ne">Hemen</span><b>Form Recla'ya ulaşır.</b> Kaydın açılır, ekibe haber gider. Beş dakikalık süre başlar.</li>
-<li><span class="tf-ne">Hemen · e-posta yazdıysan</span><b>Onay e-postası gelir.</b> Gelen kutunda yoksa istenmeyen (spam) klasörüne bak. <a href="#eposta">Ne yazdığını gör</a></li>
+<li><span class="tf-ne">Hemen · e-posta yazdıysan</span><b>Adresin kayda geçer.</b> Onay e-postası şu an gönderilmiyor; gelen kutunu beklemene gerek yok.</li>
 <li><span class="tf-ne">Beş dakika içinde</span><b>Telefonun bir kez çalar.</b> Aramadan önce işletmenin adına açık kaynaklardan bakılır.</li>
-<li><span class="tf-ne">Cevap veremezsen</span><b>Aynı gün bir hatırlatma.</b> E-posta yazdıysan e-postayla, yazmadıysan ikinci bir aramayla.</li>
+<li><span class="tf-ne">Cevap veremezsen</span><b>Aynı gün bir hatırlatma.</b> İkinci bir aramayla.</li>
 <li><span class="tf-ne">Sonra</span><b>Biter.</b> Başka arama ya da ileti gelmez. Haber e-postası kutusunu işaretlediysen o ayrı; her e-postada tek tıkla çıkış var.</li>
 <li><span class="tf-ne">Görüşmede · on beş dakika</span><b>İki şey çıkar.</b> Alıcının nereden kaçtığı ve parayı getiren tek proje önerisi. {UCRET}</li>
 </ol></section>
-<section id="eposta" aria-labelledby="tf-eposta"><h2 id="tf-eposta">E-postada ne yazar</h2>
-<p class="tf-kucuk">Altı çizgili yerlere formdaki bilgilerin gelir.</p>
-<div class="tf-posta" role="group" aria-label="Onay e-postası örneği">
-<div class="tf-posta-bas"><b>Konu:</b> Bilgilendirme: <span data-tf="is" data-tf-dolu="{{is}}">{yer('işletmenin adı')}</span> için teşhis saatin</div>
-<div class="tf-posta-govde">
-<p class="tf-ilk"><span data-tf="ad" data-tf-dolu="{{ad}}">{yer('Adın')}</span>, teşhis isteğin alındı.</p>
-<p>Beş dakika içinde <b data-tf="tel" data-tf-dolu="{{tel}}">{yer('telefonun')}</b> numarasından aranacaksın.</p>
-<p>Uygun değilse saatini kendin seç:</p>
-<p><a class="tf-cagri" href="/randevu">15 dakikalık teşhis saati seç</a></p>
-<p>Görüşmede çıkacak şey: işletmende alıcının nereden kaçtığı ve parayı getiren tek proje önerisi.</p>
-<p>{UCRET}</p>
-<p>Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.</p>
-<p class="tf-kucuk">Bu e-postayı teşhis formunu doldurduğun için alıyorsun.</p>
-</div>
-<div class="tf-posta-alt">En altta şirket bilgisi ve tek tıkla çıkış bağlantısı.</div>
-</div></section>
 <section aria-labelledby="tf-cagri-b"><h2 id="tf-cagri-b">Henüz doldurmadın mı?</h2>
 <p>Ad, telefon ve işletmenin adı yeter.</p>
 <a class="tf-cagri" href="/#teshis-formu">On beş dakikalık alıcı kaçağı teşhisini al</a></section>
@@ -189,10 +172,10 @@ def bas():
     k = KALIP.read_text(encoding="utf-8")
     return {
         "tesekkur": sayfa(k, "/teshis/tesekkur", "Teşhis isteğin alındı · sırada ne var · Recla",
-                          "Teşhis formu gönderildi. Sırada ne var: önce işletmene bakılır, beş dakika içinde aranırsın, on beş dakika konuşulur. Gelen kutuna bak.",
+                          "Teşhis formu gönderildi. Sırada ne var: önce işletmene bakılır, beş dakika içinde aranırsın, on beş dakika konuşulur.",
                           "WebPage", tesekkur()),
         "takip": sayfa(k, "/teshis/takip", "Formdan sonra ne olur · teşhis takibi · Recla",
-                       "Teşhis formundan sonra sırayla ne olur: kayıt, onay e-postası, beş dakika içinde arama, aynı gün bir hatırlatma, sonra biter.",
+                       "Teşhis formundan sonra sırayla ne olur: kayıt, ekibe haber, beş dakika içinde arama, aynı gün bir hatırlatma, sonra biter.",
                        "WebPage", takip()),
     }
 

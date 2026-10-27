@@ -62,8 +62,8 @@ UC_ADIM_EN = B("Three steps: the leak is diagnosed, the system that closes it is
 RAPOR_TR = B("Robotların ne yaptığı, ne öğrendiği ve sırada ne olduğu üç satırlık raporla gelir.")
 RAPOR_EN = B("What the robots did, what they learned and what comes next arrives as a three-line report.")
 # robots.html sözlüğü (SISTEMLER satırları; #73 bu satırlara dokunmuyor, 25 Eyl ölçüldü)
-LEAD_TR = B("Nişini ve şehrini söylersin, karşılığında doğrulanmış adresleriyle bir karar verici listesi gelir. Gönderme işi başka sistemde.")
-LEAD_EN = B("You name a niche and a city, and back comes a list of decision makers with verified addresses. Sending is a different system’s job.")
+LEAD_TR = B("Nişini ve şehrini söylersin, işletmeler ve karar vericiler listelenir, adreslerin geçerliliği sınanır. Sınamayı geçen adres henüz çıkmadı. Gönderme işi başka sistemde.")
+LEAD_EN = B("You name a niche and a city; businesses and decision makers are listed and their addresses go through a check. No address has passed the check yet. Sending is a different system’s job.")
 TEKLIF_TR = B("İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.")
 TEKLIF_EN = B("The business’s own numbers turn into a single offer document. What you get and where your price came from sit on the same page.")
 HAZIRLIK_TR = B("Robot görüşmeden önce soruları, rakamı ve itiraz karşılıklarını hazırlar. Görüşme bitince ne olduğunu ve neden olduğunu karneden okursun.")
@@ -1046,8 +1046,8 @@ TEK_KAYNAK = [
     _T((108,), "Recla (recla.app), İstanbul Küçükçekmece'de {kurulus}'den beri çalışan bir yazılım şirketi olan PCS Yazılım Organizasyon Ltd. Şti.'nin yapay zekâ ürünü.",
        "Recla (recla.app) is an AI product of PCS Yazılım Organizasyon Ltd. Şti., a software company in Küçükçekmece, Istanbul since {kurulus}.",
        "Recla'yı sunan şirket [Recla nedir sayfasında](%s)." % S108, "The company behind Recla: [what Recla is](%s)." % S108),
-    _T((102,), "Bu kayıtlar vekil kanıttır: sistemlerin bir iş ortağında değil, Recla'nın kendi işinde çalıştığını gösterir.",
-       "These records are proxy evidence: they show the systems working on Recla's own business, not at a client.", "", ""),
+    _T((102,), "Bu kayıtlar yalnız sistemlerin Recla'da kurulu olduğunu gösterir; bir iş ortağında çalıştığını göstermez.",
+       "These records only show that the systems are installed at Recla; they do not show them running at a client.", "", ""),
 ]
 
 # --- öz-denetim 2 (27 Eyl): TEK KAYNAK dile göre (TR ve EN ayrı ev), işaretler tam cümle ------------------------------
@@ -1104,9 +1104,9 @@ TEK_KAYNAK += [
     # bileşik: stratejik satış (1) ev; "Recla iyi mi?" (11) sayfasında işaret
     _T1((1,), "Karar verici listesi: " + LEAD_TR, "Decision-maker list: " + LEAD_EN,
         # öz-denetim 3 (27 Eyl): 11'de iki madde aynı işaretle bitiyordu; her madde kendi işini söyler, bağlantı bir kez
-        {11: "Karar verici listesi: nişini ve şehrini söylersin, doğrulanmış adresli karar vericiler gelir; nasıl çalıştığı [stratejik satış sayfasında](%s)." % S1,
+        {11: "Karar verici listesi: nişini ve şehrini söylersin, karar vericiler listelenir ve adreslerin geçerliliği sınanır, sınamayı geçen adres henüz çıkmadı; nasıl çalıştığı [stratejik satış sayfasında](%s)." % S1,
          "*": "Karar verici listesi: [stratejik satış sayfasında](%s) anlatılıyor." % S1},
-        {11: "Decision-maker list: you name a niche and a city and get decision makers with verified addresses; how it works is in [the strategic selling answer](%s)." % S1,
+        {11: "Decision-maker list: you name a niche and a city, decision makers are listed and their addresses go through a check, and no address has passed it yet; how it works is in [the strategic selling answer](%s)." % S1,
          "*": "Decision-maker list: described in [the strategic selling answer](%s)." % S1}),
     _T1((1,), "Karar görüşmesi: " + HAZIRLIK_TR, "Decision call: " + HAZIRLIK_EN,
         {11: "Karar görüşmesi: robot soruları, rakamı ve itiraz karşılıklarını önceden hazırlar; görüşmeden sonra karne gelir.",
