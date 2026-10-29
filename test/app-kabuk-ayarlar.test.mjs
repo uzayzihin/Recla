@@ -76,19 +76,23 @@ export function kilitIz(m, eski) {
   if (!kp || nesne(kp) !== nesne(ek)) s.push('kanal plan tablosu eski uygulamadan farklı');
   if (!ps || nesne(ps) !== nesne(es)) s.push('plan sırası eski uygulamadan farklı');
   const kb = fn(m, 'Kanallar'), dal = (kb.match(/if \(!planIzin\(plan, tur\)\) \{[\s\S]*?g\.appendChild\(s\); return;\n        \}/) || [''])[0];
-  if (!dal || !/'🔒 ' \+ gerek\.charAt\(0\)\.toUpperCase\(\) \+ gerek\.slice\(1\) \+ ' tier'/.test(dal) || !/'Yükselt'/.test(dal)) s.push('kilitli kanal satırı (🔒 … tier · Yükselt) yok');
+  if (!dal || !/dugme\('a-acik-dugme', 'Görüşme iste', function \(\) \{ location\.href = '\/teshis'; \}\)/.test(dal)) s.push('kilitli kanal satırında Görüşme iste (/teshis) yok');
+  // DKS §CU2 · plan :2018: uygulama içinde ödeme çağrısı 0 (yükseltme · plan adı · tier · havale/e-fatura); KANAL_PLAN anahtarları (free/pro/business) owners.plan değeri, görünmez
+  const cagri = m.match(/Yükselt|\btier\b|Classic|'Pro'|'Business'|havale|e-fatura|IBAN|satın al/g);
+  if (cagri) s.push('ödeme/plan çağrısı: ' + [...new Set(cagri)].join(' · '));
   if (/data-bagla|bagla\(/.test(dal)) s.push('kilitli kanalda Bağla');
   if (/Yükseltme talebi|talep alındı|iletişime geçecek/.test(m)) s.push('istek göndermeyen yükseltme talebi sözü');
   return s;
 }
-test('EH3 · plan kilidi eski channelRow birebir: free planda WhatsApp kilitli (🔒 Business tier · Yükselt), Bağla 0; kırmızı 4/4', () => {
+test('EH3 · plan kilidi eski channelRow tablosuyla: free planda WhatsApp kilitli (Görüşme iste → /teshis), Bağla 0, ödeme çağrısı 0 (DKS §CU2); kırmızı 5/5', () => {
   const m = oku(AYAR), e = oku(ESKI);
   assert.deepEqual(kilitIz(m, e), []);
   const R = [
     m.replace("var KANAL_PLAN = { email: 'free', instagram: 'pro', whatsapp: 'business' };", "var KANAL_PLAN = { email: 'free', instagram: 'pro', whatsapp: 'free' };"),
     m.replace('if (!planIzin(plan, tur)) {', 'if (false) {'),
-    m.replace("var y = dugme('a-acik-dugme', 'Yükselt',", "var y = dugme('a-koyu-dugme', 'Bağla', function () { bagla(tur); }); var y0 = dugme('a-acik-dugme', 'Yükselt',"),
-    m.replace("t.appendChild(el('p', 'a-ayar-et', 'Recla bugün", "t.appendChild(el('p', null, 'Yükseltme talebi alındı')); t.appendChild(el('p', 'a-ayar-et', 'Recla bugün"),
+    m.replace("var y = dugme('a-acik-dugme', 'Görüşme iste',", "var y0 = dugme('a-koyu-dugme', 'Bağla', function () { bagla(tur); }); var y = dugme('a-acik-dugme', 'Görüşme iste',"),
+    m.replace("'Görüşme iste'", "'Yükselt'"),
+    m.replace("s.setAttribute('data-kilit', '');", "s.setAttribute('data-kilit', ''); m.appendChild(el('p', 'a-ayar-et', 'Ödeme e-fatura ve banka havalesiyle yapılır.'));"),
   ];
   for (const [i, x] of R.entries()) { assert.notEqual(x, m, `kırmızı ${i + 1} kurulamadı`); assert.ok(kilitIz(x, e).length >= 1, `kırmızı ${i + 1} yakalanmadı`); }
 });
@@ -133,7 +137,7 @@ test('dokunuş · örnek kip: Düzenle · Bağla · Bildirimleri aç girişi aç
   assert.deepEqual(o.cagri, [['giris'], ['giris'], ['giris']]);
 });
 
-test('dokunuş · girişli: Düzenle → Kaydet tek isletmeKaydet; free planda WhatsApp kilitli (Bağla yok, Yükselt plan tablosu); Email Bağla → gmailBagla; bağlı anahtar → kanalAktif', async () => {
+test('dokunuş · girişli: Düzenle → Kaydet tek isletmeKaydet; free planda WhatsApp kilitli (Bağla yok, Görüşme iste); Email Bağla → gmailBagla; bağlı anahtar → kanalAktif', async () => {
   const o = ayarOrtam(), sec = { ornek: false, giris: o.giris, K: o.K };
   const a = { isletme: { ad: 'Kurum', icp: 'diş', sehir: 'İstanbul', wa: '', plan: 'free' }, kanal: {} };
   const i = ogeYap('div'); o.A.Isletme(i, a, sec);
@@ -144,7 +148,7 @@ test('dokunuş · girişli: Düzenle → Kaydet tek isletmeKaydet; free planda W
   assert.deepEqual(o.cagri, [['kaydet', { ad: 'Yeni Kurum', icp: 'diş', sehir: 'İstanbul' }]]);
   const k = ogeYap('div'); o.A.Kanallar(k, a, sec);
   const wa = tumu(k).find((x) => x.attrs['data-kanal'] === 'whatsapp');
-  assert.ok('data-kilit' in wa.attrs && /🔒 Business tier/.test(wa.textContent) && !dug(wa, 'Bağla'));
+  assert.ok('data-kilit' in wa.attrs && dug(wa, 'Görüşme iste') && !dug(wa, 'Bağla') && !/Yükselt|tier|Business/.test(wa.textContent));
   dug(k, 'Bağla').click(); await bekle();
   assert.deepEqual(o.cagri.slice(-1), [['gmail']]);
   const k2 = ogeYap('div'); o.A.Kanallar(k2, { isletme: { plan: 'business' }, kanal: { email: { durum: 'connected', aktif: true, kimlik: 'x@ornek.test' } } }, sec);
