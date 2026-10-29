@@ -7,8 +7,6 @@
   var KANAL_PLAN = { email: 'free', instagram: 'pro', whatsapp: 'business' };
   var PLAN_SIRA = { free: 0, pro: 1, business: 2 };
   function planIzin(plan, tur) { return (PLAN_SIRA[plan || 'free'] || 0) >= (PLAN_SIRA[KANAL_PLAN[tur] || 'free'] || 0); }
-  var PLAN_ADI = { free: 'Classic', pro: 'Pro', business: 'Business' };
-  var KANAL_PLAN_ADI = { email: 'Email', instagram: 'Instagram DM', whatsapp: 'WhatsApp Business' };
   function kanalDurum(c) { return !c || !c.durum || c.durum === 'disconnected' ? 'Bağlı değil' : c.durum === 'pending' ? 'Bekliyor' : c.aktif ? 'Bağlı, aktif' : 'Bağlı, kapalı'; }
   var BILDIRIM_YAZI = {
     acik: 'Açık. Robot onay istediğinde bu cihaza bildirim gelir.',
@@ -60,20 +58,6 @@
     ciz();
   }
 
-  function yukselt(kap, plan, tur) {
-    var gerek = KANAL_PLAN[tur] || 'pro', kanal = KANAL_PLAN_ADI[tur] || tur, mevcut = plan || 'free';
-    var t = el('div', 'a-ayar-yukselt'); t.setAttribute('data-yukselt', tur);
-    t.appendChild(el('b', null, kanal + ' kanalı kilitli'));
-    t.appendChild(el('p', 'a-ayar-et', 'Mevcut plan: ' + (PLAN_ADI[mevcut] || 'Classic') + '. ' + kanal + ' için ' + (gerek === 'pro' ? 'Pro' : 'Business') + ' gerek.'));
-    var dl = el('dl', 'a-ayar-liste');
-    [['free', ['Email']], ['pro', ['Email', 'Instagram DM']], ['business', ['Email', 'Instagram DM', 'WhatsApp Business']]].forEach(function (x) {
-      dl.appendChild(el('dt', null, PLAN_ADI[x[0]] + (x[0] === mevcut ? ' · Mevcut plan' : x[0] === gerek ? ' · Gerekli' : ''))); dl.appendChild(el('dd', null, x[1].join(' · ')));
-    });
-    t.appendChild(dl);
-    t.appendChild(el('p', 'a-ayar-et', 'Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.'));
-    kap.appendChild(t);
-  }
-
   function Kanallar(kap, a, sec) {
     var mesgul = null, durum = el('p', 'a-onay-durum'); durum.setAttribute('role', 'status');
     function ciz() {
@@ -82,11 +66,10 @@
       [['Email', 'email'], ['WhatsApp', 'whatsapp']].forEach(function (x) {
         var tur = x[1], c = (a.kanal || {})[tur], bagli = c && c.durum === 'connected';
         var s = el('div', 'a-ayar-kanal'); s.setAttribute('data-kanal', tur); var m = el('span', 'a-ayar-metin'); m.appendChild(el('b', null, x[0])); s.appendChild(m);
-        if (!planIzin(plan, tur)) {
-          var gerek = KANAL_PLAN[tur] || 'pro'; s.setAttribute('data-kilit', '');
-          m.appendChild(el('span', 'a-ayar-et', '🔒 ' + gerek.charAt(0).toUpperCase() + gerek.slice(1) + ' tier'));
-          var y = dugme('a-acik-dugme', 'Yükselt', function () { var v = g.querySelector('[data-yukselt]'); if (v) v.remove(); else yukselt(g, plan, tur); });
-          y.setAttribute('data-yukselt-ac', tur); s.appendChild(y); g.appendChild(s); return;
+        if (!planIzin(plan, tur)) {   // DKS §CU2: uygulama içinde ödeme 0; kilitli kanal görüşmede açılır (fiyat yüzeyde yazılmaz)
+          s.setAttribute('data-kilit', '');
+          var y = dugme('a-acik-dugme', 'Görüşme iste', function () { location.href = '/teshis'; });
+          y.setAttribute('data-gorusme-iste', tur); s.appendChild(y); g.appendChild(s); return;
         }
         m.appendChild(el('span', 'a-ayar-et', kanalDurum(c) + (bagli && c.kimlik && !ornek ? ' · ' + c.kimlik : '')));
         if (bagli) {
