@@ -253,6 +253,9 @@
   }
   function hizmetAdi(id) { var h = V.hizmetler.filter(function (x) { return x.id === id; })[0]; return h ? hAd(h) : id; }
   function projeAdi(p) { return (!en() && p.ad) || p.hizmetler.map(hizmetAdi).join(" · "); }
+  /* girişli kabuk (app-kabuk-claude.js devam(): data-kayit) · işletme katmanı (app-isletme.js: window.RC_ISLETME, eşleşen işletmenin ölçümü) */
+  function girisli() { return d.documentElement.hasAttribute("data-kayit"); }
+  function isletme() { return girisli() ? window.RC_ISLETME || null : null; }
   function hizmetDurum(h) { return h.robotlar.length ? h.robotlar.length + " robot" : (h.durum_gorunen || h.eslesme.durum); }   // durum_gorunen (null ise robot sayısı)
   function evreSayisi(p) { return p.hatlar.reduce(function (t, h) { return t + h.evreler.length; }, 0); }
   function bedel(k, h) {   // anlaşma md. 6-7 · rakam yok (md. 8 son aşama fiyatı YOK)
@@ -290,6 +293,8 @@
       tk.appendChild(el("p", "a-teklif-alt", "Önce bu tek proje kurulur; sonucu görünce sıradaki konuşulur."));
       var bb = el("button", "a-koyu-dugme a-teklif-dugme", "Başlat"); bb.type = "button"; bb.disabled = true; tk.appendChild(bb); }
     k.insertBefore(tk, ul); k.removeChild(ul);
+    // E3: girişsiz yüzeyde tek teklif kartı; 24'lü menü yalnız girişli ikinci katmanda ("the move is one strong offer, not a menu." 01M3Z345)
+    if (!girisli()) return;
     var tum = el("button", "a-teklif-bag", "Bütün hizmetler"); tum.type = "button"; tum.setAttribute("aria-expanded", "false"); k.appendChild(tum);
     var ek = el("div", "a-teklif-tum"); ek.hidden = true; k.appendChild(ek);
     tum.addEventListener("click", function () { ek.hidden = !ek.hidden; tum.setAttribute("aria-expanded", ek.hidden ? "false" : "true"); });
