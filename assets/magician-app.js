@@ -421,6 +421,7 @@
     var dl = el("dl", "a-h-dl"); ["Giriş", "Ödeme", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); var dd = el("dd"); dd.appendChild(yer()); dl.appendChild(dd); }); k.appendChild(dl);
     // Üye değil → aynı akıştaki üye ol adımı. Ödeme yeri copy gelene kadar açık gri yer tutucu (rakam 0, sahte 0).
     if (akisUye()) { ss(AKIS_BAS, id); var dr = el("p", "a-h-durumlar"); dr.appendChild(durumCip("in review")); k.appendChild(dr); return; }
+    if (girisli()) k.appendChild(el("p", "a-kapi-not", "Ödeme bu uygulamada alınmaz; tutar görüşmede konuşulur."));   // E10a: uygulama içinde ödeme 0, tutar görüşmede
     var g = el("a", "a-koyu-dugme a-kapi-dugme", "Teşhisi başlat"); g.href = "/teshis"; k.appendChild(g);   // tekrar denetimi X9: Başlat sayfasında boş durum cümlesi yok (proje ekranı söylüyor)
   }
 
