@@ -1,0 +1,122 @@
+{
+ "surum": 1,
+ "isletmeler": [
+  {
+   "anahtar": "cryptohighway",
+   "eslesme": [
+    "cryptohighway",
+    "cryptohighway.app"
+   ],
+   "ad": "CryptoHighway",
+   "abonelik": "kendi işi · ödeme yok",
+   "olcum_zamani": "29 Eki",
+   "olcum_gun": "2026-10-29",
+   "isler": [
+    {
+     "ad": "Günlük ölçüm: sağlık · hesap · ön kayıt · App Store",
+     "durum": "in progress",
+     "alt": "her gün · son koşu 29 Eki"
+    },
+    {
+     "ad": "Gerçek ödeme sayacı",
+     "durum": "blocked",
+     "alt": "yönetici anahtarı kullanıcıda"
+    },
+    {
+     "ad": "Yapay zekâ cevaplarında anılma ölçümü",
+     "durum": "blocked",
+     "alt": "son yakalama 3 Eki · sonrası yakalama yok"
+    },
+    {
+     "ad": "Site teknik paketi: kimlik · tek adres · yapay zekâ özeti",
+     "durum": "in review",
+     "alt": "birleştirme sözü bekliyor · 12 Eki'den beri"
+    },
+    {
+     "ad": "Proje haritası",
+     "durum": "done",
+     "alt": "3 Eki · depo ve ürün haritası"
+    }
+   ],
+   "once": {
+    "bas": "3 Eki · başlangıç",
+    "satir": [
+     [
+      "gerçek ödeme",
+      "████ iç kayıtta, bu dosyaya yazılmaz"
+     ],
+     [
+      "ön kayıt",
+      "3"
+     ],
+     [
+      "hesap",
+      "127 · erken ödül 23"
+     ]
+    ]
+   },
+   "sonra": {
+    "bas": "29 Eki",
+    "satir": [
+     [
+      "gerçek ödeme",
+      "████ yönetici anahtarı kullanıcıda"
+     ],
+     [
+      "ön kayıt",
+      "3"
+     ],
+     [
+      "hesap",
+      "130 · erken ödül 24"
+     ],
+     [
+      "sağlık",
+      "degraded"
+     ]
+    ]
+   },
+   "rapor": {
+    "analiz": [
+     [
+      "Hesap",
+      "127 → 130 (3 Eki → 29 Eki) · erken ödül 23 → 24"
+     ],
+     [
+      "Ön kayıt",
+      "3 → 3 · ödeme değil"
+     ],
+     [
+      "Gerçek ödeme",
+      "████ yönetici anahtarı kullanıcıda; kapalı uç 0 sayılmaz"
+     ],
+     [
+      "Sağlık",
+      "degraded · 12 Eki'den beri · sezon: ŞU AN AKTİF SEZON YOK · Highway Pass karanlık (20 Eki'den beri)"
+     ]
+    ],
+    "geri_bildirim": [
+     [
+      "App Store ABD",
+      "yorum 0 · puan 0 · sürüm 1.3"
+     ],
+     [
+      "App Store Türkiye",
+      "yorum 0 · puan 0 · sürüm 1.3"
+     ]
+    ],
+    "aksiyon": [
+     [
+      "Gerçek ödeme sayısı",
+      "Yönetici anahtarı Recla kasasına konunca sayaç kendisi dolar; anahtar insanda."
+     ],
+     [
+      "Site teknik paketi",
+      "\"birleştir\" sözüyle yayına çıkar."
+     ]
+    ]
+   },
+   "gun_sayisi": 27
+  }
+ ]
+}
