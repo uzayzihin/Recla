@@ -271,7 +271,7 @@
     else V.durumlar.forEach(function (x) { dd.appendChild(durumCip(x)); });
     dl.appendChild(dd);
     dl.appendChild(el("dt", null, "aktif / boş")); dl.appendChild(el("dd", "a-h-bos", "—"));
-    if (odeme !== false) { dl.appendChild(el("dt", null, "ödendi / ödenmedi")); dl.appendChild(el("dd", "a-h-bos", "—")); }
+    if (odeme !== false) { var ab = isletme() && isletme().abonelik; dl.appendChild(el("dt", null, "ödendi / ödenmedi")); dl.appendChild(ab ? el("dd", null, ab) : el("dd", "a-h-bos", "—")); }   // E11: eşleşen işletmenin ölçülmüş durumu (kendi işi gibi); rakam yok
     if (!cumleYok) k.appendChild(el("p", "a-kapi-not", BOS_CANLI));
   }
 
