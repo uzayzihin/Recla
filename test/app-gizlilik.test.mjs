@@ -13,7 +13,8 @@ const K = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SAYFA = ['app/index.html', 'assets/app-oturum.js', 'assets/app-kabuk-veri.js', 'assets/app-kabuk-claude.js', 'assets/app-kabuk-onay.js', 'assets/app-kabuk-ayarlar.js', 'assets/app-kabuk-karsilama.js', 'assets/app-kabuk-kurulum.js', 'assets/magician-app.js', 'assets/magician-app.css', 'assets/app-hizmet.json',
   'app/sistem/focus/index.html', 'app/sistem/focus/bagla/index.html', 'app/sistem/focus/erisim/index.html',
   'app/sistem/focus/degisiklik/index.html', 'app/sistem/focus/kopru/index.html', 'app/sistem/focus/rapor/index.html',
-  'assets/m-app-focus.css', 'assets/m-app-focus-erisim.js', 'assets/m-app-focus-kopru.js', 'assets/m-app-focus-veri.js'];
+  'assets/m-app-focus.css', 'assets/m-app-focus-erisim.js', 'assets/m-app-focus-kopru.js', 'assets/m-app-focus-veri.js',
+  'assets/app-isletme.js', 'assets/app-isletme.json'];   // işletme katmanı ve kamuya açık ölçüm dosyası (E5 E7 E8 E11)
 // KA22 · denetçi #162 B6: rakamsız ders kimlikleri depoda (tools/kur/gizlilik-rakamsiz-kimlik.json, B1) → kırmızı örnek her kopyada koşar, atlama yok
 const sina = (...f) => spawnSync('python3', [join(K, 'tools/kur/gizlilik.py'), '--sina', ...f], { cwd: K, encoding: 'utf8' });
 

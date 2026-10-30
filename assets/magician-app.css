@@ -631,3 +631,11 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-ayar-anahtar[aria-checked="true"]::after{transform:translateX(20px)}
 .a-ayar-yukselt{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--a-cizgi)}
 [data-ayar-baglanti]{padding:0 16px}
+/* işletme katmanı: Öncesi/Sonrası panosunda ad üstte değer altta, dar ekranda iki pano sığar */
+.a-isletme .a-h-oncesonra{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.a-isletme .a-h-pano .a-h-dl{grid-template-columns:minmax(0,1fr);margin-inline:0}
+.a-isletme .a-h-pano .a-h-dl dt{padding-bottom:0}
+.a-isletme .a-h-pano .a-h-dl dd{padding-top:2px}
+.a-isletme .a-h-pano .a-h-dl dt+dd~dt+dd{box-shadow:none}
+[data-isletme="oncesonra"]{margin-bottom:24px}
+.a-panel .a-isletme .a-evre-liste{margin-inline:0}

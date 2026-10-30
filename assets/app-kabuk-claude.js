@@ -86,6 +86,8 @@
     raporCiz(v);
     ayarCiz(v);
     kurulumCiz(v);
+    /* işletme katmanı (app-isletme.js): işletme kaydının adı ölçümü olan bir işletmeyle eşleşirse Aktif İşler · Onay · Raporlar o ölçümle */
+    if (window.RC_KABUK_ISLETME) RC_KABUK_ISLETME.ciz(v);
   }
   /* kurulum listesi (Ayarlar › Kurulum listesi): girişli kayıttan, girişsiz örnek kipte örnek */
   function kurulumCiz(v) { var U = window.RC_KABUK_KURULUM, yer = d.querySelector('[data-kurulum]'); if (U && yer) U.Kurulum(yer, v || null); }
