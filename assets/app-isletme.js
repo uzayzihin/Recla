@@ -1,8 +1,7 @@
-/* /app işletme katmanı (E5 E7 E8 E11): girişli kabukta işletme kaydının adı assets/app-isletme.json'daki
-   bir işletmenin adıyla birebir eşleşirse (katlanmış; parça eşleşmesi yok) o işletmenin ölçümü ekranlara basılır. Veri depodaki üretici betiğin ölçüm dosyalarından bastığıdır;
-   değer yoksa dosyada "████" + sebep durur, burada gri yer tutucu + sebep olur (0 yazılmaz). Girişsiz kipte hiçbir şey çizilmez.
-   Ekranlar: Aktif İşler (ana ekran + Aktif İşler paneli) · Onay (Öncesi / Sonrası) · Raporlar (analiz · geri bildirim · aksiyon çağrısı).
-   Abonelik durumu (E11) proje ekranının "ödendi / ödenmedi" satırında: magician-app.js window.RC_ISLETME'yi okur. */
+/* İşletme katmanı: girişli kabukta işletme kaydının adı veri dosyasındaki bir işletmenin adıyla birebir eşleşirse
+   o işletmenin ölçümü ekranlara basılır. Ölçülmeyen değer gri yer tutucu ve sebeple görünür, 0 yazılmaz. Girişsiz kipte çizim yok.
+   Ekranlar: Aktif İşler (ana ekran ve panel) · Onay (Öncesi / Sonrası) · Raporlar (analiz · geri bildirim · aksiyon çağrısı).
+   Abonelik durumu proje ekranının "ödendi / ödenmedi" satırında, window.RC_ISLETME'den okunur. */
 (function () {
   'use strict';
   var d = document, k = d.documentElement, VERI = '/assets/app-isletme.json', yukle = null;
@@ -32,7 +31,7 @@
     var pb = d.querySelector('[data-panel="arka-plan"] .a-panel-bos'); if (pb) pb.hidden = false;
   }
 
-  /* E7 · Aktif İşler: ana ekranda ilk üç iş (dokununca panel), panelde hepsi; sohbetler çekmecede kalır */
+  /* Aktif İşler: ana ekranda ilk üç iş (dokununca panel), panelde hepsi; sohbetler çekmecede kalır */
   function aktif(x) {
     var ana = d.querySelector('[data-aktif-ana]'), anaL = d.querySelector('[data-aktif-ana-liste]'), b = d.querySelector('[data-aktif-bos]');
     if (anaL) {
@@ -54,7 +53,7 @@
       var s = el('span', 'a-h-durumlar'); s.appendChild(cip(is.durum)); s.appendChild(d.createTextNode(' ')); deger(s, is.alt); li.appendChild(s); ul.appendChild(li);
     });
   }
-  /* E5 · Yapılanı gör: Onay ekranının başında Öncesi / Sonrası (sayaç: gerçek ödeme) */
+  /* Yapılanı gör: Onay ekranının başında Öncesi / Sonrası */
   function oncesonra(x) {
     var c = kap('[data-ekran="onay"] .a-liste-govde', 'oncesonra', true); if (!c) return;
     var o = el('div', 'a-h-onay'); c.appendChild(o);
@@ -64,7 +63,7 @@
       var f = el('figure', 'a-h-pano'); f.appendChild(el('figcaption', null, y[0] + ' · ' + y[1].bas)); f.appendChild(dl(y[1].satir)); g.appendChild(f);
     });
   }
-  /* E8 · Raporlar: analiz · geri bildirim · aksiyon çağrısı (sayılar ölçümden; Recla'nın sayaçları altta kalır) */
+  /* Raporlar: analiz · geri bildirim · aksiyon çağrısı; kabuğun sayaçları altta kalır */
   function rapor(x) {
     var c = kap('[data-ekran="raporlar"] .a-liste-govde', 'rapor', true); if (!c) return;
     c.appendChild(el('p', 'a-kapi-ozet', x.ad + ' · ölçüm ' + x.olcum_zamani));

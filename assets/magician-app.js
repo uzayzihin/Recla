@@ -271,7 +271,7 @@
     else V.durumlar.forEach(function (x) { dd.appendChild(durumCip(x)); });
     dl.appendChild(dd);
     dl.appendChild(el("dt", null, "aktif / boş")); dl.appendChild(el("dd", "a-h-bos", "—"));
-    if (odeme !== false) { var ab = isletme() && isletme().abonelik; dl.appendChild(el("dt", null, "ödendi / ödenmedi")); dl.appendChild(ab ? el("dd", null, ab) : el("dd", "a-h-bos", "—")); }   // E11: eşleşen işletmenin ölçülmüş durumu (kendi işi gibi); rakam yok
+    if (odeme !== false) { var ab = isletme() && isletme().abonelik; dl.appendChild(el("dt", null, "ödendi / ödenmedi")); dl.appendChild(ab ? el("dd", null, ab) : el("dd", "a-h-bos", "—")); }   // eşleşen işletmenin ölçülmüş durumu; rakam yok
     if (!cumleYok) k.appendChild(el("p", "a-kapi-not", BOS_CANLI));
   }
 
@@ -293,7 +293,7 @@
       tk.appendChild(el("p", "a-teklif-alt", "Önce bu tek proje kurulur; sonucu görünce sıradaki konuşulur."));
       var bb = el("button", "a-koyu-dugme a-teklif-dugme", "Başlat"); bb.type = "button"; bb.disabled = true; tk.appendChild(bb); }
     k.insertBefore(tk, ul); k.removeChild(ul);
-    // E3: girişsiz yüzeyde tek teklif kartı; 24'lü menü yalnız girişli ikinci katmanda ("the move is one strong offer, not a menu." 01M3Z345)
+    // girişsiz yüzeyde tek teklif kartı; bütün hizmetler menüsü yalnız girişli ikinci katmanda
     if (!girisli()) return;
     var tum = el("button", "a-teklif-bag", "Bütün hizmetler"); tum.type = "button"; tum.setAttribute("aria-expanded", "false"); k.appendChild(tum);
     var ek = el("div", "a-teklif-tum"); ek.hidden = true; k.appendChild(ek);
@@ -421,7 +421,7 @@
     var dl = el("dl", "a-h-dl"); ["Giriş", "Ödeme", "Tutar"].forEach(function (x) { dl.appendChild(el("dt", null, x)); var dd = el("dd"); dd.appendChild(yer()); dl.appendChild(dd); }); k.appendChild(dl);
     // Üye değil → aynı akıştaki üye ol adımı. Ödeme yeri copy gelene kadar açık gri yer tutucu (rakam 0, sahte 0).
     if (akisUye()) { ss(AKIS_BAS, id); var dr = el("p", "a-h-durumlar"); dr.appendChild(durumCip("in review")); k.appendChild(dr); return; }
-    if (girisli()) k.appendChild(el("p", "a-kapi-not", "Ödeme bu uygulamada alınmaz; tutar görüşmede konuşulur."));   // E10a: uygulama içinde ödeme 0, tutar görüşmede
+    if (girisli()) k.appendChild(el("p", "a-kapi-not", "Ödeme bu uygulamada alınmaz; tutar görüşmede konuşulur."));   // uygulama içinde ödeme yok, tutar görüşmede
     var g = el("a", "a-koyu-dugme a-kapi-dugme", "Teşhisi başlat"); g.href = "/teshis"; k.appendChild(g);   // tekrar denetimi X9: Başlat sayfasında boş durum cümlesi yok (proje ekranı söylüyor)
   }
 
@@ -612,12 +612,12 @@
   function erisimCiz() { var l = d.querySelector("[data-erisim-liste]"), bos = d.querySelector("[data-erisim-bos]"); if (!l) return; var pid = ss(AKIS_BAS);
     yukle().then(function () { var p = pid && V.projeler.filter(function (x) { return x.id === pid; })[0], sira = [];
       if (p) p.hizmetler.forEach(function (hid) { var h = V.hizmetler.filter(function (x) { return x.id === hid; })[0]; (h && h.erisim || []).forEach(function (n) { if (sira.indexOf(n) < 0) sira.push(n); }); });
-      else if (girisli()) [].forEach.call(l.querySelectorAll("[data-erisim]"), function (li) { sira.push(+li.getAttribute("data-erisim")); });   // E2: girişli (kurulum) kipte listenin tamamı
+      else if (girisli()) [].forEach.call(l.querySelectorAll("[data-erisim]"), function (li) { sira.push(+li.getAttribute("data-erisim")); });   // girişli kipte listenin tamamı
       [].forEach.call(l.querySelectorAll("[data-erisim]"), function (li) { li.hidden = sira.indexOf(+li.getAttribute("data-erisim")) < 0; });
       sira.forEach(function (n) { var li = l.querySelector('[data-erisim="' + n + '"]'); if (li) l.appendChild(li); });
       l.hidden = !sira.length; if (bos) bos.hidden = !!p || girisli(); erisimBagla(l, sira); }); }
-  /* E2 · Erişim verme: girişli kipte her satır "verilmedi" (kabukta erişim kaydı yok) + "Bağla"; bağlama akışı olmayan kalemde
-     "Bağla" yalnız adımı söyler, bağ kurmaz (sahte "bağlandı" 0). Girişsiz kip değişmez: teşhis için erişim istenmez. */
+  /* Erişim verme: girişli kipte her satır "verilmedi" + "Bağla"; bağlama akışı olmayan kalemde "Bağla" yalnız adımı söyler,
+     bağ kurmaz. Girişsiz kip değişmez: teşhis için erişim istenmez. */
   var ERISIM_ADIM = "Bu bağlantının akışı henüz yok: kurulum görüşmesinde kendi hesabından yetki verirsin, şifre istenmez.";
   function erisimBagla(l, sira) {
     var eski = l.parentNode.querySelector("[data-erisim-girisli]"); if (eski) eski.remove();
