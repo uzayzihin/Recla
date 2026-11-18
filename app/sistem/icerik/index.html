@@ -153,7 +153,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
 
   <section class="ik-kart" id="ik-izlenen" hidden aria-labelledby="ik-izlenen-bas">
     <h2 id="ik-izlenen-bas">Trend: izlenen hesaplar</h2>
-    <p class="ik-soluk">Recla bu Instagram hesaplarının ve YouTube kanallarının son videolarını tarar. Bir video, o hesabın her zamanki izlenmesinin en az 3 katına çıktıysa "tutuyor" sayılır; yükselişi görmek için en az 3 tarama gerekir. Instagram'da yalnız işletme ve üretici hesapları okunur (Meta anahtarı gerekir); YouTube'da kanalın son 15 videosu anahtarsız okunur. LinkedIn taranamaz: başkasının gönderilerini girişsiz okumaya izin vermiyor.</p>
+    <p class="ik-soluk">Recla bu Instagram hesaplarının ve YouTube kanallarının son videolarını tarar. Bir video, o hesabın her zamanki izlenmesinin en az 3 katına çıktıysa "tutuyor" sayılır; yükselişi görmek için en az 3 tarama gerekir. Instagram'da yalnız işletme ve üretici hesapları okunur (Meta anahtarı gerekir); YouTube'da resmî YouTube API ile kanalın son 50 videosu okunur (YouTube API anahtarı gerekir). LinkedIn taranamaz: başkasının gönderilerini girişsiz okumaya izin vermiyor.</p>
     <ul class="ik-liste" id="ik-izlenen-liste"></ul>
     <p class="ik-soluk" id="ik-izlenen-bos" hidden>Henüz izlenen hesap yok.</p>
     <form class="ik-satir-form" id="ik-izlenen-form" autocomplete="off">
@@ -200,6 +200,18 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
       <button class="ik-dugme" type="submit">Kaydet</button>
     </form>
     <p class="ik-sonuc" id="ik-anahtar-sonuc" aria-live="polite"></p>
+
+    <hr class="ik-ayrac">
+    <h3>YouTube API anahtarı</h3>
+    <p class="ik-soluk">YouTube kanallarını taramak için. Recla yalnız YouTube'un resmî API'sini kullanır; şifreli saklanır, ekrana geri gösterilmez.</p>
+    <form class="ik-satir-form" id="ik-youtube-form" autocomplete="off">
+      <div class="ik-alan"><label for="ik-youtube">YouTube Data API anahtarı · <span id="ik-youtube-durum">kayıtlı değil</span></label><input type="password" id="ik-youtube" autocomplete="new-password" data-1p-ignore data-lpignore="true" spellcheck="false"></div>
+      <button class="ik-dugme" type="submit">Kaydet</button>
+    </form>
+    <details class="ik-yardim">
+      <summary>Anahtarı nasıl alırım?</summary>
+      <p>Google Cloud Console → bir proje seç → API'ler ve Hizmetler → Kitaplık → "YouTube Data API v3" → Etkinleştir. Sonra Kimlik bilgileri → Kimlik bilgisi oluştur → API anahtarı. Anahtarı yalnız "YouTube Data API v3" ile sınırla. Ücretsiz günlük kota 10.000 birim; bir kanal taraması 2 birim.</p>
+    </details>
 
     <hr class="ik-ayrac">
     <h3>Hesap ekle</h3>
@@ -387,7 +399,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
           var o = (s.cikti && (s.cikti.sonuc || s.cikti)) || {};
           if (s.durum === 'passed') {
             top.taranan += o.taranan || 0; top.yeni += o.yeni || 0; top.guncellenen += o.guncellenen || 0;
-            (o.hata || []).forEach(function (x) { top.hata.push('@' + x.kullanici + (x.platform === 'youtube' ? ' (YouTube: ' : ' (') + String(x.kod === 'JETON_YOK' ? 'Meta anahtarı yok' : (x.ileti || x.kod || '')).slice(0, 80) + ')'); });
+            (o.hata || []).forEach(function (x) { top.hata.push('@' + x.kullanici + (x.platform === 'youtube' ? ' (YouTube: ' : ' (') + String(x.kod === 'JETON_YOK' ? 'Meta anahtarı yok' : x.kod === 'YOUTUBE_ANAHTAR_YOK' ? 'YouTube API anahtarı yok' : (x.ileti || x.kod || '')).slice(0, 80) + ')'); });
           } else top.hata.push(hedef[i] + ': ' + (s.sebep || s.durum));
           sira(i + 1);
         }, 10 * 60e3);
@@ -530,9 +542,10 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
 
     goster('ik-baglantilar', true);
     var anahtar = function (tur) { return ((b && b.anahtarlar) || []).filter(function (a) { return a.tur === tur; })[0]; };
-    var m = anahtar('meta'), s = anahtar('meta_sayfa');
+    var m = anahtar('meta'), s = anahtar('meta_sayfa'), yt = anahtar('youtube');
     $('ik-meta-durum').textContent = m ? 'kayıtlı (…' + m.son4 + ', ' + zaman(m.guncellendi_at) + ')' : 'kayıtlı değil';
     $('ik-sayfa-durum').textContent = s ? 'kayıtlı (…' + s.son4 + ', ' + zaman(s.guncellendi_at) + ')' : 'kayıtlı değil';
+    $('ik-youtube-durum').textContent = yt ? 'kayıtlı (…' + yt.son4 + ', ' + zaman(yt.guncellendi_at) + ')' : 'kayıtlı değil';
     var sd = $('ik-sistem-dugme');
     if (b) {
       $('ik-sistem-yazi').textContent = acik ? 'Açık: üretim, takvim ve paylaşım çalışır.' : 'Kapalı: hiçbir video üretilmez ve paylaşılmaz.';
@@ -683,7 +696,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     sonucYaz('ik-anahtar-sonuc', 'Kaydediliyor…', '');
     rpc('icerik_anahtar_kaydet', { p_tur: tur, p_deger: deger }).then(function (r) {
       giris.value = '';
-      sonucYaz('ik-anahtar-sonuc', (tur === 'meta' ? 'Meta anahtarı' : 'Sayfa anahtarı') + ' kaydedildi (…' + ((r && r.son4) || '') + '). Sunucu programı bir dakika içinde kullanmaya başlar.', 'iyi');
+      sonucYaz('ik-anahtar-sonuc', ({ meta: 'Meta anahtarı', meta_sayfa: 'Sayfa anahtarı', youtube: 'YouTube API anahtarı' }[tur] || 'Anahtar') + ' kaydedildi (…' + ((r && r.son4) || '') + '). Sunucu programı bir dakika içinde kullanmaya başlar.', 'iyi');
       yukle();
     }, function (h) { sonucYaz('ik-anahtar-sonuc', 'Kaydedilemedi: ' + duzHata(h), 'kotu'); });
   }
@@ -734,6 +747,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     $('ik-video-dosya').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f) videoGonder(f); });
     $('ik-meta-form').addEventListener('submit', function (e) { anahtarKaydet('meta', $('ik-meta'), e); });
     $('ik-sayfa-form').addEventListener('submit', function (e) { anahtarKaydet('meta_sayfa', $('ik-sayfa'), e); });
+    $('ik-youtube-form').addEventListener('submit', function (e) { anahtarKaydet('youtube', $('ik-youtube'), e); });
     $('ik-hesap-form').addEventListener('submit', hesapEkle);
     $('ik-izlenen-form').addEventListener('submit', izlenenEkle);
     $('ik-iz-platform').addEventListener('change', function () {

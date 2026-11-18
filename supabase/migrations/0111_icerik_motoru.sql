@@ -422,12 +422,15 @@ grant execute on function icerik_nabiz(text, uuid, jsonb)               to servi
 -- Bağlantı anahtarları (ekrandaki Bağlantılar formu): Meta sistem kullanıcısı anahtarı ve isteğe bağlı Sayfa anahtarı.
 -- Değer Supabase Vault'ta şifreli durur, ekrana geri okunmaz (yalnız son 4 karakter ve zaman). İşçi service_role ile okur.
 create table if not exists icerik_baglanti (
-  tur            text primary key check (tur in ('meta', 'meta_sayfa')),
+  tur            text primary key check (tur in ('meta', 'meta_sayfa', 'youtube')),
   secret_id      uuid not null,
   son4           text not null check (char_length(son4) <= 4),
   guncelleyen    uuid,
   guncellendi_at timestamptz not null default now()
 );
+-- Göç yeniden koşulursa (tablo varken) tür kısıtı da genişler (youtube: resmî YouTube Data API anahtarı, 18 Kas · denetçi #258 B1).
+alter table icerik_baglanti drop constraint if exists icerik_baglanti_tur_check;
+alter table icerik_baglanti add constraint icerik_baglanti_tur_check check (tur in ('meta', 'meta_sayfa', 'youtube'));
 alter table icerik_baglanti enable row level security;
 revoke all on icerik_baglanti from anon, authenticated;
 grant select, insert, update, delete on icerik_baglanti to service_role;
@@ -440,8 +443,8 @@ set search_path = public, pg_catalog
 as $$
 declare v_owner uuid := icerik_kapisi(); v text := btrim(coalesce(p_deger, '')); v_id uuid;
 begin
-  if p_tur is null or p_tur not in ('meta', 'meta_sayfa') then
-    raise exception 'icerik: anahtar türü meta ya da meta_sayfa' using errcode = 'invalid_parameter_value';
+  if p_tur is null or p_tur not in ('meta', 'meta_sayfa', 'youtube') then
+    raise exception 'icerik: anahtar türü meta, meta_sayfa ya da youtube' using errcode = 'invalid_parameter_value';
   end if;
   if char_length(v) < 20 or char_length(v) > 4096 or v ~ '\s' then
     raise exception 'icerik: anahtar 20-4096 karakter, boşluksuz' using errcode = 'invalid_parameter_value';

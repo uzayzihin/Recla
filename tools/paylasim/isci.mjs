@@ -35,7 +35,7 @@ export const AYAR = {
   supurAralik: +ortam('ICERIK_SUPUR_MS', 3600000), supurEsik: +ortam('ICERIK_SUPUR_ESIK_MS', 3600000),
   supurKovaEsik: +ortam('ICERIK_SUPUR_KOVA_ESIK_MS', 24 * 3600000), // kuyruk işçi kapalıyken beklerse nesne işlenmeden silinmesin (denetçi #257)
 }
-for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN, process.env.PAYLASIM_TOKEN, process.env.PAYLASIM_SAYFA_TOKEN]) if (g) gizliEkle(g)
+for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN, process.env.PAYLASIM_TOKEN, process.env.PAYLASIM_SAYFA_TOKEN, process.env.YOUTUBE_ANAHTAR]) if (g) gizliEkle(g)
 
 // Ekrandan istenebilen araçlar: 0111 icerik_eylem_iste ile aynı liste (çift kapı). 'onayla' ve 'takvimi_isle' yok.
 export const EYLEM_IZIN = new Set(['reddet', 'revize_iste', 'onayi_geri_al', 'aciklama_degistir', 'saati_degistir', 'saat_ekle', 'saat_kaldir',
@@ -213,7 +213,7 @@ function claudeOrtami() { // Supabase anahtarı geçmez; köprünün çalışmas
   const e = {}
   for (const [k, v] of Object.entries(process.env)) {
     if (k.startsWith('SUPABASE_')) continue
-    if (['PATH', 'HOME', 'LANG', 'TZ', 'USER', 'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CONFIG_DIR', 'NODE_EXTRA_CA_CERTS', 'FFMPEG'].includes(k) || /^(PAYLASIM_|HIGGSFIELD_|META_|ICERIK_SAHTE_)/.test(k)) e[k] = v
+    if (['PATH', 'HOME', 'LANG', 'TZ', 'USER', 'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CONFIG_DIR', 'NODE_EXTRA_CA_CERTS', 'FFMPEG'].includes(k) || /^(PAYLASIM_|HIGGSFIELD_|META_|YOUTUBE_|ICERIK_SAHTE_)/.test(k)) e[k] = v
   }
   e.PAYLASIM_BASSIZ = '1'
   return e
@@ -423,7 +423,7 @@ export async function anahtarlariTazele(zorla = false, simdi = Date.now()) {
   if (!zorla && simdi - anahtarOkuma < 60e3) return false
   anahtarOkuma = simdi
   let degisti = false
-  for (const [tur, ad] of [['meta', 'PAYLASIM_TOKEN'], ['meta_sayfa', 'PAYLASIM_SAYFA_TOKEN']]) {
+  for (const [tur, ad] of [['meta', 'PAYLASIM_TOKEN'], ['meta_sayfa', 'PAYLASIM_SAYFA_TOKEN'], ['youtube', 'YOUTUBE_ANAHTAR']]) {
     let v
     try { v = await rpc('icerik_anahtar_oku', { p_tur: tur }) } catch (e) {
       const m = hataMetni(e) // aynı hata 10 dakikada bir yazılır (göç uygulanmadan çalışan işçide günlük dolmasın)

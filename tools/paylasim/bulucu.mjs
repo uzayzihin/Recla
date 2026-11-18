@@ -42,7 +42,7 @@ export const IZLENEN_PLATFORM = ['instagram', 'youtube']
 const YT_KANAL = /^UC[0-9A-Za-z_-]{22}$/
 // İzlenen hesap: Instagram (Business Discovery; ad küçük harf) ya da YouTube (kanal kimliği köprüde çözülmüş gelir; ad @kanal ya da UC…).
 // Instagram kaydı eskisi gibi platform alanı taşımaz (geriye uyum); her platformda hesap başına en çok 25.
-export function izlenenEkle(d, hesap, kullanici, { platform = 'instagram', kanal_kimligi = null } = {}) {
+export function izlenenEkle(d, hesap, kullanici, { platform = 'instagram', kanal_kimligi = null, yuklemeler = null } = {}) {
   bulucuDurum(d)
   if (!IZLENEN_PLATFORM.includes(platform)) throw new KopruHatasi('GIRDI', 'Platform instagram ya da youtube olmalı.')
   const ham = String(kullanici || '').trim().replace(/^@/, '')
@@ -55,7 +55,7 @@ export function izlenenEkle(d, hesap, kullanici, { platform = 'instagram', kanal
   const ayni = x => pl(x) === platform && (String(x.kullanici).toLowerCase() === ad.toLowerCase() || (platform === 'youtube' && x.kanal_kimligi === kanal_kimligi))
   if (l.some(ayni)) throw new KopruHatasi('GIRDI', `@${ad} zaten izleniyor.`) // eski büyük harfli kayıt da (denetçi #257 c)
   if (l.filter(x => pl(x) === platform).length >= 25) throw new KopruHatasi('GIRDI', platform === 'youtube' ? 'Hesap başına en çok 25 YouTube kanalı.' : 'Hesap başına en çok 25 izlenen hesap (Meta saatlik istek sınırı).')
-  const o = { kullanici: ad, eklenme: new Date().toISOString(), ...(platform === 'youtube' ? { platform, kanal_kimligi } : {}) }
+  const o = { kullanici: ad, eklenme: new Date().toISOString(), ...(platform === 'youtube' ? { platform, kanal_kimligi, ...(/^UU[0-9A-Za-z_-]{22}$/.test(String(yuklemeler || '')) ? { yuklemeler } : {}) } : {}) }
   l.push(o)
   return o
 }
@@ -106,14 +106,14 @@ function budanmis(anliklar, simdi) {
 }
 
 // 1. adım (kilit dışında): izlenen hesapları Business Discovery ile oku.
-// Instagram (Business Discovery, Meta jetonu gerekir) ve YouTube (açık akış, anahtarsız) kayıt kayıt; birinin hatası ötekini durdurmaz.
-// jetonHata: Meta jetonu alınamadıysa yalnız Instagram kayıtları bu hatayla düşer (YouTube yine taranır).
-export async function taramaTopla({ liste, metaIstemci, token, igId, adet = 60, jetonHata = null, ytTara = kanalTara, simdi = Date.now() }) {
+// Instagram (Business Discovery, Meta jetonu) ve YouTube (resmî Data API v3, YouTube anahtarı) kayıt kayıt; birinin hatası ötekini
+// durdurmaz. jetonHata / ytHata: o platformun anahtarı alınamadıysa yalnız o platformun kayıtları bu hatayla düşer.
+export async function taramaTopla({ liste, metaIstemci, token, igId, adet = 60, jetonHata = null, ytHata = null, ytTara = kanalTara, simdi = Date.now() }) {
   const toplanan = []
   for (const iz of liste) {
     const platform = iz.platform || 'instagram'
     try {
-      if (platform === 'youtube') toplanan.push({ kullanici: iz.kullanici, platform, r: await ytTara(iz, { simdi }) })
+      if (platform === 'youtube') { if (ytHata) throw ytHata; toplanan.push({ kullanici: iz.kullanici, platform, r: await ytTara(iz, { simdi }) }) }
       else {
         if (jetonHata) throw jetonHata
         if (!igId) throw new KopruHatasi('GIRDI', 'Bu hesabın Instagram kimliği yok; Instagram taraması için hesaba Instagram kimliği ekle.')
