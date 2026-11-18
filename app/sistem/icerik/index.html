@@ -35,11 +35,12 @@ html[data-icerik-yetki="yok"] .ik-kapi{display:flex}
 *{box-sizing:border-box}
 body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .ik-ust{position:sticky;top:0;z-index:5;background:var(--zemin);border-bottom:1px solid var(--cizgi);padding:12px 16px}
-.ik-ust-ic{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.ik-ust-ic{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:4px}
 .ik-geri{color:var(--soluk);text-decoration:none;font-size:14px;align-self:flex-start}
 .ik-geri:hover{color:var(--metin)}
 .ik-baslik{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ik-baslik h1{margin:0;font-size:22px;line-height:1.25;font-weight:650}
+.ik-tanim{margin:0;color:var(--soluk);font-size:14px}
 .ik-durum{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--soluk);white-space:nowrap}
 .ik-durum::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cizgi)}
 .ik-durum[data-renk="iyi"]::before{background:var(--iyi)}
@@ -48,6 +49,7 @@ body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui
 .ik-ana{max-width:760px;margin:0 auto;padding:16px;display:grid;gap:16px}
 .ik-kart{background:var(--panel);border:1px solid var(--cizgi);border-radius:12px;padding:16px;display:grid;gap:10px}
 .ik-kart h2{margin:0;font-size:16px;font-weight:650}
+.ik-kart h3{margin:0;font-size:14px;font-weight:650}
 .ik-kart p{margin:0}
 .ik-soluk{color:var(--soluk);font-size:14px}
 .ik-adimlar{margin:0;padding-left:20px;display:grid;gap:10px}
@@ -55,23 +57,40 @@ body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui
 .ik-adimlar li[data-tamam] b::after{content:" ✓";color:var(--iyi)}
 .ik-liste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ik-satir{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--yumusak)}
+.ik-satir>div{min-width:0}
 .ik-satir-ad{font-weight:600;overflow-wrap:anywhere}
-.ik-satir-alt{color:var(--soluk);font-size:13px}
+.ik-satir-alt{color:var(--soluk);font-size:13px;overflow-wrap:anywhere}
+.ik-satir-sag{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .ik-cip{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--cizgi);color:var(--soluk);white-space:nowrap}
 .ik-video{display:grid;gap:8px;padding:12px;border-radius:10px;background:var(--yumusak)}
 .ik-video video{width:100%;max-width:280px;aspect-ratio:9/16;border-radius:8px;background:#000}
-.ik-dugme{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:10px;border:1px solid var(--cizgi);background:var(--panel);color:var(--metin);font:inherit;text-decoration:none;cursor:pointer}
+.ik-dugme{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:10px;border:1px solid var(--cizgi);background:var(--panel);color:var(--metin);font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
 .ik-dugme-ana{background:var(--vurgu);color:var(--vurgu-yazi);border-color:var(--vurgu)}
+.ik-dugme-kucuk{padding:4px 10px;font-size:13px}
 .ik-dugme[disabled]{opacity:.5;cursor:default}
+.ik-alan{display:grid;gap:4px}
+.ik-alan label{font-size:13px;color:var(--soluk)}
+.ik-alan input[type=text],.ik-alan input[type=password]{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--cizgi);background:var(--panel);color:var(--metin);font:inherit}
+.ik-satir-form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.ik-satir-form .ik-alan{flex:1;min-width:200px}
+.ik-secim{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.ik-secim label{display:inline-flex;gap:6px;align-items:center}
+.ik-sonuc{font-size:13px;min-height:1em}
+.ik-sonuc[data-renk="iyi"]{color:var(--iyi)}
+.ik-sonuc[data-renk="kotu"]{color:var(--kotu)}
+.ik-ayrac{border:0;border-top:1px solid var(--cizgi);margin:4px 0}
 .ik-mesajlar{display:grid;gap:10px;max-height:55vh;overflow:auto}
 .ik-mesaj{padding:10px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .ik-mesaj-sen{background:var(--yumusak);justify-self:end;max-width:85%}
 .ik-mesaj-recla{border:1px solid var(--cizgi);max-width:100%}
 .ik-mesaj-is{color:var(--soluk);font-size:13px;padding:0 4px}
 .ik-mesaj-hata{color:var(--kotu)}
+.ik-hizli{display:flex;gap:8px;flex-wrap:wrap}
 .ik-form{display:flex;gap:8px;align-items:flex-end}
 .ik-form textarea{flex:1;min-height:44px;max-height:160px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--cizgi);background:var(--panel);color:var(--metin);font:inherit}
 .ik-ipucu{color:var(--soluk);font-size:13px;margin:0}
+details.ik-yardim summary{cursor:pointer;color:var(--soluk);font-size:13px}
+details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -85,25 +104,20 @@ body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui
       <h1>Sosyal medya içerik yönetimi</h1>
       <span class="ik-durum" id="ik-durum" data-renk="">Yükleniyor…</span>
     </div>
+    <p class="ik-tanim">Instagram ve Facebook için kısa videolar üretir, onayına sunar, onaylarsan paylaşır.</p>
   </div>
 </header>
 
 <main class="ik-ana">
   <section class="ik-kart" id="ik-kurulum" hidden aria-labelledby="ik-kurulum-bas">
     <h2 id="ik-kurulum-bas">Kurulum</h2>
-    <p class="ik-soluk">Sistem gerçek hesaplarla çalışmadan önce dört adım bir kez yapılır. Komutları Recla sohbetinden iste.</p>
+    <p class="ik-soluk">Sistem gerçek hesaplarla çalışmadan önce dört adım bir kez yapılır.</p>
     <ol class="ik-adimlar">
-      <li id="ik-adim-motor"><b>Motoru kur.</b> Mac'te Terminal'de kurulum komutu. Claude giriş jetonunu ister.</li>
-      <li id="ik-adim-meta"><b>Meta anahtarını ver.</b> Meta sistem kullanıcısı anahtarı, ekranda görünmeden yapıştırılır.</li>
-      <li id="ik-adim-hesap"><b>Gerçek hesapları bağla.</b> Instagram ve Facebook hesapların sisteme eklenir.</li>
-      <li id="ik-adim-ac"><b>Motoru aç.</b> Bundan sonra video üretimi ve paylaşım bu sayfadan yürür.</li>
+      <li id="ik-adim-motor"><b>Sunucu programını kur.</b> Bir kez, Mac'te Terminal'den; komutu Recla sohbetinden iste.</li>
+      <li id="ik-adim-meta"><b>Meta anahtarını kaydet.</b> Aşağıdaki Bağlantılar bölümünde.</li>
+      <li id="ik-adim-ac"><b>Sistemi aç.</b> Bağlantılar bölümündeki düğmeyle.</li>
+      <li id="ik-adim-hesap"><b>Hesabını ekle.</b> Instagram ve Facebook kimliklerinle, Bağlantılar bölümünde.</li>
     </ol>
-  </section>
-
-  <section class="ik-kart" id="ik-hesaplar" hidden aria-labelledby="ik-hesaplar-bas">
-    <h2 id="ik-hesaplar-bas">Hesaplar</h2>
-    <ul class="ik-liste" id="ik-hesap-liste"></ul>
-    <p class="ik-soluk" id="ik-hesap-bos" hidden>Gerçek hesap bağlı değil.</p>
   </section>
 
   <section class="ik-kart" id="ik-onay" hidden aria-labelledby="ik-onay-bas">
@@ -111,6 +125,26 @@ body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui
     <div class="ik-liste" id="ik-onay-liste"></div>
     <p class="ik-soluk" id="ik-onay-bos" hidden>Onay bekleyen video yok.</p>
     <p class="ik-soluk" id="ik-onay-not" hidden>Onay ve ret Recla'nın Onay ekranında: <a href="/app#onay">Onay ekranını aç</a>.</p>
+  </section>
+
+  <section class="ik-kart" id="ik-sohbet" aria-labelledby="ik-sohbet-bas">
+    <h2 id="ik-sohbet-bas">Recla'ya yaz</h2>
+    <div class="ik-mesajlar" id="ik-mesajlar" aria-live="polite"></div>
+    <div class="ik-hizli">
+      <button class="ik-dugme ik-dugme-kucuk" type="button" data-hizli="İzlediğim hesaplarda ve kendi paylaşımlarımda şu an ne tutuyor? Gerçek veriye dayanarak sade anlat.">Ne tutuyor? (trend)</button>
+      <button class="ik-dugme ik-dugme-kucuk" type="button" data-hizli="uygula" id="ik-uygula" hidden>Uygula</button>
+    </div>
+    <form class="ik-form" id="ik-form">
+      <textarea id="ik-yazi" rows="2" maxlength="8000" placeholder="Ne yapalım? Ör. @recla.app için yeni iş bulan kunduz videosu" aria-label="Recla'ya yaz"></textarea>
+      <button class="ik-dugme ik-dugme-ana" type="submit" id="ik-gonder">Gönder</button>
+    </form>
+    <p class="ik-ipucu">Videonu anlat; istem zayıfsa Recla daha iyisini önerir, "Uygula"ya basınca o istemle üretir.</p>
+  </section>
+
+  <section class="ik-kart" id="ik-hesaplar" hidden aria-labelledby="ik-hesaplar-bas">
+    <h2 id="ik-hesaplar-bas">Hesaplar</h2>
+    <ul class="ik-liste" id="ik-hesap-liste"></ul>
+    <p class="ik-soluk" id="ik-hesap-bos" hidden>Gerçek hesap bağlı değil. Bağlantılar bölümünden ekle.</p>
   </section>
 
   <section class="ik-kart" id="ik-sirada" hidden aria-labelledby="ik-sirada-bas">
@@ -124,14 +158,45 @@ body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui
     <p class="ik-soluk" id="ik-paylasilan-bos" hidden>Henüz paylaşılan video yok.</p>
   </section>
 
-  <section class="ik-kart" id="ik-sohbet" aria-labelledby="ik-sohbet-bas">
-    <h2 id="ik-sohbet-bas">Recla'ya yaz</h2>
-    <div class="ik-mesajlar" id="ik-mesajlar" aria-live="polite"></div>
-    <form class="ik-form" id="ik-form">
-      <textarea id="ik-yazi" rows="2" maxlength="8000" placeholder="Ne yapalım?" aria-label="Recla'ya yaz"></textarea>
-      <button class="ik-dugme ik-dugme-ana" type="submit" id="ik-gonder">Gönder</button>
+  <section class="ik-kart" id="ik-baglantilar" hidden aria-labelledby="ik-baglantilar-bas">
+    <h2 id="ik-baglantilar-bas">Bağlantılar</h2>
+
+    <div class="ik-satir">
+      <div><div class="ik-satir-ad">Sistem</div><div class="ik-satir-alt" id="ik-sistem-yazi">—</div></div>
+      <button class="ik-dugme ik-dugme-kucuk" type="button" id="ik-sistem-dugme" disabled>—</button>
+    </div>
+
+    <hr class="ik-ayrac">
+    <h3>Meta anahtarı</h3>
+    <p class="ik-soluk">Meta Business ayarlarında sistem kullanıcısı için üretilen anahtar. Şifreli saklanır, ekrana geri gösterilmez.</p>
+    <form class="ik-satir-form" id="ik-meta-form" autocomplete="off">
+      <div class="ik-alan"><label for="ik-meta">Sistem kullanıcısı anahtarı · <span id="ik-meta-durum">kayıtlı değil</span></label><input type="password" id="ik-meta" autocomplete="off" spellcheck="false"></div>
+      <button class="ik-dugme ik-dugme-ana" type="submit">Kaydet</button>
     </form>
-    <p class="ik-ipucu">Yazabileceklerin: "hesaplarımı göster" · "@hesap için kunduz videosu üret" · "takvimi göster"</p>
+    <form class="ik-satir-form" id="ik-sayfa-form" autocomplete="off">
+      <div class="ik-alan"><label for="ik-sayfa">Sayfa anahtarı, isteğe bağlı · <span id="ik-sayfa-durum">kayıtlı değil</span></label><input type="password" id="ik-sayfa" autocomplete="off" spellcheck="false"></div>
+      <button class="ik-dugme" type="submit">Kaydet</button>
+    </form>
+    <p class="ik-sonuc" id="ik-anahtar-sonuc" aria-live="polite"></p>
+
+    <hr class="ik-ayrac">
+    <h3>Hesap ekle</h3>
+    <form class="ik-liste" id="ik-hesap-form" autocomplete="off">
+      <div class="ik-alan"><label for="ik-h-ad">Hesap adı</label><input type="text" id="ik-h-ad" placeholder="@recla.app" spellcheck="false"></div>
+      <div class="ik-alan"><label for="ik-h-ig">Instagram hesap kimliği (rakam)</label><input type="text" id="ik-h-ig" inputmode="numeric" spellcheck="false"></div>
+      <div class="ik-alan"><label for="ik-h-fb">Facebook Sayfa kimliği (rakam)</label><input type="text" id="ik-h-fb" inputmode="numeric" spellcheck="false"></div>
+      <div class="ik-secim">
+        <label><input type="checkbox" id="ik-h-yer-ig" checked> Instagram</label>
+        <label><input type="checkbox" id="ik-h-yer-fb"> Facebook</label>
+        <label><input type="checkbox" id="ik-h-onay" checked> Paylaşmadan önce bana sor</label>
+      </div>
+      <div><button class="ik-dugme ik-dugme-ana" type="submit" id="ik-h-gonder">Hesabı ekle</button></div>
+      <p class="ik-sonuc" id="ik-hesap-sonuc" aria-live="polite"></p>
+    </form>
+    <details class="ik-yardim">
+      <summary>Kimlikleri nereden bulurum?</summary>
+      <p>Meta Business Suite → Ayarlar → Hesaplar: Instagram hesapları ve Sayfalar listesinde her hesabın kimliği rakam olarak yazar. Meta anahtarı kayıtlıysa eklerken kimlikler Meta'dan doğrulanır.</p>
+    </details>
   </section>
 </main>
 
@@ -147,24 +212,41 @@ body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui
     paylasildi: 'Paylaşıldı', reddedildi: 'Reddedildi', uretim_hatasi: 'Üretimde sorun', uretim_belirsiz: 'Üretimde sorun', atlandi: 'Atlandı'
   };
   var ONAYDA = { onay_bekliyor: 1, bicim_degisti: 1, saat_kaldirildi: 1, revize: 1 };
+  var SIRADA_DEGIL = { paylasildi: 1, reddedildi: 1, atlandi: 1 };
   var ARAC_AD = { video_uret: 'video üretimi başladı', hesaplari_listele: 'hesaplara bakılıyor', onay_kuyrugu: 'onay sırasına bakılıyor',
-    takvimi_goster: 'takvime bakılıyor', paylas: 'paylaşım', hesabi_incele: 'hesap inceleniyor', bulucu_tara: 'tarama', disaridan_al: 'video alınıyor' };
+    takvimi_goster: 'takvime bakılıyor', hesabi_incele: 'hesap inceleniyor', bulucu_tara: 'izlenen hesaplar taranıyor',
+    bulunanlari_listele: 'bulunanlara bakılıyor', hangisi_tutuyor: 'kendi paylaşımların ölçülüyor', disaridan_al: 'video alınıyor' };
+  var IS_BITTI = { passed: 1, failed: 1, skipped: 1, overridden: 1 };
 
   function $(id) { return d.getElementById(id); }
   function el(t, c, m) { var e = d.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; }
   function goster(id, acik) { var e = $(id); if (e) e.hidden = !acik; }
   function rpc(ad, govde) { return window.RC_OTURUM.iste('rpc/' + ad, govde || {}); }
   function kurulmadi(h) { return h && (h.durum === 404 || /could not find the function|schema cache/i.test(String(h.message || ''))); }
+  function yerAd(p) { return p === 'instagram' ? 'Instagram' : p === 'facebook' ? 'Facebook' : p; }
+  function yerler(a) { return (a || []).map(yerAd).join(' + '); }
   function zaman(iso) {
     var t = Date.parse(iso || ''); if (!isFinite(t)) return '';
     var x = new Date(t), b = new Date(), iki = function (n) { return String(n).padStart(2, '0'); };
     var hm = iki(x.getHours()) + ':' + iki(x.getMinutes());
     return x.toDateString() === b.toDateString() ? 'bugün ' + hm : x.getDate() + '.' + iki(x.getMonth() + 1) + ' ' + hm;
   }
-  function yerAd(p) { return p === 'instagram' ? 'Instagram' : p === 'facebook' ? 'Facebook' : p; }
-  function yerler(a) { return (a || []).map(yerAd).join(' + '); }
+  function duzHata(h) {
+    var m = String((h && h.message) || h || '');
+    if (kurulmadi(h)) return 'Sunucu programı henüz kurulmadı.';
+    if (/oturum yok/.test(m)) return 'Oturum süresi doldu; sayfayı yenile.';
+    if (/işletme yok/.test(m)) return 'Bu hesap bir işletmeye bağlı değil; yönetici hesabında işletme kaydı gerekir.';
+    if (/motor durduruldu/.test(m)) return 'Sistem kapalı. Bağlantılar bölümünden "Sistemi aç".';
+    if (/önceki mesajı işleniyor/.test(m)) return 'Önceki mesaj hâlâ işleniyor; bitince tekrar yaz.';
+    if (/tavan/.test(m)) return 'Bugünlük sınır doldu.';
+    if (/anahtar 20-4096/.test(m)) return 'Anahtar çok kısa ya da içinde boşluk var.';
+    if (/Failed to fetch|Load failed|NetworkError/i.test(m)) return 'Bağlantı kesildi.';
+    return m.replace(/^icerik:\s*/, '').slice(0, 160);
+  }
   function durumYaz(metin, renk) { var e = $('ik-durum'); e.textContent = metin; e.setAttribute('data-renk', renk || ''); }
   function adim(id, tamam) { var e = $(id); if (!e) return; if (tamam) e.setAttribute('data-tamam', ''); else e.removeAttribute('data-tamam'); }
+  function sonucYaz(id, metin, renk) { var e = $(id); e.textContent = metin || ''; e.setAttribute('data-renk', renk || ''); }
+  function oturumTazele() { try { if (window.RC_OTURUM.tazele) window.RC_OTURUM.tazele(); } catch (e) {} }
 
   function gercekHesaplar(dd) {
     var h = (dd && dd.hesaplar) || {};
@@ -174,51 +256,94 @@ body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui
     }).map(function (ad) { return { ad: ad, h: h[ad] || {} }; });
   }
 
-  function ciz(satir) {
+  var son = { satir: null, baglanti: null };
+
+  /* Eylem işleri (hesap ekle, kaldır): iş kimliğiyle sonuç beklenir. */
+  function isBekle(id, bitince, sure) {
+    var bitis = Date.now() + (sure || 3 * 60e3);
+    function tur() {
+      rpc('icerik_islerim', { p_limit: 30 }).then(function (r) {
+        var x = (r || []).filter(function (s) { return s.id === id; })[0];
+        if (x && IS_BITTI[x.durum]) return bitince(x);
+        if (Date.now() > bitis) return bitince({ durum: 'zaman', sebep: 'İşlem 3 dakikada bitmedi; sunucu programı çalışıyor mu?' });
+        setTimeout(tur, 2000);
+      }, function (h) {
+        if (/oturum yok/.test(String(h && h.message))) oturumTazele();
+        if (Date.now() > bitis) return bitince({ durum: 'zaman', sebep: duzHata(h) });
+        setTimeout(tur, 3000);
+      });
+    }
+    tur();
+  }
+
+  function cizHesaplar(hes) {
+    var hl = $('ik-hesap-liste'); hl.replaceChildren();
+    hes.forEach(function (x) {
+      var li = el('li', 'ik-satir'), sol = el('div'), sag = el('div', 'ik-satir-sag');
+      var kimlik = [x.h.ig_kimlik ? 'Instagram ' + x.h.ig_kimlik : '', x.h.sayfa_kimlik ? 'Sayfa ' + x.h.sayfa_kimlik : ''].filter(Boolean).join(' · ');
+      sol.append(el('div', 'ik-satir-ad', x.ad), el('div', 'ik-satir-alt', (x.h.platformlar || []).map(yerAd).join(' · ')), el('div', 'ik-satir-alt', kimlik));
+      sag.append(el('span', 'ik-cip', x.h.onay_iste === false ? 'Otomatik paylaşır' : 'Paylaşmadan önce sorar'));
+      var k = el('button', 'ik-dugme ik-dugme-kucuk', 'Kaldır'); k.type = 'button';
+      k.addEventListener('click', function () {
+        if (k.getAttribute('data-emin') !== '1') { k.setAttribute('data-emin', '1'); k.textContent = 'Emin misin? Kaldır'; return; }
+        k.disabled = true; k.textContent = 'Kaldırılıyor…';
+        rpc('icerik_eylem_iste', { p_arac: 'hesap_kaldir', p_girdi: { hesap: x.ad } }).then(function (id) {
+          isBekle(id, function (s) {
+            if (s.durum === 'passed') { k.textContent = 'Kaldırıldı'; yukle(); }
+            else { k.disabled = false; k.removeAttribute('data-emin'); k.textContent = 'Kaldır'; sonucYaz('ik-hesap-sonuc', 'Kaldırılamadı: ' + (s.sebep || s.durum), 'kotu'); }
+          });
+        }, function (h) { k.disabled = false; k.removeAttribute('data-emin'); k.textContent = 'Kaldır'; sonucYaz('ik-hesap-sonuc', duzHata(h), 'kotu'); });
+      });
+      sag.append(k);
+      li.append(sol, sag);
+      hl.append(li);
+    });
+    goster('ik-hesaplar', true); goster('ik-hesap-bos', hes.length === 0);
+  }
+
+  function ciz() {
+    var satir = son.satir, b = son.baglanti;
     var dd = (satir && satir.durum) || {};
     var hes = gercekHesaplar(dd);
     var yas = satir && typeof satir.yas_sn === 'number' ? satir.yas_sn : null;
     var isciCanli = yas != null && yas < 600;
+    var anahtarVar = !!(b && (b.anahtarlar || []).some(function (a) { return a.tur === 'meta'; }));
+    var acik = !!(b && b.acik);
 
     adim('ik-adim-motor', true);
-    adim('ik-adim-meta', hes.length > 0);
+    adim('ik-adim-meta', anahtarVar);
+    adim('ik-adim-ac', acik);
     adim('ik-adim-hesap', hes.length > 0);
-    adim('ik-adim-ac', false);
-    goster('ik-kurulum', hes.length === 0);
+    goster('ik-kurulum', !(anahtarVar && acik && hes.length > 0));
 
-    if (!isciCanli) durumYaz(yas == null ? 'Motor kuruldu · işçi henüz haber vermedi' : 'İşçi yanıt vermiyor · son haber ' + Math.round(yas / 60) + ' dk önce', 'uyari');
-    else if (hes.length === 0) durumYaz('Motor çalışıyor · gerçek hesap bağlı değil', 'uyari');
-    else durumYaz('Motor çalışıyor', 'iyi');
+    if (!satir) durumYaz('Sunucu kuruldu · program henüz haber vermedi', 'uyari');
+    else if (!isciCanli) durumYaz('Sunucu programı yanıt vermiyor · son haber ' + Math.round(yas / 60) + ' dk önce', 'uyari');
+    else if (!acik) durumYaz('Sistem kapalı', 'uyari');
+    else if (hes.length === 0) durumYaz('Sistem açık · hesap bağlı değil', 'uyari');
+    else durumYaz('Sistem çalışıyor', 'iyi');
 
-    var hl = $('ik-hesap-liste'); hl.replaceChildren();
-    hes.forEach(function (x) {
-      var li = el('li', 'ik-satir'), sol = el('div');
-      sol.append(el('div', 'ik-satir-ad', x.ad), el('div', 'ik-satir-alt', (x.h.platformlar || []).map(yerAd).join(' · ')));
-      li.append(sol, el('span', 'ik-cip', x.h.onay_iste === false ? 'Otomatik paylaşır' : 'Paylaşmadan önce onay ister'));
-      hl.append(li);
-    });
-    goster('ik-hesaplar', true); goster('ik-hesap-bos', hes.length === 0);
+    cizHesaplar(hes);
 
     var kuyruk = Array.isArray(dd.kuyruk) ? dd.kuyruk : [];
-    var oniz = (satir && satir.durum && satir.durum.onizleme) || {};
+    var oniz = dd.onizleme || {};
     var onayda = kuyruk.filter(function (o) { return ONAYDA[o.durum]; });
     var ol = $('ik-onay-liste'); ol.replaceChildren();
     onayda.forEach(function (o) {
       var k = el('div', 'ik-video');
       k.append(el('div', 'ik-satir-ad', [o.hesap, o.tarz].filter(Boolean).join(' · ')));
-      k.append(el('div', 'ik-satir-alt', [o.saat ? 'Paylaşım saati ' + o.saat : 'Saati yok', yerler(o.yerler)].filter(Boolean).join(' · ')));
+      k.append(el('div', 'ik-satir-alt', [o.saat ? 'Paylaşım saati ' + zaman(o.saat) : 'Saati yok', yerler(o.yerler)].filter(Boolean).join(' · ')));
       var adr = oniz[o.kimlik] && oniz[o.kimlik].adres;
       if (adr && /^https:\/\//.test(adr)) { var v = el('video'); v.controls = true; v.preload = 'metadata'; v.playsInline = true; v.src = adr; k.append(v); }
       if (o.altyazi) k.append(el('div', 'ik-satir-alt', 'Açıklama: ' + o.altyazi));
       ol.append(k);
     });
-    goster('ik-onay', true); goster('ik-onay-bos', onayda.length === 0); goster('ik-onay-not', onayda.length > 0);
+    goster('ik-onay', !!satir); goster('ik-onay-bos', onayda.length === 0); goster('ik-onay-not', onayda.length > 0);
 
-    var sirada = kuyruk.filter(function (o) { return !ONAYDA[o.durum] && o.durum !== 'paylasildi'; });
+    var sirada = kuyruk.filter(function (o) { return !ONAYDA[o.durum] && !SIRADA_DEGIL[o.durum]; });
     var sl = $('ik-sirada-liste'); sl.replaceChildren();
     sirada.forEach(function (o) {
       var li = el('li', 'ik-satir'), sol = el('div');
-      sol.append(el('div', 'ik-satir-ad', [o.hesap, o.tarz].filter(Boolean).join(' · ')), el('div', 'ik-satir-alt', o.saat ? 'Saat ' + o.saat : ''));
+      sol.append(el('div', 'ik-satir-ad', [o.hesap, o.tarz].filter(Boolean).join(' · ')), el('div', 'ik-satir-alt', o.saat ? 'Saat ' + zaman(o.saat) : ''));
       li.append(sol, el('span', 'ik-cip', DURUM_AD[o.durum] || o.durum || ''));
       sl.append(li);
     });
@@ -232,80 +357,150 @@ body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui
       li.append(sol);
       pl.append(li);
     });
-    goster('ik-paylasilan', true); goster('ik-paylasilan-bos', pay.length === 0);
+    goster('ik-paylasilan', !!satir); goster('ik-paylasilan-bos', pay.length === 0);
+
+    goster('ik-baglantilar', true);
+    var anahtar = function (tur) { return ((b && b.anahtarlar) || []).filter(function (a) { return a.tur === tur; })[0]; };
+    var m = anahtar('meta'), s = anahtar('meta_sayfa');
+    $('ik-meta-durum').textContent = m ? 'kayıtlı (…' + m.son4 + ', ' + zaman(m.guncellendi_at) + ')' : 'kayıtlı değil';
+    $('ik-sayfa-durum').textContent = s ? 'kayıtlı (…' + s.son4 + ', ' + zaman(s.guncellendi_at) + ')' : 'kayıtlı değil';
+    var sd = $('ik-sistem-dugme');
+    if (b) {
+      $('ik-sistem-yazi').textContent = acik ? 'Açık: üretim, takvim ve paylaşım çalışır.' : 'Kapalı: hiçbir video üretilmez ve paylaşılmaz.';
+      sd.textContent = acik ? 'Sistemi kapat' : 'Sistemi aç';
+      sd.disabled = false;
+    }
   }
 
   function yukle() {
-    return rpc('icerik_durum_oku').then(function (r) {
-      var satir = Array.isArray(r) ? r[0] : r;
-      if (!satir) { durumYaz('Motor kuruldu · işçi henüz haber vermedi', 'uyari'); adim('ik-adim-motor', true); goster('ik-kurulum', true); return; }
-      ciz(satir);
-    }, function (h) {
+    var a = rpc('icerik_durum_oku').then(function (r) { son.satir = Array.isArray(r) ? (r[0] || null) : r; return 'tamam'; });
+    var b = rpc('icerik_baglanti_durumu').then(function (r) { son.baglanti = r || null; return 'tamam'; });
+    return Promise.all([a, b]).then(ciz, function (h) {
       if (kurulmadi(h)) {
         durumYaz('Kurulum bekliyor', 'uyari');
-        ['ik-adim-motor', 'ik-adim-meta', 'ik-adim-hesap', 'ik-adim-ac'].forEach(function (i) { adim(i, false); });
-        goster('ik-kurulum', true); goster('ik-hesaplar', false); goster('ik-onay', false); goster('ik-sirada', false); goster('ik-paylasilan', false);
+        ['ik-adim-motor', 'ik-adim-meta', 'ik-adim-ac', 'ik-adim-hesap'].forEach(function (i) { adim(i, false); });
+        goster('ik-kurulum', true);
+        ['ik-hesaplar', 'ik-onay', 'ik-sirada', 'ik-paylasilan', 'ik-baglantilar'].forEach(function (i) { goster(i, false); });
       } else {
-        durumYaz('Durum okunamadı · ' + (h && h.message ? String(h.message).slice(0, 120) : 'bağlantı'), 'kotu');
+        if (/oturum yok/.test(String(h && h.message))) oturumTazele();
+        durumYaz('Durum okunamadı · ' + duzHata(h), 'kotu');
       }
     });
   }
 
-  /* Sohbet: mesaj motora iş olarak gider, cevap parça parça gelir. */
+  /* Sohbet: mesaj sunucu programına iş olarak gider, cevap parça parça gelir. Geçici ağ hatasında süre dolana dek yeniden denenir. */
   var SOHBET_ANAHTAR = 'recla.icerik.sohbet';
   var sohbetNo = null; try { sohbetNo = sessionStorage.getItem(SOHBET_ANAHTAR); } catch (e) {}
+  var mesgul = false;
   function mesaj(sinif, metin) { var m = el('div', 'ik-mesaj ' + sinif, metin); $('ik-mesajlar').append(m); $('ik-mesajlar').scrollTop = 1e9; return m; }
-  function hataMetni(h) {
-    var m = String((h && h.message) || h || '');
-    if (kurulmadi(h)) return 'Motor henüz kurulmadı. Önce kurulum adımları.';
-    if (/motor durduruldu/.test(m)) return 'Motor kapalı. Kurulumun son adımı: motoru aç.';
-    if (/önceki mesajı işleniyor/.test(m)) return 'Önceki mesaj hâlâ işleniyor; bitince tekrar yaz.';
-    if (/tavan/.test(m)) return 'Bugünlük sınır doldu.';
-    return 'Gönderilemedi: ' + m.slice(0, 160);
-  }
+  function serbest() { mesgul = false; $('ik-gonder').disabled = false; }
   function parcalariIzle(runId) {
-    var son = -1, bitis = Date.now() + 10 * 60e3, yazildi = false, metinVar = false;
+    var sira = -1, bitis = Date.now() + 10 * 60e3, metinVar = false, sonMetin = '';
     function tur() {
-      rpc('icerik_parcalar_oku', { p_run_id: runId, p_sonra: son }).then(function (r) {
+      rpc('icerik_parcalar_oku', { p_run_id: runId, p_sonra: sira }).then(function (r) {
+        var bitti = false;
         (r || []).forEach(function (p) {
-          son = Math.max(son, p.sira);
+          sira = Math.max(sira, p.sira);
           var v = p.veri || {};
           if (v.type === 'assistant' && v.message && Array.isArray(v.message.content)) {
             v.message.content.forEach(function (c) {
-              if (c.type === 'text' && c.text && c.text.trim()) { mesaj('ik-mesaj-recla', c.text.trim()); metinVar = true; }
+              if (c.type === 'text' && c.text && c.text.trim()) { sonMetin = c.text.trim(); mesaj('ik-mesaj-recla', sonMetin); metinVar = true; }
               else if (c.type === 'tool_use') { var ad = String(c.name || '').replace(/^mcp__[^_]+__/, ''); mesaj('ik-mesaj-is', '↳ ' + (ARAC_AD[ad] || ad)); }
             });
           } else if (v.type === 'result') {
-            yazildi = true;
-            if (!metinVar && v.result) mesaj('ik-mesaj-recla', String(v.result));
+            bitti = true;
+            if (!metinVar && v.result) { sonMetin = String(v.result); mesaj('ik-mesaj-recla', sonMetin); }
             if (v.is_error) mesaj('ik-mesaj-is ik-mesaj-hata', 'İş hatayla bitti.');
           }
         });
-        if (yazildi) { $('ik-gonder').disabled = false; yukle(); return; }
-        if (Date.now() > bitis) { mesaj('ik-mesaj-is ik-mesaj-hata', 'Cevap 10 dakikada gelmedi; motorun durumuna bak.'); $('ik-gonder').disabled = false; return; }
+        if (bitti) { $('ik-uygula').hidden = !/daha iyi olur/i.test(sonMetin); serbest(); yukle(); return; }
+        if (Date.now() > bitis) { mesaj('ik-mesaj-is ik-mesaj-hata', 'Cevap 10 dakikada gelmedi; Sistem durumuna bak.'); serbest(); return; }
         setTimeout(tur, 2000);
-      }, function (h) { mesaj('ik-mesaj-is ik-mesaj-hata', hataMetni(h)); $('ik-gonder').disabled = false; });
+      }, function (h) {
+        if (kurulmadi(h) || (h && h.durum === 403)) { mesaj('ik-mesaj-is ik-mesaj-hata', 'Cevap okunamadı: ' + duzHata(h)); serbest(); return; }
+        if (/oturum yok/.test(String(h && h.message))) oturumTazele();
+        if (Date.now() > bitis) { mesaj('ik-mesaj-is ik-mesaj-hata', 'Cevap okunamadı: ' + duzHata(h)); serbest(); return; }
+        setTimeout(tur, 4000);
+      });
     }
     tur();
   }
-  function gonder(e) {
-    e.preventDefault();
-    var y = $('ik-yazi'), metin = y.value.trim(); if (!metin) return;
-    $('ik-gonder').disabled = true;
-    mesaj('ik-mesaj-sen', metin); y.value = '';
+  function gonderMetin(metin) {
+    if (mesgul || !metin) return;
+    mesgul = true; $('ik-gonder').disabled = true; $('ik-uygula').hidden = true;
+    mesaj('ik-mesaj-sen', metin);
     rpc('icerik_sohbet_gonder', { p_mesaj: metin, p_oturum: sohbetNo || null }).then(function (r) {
       var s = Array.isArray(r) ? r[0] : r;
-      if (!s || !s.run_id) { mesaj('ik-mesaj-is ik-mesaj-hata', 'Gönderilemedi.'); $('ik-gonder').disabled = false; return; }
+      if (!s || !s.run_id) { mesaj('ik-mesaj-is ik-mesaj-hata', 'Gönderilemedi.'); serbest(); return; }
       sohbetNo = s.oturum; try { sessionStorage.setItem(SOHBET_ANAHTAR, sohbetNo); } catch (er) {}
       mesaj('ik-mesaj-is', 'İşleniyor…');
       parcalariIzle(s.run_id);
-    }, function (h) { mesaj('ik-mesaj-is ik-mesaj-hata', hataMetni(h)); $('ik-gonder').disabled = false; });
+    }, function (h) { mesaj('ik-mesaj-is ik-mesaj-hata', 'Gönderilemedi: ' + duzHata(h)); serbest(); });
+  }
+  function gonder(e) {
+    e.preventDefault();
+    if (mesgul) return;
+    var y = $('ik-yazi'), metin = y.value.trim(); if (!metin) return;
+    y.value = '';
+    gonderMetin(metin);
+  }
+
+  function anahtarKaydet(tur, giris, e) {
+    e.preventDefault();
+    var deger = giris.value.trim();
+    if (!deger) { sonucYaz('ik-anahtar-sonuc', 'Önce anahtarı yapıştır.', 'kotu'); return; }
+    sonucYaz('ik-anahtar-sonuc', 'Kaydediliyor…', '');
+    rpc('icerik_anahtar_kaydet', { p_tur: tur, p_deger: deger }).then(function (r) {
+      giris.value = '';
+      sonucYaz('ik-anahtar-sonuc', (tur === 'meta' ? 'Meta anahtarı' : 'Sayfa anahtarı') + ' kaydedildi (…' + ((r && r.son4) || '') + '). Sunucu programı bir dakika içinde kullanmaya başlar.', 'iyi');
+      yukle();
+    }, function (h) { sonucYaz('ik-anahtar-sonuc', 'Kaydedilemedi: ' + duzHata(h), 'kotu'); });
+  }
+
+  function hesapEkle(e) {
+    e.preventDefault();
+    var ad = $('ik-h-ad').value.trim(); if (ad && ad.charAt(0) !== '@') ad = '@' + ad;
+    var ig = $('ik-h-ig').value.replace(/\s/g, ''), fb = $('ik-h-fb').value.replace(/\s/g, '');
+    var yer = []; if ($('ik-h-yer-ig').checked) yer.push('instagram'); if ($('ik-h-yer-fb').checked) yer.push('facebook');
+    if (!/^@[A-Za-z0-9._]{1,30}$/.test(ad)) { sonucYaz('ik-hesap-sonuc', 'Hesap adını @ ile yaz (ör. @recla.app).', 'kotu'); return; }
+    if (!yer.length) { sonucYaz('ik-hesap-sonuc', 'Instagram ya da Facebook\'tan en az birini seç.', 'kotu'); return; }
+    if (yer.indexOf('instagram') >= 0 && !/^[0-9]{5,25}$/.test(ig)) { sonucYaz('ik-hesap-sonuc', 'Instagram hesap kimliği rakamlardan oluşur.', 'kotu'); return; }
+    if (yer.indexOf('facebook') >= 0 && !/^[0-9]{5,25}$/.test(fb)) { sonucYaz('ik-hesap-sonuc', 'Facebook Sayfa kimliği rakamlardan oluşur.', 'kotu'); return; }
+    var girdi = { hesap: ad, platformlar: yer, onay_iste: $('ik-h-onay').checked };
+    if (ig) girdi.ig_kimlik = ig; if (fb) girdi.sayfa_kimlik = fb;
+    $('ik-h-gonder').disabled = true;
+    sonucYaz('ik-hesap-sonuc', 'Ekleniyor…', '');
+    rpc('icerik_eylem_iste', { p_arac: 'hesap_ekle', p_girdi: girdi }).then(function (id) {
+      isBekle(id, function (s) {
+        $('ik-h-gonder').disabled = false;
+        if (s.durum === 'passed') {
+          var c = s.cikti || {}, v = c.veri || c, dg = v.dogrulama, not = '';
+          if (dg && typeof dg === 'object') not = ' Meta doğruladı: ' + [dg.instagram, dg.facebook].filter(Boolean).join(' · ') + '.';
+          else if (typeof dg === 'string') not = ' ' + dg + '.';
+          sonucYaz('ik-hesap-sonuc', ad + ' eklendi.' + not, 'iyi');
+          ['ik-h-ad', 'ik-h-ig', 'ik-h-fb'].forEach(function (i) { $(i).value = ''; });
+          yukle();
+        } else sonucYaz('ik-hesap-sonuc', 'Eklenemedi: ' + (s.sebep || s.durum), 'kotu');
+      });
+    }, function (h) { $('ik-h-gonder').disabled = false; sonucYaz('ik-hesap-sonuc', 'Eklenemedi: ' + duzHata(h), 'kotu'); });
+  }
+
+  function sistemDegistir() {
+    var b = son.baglanti; if (!b) return;
+    var dugme = $('ik-sistem-dugme'); dugme.disabled = true;
+    rpc('icerik_dur', { p_dur: !!b.acik, p_neden: b.acik ? 'ekrandan kapatıldı' : 'ekrandan açıldı' }).then(function () { yukle(); },
+      function (h) { dugme.disabled = false; $('ik-sistem-yazi').textContent = 'Değiştirilemedi: ' + duzHata(h); });
   }
 
   function basla() {
     if (d.documentElement.getAttribute('data-icerik-yetki') !== 'var') return;
     $('ik-form').addEventListener('submit', gonder);
-    $('ik-yazi').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ik-form').requestSubmit(); } });
+    $('ik-yazi').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!mesgul) $('ik-form').requestSubmit(); } });
+    d.querySelectorAll('[data-hizli]').forEach(function (b) { b.addEventListener('click', function () { gonderMetin(b.getAttribute('data-hizli')); }); });
+    $('ik-meta-form').addEventListener('submit', function (e) { anahtarKaydet('meta', $('ik-meta'), e); });
+    $('ik-sayfa-form').addEventListener('submit', function (e) { anahtarKaydet('meta_sayfa', $('ik-sayfa'), e); });
+    $('ik-hesap-form').addEventListener('submit', hesapEkle);
+    $('ik-sistem-dugme').addEventListener('click', sistemDegistir);
     yukle();
     setInterval(function () { if (!d.hidden) yukle(); }, 30000);
   }
