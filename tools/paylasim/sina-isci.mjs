@@ -5,6 +5,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { KOK, TOHUM } from './ortak.mjs'
 import { sahteSupabase } from './sahte-supabase.mjs'
+import { sahteVideo } from './video.mjs'
 
 const zaman = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
 const KOSU = path.join(KOK, 'rapor', `isci-${zaman}`)
@@ -150,6 +151,35 @@ await sina('Eylem: ekrandan onayla ve takvimi_isle istenemez (işçi de denetler
   const d = await eylem('tarz_ekle', { hesap: '@recla.app', ad: 'Sınama tarzı', not: 'işçi sınaması', sure: 8 })
   dogru(d.durum === 'passed' && durum().tarzlar['@recla.app'].some(t => t.ad === 'Sınama tarzı'), `tarz_ekle: ${d.sebep}`)
   return 'onayla, takvimi_isle, toplu onay reddedildi · tarz_ekle koştu'
+})
+
+await sina('Video yükleme (hedef 4): işçi yalnız isteyenin klasöründeki nesneyi indirir, köprüye yerel dosya verir (ekranın girdisi geçmez), kovadan kaldırır; başsız Claude karelere bakar, yükleyemez', async () => {
+  const UID = '00000000-0000-0000-0000-0000000000b1', BASKA = '00000000-0000-0000-0000-0000000000b2'
+  const nesne = `${UID}/11111111-2222-3333-4444-555555555555.mp4`
+  const v = await sahteVideo({ cikti: path.join(KOSU, 'yukleme.mp4'), sure: 5, zemin: '0x506070' })
+  sb.s.yuklemeler[nesne] = fs.readFileSync(v)
+  const bitir = async girdi => { const id = sb.ekle('icerik_eylem', girdi); return bekle(() => bitmis(id), 30000, `eylem ${girdi.arac}`) }
+  const okumaSay = () => sb.s.kayit.filter(k => k.yontem === 'GET' && k.yol.startsWith('/storage/v1/object/icerik-yukleme/')).length
+  const o0 = okumaSay()
+  const a = await bitir({ arac: 'yuklenen_ekle', girdi: { nesne }, isteyen: BASKA })
+  dogru(a.durum === 'failed' && /isteyenin klasöründe değil/.test(a.sebep) && okumaSay() === o0 && sb.s.yuklemeler[nesne], `başkasının nesnesi: ${a.sebep}`)
+  const b = await bitir({ arac: 'yuklenen_ekle', girdi: { nesne: `${UID}/../x.mp4` }, isteyen: UID })
+  dogru(b.durum === 'failed' && okumaSay() === o0, `yol kaçışı: ${b.sebep}`)
+  const c = await bitir({ arac: 'yuklenen_ekle', girdi: { nesne, dosya: '/etc/hosts' }, isteyen: UID })
+  const k = c.cikti && c.cikti.sonuc
+  dogru(c.durum === 'passed' && k && /^yuklenen-/.test(k.kimlik) && k.cozunurluk === '1080x1920', `yükleme: ${c.sebep} ${JSON.stringify(c.cikti)}`)
+  const kayit = durum().bulunanlar.find(x => x.kimlik === k.kimlik)
+  dogru(kayit && kayit.dosya === path.join(VERI, 'yuklenen', '11111111-2222-3333-4444-555555555555.mp4') && fs.existsSync(kayit.dosya), `köprüye giden dosya: ${kayit && kayit.dosya}`)
+  await bekle(() => sb.s.kaldirilan.includes(nesne), 10000, 'kovadan kaldırma')
+  dogru(!sb.s.yuklemeler[nesne], 'kovada kopya kaldı')
+  const yok = await bitir({ arac: 'yuklenen_ekle', girdi: { nesne: `${UID}/22222222-3333-4444-5555-666666666666.mp4` }, isteyen: UID })
+  dogru(yok.durum === 'failed' && /indirilemedi/.test(yok.sebep), `kovada olmayan nesne: ${yok.sebep}`)
+  const g = await sohbet(`ARAC:${JSON.stringify({ ad: 'bulunan_kareleri', girdi: { kimlik: k.kimlik } })}`, 'oturum-yukleme')
+  dogru(g.durum === 'passed' && /bulunan_kareleri: tamam/.test(g.cikti.metin) && /kare-06\.jpg/.test(g.cikti.metin), `başsız kareler: ${g.cikti && g.cikti.metin}`)
+  const y = await sohbet(`ARAC:${JSON.stringify({ ad: 'yuklenen_ekle', girdi: { dosya: kayit.dosya } })}`, 'oturum-yukleme')
+  dogru(/yuklenen_ekle: hata .*BASSIZ/.test(y.cikti.metin), `başsız yükleme: ${y.cikti.metin}`)
+  dogru(!JSON.stringify(sb.s.parcalar).includes('A'.repeat(300)), 'görsel verisi parçada')
+  return 'başkasının klasörü ve yol kaçışı indirmeden reddedildi · ekranın dosya alanı köprüye geçmedi · 1080x1920 kayıt, yerel dosya işçinin yükleme klasöründe · kovadan kaldırıldı · olmayan nesne failed · başsız Claude 6 kareye baktı, yuklenen_ekle BASSIZ'
 })
 
 await sina('Anlık görüntü: durum yazım sayacıyla buluta gider; onaylı videonun önizlemesi özel bucket\'a yüklenir, imzalı adres görüntüde', async () => {

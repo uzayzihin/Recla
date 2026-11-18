@@ -150,5 +150,33 @@ begin
   v_e1 := icerik_eylem_iste('hesap_ekle', '{"hesap":"@ornek.yok","platformlar":["instagram"],"ig_kimlik":"17841455550000001"}');
   v_e1 := icerik_eylem_iste('hesap_kaldir', '{"hesap":"@ornek.yok"}');
   reset role;
-  raise notice 'SENARYO 0111: 20/20 geçti';
+  -- T21 yükleme: yönetici yalnız kendi klasörüne ve yalnız icerik-yukleme'ye EKLER, yalnız kendi klasörünü görür, silemez; yönetici olmayan ve anon
+  --     ekleyemez; eylemde nesne adı isteyenin klasöründe ve biçimde olmalı; kova herkese kapalı
+  if (select public from storage.buckets where id = 'icerik-yukleme') is distinct from false then raise exception 'T21 yükleme kovası açık'; end if;
+  insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '00000000-0000-0000-0000-000000000002/22222222-3333-4444-5555-666666666666.mp4'); -- başkasının yüklemesi (görünmemeli)
+  perform set_config('test.yonetici', 't', false);
+  set role authenticated;
+  insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '00000000-0000-0000-0000-000000000001/11111111-2222-3333-4444-555555555555.mp4');
+  begin insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '00000000-0000-0000-0000-000000000002/11111111-2222-3333-4444-555555555555.mp4'); raise exception 'T21b başkasının klasörüne yükledi'; exception when insufficient_privilege then null; end;
+  begin insert into storage.objects (bucket_id, name) values ('icerik-video', '00000000-0000-0000-0000-000000000001/22222222-3333-4444-5555-666666666666.mp4'); raise exception 'T21c icerik-video kovasına yükledi'; exception when insufficient_privilege then null; end;
+  begin insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '11111111-2222-3333-4444-555555555555.mp4'); raise exception 'T21d klasörsüz yükledi'; exception when insufficient_privilege then null; end;
+  select count(*) into v_n from storage.objects;
+  if v_n <> 1 then raise exception 'T21e yükleyen kendi klasörü dışını gördü ya da kendininkini göremedi (% satır)', v_n; end if;
+  delete from storage.objects; get diagnostics v_n = row_count;
+  if v_n <> 0 then raise exception 'T21f yükleyen sildi'; end if;
+  v_e1 := icerik_eylem_iste('yuklenen_ekle', '{"nesne":"00000000-0000-0000-0000-000000000001/11111111-2222-3333-4444-555555555555.mp4"}');
+  begin perform icerik_eylem_iste('yuklenen_ekle', '{"nesne":"00000000-0000-0000-0000-000000000002/11111111-2222-3333-4444-555555555555.mp4"}'); raise exception 'T21g başkasının nesnesi istendi'; exception when invalid_parameter_value then null; end;
+  begin perform icerik_eylem_iste('yuklenen_ekle', '{"nesne":"00000000-0000-0000-0000-000000000001/../11111111-2222-3333-4444-555555555555.mp4"}'); raise exception 'T21h yol kaçışı'; exception when invalid_parameter_value then null; end;
+  begin perform icerik_eylem_iste('yuklenen_ekle', '{"nesne":"00000000-0000-0000-0000-000000000001/11111111-2222-3333-4444-555555555555.exe"}'); raise exception 'T21i video olmayan uzantı'; exception when invalid_parameter_value then null; end;
+  begin perform icerik_eylem_iste('yuklenen_ekle', '{}'); raise exception 'T21j boş nesne'; exception when invalid_parameter_value then null; end;
+  reset role;
+  perform set_config('test.yonetici', 'f', false);
+  set role authenticated;
+  begin insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '00000000-0000-0000-0000-000000000001/22222222-3333-4444-5555-666666666666.mp4'); raise exception 'T21k yönetici olmayan yükledi'; exception when insufficient_privilege then null; end;
+  reset role;
+  set role anon;
+  begin insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '00000000-0000-0000-0000-000000000001/22222222-3333-4444-5555-666666666666.mp4'); raise exception 'T21l anon yükledi'; exception when insufficient_privilege then null; end;
+  reset role;
+  if (select count(*) from storage.objects) <> 2 then raise exception 'T21m kovada beklenmeyen nesne sayısı'; end if;
+  raise notice 'SENARYO 0111: 21/21 geçti';
 end $$;

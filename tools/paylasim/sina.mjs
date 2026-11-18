@@ -751,6 +751,74 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
   } finally { s.kapat(); await s.cikis; sunucu.closeAllConnections(); sunucu.close() }
 })
 
+await sina('YÜKLEME · ekrandan yüklenen video (hedef 4): yalnız yükleme klasöründen alınır, ölçülür; video olmayan taşınır; kareler (6, en çok 8, 360 px) yerel dosyadan çıkar, video kalır; biçim kartı ve tarz; tarza çevrilince video kalkar; diskte en çok 10 yükleme; başsızda kapalı', async () => {
+  const dz = path.join(KOSU, 'veri-yukleme')
+  const yk = path.join(dz, 'yuklenen')
+  fs.mkdirSync(yk, { recursive: true })
+  const kaynak = await sahteVideo({ cikti: path.join(KOSU, 'yukleme-kaynak.mp4'), sure: 6, en: 1920, boy: 1080, zemin: '0x405060' }) // yatay da çözümlenir
+  const koy = ad => { fs.copyFileSync(kaynak, path.join(yk, ad)); return path.join(yk, ad) }
+  const s = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte' })
+  try {
+    await s.ac()
+    const tanim = (await s.istek('tools/list', {})).result.tools.find(t => t.name === 'yuklenen_ekle')
+    dogru(tanim && tanim.inputSchema.required.join() === 'dosya', 'yuklenen_ekle tanımı')
+    // yol kaçışı ve klasör dışı
+    fs.writeFileSync(path.join(dz, 'disarida.mp4'), fs.readFileSync(kaynak))
+    for (const dosya of ['../disarida.mp4', path.join(dz, 'disarida.mp4'), '/etc/hosts', 'alt/x.mp4']) {
+      const r = await s.arac('yuklenen_ekle', { dosya })
+      dogru(r.hata && r.veri.hata === 'GIRDI', `${dosya} → ${r.metin}`)
+    }
+    const yok = await s.arac('yuklenen_ekle', { dosya: 'yok.mp4' })
+    dogru(yok.hata && yok.veri.hata === 'VIDEO_YOK', `olmayan dosya: ${yok.metin}`)
+    const hh = await s.arac('yuklenen_ekle', { dosya: koy('h.mp4'), hesap: '@olmayan.hesap' })
+    dogru(hh.hata && !fs.existsSync(path.join(yk, 'h.mp4')) && fs.existsSync(path.join(yk, 'reddedilen', 'h.mp4')), `olmayan hesap: ${hh.metin}`)
+    fs.writeFileSync(path.join(yk, 'metin.mp4'), 'bu bir video değil')
+    const mv = await s.arac('yuklenen_ekle', { dosya: path.join(yk, 'metin.mp4') })
+    dogru(mv.hata && mv.veri.hata === 'VIDEO' && !fs.existsSync(path.join(yk, 'metin.mp4')) && fs.existsSync(path.join(yk, 'reddedilen', 'metin.mp4')), `video olmayan: ${mv.metin}`)
+    // geçerli yükleme
+    const a = await s.arac('yuklenen_ekle', { dosya: koy('a.mp4') })
+    dogru(!a.hata && /^yuklenen-/.test(a.veri.kimlik) && a.veri.cozunurluk === '1920x1080' && Math.abs(a.veri.sure - 6) < 0.6 && a.veri.ses === true && a.veri.hesap === null && /bulunan_kareleri/.test(a.veri.sonra), `yükleme: ${a.metin}`)
+    const b = durumDosyasi(dz).bulunanlar.find(x => x.kimlik === a.veri.kimlik)
+    dogru(b && b.kaynak === 'yukleme' && b.dosya === path.join(yk, 'a.mp4'), `kayıt: ${JSON.stringify(b)}`)
+    const l = await s.arac('bulunanlari_listele', {})
+    dogru(!l.hata && !l.veri.some(x => x.kimlik === a.veri.kimlik), 'yüklenen video trend listesine (bulunanlar) karıştı')
+    // kareler
+    const k = await s.arac('bulunan_kareleri', { kimlik: a.veri.kimlik })
+    const g = k.icerik.filter(x => x.type === 'image')
+    esit(g.length, 6, 'yüklenen videoda varsayılan kare')
+    dogru(g.every(x => (jpegBoyut(x.data) || {}).en === 360), `kare genişliği ${JSON.stringify(g.map(x => jpegBoyut(x.data)))}`)
+    dogru(fs.existsSync(path.join(yk, 'a.mp4')) && /video köprüde kalır/.test(k.veri.saklama), `video silindi ya da saklama metni: ${k.veri.saklama}`)
+    const k8 = await s.arac('bulunan_kareleri', { kimlik: a.veri.kimlik, adet: 8 })
+    esit(k8.icerik.filter(x => x.type === 'image').length, 8, 'en çok 8 kare')
+    const gecici = path.join(dz, 'gecici')
+    esit(fs.existsSync(gecici) ? fs.readdirSync(gecici).length : 0, 0, 'kare klasörü kaldı')
+    // biçim kartı → tarz (hesap boş yüklemede istenen hesaba), video kalkar
+    const kart = await s.arac('bicim_karti_yaz', { kimlik: a.veri.kimlik, kanca: 'ilk saniyede yakın çekim', kurgu: 'üç hızlı kesme, sonda ürün', sure: '6 sn' })
+    dogru(!kart.hata, kart.metin)
+    const tz = await s.arac('bulunandan_tarz', { kimlik: a.veri.kimlik, hesap: '@recla.app', ad: 'Yüklemeden üç kesme' })
+    dogru(!tz.hata && tz.veri.kaynak.yukleme === true && !fs.existsSync(path.join(yk, 'a.mp4')), `tarz: ${tz.metin}`)
+    const b2 = durumDosyasi(dz).bulunanlar.find(x => x.kimlik === a.veri.kimlik)
+    dogru(b2.hesap === '@recla.app' && !b2.dosya && b2.durum === 'tarza_cevrildi', `tarzdan sonra kayıt: ${JSON.stringify(b2)}`)
+    const kz = await s.arac('bulunan_kareleri', { kimlik: a.veri.kimlik })
+    dogru(!kz.hata && /yeniden yükle/.test(kz.veri.not), `videosuz kayıtta kare: ${kz.metin}`)
+    // hesaplı yükleme başka hesaba tarz olmaz
+    const c = await s.arac('yuklenen_ekle', { dosya: koy('c.mp4'), hesap: '@recla.app' })
+    await s.arac('bicim_karti_yaz', { kimlik: c.veri.kimlik, kurgu: 'tek plan' })
+    const ct = await s.arac('bulunandan_tarz', { kimlik: c.veri.kimlik, hesap: '@pcssoft', ad: 'Başka hesap' })
+    dogru(ct.hata && ct.veri.hata === 'GIRDI' && /yüklemesinden/.test(ct.veri.ileti), `başka hesaba tarz: ${ct.metin}`)
+    // disk tavanı: 10'dan fazla yüklemede en eskinin videosu kalkar, kaydı kalır
+    let son = null
+    for (let i = 0; i < 10; i++) son = await s.arac('yuklenen_ekle', { dosya: koy(`t${i}.mp4`) })
+    const d = durumDosyasi(dz)
+    const diskte = d.bulunanlar.filter(x => x.kaynak === 'yukleme' && x.dosya)
+    esit(diskte.length, 10, 'diskteki yükleme sayısı')
+    dogru(son.veri.kaldirilan && son.veri.kaldirilan.includes(c.veri.kimlik) && !fs.existsSync(path.join(yk, 'c.mp4')), `en eski kalkmadı: ${son.metin}`)
+    const cKayit = d.bulunanlar.find(x => x.kimlik === c.veri.kimlik)
+    dogru(cKayit && cKayit.bicim_karti && /son 10 yükleme/.test(cKayit.not), 'kaldırılanın kaydı ya da kartı gitti')
+    return 'klasör dışı, ../, mutlak yol, alt klasör GIRDI · olmayan VIDEO_YOK · olmayan hesap reddedildi, dosya reddedilen/ klasörüne taşındı · metin dosyası VIDEO ve reddedilen/ klasörüne taşındı · 6 sn 1920x1080 sesli kayıt, trend listesinde yok · 6 kare (360 px), adet 8 → 8, video kaldı, geçici boş · kart → tarz (hesap boşken istenen hesaba), video kalktı, sonra kare yok · hesaplı yükleme başka hesaba tarz olmadı · 11. yüklemede en eskinin videosu kalktı, kaydı ve kartı kaldı'
+  } finally { s.kapat(); await s.cikis }
+})
+
 await sina('K08 · K9-D1 · simdi (sahte saat) yalnız sınama ortamında, taslak hiç şemada yok: üretimde ikisi de reddedilir, üretim olmaz', async () => {
   const s = mcpBaslat({ ...ORTAM, PAYLASIM_SINAMA: '', PAYLASIM_VERI: path.join(KOSU, 'veri-k08'), HIGGSFIELD_KIP: 'sahte' })
   try {
@@ -1173,7 +1241,7 @@ await sina('Bulucu: videoya karelerden bakar; başkasının videosu da kareleri 
   dogru(boyutlar.every(x => x && x.en === 240), `kare genişliği ${JSON.stringify(boyutlar)}`)
   dogru(/oturum dökümüne/.test(r.veri.saklama), `saklama iddiası: ${r.veri.saklama}`)
   const tanim = araclar.find(x => x.name === 'bulunan_kareleri')
-  dogru(/oturum dökümüne/.test(tanim.description) && tanim.inputSchema.properties.adet.maximum === 4, 'araç tanımı dökümde kalmayı yazmıyor ya da sınır 4 değil')
+  dogru(/oturum dökümüne/.test(tanim.description) && tanim.inputSchema.properties.adet.maximum === 8 && /en çok 4/.test(tanim.inputSchema.properties.adet.description), 'araç tanımı dökümde kalmayı yazmıyor ya da sınır (bulunan 4, yüklenen 8) yazılı değil')
   const kalan = []
   const gez = d => { if (!fs.existsSync(d)) return; for (const f of fs.readdirSync(d, { withFileTypes: true })) { const y = path.join(d, f.name); if (f.name.includes(b.kimlik)) kalan.push(path.relative(VERI_D, y)); if (f.isDirectory()) gez(y) } }
   gez(VERI_D)
