@@ -772,7 +772,11 @@ await sina('İZLENEN · ekrandan izlenen hesap: küçük harfe çevrilir, aynıs
     await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'diger.hesap' })
     const bk = await b.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'diger.hesap' })
     dogru(!bk.hata, `başsız kaldırma: ${bk.metin}`)
-    return 'küçük harf · büyük harfli yinelenme reddedildi · geçersiz ad GIRDI · kaldırıldı (kalan 0) · ikinci kaldırma ve olmayan hesap hata · başsızda kaldırma açık'
+    const dd = durumDosyasi(dz); dd.izlenenler['@recla.app'] = [{ kullanici: 'Eski.Hesap', eklenme: '2026-11-01T00:00:00Z' }] // eski büyük harfli kayıt
+    fs.writeFileSync(path.join(dz, 'durum.json'), JSON.stringify(dd))
+    const eb = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'eski.hesap' })
+    dogru(eb.hata && /zaten izleniyor/.test(eb.veri.ileti), `eski büyük harfli kayıt yanına kopya: ${eb.metin}`)
+    return 'küçük harf · büyük harfli yinelenme ve eski büyük harfli kayıt reddedildi · geçersiz ad GIRDI · kaldırıldı (kalan 0) · ikinci kaldırma ve olmayan hesap hata · başsızda kaldırma açık'
   } finally { s.kapat(); b.kapat(); await s.cikis; await b.cikis }
 })
 

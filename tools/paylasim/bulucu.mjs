@@ -42,7 +42,7 @@ export function izlenenEkle(d, hesap, kullanici) {
   const ad = String(kullanici || '').trim().replace(/^@/, '').toLowerCase() // Instagram kullanıcı adları küçük harftir
   if (!/^[a-z0-9._]{1,30}$/.test(ad)) throw new KopruHatasi('GIRDI', 'Kullanıcı adı geçersiz.')
   d.izlenenler[hesap] = d.izlenenler[hesap] || []
-  if (d.izlenenler[hesap].some(x => x.kullanici === ad)) throw new KopruHatasi('GIRDI', `@${ad} zaten izleniyor.`)
+  if (d.izlenenler[hesap].some(x => String(x.kullanici).toLowerCase() === ad)) throw new KopruHatasi('GIRDI', `@${ad} zaten izleniyor.`) // eski büyük harfli kayıt da (denetçi #257 c)
   if (d.izlenenler[hesap].length >= 25) throw new KopruHatasi('GIRDI', 'Hesap başına en çok 25 izlenen hesap (Meta saatlik istek sınırı).')
   const o = { kullanici: ad, eklenme: new Date().toISOString() }
   d.izlenenler[hesap].push(o)

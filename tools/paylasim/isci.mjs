@@ -33,6 +33,7 @@ export const AYAR = {
   azamiTur: ortam('ICERIK_AZAMI_TUR', '30'), imzaSn: +ortam('ICERIK_IMZA_SN', 86400),
   eylemSiniri: +ortam('ICERIK_EYLEM_SINIRI_MS', 28 * 60000), takvimSiniri: +ortam('ICERIK_TAKVIM_SINIRI_MS', 35 * 60000),
   supurAralik: +ortam('ICERIK_SUPUR_MS', 3600000), supurEsik: +ortam('ICERIK_SUPUR_ESIK_MS', 3600000),
+  supurKovaEsik: +ortam('ICERIK_SUPUR_KOVA_ESIK_MS', 24 * 3600000), // kuyruk işçi kapalıyken beklerse nesne işlenmeden silinmesin (denetçi #257)
 }
 for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN, process.env.PAYLASIM_TOKEN, process.env.PAYLASIM_SAYFA_TOKEN]) if (g) gizliEkle(g)
 
@@ -96,7 +97,7 @@ export const YUKLEME_BOYUT = 50 * 1024 * 1024 // köprü YUKLEME.enCokBoyut ve 0
 export async function yuklemeIndir(nesne, isteyen) {
   const m = String(nesne || '').match(NESNE)
   if (!m || m[1] !== String(isteyen || '')) throw Object.assign(new Error('yüklenen video adı geçersiz ya da isteyenin klasöründe değil'), { girdi: true })
-  const dz = path.join(AYAR.veri, 'yuklenen'); fs.mkdirSync(dz, { recursive: true })
+  const dz = path.resolve(AYAR.veri, 'yuklenen'); fs.mkdirSync(dz, { recursive: true })
   const hedef = path.join(dz, `${m[2]}.${m[3]}`)
   const r = await fetch(`${AYAR.url}/storage/v1/object/icerik-yukleme/${m[1]}/${m[2]}.${m[3]}`, { headers: basliklar(), signal: AbortSignal.timeout(10 * 60000) })
   if (!r.ok) throw new Error(`yüklenen video indirilemedi: HTTP ${r.status}`)
@@ -120,29 +121,30 @@ async function kovadanKaldir(nesneler) {
   if (!r.ok) throw new Error(`yükleme kovadan kaldırılamadı: HTTP ${r.status}`)
 }
 const yuklemeKaldir = nesne => kovadanKaldir([nesne]) // video işçinin diskine taşındı; kovada kopya kalmaz
-// Süpürge (denetçi #256 önerisi 2), saatte bir: kovada eşikten eski nesne (eylemi hiç istenmemiş ya da kaldırma düşmüş) ve
-// yuklenen/ altında hiçbir kayda bağlı olmayan eşikten eski dosya (köprü zaman aşımı) silinir. Kayda bağlı dosyaya dokunulmaz.
+// Süpürge (denetçi #256 önerisi 2), saatte bir: kovada 24 saatten eski nesne (eylemi hiç istenmemiş ya da kaldırma düşmüş) ve
+// yuklenen/ altında hiçbir kayda bağlı olmayan 1 saatten eski dosya (köprü zaman aşımı) silinir. Kayda bağlı dosyaya dokunulmaz:
+// iki yol da path.resolve ile karşılaştırılır (PAYLASIM_VERI göreli verilse de; denetçi #257 b).
 async function kovaListe(onek) {
   const r = await fetch(`${AYAR.url}/storage/v1/object/list/icerik-yukleme`, { method: 'POST', headers: basliklar({ 'content-type': 'application/json' }), body: JSON.stringify({ prefix: onek, limit: 1000, offset: 0, sortBy: { column: 'created_at', order: 'asc' } }), signal: AbortSignal.timeout(30000) })
   if (!r.ok) throw new Error(`kova listesi: HTTP ${r.status}`)
   return r.json()
 }
-export async function yuklemeSupur(simdi = Date.now(), esik = AYAR.supurEsik) {
+export async function yuklemeSupur(simdi = Date.now(), esik = AYAR.supurEsik, kovaEsik = AYAR.supurKovaEsik) {
   const s = { kova: 0, yerel: 0 }
   const eski = []
   for (const k of await kovaListe('')) {
     if (k.id || !new RegExp(`^${UUID}$`).test(k.name)) continue // kökte yalnız kullanıcı klasörleri (kimliksiz satır)
-    for (const n of await kovaListe(`${k.name}/`)) if (n.id && Date.parse(n.created_at) < simdi - esik) eski.push(`${k.name}/${n.name}`)
+    for (const n of await kovaListe(`${k.name}/`)) if (n.id && Date.parse(n.created_at) < simdi - kovaEsik) eski.push(`${k.name}/${n.name}`)
   }
   if (eski.length) { await kovadanKaldir(eski); s.kova = eski.length }
-  const dz = path.join(AYAR.veri, 'yuklenen')
+  const dz = path.resolve(AYAR.veri, 'yuklenen')
   let bagli = new Set()
-  try { bagli = new Set((durumOku().bulunanlar || []).map(b => b.dosya).filter(Boolean)) } catch {}
+  try { bagli = new Set((durumOku().bulunanlar || []).map(b => b.dosya).filter(Boolean).map(y => path.resolve(y))) } catch {}
   let adlar = []
   try { adlar = fs.readdirSync(dz, { withFileTypes: true }) } catch {}
   for (const f of adlar) {
     if (!f.isFile()) continue
-    const y = path.join(dz, f.name)
+    const y = path.resolve(dz, f.name)
     if (bagli.has(y)) continue
     try { if (fs.statSync(y).mtimeMs < simdi - esik) { fs.rmSync(y, { force: true }); s.yerel++ } } catch {}
   }
