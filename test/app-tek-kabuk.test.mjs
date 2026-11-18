@@ -3,8 +3,10 @@
 // Ölçülenler:
 //   EO5-1 · /app = claude.ai anatomili kabuk: çekmecede Sistemler · Projeler · Raporlar, son sohbetlerin yerinde Aktif İşler; "müşteri" dili
 //   EO5-2 · girişsiz kabukta kurucu verisi ve görünür kimlik 0 (ad · iş ortağı · iç kimlik · kaynak kimliği · e-posta)
-//   EQ5-1 · ikinci /app yüzeyi yok: app/ altında yayına giden dosya yalnız kabuk + Focus sayfaları; m/app · pb yok; eski adresler
-//           kalıcı yönlendirmede (rota benzetimi test/app-yayin-rota); depoda yayına giden bağlarda eski adres 0
+//   EQ5-1 · ikinci /app yüzeyi yok: app/ altında yayına giden dosya yalnız kabuk + kurulu sistem sayfaları (Focus · İçerik); m/app · pb
+//           yok; eski adresler kalıcı yönlendirmede (rota benzetimi test/app-yayin-rota); depoda yayına giden bağlarda eski adres 0.
+//           İçerik (app/sistem/icerik): yalnız PCS yöneticisine açık kurulu sistem sayfası; The Reader 18 Kas 2026: «Olum recla sitesinin
+//           erişimi varsa sitenin altına sosyal medya içerik yönetimi diye koysana». Başka app/sistem/* sayfası yine ikinci yüzey sayılır.
 //   EQ5-2 · yayındaki her dosyada "The Run Keyboard" 0 (old/ · _dil dahil); kalan içerik gerekçeli açık listede (RK_IZINLI)
 //   EB    · girişsiz örnek kip: kapı sayfayı açık bırakır (yönlendirme yok); yazma kutusu ve "Google ile devam et" girişi açar
 //   EH    · aşama 1: girişli yazma kutusu claude-proxy /chat ucuna gider (sahte proxy, gerçek dosyalar sanal ortamda); sınır mesajı
@@ -76,7 +78,7 @@ const YAYIN_DISI = /^(?:_arsiv\/|tools\/|test\/|docs\/|Bilinc\/|design_handoff|o
 export function ikinciYuzey(dosyalar, okuF = oku) {
   const s = [];
   for (const f of dosyalar) {
-    if (/^app\//.test(f) && f !== 'app/index.html' && !/^app\/sistem\/focus\//.test(f)) s.push(`ikinci /app dosyası: ${f}`);
+    if (/^app\//.test(f) && f !== 'app/index.html' && !/^app\/sistem\/(?:focus|icerik)\//.test(f)) s.push(`ikinci /app dosyası: ${f}`);
     if (/^(m\/app|pb)\//.test(f)) s.push(`ikinci /app dosyası: ${f}`);
   }
   for (const f of dosyalar) {
@@ -87,18 +89,23 @@ export function ikinciYuzey(dosyalar, okuF = oku) {
   return s;
 }
 
-test('EQ5-1 · ikinci /app yüzeyi yok: app/ altında yalnız kabuk + Focus; m/app · pb yok; yayına giden dosyalarda eski /app bağı 0', () => {
+test('EQ5-1 · ikinci /app yüzeyi yok: app/ altında yalnız kabuk + kurulu sistem sayfaları (Focus · İçerik); m/app · pb yok; yayına giden dosyalarda eski /app bağı 0', () => {
   const yayin = new Set(yayinDosyalari());
   assert.deepEqual(ikinciYuzey(izli().filter((f) => yayin.has(f) || /^(?:app|m\/app|pb)\//.test(f))), []);   // yayın kümesi (.vercelignore dışı, old/ dahil)
   for (const d of ['app/uygulama', 'app/runkeyboard', 'app/moduller', 'app/hesaplar', 'app/mentor', 'app/ekip', 'm/app', 'pb']) assert.ok(!existsSync(path.join(KOK, d)), d);
+  // İçerik istisnası yalnız yönetici kapılı önizleme olarak geçer: giriş kapısı, yönetici sorgusu ve kapı açılmadan bütün sayfayı örten kural
+  const ic = oku('app/sistem/icerik/index.html');
+  assert.match(ic, /RC_OTURUM\.kapi\(\)/, 'İçerik: giriş kapısı yok');
+  assert.match(ic, /rpc\/pcs_yonetici_mi/, 'İçerik: yönetici sorgusu yok');
+  assert.ok(ic.includes('html:not([data-icerik-yetki="var"]) body>:not(.ik-kapi)'), 'İçerik: kapı açılmadan sayfayı örten kural yok');
   // silme yok: hepsi arşivde
   for (const d of ['_arsiv/app-20261019/uygulama/index.html', '_arsiv/app-20261019/runkeyboard', '_arsiv/app-20261019/pb', '_arsiv/m-app-20261019/index.html']) assert.ok(existsSync(path.join(KOK, d)), d);
   assert.match(oku('.vercelignore'), /^_arsiv\/$/m);
   // kırmızı: ikinci yüzey dosyası ya da eski bağ geri gelirse
   const sahte = { 'robots/a.html': '<a href="/app/runkeyboard">x</a>', 'b.html': '<a href="/m/app/">y</a>', 'c.html': '{"url": "https://recla.app/pb"}',
     'd.html': '<a href="/app/sistem/focus">ok</a><a href="/pbx">ok</a><script>if (y === "/pb") t = 1;</script>' };
-  assert.deepEqual(ikinciYuzey(['app/uygulama/index.html', 'm/app/index.html', ...Object.keys(sahte)], (f) => sahte[f]),
-    ['ikinci /app dosyası: app/uygulama/index.html', 'ikinci /app dosyası: m/app/index.html', 'robots/a.html: eski /app bağı 1', 'b.html: eski /app bağı 1', 'c.html: eski /app bağı 1']);
+  assert.deepEqual(ikinciYuzey(['app/uygulama/index.html', 'app/sistem/baska/index.html', 'app/sistem/iceriksiz/index.html', 'app/sistem/icerik/index.html', 'm/app/index.html', ...Object.keys(sahte)], (f) => sahte[f]),
+    ['ikinci /app dosyası: app/uygulama/index.html', 'ikinci /app dosyası: app/sistem/baska/index.html', 'ikinci /app dosyası: app/sistem/iceriksiz/index.html', 'ikinci /app dosyası: m/app/index.html', 'robots/a.html: eski /app bağı 1', 'b.html: eski /app bağı 1', 'c.html: eski /app bağı 1']);
 });
 
 // ── EQ5-2 ── (denetçi #220 ✗1, 20 Eki: old/ ve _dil önizlemede 200 döner → kapsam = .vercelignore'un düşürmediği HER izlenen dosya)

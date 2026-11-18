@@ -346,6 +346,7 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .a-ekran-sistem{background:var(--a-zemin)}
 .a-ekran-sistem>.a-ust,.a-ekran-oturum>.a-ust{height:48px;padding:0 8px}
 .a-sistem-orta{flex:1;min-height:0;padding:5px 8px 0}
+.a-sistem-liste{display:grid;gap:2px;padding:8px 8px 0}.a-sistem-liste[hidden]{display:none}.a-sistem-liste .a-satir{text-decoration:none;color:var(--a-metin)}
 .a-sistem-selam{padding:0 16px;gap:5px}
 .a-sistem-kap{padding:0 24px calc(4px + env(safe-area-inset-bottom,0px))}
 .a-sistem-haplar{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:12px}
