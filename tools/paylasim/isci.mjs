@@ -38,7 +38,7 @@ for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN, process.env.
 // Ekrandan istenebilen araçlar: 0111 icerik_eylem_iste ile aynı liste (çift kapı). 'onayla' ve 'takvimi_isle' yok.
 export const EYLEM_IZIN = new Set(['reddet', 'revize_iste', 'onayi_geri_al', 'aciklama_degistir', 'saati_degistir', 'saat_ekle', 'saat_kaldir',
   'gunleri_ayarla', 'tarz_ekle', 'tarz_duraklat', 'paylasim_kipi', 'paylas', 'uretimi_yeniden_gonder', 'video_uret', 'disaridan_al',
-  'izlenen_ekle', 'bulucu_tara', 'bicim_karti_yaz', 'bulunandan_tarz', 'hesap_ekle', 'hesap_kaldir', 'yuklenen_ekle'])
+  'izlenen_ekle', 'izlenen_kaldir', 'bulucu_tara', 'bicim_karti_yaz', 'bulunandan_tarz', 'hesap_ekle', 'hesap_kaldir', 'yuklenen_ekle'])
 // claude -p: yerleşik araçlar kapalı (--tools ""), yine de açık adla yasak; yalnız köprünün araçları izinli.
 export const YASAK_YERLESIK = 'Bash,Read,Write,Edit,MultiEdit,NotebookEdit,Glob,Grep,WebFetch,WebSearch,Task,Agent,TodoWrite'
 const SISTEM_EKI = [

@@ -150,7 +150,10 @@ await sina('Eylem: ekrandan onayla ve takvimi_isle istenemez (işçi de denetler
   dogru(a.durum === 'failed' && /istenemez/.test(a.sebep) && b.durum === 'failed' && c.durum === 'failed' && /toplu/.test(c.sebep), `${a.sebep} · ${b.sebep} · ${c.sebep}`)
   const d = await eylem('tarz_ekle', { hesap: '@recla.app', ad: 'Sınama tarzı', not: 'işçi sınaması', sure: 8 })
   dogru(d.durum === 'passed' && durum().tarzlar['@recla.app'].some(t => t.ad === 'Sınama tarzı'), `tarz_ekle: ${d.sebep}`)
-  return 'onayla, takvimi_isle, toplu onay reddedildi · tarz_ekle koştu'
+  const iz = await eylem('izlenen_ekle', { hesap: '@recla.app', kullanici: '@Sinama.Hesap' })
+  const izk = await eylem('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'sinama.hesap' })
+  dogru(iz.durum === 'passed' && izk.durum === 'passed' && !(durum().izlenenler['@recla.app'] || []).some(z => z.kullanici === 'sinama.hesap'), `izlenen ekle/kaldır: ${iz.sebep} ${izk.sebep}`)
+  return 'onayla, takvimi_isle, toplu onay reddedildi · tarz_ekle koştu · izlenen ekle ve kaldır koştu'
 })
 
 await sina('Video yükleme (hedef 4): işçi yalnız isteyenin klasöründeki nesneyi indirir, köprüye yerel dosya verir (ekranın girdisi geçmez), kovadan kaldırır; başsız Claude karelere bakar, yükleyemez', async () => {

@@ -191,7 +191,8 @@ begin
   if not icerik_acik_mi() then raise exception 'icerik: motor durduruldu' using errcode = 'object_not_in_prerequisite_state'; end if;
   if p_arac is null or p_arac not in ('reddet','revize_iste','onayi_geri_al','aciklama_degistir','saati_degistir','saat_ekle',
        'saat_kaldir','gunleri_ayarla','tarz_ekle','tarz_duraklat','paylasim_kipi','paylas','uretimi_yeniden_gonder','video_uret',
-       'disaridan_al','izlenen_ekle','bulucu_tara','bicim_karti_yaz','bulunandan_tarz','hesap_ekle','hesap_kaldir','yuklenen_ekle') then
+       'disaridan_al','izlenen_ekle','izlenen_kaldir','bulucu_tara','bicim_karti_yaz','bulunandan_tarz','hesap_ekle','hesap_kaldir',
+       'yuklenen_ekle') then
     raise exception 'icerik: bu araç ekrandan istenemez (%)', coalesce(p_arac, 'boş') using errcode = 'invalid_parameter_value';
   end if;
   if jsonb_typeof(v_girdi) <> 'object' or octet_length(v_girdi::text) > 65536 then

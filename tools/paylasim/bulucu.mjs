@@ -29,14 +29,25 @@ export function bulucuDurum(d) {
 
 export function izlenenEkle(d, hesap, kullanici) {
   bulucuDurum(d)
-  const ad = kullanici.replace(/^@/, '')
-  if (!/^[A-Za-z0-9._]{1,30}$/.test(ad)) throw new KopruHatasi('GIRDI', 'Kullanıcı adı geçersiz.')
+  const ad = String(kullanici || '').trim().replace(/^@/, '').toLowerCase() // Instagram kullanıcı adları küçük harftir
+  if (!/^[a-z0-9._]{1,30}$/.test(ad)) throw new KopruHatasi('GIRDI', 'Kullanıcı adı geçersiz.')
   d.izlenenler[hesap] = d.izlenenler[hesap] || []
   if (d.izlenenler[hesap].some(x => x.kullanici === ad)) throw new KopruHatasi('GIRDI', `@${ad} zaten izleniyor.`)
   if (d.izlenenler[hesap].length >= 25) throw new KopruHatasi('GIRDI', 'Hesap başına en çok 25 izlenen hesap (Meta saatlik istek sınırı).')
   const o = { kullanici: ad, eklenme: new Date().toISOString() }
   d.izlenenler[hesap].push(o)
   return o
+}
+
+// İzlenen hesabı listeden çıkarır (ekrandaki Kaldır); ondan bulunan videolar ve biçim kartları kalır.
+export function izlenenKaldir(d, hesap, kullanici) {
+  bulucuDurum(d)
+  const ad = String(kullanici || '').trim().replace(/^@/, '').toLowerCase()
+  const l = d.izlenenler[hesap] || []
+  const i = l.findIndex(x => String(x.kullanici).toLowerCase() === ad)
+  if (i < 0) throw new KopruHatasi('GIRDI', `@${ad} ${hesap} için izlenmiyor.`)
+  l.splice(i, 1)
+  return { kaldirildi: `@${ad}`, hesap, kalan: l.length }
 }
 
 // Yaşam evresi: en az 3 taramadan sonra, son 3 anlıkla (KOPRU_FARK D6). Saatlik izlenme artışı, hesabın ortancasına oranla; son aralık
