@@ -1,6 +1,17 @@
-create role anon nologin; create role authenticated nologin; create role service_role nologin;
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if;
+end $$;
+-- Supabase'in public şemasındaki varsayılan yetkileri (yeni tablo ve fonksiyonlar anon ve authenticated'a açık doğar):
+-- göçün açık revoke'larını sınamak için (denetim T-a).
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 create schema auth; create schema storage;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+create table auth.users (id uuid primary key);
+insert into auth.users values ('00000000-0000-0000-0000-000000000001');
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
 create table owners (id uuid primary key default gen_random_uuid(), robot_active boolean default true, paused_at timestamptz);
 create function current_owner_id() returns uuid language sql stable as $$ select nullif(current_setting('test.owner', true), '')::uuid $$;
@@ -21,3 +32,8 @@ create table engine_runs (
   created_at timestamptz not null default now());
 grant usage on schema public to anon, authenticated, service_role;
 insert into owners (id) values ('00000000-0000-0000-0000-0000000000aa');
+create type approval_kind as enum ('message_batch','deviation');
+create table approvals (id uuid primary key default gen_random_uuid(), owner_id uuid not null references owners(id), kind approval_kind not null,
+  subject_type text not null, subject_id uuid not null, summary text not null, payload jsonb not null default '{}', status text not null default 'pending',
+  content_hash text, expires_at timestamptz, tuketildi_at timestamptz, created_at timestamptz not null default now());
+create table platform_flags (key text primary key, value jsonb not null, reason text, updated_by uuid references auth.users(id), updated_at timestamptz not null default now());

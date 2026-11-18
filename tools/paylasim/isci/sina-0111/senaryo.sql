@@ -71,5 +71,43 @@ begin
   -- T12 olay izi
   select count(*) into v_n from olaylar where tur in ('icerik.sohbet','icerik.eylem','icerik.bitti');
   if v_n < 4 then raise exception 'T12 olay izi eksik: %', v_n; end if;
-  raise notice 'SENARYO 0111: 12/12 geçti';
+  -- T13 DUR: ekip durdurur → iş alınmaz, yeni istek yazılamaz; açınca sürer
+  set role authenticated;
+  v_e1 := icerik_eylem_iste('reddet', '{"kuyruk_kimligi":"video-3"}'); -- T9'daki icerik_is_al açık işleri aldı: yeni bir iş
+  perform icerik_dur(true, 'sınama');
+  begin perform icerik_sohbet_gonder('dur iken'); raise exception 'T13 dur iken mesaj'; exception when object_not_in_prerequisite_state then null; end;
+  reset role;
+  set role service_role;
+  select count(*) into v_n from icerik_is_al('isci-1', 5);
+  if v_n <> 0 then raise exception 'T13b dur iken % iş alındı', v_n; end if;
+  if icerik_acik_mi() then raise exception 'T13c bayrak açık'; end if;
+  reset role;
+  set role authenticated; perform icerik_dur(false); reset role;
+  set role service_role;
+  select count(*) into v_n from icerik_is_al('isci-1', 5);
+  if v_n <> 1 then raise exception 'T13d açınca % iş (1 beklenirdi)', v_n; end if;
+  reset role;
+  -- T14 işletme durdurulmuşsa işi alınmaz (0105 süzgeci)
+  update owners set paused_at = now() where id = '00000000-0000-0000-0000-0000000000aa';
+  set role authenticated; v_e1 := icerik_eylem_iste('reddet', '{"kuyruk_kimligi":"video-2"}'); reset role;
+  set role service_role; select count(*) into v_n from icerik_is_al('isci-1', 5); reset role;
+  if v_n <> 0 then raise exception 'T14 durdurulmuş işletmenin işi alındı'; end if;
+  update owners set paused_at = null where id = '00000000-0000-0000-0000-0000000000aa';
+  -- T15 işçi ölmüşse oturum kilidi 30 dk'da açılır (alınmamış mesaj)
+  set role authenticated; select g.run_id, g.oturum into v_r2, v_o1 from icerik_sohbet_gonder('kilit') g; reset role;
+  update engine_runs set created_at = now() - interval '31 minutes' where id = v_r2;
+  set role authenticated; perform icerik_sohbet_gonder('kilit sonrası', v_o1); reset role;
+  select status into v_s from engine_runs where id = v_r2;
+  if v_s <> 'failed' then raise exception 'T15 bayat kilit açılmadı: %', v_s; end if;
+  -- T16 anon işçi RPC'sini ve DUR'u çağıramaz; ekip icerik_acik_mi'yi çağıramaz (yalnız işçi)
+  set role anon;
+  begin perform icerik_is_al('isci-1'); raise exception 'T16 anon iş aldı'; exception when insufficient_privilege then null; end;
+  begin perform icerik_dur(true); raise exception 'T16b anon durdurdu'; exception when insufficient_privilege then null; end;
+  reset role;
+  -- T17 durum yazımı tek deyimde monoton (ilk yazım dahil); büyük çıktı reddedilir
+  set role service_role;
+  if not icerik_durum_yaz('isci-1', '{"a":1}', 5) then raise exception 'T17 eşit yazım reddedildi'; end if;
+  reset role;
+  begin update engine_runs set output = jsonb_build_object('x', repeat('a', 300000)) where id = v_r2; raise exception 'T17b 256 KB üstü çıktı'; exception when check_violation then null; end;
+  raise notice 'SENARYO 0111: 17/17 geçti';
 end $$;

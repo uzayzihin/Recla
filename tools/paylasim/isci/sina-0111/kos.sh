@@ -10,8 +10,12 @@ pg_ctl -D "$D/veri" -o "-p $P -c unix_socket_directories='' -c listen_addresses=
 trap 'pg_ctl -D "$D/veri" stop -m fast >/dev/null' EXIT
 sleep 2
 q() { psql -h 127.0.0.1 -p "$P" -U test -v ON_ERROR_STOP=1 -q "$@"; }
-q -d postgres -c "create database t0111"
-q -d t0111 -f "$B/taklit.sql"
-q -d t0111 -f "$K/supabase/migrations/0111_icerik_motoru.sql" 2>/dev/null
-q -d t0111 -f "$K/supabase/migrations/0111_icerik_motoru.sql" 2>/dev/null
-q -d t0111 -f "$B/senaryo.sql" 2>&1 | grep -o 'SENARYO 0111: .*'
+# a: 0105 canlıda yokken · b: 0105 ve 0106 uygulanmışken (denetim T-c)
+for yol in a b; do
+  q -d postgres -c "create database t0111_$yol"
+  q -d "t0111_$yol" -f "$B/taklit.sql"
+  if [ "$yol" = b ]; then q -d t0111_b -f "$K/supabase/migrations/0105_geo_kopru.sql" 2>/dev/null; q -d t0111_b -f "$K/supabase/migrations/0106_geo_erisim.sql" 2>/dev/null; fi
+  q -d "t0111_$yol" -f "$K/supabase/migrations/0111_icerik_motoru.sql" 2>/dev/null
+  q -d "t0111_$yol" -f "$K/supabase/migrations/0111_icerik_motoru.sql" 2>/dev/null
+  printf '%s · ' "$yol"; q -d "t0111_$yol" -f "$B/senaryo.sql" 2>&1 | grep -o 'SENARYO 0111: .*'
+done

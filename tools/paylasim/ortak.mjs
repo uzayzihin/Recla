@@ -10,7 +10,12 @@ export const KOK = path.dirname(fileURLToPath(import.meta.url))
 // PROTOTIP: recla-bilinc'teki prototip klasörü (betik/uret.py); yalnız sınamanın DZ-4 karşılaştırması kullanır, yoksa o adım atlanır.
 export const KAYNAK = path.join(KOK, 'kaynak')
 export const PROTOTIP = process.env.PAYLASIM_PROTOTIP || ''
-export const VERI = () => process.env.PAYLASIM_VERI || path.join(KOK, 'veri')
+export const VERI = () => {
+  const v = process.env.PAYLASIM_VERI
+  // MCP ayarındaki ${...} genişletilmediyse ayrı bir durum klasörü açılmaz, köprü açıkça düşer (sunucuda claude -p, isci.mjs).
+  if (v && v.includes('${')) throw new Error(`PAYLASIM_VERI genişletilmemiş: ${v}`)
+  return v || path.join(KOK, 'veri')
+}
 // Sınama kipi: yalnız PAYLASIM_SINAMA=1 iken araçlar `simdi` (sahte saat) alır (denetim K08).
 export const SINAMA = () => process.env.PAYLASIM_SINAMA === '1'
 

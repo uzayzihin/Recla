@@ -3,7 +3,15 @@
     "recla-paylasim": {
       "command": "node",
       "args": ["/motor/mcp-sunucu.mjs"],
-      "env": { "PAYLASIM_BASSIZ": "1" }
+      "env": {
+        "PAYLASIM_BASSIZ": "1",
+        "PAYLASIM_VERI": "${PAYLASIM_VERI}",
+        "HIGGSFIELD_KIP": "${HIGGSFIELD_KIP:-sahte}",
+        "PAYLASIM_TOKEN": "${PAYLASIM_TOKEN:-}",
+        "FFMPEG": "${FFMPEG:-}",
+        "PATH": "${PATH}",
+        "HOME": "${HOME}"
+      }
     }
   }
 }
