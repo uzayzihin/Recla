@@ -1,6 +1,6 @@
 \set ON_ERROR_STOP 1
 do $$
-declare v_r1 uuid; v_o1 uuid; v_r2 uuid; v_e1 uuid; v_n int; v_s text; v_b boolean; r record;
+declare v_r1 uuid; v_o1 uuid; v_r2 uuid; v_e1 uuid; v_n int; v_s text; v_b boolean; r record; v_j jsonb;
 begin
   perform set_config('test.uid', '00000000-0000-0000-0000-000000000001', false);
   perform set_config('test.owner', '00000000-0000-0000-0000-0000000000aa', false);
@@ -118,5 +118,76 @@ begin
   if not icerik_durum_yaz('isci-1', '{"a":1}', 5) then raise exception 'T17 eşit yazım reddedildi'; end if;
   reset role;
   begin update engine_runs set output = jsonb_build_object('x', repeat('a', 300000)) where id = v_r2; raise exception 'T17b 256 KB üstü çıktı'; exception when check_violation then null; end;
-  raise notice 'SENARYO 0111: 18/18 geçti';
+  -- T19 bağlantı anahtarı: yönetici kaydeder, değer geri dönmez; kısa, boşluklu ve yanlış türlü reddedilir; güncelleme yeni sır açmaz;
+  --     authenticated okuyamaz, işçi (service_role) okur; yönetici olmayan kaydedemez
+  perform set_config('test.yonetici', 't', false);
+  set role authenticated;
+  v_j := icerik_anahtar_kaydet('meta', 'EAAG' || repeat('x', 40) || 'abcd');
+  if v_j->>'son4' <> 'abcd' or v_j::text like '%xxxx%' then raise exception 'T19 kayıt yanıtı değer taşıyor ya da son4 yanlış'; end if;
+  begin perform icerik_anahtar_kaydet('meta', 'kisa'); raise exception 'T19b kısa anahtar'; exception when invalid_parameter_value then null; end;
+  begin perform icerik_anahtar_kaydet('meta', 'EAAG xxxxxxxxxxxxxxxxxxxxxxxxxx'); raise exception 'T19c boşluklu anahtar'; exception when invalid_parameter_value then null; end;
+  begin perform icerik_anahtar_kaydet('google', repeat('y', 30)); raise exception 'T19d yanlış tür'; exception when invalid_parameter_value then null; end;
+  v_j := icerik_anahtar_kaydet('youtube', 'AIza' || repeat('Y', 35)); -- YouTube Data API anahtarı (denetçi #258 B1)
+  if v_j->>'son4' <> 'YYYY' then raise exception 'T19l youtube anahtarı kaydedilmedi'; end if;
+  v_j := icerik_anahtar_kaydet('meta', 'EAAG' || repeat('z', 40) || 'wxyz');
+  v_j := icerik_baglanti_durumu();
+  if jsonb_array_length(v_j->'anahtarlar') <> 2 or not (v_j->'anahtarlar') @> '[{"tur":"meta","son4":"wxyz"},{"tur":"youtube","son4":"YYYY"}]'::jsonb or (v_j->>'acik') is null then raise exception 'T19e bağlantı durumu %', v_j; end if;
+  begin perform icerik_anahtar_oku('meta'); raise exception 'T19f authenticated anahtar okudu'; exception when insufficient_privilege then null; end;
+  reset role;
+  set role service_role;
+  if icerik_anahtar_oku('meta') is distinct from 'EAAG' || repeat('z', 40) || 'wxyz' then raise exception 'T19g işçi güncel anahtarı okuyamadı'; end if;
+  reset role;
+  if (select count(*) from vault.secrets) <> 2 then raise exception 'T19h güncelleme yeni sır açtı (meta + youtube = 2)'; end if;
+  set role service_role;
+  if icerik_anahtar_oku('youtube') is distinct from 'AIza' || repeat('Y', 35) then raise exception 'T19m işçi youtube anahtarını okuyamadı'; end if;
+  reset role;
+  perform set_config('test.yonetici', 'f', false);
+  set role authenticated;
+  begin perform icerik_anahtar_kaydet('meta', 'EAAG' || repeat('q', 40)); raise exception 'T19i yönetici olmayan kaydetti'; exception when insufficient_privilege then null; end;
+  begin perform icerik_baglanti_durumu(); raise exception 'T19j yönetici olmayan durumu okudu'; exception when insufficient_privilege then null; end;
+  reset role;
+  set role anon;
+  begin perform icerik_anahtar_kaydet('meta', 'EAAG' || repeat('q', 40)); raise exception 'T19k anon kaydetti'; exception when insufficient_privilege then null; end;
+  reset role;
+  -- T20 ekrandan hesap ekleme ve kaldırma istenebilir
+  perform set_config('test.yonetici', 't', false);
+  set role authenticated;
+  v_e1 := icerik_eylem_iste('hesap_ekle', '{"hesap":"@ornek.yok","platformlar":["instagram"],"ig_kimlik":"17841455550000001"}');
+  v_e1 := icerik_eylem_iste('hesap_kaldir', '{"hesap":"@ornek.yok"}');
+  reset role;
+  -- T21 yükleme: yönetici yalnız kendi klasörüne ve yalnız icerik-yukleme'ye EKLER, yalnız kendi klasörünü görür, silemez; yönetici olmayan ve anon
+  --     ekleyemez; eylemde nesne adı isteyenin klasöründe ve biçimde olmalı; kova herkese kapalı
+  if (select public from storage.buckets where id = 'icerik-yukleme') is distinct from false then raise exception 'T21 yükleme kovası açık'; end if;
+  insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '00000000-0000-0000-0000-000000000002/22222222-3333-4444-5555-666666666666.mp4'); -- başkasının yüklemesi (görünmemeli)
+  perform set_config('test.yonetici', 't', false);
+  set role authenticated;
+  insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '00000000-0000-0000-0000-000000000001/11111111-2222-3333-4444-555555555555.mp4');
+  begin insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '00000000-0000-0000-0000-000000000002/11111111-2222-3333-4444-555555555555.mp4'); raise exception 'T21b başkasının klasörüne yükledi'; exception when insufficient_privilege then null; end;
+  begin insert into storage.objects (bucket_id, name) values ('icerik-video', '00000000-0000-0000-0000-000000000001/22222222-3333-4444-5555-666666666666.mp4'); raise exception 'T21c icerik-video kovasına yükledi'; exception when insufficient_privilege then null; end;
+  begin insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '11111111-2222-3333-4444-555555555555.mp4'); raise exception 'T21d klasörsüz yükledi'; exception when insufficient_privilege then null; end;
+  select count(*) into v_n from storage.objects;
+  if v_n <> 1 then raise exception 'T21e yükleyen kendi klasörü dışını gördü ya da kendininkini göremedi (% satır)', v_n; end if;
+  delete from storage.objects; get diagnostics v_n = row_count;
+  if v_n <> 0 then raise exception 'T21f yükleyen sildi'; end if;
+  v_e1 := icerik_eylem_iste('yuklenen_ekle', '{"nesne":"00000000-0000-0000-0000-000000000001/11111111-2222-3333-4444-555555555555.mp4"}');
+  begin perform icerik_eylem_iste('yuklenen_ekle', '{"nesne":"00000000-0000-0000-0000-000000000002/11111111-2222-3333-4444-555555555555.mp4"}'); raise exception 'T21g başkasının nesnesi istendi'; exception when invalid_parameter_value then null; end;
+  begin perform icerik_eylem_iste('yuklenen_ekle', '{"nesne":"00000000-0000-0000-0000-000000000001/../11111111-2222-3333-4444-555555555555.mp4"}'); raise exception 'T21h yol kaçışı'; exception when invalid_parameter_value then null; end;
+  begin perform icerik_eylem_iste('yuklenen_ekle', '{"nesne":"00000000-0000-0000-0000-000000000001/11111111-2222-3333-4444-555555555555.exe"}'); raise exception 'T21i video olmayan uzantı'; exception when invalid_parameter_value then null; end;
+  begin perform icerik_eylem_iste('yuklenen_ekle', '{}'); raise exception 'T21j boş nesne'; exception when invalid_parameter_value then null; end;
+  reset role;
+  perform set_config('test.yonetici', 'f', false);
+  set role authenticated;
+  begin insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '00000000-0000-0000-0000-000000000001/22222222-3333-4444-5555-666666666666.mp4'); raise exception 'T21k yönetici olmayan yükledi'; exception when insufficient_privilege then null; end;
+  reset role;
+  set role anon;
+  begin insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '00000000-0000-0000-0000-000000000001/22222222-3333-4444-5555-666666666666.mp4'); raise exception 'T21l anon yükledi'; exception when insufficient_privilege then null; end;
+  reset role;
+  if (select count(*) from storage.objects) <> 2 then raise exception 'T21m kovada beklenmeyen nesne sayısı'; end if;
+  -- T22 ekrandan izlenen hesap eklenip çıkarılabilir
+  perform set_config('test.yonetici', 't', false);
+  set role authenticated;
+  v_e1 := icerik_eylem_iste('izlenen_ekle', '{"hesap":"@recla.app","kullanici":"ornek.hesap"}');
+  v_e1 := icerik_eylem_iste('izlenen_kaldir', '{"hesap":"@recla.app","kullanici":"ornek.hesap"}');
+  reset role;
+  raise notice 'SENARYO 0111: 22/22 geçti';
 end $$;

@@ -157,6 +157,12 @@ export function sahteMeta({ beklenenToken = 'sahte-jeton-0123456789', kotaToplam
         if (!medyaDosyasi) return hata(res, 404, { message: 'medya yok', code: 100 })
         res.writeHead(200, { 'content-type': 'video/mp4' }); return res.end(fs.readFileSync(medyaDosyasi))
       }
+      // Ekrandan eklenen hesabın kimlik doğrulaması (hesap_ekle): Instagram kullanıcı adı, Sayfa adı; 404404404 bulunamaz
+      if (req.method === 'GET' && (m = u.pathname.match(/^\/v27\.0\/(\d+)$/)) && (sorgu.fields === 'username' || sorgu.fields === 'name')) {
+        if (!tokenDogru(res, token)) return
+        if (m[1] === '404404404') return hata(res, 400, { message: 'Unsupported get request. Object with ID does not exist', type: 'GraphMethodException', code: 100, fbtrace_id: 'sahte' })
+        return tamam(res, sorgu.fields === 'username' ? { username: 'recla.app', id: m[1] } : { name: 'Recla', id: m[1] })
+      }
       // Business Discovery
       if (req.method === 'GET' && (m = u.pathname.match(/^\/v27\.0\/(\d+)$/)) && (sorgu.fields || '').startsWith('business_discovery')) {
         if (!tokenDogru(res, token)) return

@@ -691,7 +691,7 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
   const dz = path.join(KOSU, 'veri-sinirsiz')
   const iyi = await sahteVideo({ cikti: path.join(KOSU, 'dis-iyi.mp4'), sure: 6, zemin: '0x302010' })
   const genis = await sahteVideo({ cikti: path.join(KOSU, 'dis-genis.mp4'), sure: 4, en: 1920, boy: 1080 })
-  const dosyalar = { '/iyi.mp4': path.join(KOSU, 'dis-iyi.mp4'), '/iyi2.mp4': path.join(KOSU, 'dis-iyi.mp4'), '/genis.mp4': path.join(KOSU, 'dis-genis.mp4') }
+  const dosyalar = { '/iyi.mp4': path.join(KOSU, 'dis-iyi.mp4'), '/user_t/hf_20261118_074635_11111111-2222-3333-4444-555555555555.mp4': path.join(KOSU, 'dis-iyi.mp4'), '/genis.mp4': path.join(KOSU, 'dis-genis.mp4') }
   const sunucu = http.createServer((q, r) => {
     if (q.url === '/sayfa') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<html></html>') }
     if (q.url === '/askida') { r.writeHead(200, { 'content-type': 'video/mp4' }); return r.write('x') } // hiç bitmez
@@ -711,7 +711,7 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
     dogru(!fs.existsSync(path.join(dz, 'uretim')) || !fs.readdirSync(path.join(dz, 'uretim')).some(x => x.includes(t.veri.kimlik)), 'sınırsız yolda köprü video üretti')
     const q0 = await s.arac('onay_kuyrugu', {})
     dogru(q0.veri.uretimde.some(x => x.kimlik === t.veri.kimlik && x.tarif), 'satır üretimde görünmüyor')
-    const al = g => s.arac('disaridan_al', { kuyruk_kimligi: t.veri.kimlik, uretim_kimligi: 'hf-is-1', ...g })
+    const al = g => s.arac('disaridan_al', { kuyruk_kimligi: t.veri.kimlik, ...g }) // ekranın girdisi: iş kimliği yok (denetçi #255 B1)
     for (const [g, kod] of [[{ url: 'https://baska.ornek.com/v.mp4' }, 'GIRDI'], [{ url: 'http://cdn.ornek.test/v.mp4' }, 'GIRDI'], [{ url: `${kok}/sayfa` }, 'INDIRME'], [{ url: `${kok}/yok.mp4` }, 'INDIRME'], [{ url: `${kok}/genis.mp4` }, 'VIDEO'], [{ url: `${kok}/askida` }, 'INDIRME']]) {
       const r = await al(g)
       dogru(r.hata && r.veri.hata === kod, `${g.url} → ${r.metin}`)
@@ -727,7 +727,7 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
     const a = await al({ url: `${kok}/iyi.mp4` })
     dogru(!a.hata && a.veri.durum === 'onay_bekliyor' && a.veri.cozunurluk === '1080x1920', `alım: ${a.metin}`)
     const o = ogeBul(dz, t.veri.kimlik)
-    dogru(fs.existsSync(o.dosya) && o.dis_uretim.kimlik === 'hf-is-1' && o.uretim.onay_iste === true && o.kredi.son == null, `kayıt: ${JSON.stringify(o.dis_uretim)}`)
+    dogru(fs.existsSync(o.dosya) && o.dis_uretim.kimlik === null && o.dis_uretim.adres_ozu && o.uretim.onay_iste === true && o.kredi.son == null, `kayıt: ${JSON.stringify(o.dis_uretim)}`)
     const y = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Neon gece', url: `${kok}/iyi.mp4`, uretim_kimligi: 'hf-is-1' })
     dogru(y.hata && y.veri.hata === 'YINELENME', `aynı iş: ${y.metin}`)
     const y2 = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Neon gece', url: `${kok}/iyi.mp4`, uretim_kimligi: 'hf-is-1b' })
@@ -738,14 +738,209 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
     dogru(!on.hata, `onay: ${on.metin}`)
     const pp = await s.arac('paylas', { kuyruk_kimligi: t.veri.kimlik })
     dogru(!pp.hata && pp.veri.durum === 'paylasildi', `paylaşım: ${pp.metin}`)
-    const n = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Kunduz günlüğü', url: `${kok}/iyi2.mp4`, uretim_kimligi: 'hf-is-2' })
-    dogru(!n.hata && n.veri.durum === 'onay_bekliyor', `satırsız alım: ${n.metin}`)
+    const n = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Kunduz günlüğü', url: `${kok}/user_t/hf_20261118_074635_11111111-2222-3333-4444-555555555555.mp4` })
+    dogru(!n.hata && n.veri.durum === 'onay_bekliyor' && ogeBul(dz, n.veri.kimlik).dis_uretim.kimlik === '11111111-2222-3333-4444-555555555555', `satırsız alım (iş kimliği Higgsfield adından): ${n.metin} · ${JSON.stringify(n.veri.kimlik && ogeBul(dz, n.veri.kimlik).dis_uretim)}`)
+    const say1 = durumDosyasi(dz).kuyruk.length
+    const y3 = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Kunduz günlüğü', url: `${kok}/genis.mp4`, uretim_kimligi: '11111111-2222-3333-4444-555555555555' })
+    dogru(y3.hata && y3.veri.hata === 'YINELENME' && durumDosyasi(dz).kuyruk.length === say1, `aynı iş kimliği başka adresle: ${y3.metin}`)
     const g = await s.arac('video_uret', { hesap: '@recla.app', tarz: 'Neon gece', yol: 'sinirsiz', saat: '2030-01-08T03:00:00+03:00', yerler: ['facebook'] })
     dogru(!g.hata, g.metin)
     const ti = await s.arac('takvimi_isle', { simdi: '2030-01-08T03:05:00+03:00' })
     dogru(ti.veri.olaylar.some(x => x.kimlik === g.veri.kimlik && x.olay === 'atlandi' && /sınırsız/.test(x.neden)), `gelmeyen satır atlanmadı: ${JSON.stringify(ti.veri.olaylar)}`)
-    return 'tarif (seedance_2_5 · 9:16 · 1080p · omni_reference · kunduz), köprü üretmedi, kredi yok · izinsiz adres, http, html, 404, 16:9 ve takılan indirme (zaman aşımı) reddedildi, satır bekliyor kaldı · videosuz satıra revize ve onay yok · başarısız satırsız alım satır bırakmadı · aynı adres başka kimlikle YINELENME · alım 1080x1920 → onay_bekliyor · aynı iş YINELENME · onaysız paylaşılmadı, onaylanınca paylaşıldı · satırsız alım · gelmeyen satır saatinde atlandı'
+    return 'tarif (seedance_2_5 · 9:16 · 1080p · omni_reference · kunduz), köprü üretmedi, kredi yok · izinsiz adres, http, html, 404, 16:9 ve takılan indirme (zaman aşımı) reddedildi, satır bekliyor kaldı · videosuz satıra revize ve onay yok · başarısız satırsız alım satır bırakmadı · aynı adres başka kimlikle YINELENME · ekrandan yalnız bağlantıyla (iş kimliksiz) alım 1080x1920 → onay_bekliyor · aynı adres YINELENME · aynı iş kimliği başka adresle YINELENME · onaysız paylaşılmadı, onaylanınca paylaşıldı · satırsız alımda iş kimliği Higgsfield dosya adından çıkarıldı · gelmeyen satır saatinde atlandı'
   } finally { s.kapat(); await s.cikis; sunucu.closeAllConnections(); sunucu.close() }
+})
+
+await sina('DOCKERFILE · işçi imajı, işçinin ve köprünün içe aktardığı her yerel modülü taşır (eksik modül sunucuda açılışta çöker)', async () => {
+  const df = fs.readFileSync(path.join(KOK, 'isci', 'Dockerfile'), 'utf8')
+  const kopya = new Set((df.match(/^COPY ([^\n]+) \.\/$/m) || [, ''])[1].split(/\s+/).filter(Boolean))
+  const gerek = new Set(), sira = ['isci.mjs', 'mcp-sunucu.mjs']
+  while (sira.length) {
+    const f = sira.pop()
+    if (gerek.has(f)) continue
+    gerek.add(f)
+    for (const m of fs.readFileSync(path.join(KOK, f), 'utf8').matchAll(/(?:^|\n)\s*import\s[^;\n]*?from\s+'\.\/([^']+\.mjs)'/g)) sira.push(m[1])
+  }
+  const eksik = [...gerek].filter(f => !kopya.has(f))
+  dogru(!eksik.length, `Dockerfile COPY'de eksik: ${eksik.join(', ')}`)
+  return `${gerek.size} modül gerekli, hepsi imajda (${[...gerek].sort().join(', ')})`
+})
+
+await sina('YOUTUBE · yalnız resmî YouTube Data API (akış ve sayfa yok, anahtar her istekte, başlık istenmez, tarayıcı taklidi yok): @kanal kanal ve yüklemeler listesine çözülür, aynı kanal iki kez izlenmez; anahtar yoksa ve geçersizse açık hata; tarama anahtarsızken yalnız YouTube kayıtları düşer; Shorts (≤180 sn) ve uzun video ayrı ortanca, 7 günden yeni erken; kare yok; iki platformda aynı ad platformla kaldırılır', async () => {
+  const dz = path.join(KOSU, 'veri-youtube')
+  const KANAL = 'UCabcdefghijklmnopqrstuv', YUK = 'UUabcdefghijklmnopqrstuv', ANAHTAR = 'AIza-sinama-anahtari-1234567890123456789'
+  const simdi = Date.parse('2030-01-20T12:00:00Z')
+  const gun = n => new Date(simdi - n * 86400000).toISOString()
+  // olgun Shorts: 1000..1700 + 6000 + 9000 (ortanca hit'lerle 1450): 6000 = 4,1 kat, 9000 = 6,2 kat (güçlü)
+  // olgun uzun: 10000, 12000, 50000 (ortanca 12000; 50000 = 4,2 kat) · genç Shorts: 5000 (erken) ve 500 (erken değil) · 180 sn = Shorts
+  const v = []
+  for (let i = 0; i < 8; i++) v.push({ id: `kisa${i}aaaaa`, d: 'PT45S', g: 8 + i, w: 1000 + i * 100 })
+  v.push({ id: 'kisaHit1aaa', d: 'PT3M', g: 9, w: 6000 }, { id: 'kisaGuclu1a', d: 'PT59S', g: 10, w: 9000 })
+  v.push({ id: 'uzun1aaaaaa', d: 'PT10M5S', g: 12, w: 10000 }, { id: 'uzun2aaaaaa', d: 'PT1H2M', g: 13, w: 12000 }, { id: 'uzunHit1aaa', d: 'PT3M1S', g: 14, w: 50000 })
+  v.push({ id: 'gencErken1a', d: 'PT30S', g: 2, w: 5000 }, { id: 'gencSakin1a', d: 'PT20S', g: 1, w: 500 })
+  const istekler = []
+  const kanalYanit = { items: [{ id: KANAL, contentDetails: { relatedPlaylists: { uploads: YUK } } }] }
+  const sunucu = http.createServer((q, r) => {
+    const u = new URL(q.url, 'http://x')
+    istekler.push({ yol: u.pathname, p: Object.fromEntries(u.searchParams), ua: q.headers['user-agent'] || '', anahtar: q.headers['x-goog-api-key'] || '' })
+    const js = (kod, o) => { r.writeHead(kod, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)) }
+    if (q.headers['x-goog-api-key'] !== ANAHTAR) return js(400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.', errors: [{ reason: 'badRequest' }], status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } })
+    if (u.pathname === '/channels') return js(200, u.searchParams.get('forHandle') === '@deneme.kanal' || u.searchParams.get('id') === KANAL ? kanalYanit : { items: [] })
+    if (u.pathname === '/playlistItems' && u.searchParams.get('playlistId') === YUK) return js(200, { items: v.map(e => ({ contentDetails: { videoId: e.id, videoPublishedAt: gun(e.g) } })) })
+    if (u.pathname === '/videos') { const ids = (u.searchParams.get('id') || '').split(','); return js(200, { items: v.filter(e => ids.includes(e.id)).map(e => ({ id: e.id, statistics: { viewCount: String(e.w), likeCount: '12' }, contentDetails: { duration: e.d } })) }) }
+    js(404, { error: { code: 404, errors: [{ reason: 'playlistNotFound' }] } })
+  })
+  await new Promise(c => sunucu.listen(0, '127.0.0.1', c))
+  const taban = `http://127.0.0.1:${sunucu.address().port}`
+  const ortak = { ...ORTAM, PAYLASIM_TOKEN: '', PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte', YOUTUBE_API_TABAN: taban }
+  const s = mcpBaslat({ ...ortak, YOUTUBE_ANAHTAR: ANAHTAR })
+  const a = mcpBaslat({ ...ortak, YOUTUBE_ANAHTAR: '' })
+  const y = mcpBaslat({ ...ortak, YOUTUBE_ANAHTAR: 'AIza-yanlis-anahtar-000000000000000000000' })
+  try {
+    await s.ac(); await a.ac(); await y.ac()
+    const i0 = istekler.length
+    const ay0 = await a.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@deneme.kanal', platform: 'youtube' })
+    dogru(ay0.hata && ay0.veri.hata === 'YOUTUBE_ANAHTAR_YOK' && istekler.length === i0, `anahtarsız ekleme: ${ay0.metin}`)
+    const yz = await y.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@deneme.kanal', platform: 'youtube' })
+    dogru(yz.hata && yz.veri.hata === 'YOUTUBE_ANAHTAR' && /geçersiz/.test(yz.veri.ileti), `yanlış anahtar: ${yz.metin}`)
+    const e = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@Deneme.Kanal', platform: 'youtube' })
+    dogru(!e.hata && e.veri.kullanici === 'deneme.kanal' && e.veri.kanal_kimligi === KANAL && e.veri.yuklemeler === YUK && e.veri.platform === 'youtube', `ekle: ${e.metin}`)
+    const ay = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: `https://www.youtube.com/channel/${KANAL}`, platform: 'youtube' })
+    dogru(ay.hata && /zaten izleniyor/.test(ay.veri.ileti), `aynı kanal bağlantıyla: ${ay.metin}`)
+    const yok = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@yok.kanal', platform: 'youtube' })
+    dogru(yok.hata && yok.veri.hata === 'GIRDI' && /bulunamadı/.test(yok.veri.ileti), `olmayan kanal: ${yok.metin}`)
+    const bz = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'bozuk ad!', platform: 'youtube' })
+    dogru(bz.hata && bz.veri.hata === 'GIRDI', `bozuk girdi: ${bz.metin}`)
+    await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'ornek.hesap' }) // Instagram: Meta jetonu yok
+    const ta = await a.arac('bulucu_tara', { hesap: '@recla.app', simdi: '2030-01-20T12:00:00Z' })
+    dogru(!ta.hata && ta.veri.taranan === 0 && ta.veri.hata.some(h => h.platform === 'youtube' && h.kod === 'YOUTUBE_ANAHTAR_YOK') && ta.veri.hata.some(h => h.platform === 'instagram' && h.kod === 'JETON_YOK'), `anahtarsız tarama: ${ta.metin}`)
+    const t = await s.arac('bulucu_tara', { hesap: '@recla.app', simdi: '2030-01-20T12:00:00Z' })
+    dogru(!t.hata && t.veri.taranan === 1 && t.veri.hata.length === 1 && t.veri.hata[0].platform === 'instagram', `tarama: ${t.metin}`)
+    const yt = durumDosyasi(dz).bulunanlar.filter(b => b.kaynak === 'youtube')
+    const bul = id => yt.find(b => b.medya === id)
+    dogru(bul('kisaHit1aaa') && bul('kisaHit1aaa').kat === 4.1 && bul('kisaHit1aaa').tur === 'SHORTS' && /\/shorts\/kisaHit1aaa$/.test(bul('kisaHit1aaa').baglanti), `Shorts (180 sn) hit: ${JSON.stringify(bul('kisaHit1aaa'))}`)
+    dogru(bul('kisaGuclu1a') && bul('kisaGuclu1a').kat === 6.2 && bul('kisaGuclu1a').sinif === 'guclu_hit', `güçlü hit: ${JSON.stringify(bul('kisaGuclu1a'))}`)
+    dogru(bul('uzunHit1aaa') && bul('uzunHit1aaa').kat === 4.2 && bul('uzunHit1aaa').tur === 'VIDEO' && /watch\?v=uzunHit1aaa$/.test(bul('uzunHit1aaa').baglanti), `uzun video (181 sn) kendi ortancasıyla: ${JSON.stringify(bul('uzunHit1aaa'))}`)
+    dogru(bul('gencErken1a') && bul('gencErken1a').erken === true && bul('gencErken1a').kat == null && !bul('gencSakin1a') && !bul('kisa0aaaaa'), `erken ve olağan: ${yt.map(b => b.medya).join(',')}`)
+    // hilesiz erişim: yalnız resmî uçlar, her istekte anahtar, başlık (snippet) yok, tarayıcı taklidi yok
+    dogru(istekler.every(r => ['/channels', '/playlistItems', '/videos'].includes(r.yol)), `resmî olmayan uç: ${istekler.map(r => r.yol).join(',')}`)
+    dogru(istekler.every(r => r.anahtar && !('key' in r.p)) && istekler.every(r => !/snippet/.test(r.p.part || '')) && istekler.every(r => !/Mozilla|Chrome|Safari/.test(r.ua)), 'anahtar başlıkta değil (ya da adreste), snippet ya da tarayıcı taklidi')
+    const birim = istekler.filter(r => r.anahtar === ANAHTAR && r.yol !== '/channels').length
+    dogru(birim === 2, `tarama birimi (playlistItems + videos): ${birim}`)
+    const l = await s.arac('bulunanlari_listele', { hesap: '@recla.app' })
+    dogru(l.veri.some(b => b.kaynak === 'youtube' && b.kat === 6.2), `liste: ${l.metin.slice(0, 300)}`)
+    const kr = await s.arac('bulunan_kareleri', { kimlik: bul('kisaHit1aaa').kimlik })
+    dogru(!kr.hata && /YouTube videosu indirilmez/.test(kr.veri.not) && /^https:\/\/www\.youtube\.com\/shorts\//.test(kr.veri.baglanti), `kareler: ${kr.metin}`)
+    await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'deneme.kanal' }) // aynı ad Instagram'da
+    const ik = await s.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'deneme.kanal' })
+    dogru(ik.hata && /platformu da yaz/.test(ik.veri.ileti), `iki platformda aynı ad: ${ik.metin}`)
+    const kk = await s.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'deneme.kanal', platform: 'youtube' })
+    dogru(!kk.hata && kk.veri.platform === 'youtube' && durumDosyasi(dz).izlenenler['@recla.app'].some(z => z.kullanici === 'deneme.kanal' && !z.platform), `platformlu kaldırma: ${kk.metin}`)
+    return 'anahtarsız ekleme ağa çıkmadan YOUTUBE_ANAHTAR_YOK · yanlış anahtar "geçersiz" · @kanal → UC + UU · bağlantıyla yinelenme, olmayan ve bozuk kanal reddedildi · anahtarsız tarama: YouTube ve Instagram kayıtları kendi hatasıyla düştü · anahtarlı tarama: Shorts (180 sn) 4,1 ve 6,2 kat, uzun (181 sn) 4,2 kat, genç video erken · yalnız /channels /playlistItems /videos, anahtar her istekte başlıkta (adreste değil), snippet yok, tarayıcı taklidi yok, tarama 2 birim · kare yok · platformla kaldırma'
+  } finally { s.kapat(); a.kapat(); y.kapat(); await s.cikis; await a.cikis; await y.cikis; sunucu.closeAllConnections(); sunucu.close() }
+})
+
+await sina('İZLENEN · ekrandan izlenen hesap: küçük harfe çevrilir, aynısı (büyük harfle de) reddedilir, kaldırılır, olmayan kaldırılamaz, olmayan hesapta hata; başsız Claude da kaldırabilir', async () => {
+  const dz = path.join(KOSU, 'veri-izlenen')
+  const s = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte' })
+  const b = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte', PAYLASIM_BASSIZ: '1' })
+  try {
+    await s.ac(); await b.ac()
+    const e = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@Ornek.Hesap' })
+    dogru(!e.hata && e.veri.kullanici === 'ornek.hesap', `ekle: ${e.metin}`)
+    const ay = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'ORNEK.HESAP' })
+    dogru(ay.hata && /zaten izleniyor/.test(ay.veri.ileti), `aynısı büyük harfle: ${ay.metin}`)
+    const gz = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'bosluk var' })
+    dogru(gz.hata && gz.veri.hata === 'GIRDI', `geçersiz ad: ${gz.metin}`)
+    const k = await s.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: '@ornek.hesap' })
+    dogru(!k.hata && k.veri.kaldirildi === '@ornek.hesap' && k.veri.kalan === 0 && durumDosyasi(dz).izlenenler['@recla.app'].length === 0, `kaldır: ${k.metin}`)
+    const k2 = await s.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'ornek.hesap' })
+    dogru(k2.hata && /izlenmiyor/.test(k2.veri.ileti), `ikinci kaldırma: ${k2.metin}`)
+    const kh = await s.arac('izlenen_kaldir', { hesap: '@olmayan.hesap', kullanici: 'ornek.hesap' })
+    dogru(kh.hata, `olmayan hesap: ${kh.metin}`)
+    await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'diger.hesap' })
+    const bk = await b.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'diger.hesap' })
+    dogru(!bk.hata, `başsız kaldırma: ${bk.metin}`)
+    const dd = durumDosyasi(dz); dd.izlenenler['@recla.app'] = [{ kullanici: 'Eski.Hesap', eklenme: '2026-11-01T00:00:00Z' }] // eski büyük harfli kayıt
+    fs.writeFileSync(path.join(dz, 'durum.json'), JSON.stringify(dd))
+    const eb = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'eski.hesap' })
+    dogru(eb.hata && /zaten izleniyor/.test(eb.veri.ileti), `eski büyük harfli kayıt yanına kopya: ${eb.metin}`)
+    return 'küçük harf · büyük harfli yinelenme ve eski büyük harfli kayıt reddedildi · geçersiz ad GIRDI · kaldırıldı (kalan 0) · ikinci kaldırma ve olmayan hesap hata · başsızda kaldırma açık'
+  } finally { s.kapat(); b.kapat(); await s.cikis; await b.cikis }
+})
+
+await sina('YÜKLEME · ekrandan yüklenen video (hedef 4): yalnız yükleme klasöründen alınır, ölçülür; video olmayan taşınır; kareler (6, en çok 8, 360 px) yerel dosyadan çıkar, video kalır; biçim kartı ve tarz; tarza çevrilince video kalkar; diskte en çok 10 yükleme; başsızda kapalı', async () => {
+  const dz = path.join(KOSU, 'veri-yukleme')
+  const yk = path.join(dz, 'yuklenen')
+  fs.mkdirSync(yk, { recursive: true })
+  const kaynak = await sahteVideo({ cikti: path.join(KOSU, 'yukleme-kaynak.mp4'), sure: 6, en: 1920, boy: 1080, zemin: '0x405060' }) // yatay da çözümlenir
+  const koy = ad => { fs.copyFileSync(kaynak, path.join(yk, ad)); return path.join(yk, ad) }
+  const s = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte' })
+  try {
+    await s.ac()
+    const tanim = (await s.istek('tools/list', {})).result.tools.find(t => t.name === 'yuklenen_ekle')
+    dogru(tanim && tanim.inputSchema.required.join() === 'dosya', 'yuklenen_ekle tanımı')
+    // yol kaçışı ve klasör dışı
+    fs.writeFileSync(path.join(dz, 'disarida.mp4'), fs.readFileSync(kaynak))
+    for (const dosya of ['../disarida.mp4', path.join(dz, 'disarida.mp4'), '/etc/hosts', 'alt/x.mp4']) {
+      const r = await s.arac('yuklenen_ekle', { dosya })
+      dogru(r.hata && r.veri.hata === 'GIRDI', `${dosya} → ${r.metin}`)
+    }
+    const yok = await s.arac('yuklenen_ekle', { dosya: 'yok.mp4' })
+    dogru(yok.hata && yok.veri.hata === 'VIDEO_YOK', `olmayan dosya: ${yok.metin}`)
+    const hh = await s.arac('yuklenen_ekle', { dosya: koy('h.mp4'), hesap: '@olmayan.hesap' })
+    dogru(hh.hata && !fs.existsSync(path.join(yk, 'h.mp4')) && fs.existsSync(path.join(yk, 'reddedilen', 'h.mp4')), `olmayan hesap: ${hh.metin}`)
+    fs.writeFileSync(path.join(yk, 'metin.mp4'), 'bu bir video değil')
+    const mv = await s.arac('yuklenen_ekle', { dosya: path.join(yk, 'metin.mp4') })
+    dogru(mv.hata && mv.veri.hata === 'VIDEO' && !fs.existsSync(path.join(yk, 'metin.mp4')) && fs.existsSync(path.join(yk, 'reddedilen', 'metin.mp4')), `video olmayan: ${mv.metin}`)
+    const buyuk = path.join(yk, 'buyuk.mp4'); fs.writeFileSync(buyuk, ''); fs.truncateSync(buyuk, 51 * 1024 * 1024) // seyrek dosya
+    const bv = await s.arac('yuklenen_ekle', { dosya: buyuk })
+    dogru(bv.hata && bv.veri.hata === 'VIDEO' && /en çok 50 MB/.test(bv.veri.ileti) && !fs.existsSync(buyuk), `50 MB üstü: ${bv.metin}`)
+    for (let i = 0; i < 4; i++) { const y = path.join(yk, `cop${i}.mp4`); fs.writeFileSync(y, 'x'); const z = new Date(Date.now() + (i + 1) * 60000); fs.utimesSync(y, z, z); await s.arac('yuklenen_ekle', { dosya: y }) }
+    const rd = fs.readdirSync(path.join(yk, 'reddedilen'))
+    dogru(rd.length === 5 && rd.includes('cop3.mp4') && rd.includes('cop0.mp4') && !rd.includes('h.mp4'), `reddedilen tavanı (son 5): ${rd.join(', ')}`)
+    // geçerli yükleme
+    const a = await s.arac('yuklenen_ekle', { dosya: koy('a.mp4') })
+    dogru(!a.hata && /^yuklenen-/.test(a.veri.kimlik) && a.veri.cozunurluk === '1920x1080' && Math.abs(a.veri.sure - 6) < 0.6 && a.veri.ses === true && a.veri.hesap === null && /bulunan_kareleri/.test(a.veri.sonra), `yükleme: ${a.metin}`)
+    const b = durumDosyasi(dz).bulunanlar.find(x => x.kimlik === a.veri.kimlik)
+    dogru(b && b.kaynak === 'yukleme' && b.dosya === path.join(yk, 'a.mp4'), `kayıt: ${JSON.stringify(b)}`)
+    const l = await s.arac('bulunanlari_listele', {})
+    dogru(!l.hata && !l.veri.some(x => x.kimlik === a.veri.kimlik), 'yüklenen video trend listesine (bulunanlar) karıştı')
+    // kareler
+    const k = await s.arac('bulunan_kareleri', { kimlik: a.veri.kimlik })
+    const g = k.icerik.filter(x => x.type === 'image')
+    esit(g.length, 6, 'yüklenen videoda varsayılan kare')
+    dogru(g.every(x => (jpegBoyut(x.data) || {}).en === 360), `kare genişliği ${JSON.stringify(g.map(x => jpegBoyut(x.data)))}`)
+    dogru(fs.existsSync(path.join(yk, 'a.mp4')) && /video köprüde kalır/.test(k.veri.saklama), `video silindi ya da saklama metni: ${k.veri.saklama}`)
+    const k8 = await s.arac('bulunan_kareleri', { kimlik: a.veri.kimlik, adet: 8 })
+    esit(k8.icerik.filter(x => x.type === 'image').length, 8, 'en çok 8 kare')
+    const gecici = path.join(dz, 'gecici')
+    esit(fs.existsSync(gecici) ? fs.readdirSync(gecici).length : 0, 0, 'kare klasörü kaldı')
+    // biçim kartı → tarz (hesap boş yüklemede istenen hesaba), video kalkar
+    const kart = await s.arac('bicim_karti_yaz', { kimlik: a.veri.kimlik, kanca: 'ilk saniyede yakın çekim', kurgu: 'üç hızlı kesme, sonda ürün', sure: '6 sn' })
+    dogru(!kart.hata, kart.metin)
+    const tz = await s.arac('bulunandan_tarz', { kimlik: a.veri.kimlik, hesap: '@recla.app', ad: 'Yüklemeden üç kesme' })
+    dogru(!tz.hata && tz.veri.kaynak.yukleme === true && !fs.existsSync(path.join(yk, 'a.mp4')), `tarz: ${tz.metin}`)
+    const b2 = durumDosyasi(dz).bulunanlar.find(x => x.kimlik === a.veri.kimlik)
+    dogru(b2.hesap === '@recla.app' && !b2.dosya && b2.durum === 'tarza_cevrildi', `tarzdan sonra kayıt: ${JSON.stringify(b2)}`)
+    const kz = await s.arac('bulunan_kareleri', { kimlik: a.veri.kimlik })
+    dogru(!kz.hata && /yeniden yükle/.test(kz.veri.not), `videosuz kayıtta kare: ${kz.metin}`)
+    // hesaplı yükleme başka hesaba tarz olmaz
+    const c = await s.arac('yuklenen_ekle', { dosya: koy('c.mp4'), hesap: '@recla.app' })
+    await s.arac('bicim_karti_yaz', { kimlik: c.veri.kimlik, kurgu: 'tek plan' })
+    const ct = await s.arac('bulunandan_tarz', { kimlik: c.veri.kimlik, hesap: '@pcssoft', ad: 'Başka hesap' })
+    dogru(ct.hata && ct.veri.hata === 'GIRDI' && /yüklemesinden/.test(ct.veri.ileti), `başka hesaba tarz: ${ct.metin}`)
+    // disk tavanı: 10'dan fazla yüklemede en eskinin videosu kalkar, kaydı kalır
+    let son = null
+    for (let i = 0; i < 10; i++) son = await s.arac('yuklenen_ekle', { dosya: koy(`t${i}.mp4`) })
+    const d = durumDosyasi(dz)
+    const diskte = d.bulunanlar.filter(x => x.kaynak === 'yukleme' && x.dosya)
+    esit(diskte.length, 10, 'diskteki yükleme sayısı')
+    dogru(son.veri.kaldirilan && son.veri.kaldirilan.includes(c.veri.kimlik) && !fs.existsSync(path.join(yk, 'c.mp4')), `en eski kalkmadı: ${son.metin}`)
+    const cKayit = d.bulunanlar.find(x => x.kimlik === c.veri.kimlik)
+    dogru(cKayit && cKayit.bicim_karti && /son 10 yükleme/.test(cKayit.not), 'kaldırılanın kaydı ya da kartı gitti')
+    return 'klasör dışı, ../, mutlak yol, alt klasör GIRDI · olmayan VIDEO_YOK · olmayan hesap reddedildi, dosya reddedilen/ klasörüne taşındı · metin dosyası VIDEO ve reddedilen/ klasörüne taşındı · 51 MB VIDEO (en çok 50 MB) · reddedilen/ en yeni 5 dosyada kaldı · 6 sn 1920x1080 sesli kayıt, trend listesinde yok · 6 kare (360 px), adet 8 → 8, video kaldı, geçici boş · kart → tarz (hesap boşken istenen hesaba), video kalktı, sonra kare yok · hesaplı yükleme başka hesaba tarz olmadı · 11. yüklemede en eskinin videosu kalktı, kaydı ve kartı kaldı'
+  } finally { s.kapat(); await s.cikis }
 })
 
 await sina('K08 · K9-D1 · simdi (sahte saat) yalnız sınama ortamında, taslak hiç şemada yok: üretimde ikisi de reddedilir, üretim olmaz', async () => {
@@ -1170,7 +1365,7 @@ await sina('Bulucu: videoya karelerden bakar; başkasının videosu da kareleri 
   dogru(boyutlar.every(x => x && x.en === 240), `kare genişliği ${JSON.stringify(boyutlar)}`)
   dogru(/oturum dökümüne/.test(r.veri.saklama), `saklama iddiası: ${r.veri.saklama}`)
   const tanim = araclar.find(x => x.name === 'bulunan_kareleri')
-  dogru(/oturum dökümüne/.test(tanim.description) && tanim.inputSchema.properties.adet.maximum === 4, 'araç tanımı dökümde kalmayı yazmıyor ya da sınır 4 değil')
+  dogru(/oturum dökümüne/.test(tanim.description) && tanim.inputSchema.properties.adet.maximum === 8 && /en çok 4/.test(tanim.inputSchema.properties.adet.description), 'araç tanımı dökümde kalmayı yazmıyor ya da sınır (bulunan 4, yüklenen 8) yazılı değil')
   const kalan = []
   const gez = d => { if (!fs.existsSync(d)) return; for (const f of fs.readdirSync(d, { withFileTypes: true })) { const y = path.join(d, f.name); if (f.name.includes(b.kimlik)) kalan.push(path.relative(VERI_D, y)); if (f.isDirectory()) gez(y) } }
   gez(VERI_D)
@@ -1703,6 +1898,53 @@ await sina('DZ-4 · Varsayılan gün tavanı doğrudan 1080p\'de takvimin en dol
     dogru(/TAVAN_VARSAYILAN/.test(uret) && /higgsfield\.mjs/.test(uret), 'prototip tavanı köprüden okumuyor')
   }
   return `takvim ${takvim} + tek seferlik 320 + revize 160 = ${gerek} ≤ ${TAVAN_VARSAYILAN.gun}; iş ${TAVAN_VARSAYILAN.is}`
+})
+
+await sina('Ekrandan hesap ekle ve kaldır: girdi denetimi, sınama kimliği reddi, Meta doğrulaması, güncelleme ve kuyruk koruması', async () => {
+  const kotu = [
+    [{ hesap: 'recla', platformlar: ['instagram'], ig_kimlik: '17841455550000001' }, '@ ile'],
+    [{ hesap: '@deneme.yeni', platformlar: [], ig_kimlik: '17841455550000001' }, 'bir yer seç'],
+    [{ hesap: '@deneme.yeni', platformlar: ['instagram'] }, 'Instagram hesap kimliği'],
+    [{ hesap: '@deneme.yeni', platformlar: ['facebook'], sayfa_kimlik: '12ab' }, 'yalnız rakam'],
+    [{ hesap: '@deneme.yeni', platformlar: ['instagram'], ig_kimlik: '17841400000000001' }, 'sınama kimliği'],
+  ]
+  for (const [girdi, beklenen] of kotu) {
+    const r = await mcp.arac('hesap_ekle', girdi)
+    dogru(r.hata && r.metin.includes(beklenen), `kötü girdi kabul edildi ya da ileti yanlış (${beklenen}): ${r.metin}`)
+  }
+  const yok = await mcp.arac('hesap_ekle', { hesap: '@deneme.yeni', platformlar: ['instagram'], ig_kimlik: '404404404' })
+  dogru(yok.hata, 'Meta\'da olmayan kimlik eklendi')
+  const r = await mcp.arac('hesap_ekle', { hesap: '@deneme.yeni', platformlar: ['instagram', 'facebook'], ig_kimlik: '17841455550000001', sayfa_kimlik: '100090000000001' })
+  dogru(!r.hata, r.metin)
+  esit(r.veri.dogrulama.instagram, '@recla.app', 'Instagram doğrulaması')
+  esit(r.veri.dogrulama.facebook, 'Recla', 'Sayfa doğrulaması')
+  let h = await mcp.arac('hesaplari_listele')
+  const yeni = h.veri.find(x => x.hesap === '@deneme.yeni')
+  dogru(yeni && yeni.kip === 'onay ister' && yeni.platformlar.length === 2, 'eklenen hesap listede yok ya da kipi yanlış')
+  const g = await mcp.arac('hesap_ekle', { hesap: '@deneme.yeni', platformlar: ['instagram'], ig_kimlik: '17841455550000002', onay_iste: false })
+  dogru(!g.hata, g.metin)
+  h = await mcp.arac('hesaplari_listele')
+  const guncel = h.veri.find(x => x.hesap === '@deneme.yeni')
+  dogru(guncel.kip === 'otomatik' && guncel.platformlar.length === 1, 'güncelleme işlemedi')
+  const k = await mcp.arac('hesap_kaldir', { hesap: '@deneme.yeni' })
+  dogru(!k.hata && k.veri.kaldirildi, k.metin)
+  h = await mcp.arac('hesaplari_listele')
+  dogru(!h.veri.find(x => x.hesap === '@deneme.yeni'), 'kaldırılan hesap listede')
+  const kuyruklu = h.veri.map(x => x.hesap).find(ad => JSON.parse(fs.readFileSync(path.join(VERI_D, 'durum.json'), 'utf8')).kuyruk.some(o => o.hesap === ad && !['paylasildi', 'reddedildi', 'atlandi'].includes(o.durum)))
+  if (kuyruklu) { const kk = await mcp.arac('hesap_kaldir', { hesap: kuyruklu }); dogru(kk.hata && kk.metin.includes('sonuçlanmamış'), 'kuyruklu hesap kaldırıldı') }
+  // Aynı adlı örnek hesap gerçeğe dönerken örneğin takvimi ve tarzları devralınmaz (denetçi #253 r2 B1)
+  const durumYolu = path.join(VERI_D, 'durum.json')
+  const ornekAd = Object.entries(JSON.parse(fs.readFileSync(durumYolu, 'utf8')).hesaplar).find(([, x]) => /^(17841400000000001|17841400000000002|100000000000001|100000000000002)$/.test(String(x.ig_kimlik || x.sayfa_kimlik || '')))
+  if (ornekAd) {
+    const ad = ornekAd[0]
+    const c = await mcp.arac('hesap_ekle', { hesap: ad, platformlar: ['instagram'], ig_kimlik: '17841455550000009' })
+    dogru(!c.hata && c.veri.ornek_sifirlandi === true, `örnekten dönüş bildirilmedi: ${c.metin}`)
+    const dd = JSON.parse(fs.readFileSync(durumYolu, 'utf8'))
+    dogru(dd.takvim[ad].saatler.length === 0 && dd.takvim[ad].gunler.length === 0, `${ad} örnek takvimi devraldı`)
+    dogru((dd.tarzlar[ad] || []).length === 0, `${ad} örnek tarzlarını devraldı`)
+    dogru(dd.hesaplar[ad].ig_kimlik === '17841455550000009' && dd.hesaplar[ad].onay_iste === true, 'dönüşen hesap kaydı yanlış')
+  }
+  return `5 kötü girdi reddedildi · Meta'da olmayan kimlik reddedildi · ekle/güncelle/kaldır · kuyruk koruması ${kuyruklu ? kuyruklu : 'bu anda kuyruk yok'} · örnekten dönüşte takvim ve tarz sıfır ${ornekAd ? ornekAd[0] : '(örnek kalmamıştı)'}`
 })
 
 await sina('K09 · Jeton hiçbir kayıtta ve yanıtta açık görünmez (bütün dosyalar, bütün MCP yanıtları, bütün sunucuların stderr\'i)', async () => {

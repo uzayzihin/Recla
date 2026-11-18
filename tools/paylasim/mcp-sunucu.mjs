@@ -20,7 +20,8 @@ import { KopruHatasi, SINAMA, VERI, canli, durumIslem, durumOku, gunluk, jetonAl
 import { FB_ZAMAN, metaIstemci } from './meta.mjs'
 import { VARSAYILAN, higgsfield, sureSinirla } from './higgsfield.mjs'
 import { bilgi, kareCikar, reelsUygun } from './video.mjs'
-import { BULUNAN_KARE, bicimKartiYaz, bulunanKareleri, bulunanlar, geciciSupur, izlenenEkle, taramaIsle, taramaTopla, tarzaCevir } from './bulucu.mjs'
+import { kanalCoz, kanalTara, ytAnahtar } from './youtube.mjs'
+import { BULUNAN_KARE, YUKLEME, bicimKartiYaz, bulunanKareleri, bulunanlar, geciciSupur, izlenenEkle, izlenenKaldir, taramaIsle, taramaTopla, tarzaCevir, reddedilenBuda, yuklenenDizini, yuklenenEkle } from './bulucu.mjs'
 
 const SURUMLER = ['2025-06-18', '2025-03-26', '2024-11-05']
 const ONAY = { 'anthropic/requiresUserInteraction': true }
@@ -31,8 +32,11 @@ const ONAY = { 'anthropic/requiresUserInteraction': true }
 const BASSIZ = process.env.PAYLASIM_BASSIZ === '1'
 const BASSIZ_ACIK = new Set(['hesaplari_listele', 'tarzlari_listele', 'tarz_ekle', 'takvimi_goster', 'saat_ekle', 'hesabi_incele', 'kare_cikar',
   'video_uret', 'disaridan_al', 'onay_kuyrugu', 'onayi_geri_al', 'aciklama_degistir', 'tarz_duraklat', 'gunleri_ayarla', 'reddet', 'revize_iste',
-  'hangisi_tutuyor', 'izlenen_ekle', 'bulucu_tara', 'bulunanlari_listele', 'bulunan_kareleri', 'bicim_karti_yaz', 'bulunandan_tarz'])
+  'hangisi_tutuyor', 'izlenen_ekle', 'izlenen_kaldir', 'bulucu_tara', 'bulunanlari_listele', 'bulunan_kareleri', 'bicim_karti_yaz', 'bulunandan_tarz'])
 const HESAP = { type: 'string', description: 'Hesap, ör. @recla.app' }
+// Kurulum tohumunun sınama kimlikleri (ortak.mjs TOHUM): bu kimlikli hesaplar gerçek değildir; takvim onlar için üretmez.
+const ORNEK_KIMLIK = /^(17841400000000001|17841400000000002|100000000000001|100000000000002)$/
+const ornekHesap = h => !!h && (ORNEK_KIMLIK.test(String(h.ig_kimlik || '')) || ORNEK_KIMLIK.test(String(h.sayfa_kimlik || '')))
 const KUNDUZ = path.join(KAYNAK, 'recla-kunduz-isaret.png')
 const DENEME_ILK = 3 // yeni tarzın ilk 3 videosu deneme Reels olarak gider (UYARLAMALAR.md:37), tarz başına sayaç `ig_paylasim`
 const ACILIS = { kendisi: 'SS_PERFORMANCE', elle: 'MANUAL' }
@@ -45,6 +49,8 @@ const SIMDI = () => (SINAMA() ? { simdi: { type: 'string', description: 'ISO zam
 
 const ARACLAR = [
   { name: 'hesaplari_listele', title: 'Hesapları listele', description: 'Bağlı hesapları, platformlarını, paylaşım kipini (onay ister ya da otomatik) ve tarz sayısını verir.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true } },
+  { name: 'hesap_ekle', title: 'Hesap ekle', description: 'Gerçek Instagram ve Facebook hesabını kimlikleriyle ekler ya da kimliklerini günceller (ekrandaki Bağlantılar formu). Örnek kimlikli hesaplar kaldırılır. Meta anahtarı varsa kimlikler Meta\'dan doğrulanır.', inputSchema: { type: 'object', properties: { hesap: { type: 'string', description: 'Hesap adı, @ ile (ör. @recla.app)' }, ig_kimlik: { type: 'string', description: 'Instagram işletme hesabı kimliği (rakam)' }, sayfa_kimlik: { type: 'string', description: 'Facebook Sayfa kimliği (rakam)' }, platformlar: { type: 'array', items: { type: 'string', enum: ['instagram', 'facebook'] } }, onay_iste: { type: 'boolean' } }, required: ['hesap', 'platformlar'], additionalProperties: false } },
+  { name: 'hesap_kaldir', title: 'Hesabı kaldır', description: 'Hesabı bağlantılardan kaldırır; kuyrukta sonuçlanmamış videosu varsa kaldırmaz.', inputSchema: { type: 'object', properties: { hesap: HESAP }, required: ['hesap'], additionalProperties: false } },
   { name: 'tarzlari_listele', title: 'Tarzları listele', description: 'Bir hesabın tarzlarını ve altına yazılan notları verir.', inputSchema: { type: 'object', properties: { hesap: HESAP }, required: ['hesap'], additionalProperties: false }, annotations: { readOnlyHint: true } },
   { name: 'tarz_ekle', title: 'Tarz ekle', description: 'Hesaba yeni bir tarz ekler (ad, not, süre). Görselden tarz eklerken notu görselin tarifinden yaz.', inputSchema: { type: 'object', properties: { hesap: HESAP, ad: { type: 'string', minLength: 2, maxLength: 40 }, not: { type: 'string', maxLength: 1000 }, sure: { type: 'integer', minimum: 3, maximum: 30 } }, required: ['hesap', 'ad'], additionalProperties: false } },
   { name: 'takvimi_goster', title: 'Takvimi göster', description: 'Hesabın paylaşım günlerini ve saatlerini (saat başına tarzlar) verir; takvim saatine bağlı olmayan tek seferlik saatli videolar ayrı listede (tek_seferlik).', inputSchema: { type: 'object', properties: { hesap: HESAP }, required: ['hesap'], additionalProperties: false }, annotations: { readOnlyHint: true } },
@@ -54,7 +60,7 @@ const ARACLAR = [
   { name: 'hesabi_incele', title: 'Hesabı incele', description: 'Herkese açık bir profesyonel Instagram hesabının son gönderilerini resmî Business Discovery ile okur; hit videoları izlenmenin hesabın ortancasına oranıyla sıralar. Tarayıcıyla profil gezilmez. Ham veri yalnız yanıtta döner, diske yazılmaz.', inputSchema: { type: 'object', properties: { hesap: { ...HESAP, description: 'Sorguyu yapan kendi hesabımız' }, kullanici: { type: 'string', description: 'İncelenecek hesabın kullanıcı adı (@ olmadan)' }, adet: { type: 'integer', minimum: 10, maximum: 100 } }, required: ['hesap', 'kullanici'], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: 'kare_cikar', title: 'Videodan kare çıkar', description: 'Kuyruktaki kendi videomuzdan eşit aralıklı küçük kareler çıkarır ve görsel olarak döndürür (Claude videoyu karelerden görür).', inputSchema: { type: 'object', properties: { kuyruk_kimligi: { type: 'string' }, adet: { type: 'integer', minimum: 1, maximum: 8 } }, required: ['kuyruk_kimligi'], additionalProperties: false }, annotations: { readOnlyHint: true } },
   { name: 'video_uret', title: 'Video üret', description: 'Hesabın bir tarzında, Recla kunduzuyla Higgsfield\'da video üretir (en yüksek kaliteli model, 9:16). Her hesapta doğrudan 1080p, en yüksek kalite: onaylanan dosya yayına giden dosyadır (taslak seçeneği yok). İş ve gün başına kredi tavanı aşılırsa gönderilmez. Higgsfield biçimi (oran, çözünürlük, süre) değiştirirse video kipten bağımsız onay bekler. Saatli (tek seferlik) video hemen üretilir ve Onay\'a düşer (kredi o an düşer); takvimdeki bir saatin videosuysa takvim_saati ile üretilir (tek seferlik sayılmaz); Instagram kuralı kredi düşmeden önce denetlenir; saatine kadar onaylanmazsa atlanır. Yarıda kalan üretim yeniden gönderilmez, takvimi_isle sürdürür.', inputSchema: { type: 'object', properties: { hesap: HESAP, tarz: { type: 'string' }, istem: { type: 'string', maxLength: 2000, description: 'Bu videoya özel sahne tarifi' }, sure: { type: 'integer', minimum: 3, maximum: 30 }, altyazi: { type: 'string', maxLength: 2200 }, yerler: { type: 'array', items: { type: 'string', enum: ['instagram', 'facebook'] }, description: 'Hesabın bağlı olduğu platformlardan' }, saat: { type: 'string', description: 'ISO zaman; yoksa onaylanınca hemen paylaşılabilir. takvim_saati ile verilirse yalnız günü okunur.' }, takvim_saati: { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$', description: 'Takvimdeki bu saatin o günkü videosu olarak üret (sohbetten "bugünkü 19:30 videosunu üret"). Video o saatin takvim yuvasına bağlanır: takvimi_isle o saati ikinci kez üretmez (kredi bir kez düşer), saat_kaldir onu da koparır, Instagram kuralı kendi takvim saatine çarptırılmaz. Gün: saat verilirse onun günü, verilmezse bugün; tarz o saatin tarzlarından olmalı, yerler verilmezse o saatin yerleri.' }, zorla: { type: 'boolean', description: 'Saatli videoda Instagram kuralını (günde en çok 2, aralarında en az 6 saat; takvim saatleri ve öbür tek seferlik videolarla) bilerek aşmak için true. Verilmezse kural bozulunca video yalnız Facebook\'a gider (hesap bağlıysa) ya da üretilmez (KURAL).' }, yol: { type: 'string', enum: ['kredi', 'sinirsiz'], description: 'kredi (varsayılan): köprü Higgsfield CLI ile üretir, kredi düşer. sinirsiz: köprü üretmez, kredi düşmez; kuyrukta sinirsiz_bekliyor satırı ve Cowork ya da Claude sohbetindeki Higgsfield bağlayıcısı (sınırsız paket) için tarif döner; video orada üretilince disaridan_al ile gelir. Yalnız insan isteğiyle; takvim bu yolu kendiliğinden seçmez.' }, deneme: DENEME, deneme_acilis: DENEME_ACILIS, kapak_ms: KAPAK }, required: ['hesap', 'tarz'], additionalProperties: false } },
-  { name: 'disaridan_al', title: 'Dışarıda üretileni al', description: 'Higgsfield\'da köprü dışında (Cowork ya da Claude sohbeti, sınırsız paket; ya da web) üretilmiş videoyu kuyruğa alır: video_uret yol sinirsiz satırına (kuyruk_kimligi) bağlar ya da hesap ve tarzla yeni satır açar. Video Higgsfield adresinden indirilir, Reels uygunluğu ölçülür; her hesapta Onay\'a düşer (kip otomatik olsa da). Köprü kredi harcamaz. Aynı Higgsfield işi iki kez alınmaz.', inputSchema: { type: 'object', properties: { url: { type: 'string', description: 'Higgsfield sonuç mp4 adresi (show_generations ya da üretim sonucu)' }, uretim_kimligi: { type: 'string', description: 'Higgsfield iş kimliği' }, kuyruk_kimligi: { type: 'string', description: 'video_uret yol sinirsiz ile açılan satır' }, hesap: HESAP, tarz: { type: 'string' }, altyazi: { type: 'string', maxLength: 2200 }, yerler: { type: 'array', items: { type: 'string', enum: ['instagram', 'facebook'] } }, saat: { type: 'string', description: 'ISO zaman (yeni satırda)' }, model: { type: 'string', description: 'Higgsfield model kimliği; yalnız kayıt için' } }, required: ['url', 'uretim_kimligi'], additionalProperties: false }, annotations: { openWorldHint: true } },
+  { name: 'disaridan_al', title: 'Dışarıda üretileni al', description: 'Higgsfield\'da köprü dışında (Cowork ya da Claude sohbeti, sınırsız paket; ya da web) üretilmiş videoyu kuyruğa alır: video_uret yol sinirsiz satırına (kuyruk_kimligi) bağlar ya da hesap ve tarzla yeni satır açar. Video Higgsfield adresinden indirilir, Reels uygunluğu ölçülür; her hesapta Onay\'a düşer (kip otomatik olsa da). Köprü kredi harcamaz. Aynı Higgsfield işi (aynı adres ya da verilmişse aynı iş kimliği) iki kez alınmaz.', inputSchema: { type: 'object', properties: { url: { type: 'string', description: 'Higgsfield sonuç mp4 adresi (show_generations ya da üretim sonucu)' }, uretim_kimligi: { type: 'string', description: 'Higgsfield iş kimliği; isteğe bağlı (ekrandan yalnız bağlantı gelir)' }, kuyruk_kimligi: { type: 'string', description: 'video_uret yol sinirsiz ile açılan satır' }, hesap: HESAP, tarz: { type: 'string' }, altyazi: { type: 'string', maxLength: 2200 }, yerler: { type: 'array', items: { type: 'string', enum: ['instagram', 'facebook'] } }, saat: { type: 'string', description: 'ISO zaman (yeni satırda)' }, model: { type: 'string', description: 'Higgsfield model kimliği; yalnız kayıt için' } }, required: ['url'], additionalProperties: false }, annotations: { openWorldHint: true } },
   { name: 'uretimi_yeniden_gonder', title: 'Üretimi yeniden gönder', description: 'Gönderimi belirsiz kalan (Higgsfield cevap vermedi, mutabakatta iş bulunamadı) ya da hata veren üretimi yeniden gönderir. Yeni iş açılır ve kredi yeniden düşebilir; bu yüzden insan onayı ister.', inputSchema: { type: 'object', properties: { kuyruk_kimligi: { type: 'string' } }, required: ['kuyruk_kimligi'], additionalProperties: false }, _meta: ONAY },
   { name: 'onay_kuyrugu', title: 'Onay kuyruğu', description: 'Onay bekleyen, üretimde, sorunlu, zamanlanan ve sonuçlanan videoları verir (taslak mı, çözünürlük, süre, uyarılar, taslak ve son hâl kredisi, Facebook Meta\'da zamanlandı mı).', inputSchema: { type: 'object', properties: { hesap: HESAP }, additionalProperties: false }, annotations: { readOnlyHint: true } },
   { name: 'onayla', title: 'Videoyu onayla', description: 'Kuyruktaki videoyu onaylar. Taslaksa aynı çekimi 1080p\'ye kesinleştirir (son hâl kredisi bu adımda düşer; tahmini kuyrukta yazılı), sonra zamanlar: saati 10 dk-29 gün ilerideyse Facebook videosu Meta\'da zamanlanır (SCHEDULED; Mac kapalıyken de çıkar); Instagram saatinde yerel takvimle paylaşılır. Saat yoksa hemen paylaşılabilir hâle gelir. Kesinleşen videoda Higgsfield biçimi değiştirdiyse zamanlanmaz, ikinci onay ister.', inputSchema: { type: 'object', properties: { kuyruk_kimligi: { type: 'string' }, kapak_ms: KAPAK, deneme: DENEME, deneme_acilis: DENEME_ACILIS, yeniden_gonder: { type: 'boolean', description: 'Kesinleştirme gönderimi belirsiz kaldıysa ve mutabakatta iş bulunamadıysa yeni iş açmak için true (kredi yeniden düşebilir).' } }, required: ['kuyruk_kimligi'], additionalProperties: false }, _meta: ONAY },
@@ -68,10 +74,12 @@ const ARACLAR = [
   { name: 'paylas', title: 'Paylaş', description: 'Onaylanmış videoyu Instagram ve/veya Facebook\'ta yapay zekâ etiketiyle paylaşır. Onay isteyen hesapta onaysız video paylaşılmaz; biçimi değişmiş video onaysız paylaşılmaz.', inputSchema: { type: 'object', properties: { kuyruk_kimligi: { type: 'string' }, yeniden_dene: { type: 'boolean', description: 'Önceki gönderimi yarıda kalmış (süreç kapanmış) platformu yeniden göndermek için true; yayınlanmış olabilir, önce hesaptan bak.' } }, required: ['kuyruk_kimligi'], additionalProperties: false }, annotations: { destructiveHint: true, openWorldHint: true }, _meta: ONAY },
   { name: 'hangisi_tutuyor', title: 'Hangisi tutuyor', description: 'Hesabın kendi Instagram paylaşımlarının iç görülerini okur (izlenme, erişim, ortalama izleme, kaldı % = 100 − ilk 3 sn atlama oranı, paylaşım, kaydetme) ve tarz başına izlenme katını (hesabın kendi ortancasına göre) sıralar. Meta verisi 48 saate dek gecikebilir; boş ölçü null döner, 0 sayılmaz.', inputSchema: { type: 'object', properties: { hesap: HESAP }, required: ['hesap'], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: 'takvimi_isle', title: 'Takvimi işle', description: 'Zamanı gelen saatler için videoyu üretir ve kipe göre Onay\'a koyar ya da paylaşır; saati geçen onaysız videoyu atlar. Takvim saatine bağlı olmayan, saati gelmiş onaylı videoları da paylaşır. Yarıda kalan üretimleri yeniden göndermeden sürdürür. Zamanlanmış görev bunu çağırır; aynı saat iki kez işlenmez; bir saatin hatası turu durdurmaz.', inputSchema: { type: 'object', properties: { ...SIMDI() }, additionalProperties: false } },
-  { name: 'izlenen_ekle', title: 'İzlenen hesap ekle', description: 'Bulucunun düzenli tarayacağı herkese açık profesyonel bir Instagram hesabını ekler (hesap başına en çok 25).', inputSchema: { type: 'object', properties: { hesap: HESAP, kullanici: { type: 'string' } }, required: ['hesap', 'kullanici'], additionalProperties: false } },
-  { name: 'bulucu_tara', title: 'Bulucuyu çalıştır', description: 'İzlenen hesapları resmî Business Discovery ile tarar; 7 günden eski hit Reels\'i (izlenme / hesabın ortancası ≥3) katıyla, 0-7 günlük olanları "erken" (kat yazılmaz, 7. günde yazılır) bulunanlara ekler. Yaşam evresi (yükseliyor, zirvede, düşüyor) en az 3 taramadan sonra 3 anlıkla yazılır; daha azında veri_az. Açıklama metni tutulmaz; medya başına yalnız son 3 anlık sayı, 7 güne dek.', inputSchema: { type: 'object', properties: { hesap: HESAP, adet: { type: 'integer', minimum: 10, maximum: 100 }, ...SIMDI() }, required: ['hesap'], additionalProperties: false }, annotations: { openWorldHint: true } },
+  { name: 'izlenen_ekle', title: 'İzlenen hesap ekle', description: 'Bulucunun düzenli tarayacağı hesabı ekler: herkese açık profesyonel bir Instagram hesabı ya da bir YouTube kanalı (@kanal, kanal bağlantısı ya da UC… kimliği; resmî YouTube Data API ile, YouTube API anahtarı gerekir). Her platformda hesap başına en çok 25. LinkedIn taranamaz (girişsiz erişim yok, 18 Kas ölçümü HTTP 403).', inputSchema: { type: 'object', properties: { hesap: HESAP, kullanici: { type: 'string', description: 'Instagram kullanıcı adı ya da YouTube @kanal / kanal bağlantısı / UC… kimliği' }, platform: { type: 'string', enum: ['instagram', 'youtube'], description: 'Varsayılan instagram' } }, required: ['hesap', 'kullanici'], additionalProperties: false } },
+  { name: 'izlenen_kaldir', title: 'İzlenen hesabı çıkar', description: 'Trend için izlenen hesabı listeden çıkarır; ondan bulunan videolar ve biçim kartları kalır.', inputSchema: { type: 'object', properties: { hesap: HESAP, kullanici: { type: 'string', description: 'Kullanıcı adı ya da YouTube kanal kimliği, @ ile ya da @ olmadan' }, platform: { type: 'string', enum: ['instagram', 'youtube'], description: 'Aynı ad iki platformda izleniyorsa gerekir' } }, required: ['hesap', 'kullanici'], additionalProperties: false } },
+  { name: 'bulucu_tara', title: 'Bulucuyu çalıştır', description: 'İzlenen hesapları tarar: Instagram resmî Business Discovery ile (Meta jetonu gerekir), YouTube resmî Data API v3 ile (son 50 video, YouTube API anahtarı; Shorts = süre ≤ 180 sn, Shorts ve uzun video ayrı ortancayla). Bir platformun anahtarı yoksa yalnız o platformun kayıtları hata verir, öteki yine taranır. Instagram\'da 7 günden eski hit Reels\'i (izlenme / hesabın ortancası ≥3) katıyla, 0-7 günlük olanları "erken" (kat yazılmaz, 7. günde yazılır) bulunanlara ekler. Yaşam evresi (yükseliyor, zirvede, düşüyor) en az 3 taramadan sonra 3 anlıkla yazılır; daha azında veri_az. Açıklama metni tutulmaz; medya başına yalnız son 3 anlık sayı, 7 güne dek.', inputSchema: { type: 'object', properties: { hesap: HESAP, adet: { type: 'integer', minimum: 10, maximum: 100 }, ...SIMDI() }, required: ['hesap'], additionalProperties: false }, annotations: { openWorldHint: true } },
   { name: 'bulunanlari_listele', title: 'Bulunanlar', description: 'Bulucunun bulduğu hit videoları yükselenler önde, kata göre sıralar; "erken" (0-7 gün, kat yok; erkenlik yayın tarihinden) olanlar sonda. evre veri_az: 3 taramadan az.', inputSchema: { type: 'object', properties: { ...SIMDI(), hesap: HESAP, en_az_kat: { type: 'number' }, evreler: { type: 'array', items: { type: 'string', enum: ['veri_az', 'yukseliyor', 'zirvede', 'dusuyor'] } }, erken: { type: 'boolean', description: 'Erken (0-7 günlük, katı yazılmamış) videolar listeye girsin mi; varsayılan true' }, adet: { type: 'integer', minimum: 1, maximum: 50 } }, additionalProperties: false }, annotations: { readOnlyHint: true } },
-  { name: 'bulunan_kareleri', title: 'Bulunan videoya bak', description: `Bulunan videodan ${BULUNAN_KARE.adet} küçük kareyi (${BULUNAN_KARE.genislik} px) görsel olarak döndürür. Video geçici indirilir; video da kareler de köprünün diskinden silinir, yeniden yayınlanmaz. Görseller yanıtla birlikte Claude oturum dökümüne yazılır (Claude Code araç sonuçlarını dökümde tutar).`, inputSchema: { type: 'object', properties: { kimlik: { type: 'string' }, adet: { type: 'integer', minimum: 1, maximum: BULUNAN_KARE.enCok } }, required: ['kimlik'], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
+  { name: 'bulunan_kareleri', title: 'Bulunan videoya bak', description: `Bulunan videodan ${BULUNAN_KARE.adet} küçük kareyi (${BULUNAN_KARE.genislik} px) görsel olarak döndürür. Video geçici indirilir; video da kareler de köprünün diskinden silinir, yeniden yayınlanmaz. Görseller yanıtla birlikte Claude oturum dökümüne yazılır (Claude Code araç sonuçlarını dökümde tutar).`, inputSchema: { type: 'object', properties: { kimlik: { type: 'string' }, adet: { type: 'integer', minimum: 1, maximum: Math.max(BULUNAN_KARE.enCok, YUKLEME.kare.enCok), description: `Bulunan videoda en çok ${BULUNAN_KARE.enCok}; ekrandan yüklenen videoda (kimlik yuklenen-…) varsayılan ${YUKLEME.kare.adet}, en çok ${YUKLEME.kare.enCok} kare (${YUKLEME.kare.genislik} px), video köprüde kalır.` } }, required: ['kimlik'], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
+  { name: 'yuklenen_ekle', title: 'Yüklenen videoyu al', description: 'Ekrandan yüklenen videoyu (işçinin indirdiği dosya) bulunanlara ekler: ölçer (süre, çözünürlük, ses) ve istem çıkarmak için kimlik verir; sonra bulunan_kareleri ile bakılır, bicim_karti_yaz ile biçim yazılır. Yalnız ekrandan (işçi eylemi); başsız kipte kapalı.', inputSchema: { type: 'object', properties: { dosya: { type: 'string', description: 'Köprünün yükleme klasöründeki dosya (işçi indirir)' }, hesap: HESAP }, required: ['dosya'], additionalProperties: false } },
   { name: 'bicim_karti_yaz', title: 'Biçim kartı yaz', description: 'Karelere bakıp bulunan videonun biçimini yazar: kanca, kurgu, süre, ses türü, metin kalıbı, neden tuttu. Kaynağın metni ve görüntüsü kopyalanmaz.', inputSchema: { type: 'object', properties: { kimlik: { type: 'string' }, kanca: { type: 'string' }, kurgu: { type: 'string' }, sure: { type: 'string' }, ses: { type: 'string' }, metin_kalibi: { type: 'string' }, neden_tuttu: { type: 'string' } }, required: ['kimlik', 'kurgu'], additionalProperties: false } },
   { name: 'bulunandan_tarz', title: 'Biçimden tarz yap', description: 'Biçim kartından hesaba kunduzlu bir tarz ekler (kendi sahnemiz; başkasının görüntüsü, metni, sesi kullanılmaz). Aynı kaynak biçimden ikinci tarz yapılmaz (ad farklı olsa da; denetim kaynak biçim kimliğiyle). Tarza çevrilince kaynağın anlık sayıları silinir.', inputSchema: { type: 'object', properties: { kimlik: { type: 'string' }, hesap: HESAP, ad: { type: 'string', minLength: 2, maxLength: 40 } }, required: ['kimlik', 'hesap', 'ad'], additionalProperties: false } },
 ]
@@ -380,7 +388,7 @@ function sinirsizTarif(o) {
     model: VARSAYILAN.model, mode: 'omni_reference', aspect_ratio: VARSAYILAN.oran, resolution: VARSAYILAN.cozunurluk,
     duration: (o.uretim && o.uretim.istenen_sure) || null, generate_audio: VARSAYILAN.ses, bitrate_mode: VARSAYILAN.bitrate,
     image_references: [KUNDUZ], prompt: o.istem,
-    sonra: `disaridan_al { kuyruk_kimligi: "${o.kimlik}", url: "<Higgsfield sonuç mp4 adresi>", uretim_kimligi: "<Higgsfield iş kimliği>" }`,
+    sonra: `disaridan_al { kuyruk_kimligi: "${o.kimlik}", url: "<Higgsfield sonuç mp4 adresi>", uretim_kimligi: "<Higgsfield iş kimliği; varsa>" }`,
     not: 'Higgsfield bu işi sınırsız saymazsa (model, süre, çözünürlük ya da paket sınırı) kredi düşer; üretmeden önce Cowork\'te sınırsız olduğunu gör.',
   }
 }
@@ -678,7 +686,7 @@ async function takvimIsle(simdi) {
   const gunNo = Math.floor(simdi.getTime() / 86400000)
   for (const [hesap, tk] of Object.entries(d0.takvim)) {
     const h = d0.hesaplar[hesap]
-    if (!h || !tk.gunler.includes(isoGun)) continue
+    if (!h || (!SINAMA() && ornekHesap(h)) || !tk.gunler.includes(isoGun)) continue // canlıda örnek kimlikli hesap için üretim yok
     for (const sl of tk.saatler) {
       const [hh, mm] = sl.saat.split(':').map(Number)
       const an = new Date(simdi); an.setHours(hh, mm, 0, 0)
@@ -791,6 +799,46 @@ const IS = {
   async hesaplari_listele() {
     const d = durumOku()
     return Object.entries(d.hesaplar).map(([ad, h]) => ({ hesap: ad, platformlar: h.platformlar, kip: h.onay_iste ? 'onay ister' : 'otomatik', tarz: (d.tarzlar[ad] || []).length, baglanti: h.baglanti }))
+  },
+  async hesap_ekle({ hesap, ig_kimlik, sayfa_kimlik, platformlar, onay_iste = true }) {
+    hesap = String(hesap || '').trim()
+    if (!/^@[A-Za-z0-9._]{1,30}$/.test(hesap)) throw new KopruHatasi('GIRDI', 'Hesap adı @ ile başlamalı; harf, rakam, nokta ve alt çizgi (ör. @recla.app).')
+    const yerler = [...new Set((Array.isArray(platformlar) ? platformlar : []).filter(x => x === 'instagram' || x === 'facebook'))]
+    if (!yerler.length) throw new KopruHatasi('GIRDI', 'En az bir yer seç: Instagram ya da Facebook.')
+    const ig = ig_kimlik == null ? '' : String(ig_kimlik).trim(), sayfa = sayfa_kimlik == null ? '' : String(sayfa_kimlik).trim()
+    for (const [ad, v] of [['Instagram hesap kimliği', ig], ['Facebook Sayfa kimliği', sayfa]]) if (v && !/^[0-9]{5,25}$/.test(v)) throw new KopruHatasi('GIRDI', `${ad} yalnız rakamlardan oluşur.`)
+    if (yerler.includes('instagram') && !ig) throw new KopruHatasi('GIRDI', 'Instagram için Instagram hesap kimliği gerekli.')
+    if (yerler.includes('facebook') && !sayfa) throw new KopruHatasi('GIRDI', 'Facebook için Sayfa kimliği gerekli.')
+    if (ORNEK_KIMLIK.test(ig) || ORNEK_KIMLIK.test(sayfa)) throw new KopruHatasi('GIRDI', 'Bu bir sınama kimliği; gerçek kimliği gir.')
+    let jeton = null
+    try { jeton = jetonAl(hesap, 'kullanici') } catch {}
+    const dogrulama = {}
+    if (jeton) {
+      const meta = metaYap()
+      if (ig) { const r = await meta.hesapBilgisi({ igId: ig, token: jeton }); dogrulama.instagram = r && r.username ? '@' + r.username : 'bulundu' }
+      if (sayfa) { const r = await meta.sayfaBilgisi({ sayfaId: sayfa, token: jetonAl(hesap, 'sayfa') }); dogrulama.facebook = r && r.name ? r.name : 'bulundu' }
+    }
+    return durumIslem(d => {
+      const kaldirilan = Object.keys(d.hesaplar).filter(a => a !== hesap && ornekHesap(d.hesaplar[a]) && !d.kuyruk.some(o => o.hesap === a))
+      for (const a of kaldirilan) { delete d.hesaplar[a]; delete d.tarzlar[a]; delete d.takvim[a] }
+      // Aynı adlı örnek kayıt (kurulum tohumu) devralınmaz: tarzları ve takvimi örnektir; devralınırsa canlıda ücretli üretim kendiliğinden başlar.
+      const ornekten = ornekHesap(d.hesaplar[hesap])
+      const eski = ornekten ? {} : (d.hesaplar[hesap] || {})
+      d.hesaplar[hesap] = { ...eski, platformlar: yerler, ig_kimlik: ig || null, sayfa_kimlik: sayfa || null, onay_iste: onay_iste !== false, eklendi: eski.eklendi || simdiIso(), guncellendi: simdiIso() }
+      if (ornekten) { d.tarzlar[hesap] = []; d.takvim[hesap] = { gunler: [], saatler: [] } }
+      d.tarzlar[hesap] = d.tarzlar[hesap] || []
+      d.takvim[hesap] = d.takvim[hesap] || { gunler: [], saatler: [] }
+      return { hesap, platformlar: yerler, dogrulama: jeton ? dogrulama : 'Meta anahtarı yok: kimlikler doğrulanmadı', kaldirilan_ornek: kaldirilan, ornek_sifirlandi: ornekten }
+    })
+  },
+  async hesap_kaldir({ hesap }) {
+    return durumIslem(d => {
+      hesapAl(d, hesap)
+      const bekleyen = d.kuyruk.filter(o => o.hesap === hesap && !SONUCLANMIS.includes(o.durum)).length
+      if (bekleyen) throw new KopruHatasi('GIRDI', `${hesap} hesabının kuyrukta sonuçlanmamış ${bekleyen} videosu var; önce onları reddet ya da paylaş.`)
+      delete d.hesaplar[hesap]; delete d.tarzlar[hesap]; delete d.takvim[hesap]
+      return { hesap, kaldirildi: true }
+    })
   },
   async tarzlari_listele({ hesap }) { const d = durumOku(); hesapAl(d, hesap); return d.tarzlar[hesap] || [] },
   async tarz_ekle({ hesap, ad, not = '', sure = 8 }) {
@@ -949,10 +997,11 @@ const IS = {
   // Dışarıda (Cowork, Claude sohbeti ya da web; sınırsız paket) üretilmiş Higgsfield videosunu kuyruğa alır (sınırsız yol).
   async disaridan_al({ url, uretim_kimligi, kuyruk_kimligi, hesap, tarz, altyazi, yerler, saat, model = null }) {
     const u = disAdresDenetle(url)
-    const isId = String(uretim_kimligi || '').trim()
-    if (!isId) throw new KopruHatasi('GIRDI', 'uretim_kimligi (Higgsfield iş kimliği) gerekir.')
+    // İş kimliği isteğe bağlı: ekrandan yalnız bağlantı gelir. Higgsfield sonuç adı iş kimliğini taşır
+    // (18 Kas ölçümü, show_generations 24/24: …/user_<k>/hf_<YYYYMMDD>_<HHMMSS>_<iş kimliği>.mp4); verilmezse addan çıkarılır.
+    const isId = String(uretim_kimligi || '').trim() || (u.pathname.match(/\/hf_\d{8}_\d{6}_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.mp4$/i) || [])[1] || null
     const oz = adresOzu(u)
-    const ayni = d => d.kuyruk.find(o => o.dis_uretim && (o.dis_uretim.kimlik === isId || o.dis_uretim.adres_ozu === oz))
+    const ayni = d => d.kuyruk.find(o => o.dis_uretim && ((isId && o.dis_uretim.kimlik === isId) || o.dis_uretim.adres_ozu === oz))
     const once = ayni(durumOku())
     if (once) throw new KopruHatasi('YINELENME', `Bu Higgsfield videosu zaten kuyrukta (${once.kimlik}); ikinci kez alınmadı.`, { kuyruk_kimligi: once.kimlik })
     const d0 = durumOku()
@@ -1217,21 +1266,50 @@ const IS = {
       return { hesap, tarzlar: tutanlar(d, hesap), icgoru: ozet, not: 'Kat: izlenme, hesabın kendi videolarının ortancasına göre (1 kat = her zamanki). Kaldı %: ilk 3 saniyede kaydırmayanlar (100 − reels_skip_rate). Meta verisi 48 saate dek gecikebilir; boş ölçü null, 0 sayılmaz.' }
     })
   },
-  async izlenen_ekle({ hesap, kullanici }) { return durumIslem(d => { hesapAl(d, hesap); return izlenenEkle(d, hesap, kullanici) }) },
+  async izlenen_ekle({ hesap, kullanici, platform = 'instagram' }) {
+    hesapAl(durumOku(), hesap) // olmayan hesap için ağa çıkılmaz
+    let ek = {}
+    if (platform === 'youtube') { const c = await kanalCoz(kullanici); ek = { kanal_kimligi: c.kanal_kimligi, yuklemeler: c.yuklemeler }; kullanici = c.kullanici } // resmî API, kilit dışında
+    return durumIslem(d => { hesapAl(d, hesap); return izlenenEkle(d, hesap, kullanici, { platform, ...ek }) })
+  },
+  async izlenen_kaldir({ hesap, kullanici, platform = null }) { return durumIslem(d => { hesapAl(d, hesap); return izlenenKaldir(d, hesap, kullanici, platform) }) },
   async bulucu_tara({ hesap, adet = 60, simdi }) {
     const zaman = simdiAl(simdi)
     const d0 = durumOku()
     const h = hesapAl(d0, hesap)
     const liste = (d0.izlenenler && d0.izlenenler[hesap]) || []
     if (!liste.length) throw new KopruHatasi('GIRDI', `${hesap} için izlenen hesap yok. Önce izlenen_ekle ile ekle.`)
-    const toplanan = await taramaTopla({ liste, metaIstemci: metaYap(), token: jetonAl(hesap, 'kullanici'), igId: h.ig_kimlik, adet })
+    let token = null, jetonHata = null
+    if (liste.some(iz => (iz.platform || 'instagram') === 'instagram')) { try { token = jetonAl(hesap, 'kullanici') } catch (e) { jetonHata = e } }
+    let ytAnahtari = null, ytHata = null
+    if (liste.some(iz => iz.platform === 'youtube')) { try { ytAnahtari = ytAnahtar() } catch (e) { ytHata = e } }
+    const toplanan = await taramaTopla({ liste, metaIstemci: metaYap(), token, igId: h.ig_kimlik, adet, jetonHata, ytHata, ytTara: (iz, o) => kanalTara(iz, { ...o, anahtar: ytAnahtari }), simdi: zaman.getTime() })
     return durumIslem(d => taramaIsle(d, { hesap, toplanan, simdi: zaman }))
   },
   async bulunanlari_listele({ simdi, ...girdi } = {}) { return bulunanlar(durumOku(), { ...girdi, simdi: simdiAl(simdi) }) },
-  async bulunan_kareleri({ kimlik: kim, adet = BULUNAN_KARE.adet }) {
-    const r = await bulunanKareleri(durumOku(), kim, { adet }) // kareler bellekte döner; video ve kare klasörü silinmiş olur
+  async bulunan_kareleri({ kimlik: kim, adet }) {
+    const r = await bulunanKareleri(durumOku(), kim, { adet }) // kareler bellekte döner; bulunan videoda video ve kare klasörü silinmiş olur
     if (!r.kareler) return r
-    return { _icerik: r.kareler.map(k => ({ type: 'image', data: k.veri.toString('base64'), mimeType: 'image/jpeg' })), kareler: r.kareler.map(k => k.ad), saklama: 'Video ve kareler köprünün diskinden silindi; görseller bu yanıtla Claude oturum dökümüne yazılır (Claude Code araç sonuçlarını dökümde tutar).' }
+    return { _icerik: r.kareler.map(k => ({ type: 'image', data: k.veri.toString('base64'), mimeType: 'image/jpeg' })), kareler: r.kareler.map(k => k.ad), saklama: r.saklama || 'Video ve kareler köprünün diskinden silindi; görseller bu yanıtla Claude oturum dökümüne yazılır (Claude Code araç sonuçlarını dökümde tutar).' }
+  },
+  // Ekrandan yüklenen video (hedef 4): işçi depodan indirip yükleme klasörüne koyar; köprü yalnız o klasörün doğrudan
+  // içindeki düz dosyayı alır (yol dışarıdan gelmez), ölçer ve bulunanlara ekler. Video değilse ya da sınırı aşarsa taşınır.
+  async yuklenen_ekle({ dosya, hesap = null }) {
+    const kok = path.resolve(yuklenenDizini())
+    const yolu = path.resolve(kok, String(dosya || ''))
+    if (path.dirname(yolu) !== kok) throw new KopruHatasi('GIRDI', 'Yüklenen video yalnız köprünün yükleme klasöründen alınır.')
+    let st = null; try { st = fs.lstatSync(yolu) } catch {}
+    if (!st || !st.isFile()) throw new KopruHatasi('VIDEO_YOK', 'Yüklenen video bulunamadı.')
+    const red = (kod, ileti) => { reddedileneTasi(yolu); reddedilenBuda(path.join(kok, 'reddedilen')); return new KopruHatasi(kod, ileti) }
+    if (hesap) { try { hesapAl(durumOku(), hesap) } catch (e) { throw red(e.kod || 'GIRDI', e.message) } }
+    if (st.size > YUKLEME.enCokBoyut) throw red('VIDEO', `Video ${Math.round(st.size / 1048576)} MB; en çok ${YUKLEME.enCokBoyut / 1048576} MB.`)
+    let b
+    try { b = await bilgi(yolu) } catch (e) { throw red('VIDEO', `Video okunamadı (${e.message}).`) }
+    if (!b.sure || !b.en || !b.boy) throw red('VIDEO', 'Dosya video değil ya da okunamadı.')
+    if (b.sure > YUKLEME.enCokSure) throw red('VIDEO', `Video ${Math.round(b.sure)} sn; en çok ${YUKLEME.enCokSure / 60} dakikalık video çözümlenir.`)
+    const r = durumIslem(d => yuklenenEkle(d, { dosya: yolu, hesap, b }))
+    gunluk('yuklenen_ekle', { kimlik: r.kimlik, sure: r.sure, cozunurluk: r.cozunurluk })
+    return r
   },
   async bicim_karti_yaz({ kimlik: kim, ...kart }) { return durumIslem(d => bicimKartiYaz(d, kim, kart)) },
   async bulunandan_tarz({ kimlik: kim, hesap, ad }) { return durumIslem(d => { hesapAl(d, hesap); return tarzaCevir(d, kim, { hesap, ad }) }) },

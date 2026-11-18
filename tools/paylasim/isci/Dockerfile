@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certi
 RUN npm install -g @anthropic-ai/claude-code@2.1.327 @higgsfield/cli@1.2.2 && npm cache clean --force
 WORKDIR /motor
 # Yalnız çalışan dosyalar; sınama ve sahte sunucular imaja girmez (.dockerignore da veri, rapor ve .env'i dışarıda tutar).
-COPY isci.mjs mcp-sunucu.mjs ortak.mjs meta.mjs higgsfield.mjs video.mjs bulucu.mjs ./
+COPY isci.mjs mcp-sunucu.mjs ortak.mjs meta.mjs higgsfield.mjs video.mjs bulucu.mjs youtube.mjs ./
 COPY kaynak ./kaynak
 COPY isci/mcp-bassiz.json ./mcp-bassiz.json
 # Adlı birim ilk bağlandığında bu dizinin sahibini alır: node yazabilir (#245 denetimi, bulgu 2).

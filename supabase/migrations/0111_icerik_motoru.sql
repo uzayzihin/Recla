@@ -30,6 +30,11 @@
 --  · Tavanlar (haftalık plan sınırını korur): günde en çok 200 sohbet mesajı ve 500 eylem; çalışan iş 30 dk'da bitmezse failed.
 --  · Video: özel bucket icerik-video (herkese kapalı, 300 MB, yalnız mp4). Politikası yok: yalnız service_role; ekran işçinin
 --    anlık görüntüye yazdığı imzalı adresle görür.
+--  · Yükleme (hedef 4, The Reader 18 Kas: «bir video attıgımda çıkartabilsin»): özel bucket icerik-yukleme (herkese kapalı,
+--    50 MB = Supabase'in varsayılan genel sınırı; proje sınırı ölçülemedi, 18 Kas: yönetim jetonunda storage_config_read yok;
+--    mp4/mov/webm/m4v). PCS yöneticisi yalnız kendi klasörüne (<auth.uid()>/…) EKLER ve yalnız onu görür; üzerine yazma
+--    ve silme yok (yalnız service_role). Ekran yükler → icerik_eylem_iste('yuklenen_ekle', {nesne}) → işçi indirir, kovadan kaldırır,
+--    köprü bulunanlara ekler; sohbet karelere bakıp istemi çıkarır.
 --  · Doğrudan yazım 0: ekip tablolara yazamaz; her değişiklik security definer RPC ile ve events'e iz bırakır. Silme yok
 --    (istek çıktısı icerik işinde en çok 256 KB; parça ve çıktı büyümesi izlenir, arşiv sonra).
 --  · Sıra: 0105 bu göçten SONRA uygulanırsa engine_runs kısıtlarını daraltır; o durumda 0111 yeniden koşulur (yeniden koşulabilir).
@@ -187,11 +192,16 @@ begin
   if not icerik_acik_mi() then raise exception 'icerik: motor durduruldu' using errcode = 'object_not_in_prerequisite_state'; end if;
   if p_arac is null or p_arac not in ('reddet','revize_iste','onayi_geri_al','aciklama_degistir','saati_degistir','saat_ekle',
        'saat_kaldir','gunleri_ayarla','tarz_ekle','tarz_duraklat','paylasim_kipi','paylas','uretimi_yeniden_gonder','video_uret',
-       'disaridan_al','izlenen_ekle','bulucu_tara','bicim_karti_yaz','bulunandan_tarz') then
+       'disaridan_al','izlenen_ekle','izlenen_kaldir','bulucu_tara','bicim_karti_yaz','bulunandan_tarz','hesap_ekle','hesap_kaldir',
+       'yuklenen_ekle') then
     raise exception 'icerik: bu araç ekrandan istenemez (%)', coalesce(p_arac, 'boş') using errcode = 'invalid_parameter_value';
   end if;
   if jsonb_typeof(v_girdi) <> 'object' or octet_length(v_girdi::text) > 65536 then
     raise exception 'icerik: girdi json nesnesi (en çok 64 KB)' using errcode = 'invalid_parameter_value';
+  end if;
+  if p_arac = 'yuklenen_ekle' and coalesce(v_girdi->>'nesne', '') !~
+       ('^' || auth.uid()::text || '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|mov|webm|m4v)$') then
+    raise exception 'icerik: yüklenen video adı geçersiz (kendi klasörün/<rastgele kimlik>.mp4)' using errcode = 'invalid_parameter_value';
   end if;
   if p_arac = 'paylasim_kipi' and v_girdi->>'bekleyenler' = 'onaylanmis_say' then
     raise exception 'icerik: bekleyenler toplu onaylanmaz; her video onay sisteminden tek tek onaylanır' using errcode = 'insufficient_privilege';
@@ -365,6 +375,19 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('icerik-video', 'icerik-video', false, 314572800, array['video/mp4'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
+-- ── 7b · Yükleme bucket'ı (ekrandan video; yalnız ekleme, yalnız kendi klasörü) ──
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('icerik-yukleme', 'icerik-yukleme', false, 52428800, array['video/mp4','video/quicktime','video/webm','video/x-m4v'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists icerik_yukleme_ekle on storage.objects;
+create policy icerik_yukleme_ekle on storage.objects for insert to authenticated
+  with check (bucket_id = 'icerik-yukleme' and (storage.foldername(name))[1] = auth.uid()::text and public.pcs_yonetici_mi());
+-- Kendi klasörünü görme: yükleme isteği eklediği satırı geri okursa (INSERT … RETURNING) ekleme düşmesin diye; başkasının klasörü görünmez.
+drop policy if exists icerik_yukleme_kendi on storage.objects;
+create policy icerik_yukleme_kendi on storage.objects for select to authenticated
+  using (bucket_id = 'icerik-yukleme' and (storage.foldername(name))[1] = auth.uid()::text and public.pcs_yonetici_mi());
+
 -- ── 8 · Yetkiler ────────────────────────────────────────────────────────────
 revoke all on function icerik_kapisi()                        from public, anon;
 revoke all on function icerik_dur(boolean, text)              from public, anon;
@@ -395,3 +418,77 @@ grant execute on function icerik_is_bitir(uuid, text, jsonb, text)      to servi
 grant execute on function icerik_durum_yaz(text, jsonb, bigint)         to service_role;
 grant execute on function icerik_durum_al()                             to service_role;
 grant execute on function icerik_nabiz(text, uuid, jsonb)               to service_role;
+
+-- Bağlantı anahtarları (ekrandaki Bağlantılar formu): Meta sistem kullanıcısı anahtarı ve isteğe bağlı Sayfa anahtarı.
+-- Değer Supabase Vault'ta şifreli durur, ekrana geri okunmaz (yalnız son 4 karakter ve zaman). İşçi service_role ile okur.
+create table if not exists icerik_baglanti (
+  tur            text primary key check (tur in ('meta', 'meta_sayfa', 'youtube')),
+  secret_id      uuid not null,
+  son4           text not null check (char_length(son4) <= 4),
+  guncelleyen    uuid,
+  guncellendi_at timestamptz not null default now()
+);
+-- Göç yeniden koşulursa (tablo varken) tür kısıtı da genişler (youtube: resmî YouTube Data API anahtarı, 18 Kas · denetçi #258 B1).
+alter table icerik_baglanti drop constraint if exists icerik_baglanti_tur_check;
+alter table icerik_baglanti add constraint icerik_baglanti_tur_check check (tur in ('meta', 'meta_sayfa', 'youtube'));
+alter table icerik_baglanti enable row level security;
+revoke all on icerik_baglanti from anon, authenticated;
+grant select, insert, update, delete on icerik_baglanti to service_role;
+
+create or replace function icerik_anahtar_kaydet(p_tur text, p_deger text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare v_owner uuid := icerik_kapisi(); v text := btrim(coalesce(p_deger, '')); v_id uuid;
+begin
+  if p_tur is null or p_tur not in ('meta', 'meta_sayfa', 'youtube') then
+    raise exception 'icerik: anahtar türü meta, meta_sayfa ya da youtube' using errcode = 'invalid_parameter_value';
+  end if;
+  if char_length(v) < 20 or char_length(v) > 4096 or v ~ '\s' then
+    raise exception 'icerik: anahtar 20-4096 karakter, boşluksuz' using errcode = 'invalid_parameter_value';
+  end if;
+  select b.secret_id into v_id from icerik_baglanti b where b.tur = p_tur;
+  if v_id is null then
+    v_id := vault.create_secret(v, 'icerik_' || p_tur, 'Sosyal medya içerik yönetimi · ekrandan kaydedildi');
+  else
+    perform vault.update_secret(v_id, v, 'icerik_' || p_tur);
+  end if;
+  insert into icerik_baglanti (tur, secret_id, son4, guncelleyen, guncellendi_at)
+  values (p_tur, v_id, right(v, 4), auth.uid(), now())
+  on conflict (tur) do update set secret_id = excluded.secret_id, son4 = excluded.son4,
+                                  guncelleyen = excluded.guncelleyen, guncellendi_at = excluded.guncellendi_at;
+  perform log_event(v_owner, 'icerik.anahtar', null::uuid, jsonb_build_object('tur', p_tur), 'owner');
+  return jsonb_build_object('tur', p_tur, 'son4', right(v, 4), 'guncellendi_at', now());
+end $$;
+
+create or replace function icerik_baglanti_durumu()
+returns jsonb
+language plpgsql stable
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  perform icerik_kapisi();
+  return jsonb_build_object(
+    'acik', icerik_acik_mi(),
+    'anahtarlar', coalesce((select jsonb_agg(jsonb_build_object('tur', b.tur, 'son4', b.son4, 'guncellendi_at', b.guncellendi_at) order by b.tur)
+                              from icerik_baglanti b), '[]'::jsonb));
+end $$;
+
+create or replace function icerik_anahtar_oku(p_tur text)
+returns text
+language sql stable
+security definer
+set search_path = public, pg_catalog
+as $$
+  select d.decrypted_secret from icerik_baglanti b join vault.decrypted_secrets d on d.id = b.secret_id where b.tur = p_tur
+$$;
+
+revoke all on function icerik_anahtar_kaydet(text, text) from public, anon;
+revoke all on function icerik_baglanti_durumu()          from public, anon;
+revoke all on function icerik_anahtar_oku(text)          from public, anon, authenticated;
+grant execute on function icerik_anahtar_kaydet(text, text) to authenticated;
+grant execute on function icerik_baglanti_durumu()          to authenticated;
+grant execute on function icerik_anahtar_oku(text)          to service_role;

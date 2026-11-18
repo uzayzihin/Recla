@@ -2,15 +2,17 @@
 // Koşu: node sina-isci.mjs  → rapor/isci-<zaman>/
 import fs from 'node:fs'
 import path from 'node:path'
+import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { KOK, TOHUM } from './ortak.mjs'
 import { sahteSupabase } from './sahte-supabase.mjs'
+import { sahteVideo } from './video.mjs'
 
 const zaman = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
 const KOSU = path.join(KOK, 'rapor', `isci-${zaman}`)
 const VERI = path.join(KOSU, 'veri')
 fs.mkdirSync(VERI, { recursive: true })
-const GIZLI = { sb: 'sb-gizli-anahtar-sinama-1234', claude: 'claude-gizli-jeton-sinama-5678', meta: 'meta-gizli-jeton-sinama-9012' }
+const GIZLI = { sb: 'sb-gizli-anahtar-sinama-1234', claude: 'claude-gizli-jeton-sinama-5678', meta: 'meta-gizli-jeton-sinama-9012', yt: 'AIza-yt-gizli-anahtar-sinama-3456789012' }
 const OWNER = '00000000-0000-0000-0000-0000000000aa'
 const sonuclar = []
 async function sina(ad, fn) {
@@ -30,6 +32,17 @@ for (const h of Object.keys(bulut.takvim)) bulut.takvim[h].saatler = []
 bulut.yazim_no = 7
 sb.s.durum = { durum: { ...bulut, onizleme: { eski: { adres: 'x' } }, isci: { ad: 'eski' } }, yazim_no: 7 }
 
+// sahte resmî YouTube Data API (başsız köprünün anahtarı ve adresi mcp-bassiz.json'dan almasını sınamak için; denetçi #258 r2 B1)
+const YT_KANAL = 'UCabcdefghijklmnopqrstuv'
+const ytIstekler = []
+const ytSunucu = http.createServer((q, r) => {
+  const u = new URL(q.url, 'http://x')
+  ytIstekler.push({ yol: u.pathname, anahtar: q.headers['x-goog-api-key'] || '' })
+  r.writeHead(q.headers['x-goog-api-key'] === GIZLI.yt ? 200 : 400, { 'content-type': 'application/json' })
+  if (q.headers['x-goog-api-key'] !== GIZLI.yt) return r.end(JSON.stringify({ error: { code: 400, errors: [{ reason: 'badRequest' }], details: [{ reason: 'API_KEY_INVALID' }] } }))
+  r.end(JSON.stringify(u.pathname === '/channels' ? { items: [{ id: YT_KANAL, contentDetails: { relatedPlaylists: { uploads: 'UU' + YT_KANAL.slice(2) } } }] } : { items: [] }))
+})
+await new Promise(c => ytSunucu.listen(0, '127.0.0.1', c))
 const KAYIT = path.join(KOSU, 'claude.jsonl')
 const SARGI = path.join(KOSU, 'claude')
 fs.writeFileSync(SARGI, `#!/bin/sh\nexec '${process.execPath}' '${path.join(KOK, 'sahte-claude.mjs')}' "$@"\n`, { mode: 0o755 })
@@ -41,8 +54,9 @@ const env = {
   PATH: process.env.PATH, HOME: process.env.HOME, LANG: 'C',
   SUPABASE_URL: adres, SUPABASE_SERVICE_ROLE_KEY: GIZLI.sb, ICERIK_OWNER_ID: OWNER, ICERIK_ISCI: 'isci-sinama',
   ICERIK_CLAUDE: SARGI, ICERIK_MCP_BASSIZ: AYAR, ICERIK_SAHTE_CLAUDE_KAYIT: KAYIT, CLAUDE_CODE_OAUTH_TOKEN: GIZLI.claude,
-  PAYLASIM_VERI: VERI, PAYLASIM_TOKEN: GIZLI.meta, HIGGSFIELD_KIP: 'sahte',
+  PAYLASIM_VERI: VERI, PAYLASIM_TOKEN: GIZLI.meta, HIGGSFIELD_KIP: 'sahte', YOUTUBE_ANAHTAR: GIZLI.yt, YOUTUBE_API_TABAN: `http://127.0.0.1:${ytSunucu.address().port}`,
   ICERIK_ARALIK_MS: '100', ICERIK_TAKVIM_MS: '1000', ICERIK_ONAY_MS: '300', ICERIK_NABIZ_MS: '1500', ICERIK_SOHBET_SINIRI_MS: '3000', ICERIK_IMZA_SN: '3600',
+  ICERIK_SUPUR_MS: '1500', ICERIK_SUPUR_ESIK_MS: '60000', ICERIK_SUPUR_KOVA_ESIK_MS: '60000',
 }
 if (process.env.FFMPEG) env.FFMPEG = process.env.FFMPEG
 const isci = spawn(process.execPath, [path.join(KOK, 'isci.mjs')], { env, stdio: ['ignore', 'pipe', 'pipe'] })
@@ -100,6 +114,15 @@ await sina('Sohbet sürer: aynı oturumun ikinci mesajı --resume ile aynı clau
 })
 
 let K1
+await sina('Sohbet YouTube: başsız köprü YouTube anahtarını ve adresini mcp-bassiz.json\'dan alır; sohbetten kanal eklenir (anahtar başlıkta)', async () => {
+  const once = ytIstekler.length
+  const x = await sohbet(`ARAC:${JSON.stringify({ ad: 'izlenen_ekle', girdi: { hesap: '@recla.app', kullanici: '@deneme.kanal', platform: 'youtube' } })}`, 'oturum-yt')
+  dogru(x.durum === 'passed' && /izlenen_ekle: tamam/.test(x.cikti.metin) && x.cikti.metin.includes(YT_KANAL), `sohbetten YouTube: ${x.cikti && x.cikti.metin}`)
+  dogru(ytIstekler.length > once && ytIstekler.slice(once).every(r => r.anahtar === GIZLI.yt), 'başsız köprü anahtarı göndermedi')
+  dogru(durum().izlenenler['@recla.app'].some(z => z.platform === 'youtube' && z.kanal_kimligi === YT_KANAL), 'izlenen YouTube kaydı yok')
+  return 'başsız köprü YOUTUBE_ANAHTAR ve YOUTUBE_API_TABAN aldı · kanal sohbetten eklendi'
+})
+
 await sina('Başsız Claude video üretir (Onay\'a düşer) ama paylaşamaz; araç sonucundaki görsel verisi parçaya girmez', async () => {
   K1 = await uretim('oturum-2')
   dogru(oge(K1).durum === 'onay_bekliyor', `durum: ${oge(K1).durum}`)
@@ -149,7 +172,74 @@ await sina('Eylem: ekrandan onayla ve takvimi_isle istenemez (işçi de denetler
   dogru(a.durum === 'failed' && /istenemez/.test(a.sebep) && b.durum === 'failed' && c.durum === 'failed' && /toplu/.test(c.sebep), `${a.sebep} · ${b.sebep} · ${c.sebep}`)
   const d = await eylem('tarz_ekle', { hesap: '@recla.app', ad: 'Sınama tarzı', not: 'işçi sınaması', sure: 8 })
   dogru(d.durum === 'passed' && durum().tarzlar['@recla.app'].some(t => t.ad === 'Sınama tarzı'), `tarz_ekle: ${d.sebep}`)
-  return 'onayla, takvimi_isle, toplu onay reddedildi · tarz_ekle koştu'
+  const iz = await eylem('izlenen_ekle', { hesap: '@recla.app', kullanici: '@Sinama.Hesap' })
+  const izk = await eylem('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'sinama.hesap' })
+  dogru(iz.durum === 'passed' && izk.durum === 'passed' && !(durum().izlenenler['@recla.app'] || []).some(z => z.kullanici === 'sinama.hesap'), `izlenen ekle/kaldır: ${iz.sebep} ${izk.sebep}`)
+  return 'onayla, takvimi_isle, toplu onay reddedildi · tarz_ekle koştu · izlenen ekle ve kaldır koştu'
+})
+
+await sina('Video yükleme (hedef 4): işçi yalnız isteyenin klasöründeki nesneyi indirir, köprüye yerel dosya verir (ekranın girdisi geçmez), kovadan kaldırır; başsız Claude karelere bakar, yükleyemez', async () => {
+  const UID = '00000000-0000-0000-0000-0000000000b1', BASKA = '00000000-0000-0000-0000-0000000000b2'
+  const nesne = `${UID}/11111111-2222-3333-4444-555555555555.mp4`
+  const v = await sahteVideo({ cikti: path.join(KOSU, 'yukleme.mp4'), sure: 5, zemin: '0x506070' })
+  sb.s.yuklemeler[nesne] = fs.readFileSync(v)
+  const bitir = async girdi => { const id = sb.ekle('icerik_eylem', girdi); return bekle(() => bitmis(id), 30000, `eylem ${girdi.arac}`) }
+  const okumaSay = () => sb.s.kayit.filter(k => k.yontem === 'GET' && k.yol.startsWith('/storage/v1/object/icerik-yukleme/')).length
+  const o0 = okumaSay()
+  const a = await bitir({ arac: 'yuklenen_ekle', girdi: { nesne }, isteyen: BASKA })
+  dogru(a.durum === 'failed' && /isteyenin klasöründe değil/.test(a.sebep) && okumaSay() === o0 && sb.s.yuklemeler[nesne], `başkasının nesnesi: ${a.sebep}`)
+  const b = await bitir({ arac: 'yuklenen_ekle', girdi: { nesne: `${UID}/../x.mp4` }, isteyen: UID })
+  dogru(b.durum === 'failed' && okumaSay() === o0, `yol kaçışı: ${b.sebep}`)
+  const c = await bitir({ arac: 'yuklenen_ekle', girdi: { nesne, dosya: '/etc/hosts' }, isteyen: UID })
+  const k = c.cikti && c.cikti.sonuc
+  dogru(c.durum === 'passed' && k && /^yuklenen-/.test(k.kimlik) && k.cozunurluk === '1080x1920', `yükleme: ${c.sebep} ${JSON.stringify(c.cikti)}`)
+  const kayit = durum().bulunanlar.find(x => x.kimlik === k.kimlik)
+  dogru(kayit && kayit.dosya === path.join(VERI, 'yuklenen', '11111111-2222-3333-4444-555555555555.mp4') && fs.existsSync(kayit.dosya), `köprüye giden dosya: ${kayit && kayit.dosya}`)
+  await bekle(() => sb.s.kaldirilan.includes(nesne), 10000, 'kovadan kaldırma')
+  dogru(!sb.s.yuklemeler[nesne], 'kovada kopya kaldı')
+  const yok = await bitir({ arac: 'yuklenen_ekle', girdi: { nesne: `${UID}/22222222-3333-4444-5555-666666666666.mp4` }, isteyen: UID })
+  dogru(yok.durum === 'failed' && /indirilemedi/.test(yok.sebep), `kovada olmayan nesne: ${yok.sebep}`)
+  const g = await sohbet(`ARAC:${JSON.stringify({ ad: 'bulunan_kareleri', girdi: { kimlik: k.kimlik } })}`, 'oturum-yukleme')
+  dogru(g.durum === 'passed' && /bulunan_kareleri: tamam/.test(g.cikti.metin) && /kare-06\.jpg/.test(g.cikti.metin), `başsız kareler: ${g.cikti && g.cikti.metin}`)
+  const y = await sohbet(`ARAC:${JSON.stringify({ ad: 'yuklenen_ekle', girdi: { dosya: kayit.dosya } })}`, 'oturum-yukleme')
+  dogru(/yuklenen_ekle: hata .*BASSIZ/.test(y.cikti.metin), `başsız yükleme: ${y.cikti.metin}`)
+  dogru(!JSON.stringify(sb.s.parcalar).includes('A'.repeat(300)), 'görsel verisi parçada')
+  return 'başkasının klasörü ve yol kaçışı indirmeden reddedildi · ekranın dosya alanı köprüye geçmedi · 1080x1920 kayıt, yerel dosya işçinin yükleme klasöründe · kovadan kaldırıldı · olmayan nesne failed · başsız Claude 6 kareye baktı, yuklenen_ekle BASSIZ'
+})
+
+await sina('Süpürge: kovada eşikten eski nesne ve yuklenen/ altında kayda bağlı olmayan eski dosya silinir; yenisine ve kayda bağlı dosyaya dokunulmaz', async () => {
+  const UID = '00000000-0000-0000-0000-0000000000b1'
+  const eski = `${UID}/33333333-4444-5555-6666-777777777777.mp4`, yeni = `${UID}/44444444-5555-6666-7777-888888888888.mp4`
+  const iki = new Date(Date.now() - 2 * 3600e3)
+  sb.s.yuklemeler[eski] = Buffer.from('eski'); sb.s.yuklemeZamani[eski] = iki.toISOString()
+  sb.s.yuklemeler[yeni] = Buffer.from('yeni')
+  const dz = path.join(VERI, 'yuklenen')
+  const yetim = path.join(dz, 'yetim.mp4'), taze = path.join(dz, 'taze.mp4')
+  fs.writeFileSync(yetim, 'x'); fs.utimesSync(yetim, iki, iki); fs.writeFileSync(taze, 'x')
+  const bagli = durum().bulunanlar.find(b => b.kaynak === 'yukleme' && b.dosya)
+  dogru(bagli && fs.existsSync(bagli.dosya), 'kayda bağlı yükleme yok')
+  fs.utimesSync(bagli.dosya, iki, iki)
+  await bekle(() => sb.s.kaldirilan.includes(eski) && !fs.existsSync(yetim), 15000, 'süpürge')
+  dogru(sb.s.yuklemeler[yeni] && fs.existsSync(taze) && fs.existsSync(bagli.dosya), 'süpürge yeniye ya da kayda bağlı dosyaya dokundu')
+  dogru(/yukleme-supurge/.test(gunluk), 'süpürge günlükte yok')
+  delete sb.s.yuklemeler[yeni]
+  // göreli PAYLASIM_VERI: kayda bağlı dosya yine korunur (denetçi #257 b); kova eşiği varsayılan 24 saat
+  const gk = path.join(KOSU, 'goreli'), gy = path.join(gk, 'veri-goreli', 'yuklenen')
+  fs.mkdirSync(gy, { recursive: true })
+  const bagliG = path.join(gy, 'bagli.mp4'), yetimG = path.join(gy, 'yetim.mp4')
+  for (const y of [bagliG, yetimG]) { fs.writeFileSync(y, 'x'); fs.utimesSync(y, iki, iki) }
+  fs.writeFileSync(path.join(gk, 'veri-goreli', 'durum.json'), JSON.stringify({ kuyruk: [], bulunanlar: [{ kimlik: 'yuklenen-g', kaynak: 'yukleme', dosya: bagliG }] }))
+  const sb2 = sahteSupabase({ anahtar: GIZLI.sb }), adres2 = await sb2.baslat()
+  const onDokuz = `${UID}/55555555-6666-7777-8888-999999999999.mp4`
+  sb2.s.yuklemeler[onDokuz] = Buffer.from('x'); sb2.s.yuklemeZamani[onDokuz] = new Date(Date.now() - 19 * 3600e3).toISOString()
+  const kod = `import { yuklemeSupur } from ${JSON.stringify(new URL('./isci.mjs', import.meta.url).href)}; console.log(JSON.stringify(await yuklemeSupur()))`
+  const c = spawn(process.execPath, ['--input-type=module', '-e', kod], { cwd: gk, env: { PATH: process.env.PATH, SUPABASE_URL: adres2, SUPABASE_SERVICE_ROLE_KEY: GIZLI.sb, PAYLASIM_VERI: 'veri-goreli' }, stdio: ['ignore', 'pipe', 'pipe'] })
+  let cik = '', ch = ''; c.stdout.on('data', x => { cik += x }); c.stderr.on('data', x => { ch += x })
+  await new Promise(r => c.on('exit', r))
+  await sb2.kapat()
+  const sg = (() => { try { return JSON.parse(cik.trim().split('\n').pop()) } catch { return null } })()
+  dogru(sg && sg.yerel === 1 && sg.kova === 0 && fs.existsSync(bagliG) && !fs.existsSync(yetimG) && sb2.s.yuklemeler[onDokuz], `göreli yol: ${cik} ${ch.slice(0, 300)}`)
+  return 'eski nesne kovadan, kayıtsız eski dosya yuklenen/ altından silindi · yeni nesne, taze dosya ve kayda bağlı dosya kaldı · göreli PAYLASIM_VERI ile kayda bağlı dosya kaldı, kayıtsız silindi · 19 saatlik nesne varsayılan 24 saat eşiğinde kaldı'
 })
 
 await sina('Anlık görüntü: durum yazım sayacıyla buluta gider; onaylı videonun önizlemesi özel bucket\'a yüklenir, imzalı adres görüntüde', async () => {
@@ -212,7 +302,7 @@ await sina('DUR: motor durdurulunca iş alınmaz; açılınca sürer', async () 
   return 'dur iken open kaldı · açılınca bitti'
 })
 
-await sina('Sır: Supabase anahtarı, Claude ve Meta jetonu işçi günlüğünde, veri klasöründe ve buluta giden parça/çıktılarda açık görünmez; yetkisiz istek yok', async () => {
+await sina('Sır: Supabase anahtarı, Claude, Meta ve YouTube anahtarı işçi günlüğünde, veri klasöründe ve buluta giden parça/çıktılarda açık görünmez; yetkisiz istek yok', async () => {
   const dosyalar = []
   const gez = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const y = path.join(d, f.name); if (f.isDirectory()) gez(y); else if (!/\.mp4$/.test(f.name)) dosyalar.push(y) } }
   gez(KOSU)
@@ -235,6 +325,7 @@ await sina('Kapanış: SIGTERM ile işçi temiz durur; çalışan claude da durd
 
 if (!isci.killed) isci.kill('SIGKILL')
 await sb.kapat()
+ytSunucu.closeAllConnections(); ytSunucu.close()
 fs.writeFileSync(path.join(KOSU, 'rapor.json'), JSON.stringify({ sonuclar }, null, 1))
 fs.writeFileSync(path.join(KOSU, 'isci-gunlugu.jsonl'), gunluk)
 const gecen = sonuclar.filter(x => x.gecti).length
