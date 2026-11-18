@@ -1705,6 +1705,53 @@ await sina('DZ-4 · Varsayılan gün tavanı doğrudan 1080p\'de takvimin en dol
   return `takvim ${takvim} + tek seferlik 320 + revize 160 = ${gerek} ≤ ${TAVAN_VARSAYILAN.gun}; iş ${TAVAN_VARSAYILAN.is}`
 })
 
+await sina('Ekrandan hesap ekle ve kaldır: girdi denetimi, sınama kimliği reddi, Meta doğrulaması, güncelleme ve kuyruk koruması', async () => {
+  const kotu = [
+    [{ hesap: 'recla', platformlar: ['instagram'], ig_kimlik: '17841455550000001' }, '@ ile'],
+    [{ hesap: '@deneme.yeni', platformlar: [], ig_kimlik: '17841455550000001' }, 'bir yer seç'],
+    [{ hesap: '@deneme.yeni', platformlar: ['instagram'] }, 'Instagram hesap kimliği'],
+    [{ hesap: '@deneme.yeni', platformlar: ['facebook'], sayfa_kimlik: '12ab' }, 'yalnız rakam'],
+    [{ hesap: '@deneme.yeni', platformlar: ['instagram'], ig_kimlik: '17841400000000001' }, 'sınama kimliği'],
+  ]
+  for (const [girdi, beklenen] of kotu) {
+    const r = await mcp.arac('hesap_ekle', girdi)
+    dogru(r.hata && r.metin.includes(beklenen), `kötü girdi kabul edildi ya da ileti yanlış (${beklenen}): ${r.metin}`)
+  }
+  const yok = await mcp.arac('hesap_ekle', { hesap: '@deneme.yeni', platformlar: ['instagram'], ig_kimlik: '404404404' })
+  dogru(yok.hata, 'Meta\'da olmayan kimlik eklendi')
+  const r = await mcp.arac('hesap_ekle', { hesap: '@deneme.yeni', platformlar: ['instagram', 'facebook'], ig_kimlik: '17841455550000001', sayfa_kimlik: '100090000000001' })
+  dogru(!r.hata, r.metin)
+  esit(r.veri.dogrulama.instagram, '@recla.app', 'Instagram doğrulaması')
+  esit(r.veri.dogrulama.facebook, 'Recla', 'Sayfa doğrulaması')
+  let h = await mcp.arac('hesaplari_listele')
+  const yeni = h.veri.find(x => x.hesap === '@deneme.yeni')
+  dogru(yeni && yeni.kip === 'onay ister' && yeni.platformlar.length === 2, 'eklenen hesap listede yok ya da kipi yanlış')
+  const g = await mcp.arac('hesap_ekle', { hesap: '@deneme.yeni', platformlar: ['instagram'], ig_kimlik: '17841455550000002', onay_iste: false })
+  dogru(!g.hata, g.metin)
+  h = await mcp.arac('hesaplari_listele')
+  const guncel = h.veri.find(x => x.hesap === '@deneme.yeni')
+  dogru(guncel.kip === 'otomatik' && guncel.platformlar.length === 1, 'güncelleme işlemedi')
+  const k = await mcp.arac('hesap_kaldir', { hesap: '@deneme.yeni' })
+  dogru(!k.hata && k.veri.kaldirildi, k.metin)
+  h = await mcp.arac('hesaplari_listele')
+  dogru(!h.veri.find(x => x.hesap === '@deneme.yeni'), 'kaldırılan hesap listede')
+  const kuyruklu = h.veri.map(x => x.hesap).find(ad => JSON.parse(fs.readFileSync(path.join(VERI_D, 'durum.json'), 'utf8')).kuyruk.some(o => o.hesap === ad && !['paylasildi', 'reddedildi', 'atlandi'].includes(o.durum)))
+  if (kuyruklu) { const kk = await mcp.arac('hesap_kaldir', { hesap: kuyruklu }); dogru(kk.hata && kk.metin.includes('sonuçlanmamış'), 'kuyruklu hesap kaldırıldı') }
+  // Aynı adlı örnek hesap gerçeğe dönerken örneğin takvimi ve tarzları devralınmaz (denetçi #253 r2 B1)
+  const durumYolu = path.join(VERI_D, 'durum.json')
+  const ornekAd = Object.entries(JSON.parse(fs.readFileSync(durumYolu, 'utf8')).hesaplar).find(([, x]) => /^(17841400000000001|17841400000000002|100000000000001|100000000000002)$/.test(String(x.ig_kimlik || x.sayfa_kimlik || '')))
+  if (ornekAd) {
+    const ad = ornekAd[0]
+    const c = await mcp.arac('hesap_ekle', { hesap: ad, platformlar: ['instagram'], ig_kimlik: '17841455550000009' })
+    dogru(!c.hata && c.veri.ornek_sifirlandi === true, `örnekten dönüş bildirilmedi: ${c.metin}`)
+    const dd = JSON.parse(fs.readFileSync(durumYolu, 'utf8'))
+    dogru(dd.takvim[ad].saatler.length === 0 && dd.takvim[ad].gunler.length === 0, `${ad} örnek takvimi devraldı`)
+    dogru((dd.tarzlar[ad] || []).length === 0, `${ad} örnek tarzlarını devraldı`)
+    dogru(dd.hesaplar[ad].ig_kimlik === '17841455550000009' && dd.hesaplar[ad].onay_iste === true, 'dönüşen hesap kaydı yanlış')
+  }
+  return `5 kötü girdi reddedildi · Meta'da olmayan kimlik reddedildi · ekle/güncelle/kaldır · kuyruk koruması ${kuyruklu ? kuyruklu : 'bu anda kuyruk yok'} · örnekten dönüşte takvim ve tarz sıfır ${ornekAd ? ornekAd[0] : '(örnek kalmamıştı)'}`
+})
+
 await sina('K09 · Jeton hiçbir kayıtta ve yanıtta açık görünmez (bütün dosyalar, bütün MCP yanıtları, bütün sunucuların stderr\'i)', async () => {
   const dosyalar = []
   const gez = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const y = path.join(d, f.name); if (f.isDirectory()) gez(y); else if (/\.(json|jsonl|txt)$/.test(f.name)) dosyalar.push(y) } }

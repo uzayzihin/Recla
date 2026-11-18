@@ -33,6 +33,9 @@ const BASSIZ_ACIK = new Set(['hesaplari_listele', 'tarzlari_listele', 'tarz_ekle
   'video_uret', 'disaridan_al', 'onay_kuyrugu', 'onayi_geri_al', 'aciklama_degistir', 'tarz_duraklat', 'gunleri_ayarla', 'reddet', 'revize_iste',
   'hangisi_tutuyor', 'izlenen_ekle', 'bulucu_tara', 'bulunanlari_listele', 'bulunan_kareleri', 'bicim_karti_yaz', 'bulunandan_tarz'])
 const HESAP = { type: 'string', description: 'Hesap, ör. @recla.app' }
+// Kurulum tohumunun sınama kimlikleri (ortak.mjs TOHUM): bu kimlikli hesaplar gerçek değildir; takvim onlar için üretmez.
+const ORNEK_KIMLIK = /^(17841400000000001|17841400000000002|100000000000001|100000000000002)$/
+const ornekHesap = h => !!h && (ORNEK_KIMLIK.test(String(h.ig_kimlik || '')) || ORNEK_KIMLIK.test(String(h.sayfa_kimlik || '')))
 const KUNDUZ = path.join(KAYNAK, 'recla-kunduz-isaret.png')
 const DENEME_ILK = 3 // yeni tarzın ilk 3 videosu deneme Reels olarak gider (UYARLAMALAR.md:37), tarz başına sayaç `ig_paylasim`
 const ACILIS = { kendisi: 'SS_PERFORMANCE', elle: 'MANUAL' }
@@ -45,6 +48,8 @@ const SIMDI = () => (SINAMA() ? { simdi: { type: 'string', description: 'ISO zam
 
 const ARACLAR = [
   { name: 'hesaplari_listele', title: 'Hesapları listele', description: 'Bağlı hesapları, platformlarını, paylaşım kipini (onay ister ya da otomatik) ve tarz sayısını verir.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true } },
+  { name: 'hesap_ekle', title: 'Hesap ekle', description: 'Gerçek Instagram ve Facebook hesabını kimlikleriyle ekler ya da kimliklerini günceller (ekrandaki Bağlantılar formu). Örnek kimlikli hesaplar kaldırılır. Meta anahtarı varsa kimlikler Meta\'dan doğrulanır.', inputSchema: { type: 'object', properties: { hesap: { type: 'string', description: 'Hesap adı, @ ile (ör. @recla.app)' }, ig_kimlik: { type: 'string', description: 'Instagram işletme hesabı kimliği (rakam)' }, sayfa_kimlik: { type: 'string', description: 'Facebook Sayfa kimliği (rakam)' }, platformlar: { type: 'array', items: { type: 'string', enum: ['instagram', 'facebook'] } }, onay_iste: { type: 'boolean' } }, required: ['hesap', 'platformlar'], additionalProperties: false } },
+  { name: 'hesap_kaldir', title: 'Hesabı kaldır', description: 'Hesabı bağlantılardan kaldırır; kuyrukta sonuçlanmamış videosu varsa kaldırmaz.', inputSchema: { type: 'object', properties: { hesap: HESAP }, required: ['hesap'], additionalProperties: false } },
   { name: 'tarzlari_listele', title: 'Tarzları listele', description: 'Bir hesabın tarzlarını ve altına yazılan notları verir.', inputSchema: { type: 'object', properties: { hesap: HESAP }, required: ['hesap'], additionalProperties: false }, annotations: { readOnlyHint: true } },
   { name: 'tarz_ekle', title: 'Tarz ekle', description: 'Hesaba yeni bir tarz ekler (ad, not, süre). Görselden tarz eklerken notu görselin tarifinden yaz.', inputSchema: { type: 'object', properties: { hesap: HESAP, ad: { type: 'string', minLength: 2, maxLength: 40 }, not: { type: 'string', maxLength: 1000 }, sure: { type: 'integer', minimum: 3, maximum: 30 } }, required: ['hesap', 'ad'], additionalProperties: false } },
   { name: 'takvimi_goster', title: 'Takvimi göster', description: 'Hesabın paylaşım günlerini ve saatlerini (saat başına tarzlar) verir; takvim saatine bağlı olmayan tek seferlik saatli videolar ayrı listede (tek_seferlik).', inputSchema: { type: 'object', properties: { hesap: HESAP }, required: ['hesap'], additionalProperties: false }, annotations: { readOnlyHint: true } },
@@ -678,7 +683,7 @@ async function takvimIsle(simdi) {
   const gunNo = Math.floor(simdi.getTime() / 86400000)
   for (const [hesap, tk] of Object.entries(d0.takvim)) {
     const h = d0.hesaplar[hesap]
-    if (!h || !tk.gunler.includes(isoGun)) continue
+    if (!h || (!SINAMA() && ornekHesap(h)) || !tk.gunler.includes(isoGun)) continue // canlıda örnek kimlikli hesap için üretim yok
     for (const sl of tk.saatler) {
       const [hh, mm] = sl.saat.split(':').map(Number)
       const an = new Date(simdi); an.setHours(hh, mm, 0, 0)
@@ -791,6 +796,46 @@ const IS = {
   async hesaplari_listele() {
     const d = durumOku()
     return Object.entries(d.hesaplar).map(([ad, h]) => ({ hesap: ad, platformlar: h.platformlar, kip: h.onay_iste ? 'onay ister' : 'otomatik', tarz: (d.tarzlar[ad] || []).length, baglanti: h.baglanti }))
+  },
+  async hesap_ekle({ hesap, ig_kimlik, sayfa_kimlik, platformlar, onay_iste = true }) {
+    hesap = String(hesap || '').trim()
+    if (!/^@[A-Za-z0-9._]{1,30}$/.test(hesap)) throw new KopruHatasi('GIRDI', 'Hesap adı @ ile başlamalı; harf, rakam, nokta ve alt çizgi (ör. @recla.app).')
+    const yerler = [...new Set((Array.isArray(platformlar) ? platformlar : []).filter(x => x === 'instagram' || x === 'facebook'))]
+    if (!yerler.length) throw new KopruHatasi('GIRDI', 'En az bir yer seç: Instagram ya da Facebook.')
+    const ig = ig_kimlik == null ? '' : String(ig_kimlik).trim(), sayfa = sayfa_kimlik == null ? '' : String(sayfa_kimlik).trim()
+    for (const [ad, v] of [['Instagram hesap kimliği', ig], ['Facebook Sayfa kimliği', sayfa]]) if (v && !/^[0-9]{5,25}$/.test(v)) throw new KopruHatasi('GIRDI', `${ad} yalnız rakamlardan oluşur.`)
+    if (yerler.includes('instagram') && !ig) throw new KopruHatasi('GIRDI', 'Instagram için Instagram hesap kimliği gerekli.')
+    if (yerler.includes('facebook') && !sayfa) throw new KopruHatasi('GIRDI', 'Facebook için Sayfa kimliği gerekli.')
+    if (ORNEK_KIMLIK.test(ig) || ORNEK_KIMLIK.test(sayfa)) throw new KopruHatasi('GIRDI', 'Bu bir sınama kimliği; gerçek kimliği gir.')
+    let jeton = null
+    try { jeton = jetonAl(hesap, 'kullanici') } catch {}
+    const dogrulama = {}
+    if (jeton) {
+      const meta = metaYap()
+      if (ig) { const r = await meta.hesapBilgisi({ igId: ig, token: jeton }); dogrulama.instagram = r && r.username ? '@' + r.username : 'bulundu' }
+      if (sayfa) { const r = await meta.sayfaBilgisi({ sayfaId: sayfa, token: jetonAl(hesap, 'sayfa') }); dogrulama.facebook = r && r.name ? r.name : 'bulundu' }
+    }
+    return durumIslem(d => {
+      const kaldirilan = Object.keys(d.hesaplar).filter(a => a !== hesap && ornekHesap(d.hesaplar[a]) && !d.kuyruk.some(o => o.hesap === a))
+      for (const a of kaldirilan) { delete d.hesaplar[a]; delete d.tarzlar[a]; delete d.takvim[a] }
+      // Aynı adlı örnek kayıt (kurulum tohumu) devralınmaz: tarzları ve takvimi örnektir; devralınırsa canlıda ücretli üretim kendiliğinden başlar.
+      const ornekten = ornekHesap(d.hesaplar[hesap])
+      const eski = ornekten ? {} : (d.hesaplar[hesap] || {})
+      d.hesaplar[hesap] = { ...eski, platformlar: yerler, ig_kimlik: ig || null, sayfa_kimlik: sayfa || null, onay_iste: onay_iste !== false, eklendi: eski.eklendi || simdiIso(), guncellendi: simdiIso() }
+      if (ornekten) { d.tarzlar[hesap] = []; d.takvim[hesap] = { gunler: [], saatler: [] } }
+      d.tarzlar[hesap] = d.tarzlar[hesap] || []
+      d.takvim[hesap] = d.takvim[hesap] || { gunler: [], saatler: [] }
+      return { hesap, platformlar: yerler, dogrulama: jeton ? dogrulama : 'Meta anahtarı yok: kimlikler doğrulanmadı', kaldirilan_ornek: kaldirilan, ornek_sifirlandi: ornekten }
+    })
+  },
+  async hesap_kaldir({ hesap }) {
+    return durumIslem(d => {
+      hesapAl(d, hesap)
+      const bekleyen = d.kuyruk.filter(o => o.hesap === hesap && !SONUCLANMIS.includes(o.durum)).length
+      if (bekleyen) throw new KopruHatasi('GIRDI', `${hesap} hesabının kuyrukta sonuçlanmamış ${bekleyen} videosu var; önce onları reddet ya da paylaş.`)
+      delete d.hesaplar[hesap]; delete d.tarzlar[hesap]; delete d.takvim[hesap]
+      return { hesap, kaldirildi: true }
+    })
   },
   async tarzlari_listele({ hesap }) { const d = durumOku(); hesapAl(d, hesap); return d.tarzlar[hesap] || [] },
   async tarz_ekle({ hesap, ad, not = '', sure = 8 }) {

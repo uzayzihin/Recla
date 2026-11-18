@@ -70,6 +70,15 @@ export function metaIstemci({
   }
 
   return {
+    // Ekrandan eklenen hesabın kimlik doğrulaması: Instagram kullanıcı adı ve Sayfa adı
+    async hesapBilgisi({ igId, token }) {
+      gizliEkle(token)
+      return istek('hesap', url(`${igId}?fields=username&access_token=${encodeURIComponent(token)}`))
+    },
+    async sayfaBilgisi({ sayfaId, token }) {
+      gizliEkle(token)
+      return istek('sayfa', url(`${sayfaId}?fields=name&access_token=${encodeURIComponent(token)}`))
+    },
     async yayinSiniri({ igId, token }) {
       gizliEkle(token)
       const v = await istek('sinir', url(`${igId}/content_publishing_limit?fields=config,quota_usage&access_token=${encodeURIComponent(token)}`))
