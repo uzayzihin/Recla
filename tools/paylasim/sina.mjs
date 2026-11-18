@@ -800,6 +800,12 @@ await sina('YÜKLEME · ekrandan yüklenen video (hedef 4): yalnız yükleme kla
     fs.writeFileSync(path.join(yk, 'metin.mp4'), 'bu bir video değil')
     const mv = await s.arac('yuklenen_ekle', { dosya: path.join(yk, 'metin.mp4') })
     dogru(mv.hata && mv.veri.hata === 'VIDEO' && !fs.existsSync(path.join(yk, 'metin.mp4')) && fs.existsSync(path.join(yk, 'reddedilen', 'metin.mp4')), `video olmayan: ${mv.metin}`)
+    const buyuk = path.join(yk, 'buyuk.mp4'); fs.writeFileSync(buyuk, ''); fs.truncateSync(buyuk, 51 * 1024 * 1024) // seyrek dosya
+    const bv = await s.arac('yuklenen_ekle', { dosya: buyuk })
+    dogru(bv.hata && bv.veri.hata === 'VIDEO' && /en çok 50 MB/.test(bv.veri.ileti) && !fs.existsSync(buyuk), `50 MB üstü: ${bv.metin}`)
+    for (let i = 0; i < 4; i++) { const y = path.join(yk, `cop${i}.mp4`); fs.writeFileSync(y, 'x'); const z = new Date(Date.now() + (i + 1) * 60000); fs.utimesSync(y, z, z); await s.arac('yuklenen_ekle', { dosya: y }) }
+    const rd = fs.readdirSync(path.join(yk, 'reddedilen'))
+    dogru(rd.length === 5 && rd.includes('cop3.mp4') && rd.includes('cop0.mp4') && !rd.includes('h.mp4'), `reddedilen tavanı (son 5): ${rd.join(', ')}`)
     // geçerli yükleme
     const a = await s.arac('yuklenen_ekle', { dosya: koy('a.mp4') })
     dogru(!a.hata && /^yuklenen-/.test(a.veri.kimlik) && a.veri.cozunurluk === '1920x1080' && Math.abs(a.veri.sure - 6) < 0.6 && a.veri.ses === true && a.veri.hesap === null && /bulunan_kareleri/.test(a.veri.sonra), `yükleme: ${a.metin}`)
@@ -840,7 +846,7 @@ await sina('YÜKLEME · ekrandan yüklenen video (hedef 4): yalnız yükleme kla
     dogru(son.veri.kaldirilan && son.veri.kaldirilan.includes(c.veri.kimlik) && !fs.existsSync(path.join(yk, 'c.mp4')), `en eski kalkmadı: ${son.metin}`)
     const cKayit = d.bulunanlar.find(x => x.kimlik === c.veri.kimlik)
     dogru(cKayit && cKayit.bicim_karti && /son 10 yükleme/.test(cKayit.not), 'kaldırılanın kaydı ya da kartı gitti')
-    return 'klasör dışı, ../, mutlak yol, alt klasör GIRDI · olmayan VIDEO_YOK · olmayan hesap reddedildi, dosya reddedilen/ klasörüne taşındı · metin dosyası VIDEO ve reddedilen/ klasörüne taşındı · 6 sn 1920x1080 sesli kayıt, trend listesinde yok · 6 kare (360 px), adet 8 → 8, video kaldı, geçici boş · kart → tarz (hesap boşken istenen hesaba), video kalktı, sonra kare yok · hesaplı yükleme başka hesaba tarz olmadı · 11. yüklemede en eskinin videosu kalktı, kaydı ve kartı kaldı'
+    return 'klasör dışı, ../, mutlak yol, alt klasör GIRDI · olmayan VIDEO_YOK · olmayan hesap reddedildi, dosya reddedilen/ klasörüne taşındı · metin dosyası VIDEO ve reddedilen/ klasörüne taşındı · 51 MB VIDEO (en çok 50 MB) · reddedilen/ en yeni 5 dosyada kaldı · 6 sn 1920x1080 sesli kayıt, trend listesinde yok · 6 kare (360 px), adet 8 → 8, video kaldı, geçici boş · kart → tarz (hesap boşken istenen hesaba), video kalktı, sonra kare yok · hesaplı yükleme başka hesaba tarz olmadı · 11. yüklemede en eskinin videosu kalktı, kaydı ve kartı kaldı'
   } finally { s.kapat(); await s.cikis }
 })
 

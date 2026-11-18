@@ -44,6 +44,7 @@ const env = {
   ICERIK_CLAUDE: SARGI, ICERIK_MCP_BASSIZ: AYAR, ICERIK_SAHTE_CLAUDE_KAYIT: KAYIT, CLAUDE_CODE_OAUTH_TOKEN: GIZLI.claude,
   PAYLASIM_VERI: VERI, PAYLASIM_TOKEN: GIZLI.meta, HIGGSFIELD_KIP: 'sahte',
   ICERIK_ARALIK_MS: '100', ICERIK_TAKVIM_MS: '1000', ICERIK_ONAY_MS: '300', ICERIK_NABIZ_MS: '1500', ICERIK_SOHBET_SINIRI_MS: '3000', ICERIK_IMZA_SN: '3600',
+  ICERIK_SUPUR_MS: '1500', ICERIK_SUPUR_ESIK_MS: '60000',
 }
 if (process.env.FFMPEG) env.FFMPEG = process.env.FFMPEG
 const isci = spawn(process.execPath, [path.join(KOK, 'isci.mjs')], { env, stdio: ['ignore', 'pipe', 'pipe'] })
@@ -183,6 +184,25 @@ await sina('Video yükleme (hedef 4): işçi yalnız isteyenin klasöründeki ne
   dogru(/yuklenen_ekle: hata .*BASSIZ/.test(y.cikti.metin), `başsız yükleme: ${y.cikti.metin}`)
   dogru(!JSON.stringify(sb.s.parcalar).includes('A'.repeat(300)), 'görsel verisi parçada')
   return 'başkasının klasörü ve yol kaçışı indirmeden reddedildi · ekranın dosya alanı köprüye geçmedi · 1080x1920 kayıt, yerel dosya işçinin yükleme klasöründe · kovadan kaldırıldı · olmayan nesne failed · başsız Claude 6 kareye baktı, yuklenen_ekle BASSIZ'
+})
+
+await sina('Süpürge: kovada eşikten eski nesne ve yuklenen/ altında kayda bağlı olmayan eski dosya silinir; yenisine ve kayda bağlı dosyaya dokunulmaz', async () => {
+  const UID = '00000000-0000-0000-0000-0000000000b1'
+  const eski = `${UID}/33333333-4444-5555-6666-777777777777.mp4`, yeni = `${UID}/44444444-5555-6666-7777-888888888888.mp4`
+  const iki = new Date(Date.now() - 2 * 3600e3)
+  sb.s.yuklemeler[eski] = Buffer.from('eski'); sb.s.yuklemeZamani[eski] = iki.toISOString()
+  sb.s.yuklemeler[yeni] = Buffer.from('yeni')
+  const dz = path.join(VERI, 'yuklenen')
+  const yetim = path.join(dz, 'yetim.mp4'), taze = path.join(dz, 'taze.mp4')
+  fs.writeFileSync(yetim, 'x'); fs.utimesSync(yetim, iki, iki); fs.writeFileSync(taze, 'x')
+  const bagli = durum().bulunanlar.find(b => b.kaynak === 'yukleme' && b.dosya)
+  dogru(bagli && fs.existsSync(bagli.dosya), 'kayda bağlı yükleme yok')
+  fs.utimesSync(bagli.dosya, iki, iki)
+  await bekle(() => sb.s.kaldirilan.includes(eski) && !fs.existsSync(yetim), 15000, 'süpürge')
+  dogru(sb.s.yuklemeler[yeni] && fs.existsSync(taze) && fs.existsSync(bagli.dosya), 'süpürge yeniye ya da kayda bağlı dosyaya dokundu')
+  dogru(/yukleme-supurge/.test(gunluk), 'süpürge günlükte yok')
+  delete sb.s.yuklemeler[yeni]
+  return 'eski nesne kovadan, kayıtsız eski dosya yuklenen/ altından silindi · yeni nesne, taze dosya ve kayda bağlı dosya kaldı'
 })
 
 await sina('Anlık görüntü: durum yazım sayacıyla buluta gider; onaylı videonun önizlemesi özel bucket\'a yüklenir, imzalı adres görüntüde', async () => {

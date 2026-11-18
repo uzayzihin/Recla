@@ -141,7 +141,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
       <textarea id="ik-yazi" rows="2" maxlength="8000" placeholder="Ne yapalım? Ör. @recla.app için yeni iş bulan kunduz videosu" aria-label="Recla'ya yaz"></textarea>
       <button class="ik-dugme ik-dugme-ana" type="submit" id="ik-gonder">Gönder</button>
     </form>
-    <p class="ik-ipucu">Videonu anlat; istem zayıfsa Recla daha iyisini önerir, "Uygula"ya basınca o istemle üretir. Beğendiğin bir videoyu "Video ekle" ile yükle: Recla karelerine bakıp istemini çıkarır (en çok 200 MB, 10 dakika). Kredi harcamadan üretmek için "Higgsfield'da sınırsız üret" de: adımlar "Üretimde ve sırada"da çıkar.</p>
+    <p class="ik-ipucu">Videonu anlat; istem zayıfsa Recla daha iyisini önerir, "Uygula"ya basınca o istemle üretir. Beğendiğin bir videoyu "Video ekle" ile yükle: Recla karelerine bakıp istemini çıkarır (en çok 50 MB, 10 dakika). Kredi harcamadan üretmek için "Higgsfield'da sınırsız üret" de: adımlar "Üretimde ve sırada"da çıkar.</p>
   </section>
 
   <section class="ik-kart" id="ik-hesaplar" hidden aria-labelledby="ik-hesaplar-bas">
@@ -616,7 +616,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
      bulunanlara ekler, sonra sohbete "Yüklenen video: <kimlik>" gider; Recla karelere bakıp istemi çıkarır. */
   var VIDEO_TUR = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v' };
   var VIDEO_MIME = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', m4v: 'video/x-m4v' };
-  var VIDEO_EN_COK = 200 * 1024 * 1024;
+  var VIDEO_EN_COK = 50 * 1024 * 1024; /* kova (0111), işçi ve köprüyle aynı; Supabase'in varsayılan genel sınırı */
   function videoUzanti(f) {
     var u = ((String(f.name || '').match(/\.([A-Za-z0-9]+)$/) || [])[1] || '').toLowerCase();
     if (u === 'qt') u = 'mov';
@@ -637,7 +637,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     goster(sonuc, true);
     var uz = videoUzanti(f);
     if (!uz) { sonucYaz(sonuc, 'Bu dosya video değil (mp4, mov, webm ya da m4v olmalı).', 'kotu'); return; }
-    if (f.size > VIDEO_EN_COK) { sonucYaz(sonuc, 'Video ' + Math.round(f.size / 1048576) + ' MB; en çok 200 MB yüklenir.', 'kotu'); return; }
+    if (f.size > VIDEO_EN_COK) { sonucYaz(sonuc, 'Video ' + Math.round(f.size / 1048576) + ' MB; en çok 50 MB yüklenir. Daha kısa bir parça ya da daha düşük çözünürlük dene.', 'kotu'); return; }
     var o = window.RC_OTURUM.oku();
     if (!o) { oturumTazele(); sonucYaz(sonuc, 'Oturum süresi doldu; sayfayı yenile.', 'kotu'); return; }
     if (!(window.crypto && crypto.randomUUID)) { sonucYaz(sonuc, 'Bu tarayıcı yüklemeyi desteklemiyor; güncel bir tarayıcı dene.', 'kotu'); return; }

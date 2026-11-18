@@ -32,6 +32,7 @@ export const AYAR = {
   nabizAralik: +ortam('ICERIK_NABIZ_MS', 300000), sohbetSiniri: +ortam('ICERIK_SOHBET_SINIRI_MS', 25 * 60000),
   azamiTur: ortam('ICERIK_AZAMI_TUR', '30'), imzaSn: +ortam('ICERIK_IMZA_SN', 86400),
   eylemSiniri: +ortam('ICERIK_EYLEM_SINIRI_MS', 28 * 60000), takvimSiniri: +ortam('ICERIK_TAKVIM_SINIRI_MS', 35 * 60000),
+  supurAralik: +ortam('ICERIK_SUPUR_MS', 3600000), supurEsik: +ortam('ICERIK_SUPUR_ESIK_MS', 3600000),
 }
 for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN, process.env.PAYLASIM_TOKEN, process.env.PAYLASIM_SAYFA_TOKEN]) if (g) gizliEkle(g)
 
@@ -91,7 +92,7 @@ async function imzala(ad, sn) {
 // Ad biçimi icerik_eylem_iste ile aynı: <isteyen kullanıcı>/<rastgele kimlik>.<uzantı>. İşçi isteyenin kendi klasörünü ikinci kez denetler.
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const NESNE = new RegExp(`^(${UUID})/(${UUID})\\.(mp4|mov|webm|m4v)$`)
-export const YUKLEME_BOYUT = 200 * 1024 * 1024
+export const YUKLEME_BOYUT = 50 * 1024 * 1024 // köprü YUKLEME.enCokBoyut ve 0111 kova sınırıyla aynı
 export async function yuklemeIndir(nesne, isteyen) {
   const m = String(nesne || '').match(NESNE)
   if (!m || m[1] !== String(isteyen || '')) throw Object.assign(new Error('yüklenen video adı geçersiz ya da isteyenin klasöründe değil'), { girdi: true })
@@ -99,14 +100,14 @@ export async function yuklemeIndir(nesne, isteyen) {
   const hedef = path.join(dz, `${m[2]}.${m[3]}`)
   const r = await fetch(`${AYAR.url}/storage/v1/object/icerik-yukleme/${m[1]}/${m[2]}.${m[3]}`, { headers: basliklar(), signal: AbortSignal.timeout(10 * 60000) })
   if (!r.ok) throw new Error(`yüklenen video indirilemedi: HTTP ${r.status}`)
-  if (+(r.headers.get('content-length') || 0) > YUKLEME_BOYUT) throw new Error('yüklenen video 200 MB\'tan büyük')
+  if (+(r.headers.get('content-length') || 0) > YUKLEME_BOYUT) throw new Error('yüklenen video 50 MB\'tan büyük')
   const gecici = `${hedef}.iniyor-${process.pid}`
   const yazici = fs.createWriteStream(gecici)
   let n = 0
   try {
     for await (const p of r.body) {
       n += p.length
-      if (n > YUKLEME_BOYUT) throw new Error('yüklenen video 200 MB\'tan büyük')
+      if (n > YUKLEME_BOYUT) throw new Error('yüklenen video 50 MB\'tan büyük')
       if (!yazici.write(p)) await new Promise(c => yazici.once('drain', c))
     }
     await new Promise((c, red) => yazici.end(e => (e ? red(e) : c())))
@@ -114,9 +115,38 @@ export async function yuklemeIndir(nesne, isteyen) {
   } catch (e) { yazici.destroy(); fs.rmSync(gecici, { force: true }); throw e }
   return hedef
 }
-async function yuklemeKaldir(nesne) { // video işçinin diskine taşındı; kovada kopya kalmaz
-  const r = await fetch(`${AYAR.url}/storage/v1/object/icerik-yukleme`, { method: 'DELETE', headers: basliklar({ 'content-type': 'application/json' }), body: JSON.stringify({ prefixes: [nesne] }), signal: AbortSignal.timeout(30000) })
+async function kovadanKaldir(nesneler) {
+  const r = await fetch(`${AYAR.url}/storage/v1/object/icerik-yukleme`, { method: 'DELETE', headers: basliklar({ 'content-type': 'application/json' }), body: JSON.stringify({ prefixes: nesneler }), signal: AbortSignal.timeout(30000) })
   if (!r.ok) throw new Error(`yükleme kovadan kaldırılamadı: HTTP ${r.status}`)
+}
+const yuklemeKaldir = nesne => kovadanKaldir([nesne]) // video işçinin diskine taşındı; kovada kopya kalmaz
+// Süpürge (denetçi #256 önerisi 2), saatte bir: kovada eşikten eski nesne (eylemi hiç istenmemiş ya da kaldırma düşmüş) ve
+// yuklenen/ altında hiçbir kayda bağlı olmayan eşikten eski dosya (köprü zaman aşımı) silinir. Kayda bağlı dosyaya dokunulmaz.
+async function kovaListe(onek) {
+  const r = await fetch(`${AYAR.url}/storage/v1/object/list/icerik-yukleme`, { method: 'POST', headers: basliklar({ 'content-type': 'application/json' }), body: JSON.stringify({ prefix: onek, limit: 1000, offset: 0, sortBy: { column: 'created_at', order: 'asc' } }), signal: AbortSignal.timeout(30000) })
+  if (!r.ok) throw new Error(`kova listesi: HTTP ${r.status}`)
+  return r.json()
+}
+export async function yuklemeSupur(simdi = Date.now(), esik = AYAR.supurEsik) {
+  const s = { kova: 0, yerel: 0 }
+  const eski = []
+  for (const k of await kovaListe('')) {
+    if (k.id || !new RegExp(`^${UUID}$`).test(k.name)) continue // kökte yalnız kullanıcı klasörleri (kimliksiz satır)
+    for (const n of await kovaListe(`${k.name}/`)) if (n.id && Date.parse(n.created_at) < simdi - esik) eski.push(`${k.name}/${n.name}`)
+  }
+  if (eski.length) { await kovadanKaldir(eski); s.kova = eski.length }
+  const dz = path.join(AYAR.veri, 'yuklenen')
+  let bagli = new Set()
+  try { bagli = new Set((durumOku().bulunanlar || []).map(b => b.dosya).filter(Boolean)) } catch {}
+  let adlar = []
+  try { adlar = fs.readdirSync(dz, { withFileTypes: true }) } catch {}
+  for (const f of adlar) {
+    if (!f.isFile()) continue
+    const y = path.join(dz, f.name)
+    if (bagli.has(y)) continue
+    try { if (fs.statSync(y).mtimeMs < simdi - esik) { fs.rmSync(y, { force: true }); s.yerel++ } } catch {}
+  }
+  return s
 }
 // Eylemin köprüye giden girdisi: yuklenen_ekle'de ekranın girdisi köprüye geçmez; işçi indirip yerel dosyayı verir.
 async function eylemGirdisi(arac, girdi, is) {
@@ -425,7 +455,7 @@ export async function isciBaslat({ durdur = () => false } = {}) {
   }
   yaz('isci-basladi', { isci: AYAR.isci, surum: SURUM, durum: kaynak })
   let eylemRun = null, sohbetRun = null
-  let sohbet = null, eylem = null, takvim = null, sonTakvim = 0, sonOnay = 0, sonNabiz = 0, sonDurum = null, durdu = false
+  let sohbet = null, eylem = null, takvim = null, sonTakvim = 0, sonOnay = 0, sonNabiz = 0, sonSupur = 0, sonDurum = null, durdu = false
   // DUR okunamazsa: hiç okunmadıysa kapalı say; okunduysa son bilinen değer 10 dk geçerli, sonra kapalı (#245 denetimi k).
   let acik = false, acikOkuma = 0
   const isaret = () => { durdu = true; for (const c of CALISAN) { try { c.kill('SIGTERM') } catch {} } }
@@ -468,6 +498,10 @@ export async function isciBaslat({ durdur = () => false } = {}) {
     // köprü ölüyken onay turu koşmaz: onay tüketilip yanmasın
     if (acik && !takvim && !hizli.olu && t - sonOnay >= AYAR.onayAralik) { sonOnay = t; try { await onayTuru(hizli) } catch (e) { yaz('onay-hata', { hata: hataMetni(e) }) } }
     try { sonDurum = await durumGonder(sonDurum) } catch (e) { yaz('durum-hata', { hata: hataMetni(e) }) }
+    if (!eylem && t - sonSupur >= AYAR.supurAralik) { // eylem sürerken (indirme ya da kayıt) süpürülmez
+      sonSupur = t
+      try { const s = await yuklemeSupur(); if (s.kova || s.yerel) yaz('yukleme-supurge', s) } catch (e) { yaz('supurge-hata', { hata: hataMetni(e) }) }
+    }
     if (t - sonNabiz >= AYAR.nabizAralik) {
       sonNabiz = t
       try { const d = fs.existsSync(yol('durum.json')) ? durumOku() : { kuyruk: [] }; await rpc('icerik_nabiz', { p_isci: AYAR.isci, p_owner_id: AYAR.owner, p_ozet: { surum: SURUM, kuyruk: d.kuyruk.length, sohbet: !!sohbet, eylem: !!eylem, dur: !acik } }) }

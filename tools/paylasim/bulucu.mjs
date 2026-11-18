@@ -18,8 +18,18 @@ export const EVRE_EN_AZ = 3 // evre en az 3 taramadan sonra, 3 anlıkla; daha az
 export const BULUNAN_KARE = { adet: 3, enCok: 4, genislik: 240 }
 // Ekrandan yüklenen video (hedef 4, The Reader 18 Kas 2026: «bir video attıgımda çıkartabilsin»): istemi çıkarmak için
 // daha çok ve daha büyük kare; video köprüde kalır (karelere yeniden bakılabilir), diskte en çok son 10 yükleme tutulur.
-export const YUKLEME = { enCokBoyut: 200 * 1024 * 1024, enCokSure: 600, diskte: 10, kare: { adet: 6, enCok: 8, genislik: 360 } }
+// Boyut 50 MB: Supabase'in varsayılan genel yükleme sınırı (proje sınırı ölçülemedi: yönetim jetonunda storage_config_read yok,
+// 18 Kas); kova, ekran, işçi ve köprü aynı sayıyı söyler. Reddedilen yüklemelerden yalnız son 5'i tutulur (denetçi #256 önerisi 3).
+export const YUKLEME = { enCokBoyut: 50 * 1024 * 1024, enCokSure: 600, diskte: 10, reddedilenTut: 5, kare: { adet: 6, enCok: 8, genislik: 360 } }
 export const yuklenenDizini = () => path.join(VERI(), 'yuklenen')
+// Reddedilen yüklemeler (başkasının videosu olabilir) sınırsız birikmez: en yeni `tut` dosya kalır, eskisi silinir.
+export function reddedilenBuda(dizin, tut = YUKLEME.reddedilenTut) {
+  let l = []
+  try { l = fs.readdirSync(dizin, { withFileTypes: true }).filter(f => f.isFile()).map(f => { const y = path.join(dizin, f.name); return { y, z: fs.statSync(y).mtimeMs } }) } catch { return 0 }
+  l.sort((a, b) => b.z - a.z)
+  for (const f of l.slice(tut)) fs.rmSync(f.y, { force: true })
+  return Math.max(0, l.length - tut)
+}
 
 export function bulucuDurum(d) {
   d.izlenenler = d.izlenenler || {}   // hesap → [{ kullanici, eklenme }]

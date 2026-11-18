@@ -31,7 +31,8 @@
 --  · Video: özel bucket icerik-video (herkese kapalı, 300 MB, yalnız mp4). Politikası yok: yalnız service_role; ekran işçinin
 --    anlık görüntüye yazdığı imzalı adresle görür.
 --  · Yükleme (hedef 4, The Reader 18 Kas: «bir video attıgımda çıkartabilsin»): özel bucket icerik-yukleme (herkese kapalı,
---    200 MB, mp4/mov/webm/m4v). PCS yöneticisi yalnız kendi klasörüne (<auth.uid()>/…) EKLER ve yalnız onu görür; üzerine yazma
+--    50 MB = Supabase'in varsayılan genel sınırı; proje sınırı ölçülemedi, 18 Kas: yönetim jetonunda storage_config_read yok;
+--    mp4/mov/webm/m4v). PCS yöneticisi yalnız kendi klasörüne (<auth.uid()>/…) EKLER ve yalnız onu görür; üzerine yazma
 --    ve silme yok (yalnız service_role). Ekran yükler → icerik_eylem_iste('yuklenen_ekle', {nesne}) → işçi indirir, kovadan kaldırır,
 --    köprü bulunanlara ekler; sohbet karelere bakıp istemi çıkarır.
 --  · Doğrudan yazım 0: ekip tablolara yazamaz; her değişiklik security definer RPC ile ve events'e iz bırakır. Silme yok
@@ -376,7 +377,7 @@ on conflict (id) do update set public = false, file_size_limit = excluded.file_s
 
 -- ── 7b · Yükleme bucket'ı (ekrandan video; yalnız ekleme, yalnız kendi klasörü) ──
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('icerik-yukleme', 'icerik-yukleme', false, 209715200, array['video/mp4','video/quicktime','video/webm','video/x-m4v'])
+values ('icerik-yukleme', 'icerik-yukleme', false, 52428800, array['video/mp4','video/quicktime','video/webm','video/x-m4v'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists icerik_yukleme_ekle on storage.objects;

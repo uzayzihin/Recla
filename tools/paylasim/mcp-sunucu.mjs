@@ -20,7 +20,7 @@ import { KopruHatasi, SINAMA, VERI, canli, durumIslem, durumOku, gunluk, jetonAl
 import { FB_ZAMAN, metaIstemci } from './meta.mjs'
 import { VARSAYILAN, higgsfield, sureSinirla } from './higgsfield.mjs'
 import { bilgi, kareCikar, reelsUygun } from './video.mjs'
-import { BULUNAN_KARE, YUKLEME, bicimKartiYaz, bulunanKareleri, bulunanlar, geciciSupur, izlenenEkle, izlenenKaldir, taramaIsle, taramaTopla, tarzaCevir, yuklenenDizini, yuklenenEkle } from './bulucu.mjs'
+import { BULUNAN_KARE, YUKLEME, bicimKartiYaz, bulunanKareleri, bulunanlar, geciciSupur, izlenenEkle, izlenenKaldir, taramaIsle, taramaTopla, tarzaCevir, reddedilenBuda, yuklenenDizini, yuklenenEkle } from './bulucu.mjs'
 
 const SURUMLER = ['2025-06-18', '2025-03-26', '2024-11-05']
 const ONAY = { 'anthropic/requiresUserInteraction': true }
@@ -1290,7 +1290,7 @@ const IS = {
     if (path.dirname(yolu) !== kok) throw new KopruHatasi('GIRDI', 'Yüklenen video yalnız köprünün yükleme klasöründen alınır.')
     let st = null; try { st = fs.lstatSync(yolu) } catch {}
     if (!st || !st.isFile()) throw new KopruHatasi('VIDEO_YOK', 'Yüklenen video bulunamadı.')
-    const red = (kod, ileti) => { reddedileneTasi(yolu); return new KopruHatasi(kod, ileti) }
+    const red = (kod, ileti) => { reddedileneTasi(yolu); reddedilenBuda(path.join(kok, 'reddedilen')); return new KopruHatasi(kod, ileti) }
     if (hesap) { try { hesapAl(durumOku(), hesap) } catch (e) { throw red(e.kod || 'GIRDI', e.message) } }
     if (st.size > YUKLEME.enCokBoyut) throw red('VIDEO', `Video ${Math.round(st.size / 1048576)} MB; en çok ${YUKLEME.enCokBoyut / 1048576} MB.`)
     let b
