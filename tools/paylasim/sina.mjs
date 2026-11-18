@@ -691,7 +691,7 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
   const dz = path.join(KOSU, 'veri-sinirsiz')
   const iyi = await sahteVideo({ cikti: path.join(KOSU, 'dis-iyi.mp4'), sure: 6, zemin: '0x302010' })
   const genis = await sahteVideo({ cikti: path.join(KOSU, 'dis-genis.mp4'), sure: 4, en: 1920, boy: 1080 })
-  const dosyalar = { '/iyi.mp4': path.join(KOSU, 'dis-iyi.mp4'), '/iyi2.mp4': path.join(KOSU, 'dis-iyi.mp4'), '/genis.mp4': path.join(KOSU, 'dis-genis.mp4') }
+  const dosyalar = { '/iyi.mp4': path.join(KOSU, 'dis-iyi.mp4'), '/user_t/hf_20261118_074635_11111111-2222-3333-4444-555555555555.mp4': path.join(KOSU, 'dis-iyi.mp4'), '/genis.mp4': path.join(KOSU, 'dis-genis.mp4') }
   const sunucu = http.createServer((q, r) => {
     if (q.url === '/sayfa') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<html></html>') }
     if (q.url === '/askida') { r.writeHead(200, { 'content-type': 'video/mp4' }); return r.write('x') } // hiç bitmez
@@ -711,7 +711,7 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
     dogru(!fs.existsSync(path.join(dz, 'uretim')) || !fs.readdirSync(path.join(dz, 'uretim')).some(x => x.includes(t.veri.kimlik)), 'sınırsız yolda köprü video üretti')
     const q0 = await s.arac('onay_kuyrugu', {})
     dogru(q0.veri.uretimde.some(x => x.kimlik === t.veri.kimlik && x.tarif), 'satır üretimde görünmüyor')
-    const al = g => s.arac('disaridan_al', { kuyruk_kimligi: t.veri.kimlik, uretim_kimligi: 'hf-is-1', ...g })
+    const al = g => s.arac('disaridan_al', { kuyruk_kimligi: t.veri.kimlik, ...g }) // ekranın girdisi: iş kimliği yok (denetçi #255 B1)
     for (const [g, kod] of [[{ url: 'https://baska.ornek.com/v.mp4' }, 'GIRDI'], [{ url: 'http://cdn.ornek.test/v.mp4' }, 'GIRDI'], [{ url: `${kok}/sayfa` }, 'INDIRME'], [{ url: `${kok}/yok.mp4` }, 'INDIRME'], [{ url: `${kok}/genis.mp4` }, 'VIDEO'], [{ url: `${kok}/askida` }, 'INDIRME']]) {
       const r = await al(g)
       dogru(r.hata && r.veri.hata === kod, `${g.url} → ${r.metin}`)
@@ -727,7 +727,7 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
     const a = await al({ url: `${kok}/iyi.mp4` })
     dogru(!a.hata && a.veri.durum === 'onay_bekliyor' && a.veri.cozunurluk === '1080x1920', `alım: ${a.metin}`)
     const o = ogeBul(dz, t.veri.kimlik)
-    dogru(fs.existsSync(o.dosya) && o.dis_uretim.kimlik === 'hf-is-1' && o.uretim.onay_iste === true && o.kredi.son == null, `kayıt: ${JSON.stringify(o.dis_uretim)}`)
+    dogru(fs.existsSync(o.dosya) && o.dis_uretim.kimlik === null && o.dis_uretim.adres_ozu && o.uretim.onay_iste === true && o.kredi.son == null, `kayıt: ${JSON.stringify(o.dis_uretim)}`)
     const y = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Neon gece', url: `${kok}/iyi.mp4`, uretim_kimligi: 'hf-is-1' })
     dogru(y.hata && y.veri.hata === 'YINELENME', `aynı iş: ${y.metin}`)
     const y2 = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Neon gece', url: `${kok}/iyi.mp4`, uretim_kimligi: 'hf-is-1b' })
@@ -738,13 +738,16 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
     dogru(!on.hata, `onay: ${on.metin}`)
     const pp = await s.arac('paylas', { kuyruk_kimligi: t.veri.kimlik })
     dogru(!pp.hata && pp.veri.durum === 'paylasildi', `paylaşım: ${pp.metin}`)
-    const n = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Kunduz günlüğü', url: `${kok}/iyi2.mp4`, uretim_kimligi: 'hf-is-2' })
-    dogru(!n.hata && n.veri.durum === 'onay_bekliyor', `satırsız alım: ${n.metin}`)
+    const n = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Kunduz günlüğü', url: `${kok}/user_t/hf_20261118_074635_11111111-2222-3333-4444-555555555555.mp4` })
+    dogru(!n.hata && n.veri.durum === 'onay_bekliyor' && ogeBul(dz, n.veri.kimlik).dis_uretim.kimlik === '11111111-2222-3333-4444-555555555555', `satırsız alım (iş kimliği Higgsfield adından): ${n.metin} · ${JSON.stringify(n.veri.kimlik && ogeBul(dz, n.veri.kimlik).dis_uretim)}`)
+    const say1 = durumDosyasi(dz).kuyruk.length
+    const y3 = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Kunduz günlüğü', url: `${kok}/genis.mp4`, uretim_kimligi: '11111111-2222-3333-4444-555555555555' })
+    dogru(y3.hata && y3.veri.hata === 'YINELENME' && durumDosyasi(dz).kuyruk.length === say1, `aynı iş kimliği başka adresle: ${y3.metin}`)
     const g = await s.arac('video_uret', { hesap: '@recla.app', tarz: 'Neon gece', yol: 'sinirsiz', saat: '2030-01-08T03:00:00+03:00', yerler: ['facebook'] })
     dogru(!g.hata, g.metin)
     const ti = await s.arac('takvimi_isle', { simdi: '2030-01-08T03:05:00+03:00' })
     dogru(ti.veri.olaylar.some(x => x.kimlik === g.veri.kimlik && x.olay === 'atlandi' && /sınırsız/.test(x.neden)), `gelmeyen satır atlanmadı: ${JSON.stringify(ti.veri.olaylar)}`)
-    return 'tarif (seedance_2_5 · 9:16 · 1080p · omni_reference · kunduz), köprü üretmedi, kredi yok · izinsiz adres, http, html, 404, 16:9 ve takılan indirme (zaman aşımı) reddedildi, satır bekliyor kaldı · videosuz satıra revize ve onay yok · başarısız satırsız alım satır bırakmadı · aynı adres başka kimlikle YINELENME · alım 1080x1920 → onay_bekliyor · aynı iş YINELENME · onaysız paylaşılmadı, onaylanınca paylaşıldı · satırsız alım · gelmeyen satır saatinde atlandı'
+    return 'tarif (seedance_2_5 · 9:16 · 1080p · omni_reference · kunduz), köprü üretmedi, kredi yok · izinsiz adres, http, html, 404, 16:9 ve takılan indirme (zaman aşımı) reddedildi, satır bekliyor kaldı · videosuz satıra revize ve onay yok · başarısız satırsız alım satır bırakmadı · aynı adres başka kimlikle YINELENME · ekrandan yalnız bağlantıyla (iş kimliksiz) alım 1080x1920 → onay_bekliyor · aynı adres YINELENME · aynı iş kimliği başka adresle YINELENME · onaysız paylaşılmadı, onaylanınca paylaşıldı · satırsız alımda iş kimliği Higgsfield dosya adından çıkarıldı · gelmeyen satır saatinde atlandı'
   } finally { s.kapat(); await s.cikis; sunucu.closeAllConnections(); sunucu.close() }
 })
 
