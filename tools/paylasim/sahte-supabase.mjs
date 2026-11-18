@@ -44,6 +44,7 @@ export function sahteSupabase({ anahtar }) {
     icerik_durum_al: ({ p_owner_id }) => { const d = s.durumlar[p_owner_id]; return d ? [{ durum: d.durum, yazim_no: d.yazim_no }] : [] },
     icerik_anahtar_oku: ({ p_owner_id, p_tur }) => { s.anahtarOkumalari.push(p_owner_id); return (s.anahtarlar[p_owner_id] || {})[p_tur] ?? null },
     icerik_kiracilar: () => s.kiracilar.map(owner_id => ({ owner_id })),
+    icerik_yonetici_isletmesi_mi: ({ p_owner_id }) => (s.yoneticiIsletmeleri || []).includes(p_owner_id),
     icerik_nabiz: g => { s.nabizlar.push(g); return null },
     onay_iste: ({ p_owner_id, p_tur, p_ozet, p_icerik, p_sure }) => {
       const id = crypto.randomUUID()

@@ -220,15 +220,15 @@ export function higgsfield({
   ilkBekleme = +(process.env.HIGGSFIELD_ILK_BEKLEME || 45000),
   beklemeSiniri = +(process.env.HIGGSFIELD_BEKLEME || 30 * 60000), // HF-09: 1080p iş varsayılan 10 dk `--wait`i aşabiliyor
   captchaBekleme = 30000, // HF-03: DataDome captcha'da 30 sn bekle
-  isTavani = +(process.env.HIGGSFIELD_IS_TAVANI ?? TAVAN_VARSAYILAN.is),
-  gunTavani = +(process.env.HIGGSFIELD_GUN_TAVANI ?? TAVAN_VARSAYILAN.gun),
+  isTavani = process.env.HIGGSFIELD_IS_TAVANI ? +process.env.HIGGSFIELD_IS_TAVANI : TAVAN_VARSAYILAN.is, // boş = varsayılan (mcp-bassiz ${X:-})
+  gunTavani = process.env.HIGGSFIELD_GUN_TAVANI ? +process.env.HIGGSFIELD_GUN_TAVANI : TAVAN_VARSAYILAN.gun,
 } = {}) {
   if (!ciktiDizini) throw new Error('higgsfield: ciktiDizini gerekli')
   const model = VARSAYILAN.model
   const defter = isDefteri(ciktiDizini)
   const ortakDizin = process.env.HIGGSFIELD_ORTAK_DEFTER || ''
   const ortak = ortakDizin ? (fs.mkdirSync(ortakDizin, { recursive: true }), isDefteri(ortakDizin)) : null
-  const platformTavani = +(process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI ?? ORTAK_TAVAN_VARSAYILAN)
+  const platformTavani = process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI ? +process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI : ORTAK_TAVAN_VARSAYILAN // boş = varsayılan (denetçi r2 B1)
   const simdiIso = () => new Date().toISOString()
   // Yerel defter kilidinin İÇİNDE çağrılır (kilit sırası her işletmede aynı: önce kendi defteri, sonra ortak; kilitlenme yok).
   function ortakKaydet(kredi) {
@@ -236,7 +236,10 @@ export function higgsfield({
     ortak.islem(t => {
       const gun = yerelGun(new Date())
       let harcanan = 0
-      for (const k of Object.values(t)) if (typeof k.kredi === 'number' && k.gonderim && yerelGun(new Date(k.gonderim)) === gun) harcanan += k.kredi
+      for (const [id, k] of Object.entries(t)) { // iki günden eski kayıt budanır (defter büyümesin; Ö2)
+        if (!k.gonderim || Date.now() - Date.parse(k.gonderim) > 2 * 86400e3) { delete t[id]; continue }
+        if (typeof k.kredi === 'number' && yerelGun(new Date(k.gonderim)) === gun) harcanan += k.kredi
+      }
       if (platformTavani > 0 && harcanan + kredi > platformTavani) throw new KopruHatasi('HF_TAVAN', `Bugün bütün işletmelerde ${harcanan} kredi gönderildi; bu iş (${kredi}) ile platform gün tavanı ${platformTavani} aşılır. Gönderilmedi.`, { asama: 'once', kredi, harcanan, tavan: platformTavani, platform: true })
       t[kimlik('ortak')] = { kredi, gonderim: simdiIso() }
     })

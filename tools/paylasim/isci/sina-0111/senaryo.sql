@@ -241,5 +241,28 @@ begin
   set role authenticated;
   begin perform icerik_sohbet_gonder('platform doldu'); raise exception 'T25 platform tavanı aşıldı'; exception when program_limit_exceeded then null; end;
   reset role;
-  raise notice 'SENARYO 0111: 25/25 geçti';
+  -- T26 işletme payı platformun altında: yönetici olmayan işletme günde 50 sohbetten fazlasını açamaz (tek hesap havuzu tüketemez)
+  perform set_config('test.uid', '00000000-0000-0000-0000-000000000004', false);
+  perform set_config('test.owner', '00000000-0000-0000-0000-0000000000cc', false);
+  insert into owners (id) values ('00000000-0000-0000-0000-0000000000cc');
+  delete from engine_runs where step = 'icerik.sohbet' and status = 'passed' and owner_id = '00000000-0000-0000-0000-0000000000aa' and reason is null and output = '{}'::jsonb; -- T25 dolgusu
+  insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status)
+    select '00000000-0000-0000-0000-0000000000cc', 'icerik', 'icerik.sohbet', 'icerik_sohbet', gen_random_uuid(), 'passed' from generate_series(1, 50);
+  set role authenticated;
+  begin perform icerik_sohbet_gonder('51.'); raise exception 'T26 işletme payı aşıldı'; exception when program_limit_exceeded then null; end;
+  reset role;
+  -- T27 Recla'nın kendi işletmesi (yönetici hesabının) havuz dışında: havuz dolu ve 50'yi geçmiş olsa da açabilir; başkaları havuza takılır
+  insert into owners (id, auth_user_id) values ('00000000-0000-0000-0000-0000000000dd', '00000000-0000-0000-0000-0000000000d1');
+  insert into pcs_yoneticiler values ('00000000-0000-0000-0000-0000000000d1', true);
+  insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status)
+    select '00000000-0000-0000-0000-0000000000bb', 'icerik', 'icerik.sohbet', 'icerik_sohbet', gen_random_uuid(), 'passed' from generate_series(1, 200);
+  insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status)
+    select '00000000-0000-0000-0000-0000000000dd', 'icerik', 'icerik.sohbet', 'icerik_sohbet', gen_random_uuid(), 'passed' from generate_series(1, 60);
+  perform set_config('test.uid', '00000000-0000-0000-0000-0000000000d1', false);
+  perform set_config('test.owner', '00000000-0000-0000-0000-0000000000dd', false);
+  set role authenticated; perform icerik_sohbet_gonder('Recla kendi işletmesi'); reset role;
+  set role service_role;
+  if not icerik_yonetici_isletmesi_mi('00000000-0000-0000-0000-0000000000dd') or icerik_yonetici_isletmesi_mi('00000000-0000-0000-0000-0000000000bb') then raise exception 'T27b yönetici işletmesi ayrımı'; end if;
+  reset role;
+  raise notice 'SENARYO 0111: 27/27 geçti';
 end $$;

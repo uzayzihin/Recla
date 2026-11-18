@@ -45,8 +45,15 @@ const ANAHTAR_ORTAMI = new Set(ANAHTAR_ADLARI.map(x => x[1]))
 
 // Bütün işletmelerin köprülerine giden ortak ayar: Higgsfield platform defteri (tek Higgsfield girişi; denetçi B1) ve
 // anahtar zinciri yedeğinin kapalı olması (Ö2). Ortak klasör işletme klasörü değildir (adı kimlik biçiminde değil).
-const ortakOrtam = () => ({ HIGGSFIELD_ORTAK_DEFTER: path.join(AYAR.veri, '_ortak', 'higgsfield'), PAYLASIM_ANAHTAR_ZINCIRI: '0',
-  ...(process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI ? { HIGGSFIELD_PLATFORM_GUN_TAVANI: process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI } : {}) })
+// Recla'nın kendi işletmesi (yönetici hesabının, 0111 icerik_yonetici_isletmesi_mi) ortak havuzun dışında ve kendi tam gün tavanıyla
+// çalışır; öteki işletmeler ortak havuzu paylaşır ve her biri havuzun dörtte biriyle sınırlıdır (denetçi r2 B2: tek hesap herkesi
+// kilitleyemez, Recla'yı hiç kilitleyemez). Değerler ortamdan değiştirilebilir; boş değer varsayılan sayılır (r2 B1).
+const sayi = (ad, v) => (process.env[ad] ? String(+process.env[ad]) : String(v))
+const PLATFORM_GUN = () => +sayi('HIGGSFIELD_PLATFORM_GUN_TAVANI', 960)
+const ortakOrtam = kr => (kr && kr.yonetici
+  ? { PAYLASIM_ANAHTAR_ZINCIRI: '0', HIGGSFIELD_ORTAK_DEFTER: '', HIGGSFIELD_PLATFORM_GUN_TAVANI: '', HIGGSFIELD_GUN_TAVANI: sayi('HIGGSFIELD_GUN_TAVANI', 960) }
+  : { PAYLASIM_ANAHTAR_ZINCIRI: '0', HIGGSFIELD_ORTAK_DEFTER: path.join(AYAR.veri, '_ortak', 'higgsfield'),
+      HIGGSFIELD_PLATFORM_GUN_TAVANI: String(PLATFORM_GUN()), HIGGSFIELD_GUN_TAVANI: sayi('HIGGSFIELD_ISLETME_GUN_TAVANI', Math.floor(PLATFORM_GUN() / 4)) })
 
 // ---- işletmeler (kiracılar) ----
 const OWNER_DESEN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
@@ -206,7 +213,7 @@ const sinirli = (soz, ms, ad) => new Promise((coz, red) => { const t = setTimeou
 export function kopruAc(kr, ad) {
   const env = { ...process.env, PAYLASIM_BASSIZ: '' }
   for (const k of Object.keys(env)) if (k.startsWith('SUPABASE_') || k === 'CLAUDE_CODE_OAUTH_TOKEN' || ANAHTAR_ORTAMI.has(k)) delete env[k]
-  Object.assign(env, kr.env, ortakOrtam(), { PAYLASIM_VERI: kr.veri })
+  Object.assign(env, kr.env, ortakOrtam(kr), { PAYLASIM_VERI: kr.veri })
   const c = spawn(process.execPath, [path.join(KOK, 'mcp-sunucu.mjs')], { env, stdio: ['pipe', 'pipe', 'pipe'] })
   let tampon = '', no = 0
   const bekleyen = new Map()
@@ -247,7 +254,7 @@ function claudeOrtami(kr) { // Supabase anahtarı geçmez; köprünün çalışm
     if (k.startsWith('SUPABASE_') || ANAHTAR_ORTAMI.has(k)) continue
     if (['PATH', 'HOME', 'LANG', 'TZ', 'USER', 'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CONFIG_DIR', 'NODE_EXTRA_CA_CERTS', 'FFMPEG'].includes(k) || /^(PAYLASIM_|HIGGSFIELD_|META_|YOUTUBE_|ICERIK_SAHTE_)/.test(k)) e[k] = v
   }
-  Object.assign(e, kr.env, ortakOrtam()) // yalnız bu işletmenin anahtarları + platform ortak defteri
+  Object.assign(e, kr.env, ortakOrtam(kr)) // yalnız bu işletmenin anahtarları + platform ortak defteri
   e.PAYLASIM_VERI = kr.veri
   e.PAYLASIM_BASSIZ = '1'
   return e
@@ -497,6 +504,7 @@ export async function isciBaslat({ durdur = () => false } = {}) {
     if (!kr.hazirlaniyor) {
       kr.hazirlaniyor = (async () => {
         const kaynak = await geriYukle(kr)
+        kr.yonetici = (await rpc('icerik_yonetici_isletmesi_mi', { p_owner_id: kr.owner })) === true
         await anahtarlariTazele(kr, true)
         kr.hizli = kopruAc(kr, 'hizli'); await kr.hizli.hazir
         kr.hazirlandi = true

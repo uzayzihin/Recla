@@ -153,6 +153,16 @@ begin
   return v_owner;
 end $$;
 
+-- Recla'nın kendi işletmesi: yönetici hesabının (pcs_yoneticiler, 0112 ile yalnız domain sahibi) işletmesi. Tavanlarda ortak havuzun
+-- dışındadır ve tam paya sahiptir; öteki işletmeler ortak havuzu paylaşır (denetçi r2 B2). İşçi de bununla ayırır.
+create or replace function icerik_yonetici_isletmesi_mi(p_owner_id uuid) returns boolean
+language sql stable
+security definer
+set search_path = public, pg_catalog
+as $$
+  select exists (select 1 from owners o join pcs_yoneticiler y on y.kullanici_id = o.auth_user_id and y.aktif where o.id = p_owner_id)
+$$;
+
 -- İşletmenin kendi anahtarı (satır yoksa açık).
 create or replace function icerik_isletme_acik_mi(p_owner_id uuid) returns boolean
 language sql stable
@@ -214,7 +224,7 @@ security definer
 set search_path = public, pg_catalog
 as $$
 declare v_owner uuid := icerik_kapisi(); v_mesaj text := btrim(coalesce(p_mesaj, '')); v_oturum uuid := coalesce(p_oturum, gen_random_uuid());
-        v_id uuid; v_bugun int;
+        v_id uuid; v_bugun int; v_yonetici boolean; v_tavan int;
 begin
   if not icerik_acik_mi() then raise exception 'icerik: motor durduruldu' using errcode = 'object_not_in_prerequisite_state'; end if;
   if not icerik_isletme_acik_mi(v_owner) then raise exception 'icerik: bu işletmenin içerik sistemi kapalı' using errcode = 'object_not_in_prerequisite_state'; end if;
@@ -236,14 +246,18 @@ begin
   end if;
   select count(*) into v_bugun from engine_runs e
    where e.engine = 'icerik' and e.owner_id = v_owner and e.subject_type = 'icerik_sohbet' and e.created_at >= date_trunc('day', now());
-  if v_bugun >= 200 then
-    raise exception 'icerik: günlük sohbet tavanı (200)' using errcode = 'program_limit_exceeded';
+  v_yonetici := icerik_yonetici_isletmesi_mi(v_owner);
+  v_tavan := case when v_yonetici then 200 else 50 end; -- işletme payı: Recla'nın işletmesi tam, ötekiler havuzun dörtte biri
+  if v_bugun >= v_tavan then
+    raise exception 'icerik: günlük sohbet tavanı (%)', v_tavan using errcode = 'program_limit_exceeded';
   end if;
-  -- Platform geneli (bütün işletmeler; sohbetler Recla'nın tek Claude planından koşar · denetçi çok kiracı B1): tek işletmeli
-  -- dönemdeki tavanın aynısı, böylece haftalık plan korunur. Kayıt olan her hesap kendi işletmesini açabildiği için şart.
+  -- Platform havuzu (yönetici işletmesi dışındaki bütün işletmeler; sohbetler Recla'nın tek Claude planından koşar · denetçi B1):
+  -- tek işletmeli dönemin tavanı. Kayıt olan her hesap kendi işletmesini açabildiği için şart. Sayım kilitli (eşzamanlı aşım yok).
+  perform pg_advisory_xact_lock(hashtext('icerik_platform_sohbet'));
   select count(*) into v_bugun from engine_runs e
-   where e.engine = 'icerik' and e.subject_type = 'icerik_sohbet' and e.created_at >= date_trunc('day', now());
-  if v_bugun >= 200 then
+   where e.engine = 'icerik' and e.subject_type = 'icerik_sohbet' and e.created_at >= date_trunc('day', now())
+     and not icerik_yonetici_isletmesi_mi(e.owner_id);
+  if not v_yonetici and v_bugun >= 200 then
     raise exception 'icerik: günlük platform sohbet tavanı (200)' using errcode = 'program_limit_exceeded';
   end if;
   insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status, input, actor)
@@ -262,7 +276,7 @@ language plpgsql
 security definer
 set search_path = public, pg_catalog
 as $$
-declare v_owner uuid := icerik_kapisi(); v_id uuid; v_bugun int; v_girdi jsonb := coalesce(p_girdi, '{}'::jsonb);
+declare v_owner uuid := icerik_kapisi(); v_id uuid; v_bugun int; v_yonetici boolean; v_tavan int; v_girdi jsonb := coalesce(p_girdi, '{}'::jsonb);
 begin
   if not icerik_acik_mi() then raise exception 'icerik: motor durduruldu' using errcode = 'object_not_in_prerequisite_state'; end if;
   if not icerik_isletme_acik_mi(v_owner) then raise exception 'icerik: bu işletmenin içerik sistemi kapalı' using errcode = 'object_not_in_prerequisite_state'; end if;
@@ -284,12 +298,16 @@ begin
   end if;
   select count(*) into v_bugun from engine_runs e
    where e.engine = 'icerik' and e.owner_id = v_owner and e.subject_type = 'icerik_eylem' and e.created_at >= date_trunc('day', now());
-  if v_bugun >= 500 then
-    raise exception 'icerik: günlük eylem tavanı (500)' using errcode = 'program_limit_exceeded';
+  v_yonetici := icerik_yonetici_isletmesi_mi(v_owner);
+  v_tavan := case when v_yonetici then 500 else 125 end; -- işletme payı: Recla'nın işletmesi tam, ötekiler havuzun dörtte biri
+  if v_bugun >= v_tavan then
+    raise exception 'icerik: günlük eylem tavanı (%)', v_tavan using errcode = 'program_limit_exceeded';
   end if;
-  select count(*) into v_bugun from engine_runs e -- platform geneli (B1; üretim Recla'nın tek Higgsfield girişinden)
-   where e.engine = 'icerik' and e.subject_type = 'icerik_eylem' and e.created_at >= date_trunc('day', now());
-  if v_bugun >= 500 then
+  perform pg_advisory_xact_lock(hashtext('icerik_platform_eylem'));
+  select count(*) into v_bugun from engine_runs e -- platform havuzu (B1; üretim Recla'nın tek Higgsfield girişinden)
+   where e.engine = 'icerik' and e.subject_type = 'icerik_eylem' and e.created_at >= date_trunc('day', now())
+     and not icerik_yonetici_isletmesi_mi(e.owner_id);
+  if not v_yonetici and v_bugun >= 500 then
     raise exception 'icerik: günlük platform eylem tavanı (500)' using errcode = 'program_limit_exceeded';
   end if;
   insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status, input, actor)
@@ -516,6 +534,7 @@ revoke all on function icerik_is_bitir(uuid, text, jsonb, text)         from pub
 revoke all on function icerik_durum_yaz(text, uuid, jsonb, bigint)      from public, anon, authenticated;
 revoke all on function icerik_durum_al(uuid)                            from public, anon, authenticated;
 revoke all on function icerik_kiracilar()                               from public, anon, authenticated;
+revoke all on function icerik_yonetici_isletmesi_mi(uuid)               from public, anon, authenticated;
 revoke all on function icerik_nabiz(text, uuid, jsonb)                  from public, anon, authenticated;
 grant execute on function icerik_is_al(text, integer, text)             to service_role;
 grant execute on function icerik_parca_yaz(uuid, integer, jsonb)        to service_role;
@@ -523,6 +542,7 @@ grant execute on function icerik_is_bitir(uuid, text, jsonb, text)      to servi
 grant execute on function icerik_durum_yaz(text, uuid, jsonb, bigint)   to service_role;
 grant execute on function icerik_durum_al(uuid)                         to service_role;
 grant execute on function icerik_kiracilar()                            to service_role;
+grant execute on function icerik_yonetici_isletmesi_mi(uuid)            to service_role;
 grant execute on function icerik_nabiz(text, uuid, jsonb)               to service_role;
 
 -- Bağlantı anahtarları (ekrandaki Bağlantılar formu): Meta sistem kullanıcısı anahtarı ve isteğe bağlı Sayfa anahtarı.
