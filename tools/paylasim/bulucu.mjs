@@ -1,0 +1,224 @@
+// Meme ve tutan video bulucu (köprü tarafı, sürüm 0). Yalnız resmî kaynak: Instagram Business Discovery (izlenen hesaplar).
+// Akış: izlenen hesaplar → tarama (hit: izlenme / hesabın ortancası, yalnız Reels) → yaşam evresi (taramalar arası büyüme)
+//       → Claude karelere bakıp biçim kartı yazar → biçimden kunduzlu tarz (kopyalamadan) → onay ve takvim.
+// Başkasının videosu saklanmaz ve yeniden yayınlanmaz (arastirma/BULUCU-TASARIM.md:8): kare çıkarmak için geçici indirilir
+// (gecici/<pid>-<kimlik>.mp4), kareler belleğe okununca video da kare klasörü de silinir. Süreç sinyalle kapanırsa mcp-sunucu.mjs kendi
+// geçicilerini siler; sunucu açılışında ve her kare isteğinin başında sahibi yaşamayan geçiciler süpürülür (denetim K10).
+// Kareler Claude'a MCP görseli olarak döner; Claude Code araç sonuçlarındaki görselleri oturum dökümüne base64 yazar. Kareler köprünün
+// diskinde tutulmaz ama o dökümde kalır; bu yüzden az ve küçük döner: varsayılan 3 kare, 240 px (denetim K06; README "Saklama").
+// Ham sayılar (BT:9, Meta Platform Terms 3.d): açıklama metni tutulmaz; medya başına yalnız son 3 anlık (evre 3 anlıkla, D6) ve 7 günden yenisi kalır;
+// tarza çevrilince anlıklar ve video adresi silinir (denetim K13). Tarama iki adımlı: dış istekler kilit dışında, kayıt kısa kilitte (K02).
+import fs from 'node:fs'
+import path from 'node:path'
+import { KopruHatasi, VERI, canli, gunluk, kimlik } from './ortak.mjs'
+import { kareCikar } from './video.mjs'
+
+export const ANLIK = { enCok: 3, gun: 7 }
+export const EVRE_EN_AZ = 3 // evre en az 3 taramadan sonra, 3 anlıkla; daha azında veri_az (BULUCU-TASARIM:45; KOPRU_FARK D6)
+export const BULUNAN_KARE = { adet: 3, enCok: 4, genislik: 240 }
+
+export function bulucuDurum(d) {
+  d.izlenenler = d.izlenenler || {}   // hesap → [{ kullanici, eklenme }]
+  d.bulunanlar = d.bulunanlar || []   // tekil medya kayıtları
+  return d
+}
+
+export function izlenenEkle(d, hesap, kullanici) {
+  bulucuDurum(d)
+  const ad = kullanici.replace(/^@/, '')
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(ad)) throw new KopruHatasi('GIRDI', 'Kullanıcı adı geçersiz.')
+  d.izlenenler[hesap] = d.izlenenler[hesap] || []
+  if (d.izlenenler[hesap].some(x => x.kullanici === ad)) throw new KopruHatasi('GIRDI', `@${ad} zaten izleniyor.`)
+  if (d.izlenenler[hesap].length >= 25) throw new KopruHatasi('GIRDI', 'Hesap başına en çok 25 izlenen hesap (Meta saatlik istek sınırı).')
+  const o = { kullanici: ad, eklenme: new Date().toISOString() }
+  d.izlenenler[hesap].push(o)
+  return o
+}
+
+// Yaşam evresi: en az 3 taramadan sonra, son 3 anlıkla (KOPRU_FARK D6). Saatlik izlenme artışı, hesabın ortancasına oranla; son aralık
+// ilk aralıktan belirgin yavaşsa (yarısının altı) yükselen video zirvede sayılır. 3 taramadan az ya da 3 anlık yoksa veri_az.
+function hizi(a, b) {
+  const saat = Math.max((Date.parse(b.zaman) - Date.parse(a.zaman)) / 3600000, 1 / 60)
+  return (b.izlenme - a.izlenme) / saat
+}
+function evre(anliklar, tarama) {
+  const son = anliklar.slice(-EVRE_EN_AZ)
+  if ((tarama || 0) < EVRE_EN_AZ || son.length < EVRE_EN_AZ || son.some(a => a.izlenme == null)) return 'veri_az'
+  const [a, b, c] = son
+  const ort = c.ortanca || 0
+  const goreli = ort ? hizi(a, c) / ort : 0
+  const yavasladi = hizi(b, c) < hizi(a, b) / 2
+  if (goreli >= 0.05) return yavasladi ? 'zirvede' : 'yukseliyor'   // saatte ortancanın %5'i ve üstü
+  if (goreli >= 0.005) return 'zirvede'
+  return 'dusuyor'
+}
+const evreAdi = e => (e === 'yeni' ? 'veri_az' : e) // eski kayıt: yeni → veri_az
+// Erkenlik yayın tarihinden (denetim K5-D6): kayıttaki bayrağa güvenilmez; yayını 7 günü geçen kayıt erken değildir (kat yoksa kat süzgecine takılır).
+const YEDI_GUN = 7 * 86400000
+export function erkenMi(b, simdi = new Date()) {
+  const y = Date.parse(b.yayin)
+  if (!isFinite(y)) return !!b.erken
+  return simdi.getTime() - y < YEDI_GUN
+}
+
+// Anlık budama: yalnız son ANLIK.enCok ve ANLIK.gun günden yenisi (evre için bir önceki tarama yeter).
+function budanmis(anliklar, simdi) {
+  const sinir = simdi.getTime() - ANLIK.gun * 86400000
+  return anliklar.filter(a => Date.parse(a.zaman) >= sinir).slice(-ANLIK.enCok)
+}
+
+// 1. adım (kilit dışında): izlenen hesapları Business Discovery ile oku.
+export async function taramaTopla({ liste, metaIstemci, token, igId, adet = 60 }) {
+  const toplanan = []
+  for (const iz of liste) {
+    try { toplanan.push({ kullanici: iz.kullanici, r: await metaIstemci.incele({ igId, token, kullanici: iz.kullanici, adet }) }) }
+    catch (e) { toplanan.push({ kullanici: iz.kullanici, hata: { kod: e.kod, ileti: e.message } }) }
+  }
+  return toplanan
+}
+
+// 2. adım (kısa kilitte): sonuçları duruma işle.
+export function taramaIsle(d, { hesap, toplanan, simdi = new Date() }) {
+  bulucuDurum(d)
+  const ozet = { taranan: 0, hata: [], yeni: 0, guncellenen: 0, erken: 0, olgunlasan: 0 }
+  const donen = new Set()
+  for (const t of toplanan) {
+    if (t.hata) { ozet.hata.push({ kullanici: t.kullanici, kod: t.hata.kod, ileti: t.hata.ileti }); continue }
+    const iz = (d.izlenenler[hesap] || []).find(x => x.kullanici === t.kullanici)
+    if (!iz) continue // bu arada çıkarılmış
+    const r = t.r
+    ozet.taranan++
+    iz.son_tarama = simdi.toISOString(); iz.ortanca_izlenme = r.ortanca_izlenme
+    // 7 günden eski hit'ler katıyla; 0-7 günlük olanlar erken (kat yazılmaz, 7. günde yazılır; KOPRU_FARK D6)
+    for (const h of [...r.hitler, ...(r.erkenler || [])]) {
+      const erken = !!h.erken
+      const anlik = { zaman: simdi.toISOString(), izlenme: h.izlenme, kat: erken ? null : h.kat, ortanca: r.ortanca_izlenme }
+      let b = d.bulunanlar.find(x => x.medya === h.kimlik && x.hesap === hesap)
+      donen.add(h.kimlik)
+      if (!b) {
+        b = { kimlik: kimlik('bulunan'), hesap, kaynak: 'instagram', kullanici: iz.kullanici, medya: h.kimlik, baglanti: h.baglanti, kucuk_resim: h.kucuk_resim, video_adresi: h.video_adresi, yayin: h.zaman, ilk_gorulme: anlik.zaman, anliklar: [anlik], tarama: 1, evre: 'veri_az', erken, kat: erken ? null : h.kat, sinif: h.sinif, bicim_karti: null, durum: 'yeni' }
+        d.bulunanlar.push(b); ozet.yeni++
+        if (erken) ozet.erken++
+      } else {
+        b.tarama = (b.tarama || b.anliklar.length || 0) + 1
+        b.erken = erken
+        if (b.durum === 'tarza_cevrildi') { b.kat = erken ? null : h.kat; b.sinif = h.sinif; b.evre = evreAdi(b.evre); ozet.guncellenen++; continue } // iş bitti: ham sayı tutulmaz
+        b.anliklar = budanmis([...b.anliklar, anlik], simdi)
+        b.evre = evre(b.anliklar, b.tarama)
+        b.kat = erken ? null : h.kat; b.sinif = h.sinif
+        if (erken) ozet.erken++
+        if (h.video_adresi) b.video_adresi = h.video_adresi
+        delete b.metin // eski kayıtlardan açıklama metni kalkar
+        ozet.guncellenen++
+      }
+    }
+  }
+  for (const b of d.bulunanlar) {
+    if (b.hesap !== hesap) continue
+    if (Array.isArray(b.anliklar)) b.anliklar = budanmis(b.anliklar, simdi)
+    if (b.erken && !donen.has(b.medya) && !erkenMi(b, simdi)) { b.erken = false; ozet.olgunlasan++ } // 7 günü geçti, hit olarak dönmedi: kat yok, aday değil
+  }
+  gunluk('bulucu-tara', { hesap, ...ozet })
+  return ozet
+}
+
+// Erken (0-7 gün) kayıtlar kat süzgecine takılmaz (katları yok), ölçülenlerden sonra gelir; evre 3 taramadan azsa veri_az (D6).
+export function bulunanlar(d, { hesap, en_az_kat = 3, evreler = null, erken = true, adet = 20, simdi = new Date() } = {}) {
+  bulucuDurum(d)
+  const ev = evreler && evreler.map(evreAdi)
+  const er = b => !!b.erken && erkenMi(b, simdi) // bayrak ve yayın tarihi birlikte: olgunlaşan kayıt erken sayılmaz
+  return d.bulunanlar
+    .filter(b => (!hesap || b.hesap === hesap) && (er(b) ? erken : (b.kat ?? 0) >= en_az_kat) && (!ev || ev.includes(evreAdi(b.evre))) && b.durum !== 'gizlendi')
+    .sort((a, b) => (er(a) - er(b)) || (b.evre === 'yukseliyor') - (a.evre === 'yukseliyor') || (b.kat ?? 0) - (a.kat ?? 0))
+    .slice(0, adet)
+    .map(b => ({ kimlik: b.kimlik, kullanici: b.kullanici, kat: er(b) ? null : b.kat, erken: er(b), ...(er(b) ? { erken_not: 'Erken: yayını 7 günden yeni; kat 7. günde yazılır.' } : {}), sinif: b.sinif, evre: evreAdi(b.evre), tarama: b.tarama ?? (b.anliklar || []).length, baglanti: b.baglanti, yayin: b.yayin, bicim_karti: b.bicim_karti, durum: b.durum, video_var: !!b.video_adresi }))
+}
+
+// Geçici süpürge: gecici/ altında sahibi yaşamayan (ya da adı pid taşımayan, eski biçim) her şey silinir; başka canlı sürecin
+// geçicisine ve bu süreçte o an kullanılana dokunulmaz. yalnizBenim: yalnız bu sürecinkiler (sinyalle kapanışta).
+const SUREN = new Set()
+export function geciciSupur({ yalnizBenim = false } = {}) {
+  const dz = path.join(VERI(), 'gecici')
+  let adlar = []
+  try { adlar = fs.readdirSync(dz) } catch { return 0 }
+  let silinen = 0
+  for (const ad of adlar) {
+    const m = ad.match(/^(\d+)-/)
+    const pid = m ? +m[1] : null
+    let sil
+    if (yalnizBenim) sil = pid === process.pid
+    else if (pid === process.pid) sil = !SUREN.has(ad)
+    else sil = !(pid && canli(pid))
+    if (!sil) continue
+    fs.rmSync(path.join(dz, ad), { recursive: true, force: true })
+    silinen++
+  }
+  return silinen
+}
+
+// Kareler: video geçici indirilir, kareler geçici klasöre çıkar ve belleğe okunur; sonra video da kare klasörü de silinir.
+// d yalnız okunur (kilit gerekmez). Video adresi yoksa küçük resim döner.
+export async function bulunanKareleri(d, kim, { adet = BULUNAN_KARE.adet, genislik = BULUNAN_KARE.genislik } = {}) {
+  bulucuDurum(d)
+  const b = d.bulunanlar.find(x => x.kimlik === kim)
+  if (!b) throw new KopruHatasi('GIRDI', `Bulunan kayıt yok: ${kim}`)
+  if (!b.video_adresi) return { not: 'Meta bu video için dosya vermiyor (lisanslı müzik ya da indirme kapalı) ya da biçim tarza çevrildi; yalnız küçük resim ve bağlantı var.', kucuk_resim: b.kucuk_resim || null }
+  geciciSupur() // önceki yarıda kalmış süreçlerin artığı
+  const dz = path.join(VERI(), 'gecici')
+  const ad = `${process.pid}-${b.kimlik}`
+  const gecici = path.join(dz, `${ad}.mp4`)
+  const kareDizini = path.join(dz, `${ad}-kareler`)
+  fs.mkdirSync(dz, { recursive: true })
+  SUREN.add(`${ad}.mp4`); SUREN.add(`${ad}-kareler`)
+  try {
+    const y = await fetch(b.video_adresi)
+    if (!y.ok) throw new KopruHatasi('INDIRME', `Video adresi açılmadı (${y.status}); adres süreli olabilir, yeniden tara.`)
+    fs.writeFileSync(gecici, Buffer.from(await y.arrayBuffer()))
+    const yollar = await kareCikar({ dosya: gecici, adet: Math.min(adet, BULUNAN_KARE.enCok), genislik, cikti: kareDizini })
+    return { kareler: yollar.map(y => ({ ad: path.basename(y), veri: fs.readFileSync(y) })) }
+  } finally {
+    fs.rmSync(gecici, { force: true }) // başkasının videosu saklanmaz
+    fs.rmSync(kareDizini, { recursive: true, force: true }) // ondan çıkan kareler de saklanmaz
+    SUREN.delete(`${ad}.mp4`); SUREN.delete(`${ad}-kareler`)
+    gunluk('bulucu-kare', { kimlik: b.kimlik, silindi: true })
+  }
+}
+
+export function bicimKartiYaz(d, kim, kart) {
+  bulucuDurum(d)
+  const b = d.bulunanlar.find(x => x.kimlik === kim)
+  if (!b) throw new KopruHatasi('GIRDI', `Bulunan kayıt yok: ${kim}`)
+  b.bicim_karti = { ...kart, yazilma: new Date().toISOString() }
+  b.durum = 'karti_var'
+  return b.bicim_karti
+}
+
+// Biçimden tarz: biçim kartının ilkeleri kunduzla kendi sahnemize çevrilir; kaynak videonun metni, görüntüsü, sesi kullanılmaz.
+// Tarza çevrilince iş biter: anlık sayılar ve video adresi silinir (BT:9).
+export function tarzaCevir(d, kim, { hesap, ad }) {
+  bulucuDurum(d)
+  const b = d.bulunanlar.find(x => x.kimlik === kim)
+  if (!b) throw new KopruHatasi('GIRDI', `Bulunan kayıt yok: ${kim}`)
+  if (!b.bicim_karti) throw new KopruHatasi('KART_YOK', 'Önce biçim kartı yazılmalı (bulunan_kareleri ile bak, bicim_karti_yaz ile yaz).')
+  // Biçim bir kez tarz olunca bir daha yapılmaz; tarz bulunanın kendi hesabına eklenir (prototip bulTarzi, tarzEkle(b.hesap); denetim K7-D7).
+  if (hesap !== b.hesap) throw new KopruHatasi('GIRDI', `Bu biçim ${b.hesap} hesabının bulucusundan; tarz yalnız o hesaba eklenir.`)
+  if (b.durum === 'tarza_cevrildi') {
+    const ad0 = Object.values(d.tarzlar).flat().find(t => t.kaynak_bicim === b.kimlik || (t.kaynak && t.kaynak.bulunan === b.kimlik))
+    throw new KopruHatasi('YINELENME', `Bu biçim zaten tarzın: ${ad0 ? ad0.ad : (b.tarz || 'adı bulunamadı')}.`, { tarz: ad0 ? ad0.ad : null })
+  }
+  const k = b.bicim_karti
+  const not = [`Kaynak biçim (kopyalanmaz): ${k.kurgu || ''}`, k.kanca ? `Kanca: ${k.kanca}` : '', k.sure ? `Süre: ${k.sure}` : '', 'Kendi sahnemiz; karakter Recla kunduzu. Başkasının görüntüsü, metni ya da sesi kullanılmaz.'].filter(Boolean).join(' ')
+  d.tarzlar[hesap] = d.tarzlar[hesap] || []
+  // Yinelenme denetimi kaynak biçim kimliğiyle (KOPRU_FARK D7; prototip bulTarzi): aynı biçimden ad farklı olsa da ikinci tarz yapılmaz.
+  const es = d.tarzlar[hesap].find(t => t.kaynak_bicim === b.kimlik || (t.kaynak && (t.kaynak.bulunan === b.kimlik || (b.medya && t.kaynak.medya === b.medya))))
+  if (es) throw new KopruHatasi('YINELENME', `Bu biçim zaten tarzın: ${es.ad}.`, { tarz: es.ad })
+  if (d.tarzlar[hesap].some(t => t.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'))) throw new KopruHatasi('GIRDI', `"${ad}" ${hesap} hesabında zaten var; başka ad yaz.`)
+  const t = { ad, not, sure: parseInt(k.sure, 10) || 8, kaynak_bicim: b.kimlik, kaynak: { bulunan: b.kimlik, medya: b.medya, kullanici: b.kullanici, baglanti: b.baglanti }, olusturma: new Date().toISOString() }
+  d.tarzlar[hesap].push(t)
+  b.durum = 'tarza_cevrildi'
+  b.tarz = ad
+  b.anliklar = []
+  delete b.video_adresi
+  delete b.metin
+  return t
+}
