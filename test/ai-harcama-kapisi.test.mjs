@@ -231,9 +231,12 @@ test('0102: başlangıç değerleri (kill switch açık · koşu tavanı 1) · f
 });
 
 // ── claude-proxy: kill switch girişli yöneticide · Gemini (işletme anahtarı) de durur ───────────────
-test('kill switch düğmesi yalnız girişli yönetici: /admin/ai-kill, JWT + SUPER_ADMIN kapısından SONRA', () => {
+test('kill switch düğmesi yalnız girişli yönetici: /admin/ai-kill, JWT + veritabanı yönetici kapısından SONRA', () => {
   const bas = INDEX.indexOf('async function handleAdmin(');
-  const yonetici = INDEX.indexOf('if (!SUPER_ADMIN_EMAILS.has(email)) return err("not an admin", 403);', bas);
+  const yonetici = INDEX.indexOf('if (yonetici !== true) return err("not an admin", 403);', bas);
+  // Kontrol yalnız domain sahibi hesap (19 Kas): kodda e-posta listesi yok, kapı pcs_yonetici_mi (0098 + 0112)
+  assert.doesNotMatch(INDEX, /SUPER_ADMIN_EMAILS/, 'kodda yönetici e-posta listesi var');
+  assert.match(INDEX.slice(bas, yonetici), /userClient\.rpc\("pcs_yonetici_mi"\)/, 'kapı veritabanı yönetici kaydına bakmıyor');
   const dugme = INDEX.indexOf('if (resource === "ai-kill") {', bas);
   assert.ok(bas > 0 && yonetici > bas && dugme > yonetici, 'ai-kill bloğu yönetici kapısından sonra değil');
   const blok = INDEX.slice(dugme, INDEX.indexOf('if (resource === "upgrade-requests")', dugme));

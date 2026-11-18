@@ -5641,14 +5641,10 @@ Kullanıcı 'kaç lead var', 'bugün ne yaptın', 'bekleyen onaylar' gibi sorula
 }
 
 // ─── Platform admin (PCS) ────────────────────────────────────────────────
-// Recla'nın kendi kullanıcıyı (PCS Yazılım — uzayzihin / intentionalreader)
-// Kullanıcıların yükseltme taleplerini görüp işler. RLS kullanıcının
-// başkasının upgrade_request'ini update etmesine izin vermez, bu yüzden
-// service-role ile bypass: önce email allowlist check.
-const SUPER_ADMIN_EMAILS = new Set([
-  "thereader@uzayzihin.com",
-  "intentionalreader@gmail.com", // legacy, decoupling sonrası kaldırılacak
-]);
+// Kontrol yalnız domain sahibi hesap (The Reader 19 Kas 2026: «kontrol sadece yusuf@recla.app te olacak» · «yonetici yalniz
+// ben degil yalniz domain sahibi yusuf@recl.app»). Kodda e-posta listesi YOK: kapı veritabanındaki tek yönetici kaydıdır
+// (pcs_yonetici_mi, 0098; 0112 tabloyu yalnız domain sahibi hesaba kilitler). Kullanıcının jetonuyla sorulur.
+// RLS kullanıcının başkasının upgrade_request'ini update etmesine izin vermez; kapıdan sonra service-role ile işlenir.
 async function handleAdmin(req: Request, sub: string[], body: any, authHeader: string | null): Promise<Response> {
   if (!authHeader) return err("missing auth", 401);
   const token = authHeader.replace(/^Bearer\s+/i, "");
@@ -5657,8 +5653,9 @@ async function handleAdmin(req: Request, sub: string[], body: any, authHeader: s
   });
   const { data: { user }, error: uerr } = await userClient.auth.getUser(token);
   if (uerr || !user) return err("invalid auth", 401);
-  const email = (user.email || "").toLowerCase();
-  if (!SUPER_ADMIN_EMAILS.has(email)) return err("not an admin", 403);
+  const { data: yonetici, error: yerr } = await userClient.rpc("pcs_yonetici_mi");
+  if (yerr) return err("yönetici denetimi okunamadı", 503);
+  if (yonetici !== true) return err("not an admin", 403);
 
   // Yönetici işlemi: yazan hesap sahibi değil, Recla kendiliğinden de değil → aktör bildirilmez, uç adı izde.
   const admin = yoneticiIstemci(`admin/${sub[0] ?? ""}`, null);
@@ -7636,8 +7633,7 @@ Deno.serve(async (req) => {
     }
 
     // Platform admin (PCS) endpoints — yükseltme taleplerini görüntüle ve
-    // işle. Allowlist ile sınırlı: sadece SUPER_ADMIN_EMAILS env'indeki
-    // adresler erişebilir.
+    // işle. Kapı veritabanındaki tek yönetici kaydı (pcs_yonetici_mi): yalnız domain sahibi hesap.
     if (segments[0] === "admin") {
       return handleAdmin(req, segments.slice(1), body, authHeader);
     }
