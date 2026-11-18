@@ -9,6 +9,11 @@ services:
     env_file: .env          # 600 izin, depoya girmez (isci/.env.ornek)
     volumes:
       - icerik-veri:/veri
+      # Higgsfield CLI girişi (OAuth PKCE, `higgsfield auth login`) node kullanıcısının ev klasörüne yazılır; kap yenilense de kalsın diye
+      # adı sabit kalıcı alan. Giriş sunucuda bu alanla yapılır (dagit-icerik.sh higgsfield-giris); işçi HIGGSFIELD_KIP=cli ile kullanır.
+      - higgsfield-ev:/home/node
     # ports: yok — işçi yalnız giden bağlantı kurar
 volumes:
   icerik-veri:
+  higgsfield-ev:
+    name: recla-higgsfield-ev

@@ -751,6 +751,75 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
   } finally { s.kapat(); await s.cikis; sunucu.closeAllConnections(); sunucu.close() }
 })
 
+await sina('DOCKERFILE · işçi imajı, işçinin ve köprünün içe aktardığı her yerel modülü taşır (eksik modül sunucuda açılışta çöker)', async () => {
+  const df = fs.readFileSync(path.join(KOK, 'isci', 'Dockerfile'), 'utf8')
+  const kopya = new Set((df.match(/^COPY ([^\n]+) \.\/$/m) || [, ''])[1].split(/\s+/).filter(Boolean))
+  const gerek = new Set(), sira = ['isci.mjs', 'mcp-sunucu.mjs']
+  while (sira.length) {
+    const f = sira.pop()
+    if (gerek.has(f)) continue
+    gerek.add(f)
+    for (const m of fs.readFileSync(path.join(KOK, f), 'utf8').matchAll(/(?:^|\n)\s*import\s[^;\n]*?from\s+'\.\/([^']+\.mjs)'/g)) sira.push(m[1])
+  }
+  const eksik = [...gerek].filter(f => !kopya.has(f))
+  dogru(!eksik.length, `Dockerfile COPY'de eksik: ${eksik.join(', ')}`)
+  return `${gerek.size} modül gerekli, hepsi imajda (${[...gerek].sort().join(', ')})`
+})
+
+await sina('YOUTUBE · @kanal açık akıştan çözülür, aynı kanal (bağlantıyla da) iki kez izlenmez; jeton yokken Instagram kaydı hata verir ama YouTube taranır; Shorts ve uzun video ayrı ortancayla puanlanır, 7 günden yeni erken; kayıt kaynak youtube, kare yok; iki platformda aynı ad kaldırılırken platform ister', async () => {
+  const dz = path.join(KOSU, 'veri-youtube')
+  const KANAL = 'UCabcdefghijklmnopqrstuv'
+  const simdi = Date.parse('2030-01-20T12:00:00Z')
+  const gun = n => new Date(simdi - n * 86400000).toISOString()
+  // olgun Shorts: 1000..1700 + 6000 + 9000 (ortanca hit'lerle birlikte 1450, Instagram puanla() gibi): 6000 = 4,1 kat, 9000 = 6,2 kat (güçlü)
+  // olgun uzun: 10000, 12000, 50000 (ortanca 12000; 50000 = 4,2 kat) · genç Shorts: 5000 (erken, ≥ 3 × 1450) ve 500 (erken değil)
+  const v = []
+  for (let i = 0; i < 8; i++) v.push({ id: `kisa${i}aaaaa`, s: true, g: 8 + i, w: 1000 + i * 100 })
+  v.push({ id: 'kisaHit1aaa', s: true, g: 9, w: 6000 }, { id: 'kisaGuclu1a', s: true, g: 10, w: 9000 })
+  v.push({ id: 'uzun1aaaaaa', s: false, g: 12, w: 10000 }, { id: 'uzun2aaaaaa', s: false, g: 13, w: 12000 }, { id: 'uzunHit1aaa', s: false, g: 14, w: 50000 })
+  v.push({ id: 'gencErken1a', s: true, g: 2, w: 5000 }, { id: 'gencSakin1a', s: true, g: 1, w: 500 })
+  const rss = `<?xml version="1.0" encoding="UTF-8"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">` +
+    v.map(e => `<entry><id>yt:video:${e.id}</id><yt:videoId>${e.id}</yt:videoId><title>gizli başlık</title><link rel="alternate" href="https://www.youtube.com/${e.s ? 'shorts/' : 'watch?v='}${e.id}"/><published>${gun(e.g)}</published><media:group><media:title>gizli başlık</media:title><media:thumbnail url="https://i1.ytimg.com/vi/${e.id}/hqdefault.jpg" width="480" height="360"/><media:description>gizli açıklama</media:description><media:community><media:starRating count="12" average="5.00" min="1" max="5"/><media:statistics views="${e.w}"/></media:community></media:group></entry>`).join('') + '</feed>'
+  const sunucu = http.createServer((q, r) => {
+    if (q.url === '/@deneme.kanal') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<html><head><link rel="canonical" href="https://www.youtube.com/channel/${KANAL}"></head></html>`) }
+    if (q.url === `/feeds/videos.xml?channel_id=${KANAL}`) { r.writeHead(200, { 'content-type': 'application/atom+xml' }); return r.end(rss) }
+    r.writeHead(404); r.end()
+  })
+  await new Promise(c => sunucu.listen(0, '127.0.0.1', c))
+  const s = mcpBaslat({ ...ORTAM, PAYLASIM_TOKEN: '', PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte', YOUTUBE_TABAN: `http://127.0.0.1:${sunucu.address().port}` })
+  try {
+    await s.ac()
+    const e = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@Deneme.Kanal', platform: 'youtube' })
+    dogru(!e.hata && e.veri.kullanici === 'deneme.kanal' && e.veri.kanal_kimligi === KANAL && e.veri.platform === 'youtube', `ekle: ${e.metin}`)
+    const ay = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: `https://www.youtube.com/channel/${KANAL}`, platform: 'youtube' })
+    dogru(ay.hata && /zaten izleniyor/.test(ay.veri.ileti), `aynı kanal bağlantıyla: ${ay.metin}`)
+    const yok = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@yok.kanal', platform: 'youtube' })
+    dogru(yok.hata && yok.veri.hata === 'GIRDI' && /bulunamadı/.test(yok.veri.ileti), `olmayan kanal: ${yok.metin}`)
+    const bz = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'bozuk ad!', platform: 'youtube' })
+    dogru(bz.hata && bz.veri.hata === 'GIRDI', `bozuk girdi: ${bz.metin}`)
+    await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'ornek.hesap' }) // Instagram: jeton yok
+    const t = await s.arac('bulucu_tara', { hesap: '@recla.app', simdi: '2030-01-20T12:00:00Z' })
+    dogru(!t.hata && t.veri.taranan === 1 && t.veri.hata.length === 1 && t.veri.hata[0].platform === 'instagram' && t.veri.hata[0].kod === 'JETON_YOK', `tarama: ${t.metin}`)
+    const yt = durumDosyasi(dz).bulunanlar.filter(b => b.kaynak === 'youtube')
+    const bul = id => yt.find(b => b.medya === id)
+    dogru(bul('kisaHit1aaa') && bul('kisaHit1aaa').kat === 4.1 && bul('kisaHit1aaa').tur === 'SHORTS', `Shorts hit: ${JSON.stringify(bul('kisaHit1aaa'))}`)
+    dogru(bul('kisaGuclu1a') && bul('kisaGuclu1a').kat === 6.2 && bul('kisaGuclu1a').sinif === 'guclu_hit', `güçlü hit: ${JSON.stringify(bul('kisaGuclu1a'))}`)
+    dogru(bul('uzunHit1aaa') && bul('uzunHit1aaa').kat === 4.2 && bul('uzunHit1aaa').tur === 'VIDEO', `uzun video kendi ortancasıyla: ${JSON.stringify(bul('uzunHit1aaa'))}`)
+    dogru(bul('gencErken1a') && bul('gencErken1a').erken === true && bul('gencErken1a').kat == null && !bul('gencSakin1a') && !bul('kisa0aaaaa'), `erken ve olağan: ${yt.map(b => b.medya).join(',')}`)
+    dogru(!JSON.stringify(durumDosyasi(dz)).includes('gizli'), 'video başlığı ya da açıklaması kayda girdi')
+    const l = await s.arac('bulunanlari_listele', { hesap: '@recla.app' })
+    dogru(l.veri.some(b => b.kaynak === 'youtube' && b.kat === 6.2), `liste: ${l.metin.slice(0, 300)}`)
+    const kr = await s.arac('bulunan_kareleri', { kimlik: bul('kisaHit1aaa').kimlik })
+    dogru(!kr.hata && /YouTube videosu indirilmez/.test(kr.veri.not) && /^https:\/\/www\.youtube\.com\/shorts\//.test(kr.veri.baglanti), `kareler: ${kr.metin}`)
+    await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'deneme.kanal' }) // aynı ad Instagram'da
+    const ik = await s.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'deneme.kanal' })
+    dogru(ik.hata && /platformu da yaz/.test(ik.veri.ileti), `iki platformda aynı ad: ${ik.metin}`)
+    const kk = await s.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'deneme.kanal', platform: 'youtube' })
+    dogru(!kk.hata && kk.veri.platform === 'youtube' && durumDosyasi(dz).izlenenler['@recla.app'].some(z => z.kullanici === 'deneme.kanal' && !z.platform), `platformlu kaldırma: ${kk.metin}`)
+    return '@kanal çözüldü (UC…), bağlantıyla yinelenme reddedildi, olmayan ve bozuk girdi GIRDI · jeton yok: Instagram JETON_YOK, YouTube tarandı · Shorts 4,1 ve 6,2 kat (kendi ortancası 1450), uzun video 4,2 kat (kendi ortancası 12000), genç video erken, olağanlar yok · başlık ve açıklama kayda girmedi · liste kaynak youtube · kare yok (bağlantı döner) · iki platformda aynı ad platformla kaldırıldı'
+  } finally { s.kapat(); await s.cikis; sunucu.closeAllConnections(); sunucu.close() }
+})
+
 await sina('İZLENEN · ekrandan izlenen hesap: küçük harfe çevrilir, aynısı (büyük harfle de) reddedilir, kaldırılır, olmayan kaldırılamaz, olmayan hesapta hata; başsız Claude da kaldırabilir', async () => {
   const dz = path.join(KOSU, 'veri-izlenen')
   const s = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte' })
