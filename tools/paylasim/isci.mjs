@@ -193,7 +193,10 @@ async function sohbetIsle(is) {
   let r = await claudeKos(is, onceki)
   // Yalnız açık "oturum bulunamadı" hatasında ve hiçbir araç koşmadıysa bir kez yeni oturumla; yan etki (kredi) iki kez olmaz,
   // parça sırası sürer (#245 denetimi a).
-  if (onceki && !r.sonuc && !r.zamanAsimi && !r.aracKullandi && OTURUM_YOK.test(r.stderr)) {
+  // Gerçek CLI (2.1.325, 18 Kas ölçümü) bulunamayan oturumda stderr'e "No conversation found with session ID" yazar ve
+  // is_error, num_turns 0 olan bir result satırı verir; çıkış 1.
+  const oturumYok = onceki && (!r.sonuc || (r.sonuc.is_error && !r.sonuc.num_turns)) && !r.zamanAsimi && !r.aracKullandi && OTURUM_YOK.test(r.stderr)
+  if (oturumYok) {
     yaz('sohbet-yeni-oturum', { run: is.run_id, kod: r.kod })
     r = await claudeKos(is, null, r.sira)
   }
@@ -290,7 +293,7 @@ async function onizlemeler(d) {
     let k = kayit[o.kimlik]
     const boy = fs.statSync(o.dosya).size
     if (k && k.hata_zaman && Date.now() - Date.parse(k.hata_zaman) < 10 * 60e3) { // başarısız yüklemeyi 10 dk bekle (i); geçerli adres görüntüde kalır
-      if (k.adres && Date.parse(k.bitis) > Date.now()) sonuc[o.kimlik] = { adres: k.adres, bitis: k.bitis }
+      if (k.adres && k.boy === boy && Date.parse(k.bitis) > Date.now()) sonuc[o.kimlik] = { adres: k.adres, bitis: k.bitis } // dosya değiştiyse eski önizleme gösterilmez
       continue
     }
     try {
@@ -332,12 +335,16 @@ export async function isciBaslat({ durdur = () => false } = {}) {
   let hizli = kopruAc('hizli') // takvim + onay
   let uzun = kopruAc('uzun') // ekran eylemleri (üretim, indirme, Meta yükleme uzun sürebilir)
   await Promise.all([hizli.hazir, uzun.hazir])
-  const yenile = ad => { // kilitlenen köprü (zaman aşımı) kapatılıp yeniden açılır (#245 denetimi c)
+  const yenilemeler = { hizli: [], uzun: [] }, bekle = { hizli: 0, uzun: 0 }
+  const yenile = ad => { // kilitlenen ya da çöken köprü kapatılıp yeniden açılır (#245 denetimi c); açılışta çöküyorsa geri çekilir
+    if (Date.now() < bekle[ad]) return
+    yenilemeler[ad] = yenilemeler[ad].filter(t => Date.now() - t < 60e3).concat(Date.now())
+    if (yenilemeler[ad].length > 3) { bekle[ad] = Date.now() + 30e3; yaz('kopru-cokuyor', { ad, not: '60 sn içinde 3 yenileme; 30 sn beklenir' }); return }
     yaz('kopru-yenilendi', { ad })
     if (ad === 'hizli') { hizli.kapat(); hizli = kopruAc('hizli') } else { uzun.kapat(); uzun = kopruAc('uzun') }
   }
   yaz('isci-basladi', { isci: AYAR.isci, surum: SURUM, durum: kaynak })
-  let eylemRun = null
+  let eylemRun = null, sohbetRun = null
   let sohbet = null, eylem = null, takvim = null, sonTakvim = 0, sonOnay = 0, sonNabiz = 0, sonDurum = null, durdu = false
   // DUR okunamazsa: hiç okunmadıysa kapalı say; okunduysa son bilinen değer 10 dk geçerli, sonra kapalı (#245 denetimi k).
   let acik = false, acikOkuma = 0
@@ -356,7 +363,8 @@ export async function isciBaslat({ durdur = () => false } = {}) {
     if (acik) try { // yalnız boş yuvanın türü alınır: alınmış iş başka işin arkasında beklemez (b)
       if (!sohbet) {
         const is = ilk(await rpc('icerik_is_al', { p_isci: AYAR.isci, p_azami: 1, p_tur: 'icerik_sohbet' }))
-        if (is) sohbet = sohbetIsle(is).catch(e => yaz('sohbet-hata', { run: is.run_id, hata: hataMetni(e) })).finally(() => { sohbet = null })
+        if (is) sohbetRun = is.run_id
+        if (is) sohbet = sohbetIsle(is).catch(e => yaz('sohbet-hata', { run: is.run_id, hata: hataMetni(e) })).finally(() => { sohbet = null; sohbetRun = null })
       }
       if (!eylem) {
         const is = ilk(await rpc('icerik_is_al', { p_isci: AYAR.isci, p_azami: 1, p_tur: 'icerik_eylem' }))
@@ -383,6 +391,7 @@ export async function isciBaslat({ durdur = () => false } = {}) {
     await new Promise(c => setTimeout(c, AYAR.aralik))
   }
   await Promise.race([Promise.allSettled([sohbet, eylem, takvim].filter(Boolean)), new Promise(c => setTimeout(c, 20000))])
+  if (sohbet && sohbetRun) { try { await rpc('icerik_is_bitir', { p_run_id: sohbetRun, p_durum: 'failed', p_cikti: {}, p_sebep: 'işçi durduruldu' }) } catch (e) { yaz('kapanis-hata', { hata: hataMetni(e) }) } }
   if (eylem && eylemRun) { // 20 sn'de bitmeyen eylem 30 dk 'calisiyor' kalmaz
     try { await rpc('icerik_is_bitir', { p_run_id: eylemRun, p_durum: 'failed', p_cikti: {}, p_sebep: 'işçi durduruldu; eylem yarım kalmış olabilir, kuyruğa bak' }) } catch (e) { yaz('kapanis-hata', { hata: hataMetni(e) }) }
   }

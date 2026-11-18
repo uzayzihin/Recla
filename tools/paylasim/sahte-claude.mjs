@@ -11,7 +11,11 @@ const al = ad => { const i = argv.indexOf(ad); return i >= 0 ? argv[i + 1] : nul
 const mesaj = al('-p') || ''
 const onceki = al('--resume')
 fs.appendFileSync(process.env.ICERIK_SAHTE_CLAUDE_KAYIT, JSON.stringify({ argv, ortam: Object.keys(process.env).sort(), cwd: process.cwd() }) + '\n')
-if (onceki === 'yok-boyle') { process.stderr.write(`No conversation found with session ID: ${onceki}\n`); process.exit(1) }
+if (onceki === 'yok-boyle') { // gerçek CLI 2.1.325'in biçimi (18 Kas ölçümü): stderr + is_error result satırı, çıkış 1
+  process.stderr.write(`No conversation found with session ID: ${onceki}\n`)
+  process.stdout.write(JSON.stringify({ type: 'result', subtype: 'error_during_execution', is_error: true, num_turns: 0, session_id: onceki }) + '\n')
+  process.exit(1)
+}
 const oturum = onceki || crypto.randomUUID()
 const yaz = o => process.stdout.write(JSON.stringify({ ...o, session_id: oturum }) + '\n')
 yaz({ type: 'system', subtype: 'init', cwd: process.cwd(), mcp_servers: [{ name: 'recla-paylasim', status: 'connected' }] })
