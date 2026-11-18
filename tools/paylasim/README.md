@@ -10,6 +10,7 @@
 | `PAYLASIM_PROTOTIP` | prototip klasörü; sınamanın DZ-4 karşılaştırması `betik/uret.py`'yi okur | o karşılaştırma atlanır |
 | `FFMPEG` | ffmpeg yolu | Mac'teki imageio_ffmpeg ikilisi, o da yoksa PATH'teki `ffmpeg` |
 | `PAYLASIM_TOKEN` | Meta jetonu (sunucuda gizli değerden) | anahtar zinciri (`recla-paylasim-kullanici` · `recla-paylasim-sayfa`) |
+| `PAYLASIM_SAYFA_TOKEN` | Facebook Sayfa anahtarı (Sayfa Reels çağrıları); Meta kurulum hattının ölçümüyle gerekip gerekmediği belirlenecek | Sayfa çağrıları da `PAYLASIM_TOKEN`'ı alır |
 
 **Başsız kip (sunucu).** `PAYLASIM_BASSIZ=1` iken yalnız izin listesindeki araçlar görünür ve çağrılır; listede olmayan (yeni araçlar dahil) kapalıdır. Kapalı: insan onayı isteyen 6 araç (paylas, onayla, paylasim_kipi, saat_kaldir, saati_degistir, uretimi_yeniden_gonder) ve takvimi_isle (takvimi işçinin kendi zamanlayıcısı işler). Başsızda `zorla` yok, üretilen video her hesapta Onay'a düşer, onaysız (otomatik) paylaşan hesabın takvimi (saat, gün, tarzı yeniden açma) açılmaz. Sınama: BASSIZ. İşçi kapsayıcısı taslağı `isci/` altında (Dockerfile, compose.yml, mcp-bassiz.json, .env.ornek); kuyruk döngüsü henüz yok, dağıtılmadı.
 
