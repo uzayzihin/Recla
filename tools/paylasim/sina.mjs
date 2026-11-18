@@ -642,6 +642,16 @@ await sina('K09 · Jeton maskesi: Meta yanıtında yankılanan jeton hata iletis
   return 'birim maske (ham, adres kodlu, JSON kaçışlı) · hata, başarı ve inceleme yankısı maskeli (metin + structuredContent) · durum ve günlük temiz'
 })
 
+await sina('JETON · Sayfa çağrıları PAYLASIM_SAYFA_TOKEN verilirse onu, yoksa PAYLASIM_TOKEN\'ı alır; Instagram çağrıları her zaman PAYLASIM_TOKEN (Meta kurulum hattının 18 Kas uyarısı)', async () => {
+  const { spawnSync } = await import('node:child_process')
+  const kos = env => JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', `import { jetonAl } from ${JSON.stringify(path.join(KOK, 'ortak.mjs'))}; console.log(JSON.stringify([jetonAl('@recla.app', 'kullanici'), jetonAl('@recla.app', 'sayfa')]))`], { env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env }, encoding: 'utf8' }).stdout)
+  const iki = kos({ PAYLASIM_TOKEN: 'kullanici-jetonu', PAYLASIM_SAYFA_TOKEN: 'sayfa-jetonu' })
+  esit(JSON.stringify(iki), JSON.stringify(['kullanici-jetonu', 'sayfa-jetonu']), 'iki jeton')
+  const tek = kos({ PAYLASIM_TOKEN: 'kullanici-jetonu' })
+  esit(JSON.stringify(tek), JSON.stringify(['kullanici-jetonu', 'kullanici-jetonu']), 'tek jeton')
+  return 'iki jetonla: Instagram kullanıcı, Sayfa sayfa · tek jetonla ikisi de aynı'
+})
+
 await sina('BASSIZ · Sunucudaki başsız Claude yalnız izin listesini görür: insan onayı isteyen araçlar ve takvimi_isle kapalı, zorla yok, video her hesapta Onay\'a düşer, otomatik hesabın takvimi açılmaz (K4, 18 Kas; #245 denetimi)', async () => {
   const dz = path.join(KOSU, 'veri-bassiz')
   fs.mkdirSync(dz, { recursive: true })
