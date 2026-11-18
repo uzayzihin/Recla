@@ -681,16 +681,17 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
   const dz = path.join(KOSU, 'veri-sinirsiz')
   const iyi = await sahteVideo({ cikti: path.join(KOSU, 'dis-iyi.mp4'), sure: 6, zemin: '0x302010' })
   const genis = await sahteVideo({ cikti: path.join(KOSU, 'dis-genis.mp4'), sure: 4, en: 1920, boy: 1080 })
-  const dosyalar = { '/iyi.mp4': iyi.dosya || path.join(KOSU, 'dis-iyi.mp4'), '/genis.mp4': genis.dosya || path.join(KOSU, 'dis-genis.mp4') }
+  const dosyalar = { '/iyi.mp4': path.join(KOSU, 'dis-iyi.mp4'), '/iyi2.mp4': path.join(KOSU, 'dis-iyi.mp4'), '/genis.mp4': path.join(KOSU, 'dis-genis.mp4') }
   const sunucu = http.createServer((q, r) => {
     if (q.url === '/sayfa') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<html></html>') }
+    if (q.url === '/askida') { r.writeHead(200, { 'content-type': 'video/mp4' }); return r.write('x') } // hiç bitmez
     const d = dosyalar[q.url]
     if (!d) { r.writeHead(404); return r.end() }
     r.writeHead(200, { 'content-type': 'video/mp4', 'content-length': fs.statSync(d).size }); fs.createReadStream(d).pipe(r)
   })
   await new Promise(c => sunucu.listen(0, '127.0.0.1', c))
   const kok = `http://127.0.0.1:${sunucu.address().port}`
-  const s = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte', HIGGSFIELD_CDN: 'cdn.ornek.test' })
+  const s = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte', HIGGSFIELD_CDN: 'cdn.ornek.test', DIS_INDIRME_SURE: '1500' })
   try {
     await s.ac()
     const t = await s.arac('video_uret', { hesap: '@recla.app', tarz: 'Neon gece', yol: 'sinirsiz', altyazi: 'Gece mesaisi #recla' })
@@ -701,31 +702,40 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
     const q0 = await s.arac('onay_kuyrugu', {})
     dogru(q0.veri.uretimde.some(x => x.kimlik === t.veri.kimlik && x.tarif), 'satır üretimde görünmüyor')
     const al = g => s.arac('disaridan_al', { kuyruk_kimligi: t.veri.kimlik, uretim_kimligi: 'hf-is-1', ...g })
-    for (const [g, kod] of [[{ url: 'https://baska.ornek.com/v.mp4' }, 'GIRDI'], [{ url: 'http://cdn.ornek.test/v.mp4' }, 'GIRDI'], [{ url: `${kok}/sayfa` }, 'INDIRME'], [{ url: `${kok}/yok.mp4` }, 'INDIRME'], [{ url: `${kok}/genis.mp4` }, 'VIDEO']]) {
+    for (const [g, kod] of [[{ url: 'https://baska.ornek.com/v.mp4' }, 'GIRDI'], [{ url: 'http://cdn.ornek.test/v.mp4' }, 'GIRDI'], [{ url: `${kok}/sayfa` }, 'INDIRME'], [{ url: `${kok}/yok.mp4` }, 'INDIRME'], [{ url: `${kok}/genis.mp4` }, 'VIDEO'], [{ url: `${kok}/askida` }, 'INDIRME']]) {
       const r = await al(g)
       dogru(r.hata && r.veri.hata === kod, `${g.url} → ${r.metin}`)
     }
     esit(ogeBul(dz, t.veri.kimlik).durum, 'sinirsiz_bekliyor', 'reddedilen alımdan sonra satır')
+    const rv = await s.arac('revize_iste', { kuyruk_kimligi: t.veri.kimlik, ne_degissin: 'daha hızlı' })
+    dogru(rv.hata && rv.veri.hata === 'DURUM' && ogeBul(dz, t.veri.kimlik).durum === 'sinirsiz_bekliyor', `videosuz satıra revize: ${rv.metin}`)
+    const oy = await s.arac('onayla', { kuyruk_kimligi: t.veri.kimlik })
+    dogru(oy.hata && oy.veri.hata === 'DURUM', `videosuz satır onaylandı: ${oy.metin}`)
+    const say0 = durumDosyasi(dz).kuyruk.length
+    const yk = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Neon gece', url: `${kok}/yok.mp4`, uretim_kimligi: 'hf-is-3' })
+    dogru(yk.hata && yk.veri.hata === 'INDIRME' && durumDosyasi(dz).kuyruk.length === say0, `başarısız satırsız alım satır bıraktı: ${yk.metin}`)
     const a = await al({ url: `${kok}/iyi.mp4` })
     dogru(!a.hata && a.veri.durum === 'onay_bekliyor' && a.veri.cozunurluk === '1080x1920', `alım: ${a.metin}`)
     const o = ogeBul(dz, t.veri.kimlik)
     dogru(fs.existsSync(o.dosya) && o.dis_uretim.kimlik === 'hf-is-1' && o.uretim.onay_iste === true && o.kredi.son == null, `kayıt: ${JSON.stringify(o.dis_uretim)}`)
     const y = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Neon gece', url: `${kok}/iyi.mp4`, uretim_kimligi: 'hf-is-1' })
     dogru(y.hata && y.veri.hata === 'YINELENME', `aynı iş: ${y.metin}`)
+    const y2 = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Neon gece', url: `${kok}/iyi.mp4`, uretim_kimligi: 'hf-is-1b' })
+    dogru(y2.hata && y2.veri.hata === 'YINELENME' && durumDosyasi(dz).kuyruk.length === say0, `aynı adres başka kimlikle: ${y2.metin}`)
     const p = await s.arac('paylas', { kuyruk_kimligi: t.veri.kimlik })
     dogru(p.hata, 'onaysız dışarıdan video paylaşıldı')
     const on = await s.arac('onayla', { kuyruk_kimligi: t.veri.kimlik })
     dogru(!on.hata, `onay: ${on.metin}`)
     const pp = await s.arac('paylas', { kuyruk_kimligi: t.veri.kimlik })
     dogru(!pp.hata && pp.veri.durum === 'paylasildi', `paylaşım: ${pp.metin}`)
-    const n = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Kunduz günlüğü', url: `${kok}/iyi.mp4`, uretim_kimligi: 'hf-is-2' })
+    const n = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Kunduz günlüğü', url: `${kok}/iyi2.mp4`, uretim_kimligi: 'hf-is-2' })
     dogru(!n.hata && n.veri.durum === 'onay_bekliyor', `satırsız alım: ${n.metin}`)
     const g = await s.arac('video_uret', { hesap: '@recla.app', tarz: 'Neon gece', yol: 'sinirsiz', saat: '2030-01-08T03:00:00+03:00', yerler: ['facebook'] })
     dogru(!g.hata, g.metin)
     const ti = await s.arac('takvimi_isle', { simdi: '2030-01-08T03:05:00+03:00' })
     dogru(ti.veri.olaylar.some(x => x.kimlik === g.veri.kimlik && x.olay === 'atlandi' && /sınırsız/.test(x.neden)), `gelmeyen satır atlanmadı: ${JSON.stringify(ti.veri.olaylar)}`)
-    return 'tarif (seedance_2_5 · 9:16 · 1080p · omni_reference · kunduz), köprü üretmedi, kredi yok · izinsiz adres, http, html, 404 ve 16:9 reddedildi, satır bekliyor kaldı · alım 1080x1920 → onay_bekliyor · aynı iş YINELENME · onaysız paylaşılmadı, onaylanınca paylaşıldı · satırsız alım · gelmeyen satır saatinde atlandı'
-  } finally { s.kapat(); await s.cikis; sunucu.close() }
+    return 'tarif (seedance_2_5 · 9:16 · 1080p · omni_reference · kunduz), köprü üretmedi, kredi yok · izinsiz adres, http, html, 404, 16:9 ve takılan indirme (zaman aşımı) reddedildi, satır bekliyor kaldı · videosuz satıra revize ve onay yok · başarısız satırsız alım satır bırakmadı · aynı adres başka kimlikle YINELENME · alım 1080x1920 → onay_bekliyor · aynı iş YINELENME · onaysız paylaşılmadı, onaylanınca paylaşıldı · satırsız alım · gelmeyen satır saatinde atlandı'
+  } finally { s.kapat(); await s.cikis; sunucu.closeAllConnections(); sunucu.close() }
 })
 
 await sina('K08 · K9-D1 · simdi (sahte saat) yalnız sınama ortamında, taslak hiç şemada yok: üretimde ikisi de reddedilir, üretim olmaz', async () => {

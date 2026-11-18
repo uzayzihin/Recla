@@ -12,6 +12,7 @@
 // Eşzamanlılık (denetim K02): durum dosyası süreçler arası kilitle ve yazım sayacıyla yazılır (ortak.mjs). Uzun işler (üretim, kesinleştirme,
 // Meta yükleme ve kaldırma) üç adımdır: (1) kilitle, oku, öğeye sahiplik işareti yaz; (2) kilit dışında dış işi yap; (3) yeniden kilitle,
 // yeniden oku, yalnız o öğeyi güncelle. Başka süreçte verilen ret, uzun işin sonunda ezilmez.
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import readline from 'node:readline'
@@ -387,15 +388,21 @@ const DIS_BOYUT = 300 * 1024 * 1024
 function disAdresDenetle(url) {
   let u
   try { u = new URL(String(url)) } catch { throw new KopruHatasi('GIRDI', `Adres okunamadı: ${url}`) }
-  const izinli = (process.env.HIGGSFIELD_CDN || 'd8j0ntlcm91z4.cloudfront.net,.higgsfield.ai').split(',').map(x => x.trim()).filter(Boolean)
+  const izinli = (process.env.HIGGSFIELD_CDN || 'd8j0ntlcm91z4.cloudfront.net').split(',').map(x => x.trim()).filter(Boolean)
   const yerel = SINAMA() && ['127.0.0.1', 'localhost'].includes(u.hostname) // yalnız sınamada yerel sahte sunucu
   if (!yerel && u.protocol !== 'https:') throw new KopruHatasi('GIRDI', 'Yalnız https adresi alınır.')
   if (!yerel && !izinli.some(h => (h.startsWith('.') ? u.hostname.endsWith(h) : u.hostname === h))) throw new KopruHatasi('GIRDI', `${u.hostname} Higgsfield adresi değil (izinli: ${izinli.join(', ')}; HIGGSFIELD_CDN ile genişler).`)
   return u
 }
+const DIS_SURE = () => +(process.env.DIS_INDIRME_SURE || 10 * 60000) // takılan indirme sunucuyu bekletmez (#245 denetimi C)
+const indirmeHatasi = e => (e instanceof KopruHatasi ? e : new KopruHatasi('INDIRME', `Video indirilemedi (${e && e.name === 'TimeoutError' ? 'zaman aşımı' : e && e.message}).`))
+const adresOzu = u => crypto.createHash('sha256').update(u.origin + u.pathname).digest('hex').slice(0, 32) // aynı video başka kimlikle de alınmaz (D)
+function reddedileneTasi(dosya) { // silinmez, taşınır
+  try { if (dosya && fs.existsSync(dosya)) { const k = path.join(path.dirname(dosya), 'reddedilen'); fs.mkdirSync(k, { recursive: true }); fs.renameSync(dosya, path.join(k, path.basename(dosya))) } } catch {}
+}
 async function disIndir(u, hedef) {
   let r
-  try { r = await fetch(u, { redirect: 'error' }) } catch (e) { throw new KopruHatasi('INDIRME', `Video indirilemedi (${e.message}).`) }
+  try { r = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(DIS_SURE()) }) } catch (e) { throw indirmeHatasi(e) }
   if (!r.ok) throw new KopruHatasi('INDIRME', `Video indirilemedi (HTTP ${r.status}).`)
   const tur = r.headers.get('content-type') || ''
   if (tur && !/^(video\/|application\/octet-stream|binary\/octet-stream)/.test(tur)) throw new KopruHatasi('INDIRME', `Adres video vermiyor (${tur}).`)
@@ -411,7 +418,7 @@ async function disIndir(u, hedef) {
       if (!yaz.write(parca)) await new Promise(c => yaz.once('drain', c))
     }
     await new Promise((c, red) => yaz.end(e => (e ? red(e) : c())))
-  } catch (e) { yaz.destroy(); fs.rmSync(gecici, { force: true }); throw e }
+  } catch (e) { yaz.destroy(); fs.rmSync(gecici, { force: true }); throw indirmeHatasi(e) } // yarım inen geçici dosya
   fs.renameSync(gecici, hedef)
   return n
 }
@@ -764,6 +771,7 @@ function kuyrukSatiri(o) {
 // Not videonun durumundan kurulur (denetim K3-D3): onay isteyen video saatine kadar onaylanmazsa atlanır.
 const ONAY_BEKLER = ['onay_bekliyor', 'revize', 'bicim_degisti']
 function tekNotu(o, h) {
+  if (o.durum === 'sinirsiz_bekliyor') return "tek sefer · sınırsız üretim bekliyor (Cowork ya da sohbet) · gelince Onay'a düşer; saatine kadar gelmezse atlanır"
   if (ONAY_BEKLER.includes(o.durum)) return "tek sefer · onay bekliyor · onaylamazsan paylaşılmaz, saatinde atlanır"
   if (['uretiliyor', 'uretim_belirsiz', 'uretim_hatasi'].includes(o.durum)) return (o.uretim && o.uretim.onay_iste) || (h && h.onay_iste) ? "tek sefer · üretimde · hazır olunca Onay'a düşer; onaylamazsan paylaşılmaz, saatinde atlanır" : 'tek sefer · üretimde · saatinde onaysız paylaşılır'
   if (['onaylandi', 'kesinlesiyor'].includes(o.durum)) return 'tek sefer · onaylandı · saatinde paylaşılır'
@@ -943,41 +951,58 @@ const IS = {
     const u = disAdresDenetle(url)
     const isId = String(uretim_kimligi || '').trim()
     if (!isId) throw new KopruHatasi('GIRDI', 'uretim_kimligi (Higgsfield iş kimliği) gerekir.')
-    const ayni = d => d.kuyruk.find(o => o.dis_uretim && o.dis_uretim.kimlik === isId)
+    const oz = adresOzu(u)
+    const ayni = d => d.kuyruk.find(o => o.dis_uretim && (o.dis_uretim.kimlik === isId || o.dis_uretim.adres_ozu === oz))
     const once = ayni(durumOku())
-    if (once) throw new KopruHatasi('YINELENME', `Bu Higgsfield işi zaten kuyrukta (${once.kimlik}); ikinci kez alınmadı.`, { kuyruk_kimligi: once.kimlik })
-    let kim = kuyruk_kimligi
-    if (kim) {
-      const o = ogeAl(durumOku(), kim)
+    if (once) throw new KopruHatasi('YINELENME', `Bu Higgsfield videosu zaten kuyrukta (${once.kimlik}); ikinci kez alınmadı.`, { kuyruk_kimligi: once.kimlik })
+    const d0 = durumOku()
+    let yer
+    if (kuyruk_kimligi) {
+      const o = ogeAl(d0, kuyruk_kimligi)
       if (o.durum !== 'sinirsiz_bekliyor') throw new KopruHatasi('DURUM', `Bu satır sınırsız üretim beklemiyor (durum: ${o.durum}).`)
-    } else {
+      yer = o.yerler
+    } else { // satır, video inip ölçülmeden açılmaz (başarısız alım yetim satır bırakmaz; #245 denetimi E)
       if (!hesap || !tarz) throw new KopruHatasi('GIRDI', 'kuyruk_kimligi verilmezse hesap ve tarz gerekir.')
-      kim = sinirsizAc({ hesap, tarz, altyazi, yerler, saat, kaynak: 'disaridan' }).kimlik
+      const h = d0.hesaplar[hesap]
+      if (!h) throw new KopruHatasi('GIRDI', `${hesap} hesabı yok.`)
+      if (!(d0.tarzlar[hesap] || []).some(t => t.ad === tarz)) throw new KopruHatasi('GIRDI', `${hesap} hesabında "${tarz}" tarzı yok.`)
+      yer = yerler && yerler.length ? yerler : h.platformlar
     }
-    const hedef = path.join(VERI(), 'uretim', `${kim}-disaridan.mp4`)
+    const ayr = kuyruk_kimligi ? { kuyruk_kimligi, kuyruk_durumu: 'sinirsiz_bekliyor' } : {}
+    let dosya = path.join(VERI(), 'uretim', `disaridan-${kimlik('al')}.mp4`)
     let b, boyut
     try {
-      boyut = await disIndir(u, hedef)
-      b = await bilgi(hedef)
-    } catch (e) { throw new KopruHatasi(e.kod || 'INDIRME', e.message, { kuyruk_kimligi: kim, kuyruk_durumu: 'sinirsiz_bekliyor' }) }
-    const yer = ogeAl(durumOku(), kim).yerler
+      boyut = await disIndir(u, dosya)
+      b = await bilgi(dosya)
+    } catch (e) { reddedileneTasi(dosya); throw new KopruHatasi(e.kod || 'INDIRME', e.message, ayr) }
     const uy = reelsUygun(b, { platformlar: yer })
-    if (!uy.uygun) throw new KopruHatasi('VIDEO', `Video Reels'e uygun değil: ${uy.sorunlar.join('; ')}. Satır bekliyor; uygun videoyla yeniden al.`, { kuyruk_kimligi: kim, kuyruk_durumu: 'sinirsiz_bekliyor' })
-    const o = durumIslem(d => {
-      const x = ogeAl(d, kim)
-      if (x.durum !== 'sinirsiz_bekliyor') throw new KopruHatasi('DURUM', `Bu arada satır ${x.durum} oldu; video bağlanmadı.`, { kuyruk_kimligi: kim, kuyruk_durumu: x.durum })
-      const baska = ayni(d)
-      if (baska) throw new KopruHatasi('YINELENME', `Bu Higgsfield işi bu arada kuyruğa alındı (${baska.kimlik}).`, { kuyruk_kimligi: baska.kimlik })
-      Object.assign(x, { dosya: hedef, cozunurluk: `${b.en}x${b.boy}`, sure: b.sure, model: model || 'higgsfield (dışarıda)' })
-      if (kuyruk_kimligi && altyazi != null) x.altyazi = altyazi
-      x.dis_uretim = { kimlik: isId, adres: u.hostname, alinma: simdiIso(), boyut }
-      x.kredi = { taslak: null, son: null, toplam: null, not: 'Dışarıda üretildi; köprü kredi harcamadı (sınırsız mı krediyle mi, Higgsfield hesabında görülür).' }
-      x.uretim = { ...x.uretim, bitis: simdiIso() }
-      x.durum = x.saat_kaldirildi && x.saat ? 'saat_kaldirildi' : 'onay_bekliyor'
-      return kopya(x)
-    })
-    gunluk('disaridan_al', { kimlik: kim, is: isId, boyut })
-    return { kimlik: kim, durum: o.durum, cozunurluk: o.cozunurluk, sure: o.sure, yerler: o.yerler, saat: o.saat, not: 'Onay\'da: her hesapta onay ister (kip otomatik olsa da).' }
+    if (!uy.uygun) { reddedileneTasi(dosya); throw new KopruHatasi('VIDEO', `Video Reels'e uygun değil: ${uy.sorunlar.join('; ')}.${kuyruk_kimligi ? ' Satır bekliyor; uygun videoyla yeniden al.' : ''}`, ayr) }
+    let kim = kuyruk_kimligi
+    try {
+      if (!kim) kim = sinirsizAc({ hesap, tarz, altyazi, yerler, saat, kaynak: 'disaridan' }).kimlik
+      const hedef = path.join(VERI(), 'uretim', `${kim}-disaridan.mp4`)
+      fs.renameSync(dosya, hedef)
+      dosya = hedef
+      const o = durumIslem(d => {
+        const x = ogeAl(d, kim)
+        if (x.durum !== 'sinirsiz_bekliyor') throw new KopruHatasi('DURUM', `Bu arada satır ${x.durum} oldu; video bağlanmadı.`, { kuyruk_kimligi: kim, kuyruk_durumu: x.durum })
+        const baska = ayni(d)
+        if (baska) throw new KopruHatasi('YINELENME', `Bu Higgsfield videosu bu arada kuyruğa alındı (${baska.kimlik}).`, { kuyruk_kimligi: baska.kimlik })
+        Object.assign(x, { dosya: hedef, cozunurluk: `${b.en}x${b.boy}`, sure: b.sure, model: model || 'higgsfield (dışarıda)' })
+        if (kuyruk_kimligi && altyazi != null) x.altyazi = altyazi
+        x.dis_uretim = { kimlik: isId, adres: u.hostname, adres_ozu: oz, alinma: simdiIso(), boyut }
+        x.kredi = { taslak: null, son: null, toplam: null, not: 'Dışarıda üretildi; köprü kredi harcamadı (sınırsız mı krediyle mi, Higgsfield hesabında görülür).' }
+        x.uretim = { ...x.uretim, bitis: simdiIso() }
+        x.durum = x.saat_kaldirildi && x.saat ? 'saat_kaldirildi' : 'onay_bekliyor'
+        return kopya(x)
+      })
+      gunluk('disaridan_al', { kimlik: kim, is: isId, boyut })
+      return { kimlik: kim, durum: o.durum, cozunurluk: o.cozunurluk, sure: o.sure, yerler: o.yerler, saat: o.saat, not: 'Onay\'da: her hesapta onay ister (kip otomatik olsa da).' }
+    } catch (e) {
+      reddedileneTasi(dosya)
+      if (!kuyruk_kimligi && kim) { try { await durumuDegistir(kim, 'reddedildi', { neden: `dışarıdan alım tamamlanmadı: ${e.message}` }, { yalniz: ['sinirsiz_bekliyor'] }) } catch {} }
+      throw e
+    }
   },
   async uretimi_yeniden_gonder({ kuyruk_kimligi }) { return uretimiYenidenBaslat(kuyruk_kimligi, { insan: true }) },
   async onay_kuyrugu({ hesap } = {}) {
@@ -997,6 +1022,7 @@ const IS = {
       yetimTemizle(o)
       if (o.durum === 'kesinlesiyor') throw new KopruHatasi('DURUM', 'Bu video şu an kesinleşiyor (başka bir işlem); bitince sonucu kuyrukta görünür.')
       if (!['onay_bekliyor', 'revize', 'bicim_degisti', 'saat_kaldirildi'].includes(o.durum)) throw new KopruHatasi('DURUM', `Bu video onay beklemiyor (durum: ${o.durum}).`)
+      if (!o.dosya) throw new KopruHatasi('DURUM', 'Videosu olmayan satır onaylanamaz.')
       if (o.durum === 'saat_kaldirildi') { // saati takvimden kalkan video saatsiz onaylanır: takvim paylaşmaz, yalnız paylas ile elle (B-D6)
         o.saat_kaldirildi = { ...o.saat_kaldirildi, onceki_saat: o.saat }
         o.saat = null
@@ -1156,6 +1182,7 @@ const IS = {
     return { kimlik: o.kimlik, durum: o.durum, facebook_kaldirildi: o.facebook_kaldirildi || null, yayinda: o.yayinda || [], not: not.join(' ') }
   },
   async revize_iste({ kuyruk_kimligi, ne_degissin }) {
+    if (ogeAl(durumOku(), kuyruk_kimligi).durum === 'sinirsiz_bekliyor') throw new KopruHatasi('DURUM', 'Sınırsız satırın henüz videosu yok: revize edilemez. Tarifi değiştirmek için reddet ve video_uret yol sinirsiz ile yeniden aç.')
     const o = await durumuDegistir(kuyruk_kimligi, 'revize', { revize: ne_degissin })
     return { kimlik: o.kimlik, durum: o.durum, facebook_kaldirildi: o.facebook_kaldirildi || null, yayinda: o.yayinda || [], sonraki: 'video_uret ile aynı tarzda, bu notla yeni sürüm üret' }
   },
