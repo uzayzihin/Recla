@@ -190,6 +190,17 @@ await sina('Uzun sohbet sürerken eylem kendi yuvasında hemen koşar (alınmı�
   return `eylem ${Date.now() - bas} ms'de bitti, sohbet sürerken`
 })
 
+await sina('Köprü kendiliğinden çökerse (bellek gibi) işçi yeniden açar; sonraki eylem koşar', async () => {
+  const { execFileSync } = await import('node:child_process')
+  const pidler = execFileSync('pgrep', ['-P', String(isci.pid), '-f', 'mcp-sunucu.mjs']).toString().trim().split('\n').filter(Boolean)
+  dogru(pidler.length >= 2, `köprü süreçleri: ${pidler}`)
+  for (const p of pidler) process.kill(+p, 'SIGKILL')
+  await bekle(() => (gunluk.match(/kopru-yenilendi/g) || []).length >= 2, 10000, 'yenileme')
+  const e = await eylem('tarz_duraklat', { hesap: '@recla.app', tarz: 'Sınama tarzı', duraklat: true })
+  dogru(e.durum === 'passed', `eylem: ${e.durum} ${e.sebep}`)
+  return `${pidler.length} köprü öldürüldü · ikisi de yenilendi · eylem koştu`
+})
+
 await sina('DUR: motor durdurulunca iş alınmaz; açılınca sürer', async () => {
   sb.s.acik = false
   await new Promise(r => setTimeout(r, 300))
