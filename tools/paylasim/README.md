@@ -1,4 +1,4 @@
-# Recla Paylaşım · köprüler (18 Kas 2026 · sürüm 0.4.3 · prototip 3.2 ile eşleşti, denetim 0.4 onarımı, şefin K8 ve K9 kararları, bağımsız son denetimin DZ-1 … DZ-10 onarımı)
+# Recla Paylaşım · köprüler (18 Kas 2026 · sürüm 0.5.0: başsız kip ve sınırsız yol · 0.4.3: prototip 3.2 ile eşleşti, denetim 0.4 onarımı, şefin K8 ve K9 kararları, bağımsız son denetimin DZ-1 … DZ-10 onarımı)
 
 İş kaydı: uzayzihin/recla-bilinc#262. Yalnız iç kullanım, yerel. Bağımlılık yok (Node 24 yerleşikleri + bu Mac'teki imageio_ffmpeg ikilisi).
 
@@ -11,13 +11,21 @@
 | `FFMPEG` | ffmpeg yolu | Mac'teki imageio_ffmpeg ikilisi, o da yoksa PATH'teki `ffmpeg` |
 | `PAYLASIM_TOKEN` | Meta jetonu (sunucuda gizli değerden) | anahtar zinciri (`recla-paylasim-kullanici` · `recla-paylasim-sayfa`) |
 
-**Başsız kip (sunucu).** `PAYLASIM_BASSIZ=1` iken insan onayı isteyen 6 araç (paylas, onayla, paylasim_kipi, saat_kaldir, saati_degistir, uretimi_yeniden_gonder) listede görünmez, çağrılırsa `BASSIZ` döner (sınama: BASSIZ). Sunucudaki `claude -p` bu kiple açılır. İşçi kapsayıcısı taslağı `isci/` altında (Dockerfile, compose.yml, mcp-bassiz.json, .env.ornek); kuyruk döngüsü henüz yok, dağıtılmadı.
+**Başsız kip (sunucu).** `PAYLASIM_BASSIZ=1` iken yalnız izin listesindeki araçlar görünür ve çağrılır; listede olmayan (yeni araçlar dahil) kapalıdır. Kapalı: insan onayı isteyen 6 araç (paylas, onayla, paylasim_kipi, saat_kaldir, saati_degistir, uretimi_yeniden_gonder) ve takvimi_isle (takvimi işçinin kendi zamanlayıcısı işler). Başsızda `zorla` yok, üretilen video her hesapta Onay'a düşer, onaysız (otomatik) paylaşan hesabın takvimi (saat, gün, tarzı yeniden açma) açılmaz. Sınama: BASSIZ. İşçi kapsayıcısı taslağı `isci/` altında (Dockerfile, compose.yml, mcp-bassiz.json, .env.ornek); kuyruk döngüsü henüz yok, dağıtılmadı.
+
+**Sınırsız yol (Higgsfield sınırsız paketi).** The Reader, 18 Kas: «higsfield in sınırsız paketinide aldık biz ama cowork yada duz chatten kullanabilirsin o şekilde yapıyo kur yani gerektiğinde sınırsızıda kullanabilelim». Ölçüm (18 Kas): bu Claude Code oturumundaki Higgsfield bağlayıcısında üretim aracı yok (7 okuma aracı); katalogda `supports_unlim: true` yalnız `seedance_2_5` ve `seedance_2_0`'da; yardım merkezi (2026-10-24) sınırsızın el ile kullanım için olduğunu yazıyor. Bu yüzden:
+1. `video_uret` `yol: "sinirsiz"` → köprü üretmez, kredi düşmez; kuyrukta `sinirsiz_bekliyor` satırı ve tarif (model, 9:16, 1080p, süre, kunduz görseli, istem) döner.
+2. Cowork ya da Claude sohbetinde Higgsfield bağlayıcısıyla tarife göre üretilir.
+3. `disaridan_al` (url + Higgsfield iş kimliği; `show_generations` ikisini de verir) videoyu indirir, Reels uygunluğunu ölçer, satırı Onay'a koyar. Satır açmadan da (hesap + tarz) alınır. Aynı iş iki kez alınmaz; adres yalnız Higgsfield CDN'i (`HIGGSFIELD_CDN`).
+Takvim bu yolu kendiliğinden seçmez; saatine kadar gelmeyen satır atlanır. Sınama: SINIRSIZ.
+
+**Claude Desktop'a bağlı (18 Kas).** `~/Library/Application Support/Claude/claude_desktop_config.json` → `mcpServers.recla-paylasim`: bu klasördeki `mcp-sunucu.mjs`, `PAYLASIM_VERI` = prototipin `kopru/veri` klasörü (Meta kurulum hattının kimlikleri orada), `HIGGSFIELD_KIP=cli` (CLI kurulu değilken kredi yolu açık hata verir, sahte video üretmez). Önceki dosya `claude_desktop_config.json.onceki-20261118-114457`. Desktop yeniden açılınca sohbette görünür; Cowork'te görünüp görünmediği ölçülmedi.
 
 Gerçek hesap kimlikleri (ig_kimlik, sayfa_kimlik) koda yazılmaz; yalnız `durum.json`'da durur. Koddaki `17841400000000001` biçimli kimlikler sınama tohumudur.
 
 | Dosya | Ne yapar |
 |---|---|
-| `mcp-sunucu.mjs` | Claude'un kullandığı yerel MCP sunucusu (stdio). 29 araç: hesaplar, tarzlar (duraklatma), takvim (saat ekleme ve kaldırma, günler, tek seferlik liste ve Instagram kuralı, sohbetten takvim saatinin videosu `takvim_saati`), inceleme, kare çıkarma, üretim (doğrudan 1080p; taslak seçeneği şemada yok), paylaşım kipi (kapatırken bekleyenler ve üretimdekiler için seçim), üretimi yeniden gönderme (insan onaylı), onay kuyruğu, onayı ya da reddi geri alma, açıklama ve saat değiştirme, ret ve revize (Meta'daki zamanlamayı kaldırır ya da taşır), paylaşım, iç görü analizi, takvimi işleme, bulucu. |
+| `mcp-sunucu.mjs` | Claude'un kullandığı yerel MCP sunucusu (stdio). 30 araç: hesaplar, tarzlar (duraklatma), takvim (saat ekleme ve kaldırma, günler, tek seferlik liste ve Instagram kuralı, sohbetten takvim saatinin videosu `takvim_saati`), inceleme, kare çıkarma, üretim (doğrudan 1080p; taslak seçeneği şemada yok), paylaşım kipi (kapatırken bekleyenler ve üretimdekiler için seçim), üretimi yeniden gönderme (insan onaylı), onay kuyruğu, onayı ya da reddi geri alma, açıklama ve saat değiştirme, ret ve revize (Meta'daki zamanlamayı kaldırır ya da taşır), paylaşım, iç görü analizi, takvimi işleme, bulucu. |
 | `meta.mjs` | Meta köprüsü: Instagram Reels (yerel dosya, resumable; deneme Reels, kapak anı), Facebook Sayfa Reels (hemen ya da Meta'da zamanlı; zamanlanmış videoyu kaldırma), yayın sınırı, kendi medyanın iç görüleri, Business Discovery incelemesi ve hit puanı. Graph v27.0. |
 | `higgsfield.mjs` | Higgsfield köprüsü: `sahte` kip (kredi harcamaz) ve `cli` kip (resmî CLI, abonelik kredisi). Taslak (480p) → kesinleştirme (1080p) ya da doğrudan 1080p; kredi tavanı, yarım iş sürdürme, belirsiz gönderimde mutabakat, biçim değişikliği algılama. |
 | `video.mjs` | Sahte video üretimi, video bilgisi, Reels uygunluğu (platform başına piksel ve kare hızı), Claude için kare çıkarma. |

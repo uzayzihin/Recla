@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
+import http from 'node:http'
 import { KAYNAK, KOK, PROTOTIP, TOHUM, durumIslem, durumOku, durumYaz, gizliEkle, gunluk, maskele, ortanca } from './ortak.mjs'
 import { sahteIcgoru, sahteMeta } from './sahte-meta.mjs'
 import { TAVAN_VARSAYILAN, higgsfield } from './higgsfield.mjs'
@@ -94,6 +95,7 @@ function mcpBaslat(env) {
 }
 const bekleKosul = async (fn, ms = 5000, aralik = 10) => { const son = Date.now() + ms; while (Date.now() < son) { if (await fn()) return true; await new Promise(r => setTimeout(r, aralik)) } return false }
 const durumDosyasi = dz => JSON.parse(fs.readFileSync(path.join(dz, 'durum.json'), 'utf8'))
+const ogeBul = (dz, kim) => durumDosyasi(dz).kuyruk.find(o => o.kimlik === kim)
 
 const MEDYA = await sahteVideo({ cikti: path.join(KOSU, 'kaynak-medya.mp4'), sure: 6, zemin: '0x203040' })
 const meta = sahteMeta({ beklenenToken: TOKEN, medyaDosyasi: MEDYA })
@@ -640,26 +642,90 @@ await sina('K09 · Jeton maskesi: Meta yanıtında yankılanan jeton hata iletis
   return 'birim maske (ham, adres kodlu, JSON kaçışlı) · hata, başarı ve inceleme yankısı maskeli (metin + structuredContent) · durum ve günlük temiz'
 })
 
-await sina('BASSIZ · Sunucudaki başsız Claude insan onayı isteyen araçları görmez ve çağıramaz (K4, 18 Kas)', async () => {
-  const s = mcpBaslat({ ...ORTAM, PAYLASIM_BASSIZ: '1', PAYLASIM_VERI: path.join(KOSU, 'veri-bassiz'), HIGGSFIELD_KIP: 'sahte' })
+await sina('BASSIZ · Sunucudaki başsız Claude yalnız izin listesini görür: insan onayı isteyen araçlar ve takvimi_isle kapalı, zorla yok, video her hesapta Onay\'a düşer, otomatik hesabın takvimi açılmaz (K4, 18 Kas; #245 denetimi)', async () => {
+  const dz = path.join(KOSU, 'veri-bassiz')
+  fs.mkdirSync(dz, { recursive: true })
+  const tohum = JSON.parse(JSON.stringify(TOHUM)); tohum.hesaplar['@pcssoft'].onay_iste = false // otomatik kipte bir hesap
+  fs.writeFileSync(path.join(dz, 'durum.json'), JSON.stringify(tohum))
+  const yayinSay = () => meta.kayit.filter(x => x.yol.endsWith('/media_publish') || (x.yol.endsWith('/video_reels') && x.form.upload_phase === 'finish')).length
+  const yayinOnce = yayinSay()
+  const s = mcpBaslat({ ...ORTAM, PAYLASIM_BASSIZ: '1', PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte' })
   try {
     await s.ac()
     const adlar = (await s.istek('tools/list', {})).result.tools.map(t => t.name)
-    const kapali = araclar.filter(t => t._meta && t._meta['anthropic/requiresUserInteraction']).map(t => t.name)
-    for (const ad of ['paylas', 'onayla', 'paylasim_kipi']) dogru(kapali.includes(ad), `${ad} onaylı araç değil`)
-    for (const ad of kapali) dogru(!adlar.includes(ad), `başsız listede ${ad} var`)
-    dogru(adlar.includes('video_uret') && adlar.includes('onay_kuyrugu'), 'başsız listede okuma/üretim araçları yok')
-    const u = await s.arac('video_uret', { hesap: '@recla.app', tarz: 'Neon gece' })
-    dogru(!u.hata, u.metin)
-    for (const ad of kapali) {
-      const r = await s.arac(ad, { kuyruk_kimligi: u.veri.kuyruk_kimligi, hesap: '@recla.app', onay_iste: false })
+    const kapali = araclar.map(t => t.name).filter(a => !adlar.includes(a))
+    for (const ad of ['paylas', 'onayla', 'paylasim_kipi', 'saat_kaldir', 'saati_degistir', 'uretimi_yeniden_gonder', 'takvimi_isle']) dogru(kapali.includes(ad), `başsız listede ${ad} var`)
+    for (const t of araclar.filter(t => t._meta)) dogru(kapali.includes(t.name), `onaylı ${t.name} başsızda açık`)
+    dogru(adlar.includes('video_uret') && adlar.includes('disaridan_al') && adlar.includes('onay_kuyrugu'), 'başsız listede üretim ve okuma araçları yok')
+    for (const ad of [...kapali, 'yeni_bir_arac']) { // listede olmayan ad da kapalı (izin listesi varsayılan kapalı)
+      const r = await s.arac(ad, { kuyruk_kimligi: 'yok', hesap: '@recla.app', onay_iste: false })
       dogru(r.hata && r.veri.hata === 'BASSIZ', `${ad}: ${r.metin}`)
     }
-    const q = await s.arac('onay_kuyrugu', {})
-    esit(JSON.stringify(q.veri).includes('"paylasildi"'), false, 'başsız kipte paylaşım oldu')
-    esit(meta.kayit.filter(x => x.yol.endsWith('/media_publish') && JSON.stringify(x).includes(u.veri.kuyruk_kimligi)).length, 0, 'Meta yayın çağrısı')
-    return `${kapali.length} onaylı araç listede yok ve çağrıda BASSIZ: ${kapali.join(', ')} · video_uret Onay'a düştü`
+    const z = await s.arac('video_uret', { hesap: '@recla.app', tarz: 'Neon gece', saat: '2030-01-07T12:00:00+03:00', zorla: true })
+    dogru(z.hata && z.veri.hata === 'BASSIZ' && /zorla/.test(z.veri.ileti), `zorla: ${z.metin}`)
+    const tz = TOHUM.tarzlar['@pcssoft'][0].ad
+    const u = await s.arac('video_uret', { hesap: '@pcssoft', tarz: tz })
+    dogru(!u.hata && u.veri.durum === 'onay_bekliyor', `otomatik hesapta başsız video: ${u.metin}`)
+    for (const [ad, g] of [['saat_ekle', { hesap: '@pcssoft', saat: '07:15', tarzlar: [tz], yerler: ['instagram'] }], ['gunleri_ayarla', { hesap: '@pcssoft', gunler: [1, 2, 3, 4, 5, 6, 7] }], ['tarz_duraklat', { hesap: '@pcssoft', tarz: tz, duraklat: false }]]) {
+      const r = await s.arac(ad, g)
+      dogru(r.hata && r.veri.hata === 'BASSIZ' && /otomatik/.test(r.veri.ileti), `${ad} otomatik hesapta açıldı: ${r.metin}`)
+    }
+    const sb = await s.arac('saat_ekle', { hesap: '@recla.app', saat: '07:15', tarzlar: ['Neon gece'], yerler: ['facebook'] })
+    dogru(!sb.hata, `onay isteyen hesapta saat eklenemedi: ${sb.metin}`)
+    esit(yayinSay() - yayinOnce, 0, 'başsız kipte Meta yayın çağrısı')
+    return `${adlar.length} araç açık, ${kapali.length} kapalı (${kapali.join(', ')}) · bilinmeyen ad kapalı · zorla BASSIZ · otomatik hesapta video onay_bekliyor, takvimi açılmadı (saat, gün, tarz) · onay isteyen hesapta saat eklendi · yayın 0`
   } finally { s.kapat(); await s.cikis }
+})
+
+await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner; disaridan_al Higgsfield adresinden videoyu indirir, ölçer ve Onay\'a koyar, onaylanınca paylaşılır; aynı iş iki kez alınmaz; izinsiz adres, http, video olmayan ve Reels\'e uygun olmayan reddedilir; saatine kadar gelmeyen atlanır', async () => {
+  const dz = path.join(KOSU, 'veri-sinirsiz')
+  const iyi = await sahteVideo({ cikti: path.join(KOSU, 'dis-iyi.mp4'), sure: 6, zemin: '0x302010' })
+  const genis = await sahteVideo({ cikti: path.join(KOSU, 'dis-genis.mp4'), sure: 4, en: 1920, boy: 1080 })
+  const dosyalar = { '/iyi.mp4': iyi.dosya || path.join(KOSU, 'dis-iyi.mp4'), '/genis.mp4': genis.dosya || path.join(KOSU, 'dis-genis.mp4') }
+  const sunucu = http.createServer((q, r) => {
+    if (q.url === '/sayfa') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<html></html>') }
+    const d = dosyalar[q.url]
+    if (!d) { r.writeHead(404); return r.end() }
+    r.writeHead(200, { 'content-type': 'video/mp4', 'content-length': fs.statSync(d).size }); fs.createReadStream(d).pipe(r)
+  })
+  await new Promise(c => sunucu.listen(0, '127.0.0.1', c))
+  const kok = `http://127.0.0.1:${sunucu.address().port}`
+  const s = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte', HIGGSFIELD_CDN: 'cdn.ornek.test' })
+  try {
+    await s.ac()
+    const t = await s.arac('video_uret', { hesap: '@recla.app', tarz: 'Neon gece', yol: 'sinirsiz', altyazi: 'Gece mesaisi #recla' })
+    dogru(!t.hata && t.veri.durum === 'sinirsiz_bekliyor' && t.veri.kredi == null, `sınırsız satır: ${t.metin}`)
+    const tf = t.veri.tarif
+    dogru(tf.model === 'seedance_2_5' && tf.aspect_ratio === '9:16' && tf.resolution === '1080p' && tf.mode === 'omni_reference' && /recla-kunduz-isaret\.png$/.test(tf.image_references[0]) && tf.prompt && tf.sonra.includes(t.veri.kimlik), `tarif: ${JSON.stringify(tf)}`)
+    dogru(!fs.existsSync(path.join(dz, 'uretim')) || !fs.readdirSync(path.join(dz, 'uretim')).some(x => x.includes(t.veri.kimlik)), 'sınırsız yolda köprü video üretti')
+    const q0 = await s.arac('onay_kuyrugu', {})
+    dogru(q0.veri.uretimde.some(x => x.kimlik === t.veri.kimlik && x.tarif), 'satır üretimde görünmüyor')
+    const al = g => s.arac('disaridan_al', { kuyruk_kimligi: t.veri.kimlik, uretim_kimligi: 'hf-is-1', ...g })
+    for (const [g, kod] of [[{ url: 'https://baska.ornek.com/v.mp4' }, 'GIRDI'], [{ url: 'http://cdn.ornek.test/v.mp4' }, 'GIRDI'], [{ url: `${kok}/sayfa` }, 'INDIRME'], [{ url: `${kok}/yok.mp4` }, 'INDIRME'], [{ url: `${kok}/genis.mp4` }, 'VIDEO']]) {
+      const r = await al(g)
+      dogru(r.hata && r.veri.hata === kod, `${g.url} → ${r.metin}`)
+    }
+    esit(ogeBul(dz, t.veri.kimlik).durum, 'sinirsiz_bekliyor', 'reddedilen alımdan sonra satır')
+    const a = await al({ url: `${kok}/iyi.mp4` })
+    dogru(!a.hata && a.veri.durum === 'onay_bekliyor' && a.veri.cozunurluk === '1080x1920', `alım: ${a.metin}`)
+    const o = ogeBul(dz, t.veri.kimlik)
+    dogru(fs.existsSync(o.dosya) && o.dis_uretim.kimlik === 'hf-is-1' && o.uretim.onay_iste === true && o.kredi.son == null, `kayıt: ${JSON.stringify(o.dis_uretim)}`)
+    const y = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Neon gece', url: `${kok}/iyi.mp4`, uretim_kimligi: 'hf-is-1' })
+    dogru(y.hata && y.veri.hata === 'YINELENME', `aynı iş: ${y.metin}`)
+    const p = await s.arac('paylas', { kuyruk_kimligi: t.veri.kimlik })
+    dogru(p.hata, 'onaysız dışarıdan video paylaşıldı')
+    const on = await s.arac('onayla', { kuyruk_kimligi: t.veri.kimlik })
+    dogru(!on.hata, `onay: ${on.metin}`)
+    const pp = await s.arac('paylas', { kuyruk_kimligi: t.veri.kimlik })
+    dogru(!pp.hata && pp.veri.durum === 'paylasildi', `paylaşım: ${pp.metin}`)
+    const n = await s.arac('disaridan_al', { hesap: '@recla.app', tarz: 'Kunduz günlüğü', url: `${kok}/iyi.mp4`, uretim_kimligi: 'hf-is-2' })
+    dogru(!n.hata && n.veri.durum === 'onay_bekliyor', `satırsız alım: ${n.metin}`)
+    const g = await s.arac('video_uret', { hesap: '@recla.app', tarz: 'Neon gece', yol: 'sinirsiz', saat: '2030-01-08T03:00:00+03:00', yerler: ['facebook'] })
+    dogru(!g.hata, g.metin)
+    const ti = await s.arac('takvimi_isle', { simdi: '2030-01-08T03:05:00+03:00' })
+    dogru(ti.veri.olaylar.some(x => x.kimlik === g.veri.kimlik && x.olay === 'atlandi' && /sınırsız/.test(x.neden)), `gelmeyen satır atlanmadı: ${JSON.stringify(ti.veri.olaylar)}`)
+    return 'tarif (seedance_2_5 · 9:16 · 1080p · omni_reference · kunduz), köprü üretmedi, kredi yok · izinsiz adres, http, html, 404 ve 16:9 reddedildi, satır bekliyor kaldı · alım 1080x1920 → onay_bekliyor · aynı iş YINELENME · onaysız paylaşılmadı, onaylanınca paylaşıldı · satırsız alım · gelmeyen satır saatinde atlandı'
+  } finally { s.kapat(); await s.cikis; sunucu.close() }
 })
 
 await sina('K08 · K9-D1 · simdi (sahte saat) yalnız sınama ortamında, taslak hiç şemada yok: üretimde ikisi de reddedilir, üretim olmaz', async () => {

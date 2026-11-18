@@ -3,6 +3,7 @@
 // Claude bu araçlarla hesapları, tarzları, takvimi, onay kuyruğunu yönetir; Higgsfield'da üretir; Meta'da paylaşır.
 // Geri dönüşü olmayan ya da kredi harcayan araçlar (onayla, paylas, paylasim_kipi, uretimi_yeniden_gonder) _meta
 // "anthropic/requiresUserInteraction" taşır: otomatik kiplerde de her çağrıda insan onayı istenir (ölçüm: olcum/OZET.md §4).
+// 0.5.0 (18 Kas, depoda): başsız kip izin listesi (sunucudaki claude -p), sınırsız yol (video_uret yol sinirsiz + disaridan_al).
 // 0.4.3 (bağımsız son denetim DZ-1, DZ-4, DZ-7): video_uret takvim_saati (sohbetten takvim saatinin videosu yuvaya bağlanır), onayi_geri_al,
 // aciklama_degistir, saati_degistir, tarz_duraklat, gunleri_ayarla; gün tavanı doğrudan 1080p'ye göre 960.
 // Üretim akışı (prototip 3.2, KOPRU_FARK D1): her hesapta video_uret ve takvimIsle doğrudan 1080p üretir; onaylanan dosya yayına giden dosyadır.
@@ -16,12 +17,20 @@ import path from 'node:path'
 import readline from 'node:readline'
 import { KopruHatasi, SINAMA, VERI, canli, durumIslem, durumOku, gunluk, jetonAl, kilitleriBirak, kimlik, maskele, ortanca, KAYNAK, yerelGun } from './ortak.mjs'
 import { FB_ZAMAN, metaIstemci } from './meta.mjs'
-import { higgsfield, sureSinirla } from './higgsfield.mjs'
+import { VARSAYILAN, higgsfield, sureSinirla } from './higgsfield.mjs'
 import { bilgi, kareCikar, reelsUygun } from './video.mjs'
 import { BULUNAN_KARE, bicimKartiYaz, bulunanKareleri, bulunanlar, geciciSupur, izlenenEkle, taramaIsle, taramaTopla, tarzaCevir } from './bulucu.mjs'
 
 const SURUMLER = ['2025-06-18', '2025-03-26', '2024-11-05']
 const ONAY = { 'anthropic/requiresUserInteraction': true }
+// Başsız kip (sunucuda `claude -p`, K4 kararı 18 Kas): yalnız bu izin listesindeki araçlar görünür ve çağrılır; listede olmayan
+// (yeni araçlar dahil) kapalıdır (#245 denetimi, bulgu 3). Kapalı: insan onayı isteyen 6 araç (_meta ONAY) ve takvimi_isle
+// (takvimi işçinin kendi zamanlayıcısı işler). Başsızda kural aşma (zorla) yok, video her hesapta Onay'a düşer, onaysız (otomatik)
+// paylaşan hesabın takvimi açılmaz (bulgu 1). Paylaşım yalnız ekrandaki insan onayından sonra olur.
+const BASSIZ = process.env.PAYLASIM_BASSIZ === '1'
+const BASSIZ_ACIK = new Set(['hesaplari_listele', 'tarzlari_listele', 'tarz_ekle', 'takvimi_goster', 'saat_ekle', 'hesabi_incele', 'kare_cikar',
+  'video_uret', 'disaridan_al', 'onay_kuyrugu', 'onayi_geri_al', 'aciklama_degistir', 'tarz_duraklat', 'gunleri_ayarla', 'reddet', 'revize_iste',
+  'hangisi_tutuyor', 'izlenen_ekle', 'bulucu_tara', 'bulunanlari_listele', 'bulunan_kareleri', 'bicim_karti_yaz', 'bulunandan_tarz'])
 const HESAP = { type: 'string', description: 'Hesap, ör. @recla.app' }
 const KUNDUZ = path.join(KAYNAK, 'recla-kunduz-isaret.png')
 const DENEME_ILK = 3 // yeni tarzın ilk 3 videosu deneme Reels olarak gider (UYARLAMALAR.md:37), tarz başına sayaç `ig_paylasim`
@@ -43,7 +52,8 @@ const ARACLAR = [
   { name: 'paylasim_kipi', title: 'Paylaşım kipini değiştir', description: 'Hesabın "paylaşmadan önce onay iste" ayarını açar ya da kapatır. Kapatınca bundan sonraki videolar saatinde onaysız paylaşılır. Kapatırken Onay\'da bekleyen videolar için seçim (bekleyenler): kalsin (varsayılan; yine onayını bekler, onaylanmazsa saatinde atlanır) ya da onaylanmis_say (her biri onaylanır ve saatinde paylaşılır; bunu seçmek onları onaylamaktır). Biçimi değişmiş video ikisinde de gözle onay bekler.', inputSchema: { type: 'object', properties: { hesap: HESAP, onay_iste: { type: 'boolean' }, bekleyenler: { type: 'string', enum: ['kalsin', 'onaylanmis_say'], description: 'Yalnız kapatırken: Onay\'da bekleyen videolar ne olsun. Varsayılan kalsin.' } }, required: ['hesap', 'onay_iste'], additionalProperties: false }, _meta: ONAY },
   { name: 'hesabi_incele', title: 'Hesabı incele', description: 'Herkese açık bir profesyonel Instagram hesabının son gönderilerini resmî Business Discovery ile okur; hit videoları izlenmenin hesabın ortancasına oranıyla sıralar. Tarayıcıyla profil gezilmez. Ham veri yalnız yanıtta döner, diske yazılmaz.', inputSchema: { type: 'object', properties: { hesap: { ...HESAP, description: 'Sorguyu yapan kendi hesabımız' }, kullanici: { type: 'string', description: 'İncelenecek hesabın kullanıcı adı (@ olmadan)' }, adet: { type: 'integer', minimum: 10, maximum: 100 } }, required: ['hesap', 'kullanici'], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: 'kare_cikar', title: 'Videodan kare çıkar', description: 'Kuyruktaki kendi videomuzdan eşit aralıklı küçük kareler çıkarır ve görsel olarak döndürür (Claude videoyu karelerden görür).', inputSchema: { type: 'object', properties: { kuyruk_kimligi: { type: 'string' }, adet: { type: 'integer', minimum: 1, maximum: 8 } }, required: ['kuyruk_kimligi'], additionalProperties: false }, annotations: { readOnlyHint: true } },
-  { name: 'video_uret', title: 'Video üret', description: 'Hesabın bir tarzında, Recla kunduzuyla Higgsfield\'da video üretir (en yüksek kaliteli model, 9:16). Her hesapta doğrudan 1080p, en yüksek kalite: onaylanan dosya yayına giden dosyadır (taslak seçeneği yok). İş ve gün başına kredi tavanı aşılırsa gönderilmez. Higgsfield biçimi (oran, çözünürlük, süre) değiştirirse video kipten bağımsız onay bekler. Saatli (tek seferlik) video hemen üretilir ve Onay\'a düşer (kredi o an düşer); takvimdeki bir saatin videosuysa takvim_saati ile üretilir (tek seferlik sayılmaz); Instagram kuralı kredi düşmeden önce denetlenir; saatine kadar onaylanmazsa atlanır. Yarıda kalan üretim yeniden gönderilmez, takvimi_isle sürdürür.', inputSchema: { type: 'object', properties: { hesap: HESAP, tarz: { type: 'string' }, istem: { type: 'string', maxLength: 2000, description: 'Bu videoya özel sahne tarifi' }, sure: { type: 'integer', minimum: 3, maximum: 30 }, altyazi: { type: 'string', maxLength: 2200 }, yerler: { type: 'array', items: { type: 'string', enum: ['instagram', 'facebook'] }, description: 'Hesabın bağlı olduğu platformlardan' }, saat: { type: 'string', description: 'ISO zaman; yoksa onaylanınca hemen paylaşılabilir. takvim_saati ile verilirse yalnız günü okunur.' }, takvim_saati: { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$', description: 'Takvimdeki bu saatin o günkü videosu olarak üret (sohbetten "bugünkü 19:30 videosunu üret"). Video o saatin takvim yuvasına bağlanır: takvimi_isle o saati ikinci kez üretmez (kredi bir kez düşer), saat_kaldir onu da koparır, Instagram kuralı kendi takvim saatine çarptırılmaz. Gün: saat verilirse onun günü, verilmezse bugün; tarz o saatin tarzlarından olmalı, yerler verilmezse o saatin yerleri.' }, zorla: { type: 'boolean', description: 'Saatli videoda Instagram kuralını (günde en çok 2, aralarında en az 6 saat; takvim saatleri ve öbür tek seferlik videolarla) bilerek aşmak için true. Verilmezse kural bozulunca video yalnız Facebook\'a gider (hesap bağlıysa) ya da üretilmez (KURAL).' }, deneme: DENEME, deneme_acilis: DENEME_ACILIS, kapak_ms: KAPAK }, required: ['hesap', 'tarz'], additionalProperties: false } },
+  { name: 'video_uret', title: 'Video üret', description: 'Hesabın bir tarzında, Recla kunduzuyla Higgsfield\'da video üretir (en yüksek kaliteli model, 9:16). Her hesapta doğrudan 1080p, en yüksek kalite: onaylanan dosya yayına giden dosyadır (taslak seçeneği yok). İş ve gün başına kredi tavanı aşılırsa gönderilmez. Higgsfield biçimi (oran, çözünürlük, süre) değiştirirse video kipten bağımsız onay bekler. Saatli (tek seferlik) video hemen üretilir ve Onay\'a düşer (kredi o an düşer); takvimdeki bir saatin videosuysa takvim_saati ile üretilir (tek seferlik sayılmaz); Instagram kuralı kredi düşmeden önce denetlenir; saatine kadar onaylanmazsa atlanır. Yarıda kalan üretim yeniden gönderilmez, takvimi_isle sürdürür.', inputSchema: { type: 'object', properties: { hesap: HESAP, tarz: { type: 'string' }, istem: { type: 'string', maxLength: 2000, description: 'Bu videoya özel sahne tarifi' }, sure: { type: 'integer', minimum: 3, maximum: 30 }, altyazi: { type: 'string', maxLength: 2200 }, yerler: { type: 'array', items: { type: 'string', enum: ['instagram', 'facebook'] }, description: 'Hesabın bağlı olduğu platformlardan' }, saat: { type: 'string', description: 'ISO zaman; yoksa onaylanınca hemen paylaşılabilir. takvim_saati ile verilirse yalnız günü okunur.' }, takvim_saati: { type: 'string', pattern: '^([01]\\d|2[0-3]):[0-5]\\d$', description: 'Takvimdeki bu saatin o günkü videosu olarak üret (sohbetten "bugünkü 19:30 videosunu üret"). Video o saatin takvim yuvasına bağlanır: takvimi_isle o saati ikinci kez üretmez (kredi bir kez düşer), saat_kaldir onu da koparır, Instagram kuralı kendi takvim saatine çarptırılmaz. Gün: saat verilirse onun günü, verilmezse bugün; tarz o saatin tarzlarından olmalı, yerler verilmezse o saatin yerleri.' }, zorla: { type: 'boolean', description: 'Saatli videoda Instagram kuralını (günde en çok 2, aralarında en az 6 saat; takvim saatleri ve öbür tek seferlik videolarla) bilerek aşmak için true. Verilmezse kural bozulunca video yalnız Facebook\'a gider (hesap bağlıysa) ya da üretilmez (KURAL).' }, yol: { type: 'string', enum: ['kredi', 'sinirsiz'], description: 'kredi (varsayılan): köprü Higgsfield CLI ile üretir, kredi düşer. sinirsiz: köprü üretmez, kredi düşmez; kuyrukta sinirsiz_bekliyor satırı ve Cowork ya da Claude sohbetindeki Higgsfield bağlayıcısı (sınırsız paket) için tarif döner; video orada üretilince disaridan_al ile gelir. Yalnız insan isteğiyle; takvim bu yolu kendiliğinden seçmez.' }, deneme: DENEME, deneme_acilis: DENEME_ACILIS, kapak_ms: KAPAK }, required: ['hesap', 'tarz'], additionalProperties: false } },
+  { name: 'disaridan_al', title: 'Dışarıda üretileni al', description: 'Higgsfield\'da köprü dışında (Cowork ya da Claude sohbeti, sınırsız paket; ya da web) üretilmiş videoyu kuyruğa alır: video_uret yol sinirsiz satırına (kuyruk_kimligi) bağlar ya da hesap ve tarzla yeni satır açar. Video Higgsfield adresinden indirilir, Reels uygunluğu ölçülür; her hesapta Onay\'a düşer (kip otomatik olsa da). Köprü kredi harcamaz. Aynı Higgsfield işi iki kez alınmaz.', inputSchema: { type: 'object', properties: { url: { type: 'string', description: 'Higgsfield sonuç mp4 adresi (show_generations ya da üretim sonucu)' }, uretim_kimligi: { type: 'string', description: 'Higgsfield iş kimliği' }, kuyruk_kimligi: { type: 'string', description: 'video_uret yol sinirsiz ile açılan satır' }, hesap: HESAP, tarz: { type: 'string' }, altyazi: { type: 'string', maxLength: 2200 }, yerler: { type: 'array', items: { type: 'string', enum: ['instagram', 'facebook'] } }, saat: { type: 'string', description: 'ISO zaman (yeni satırda)' }, model: { type: 'string', description: 'Higgsfield model kimliği; yalnız kayıt için' } }, required: ['url', 'uretim_kimligi'], additionalProperties: false }, annotations: { openWorldHint: true } },
   { name: 'uretimi_yeniden_gonder', title: 'Üretimi yeniden gönder', description: 'Gönderimi belirsiz kalan (Higgsfield cevap vermedi, mutabakatta iş bulunamadı) ya da hata veren üretimi yeniden gönderir. Yeni iş açılır ve kredi yeniden düşebilir; bu yüzden insan onayı ister.', inputSchema: { type: 'object', properties: { kuyruk_kimligi: { type: 'string' } }, required: ['kuyruk_kimligi'], additionalProperties: false }, _meta: ONAY },
   { name: 'onay_kuyrugu', title: 'Onay kuyruğu', description: 'Onay bekleyen, üretimde, sorunlu, zamanlanan ve sonuçlanan videoları verir (taslak mı, çözünürlük, süre, uyarılar, taslak ve son hâl kredisi, Facebook Meta\'da zamanlandı mı).', inputSchema: { type: 'object', properties: { hesap: HESAP }, additionalProperties: false }, annotations: { readOnlyHint: true } },
   { name: 'onayla', title: 'Videoyu onayla', description: 'Kuyruktaki videoyu onaylar. Taslaksa aynı çekimi 1080p\'ye kesinleştirir (son hâl kredisi bu adımda düşer; tahmini kuyrukta yazılı), sonra zamanlar: saati 10 dk-29 gün ilerideyse Facebook videosu Meta\'da zamanlanır (SCHEDULED; Mac kapalıyken de çıkar); Instagram saatinde yerel takvimle paylaşılır. Saat yoksa hemen paylaşılabilir hâle gelir. Kesinleşen videoda Higgsfield biçimi değiştirdiyse zamanlanmaz, ikinci onay ister.', inputSchema: { type: 'object', properties: { kuyruk_kimligi: { type: 'string' }, kapak_ms: KAPAK, deneme: DENEME, deneme_acilis: DENEME_ACILIS, yeniden_gonder: { type: 'boolean', description: 'Kesinleştirme gönderimi belirsiz kaldıysa ve mutabakatta iş bulunamadıysa yeni iş açmak için true (kredi yeniden düşebilir).' } }, required: ['kuyruk_kimligi'], additionalProperties: false }, _meta: ONAY },
@@ -218,7 +228,7 @@ function tutanlar(d, hesap) {
 // ---- Üretim: (1) kilitli kuyruk öğesi 'uretiliyor' (+ takvim anahtarı) → (2) Higgsfield → (3) kilitli yalnız bu öğe ----
 const YENIDEN_DENENIR = new Set(['HF_OTURUM', 'HF_CALISMA_ALANI', 'HF_GECICI', 'HF_CLI_YOK', 'HF_HATA', 'HF_ZAMAN', 'YARIM'])
 function uretimHazirla(d, girdi, takvimAnahtari) {
-  const { hesap, tarz, istem = '', sure, altyazi = '', yerler, saat = null, kaynak = 'sohbet', taslak, deneme, deneme_acilis, kapak_ms, zorla = false } = girdi
+  const { hesap, tarz, istem = '', sure, altyazi = '', yerler, saat = null, kaynak = 'sohbet', taslak, deneme, deneme_acilis, kapak_ms, zorla = false, yol = 'kredi' } = girdi
   const h = hesapAl(d, hesap)
   const t = (d.tarzlar[hesap] || []).find(x => x.ad === tarz)
   if (!t) throw new KopruHatasi('GIRDI', `${hesap} hesabında "${tarz}" tarzı yok.`)
@@ -249,10 +259,11 @@ function uretimHazirla(d, girdi, takvimAnahtari) {
     istem: tamIstem(t, h, istem), altyazi, yerler: yer, saat, kaynak,
     taslak: null, kredi: null, deneme: deneme ?? null, deneme_acilis: deneme_acilis || null, kapak_ms: kapak_ms ?? null,
     // onay_iste: üretim başındaki kip (denetim K1-D2). İş bitince durum buna (ve o anki kipe) göre yazılır; kip sonradan kapansa da onay gereği düşmez.
-    durum: 'uretiliyor', uretim: { ...isaret(), deneme: 1, taslak: !!h.onay_iste && taslak === true, istenen_sure: s, onay_iste: !!h.onay_iste }, olusturma: simdiIso(),
+    durum: 'uretiliyor', uretim: { ...isaret(), deneme: 1, taslak: !!h.onay_iste && taslak === true, istenen_sure: s, onay_iste: !!h.onay_iste || BASSIZ || yol === 'sinirsiz' }, olusturma: simdiIso(),
     denetim: [{ madde: 'Yapay zekâ etiketiyle paylaşılır', sonuc: 'tamam' }],
   }
   if (igKural) { o.ig_kurali = igKural; if (igKural.sonuc === 'yalniz_facebook') o.uyarilar = [igKural.ileti] }
+  if (BASSIZ && !h.onay_iste) o.denetim.push({ madde: 'Sunucu sohbetinden üretildi: hesap otomatik kipte olsa da onay ister', sonuc: 'bekliyor' })
   if (takvimAnahtari) o.takvim_yuvasi = takvimAnahtari
   d.kuyruk.push(o)
   if (takvimAnahtari) d.islenen_saatler[takvimAnahtari] = o.kimlik // iş açılmadan önce: aynı saat ikinci kez üretilmez
@@ -340,6 +351,69 @@ async function uretIc(girdi, { takvimAnahtari = null } = {}) {
   const o = durumIslem(d => uretimHazirla(d, girdi, takvimAnahtari))
   if (!o) return null
   return uretimiYurut(o)
+}
+// ---- Sınırsız yol (The Reader, 18 Kas: «higsfield in sınırsız paketinide aldık biz ama cowork yada duz chatten kullanabilirsin o şekilde
+// yapıyo kur yani gerektiğinde sınırsızıda kullanabilelim») ----
+// Köprü Higgsfield'a göndermez, kredi düşmez: kuyrukta 'sinirsiz_bekliyor' satırı açılır, Cowork ya da Claude sohbetindeki Higgsfield
+// bağlayıcısı için tarif döner; video orada üretilince disaridan_al satıra bağlar ve video her hesapta Onay'a düşer. Takvim bu yolu
+// kendiliğinden seçmez: Higgsfield yardım merkezi (2026-10-24) sınırsız kullanımın el ile kullanım için olduğunu, otomatik üretim için
+// olmadığını yazıyor. Katalogda supports_unlim: seedance_2_5 ve seedance_2_0 (models_get, 18 Kas 2026).
+const BEKLEYEN_ATLANIR = ['onay_bekliyor', 'revize', 'bicim_degisti', 'sinirsiz_bekliyor']
+const atlamaNedeni = o => (o.durum === 'sinirsiz_bekliyor' ? 'sınırsız üretim saatine kadar gelmedi' : 'saatine kadar onaylanmadı')
+function sinirsizAc(girdi, takvimAnahtari = null) {
+  return durumIslem(d => {
+    const o0 = uretimHazirla(d, { ...girdi, yol: 'sinirsiz' }, takvimAnahtari)
+    if (!o0) return null
+    const o = d.kuyruk.find(x => x.kimlik === o0.kimlik)
+    ETKIN.delete(o.uretim.belirtec)
+    o.durum = 'sinirsiz_bekliyor'
+    o.uretim_kipi = 'sinirsiz'
+    o.uretim = { ...o.uretim, pid: null, belirtec: null, yol: 'sinirsiz' }
+    o.denetim.push({ madde: 'Sınırsız yol: Cowork ya da Claude sohbetinde üretilir, disaridan_al ile gelir; her hesapta onay ister', sonuc: 'bekliyor' })
+    return kopya(o)
+  })
+}
+function sinirsizTarif(o) {
+  return {
+    nerede: 'Cowork ya da Claude sohbeti, Higgsfield bağlayıcısı (sınırsız paket)',
+    model: VARSAYILAN.model, mode: 'omni_reference', aspect_ratio: VARSAYILAN.oran, resolution: VARSAYILAN.cozunurluk,
+    duration: (o.uretim && o.uretim.istenen_sure) || null, generate_audio: VARSAYILAN.ses, bitrate_mode: VARSAYILAN.bitrate,
+    image_references: [KUNDUZ], prompt: o.istem,
+    sonra: `disaridan_al { kuyruk_kimligi: "${o.kimlik}", url: "<Higgsfield sonuç mp4 adresi>", uretim_kimligi: "<Higgsfield iş kimliği>" }`,
+    not: 'Higgsfield bu işi sınırsız saymazsa (model, süre, çözünürlük ya da paket sınırı) kredi düşer; üretmeden önce Cowork\'te sınırsız olduğunu gör.',
+  }
+}
+const DIS_BOYUT = 300 * 1024 * 1024
+function disAdresDenetle(url) {
+  let u
+  try { u = new URL(String(url)) } catch { throw new KopruHatasi('GIRDI', `Adres okunamadı: ${url}`) }
+  const izinli = (process.env.HIGGSFIELD_CDN || 'd8j0ntlcm91z4.cloudfront.net,.higgsfield.ai').split(',').map(x => x.trim()).filter(Boolean)
+  const yerel = SINAMA() && ['127.0.0.1', 'localhost'].includes(u.hostname) // yalnız sınamada yerel sahte sunucu
+  if (!yerel && u.protocol !== 'https:') throw new KopruHatasi('GIRDI', 'Yalnız https adresi alınır.')
+  if (!yerel && !izinli.some(h => (h.startsWith('.') ? u.hostname.endsWith(h) : u.hostname === h))) throw new KopruHatasi('GIRDI', `${u.hostname} Higgsfield adresi değil (izinli: ${izinli.join(', ')}; HIGGSFIELD_CDN ile genişler).`)
+  return u
+}
+async function disIndir(u, hedef) {
+  let r
+  try { r = await fetch(u, { redirect: 'error' }) } catch (e) { throw new KopruHatasi('INDIRME', `Video indirilemedi (${e.message}).`) }
+  if (!r.ok) throw new KopruHatasi('INDIRME', `Video indirilemedi (HTTP ${r.status}).`)
+  const tur = r.headers.get('content-type') || ''
+  if (tur && !/^(video\/|application\/octet-stream|binary\/octet-stream)/.test(tur)) throw new KopruHatasi('INDIRME', `Adres video vermiyor (${tur}).`)
+  if (+(r.headers.get('content-length') || 0) > DIS_BOYUT) throw new KopruHatasi('INDIRME', 'Video 300 MB\'tan büyük.')
+  fs.mkdirSync(path.dirname(hedef), { recursive: true })
+  const gecici = `${hedef}.iniyor-${process.pid}`
+  const yaz = fs.createWriteStream(gecici)
+  let n = 0
+  try {
+    for await (const parca of r.body) {
+      n += parca.length
+      if (n > DIS_BOYUT) throw new KopruHatasi('INDIRME', 'Video 300 MB\'tan büyük.')
+      if (!yaz.write(parca)) await new Promise(c => yaz.once('drain', c))
+    }
+    await new Promise((c, red) => yaz.end(e => (e ? red(e) : c())))
+  } catch (e) { yaz.destroy(); fs.rmSync(gecici, { force: true }); throw e }
+  fs.renameSync(gecici, hedef)
+  return n
 }
 // Takvim turunda: sahibi olmayan 'uretiliyor' ya da 'uretim_belirsiz' öğe yeniden gönderilmeden sürdürülür (tek sorgu ya da mutabakat).
 async function uretimiSurdur(kim) {
@@ -628,10 +702,10 @@ async function takvimIsle(simdi) {
         // Paylaşım ve atlama videonun kendi saatinde (saati_degistir ile yalnız bu video taşınmış olabilir; takvim değişmez).
         const vz = o.saat && isFinite(Date.parse(o.saat)) ? Date.parse(o.saat) : an.getTime()
         if (simdi.getTime() < vz) continue
-        if (['onay_bekliyor', 'revize', 'bicim_degisti'].includes(o.durum)) {
+        if (BEKLEYEN_ATLANIR.includes(o.durum)) {
           if ((h.gec_onay || 'atla') === 'atla') {
-            const r = await durumuDegistir(kim, 'atlandi', { neden: 'saatine kadar onaylanmadı' }, { yalniz: ['onay_bekliyor', 'revize', 'bicim_degisti'] })
-            if (r.durum === 'atlandi') olaylar.push({ anahtar, olay: 'atlandi', kimlik: kim, neden: 'saatine kadar onaylanmadı', ...(r.facebook_kaldirildi ? { facebook_kaldirildi: r.facebook_kaldirildi } : {}) })
+            const r = await durumuDegistir(kim, 'atlandi', { neden: atlamaNedeni(o) }, { yalniz: BEKLEYEN_ATLANIR })
+            if (r.durum === 'atlandi') olaylar.push({ anahtar, olay: 'atlandi', kimlik: kim, neden: atlamaNedeni(o), ...(r.facebook_kaldirildi ? { facebook_kaldirildi: r.facebook_kaldirildi } : {}) })
           }
           continue
         }
@@ -653,11 +727,11 @@ async function takvimIsle(simdi) {
     if (bagli.has(o.kimlik) || o.saat_kaldirildi || !isFinite(zt) || simdi.getTime() < zt) continue // saati takvimden kalkan video takvimle paylaşılmaz (B-D6)
     const anahtar = `${o.hesap}|${o.saat}`
     try {
-      if (['onay_bekliyor', 'revize', 'bicim_degisti'].includes(o.durum)) {
+      if (BEKLEYEN_ATLANIR.includes(o.durum)) {
         const h = d1.hesaplar[o.hesap]
         if (((h && h.gec_onay) || 'atla') !== 'atla') continue
-        const r = await durumuDegistir(o.kimlik, 'atlandi', { neden: 'saatine kadar onaylanmadı' }, { yalniz: ['onay_bekliyor', 'revize', 'bicim_degisti'] })
-        if (r.durum === 'atlandi') olaylar.push({ anahtar, olay: 'atlandi', kimlik: o.kimlik, neden: 'saatine kadar onaylanmadı', ...(r.facebook_kaldirildi ? { facebook_kaldirildi: r.facebook_kaldirildi } : {}) })
+        const r = await durumuDegistir(o.kimlik, 'atlandi', { neden: atlamaNedeni(o) }, { yalniz: BEKLEYEN_ATLANIR })
+        if (r.durum === 'atlandi') olaylar.push({ anahtar, olay: 'atlandi', kimlik: o.kimlik, neden: atlamaNedeni(o), ...(r.facebook_kaldirildi ? { facebook_kaldirildi: r.facebook_kaldirildi } : {}) })
         continue
       }
       if (!['onaylandi', 'zamanlandi', 'kismen'].includes(o.durum)) continue
@@ -682,6 +756,8 @@ function kuyrukSatiri(o) {
     // Saati kalkmış ve henüz saatsiz onaylanmamış her video işaretli (Meta'dan kaldırma düşüp onaylı kalan da; denetim K6-B-D6)
     ...(o.saat_kaldirildi ? { saat_kaldirildi: o.saat_kaldirildi, isaret: o.saat ? 'saat kaldırıldı' : null } : {}),
     ...(o.ig_kurali ? { ig_kurali: o.ig_kurali } : {}),
+    ...(o.dis_uretim ? { dis_uretim: o.dis_uretim } : {}),
+    ...(o.durum === 'sinirsiz_bekliyor' ? { tarif: sinirsizTarif(o) } : {}),
   }
 }
 // Takvim saatine bağlı olmayan, henüz sonuçlanmamış saatli videolar (sohbetten tek seferlik; KOPRU_FARK D3). Saati takvimden kalkanlar Onay'dadır.
@@ -851,14 +927,57 @@ const IS = {
   async video_uret(girdi) {
     // Taslak şemada yok (K9-D1); iç işlev yalnız sınamada ölçülür. Üretimde taslak verilirse kredi düşmeden reddedilir.
     if (girdi && girdi.taslak !== undefined && !SINAMA()) throw new KopruHatasi('GIRDI', 'video_uret taslak seçeneği almaz: her video doğrudan 1080p üretilir, onaylanan dosya yayına giden dosyadır.')
+    const sinirsiz = !!girdi && girdi.yol === 'sinirsiz'
     if (girdi && girdi.takvim_saati != null) { // takvimdeki saatin o günkü videosu (denetim DZ-1): takvim yuvasına bağlanır
       const { takvim_saati, ...kalan } = girdi
       const y = takvimYuvasi(durumOku(), kalan, takvim_saati)
-      const o = await uretIc(y.girdi, { takvimAnahtari: y.anahtar })
+      const o = sinirsiz ? sinirsizAc(y.girdi, y.anahtar) : await uretIc(y.girdi, { takvimAnahtari: y.anahtar })
       if (!o) { const kim = durumOku().islenen_saatler[y.anahtar]; throw new KopruHatasi('YINELENME', `${y.anahtar.split('|').slice(1).join(' ')} ${kalan.hesap} takvim videosu zaten var (${kim}); ikinci kez üretilmedi, kredi düşmedi.`, { kuyruk_kimligi: kim }) }
-      return o
+      return sinirsiz ? { ...o, tarif: sinirsizTarif(o) } : o
     }
+    if (sinirsiz) { const o = sinirsizAc(girdi); return { ...o, tarif: sinirsizTarif(o) } }
     return uretIc(girdi)
+  },
+  // Dışarıda (Cowork, Claude sohbeti ya da web; sınırsız paket) üretilmiş Higgsfield videosunu kuyruğa alır (sınırsız yol).
+  async disaridan_al({ url, uretim_kimligi, kuyruk_kimligi, hesap, tarz, altyazi, yerler, saat, model = null }) {
+    const u = disAdresDenetle(url)
+    const isId = String(uretim_kimligi || '').trim()
+    if (!isId) throw new KopruHatasi('GIRDI', 'uretim_kimligi (Higgsfield iş kimliği) gerekir.')
+    const ayni = d => d.kuyruk.find(o => o.dis_uretim && o.dis_uretim.kimlik === isId)
+    const once = ayni(durumOku())
+    if (once) throw new KopruHatasi('YINELENME', `Bu Higgsfield işi zaten kuyrukta (${once.kimlik}); ikinci kez alınmadı.`, { kuyruk_kimligi: once.kimlik })
+    let kim = kuyruk_kimligi
+    if (kim) {
+      const o = ogeAl(durumOku(), kim)
+      if (o.durum !== 'sinirsiz_bekliyor') throw new KopruHatasi('DURUM', `Bu satır sınırsız üretim beklemiyor (durum: ${o.durum}).`)
+    } else {
+      if (!hesap || !tarz) throw new KopruHatasi('GIRDI', 'kuyruk_kimligi verilmezse hesap ve tarz gerekir.')
+      kim = sinirsizAc({ hesap, tarz, altyazi, yerler, saat, kaynak: 'disaridan' }).kimlik
+    }
+    const hedef = path.join(VERI(), 'uretim', `${kim}-disaridan.mp4`)
+    let b, boyut
+    try {
+      boyut = await disIndir(u, hedef)
+      b = await bilgi(hedef)
+    } catch (e) { throw new KopruHatasi(e.kod || 'INDIRME', e.message, { kuyruk_kimligi: kim, kuyruk_durumu: 'sinirsiz_bekliyor' }) }
+    const yer = ogeAl(durumOku(), kim).yerler
+    const uy = reelsUygun(b, { platformlar: yer })
+    if (!uy.uygun) throw new KopruHatasi('VIDEO', `Video Reels'e uygun değil: ${uy.sorunlar.join('; ')}. Satır bekliyor; uygun videoyla yeniden al.`, { kuyruk_kimligi: kim, kuyruk_durumu: 'sinirsiz_bekliyor' })
+    const o = durumIslem(d => {
+      const x = ogeAl(d, kim)
+      if (x.durum !== 'sinirsiz_bekliyor') throw new KopruHatasi('DURUM', `Bu arada satır ${x.durum} oldu; video bağlanmadı.`, { kuyruk_kimligi: kim, kuyruk_durumu: x.durum })
+      const baska = ayni(d)
+      if (baska) throw new KopruHatasi('YINELENME', `Bu Higgsfield işi bu arada kuyruğa alındı (${baska.kimlik}).`, { kuyruk_kimligi: baska.kimlik })
+      Object.assign(x, { dosya: hedef, cozunurluk: `${b.en}x${b.boy}`, sure: b.sure, model: model || 'higgsfield (dışarıda)' })
+      if (kuyruk_kimligi && altyazi != null) x.altyazi = altyazi
+      x.dis_uretim = { kimlik: isId, adres: u.hostname, alinma: simdiIso(), boyut }
+      x.kredi = { taslak: null, son: null, toplam: null, not: 'Dışarıda üretildi; köprü kredi harcamadı (sınırsız mı krediyle mi, Higgsfield hesabında görülür).' }
+      x.uretim = { ...x.uretim, bitis: simdiIso() }
+      x.durum = x.saat_kaldirildi && x.saat ? 'saat_kaldirildi' : 'onay_bekliyor'
+      return kopya(x)
+    })
+    gunluk('disaridan_al', { kimlik: kim, is: isId, boyut })
+    return { kimlik: kim, durum: o.durum, cozunurluk: o.cozunurluk, sure: o.sure, yerler: o.yerler, saat: o.saat, not: 'Onay\'da: her hesapta onay ister (kip otomatik olsa da).' }
   },
   async uretimi_yeniden_gonder({ kuyruk_kimligi }) { return uretimiYenidenBaslat(kuyruk_kimligi, { insan: true }) },
   async onay_kuyrugu({ hesap } = {}) {
@@ -867,7 +986,7 @@ const IS = {
     const kopuk = o => !!(o.saat_kaldirildi && o.saat && ['onaylandi', 'zamanlandi', 'kismen'].includes(o.durum))
     const g = durumlar => k.filter(o => durumlar.includes(o.durum)).map(kuyrukSatiri)
     return {
-      bekleyen: k.filter(o => ['onay_bekliyor', 'revize', 'bicim_degisti', 'saat_kaldirildi'].includes(o.durum) || kopuk(o)).map(kuyrukSatiri), uretimde: g(['uretiliyor', 'kesinlesiyor']), sorunlu: g(['uretim_hatasi', 'uretim_belirsiz']),
+      bekleyen: k.filter(o => ['onay_bekliyor', 'revize', 'bicim_degisti', 'saat_kaldirildi'].includes(o.durum) || kopuk(o)).map(kuyrukSatiri), uretimde: g(['uretiliyor', 'kesinlesiyor', 'sinirsiz_bekliyor']), sorunlu: g(['uretim_hatasi', 'uretim_belirsiz']),
       zamanlanan: k.filter(o => ['onaylandi', 'zamanlandi', 'kismen'].includes(o.durum) && !kopuk(o)).map(kuyrukSatiri), sonuclanan: g(['paylasildi', 'reddedildi', 'atlandi']),
     }
   },
@@ -1093,13 +1212,21 @@ const IS = {
 const yaz = o => process.stdout.write(JSON.stringify(o) + '\n')
 let zincir = Promise.resolve()
 
-// Başsız kip (sunucuda `claude -p`, K4 kararı 18 Kas): insan onayı isteyen araçlar (_meta ONAY: paylaş, onayla,
-// paylaşım kipi, saat kaldır, saati değiştir, üretimi yeniden gönder) listede görünmez ve çağrılamaz.
-// Paylaşım yalnız ekrandaki insan onayından sonra işçide olur.
-const BASSIZ = process.env.PAYLASIM_BASSIZ === '1'
-const GORUNEN = BASSIZ ? ARACLAR.filter(a => !a._meta) : ARACLAR
+const GORUNEN = BASSIZ ? ARACLAR.filter(a => BASSIZ_ACIK.has(a.name) && !a._meta) : ARACLAR
+function bassizRed(ad, g) {
+  if (!BASSIZ_ACIK.has(ad) || ARACLAR.some(a => a.name === ad && a._meta)) return `${ad} başsız kipte kapalı: insan onayı ister ya da işçinin kendi işidir; ekrandan yapılır.`
+  if (g.zorla) return 'Kuralı bilerek aşmak (zorla) başsız kipte yok: ekrandan yapılır.'
+  if (ad === 'saat_ekle' || ad === 'gunleri_ayarla' || (ad === 'tarz_duraklat' && g.duraklat === false)) {
+    const h = durumOku().hesaplar[g.hesap]
+    if (h && !h.onay_iste) return `${g.hesap} onaysız (otomatik) paylaşıyor: başsız kipte takvimi açılmaz, ekrandan yapılır.`
+  }
+  return null
+}
 async function cagir(ad, girdi) {
-  if (BASSIZ && ARACLAR.some(a => a.name === ad && a._meta)) return { content: [{ type: 'text', text: JSON.stringify({ hata: 'BASSIZ', ileti: `${ad} başsız kipte kapalı: insan onayı ister, ekrandan yapılır.` }) }], isError: true }
+  if (BASSIZ) {
+    const red = bassizRed(ad, girdi || {})
+    if (red) { gunluk('bassiz-red', { ad }); return { content: [{ type: 'text', text: JSON.stringify({ hata: 'BASSIZ', ileti: red }) }], isError: true } }
+  }
   const is = IS[ad]
   if (!is) return { content: [{ type: 'text', text: `Bilinmeyen araç: ${ad}` }], isError: true }
   try {
@@ -1126,7 +1253,7 @@ async function isle(m) {
   if (m.jsonrpc !== '2.0') return m.id != null && yaz({ jsonrpc: '2.0', id: m.id, error: { code: -32600, message: 'Invalid Request' } })
   if (m.method === 'initialize') {
     const istenen = m.params && m.params.protocolVersion
-    return yaz({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: SURUMLER.includes(istenen) ? istenen : SURUMLER[0], capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'recla-paylasim', title: 'Recla Paylaşım', version: '0.4.3' }, instructions: 'Hesap başına tarzlar, takvim ve onay kuyruğu. Paylaşmadan önce onay isteyen hesapta onaysız video paylaşılmaz; video her hesapta doğrudan 1080p üretilir, onaylanan dosya yayına giden dosyadır (taslak seçeneği yok). Reddedilen videonun Meta\'daki Facebook zamanlaması kaldırılır. Başkasının videosu ve ondan çıkan kareler köprünün diskinde saklanmaz, yeniden yayınlanmaz; kareler Claude oturum dökümünde kalır; incelemeden yalnız tarz alınır.' } })
+    return yaz({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: SURUMLER.includes(istenen) ? istenen : SURUMLER[0], capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'recla-paylasim', title: 'Recla Paylaşım', version: '0.5.0' }, instructions: 'Hesap başına tarzlar, takvim ve onay kuyruğu. Paylaşmadan önce onay isteyen hesapta onaysız video paylaşılmaz; video her hesapta doğrudan 1080p üretilir, onaylanan dosya yayına giden dosyadır (taslak seçeneği yok). Reddedilen videonun Meta\'daki Facebook zamanlaması kaldırılır. Başkasının videosu ve ondan çıkan kareler köprünün diskinde saklanmaz, yeniden yayınlanmaz; kareler Claude oturum dökümünde kalır; incelemeden yalnız tarz alınır.' } })
   }
   if (m.method && m.method.startsWith('notifications/')) return
   if (m.method === 'ping') return yaz({ jsonrpc: '2.0', id: m.id, result: {} })
