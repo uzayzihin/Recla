@@ -205,8 +205,11 @@ let sayac = 0
 // Süreçler arası tekil: zaman + pid + sayaç
 export function kimlik(onek) { sayac += 1; return `${onek}-${Date.now().toString(36)}${process.pid.toString(36)}${sayac.toString(36)}` }
 
-// Jeton: önce ortam (yalnız sınama için), sonra macOS anahtar zinciri. Asla dosyada tutulmaz.
+// Jeton: önce ortam (sunucu ve sınama), sonra macOS anahtar zinciri. Asla dosyada tutulmaz.
+// Sayfa çağrıları (Facebook Sayfa Reels) Sayfa anahtarı isteyebilir: PAYLASIM_SAYFA_TOKEN verilirse 'sayfa' türü onu alır, yoksa
+// PAYLASIM_TOKEN (Meta kurulum hattının 18 Kas uyarısı, recla-bilinc#262; hangisinin gerektiği salt okuma ölçümüyle belirlenecek).
 export function jetonAl(hesap, tur = 'kullanici') {
+  if (tur === 'sayfa' && process.env.PAYLASIM_SAYFA_TOKEN) { gizliEkle(process.env.PAYLASIM_SAYFA_TOKEN); return process.env.PAYLASIM_SAYFA_TOKEN }
   if (process.env.PAYLASIM_TOKEN) { gizliEkle(process.env.PAYLASIM_TOKEN); return process.env.PAYLASIM_TOKEN }
   try {
     const t = execFileSync('security', ['find-generic-password', '-s', `recla-paylasim-${tur}`, '-a', hesap, '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()

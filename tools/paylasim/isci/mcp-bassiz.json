@@ -8,6 +8,7 @@
         "PAYLASIM_VERI": "${PAYLASIM_VERI}",
         "HIGGSFIELD_KIP": "${HIGGSFIELD_KIP:-sahte}",
         "PAYLASIM_TOKEN": "${PAYLASIM_TOKEN:-}",
+        "PAYLASIM_SAYFA_TOKEN": "${PAYLASIM_SAYFA_TOKEN:-}",
         "FFMPEG": "${FFMPEG:-}",
         "PATH": "${PATH}",
         "HOME": "${HOME}"
