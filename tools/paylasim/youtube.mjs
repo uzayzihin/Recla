@@ -39,10 +39,11 @@ export function kanalGirdisi(g) {
   throw new KopruHatasi('GIRDI', 'YouTube kanalı: @kanaladı, kanal bağlantısı ya da UC… kimliği yaz.')
 }
 
+// Anahtar adreste değil başlıkta (X-goog-api-key): adreslere ve ara günlüklere girmez (denetçi #258 r2 küçük bulgu).
 async function api(yol, parametre, anahtar) {
-  const q = new URLSearchParams({ ...parametre, key: anahtar })
+  const q = new URLSearchParams(parametre)
   let r
-  try { r = await fetch(`${TABAN()}/${yol}?${q}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(20000) }) }
+  try { r = await fetch(`${TABAN()}/${yol}?${q}`, { headers: { accept: 'application/json', 'x-goog-api-key': anahtar }, signal: AbortSignal.timeout(20000) }) }
   catch (e) { throw new KopruHatasi('YOUTUBE', `YouTube API'ye ulaşılamadı (${e && e.name === 'TimeoutError' ? 'zaman aşımı' : (e && e.message) || e}).`) }
   let j = {}
   try { j = await r.json() } catch {}

@@ -782,9 +782,9 @@ await sina('YOUTUBE · yalnız resmî YouTube Data API (akış ve sayfa yok, ana
   const kanalYanit = { items: [{ id: KANAL, contentDetails: { relatedPlaylists: { uploads: YUK } } }] }
   const sunucu = http.createServer((q, r) => {
     const u = new URL(q.url, 'http://x')
-    istekler.push({ yol: u.pathname, p: Object.fromEntries(u.searchParams), ua: q.headers['user-agent'] || '' })
+    istekler.push({ yol: u.pathname, p: Object.fromEntries(u.searchParams), ua: q.headers['user-agent'] || '', anahtar: q.headers['x-goog-api-key'] || '' })
     const js = (kod, o) => { r.writeHead(kod, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)) }
-    if (u.searchParams.get('key') !== ANAHTAR) return js(400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.', errors: [{ reason: 'badRequest' }], status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } })
+    if (q.headers['x-goog-api-key'] !== ANAHTAR) return js(400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.', errors: [{ reason: 'badRequest' }], status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } })
     if (u.pathname === '/channels') return js(200, u.searchParams.get('forHandle') === '@deneme.kanal' || u.searchParams.get('id') === KANAL ? kanalYanit : { items: [] })
     if (u.pathname === '/playlistItems' && u.searchParams.get('playlistId') === YUK) return js(200, { items: v.map(e => ({ contentDetails: { videoId: e.id, videoPublishedAt: gun(e.g) } })) })
     if (u.pathname === '/videos') { const ids = (u.searchParams.get('id') || '').split(','); return js(200, { items: v.filter(e => ids.includes(e.id)).map(e => ({ id: e.id, statistics: { viewCount: String(e.w), likeCount: '12' }, contentDetails: { duration: e.d } })) }) }
@@ -824,8 +824,8 @@ await sina('YOUTUBE · yalnız resmî YouTube Data API (akış ve sayfa yok, ana
     dogru(bul('gencErken1a') && bul('gencErken1a').erken === true && bul('gencErken1a').kat == null && !bul('gencSakin1a') && !bul('kisa0aaaaa'), `erken ve olağan: ${yt.map(b => b.medya).join(',')}`)
     // hilesiz erişim: yalnız resmî uçlar, her istekte anahtar, başlık (snippet) yok, tarayıcı taklidi yok
     dogru(istekler.every(r => ['/channels', '/playlistItems', '/videos'].includes(r.yol)), `resmî olmayan uç: ${istekler.map(r => r.yol).join(',')}`)
-    dogru(istekler.every(r => r.p.key) && istekler.every(r => !/snippet/.test(r.p.part || '')) && istekler.every(r => !/Mozilla|Chrome|Safari/.test(r.ua)), 'anahtarsız istek, snippet ya da tarayıcı taklidi')
-    const birim = istekler.filter(r => r.p.key === ANAHTAR && r.yol !== '/channels').length
+    dogru(istekler.every(r => r.anahtar && !('key' in r.p)) && istekler.every(r => !/snippet/.test(r.p.part || '')) && istekler.every(r => !/Mozilla|Chrome|Safari/.test(r.ua)), 'anahtar başlıkta değil (ya da adreste), snippet ya da tarayıcı taklidi')
+    const birim = istekler.filter(r => r.anahtar === ANAHTAR && r.yol !== '/channels').length
     dogru(birim === 2, `tarama birimi (playlistItems + videos): ${birim}`)
     const l = await s.arac('bulunanlari_listele', { hesap: '@recla.app' })
     dogru(l.veri.some(b => b.kaynak === 'youtube' && b.kat === 6.2), `liste: ${l.metin.slice(0, 300)}`)
@@ -836,7 +836,7 @@ await sina('YOUTUBE · yalnız resmî YouTube Data API (akış ve sayfa yok, ana
     dogru(ik.hata && /platformu da yaz/.test(ik.veri.ileti), `iki platformda aynı ad: ${ik.metin}`)
     const kk = await s.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'deneme.kanal', platform: 'youtube' })
     dogru(!kk.hata && kk.veri.platform === 'youtube' && durumDosyasi(dz).izlenenler['@recla.app'].some(z => z.kullanici === 'deneme.kanal' && !z.platform), `platformlu kaldırma: ${kk.metin}`)
-    return 'anahtarsız ekleme ağa çıkmadan YOUTUBE_ANAHTAR_YOK · yanlış anahtar "geçersiz" · @kanal → UC + UU · bağlantıyla yinelenme, olmayan ve bozuk kanal reddedildi · anahtarsız tarama: YouTube ve Instagram kayıtları kendi hatasıyla düştü · anahtarlı tarama: Shorts (180 sn) 4,1 ve 6,2 kat, uzun (181 sn) 4,2 kat, genç video erken · yalnız /channels /playlistItems /videos, her istekte anahtar, snippet yok, tarayıcı taklidi yok, tarama 2 birim · kare yok · platformla kaldırma'
+    return 'anahtarsız ekleme ağa çıkmadan YOUTUBE_ANAHTAR_YOK · yanlış anahtar "geçersiz" · @kanal → UC + UU · bağlantıyla yinelenme, olmayan ve bozuk kanal reddedildi · anahtarsız tarama: YouTube ve Instagram kayıtları kendi hatasıyla düştü · anahtarlı tarama: Shorts (180 sn) 4,1 ve 6,2 kat, uzun (181 sn) 4,2 kat, genç video erken · yalnız /channels /playlistItems /videos, anahtar her istekte başlıkta (adreste değil), snippet yok, tarayıcı taklidi yok, tarama 2 birim · kare yok · platformla kaldırma'
   } finally { s.kapat(); a.kapat(); y.kapat(); await s.cikis; await a.cikis; await y.cikis; sunucu.closeAllConnections(); sunucu.close() }
 })
 
