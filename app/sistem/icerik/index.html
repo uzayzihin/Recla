@@ -313,7 +313,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     var a1 = el('li'); var bag = el('a', null, "Higgsfield'ı aç"); bag.href = 'https://higgsfield.ai/ai-video'; bag.target = '_blank'; bag.rel = 'noopener'; a1.append(bag, d.createTextNode(' · Seedance 2.0 (Unlimited) seç, oran 9:16' + (sure ? ', süre ' + sure + ' sn' : '') + '.'));
     var a2 = el('li'); var kg = el('a', null, 'Kunduz görselini indir'); kg.href = KUNDUZ_GORSEL; kg.download = 'recla-kunduz.png'; a2.append(kg, d.createTextNode(' ve Higgsfield\'a ekle.'));
     var a3 = el('li', null, 'İstemi kopyalayıp yapıştır, Generate\'e bas. Sınırsız görünmüyorsa basma: kredi düşer.');
-    var a4 = el('li', null, 'Video bitince bağlantısını kopyala (videoya sağ tık → video adresini kopyala) ve aşağıya yapıştır.');
+    var a4 = el('li', null, 'Video bitince adresini kopyala ve aşağıya yapıştır: bilgisayarda videoya sağ tık → video adresini kopyala; telefonda videoya uzun bas → bağlantıyı kopyala.');
     adimlar.append(a1, a2, a3, a4); k.append(adimlar);
     if (o.istem) {
       var ist = el('div', 'ik-mesaj ik-mesaj-recla', o.istem); k.append(ist);
@@ -339,7 +339,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
       rpc('icerik_eylem_iste', { p_arac: 'disaridan_al', p_girdi: { kuyruk_kimligi: o.kimlik, url: url } }).then(function (id) {
         isBekle(id, function (s) {
           al.disabled = false;
-          if (s.durum === 'passed') { sonuc.textContent = 'Video alındı; Onayını bekleyen videolara düştü.'; sonuc.setAttribute('data-renk', 'iyi'); yukle(); }
+          if (s.durum === 'passed') { gir.value = ''; gir.blur(); sonuc.textContent = 'Video alındı; Onayını bekleyen videolara düştü.'; sonuc.setAttribute('data-renk', 'iyi'); yukle(); }
           else { sonuc.textContent = 'Alınamadı: ' + (s.sebep || s.durum); sonuc.setAttribute('data-renk', 'kotu'); }
         }, 10 * 60e3);
       }, function (h) { al.disabled = false; sonuc.textContent = 'Alınamadı: ' + duzHata(h); sonuc.setAttribute('data-renk', 'kotu'); });
