@@ -104,10 +104,19 @@ begin
   begin perform icerik_is_al('isci-1'); raise exception 'T16 anon iş aldı'; exception when insufficient_privilege then null; end;
   begin perform icerik_dur(true); raise exception 'T16b anon durdurdu'; exception when insufficient_privilege then null; end;
   reset role;
+  -- T18 tür süzgeci: yalnız istenen türün işi alınır
+  set role authenticated; v_e1 := icerik_eylem_iste('reddet', '{"kuyruk_kimligi":"video-4"}'); reset role;
+  set role service_role;
+  select count(*) into v_n from icerik_is_al('isci-1', 5, 'icerik_sohbet') a where a.tur <> 'icerik_sohbet';
+  if v_n <> 0 then raise exception 'T18 süzgeç başka tür verdi'; end if;
+  select count(*) into v_n from icerik_is_al('isci-1', 5, 'icerik_eylem') a where a.run_id = v_e1;
+  if v_n <> 1 then raise exception 'T18b eylem alınmadı'; end if;
+  begin perform icerik_is_al('isci-1', 1, 'lead'); raise exception 'T18c yanlış tür'; exception when invalid_parameter_value then null; end;
+  reset role;
   -- T17 durum yazımı tek deyimde monoton (ilk yazım dahil); büyük çıktı reddedilir
   set role service_role;
   if not icerik_durum_yaz('isci-1', '{"a":1}', 5) then raise exception 'T17 eşit yazım reddedildi'; end if;
   reset role;
   begin update engine_runs set output = jsonb_build_object('x', repeat('a', 300000)) where id = v_r2; raise exception 'T17b 256 KB üstü çıktı'; exception when check_violation then null; end;
-  raise notice 'SENARYO 0111: 17/17 geçti';
+  raise notice 'SENARYO 0111: 18/18 geçti';
 end $$;

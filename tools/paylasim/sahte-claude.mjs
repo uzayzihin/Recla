@@ -16,7 +16,10 @@ const oturum = onceki || crypto.randomUUID()
 const yaz = o => process.stdout.write(JSON.stringify({ ...o, session_id: oturum }) + '\n')
 yaz({ type: 'system', subtype: 'init', cwd: process.cwd(), mcp_servers: [{ name: 'recla-paylasim', status: 'connected' }] })
 if (mesaj === 'UYU') setInterval(() => {}, 1000)
-else {
+else if (mesaj === 'COK') { // araç koştuktan sonra sonuçsuz çöker
+  yaz({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 'tu0', name: 'mcp__recla-paylasim__onay_kuyrugu', input: {} }] } })
+  process.stderr.write('beklenmeyen hata\n'); process.exit(2)
+} else {
   const ayar = JSON.parse(fs.readFileSync(al('--mcp-config'), 'utf8')).mcpServers['recla-paylasim']
   const genislet = v => String(v).replace(/\$\{([A-Z0-9_]+)(?::-([^}]*))?\}/g, (_, k, d) => process.env[k] ?? d ?? '')
   const env = { HOME: process.env.HOME, PATH: process.env.PATH }

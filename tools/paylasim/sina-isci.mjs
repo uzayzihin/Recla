@@ -173,6 +173,23 @@ await sina('Takılan sohbet zaman aşımıyla düşer (claude öldürülür), i�
   return 'zaman aşımı → failed · sonraki sohbet koştu'
 })
 
+await sina('Araç koştuktan sonra çöken sohbet yeniden koşulmaz (yan etki iki kez olmaz)', async () => {
+  const n = claudeKayitlari().length
+  const x = await sohbet('COK', 'oturum-1')
+  dogru(x.durum === 'failed' && claudeKayitlari().length === n + 1, `${x.durum} · ${claudeKayitlari().length - n} koşu`)
+  return 'tek koşu · failed'
+})
+
+await sina('Uzun sohbet sürerken eylem kendi yuvasında hemen koşar (alınmış iş beklemez)', async () => {
+  const sid = sb.ekle('icerik_sohbet', { mesaj: 'UYU' }, 'oturum-7')
+  await bekle(() => sb.is(sid).durum === 'calisiyor', 10000, 'sohbet başladı')
+  const bas = Date.now()
+  const e = await eylem('tarz_duraklat', { hesap: '@recla.app', tarz: 'Sınama tarzı', duraklat: false })
+  dogru(e.durum === 'passed' && sb.is(sid).durum === 'calisiyor', `eylem ${e.durum}, sohbet ${sb.is(sid).durum}`)
+  await bekle(() => bitmis(sid), 15000, 'uzun sohbet bitti')
+  return `eylem ${Date.now() - bas} ms'de bitti, sohbet sürerken`
+})
+
 await sina('DUR: motor durdurulunca iş alınmaz; açılınca sürer', async () => {
   sb.s.acik = false
   await new Promise(r => setTimeout(r, 300))
@@ -194,11 +211,15 @@ await sina('Sır: Supabase anahtarı, Claude ve Meta jetonu işçi günlüğünd
   return `${dosyalar.length} dosya + günlük + bulut tarandı`
 })
 
-await sina('Kapanış: SIGTERM ile işçi temiz durur', async () => {
+await sina('Kapanış: SIGTERM ile işçi temiz durur; çalışan claude da durdurulur', async () => {
+  const sid = sb.ekle('icerik_sohbet', { mesaj: 'UYU' }, 'oturum-8')
+  await bekle(() => sb.is(sid).durum === 'calisiyor' && claudeKayitlari().some(k => k.argv.includes('UYU')), 10000, 'sohbet başladı')
+  await new Promise(r => setTimeout(r, 300))
   isci.kill('SIGTERM')
   const c = await Promise.race([cikis, new Promise(r => setTimeout(() => r(null), 15000))])
   dogru(c && c.kod === 0 && /isci-durdu/.test(gunluk), `çıkış: ${JSON.stringify(c)} ${hata.slice(-300)}`)
-  return 'isci-durdu'
+  dogru(sb.is(sid).durum === 'failed' && /sinyal/.test(sb.is(sid).sebep), `sohbet: ${sb.is(sid).durum} ${sb.is(sid).sebep}`)
+  return 'isci-durdu · çalışan sohbet sinyalle kapandı'
 })
 
 if (!isci.killed) isci.kill('SIGKILL')

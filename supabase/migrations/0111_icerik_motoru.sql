@@ -253,7 +253,9 @@ begin
 end $$;
 
 -- ── 6 · İşçinin RPC'leri (yalnız service_role) ──────────────────────────────
-create or replace function icerik_is_al(p_isci text, p_azami integer default 1)
+drop function if exists icerik_is_al(text, integer);
+-- p_tur: işçi yalnız boş yuvasının türünü alır (uzun bir sohbetin arkasında alınmış iş beklemez; #245 denetimi b).
+create or replace function icerik_is_al(p_isci text, p_azami integer default 1, p_tur text default null)
 returns table (run_id uuid, owner_id uuid, tur text, oturum uuid, girdi jsonb, istendi_at timestamptz)
 language plpgsql
 security definer
@@ -263,6 +265,9 @@ begin
   if p_isci is null or p_isci !~ '^[a-z0-9][a-z0-9._-]{1,40}$' then
     raise exception 'icerik: işçi adı' using errcode = 'invalid_parameter_value';
   end if;
+  if p_tur is not null and p_tur not in ('icerik_sohbet','icerik_eylem') then
+    raise exception 'icerik: tür icerik_sohbet|icerik_eylem' using errcode = 'invalid_parameter_value';
+  end if;
   update engine_runs set status = 'failed', reason = 'zaman aşımı: işçi bitirmedi (' || coalesce(kosucu, '?') || ')', bitti_at = now()
    where engine = 'icerik' and status = 'calisiyor' and basladi_at < now() - interval '30 minutes';
   if not icerik_acik_mi() then return; end if; -- DUR
@@ -270,7 +275,7 @@ begin
   with secilen as (
     select e.id from engine_runs e
       join owners o on o.id = e.owner_id
-     where e.engine = 'icerik' and e.status = 'open'
+     where e.engine = 'icerik' and e.status = 'open' and (p_tur is null or e.subject_type = p_tur)
        and coalesce(o.robot_active, true) and o.paused_at is null
      order by e.created_at, e.id
      limit least(greatest(coalesce(p_azami, 1), 1), 20)
@@ -378,13 +383,13 @@ grant execute on function icerik_durum_oku()                  to authenticated;
 grant execute on function icerik_islerim(integer, uuid)       to authenticated;
 grant execute on function icerik_parcalar_oku(uuid, integer)  to authenticated;
 
-revoke all on function icerik_is_al(text, integer)                      from public, anon, authenticated;
+revoke all on function icerik_is_al(text, integer, text)                from public, anon, authenticated;
 revoke all on function icerik_parca_yaz(uuid, integer, jsonb)           from public, anon, authenticated;
 revoke all on function icerik_is_bitir(uuid, text, jsonb, text)         from public, anon, authenticated;
 revoke all on function icerik_durum_yaz(text, jsonb, bigint)            from public, anon, authenticated;
 revoke all on function icerik_durum_al()                                from public, anon, authenticated;
 revoke all on function icerik_nabiz(text, uuid, jsonb)                  from public, anon, authenticated;
-grant execute on function icerik_is_al(text, integer)                   to service_role;
+grant execute on function icerik_is_al(text, integer, text)             to service_role;
 grant execute on function icerik_parca_yaz(uuid, integer, jsonb)        to service_role;
 grant execute on function icerik_is_bitir(uuid, text, jsonb, text)      to service_role;
 grant execute on function icerik_durum_yaz(text, jsonb, bigint)         to service_role;

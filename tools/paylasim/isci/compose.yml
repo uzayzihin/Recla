@@ -4,6 +4,7 @@ services:
     build: { context: .., dockerfile: isci/Dockerfile }
     container_name: recla-icerik-isci
     restart: unless-stopped
+    stop_grace_period: 30s   # SIGTERM → çalışan claude durur, işler biter (isci.mjs)
     mem_limit: 768m   # claude CLI + iki köprü örneği + sohbetin başsız köprüsü; sunucuda ölçülecek (boş RAM ~1 GB)
     env_file: .env          # 600 izin, depoya girmez (isci/.env.ornek)
     volumes:

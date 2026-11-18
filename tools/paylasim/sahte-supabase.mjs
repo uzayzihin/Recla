@@ -13,9 +13,9 @@ export function sahteSupabase({ anahtar }) {
   const is = id => s.isler.find(x => x.id === id)
   const RPC = {
     icerik_acik_mi: () => s.acik,
-    icerik_is_al: ({ p_isci, p_azami = 1 }) => {
+    icerik_is_al: ({ p_isci, p_azami = 1, p_tur = null }) => {
       if (!s.acik) return []
-      const al = s.isler.filter(x => x.durum === 'open').slice(0, p_azami)
+      const al = s.isler.filter(x => x.durum === 'open' && (!p_tur || x.tur === p_tur)).slice(0, p_azami)
       for (const x of al) { x.durum = 'calisiyor'; x.isci = p_isci }
       return al.map(x => ({ run_id: x.id, owner_id: x.owner, tur: x.tur, oturum: x.oturum, girdi: x.girdi, istendi_at: x.zaman }))
     },

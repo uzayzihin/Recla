@@ -31,6 +31,7 @@ export const AYAR = {
   aralik: +ortam('ICERIK_ARALIK_MS', 5000), takvimAralik: +ortam('ICERIK_TAKVIM_MS', 60000), onayAralik: +ortam('ICERIK_ONAY_MS', 30000),
   nabizAralik: +ortam('ICERIK_NABIZ_MS', 300000), sohbetSiniri: +ortam('ICERIK_SOHBET_SINIRI_MS', 25 * 60000),
   azamiTur: ortam('ICERIK_AZAMI_TUR', '30'), imzaSn: +ortam('ICERIK_IMZA_SN', 86400),
+  eylemSiniri: +ortam('ICERIK_EYLEM_SINIRI_MS', 28 * 60000), takvimSiniri: +ortam('ICERIK_TAKVIM_SINIRI_MS', 35 * 60000),
 }
 for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN, process.env.PAYLASIM_TOKEN]) if (g) gizliEkle(g)
 
@@ -82,7 +83,12 @@ const yol = ad => path.join(AYAR.veri, ad)
 function jsonOku(ad, varsayilan) { try { return JSON.parse(fs.readFileSync(yol(ad), 'utf8')) } catch { return varsayilan } }
 function jsonYaz(ad, v) { fs.mkdirSync(AYAR.veri, { recursive: true }); const g = `${yol(ad)}.yaziliyor-${process.pid}`; fs.writeFileSync(g, JSON.stringify(v, null, 1)); fs.renameSync(g, yol(ad)) }
 const durumOku = () => JSON.parse(fs.readFileSync(yol('durum.json'), 'utf8'))
-function dosyaOzu(dosya) { const h = crypto.createHash('sha256'); h.update(fs.readFileSync(dosya)); return h.digest('hex') }
+async function dosyaOzu(dosya) { // akışla: 300 MB'lık video belleğe alınmaz (#245 denetimi d)
+  const h = crypto.createHash('sha256')
+  for await (const p of fs.createReadStream(dosya)) h.update(p)
+  return h.digest('hex')
+}
+const sinirli = (soz, ms, ad) => new Promise((coz, red) => { const t = setTimeout(() => red(Object.assign(new Error(`${ad}: zaman aşımı`), { zamanAsimi: true })), ms); soz.then(v => { clearTimeout(t); coz(v) }, e => { clearTimeout(t); red(e) }) })
 
 // ---- köprü istemcisi (tam örnek; başsız değil) ----
 export function kopruAc(ad) {
@@ -140,10 +146,12 @@ function arindir(v, ad = '') { // görsel verisi ve uzun metinler parçaya girme
   return v
 }
 const PARCA_TAVANI = 1990
-async function claudeKos(is, onceki) {
+const CALISAN = new Set() // SIGTERM'de çalışan claude'a da sinyal gider (#245 denetimi e)
+async function claudeKos(is, onceki, ilkSira = 0) {
   const calisma = yol('claude-calisma'); fs.mkdirSync(calisma, { recursive: true }) // proje dosyası ya da CLAUDE.md yok
   const c = spawn(AYAR.claude, claudeArgumanlari(is.girdi.mesaj, onceki), { env: claudeOrtami(), cwd: calisma, stdio: ['ignore', 'pipe', 'pipe'] })
-  let tampon = '', sira = 0, sonuc = null, oturum = null, stderr = '', zincir = Promise.resolve(), kesildi = false
+  CALISAN.add(c)
+  let tampon = '', sira = ilkSira, sonuc = null, oturum = null, stderr = '', zincir = Promise.resolve(), kesildi = false, aracKullandi = false, zamanAsildi = false
   const parca = obj => {
     if (sira >= PARCA_TAVANI && obj.type !== 'result') { kesildi = true; return }
     let metin = maskele(JSON.stringify(arindir(obj)))
@@ -160,41 +168,48 @@ async function claudeKos(is, onceki) {
       let m; try { m = JSON.parse(satir) } catch { continue }
       if (m.session_id) oturum = m.session_id
       if (m.type === 'result') sonuc = m
+      if (m.type === 'assistant' && m.message && (m.message.content || []).some(x => x && x.type === 'tool_use')) aracKullandi = true
       parca(m)
     }
   })
   c.stderr.on('data', d => { stderr = (stderr + d).slice(-4000) })
-  const zaman = setTimeout(() => { yaz('sohbet-zaman-asimi', { run: is.run_id }); c.kill('SIGTERM'); setTimeout(() => c.kill('SIGKILL'), 5000).unref() }, AYAR.sohbetSiniri)
-  const kod = await new Promise(coz => c.on('close', coz))
+  const zaman = setTimeout(() => { zamanAsildi = true; yaz('sohbet-zaman-asimi', { run: is.run_id }); c.kill('SIGTERM'); setTimeout(() => c.kill('SIGKILL'), 5000).unref() }, AYAR.sohbetSiniri)
+  const [kod, sinyal] = await new Promise(coz => c.on('close', (k, s) => coz([k, s])))
   clearTimeout(zaman)
+  CALISAN.delete(c)
   await zincir
-  return { kod, sonuc, oturum, stderr: maskele(stderr), kesildi, zamanAsimi: !sonuc && kod === null }
+  return { kod, sinyal, sonuc, oturum, stderr: maskele(stderr), kesildi, zamanAsimi: zamanAsildi, aracKullandi, sira }
 }
+const OTURUM_YOK = /no conversation found|session[^\n]*not found|could not find session/i
 async function sohbetIsle(is) {
   const oturumlar = jsonOku('isci-oturumlar.json', {})
   const onceki = (is.oturum && oturumlar[is.oturum]) || null
   const bas = Date.now()
   let r = await claudeKos(is, onceki)
-  if (onceki && !r.sonuc && !r.zamanAsimi) { // eski claude oturumu bulunamadıysa bir kez yeni oturumla
+  // Yalnız açık "oturum bulunamadı" hatasında ve hiçbir araç koşmadıysa bir kez yeni oturumla; yan etki (kredi) iki kez olmaz,
+  // parça sırası sürer (#245 denetimi a).
+  if (onceki && !r.sonuc && !r.zamanAsimi && !r.aracKullandi && OTURUM_YOK.test(r.stderr)) {
     yaz('sohbet-yeni-oturum', { run: is.run_id, kod: r.kod })
-    r = await claudeKos(is, null)
+    r = await claudeKos(is, null, r.sira)
   }
   if (r.oturum && is.oturum) { const o = jsonOku('isci-oturumlar.json', {}); o[is.oturum] = r.oturum; jsonYaz('isci-oturumlar.json', o) }
   const ok = r.sonuc && !r.sonuc.is_error
   const cikti = { metin: r.sonuc ? maskele(String(r.sonuc.result ?? '')).slice(0, 20000) : null, claude_oturumu: r.oturum, sure_ms: Date.now() - bas, kesildi: r.kesildi || undefined }
-  const sebep = ok ? null : (r.zamanAsimi ? 'zaman aşımı' : `claude çıktı: ${r.kod} ${r.stderr.slice(-300)}`)
+  const sebep = ok ? null : (r.zamanAsimi ? 'zaman aşımı' : r.sinyal ? `claude sinyalle kapandı (${r.sinyal}; bellek ya da durdurma)` : `claude çıktı: ${r.kod} ${r.stderr.slice(-300)}`)
   await rpc('icerik_is_bitir', { p_run_id: is.run_id, p_durum: ok ? 'passed' : 'failed', p_cikti: cikti, p_sebep: sebep })
   yaz('sohbet-bitti', { run: is.run_id, ok, sure_ms: cikti.sure_ms })
 }
 
 // ---- eylem: ekrandaki insanın köprü aracı ----
-async function eylemIsle(kopru, is) {
+async function eylemIsle(kopruAl, is, yenile = () => {}) {
   const { arac, girdi = {} } = is.girdi || {}
   let durum = 'failed', cikti = {}, sebep = null
   if (!EYLEM_IZIN.has(arac)) sebep = `araç ekrandan istenemez: ${arac}`
   else if (arac === 'paylasim_kipi' && girdi.bekleyenler === 'onaylanmis_say') sebep = 'bekleyenler toplu onaylanmaz'
   else {
-    const r = await kopru.arac(arac, girdi)
+    let r
+    try { r = await sinirli(kopruAl().arac(arac, girdi), AYAR.eylemSiniri, `eylem ${arac}`) }
+    catch (e) { if (!e.zamanAsimi) throw e; yenile('uzun'); r = { hata: true, metin: 'zaman aşımı: köprü yanıt vermedi (köprü yeniden açıldı; iş köprüde sürüyor olabilir, kuyruğa bak)', veri: null, zamanAsimi: true } }
     let s = r.veri ?? r.metin
     if (Buffer.byteLength(JSON.stringify(s ?? null)) > 200000) s = { kesildi: true }
     cikti = { sonuc: s }
@@ -203,6 +218,7 @@ async function eylemIsle(kopru, is) {
   }
   await rpc('icerik_is_bitir', { p_run_id: is.run_id, p_durum: durum, p_cikti: cikti, p_sebep: sebep })
   yaz('eylem-bitti', { run: is.run_id, arac, durum })
+  return cikti
 }
 
 // ---- onay: 0095 onay sistemi ↔ köprünün Onay kuyruğu ----
@@ -215,16 +231,17 @@ async function onayTuru(kopru) {
   const d = durumOku()
   const harita = jsonOku('isci-onaylar.json', {})
   const ozler = jsonOku('isci-dosya-ozleri.json', {})
-  const oz = o => { const k = `${o.dosya}|${fs.statSync(o.dosya).size}`; if (!ozler[k]) ozler[k] = dosyaOzu(o.dosya); return ozler[k] }
+  const oz = async o => { const k = `${o.dosya}|${fs.statSync(o.dosya).size}`; if (!ozler[k]) { ozler[k] = await dosyaOzu(o.dosya); jsonYaz('isci-dosya-ozleri.json', ozler) } return ozler[k] }
   for (const o of d.kuyruk) { // 1 · onay iste
     if (!ONAY_ISTER.includes(o.durum) || !o.dosya || !fs.existsSync(o.dosya)) continue
-    const icerik = onayIcerigi(o, oz(o))
+    const icerik = onayIcerigi(o, await oz(o))
     const k = harita[o.kimlik]
     if (k && k.ozet === ozet(icerik) && Date.parse(k.bitis) > Date.now()) continue
     const kalan = o.saat ? Math.min(7 * 86400e3, Date.parse(o.saat) - Date.now() - 60e3) : 7 * 86400e3
     if (!(kalan > 60e3)) continue // saati çok yakın: onay penceresi yok, takvim atlar
     const r = ilk(await rpc('onay_iste', { p_owner_id: AYAR.owner, p_tur: 'icerik_paylas', p_ozet: `${o.hesap} · ${o.tarz} · ${o.saat || 'saatsiz'} · ${(o.yerler || []).join('+')}`, p_icerik: icerik, p_sure: `${Math.floor(kalan / 1000)} seconds` }))
     harita[o.kimlik] = { onay_id: r.id, ozet: ozet(icerik), bitis: r.expires_at }
+    jsonYaz('isci-onaylar.json', harita) // tur ortasında hata olsa da açılan onay kaybolmaz (h)
     yaz('onay-istendi', { kimlik: o.kimlik, onay: r.id })
   }
   const kimlikler = Object.values(harita).map(x => x.onay_id).filter(Boolean)
@@ -237,15 +254,17 @@ async function onayTuru(kopru) {
       if (!s) { delete harita[kim]; continue }
       if (!o || !ONAY_ISTER.includes(o.durum)) { if (s.status !== 'pending') delete harita[kim]; continue } // video başka yoldan ilerledi
       if (s.status === 'approved' && !s.tuketildi_at) {
-        const t = ilk(await rpc('onay_tuket', { p_id: s.id, p_icerik: onayIcerigi(o, oz(o)) })) // o anki içerikle: değiştiyse mühür tutmaz
+        const t = ilk(await rpc('onay_tuket', { p_id: s.id, p_icerik: onayIcerigi(o, await oz(o)) })) // o anki içerikle: değiştiyse mühür tutmaz
         if (t && t.izin) {
           const r = await kopru.arac('onayla', { kuyruk_kimligi: kim })
-          yaz('onaylandi', { kimlik: kim, onay: s.id, hata: r.hata ? r.metin.slice(0, 300) : undefined })
+          // Onay tek kullanımlık: köprü onaylayamazsa (g) onay yanar; video Onay'da kalır, sonraki turda yeni onay istenir.
+          yaz(r.hata ? 'onay-yandi' : 'onaylandi', { kimlik: kim, onay: s.id, hata: r.hata ? r.metin.slice(0, 300) : undefined })
           delete harita[kim]
         } else if (t && ['icerik_degisti', 'zaten_kullanildi', 'suresi_doldu'].includes(t.sebep)) delete harita[kim]
         else yaz('onay-tuketilemedi', { kimlik: kim, sebep: t && t.sebep })
       } else if (s.status === 'rejected') {
-        await kopru.arac('reddet', { kuyruk_kimligi: kim, neden: 'onay sisteminde reddedildi' })
+        const r = await kopru.arac('reddet', { kuyruk_kimligi: kim, neden: 'onay sisteminde reddedildi' })
+        if (r.hata) { yaz('ret-hata', { kimlik: kim, onay: s.id, hata: r.metin.slice(0, 300) }); continue } // girdi kalır: yeniden onay istenmez, sonraki turda yeniden denenir (f)
         yaz('reddedildi', { kimlik: kim, onay: s.id })
         delete harita[kim]
       } else if (s.status === 'expired' || s.tuketildi_at) delete harita[kim]
@@ -265,12 +284,13 @@ async function onizlemeler(d) {
     const ad = `${o.kimlik}.mp4`
     let k = kayit[o.kimlik]
     const boy = fs.statSync(o.dosya).size
+    if (k && k.hata_zaman && Date.now() - Date.parse(k.hata_zaman) < 10 * 60e3) continue // başarısız yüklemeyi 10 dk bekle (i)
     try {
       if (!k || k.boy !== boy) { await depoyaYukle(ad, o.dosya); k = { boy } }
       if (!k.adres || Date.parse(k.bitis) - Date.now() < 2 * 3600e3) { k.adres = await imzala(ad, AYAR.imzaSn); k.bitis = new Date(Date.now() + AYAR.imzaSn * 1000).toISOString() }
       kayit[o.kimlik] = k
       sonuc[o.kimlik] = { adres: k.adres, bitis: k.bitis }
-    } catch (e) { yaz('onizleme-hata', { kimlik: o.kimlik, hata: hataMetni(e) }) }
+    } catch (e) { kayit[o.kimlik] = { ...(k || {}), hata_zaman: new Date().toISOString() }; yaz('onizleme-hata', { kimlik: o.kimlik, hata: hataMetni(e) }) }
   }
   jsonYaz('isci-onizleme.json', kayit)
   return sonuc
@@ -300,32 +320,45 @@ export async function isciBaslat({ durdur = () => false } = {}) {
   if (!AYAR.url || !AYAR.anahtar || !AYAR.owner) throw new Error('SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY ve ICERIK_OWNER_ID gerekir')
   fs.mkdirSync(AYAR.veri, { recursive: true })
   const kaynak = await geriYukle()
-  const hizli = kopruAc('hizli') // takvim + onay
-  const uzun = kopruAc('uzun') // ekran eylemleri (üretim, indirme, Meta yükleme uzun sürebilir)
+  let hizli = kopruAc('hizli') // takvim + onay
+  let uzun = kopruAc('uzun') // ekran eylemleri (üretim, indirme, Meta yükleme uzun sürebilir)
   await Promise.all([hizli.hazir, uzun.hazir])
+  const yenile = ad => { // kilitlenen köprü (zaman aşımı) kapatılıp yeniden açılır (#245 denetimi c)
+    yaz('kopru-yenilendi', { ad })
+    if (ad === 'hizli') { hizli.kapat(); hizli = kopruAc('hizli') } else { uzun.kapat(); uzun = kopruAc('uzun') }
+  }
   yaz('isci-basladi', { isci: AYAR.isci, surum: SURUM, durum: kaynak })
-  const bekleyenSohbet = [], bekleyenEylem = []
   let sohbet = null, eylem = null, takvim = null, sonTakvim = 0, sonOnay = 0, sonNabiz = 0, sonDurum = null, durdu = false
-  const isaret = () => { durdu = true }
+  // DUR okunamazsa: hiç okunmadıysa kapalı say; okunduysa son bilinen değer 10 dk geçerli, sonra kapalı (#245 denetimi k).
+  let acik = false, acikOkuma = 0
+  const isaret = () => { durdu = true; for (const c of CALISAN) { try { c.kill('SIGTERM') } catch {} } }
   process.once('SIGTERM', isaret); process.once('SIGINT', isaret)
-  let acik = true
   while (!durdu && !durdur()) {
-    try { const a = await rpc('icerik_acik_mi', {}); if (a === false && acik) yaz('motor-durduruldu', {}); if (a !== false && !acik) yaz('motor-acildi', {}); acik = a !== false }
-    catch (e) { yaz('dur-okunamadi', { hata: hataMetni(e) }) } // okunamazsa son bilinen
-    if (acik) try {
-      const bos = (sohbet ? 0 : 1) + (eylem ? 0 : 1)
-      if (bos > 0 && bekleyenSohbet.length + bekleyenEylem.length === 0) {
-        const isler = (await rpc('icerik_is_al', { p_isci: AYAR.isci, p_azami: bos })) || []
-        for (const is of isler) (is.tur === 'icerik_sohbet' ? bekleyenSohbet : bekleyenEylem).push(is)
+    try {
+      const a = await rpc('icerik_acik_mi', {})
+      if (a === false && acik) yaz('motor-durduruldu', {})
+      if (a !== false && !acik) yaz('motor-acildi', {})
+      acik = a !== false; acikOkuma = Date.now()
+    } catch (e) {
+      yaz('dur-okunamadi', { hata: hataMetni(e) })
+      if (Date.now() - acikOkuma > 10 * 60e3) acik = false
+    }
+    if (acik) try { // yalnız boş yuvanın türü alınır: alınmış iş başka işin arkasında beklemez (b)
+      if (!sohbet) {
+        const is = ilk(await rpc('icerik_is_al', { p_isci: AYAR.isci, p_azami: 1, p_tur: 'icerik_sohbet' }))
+        if (is) sohbet = sohbetIsle(is).catch(e => yaz('sohbet-hata', { run: is.run_id, hata: hataMetni(e) })).finally(() => { sohbet = null })
       }
-      if (!sohbet && bekleyenSohbet.length) { const is = bekleyenSohbet.shift(); sohbet = sohbetIsle(is).catch(e => yaz('sohbet-hata', { run: is.run_id, hata: hataMetni(e) })).finally(() => { sohbet = null }) }
-      if (!eylem && bekleyenEylem.length) { const is = bekleyenEylem.shift(); eylem = eylemIsle(uzun, is).catch(e => yaz('eylem-hata', { run: is.run_id, hata: hataMetni(e) })).finally(() => { eylem = null }) }
+      if (!eylem) {
+        const is = ilk(await rpc('icerik_is_al', { p_isci: AYAR.isci, p_azami: 1, p_tur: 'icerik_eylem' }))
+        if (is) eylem = eylemIsle(() => uzun, is, yenile).then(r => r, e => { yaz('eylem-hata', { run: is.run_id, hata: hataMetni(e) }) }).finally(() => { eylem = null })
+      }
     } catch (e) { yaz('kuyruk-hata', { hata: hataMetni(e) }) }
     const t = Date.now()
     if (acik && !takvim && t - sonTakvim >= AYAR.takvimAralik) {
       sonTakvim = t
-      takvim = hizli.arac('takvimi_isle', {}).then(r => { const o = (r.veri && r.veri.olaylar) || []; if (o.length) yaz('takvim', { olaylar: o.map(x => ({ olay: x.olay, kimlik: x.kimlik, anahtar: x.anahtar })) }) })
-        .catch(e => yaz('takvim-hata', { hata: hataMetni(e) })).finally(() => { takvim = null })
+      takvim = sinirli(hizli.arac('takvimi_isle', {}), AYAR.takvimSiniri, 'takvim')
+        .then(r => { const o = (r.veri && r.veri.olaylar) || []; if (o.length) yaz('takvim', { olaylar: o.map(x => ({ olay: x.olay, kimlik: x.kimlik, anahtar: x.anahtar })) }) })
+        .catch(e => { yaz('takvim-hata', { hata: hataMetni(e) }); if (e.zamanAsimi) yenile('hizli') }).finally(() => { takvim = null })
     }
     if (acik && !takvim && t - sonOnay >= AYAR.onayAralik) { sonOnay = t; try { await onayTuru(hizli) } catch (e) { yaz('onay-hata', { hata: hataMetni(e) }) } }
     try { sonDurum = await durumGonder(sonDurum) } catch (e) { yaz('durum-hata', { hata: hataMetni(e) }) }
@@ -336,11 +369,12 @@ export async function isciBaslat({ durdur = () => false } = {}) {
     }
     await new Promise(c => setTimeout(c, AYAR.aralik))
   }
-  await Promise.allSettled([sohbet, eylem, takvim].filter(Boolean))
+  await Promise.race([Promise.allSettled([sohbet, eylem, takvim].filter(Boolean)), new Promise(c => setTimeout(c, 20000))])
   hizli.kapat(); uzun.kapat()
   yaz('isci-durdu', { isci: AYAR.isci })
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  isciBaslat().catch(e => { yaz('isci-coktu', { hata: hataMetni(e) }); process.exit(1) })
+  // Köprüler 2 sn'de kapanır; açık kalan bağlantılar süreci tutmasın diye sonra çıkılır (kapsayıcı durdurması 30 sn içinde).
+  isciBaslat().then(() => setTimeout(() => process.exit(0), 2500), e => { yaz('isci-coktu', { hata: hataMetni(e) }); process.exit(1) })
 }
