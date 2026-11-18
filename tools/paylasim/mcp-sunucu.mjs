@@ -1093,7 +1093,13 @@ const IS = {
 const yaz = o => process.stdout.write(JSON.stringify(o) + '\n')
 let zincir = Promise.resolve()
 
+// Başsız kip (sunucuda `claude -p`, K4 kararı 18 Kas): insan onayı isteyen araçlar (_meta ONAY: paylaş, onayla,
+// paylaşım kipi, saat kaldır, saati değiştir, üretimi yeniden gönder) listede görünmez ve çağrılamaz.
+// Paylaşım yalnız ekrandaki insan onayından sonra işçide olur.
+const BASSIZ = process.env.PAYLASIM_BASSIZ === '1'
+const GORUNEN = BASSIZ ? ARACLAR.filter(a => !a._meta) : ARACLAR
 async function cagir(ad, girdi) {
+  if (BASSIZ && ARACLAR.some(a => a.name === ad && a._meta)) return { content: [{ type: 'text', text: JSON.stringify({ hata: 'BASSIZ', ileti: `${ad} başsız kipte kapalı: insan onayı ister, ekrandan yapılır.` }) }], isError: true }
   const is = IS[ad]
   if (!is) return { content: [{ type: 'text', text: `Bilinmeyen araç: ${ad}` }], isError: true }
   try {
@@ -1124,7 +1130,7 @@ async function isle(m) {
   }
   if (m.method && m.method.startsWith('notifications/')) return
   if (m.method === 'ping') return yaz({ jsonrpc: '2.0', id: m.id, result: {} })
-  if (m.method === 'tools/list') return yaz({ jsonrpc: '2.0', id: m.id, result: { tools: ARACLAR } })
+  if (m.method === 'tools/list') return yaz({ jsonrpc: '2.0', id: m.id, result: { tools: GORUNEN } })
   if (m.method === 'tools/call') return yaz({ jsonrpc: '2.0', id: m.id, result: await cagir(m.params && m.params.name, m.params && m.params.arguments) })
   if (m.id != null) yaz({ jsonrpc: '2.0', id: m.id, error: { code: -32601, message: `Method not found: ${m.method}` } })
 }

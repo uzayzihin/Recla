@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "recla-paylasim": {
+      "command": "node",
+      "args": ["/motor/mcp-sunucu.mjs"],
+      "env": { "PAYLASIM_BASSIZ": "1" }
+    }
+  }
+}

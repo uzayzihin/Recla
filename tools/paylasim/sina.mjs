@@ -640,6 +640,28 @@ await sina('K09 · Jeton maskesi: Meta yanıtında yankılanan jeton hata iletis
   return 'birim maske (ham, adres kodlu, JSON kaçışlı) · hata, başarı ve inceleme yankısı maskeli (metin + structuredContent) · durum ve günlük temiz'
 })
 
+await sina('BASSIZ · Sunucudaki başsız Claude insan onayı isteyen araçları görmez ve çağıramaz (K4, 18 Kas)', async () => {
+  const s = mcpBaslat({ ...ORTAM, PAYLASIM_BASSIZ: '1', PAYLASIM_VERI: path.join(KOSU, 'veri-bassiz'), HIGGSFIELD_KIP: 'sahte' })
+  try {
+    await s.ac()
+    const adlar = (await s.istek('tools/list', {})).result.tools.map(t => t.name)
+    const kapali = araclar.filter(t => t._meta && t._meta['anthropic/requiresUserInteraction']).map(t => t.name)
+    for (const ad of ['paylas', 'onayla', 'paylasim_kipi']) dogru(kapali.includes(ad), `${ad} onaylı araç değil`)
+    for (const ad of kapali) dogru(!adlar.includes(ad), `başsız listede ${ad} var`)
+    dogru(adlar.includes('video_uret') && adlar.includes('onay_kuyrugu'), 'başsız listede okuma/üretim araçları yok')
+    const u = await s.arac('video_uret', { hesap: '@recla.app', tarz: 'Neon gece' })
+    dogru(!u.hata, u.metin)
+    for (const ad of kapali) {
+      const r = await s.arac(ad, { kuyruk_kimligi: u.veri.kuyruk_kimligi, hesap: '@recla.app', onay_iste: false })
+      dogru(r.hata && r.veri.hata === 'BASSIZ', `${ad}: ${r.metin}`)
+    }
+    const q = await s.arac('onay_kuyrugu', {})
+    esit(JSON.stringify(q.veri).includes('"paylasildi"'), false, 'başsız kipte paylaşım oldu')
+    esit(meta.kayit.filter(x => x.yol.endsWith('/media_publish') && JSON.stringify(x).includes(u.veri.kuyruk_kimligi)).length, 0, 'Meta yayın çağrısı')
+    return `${kapali.length} onaylı araç listede yok ve çağrıda BASSIZ: ${kapali.join(', ')} · video_uret Onay'a düştü`
+  } finally { s.kapat(); await s.cikis }
+})
+
 await sina('K08 · K9-D1 · simdi (sahte saat) yalnız sınama ortamında, taslak hiç şemada yok: üretimde ikisi de reddedilir, üretim olmaz', async () => {
   const s = mcpBaslat({ ...ORTAM, PAYLASIM_SINAMA: '', PAYLASIM_VERI: path.join(KOSU, 'veri-k08'), HIGGSFIELD_KIP: 'sahte' })
   try {

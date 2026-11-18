@@ -11,6 +11,8 @@
 | `FFMPEG` | ffmpeg yolu | Mac'teki imageio_ffmpeg ikilisi, o da yoksa PATH'teki `ffmpeg` |
 | `PAYLASIM_TOKEN` | Meta jetonu (sunucuda gizli değerden) | anahtar zinciri (`recla-paylasim-kullanici` · `recla-paylasim-sayfa`) |
 
+**Başsız kip (sunucu).** `PAYLASIM_BASSIZ=1` iken insan onayı isteyen 6 araç (paylas, onayla, paylasim_kipi, saat_kaldir, saati_degistir, uretimi_yeniden_gonder) listede görünmez, çağrılırsa `BASSIZ` döner (sınama: BASSIZ). Sunucudaki `claude -p` bu kiple açılır. İşçi kapsayıcısı taslağı `isci/` altında (Dockerfile, compose.yml, mcp-bassiz.json, .env.ornek); kuyruk döngüsü henüz yok, dağıtılmadı.
+
 Gerçek hesap kimlikleri (ig_kimlik, sayfa_kimlik) koda yazılmaz; yalnız `durum.json`'da durur. Koddaki `17841400000000001` biçimli kimlikler sınama tohumudur.
 
 | Dosya | Ne yapar |
