@@ -262,6 +262,7 @@ async function onayTuru(kopru) {
       if (!s) { delete harita[kim]; continue }
       if (!o || !ONAY_ISTER.includes(o.durum)) { if (s.status !== 'pending') delete harita[kim]; continue } // video başka yoldan ilerledi
       if (s.status === 'approved' && !s.tuketildi_at) {
+        if (kopru.olu) { yaz('onay-ertelendi', { kimlik: kim, neden: 'köprü kapalı' }); continue } // tur ortasında öldüyse onay yakılmaz
         const t = ilk(await rpc('onay_tuket', { p_id: s.id, p_icerik: onayIcerigi(o, await oz(o)) })) // o anki içerikle: değiştiyse mühür tutmaz
         if (t && t.izin) {
           const r = await kopru.arac('onayla', { kuyruk_kimligi: kim })
@@ -381,7 +382,8 @@ export async function isciBaslat({ durdur = () => false } = {}) {
         .then(r => { const o = (r.veri && r.veri.olaylar) || []; if (o.length) yaz('takvim', { olaylar: o.map(x => ({ olay: x.olay, kimlik: x.kimlik, anahtar: x.anahtar })) }) })
         .catch(e => { yaz('takvim-hata', { hata: hataMetni(e) }); if (e.zamanAsimi) yenile('hizli') }).finally(() => { takvim = null })
     }
-    if (acik && !takvim && t - sonOnay >= AYAR.onayAralik) { sonOnay = t; try { await onayTuru(hizli) } catch (e) { yaz('onay-hata', { hata: hataMetni(e) }) } }
+    // köprü ölüyken onay turu koşmaz: onay tüketilip yanmasın
+    if (acik && !takvim && !hizli.olu && t - sonOnay >= AYAR.onayAralik) { sonOnay = t; try { await onayTuru(hizli) } catch (e) { yaz('onay-hata', { hata: hataMetni(e) }) } }
     try { sonDurum = await durumGonder(sonDurum) } catch (e) { yaz('durum-hata', { hata: hataMetni(e) }) }
     if (t - sonNabiz >= AYAR.nabizAralik) {
       sonNabiz = t
