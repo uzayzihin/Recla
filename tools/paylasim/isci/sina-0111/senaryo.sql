@@ -127,15 +127,20 @@ begin
   begin perform icerik_anahtar_kaydet('meta', 'kisa'); raise exception 'T19b kısa anahtar'; exception when invalid_parameter_value then null; end;
   begin perform icerik_anahtar_kaydet('meta', 'EAAG xxxxxxxxxxxxxxxxxxxxxxxxxx'); raise exception 'T19c boşluklu anahtar'; exception when invalid_parameter_value then null; end;
   begin perform icerik_anahtar_kaydet('google', repeat('y', 30)); raise exception 'T19d yanlış tür'; exception when invalid_parameter_value then null; end;
+  v_j := icerik_anahtar_kaydet('youtube', 'AIza' || repeat('Y', 35)); -- YouTube Data API anahtarı (denetçi #258 B1)
+  if v_j->>'son4' <> 'YYYY' then raise exception 'T19l youtube anahtarı kaydedilmedi'; end if;
   v_j := icerik_anahtar_kaydet('meta', 'EAAG' || repeat('z', 40) || 'wxyz');
   v_j := icerik_baglanti_durumu();
-  if jsonb_array_length(v_j->'anahtarlar') <> 1 or v_j->'anahtarlar'->0->>'son4' <> 'wxyz' or (v_j->>'acik') is null then raise exception 'T19e bağlantı durumu %', v_j; end if;
+  if jsonb_array_length(v_j->'anahtarlar') <> 2 or not (v_j->'anahtarlar') @> '[{"tur":"meta","son4":"wxyz"},{"tur":"youtube","son4":"YYYY"}]'::jsonb or (v_j->>'acik') is null then raise exception 'T19e bağlantı durumu %', v_j; end if;
   begin perform icerik_anahtar_oku('meta'); raise exception 'T19f authenticated anahtar okudu'; exception when insufficient_privilege then null; end;
   reset role;
   set role service_role;
   if icerik_anahtar_oku('meta') is distinct from 'EAAG' || repeat('z', 40) || 'wxyz' then raise exception 'T19g işçi güncel anahtarı okuyamadı'; end if;
   reset role;
-  if (select count(*) from vault.secrets) <> 1 then raise exception 'T19h güncelleme yeni sır açtı'; end if;
+  if (select count(*) from vault.secrets) <> 2 then raise exception 'T19h güncelleme yeni sır açtı (meta + youtube = 2)'; end if;
+  set role service_role;
+  if icerik_anahtar_oku('youtube') is distinct from 'AIza' || repeat('Y', 35) then raise exception 'T19m işçi youtube anahtarını okuyamadı'; end if;
+  reset role;
   perform set_config('test.yonetici', 'f', false);
   set role authenticated;
   begin perform icerik_anahtar_kaydet('meta', 'EAAG' || repeat('q', 40)); raise exception 'T19i yönetici olmayan kaydetti'; exception when insufficient_privilege then null; end;

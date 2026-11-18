@@ -12,6 +12,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { KopruHatasi, VERI, canli, gunluk, kimlik } from './ortak.mjs'
 import { kareCikar } from './video.mjs'
+import { kanalTara } from './youtube.mjs'
 
 export const ANLIK = { enCok: 3, gun: 7 }
 export const EVRE_EN_AZ = 3 // evre en az 3 taramadan sonra, 3 anlıkla; daha azında veri_az (BULUCU-TASARIM:45; KOPRU_FARK D6)
@@ -37,27 +38,39 @@ export function bulucuDurum(d) {
   return d
 }
 
-export function izlenenEkle(d, hesap, kullanici) {
+export const IZLENEN_PLATFORM = ['instagram', 'youtube']
+const YT_KANAL = /^UC[0-9A-Za-z_-]{22}$/
+// İzlenen hesap: Instagram (Business Discovery; ad küçük harf) ya da YouTube (kanal kimliği köprüde çözülmüş gelir; ad @kanal ya da UC…).
+// Instagram kaydı eskisi gibi platform alanı taşımaz (geriye uyum); her platformda hesap başına en çok 25.
+export function izlenenEkle(d, hesap, kullanici, { platform = 'instagram', kanal_kimligi = null, yuklemeler = null } = {}) {
   bulucuDurum(d)
-  const ad = String(kullanici || '').trim().replace(/^@/, '').toLowerCase() // Instagram kullanıcı adları küçük harftir
-  if (!/^[a-z0-9._]{1,30}$/.test(ad)) throw new KopruHatasi('GIRDI', 'Kullanıcı adı geçersiz.')
-  d.izlenenler[hesap] = d.izlenenler[hesap] || []
-  if (d.izlenenler[hesap].some(x => String(x.kullanici).toLowerCase() === ad)) throw new KopruHatasi('GIRDI', `@${ad} zaten izleniyor.`) // eski büyük harfli kayıt da (denetçi #257 c)
-  if (d.izlenenler[hesap].length >= 25) throw new KopruHatasi('GIRDI', 'Hesap başına en çok 25 izlenen hesap (Meta saatlik istek sınırı).')
-  const o = { kullanici: ad, eklenme: new Date().toISOString() }
-  d.izlenenler[hesap].push(o)
+  if (!IZLENEN_PLATFORM.includes(platform)) throw new KopruHatasi('GIRDI', 'Platform instagram ya da youtube olmalı.')
+  const ham = String(kullanici || '').trim().replace(/^@/, '')
+  const ad = platform === 'youtube' && YT_KANAL.test(ham) ? ham : ham.toLowerCase() // Instagram ve YouTube @adları küçük harf; UC… kimliği büyük-küçük duyarlı
+  const desen = platform === 'youtube' ? /^([a-z0-9._-]{3,30}|UC[0-9A-Za-z_-]{22})$/ : /^[a-z0-9._]{1,30}$/
+  if (!desen.test(ad)) throw new KopruHatasi('GIRDI', 'Kullanıcı adı geçersiz.')
+  if (platform === 'youtube' && !YT_KANAL.test(String(kanal_kimligi || ''))) throw new KopruHatasi('GIRDI', 'YouTube kanal kimliği çözülemedi.')
+  const l = d.izlenenler[hesap] = d.izlenenler[hesap] || []
+  const pl = x => x.platform || 'instagram'
+  const ayni = x => pl(x) === platform && (String(x.kullanici).toLowerCase() === ad.toLowerCase() || (platform === 'youtube' && x.kanal_kimligi === kanal_kimligi))
+  if (l.some(ayni)) throw new KopruHatasi('GIRDI', `@${ad} zaten izleniyor.`) // eski büyük harfli kayıt da (denetçi #257 c)
+  if (l.filter(x => pl(x) === platform).length >= 25) throw new KopruHatasi('GIRDI', platform === 'youtube' ? 'Hesap başına en çok 25 YouTube kanalı.' : 'Hesap başına en çok 25 izlenen hesap (Meta saatlik istek sınırı).')
+  const o = { kullanici: ad, eklenme: new Date().toISOString(), ...(platform === 'youtube' ? { platform, kanal_kimligi, ...(/^UU[0-9A-Za-z_-]{22}$/.test(String(yuklemeler || '')) ? { yuklemeler } : {}) } : {}) }
+  l.push(o)
   return o
 }
 
 // İzlenen hesabı listeden çıkarır (ekrandaki Kaldır); ondan bulunan videolar ve biçim kartları kalır.
-export function izlenenKaldir(d, hesap, kullanici) {
+export function izlenenKaldir(d, hesap, kullanici, platform = null) {
   bulucuDurum(d)
   const ad = String(kullanici || '').trim().replace(/^@/, '').toLowerCase()
   const l = d.izlenenler[hesap] || []
-  const i = l.findIndex(x => String(x.kullanici).toLowerCase() === ad)
-  if (i < 0) throw new KopruHatasi('GIRDI', `@${ad} ${hesap} için izlenmiyor.`)
+  const es = l.map((x, i) => [x, i]).filter(([x]) => (!platform || (x.platform || 'instagram') === platform) && (String(x.kullanici).toLowerCase() === ad || String(x.kanal_kimligi || '').toLowerCase() === ad))
+  if (!es.length) throw new KopruHatasi('GIRDI', `@${ad} ${hesap} için izlenmiyor.`)
+  if (es.length > 1) throw new KopruHatasi('GIRDI', `@${ad} birden çok platformda izleniyor; platformu da yaz (instagram ya da youtube).`)
+  const [x, i] = es[0]
   l.splice(i, 1)
-  return { kaldirildi: `@${ad}`, hesap, kalan: l.length }
+  return { kaldirildi: `@${ad}`, platform: x.platform || 'instagram', hesap, kalan: l.length }
 }
 
 // Yaşam evresi: en az 3 taramadan sonra, son 3 anlıkla (KOPRU_FARK D6). Saatlik izlenme artışı, hesabın ortancasına oranla; son aralık
@@ -93,11 +106,20 @@ function budanmis(anliklar, simdi) {
 }
 
 // 1. adım (kilit dışında): izlenen hesapları Business Discovery ile oku.
-export async function taramaTopla({ liste, metaIstemci, token, igId, adet = 60 }) {
+// Instagram (Business Discovery, Meta jetonu) ve YouTube (resmî Data API v3, YouTube anahtarı) kayıt kayıt; birinin hatası ötekini
+// durdurmaz. jetonHata / ytHata: o platformun anahtarı alınamadıysa yalnız o platformun kayıtları bu hatayla düşer.
+export async function taramaTopla({ liste, metaIstemci, token, igId, adet = 60, jetonHata = null, ytHata = null, ytTara = kanalTara, simdi = Date.now() }) {
   const toplanan = []
   for (const iz of liste) {
-    try { toplanan.push({ kullanici: iz.kullanici, r: await metaIstemci.incele({ igId, token, kullanici: iz.kullanici, adet }) }) }
-    catch (e) { toplanan.push({ kullanici: iz.kullanici, hata: { kod: e.kod, ileti: e.message } }) }
+    const platform = iz.platform || 'instagram'
+    try {
+      if (platform === 'youtube') { if (ytHata) throw ytHata; toplanan.push({ kullanici: iz.kullanici, platform, r: await ytTara(iz, { simdi }) }) }
+      else {
+        if (jetonHata) throw jetonHata
+        if (!igId) throw new KopruHatasi('GIRDI', 'Bu hesabın Instagram kimliği yok; Instagram taraması için hesaba Instagram kimliği ekle.')
+        toplanan.push({ kullanici: iz.kullanici, platform, r: await metaIstemci.incele({ igId, token, kullanici: iz.kullanici, adet }) })
+      }
+    } catch (e) { toplanan.push({ kullanici: iz.kullanici, platform, hata: { kod: e.kod, ileti: e.message } }) }
   }
   return toplanan
 }
@@ -108,8 +130,8 @@ export function taramaIsle(d, { hesap, toplanan, simdi = new Date() }) {
   const ozet = { taranan: 0, hata: [], yeni: 0, guncellenen: 0, erken: 0, olgunlasan: 0 }
   const donen = new Set()
   for (const t of toplanan) {
-    if (t.hata) { ozet.hata.push({ kullanici: t.kullanici, kod: t.hata.kod, ileti: t.hata.ileti }); continue }
-    const iz = (d.izlenenler[hesap] || []).find(x => x.kullanici === t.kullanici)
+    if (t.hata) { ozet.hata.push({ kullanici: t.kullanici, platform: t.platform || 'instagram', kod: t.hata.kod, ileti: t.hata.ileti }); continue }
+    const iz = (d.izlenenler[hesap] || []).find(x => x.kullanici === t.kullanici && (x.platform || 'instagram') === (t.platform || 'instagram'))
     if (!iz) continue // bu arada çıkarılmış
     const r = t.r
     ozet.taranan++
@@ -117,11 +139,11 @@ export function taramaIsle(d, { hesap, toplanan, simdi = new Date() }) {
     // 7 günden eski hit'ler katıyla; 0-7 günlük olanlar erken (kat yazılmaz, 7. günde yazılır; KOPRU_FARK D6)
     for (const h of [...r.hitler, ...(r.erkenler || [])]) {
       const erken = !!h.erken
-      const anlik = { zaman: simdi.toISOString(), izlenme: h.izlenme, kat: erken ? null : h.kat, ortanca: r.ortanca_izlenme }
+      const anlik = { zaman: simdi.toISOString(), izlenme: h.izlenme, kat: erken ? null : h.kat, ortanca: h.ortanca ?? r.ortanca_izlenme } // YouTube: videonun kendi türünün ortancası
       let b = d.bulunanlar.find(x => x.medya === h.kimlik && x.hesap === hesap)
       donen.add(h.kimlik)
       if (!b) {
-        b = { kimlik: kimlik('bulunan'), hesap, kaynak: 'instagram', kullanici: iz.kullanici, medya: h.kimlik, baglanti: h.baglanti, kucuk_resim: h.kucuk_resim, video_adresi: h.video_adresi, yayin: h.zaman, ilk_gorulme: anlik.zaman, anliklar: [anlik], tarama: 1, evre: 'veri_az', erken, kat: erken ? null : h.kat, sinif: h.sinif, bicim_karti: null, durum: 'yeni' }
+        b = { kimlik: kimlik('bulunan'), hesap, kaynak: t.platform || 'instagram', kullanici: iz.kullanici, ...(h.tur ? { tur: h.tur } : {}), medya: h.kimlik, baglanti: h.baglanti, kucuk_resim: h.kucuk_resim, video_adresi: h.video_adresi, yayin: h.zaman, ilk_gorulme: anlik.zaman, anliklar: [anlik], tarama: 1, evre: 'veri_az', erken, kat: erken ? null : h.kat, sinif: h.sinif, bicim_karti: null, durum: 'yeni' }
         d.bulunanlar.push(b); ozet.yeni++
         if (erken) ozet.erken++
       } else {
@@ -156,7 +178,7 @@ export function bulunanlar(d, { hesap, en_az_kat = 3, evreler = null, erken = tr
     .filter(b => (!hesap || b.hesap === hesap) && (er(b) ? erken : (b.kat ?? 0) >= en_az_kat) && (!ev || ev.includes(evreAdi(b.evre))) && b.durum !== 'gizlendi')
     .sort((a, b) => (er(a) - er(b)) || (b.evre === 'yukseliyor') - (a.evre === 'yukseliyor') || (b.kat ?? 0) - (a.kat ?? 0))
     .slice(0, adet)
-    .map(b => ({ kimlik: b.kimlik, kullanici: b.kullanici, kat: er(b) ? null : b.kat, erken: er(b), ...(er(b) ? { erken_not: 'Erken: yayını 7 günden yeni; kat 7. günde yazılır.' } : {}), sinif: b.sinif, evre: evreAdi(b.evre), tarama: b.tarama ?? (b.anliklar || []).length, baglanti: b.baglanti, yayin: b.yayin, bicim_karti: b.bicim_karti, durum: b.durum, video_var: !!b.video_adresi }))
+    .map(b => ({ kimlik: b.kimlik, kaynak: b.kaynak || 'instagram', kullanici: b.kullanici, kat: er(b) ? null : b.kat, erken: er(b), ...(er(b) ? { erken_not: 'Erken: yayını 7 günden yeni; kat 7. günde yazılır.' } : {}), sinif: b.sinif, evre: evreAdi(b.evre), tarama: b.tarama ?? (b.anliklar || []).length, baglanti: b.baglanti, yayin: b.yayin, bicim_karti: b.bicim_karti, durum: b.durum, video_var: !!b.video_adresi }))
 }
 
 // Geçici süpürge: gecici/ altında sahibi yaşamayan (ya da adı pid taşımayan, eski biçim) her şey silinir; başka canlı sürecin
@@ -189,6 +211,7 @@ export async function bulunanKareleri(d, kim, { adet, genislik = BULUNAN_KARE.ge
   if (!b) throw new KopruHatasi('GIRDI', `Bulunan kayıt yok: ${kim}`)
   if (b.kaynak === 'yukleme') return yuklenenKareleri(b, { adet })
   adet = adet || BULUNAN_KARE.adet
+  if (b.kaynak === 'youtube') return { not: 'YouTube videosu indirilmez (kullanım koşulları); yalnız küçük resim ve bağlantı var. Biçimi küçük resimden ve bağlantıdan yaz.', kucuk_resim: b.kucuk_resim || null, baglanti: b.baglanti || null }
   if (!b.video_adresi) return { not: 'Meta bu video için dosya vermiyor (lisanslı müzik ya da indirme kapalı) ya da biçim tarza çevrildi; yalnız küçük resim ve bağlantı var.', kucuk_resim: b.kucuk_resim || null }
   geciciSupur() // önceki yarıda kalmış süreçlerin artığı
   const dz = path.join(VERI(), 'gecici')

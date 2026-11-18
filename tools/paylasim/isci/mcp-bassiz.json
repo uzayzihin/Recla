@@ -9,6 +9,8 @@
         "HIGGSFIELD_KIP": "${HIGGSFIELD_KIP:-sahte}",
         "PAYLASIM_TOKEN": "${PAYLASIM_TOKEN:-}",
         "PAYLASIM_SAYFA_TOKEN": "${PAYLASIM_SAYFA_TOKEN:-}",
+        "YOUTUBE_ANAHTAR": "${YOUTUBE_ANAHTAR:-}",
+        "YOUTUBE_API_TABAN": "${YOUTUBE_API_TABAN:-}",
         "FFMPEG": "${FFMPEG:-}",
         "PATH": "${PATH}",
         "HOME": "${HOME}"

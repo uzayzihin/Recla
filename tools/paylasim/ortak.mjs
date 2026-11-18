@@ -216,7 +216,7 @@ export function jetonAl(hesap, tur = 'kullanici') {
     gizliEkle(t)
     return t
   } catch {
-    throw new KopruHatasi('JETON_YOK', `${hesap} için jeton yok. Bağlantılar'dan "Business token'ı ekle" ya da "Facebook ile bağlan" ile bağla.`)
+    throw new KopruHatasi('JETON_YOK', `${hesap} için Meta anahtarı yok. Ekranda Bağlantılar → Meta anahtarı ile kaydet (bu Mac'te: anahtar zinciri recla-paylasim-kullanici).`)
   }
 }
 

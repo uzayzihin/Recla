@@ -751,6 +751,95 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
   } finally { s.kapat(); await s.cikis; sunucu.closeAllConnections(); sunucu.close() }
 })
 
+await sina('DOCKERFILE · işçi imajı, işçinin ve köprünün içe aktardığı her yerel modülü taşır (eksik modül sunucuda açılışta çöker)', async () => {
+  const df = fs.readFileSync(path.join(KOK, 'isci', 'Dockerfile'), 'utf8')
+  const kopya = new Set((df.match(/^COPY ([^\n]+) \.\/$/m) || [, ''])[1].split(/\s+/).filter(Boolean))
+  const gerek = new Set(), sira = ['isci.mjs', 'mcp-sunucu.mjs']
+  while (sira.length) {
+    const f = sira.pop()
+    if (gerek.has(f)) continue
+    gerek.add(f)
+    for (const m of fs.readFileSync(path.join(KOK, f), 'utf8').matchAll(/(?:^|\n)\s*import\s[^;\n]*?from\s+'\.\/([^']+\.mjs)'/g)) sira.push(m[1])
+  }
+  const eksik = [...gerek].filter(f => !kopya.has(f))
+  dogru(!eksik.length, `Dockerfile COPY'de eksik: ${eksik.join(', ')}`)
+  return `${gerek.size} modül gerekli, hepsi imajda (${[...gerek].sort().join(', ')})`
+})
+
+await sina('YOUTUBE · yalnız resmî YouTube Data API (akış ve sayfa yok, anahtar her istekte, başlık istenmez, tarayıcı taklidi yok): @kanal kanal ve yüklemeler listesine çözülür, aynı kanal iki kez izlenmez; anahtar yoksa ve geçersizse açık hata; tarama anahtarsızken yalnız YouTube kayıtları düşer; Shorts (≤180 sn) ve uzun video ayrı ortanca, 7 günden yeni erken; kare yok; iki platformda aynı ad platformla kaldırılır', async () => {
+  const dz = path.join(KOSU, 'veri-youtube')
+  const KANAL = 'UCabcdefghijklmnopqrstuv', YUK = 'UUabcdefghijklmnopqrstuv', ANAHTAR = 'AIza-sinama-anahtari-1234567890123456789'
+  const simdi = Date.parse('2030-01-20T12:00:00Z')
+  const gun = n => new Date(simdi - n * 86400000).toISOString()
+  // olgun Shorts: 1000..1700 + 6000 + 9000 (ortanca hit'lerle 1450): 6000 = 4,1 kat, 9000 = 6,2 kat (güçlü)
+  // olgun uzun: 10000, 12000, 50000 (ortanca 12000; 50000 = 4,2 kat) · genç Shorts: 5000 (erken) ve 500 (erken değil) · 180 sn = Shorts
+  const v = []
+  for (let i = 0; i < 8; i++) v.push({ id: `kisa${i}aaaaa`, d: 'PT45S', g: 8 + i, w: 1000 + i * 100 })
+  v.push({ id: 'kisaHit1aaa', d: 'PT3M', g: 9, w: 6000 }, { id: 'kisaGuclu1a', d: 'PT59S', g: 10, w: 9000 })
+  v.push({ id: 'uzun1aaaaaa', d: 'PT10M5S', g: 12, w: 10000 }, { id: 'uzun2aaaaaa', d: 'PT1H2M', g: 13, w: 12000 }, { id: 'uzunHit1aaa', d: 'PT3M1S', g: 14, w: 50000 })
+  v.push({ id: 'gencErken1a', d: 'PT30S', g: 2, w: 5000 }, { id: 'gencSakin1a', d: 'PT20S', g: 1, w: 500 })
+  const istekler = []
+  const kanalYanit = { items: [{ id: KANAL, contentDetails: { relatedPlaylists: { uploads: YUK } } }] }
+  const sunucu = http.createServer((q, r) => {
+    const u = new URL(q.url, 'http://x')
+    istekler.push({ yol: u.pathname, p: Object.fromEntries(u.searchParams), ua: q.headers['user-agent'] || '', anahtar: q.headers['x-goog-api-key'] || '' })
+    const js = (kod, o) => { r.writeHead(kod, { 'content-type': 'application/json' }); r.end(JSON.stringify(o)) }
+    if (q.headers['x-goog-api-key'] !== ANAHTAR) return js(400, { error: { code: 400, message: 'API key not valid. Please pass a valid API key.', errors: [{ reason: 'badRequest' }], status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } })
+    if (u.pathname === '/channels') return js(200, u.searchParams.get('forHandle') === '@deneme.kanal' || u.searchParams.get('id') === KANAL ? kanalYanit : { items: [] })
+    if (u.pathname === '/playlistItems' && u.searchParams.get('playlistId') === YUK) return js(200, { items: v.map(e => ({ contentDetails: { videoId: e.id, videoPublishedAt: gun(e.g) } })) })
+    if (u.pathname === '/videos') { const ids = (u.searchParams.get('id') || '').split(','); return js(200, { items: v.filter(e => ids.includes(e.id)).map(e => ({ id: e.id, statistics: { viewCount: String(e.w), likeCount: '12' }, contentDetails: { duration: e.d } })) }) }
+    js(404, { error: { code: 404, errors: [{ reason: 'playlistNotFound' }] } })
+  })
+  await new Promise(c => sunucu.listen(0, '127.0.0.1', c))
+  const taban = `http://127.0.0.1:${sunucu.address().port}`
+  const ortak = { ...ORTAM, PAYLASIM_TOKEN: '', PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte', YOUTUBE_API_TABAN: taban }
+  const s = mcpBaslat({ ...ortak, YOUTUBE_ANAHTAR: ANAHTAR })
+  const a = mcpBaslat({ ...ortak, YOUTUBE_ANAHTAR: '' })
+  const y = mcpBaslat({ ...ortak, YOUTUBE_ANAHTAR: 'AIza-yanlis-anahtar-000000000000000000000' })
+  try {
+    await s.ac(); await a.ac(); await y.ac()
+    const i0 = istekler.length
+    const ay0 = await a.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@deneme.kanal', platform: 'youtube' })
+    dogru(ay0.hata && ay0.veri.hata === 'YOUTUBE_ANAHTAR_YOK' && istekler.length === i0, `anahtarsız ekleme: ${ay0.metin}`)
+    const yz = await y.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@deneme.kanal', platform: 'youtube' })
+    dogru(yz.hata && yz.veri.hata === 'YOUTUBE_ANAHTAR' && /geçersiz/.test(yz.veri.ileti), `yanlış anahtar: ${yz.metin}`)
+    const e = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@Deneme.Kanal', platform: 'youtube' })
+    dogru(!e.hata && e.veri.kullanici === 'deneme.kanal' && e.veri.kanal_kimligi === KANAL && e.veri.yuklemeler === YUK && e.veri.platform === 'youtube', `ekle: ${e.metin}`)
+    const ay = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: `https://www.youtube.com/channel/${KANAL}`, platform: 'youtube' })
+    dogru(ay.hata && /zaten izleniyor/.test(ay.veri.ileti), `aynı kanal bağlantıyla: ${ay.metin}`)
+    const yok = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@yok.kanal', platform: 'youtube' })
+    dogru(yok.hata && yok.veri.hata === 'GIRDI' && /bulunamadı/.test(yok.veri.ileti), `olmayan kanal: ${yok.metin}`)
+    const bz = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'bozuk ad!', platform: 'youtube' })
+    dogru(bz.hata && bz.veri.hata === 'GIRDI', `bozuk girdi: ${bz.metin}`)
+    await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'ornek.hesap' }) // Instagram: Meta jetonu yok
+    const ta = await a.arac('bulucu_tara', { hesap: '@recla.app', simdi: '2030-01-20T12:00:00Z' })
+    dogru(!ta.hata && ta.veri.taranan === 0 && ta.veri.hata.some(h => h.platform === 'youtube' && h.kod === 'YOUTUBE_ANAHTAR_YOK') && ta.veri.hata.some(h => h.platform === 'instagram' && h.kod === 'JETON_YOK'), `anahtarsız tarama: ${ta.metin}`)
+    const t = await s.arac('bulucu_tara', { hesap: '@recla.app', simdi: '2030-01-20T12:00:00Z' })
+    dogru(!t.hata && t.veri.taranan === 1 && t.veri.hata.length === 1 && t.veri.hata[0].platform === 'instagram', `tarama: ${t.metin}`)
+    const yt = durumDosyasi(dz).bulunanlar.filter(b => b.kaynak === 'youtube')
+    const bul = id => yt.find(b => b.medya === id)
+    dogru(bul('kisaHit1aaa') && bul('kisaHit1aaa').kat === 4.1 && bul('kisaHit1aaa').tur === 'SHORTS' && /\/shorts\/kisaHit1aaa$/.test(bul('kisaHit1aaa').baglanti), `Shorts (180 sn) hit: ${JSON.stringify(bul('kisaHit1aaa'))}`)
+    dogru(bul('kisaGuclu1a') && bul('kisaGuclu1a').kat === 6.2 && bul('kisaGuclu1a').sinif === 'guclu_hit', `güçlü hit: ${JSON.stringify(bul('kisaGuclu1a'))}`)
+    dogru(bul('uzunHit1aaa') && bul('uzunHit1aaa').kat === 4.2 && bul('uzunHit1aaa').tur === 'VIDEO' && /watch\?v=uzunHit1aaa$/.test(bul('uzunHit1aaa').baglanti), `uzun video (181 sn) kendi ortancasıyla: ${JSON.stringify(bul('uzunHit1aaa'))}`)
+    dogru(bul('gencErken1a') && bul('gencErken1a').erken === true && bul('gencErken1a').kat == null && !bul('gencSakin1a') && !bul('kisa0aaaaa'), `erken ve olağan: ${yt.map(b => b.medya).join(',')}`)
+    // hilesiz erişim: yalnız resmî uçlar, her istekte anahtar, başlık (snippet) yok, tarayıcı taklidi yok
+    dogru(istekler.every(r => ['/channels', '/playlistItems', '/videos'].includes(r.yol)), `resmî olmayan uç: ${istekler.map(r => r.yol).join(',')}`)
+    dogru(istekler.every(r => r.anahtar && !('key' in r.p)) && istekler.every(r => !/snippet/.test(r.p.part || '')) && istekler.every(r => !/Mozilla|Chrome|Safari/.test(r.ua)), 'anahtar başlıkta değil (ya da adreste), snippet ya da tarayıcı taklidi')
+    const birim = istekler.filter(r => r.anahtar === ANAHTAR && r.yol !== '/channels').length
+    dogru(birim === 2, `tarama birimi (playlistItems + videos): ${birim}`)
+    const l = await s.arac('bulunanlari_listele', { hesap: '@recla.app' })
+    dogru(l.veri.some(b => b.kaynak === 'youtube' && b.kat === 6.2), `liste: ${l.metin.slice(0, 300)}`)
+    const kr = await s.arac('bulunan_kareleri', { kimlik: bul('kisaHit1aaa').kimlik })
+    dogru(!kr.hata && /YouTube videosu indirilmez/.test(kr.veri.not) && /^https:\/\/www\.youtube\.com\/shorts\//.test(kr.veri.baglanti), `kareler: ${kr.metin}`)
+    await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'deneme.kanal' }) // aynı ad Instagram'da
+    const ik = await s.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'deneme.kanal' })
+    dogru(ik.hata && /platformu da yaz/.test(ik.veri.ileti), `iki platformda aynı ad: ${ik.metin}`)
+    const kk = await s.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'deneme.kanal', platform: 'youtube' })
+    dogru(!kk.hata && kk.veri.platform === 'youtube' && durumDosyasi(dz).izlenenler['@recla.app'].some(z => z.kullanici === 'deneme.kanal' && !z.platform), `platformlu kaldırma: ${kk.metin}`)
+    return 'anahtarsız ekleme ağa çıkmadan YOUTUBE_ANAHTAR_YOK · yanlış anahtar "geçersiz" · @kanal → UC + UU · bağlantıyla yinelenme, olmayan ve bozuk kanal reddedildi · anahtarsız tarama: YouTube ve Instagram kayıtları kendi hatasıyla düştü · anahtarlı tarama: Shorts (180 sn) 4,1 ve 6,2 kat, uzun (181 sn) 4,2 kat, genç video erken · yalnız /channels /playlistItems /videos, anahtar her istekte başlıkta (adreste değil), snippet yok, tarayıcı taklidi yok, tarama 2 birim · kare yok · platformla kaldırma'
+  } finally { s.kapat(); a.kapat(); y.kapat(); await s.cikis; await a.cikis; await y.cikis; sunucu.closeAllConnections(); sunucu.close() }
+})
+
 await sina('İZLENEN · ekrandan izlenen hesap: küçük harfe çevrilir, aynısı (büyük harfle de) reddedilir, kaldırılır, olmayan kaldırılamaz, olmayan hesapta hata; başsız Claude da kaldırabilir', async () => {
   const dz = path.join(KOSU, 'veri-izlenen')
   const s = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte' })
