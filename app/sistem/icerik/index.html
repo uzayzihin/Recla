@@ -10,7 +10,7 @@
 <style id="kabuk-oturum-css">html[data-oturum="yok"] body{visibility:hidden}</style>
 <script src="/assets/app-oturum.js"></script><script>RC_OTURUM.kapi();</script>
 <style id="icerik-yetki-css">
-html[data-icerik-yetki="bekle"] .a-cerceve,html[data-icerik-yetki="yok"] .a-cerceve{visibility:hidden}
+html:not([data-icerik-yetki="var"]) body>:not(.ik-kapi),html:not([data-icerik-yetki="var"]) body>:not(.ik-kapi) *{visibility:hidden!important}
 .ik-kapi{position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:Canvas;color:CanvasText;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 html[data-icerik-yetki="yok"] .ik-kapi{display:flex}
 .ik-kapi p{margin:0;max-width:34ch}
@@ -24,7 +24,9 @@ html[data-icerik-yetki="bekle"] .ik-not,html[data-icerik-yetki="yok"] .ik-not{di
   var kok = document.documentElement;
   if (kok.getAttribute('data-oturum') === 'yok') return;
   kok.setAttribute('data-icerik-yetki', 'bekle');
-  function bitir(acik) { kok.setAttribute('data-icerik-yetki', acik ? 'var' : 'yok'); }
+  var bitti = false;
+  function bitir(acik) { if (bitti) return; bitti = true; kok.setAttribute('data-icerik-yetki', acik ? 'var' : 'yok'); }
+  setTimeout(function () { bitir(false); }, 10000);   /* yanıt 10 sn'de gelmezse kapalı */
   try {
     RC_OTURUM.iste('rpc/pcs_yonetici_mi', {}).then(function (c) { bitir(c === true); }, function () { bitir(false); });
   } catch (e) { bitir(false); }
@@ -1599,7 +1601,7 @@ prompt: Gece, neon ışık, yakın plan, yavaş kamera. Kunduz ekran ışığın
   <div class="p-sayfa-ic">
     <label class="p-et" for="token-girdi">Business ayarlarından üretilen sistem kullanıcısı token'ı</label>
     <input class="a-ayar-girdi" id="token-girdi" type="password" autocomplete="off" placeholder="Token'ı yapıştır" data-token-girdi>
-    <p class="p-sayfa-not">Token bu Mac'te anahtar zincirinde durur, ekranda ve kayıtlarda görünmez. Kaydedince Facebook Sayfaları ve onlara bağlı Instagram hesapları listelenir; eklenecekleri sen seçersin.</p>
+    <p class="p-sayfa-not">Önizleme: burada yazılan token hiçbir yere gönderilmez ve saklanmaz. Kaydedince Facebook Sayfaları ve onlara bağlı Instagram hesapları listelenir; eklenecekleri sen seçersin.</p>
     <button type="button" class="a-koyu-dugme p-tam" data-token-kaydet disabled aria-describedby="token-not">Kaydet</button>
     <p class="p-sayfa-not" id="token-not">“Kaydet” token yapıştırınca açılır.</p>
   </div>

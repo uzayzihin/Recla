@@ -93,6 +93,11 @@ test('EQ5-1 · ikinci /app yüzeyi yok: app/ altında yalnız kabuk + kurulu sis
   const yayin = new Set(yayinDosyalari());
   assert.deepEqual(ikinciYuzey(izli().filter((f) => yayin.has(f) || /^(?:app|m\/app|pb)\//.test(f))), []);   // yayın kümesi (.vercelignore dışı, old/ dahil)
   for (const d of ['app/uygulama', 'app/runkeyboard', 'app/moduller', 'app/hesaplar', 'app/mentor', 'app/ekip', 'm/app', 'pb']) assert.ok(!existsSync(path.join(KOK, d)), d);
+  // İçerik istisnası yalnız yönetici kapılı önizleme olarak geçer: giriş kapısı, yönetici sorgusu ve kapı açılmadan bütün sayfayı örten kural
+  const ic = oku('app/sistem/icerik/index.html');
+  assert.match(ic, /RC_OTURUM\.kapi\(\)/, 'İçerik: giriş kapısı yok');
+  assert.match(ic, /rpc\/pcs_yonetici_mi/, 'İçerik: yönetici sorgusu yok');
+  assert.ok(ic.includes('html:not([data-icerik-yetki="var"]) body>:not(.ik-kapi)'), 'İçerik: kapı açılmadan sayfayı örten kural yok');
   // silme yok: hepsi arşivde
   for (const d of ['_arsiv/app-20261019/uygulama/index.html', '_arsiv/app-20261019/runkeyboard', '_arsiv/app-20261019/pb', '_arsiv/m-app-20261019/index.html']) assert.ok(existsSync(path.join(KOK, d)), d);
   assert.match(oku('.vercelignore'), /^_arsiv\/$/m);
