@@ -700,7 +700,6 @@ code.m-kod{font-family:var(--a-mono);font-size:inherit;font-weight:inherit;color
 .p-sonuc{font:400 14px/20px var(--a-sans);color:var(--a-ikincil)}
 .a-simgeli svg{width:20px;height:20px;flex:none}
 a.a-sayfa-satir{text-decoration:none}
-/* tek vurgu: turuncu yalnız onay bekliyor için; kontrast 4,5:1 üstü */
 .a-cip.a-hap-onay{color:#a14d2f}
 @media (prefers-color-scheme:dark){:root:not([data-tema="acik"]) .a-cip.a-hap-onay{color:#e0896b}}
 :root[data-tema="koyu"] .a-cip.a-hap-onay{color:#e0896b}
@@ -902,7 +901,6 @@ a.p-video{text-decoration:none}
 .p-bildirim{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;max-width:calc(100% - 32px);padding:10px 14px;border-radius:12px;background:var(--a-koyu-dugme);color:var(--a-koyu-dugme-yazi);font:400 14px/20px var(--a-sans);box-shadow:var(--a-golge-pop);pointer-events:none}
 .a-sus{pointer-events:none}
 .a-sayfa-kutu.p-surukle{transition:none}
-/* tek vurgu (D9): Gönder nötr; kabuğun content-box kırpması kalsın diye yalnız renk */
 .a-gonder{background-color:var(--a-koyu-dugme);color:var(--a-koyu-dugme-yazi)}
 /* dokunma hedefi 44 px (B-D3) */
 .a-onay-arac .a-koyu-dugme{height:44px}
@@ -911,7 +909,6 @@ a.p-video{text-decoration:none}
 /* durum çipleri nötr; a-onay-ornek yalnız "örnek" (B-D7) */
 .a-cip.p-durum{height:24px;padding:0 8px;font-size:12px;line-height:16px;color:var(--a-ikincil);white-space:nowrap}
 .p-rozetler .a-cip.p-durum,.p-satir .a-cip.p-durum{flex:none}
-/* bağlam çipi balonun üstünde (D4) */
 .p-baglam{display:flex;justify-content:flex-end;max-width:280px}
 .p-baglam .a-cip{height:auto;min-height:24px;padding:3px 10px;white-space:normal;text-align:left;overflow-wrap:anywhere}
 .a-sayfa-kutu:focus{outline:none}
@@ -1968,7 +1965,6 @@ function kucuk(s){return String(s).toLocaleLowerCase('tr')}
 function katYaz(k){return String(k).replace('.',',')+' kat'}
 function ornekHtml(m){return '<p class="p-ornek-not"><span class="a-onay-ornek">örnek</span><span>'+m+'</span></p>'}
 
-/* saat ve Türkçe ek: 12:00'de, 19:30'da, 13:00'te; 12:00'ye; 12:00'yi */
 var SAYI=['sıfır','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz'],ONLAR=['','on','yirmi','otuz','kırk','elli'];
 function sonSoz(n){return n%10?SAYI[n%10]:(n?ONLAR[n/10]:'sıfır')}
 function ek(s,t){var p=s.split(':'),m=+p[1],w=m?sonSoz(m):sonSoz(+p[0]),u=w.match(/[aıoueiöü]/g),v=u[u.length-1],kalin='aıou'.indexOf(v)>=0,son=w.charAt(w.length-1),unlu='aıoueiöü'.indexOf(son)>=0;
@@ -1991,7 +1987,6 @@ function kural(h,saat,yerler,haric,liste){
   if(ig.length>=2)return "Instagram'da günde en çok 2 video olmalı. "+HESAP[h].de+' '+ig.join(' ve ')+' dolu.';
   for(var i=0;i<ig.length;i++){var f=aralik(ig[i],saat);if(f<360)return "Instagram'da iki video arasında en az 6 saat olmalı. En yakın: "+ig[i]+' ('+sureYaz(f)+').'}
   return null}
-/* kurala uyan ilk boş saat (09:00-22:00, yarım saat adımla); öneri çipi için */
 function bosSaat(h){if(HESAP[h].yerler.indexOf('Instagram')<0)return null;for(var m=540;m<=1320;m+=30){var t=ss(m);if(TAKVIM[h].saatler.some(function(s){return s.saat===t}))continue;if(!kural(h,t,['Instagram'],null))return t}return null}
 
 /* günler */
@@ -2104,7 +2099,6 @@ function oneriGuncelle(){$$('[data-oneri-takvim]').forEach(function(c){var e=c.c
   if(t){var m='Her gün '+ek(t,'de')+' paylaş';c.setAttribute('data-oneri',m);hap.textContent=m}else{c.removeAttribute('data-oneri');hap.textContent='Takvime saat ekle'}})}
 function kipYazi(a){return a?'Onay ister':'Otomatik · onaysız'}
 function bekleyenler(h){return Object.keys(VID).filter(function(id){return VID[id].hesap===h&&bekler(id)}).sort(function(a,b){return dk(VID[a].saat)-dk(VID[b].saat)})}
-/* üretimdeki video da bekleyendir (köprü K1): onay gereği üretim başında karta yazılır; kip kapatılırken sorulur (denetim DZ-2) */
 function onayGerek(u){return !u.kipOnayi&&(u.onay||AYAR[u.h].onay)}
 function uretimdekiler(h){return URETIM.filter(function(u){return u.h===h&&!u.tavan&&onayGerek(u)})}
 function bekleyenSay(h){return bekleyenler(h).length+uretimdekiler(h).length}
@@ -2160,7 +2154,6 @@ function haftaCiz(h){var k=$('[data-hafta="'+h+'"]');if(!k)return;var t=TAKVIM[h
   k.innerHTML=bas+govde+'<p class="p-sayfa-not" style="margin-top:6px">'+esc(lejant)+'. Düz yuvada video var; kesikli yuva henüz üretilmedi, dokununca bu tarzdan üretebilirsin.</p>'}
 function tekCiz(h){var l=TEK[h]||[],k=$('[data-tek-kap="'+h+'"]');if(!k)return;k.hidden=!l.length;
   $('[data-tek-liste="'+h+'"]').innerHTML=l.map(function(x){return '<li class="a-evre-satir a-iki-satir"><b><span class="p-saat">'+x.gun+' '+x.saat+'</span> · '+esc(x.tarz)+'</b><span>'+yerYaz(x.yerler)+' · tek sefer · '+tekNotu(x,h)+'</span></li>'}).join('')}
-/* not kartın üretim başındaki kipinden (köprü tekNotu, K3) */
 function tekNotu(x,h){var u=x.uretim;if(u&&u.kipOnayi)return 'üretiliyor · bitince onaylanır, saatinde paylaşılır';if(u?onayGerek(u):AYAR[h].onay)return "üretiliyor · hazır olunca Onay'a düşer; saatine kadar onaylamazsan atlanır";return 'üretiliyor · saatinde onaysız paylaşılır'}
 function takvimCiz(){Object.keys(TAKVIM).forEach(function(h){var t=TAKVIM[h];t.saatler.sort(function(a,b){return dk(a.saat)-dk(b.saat)});
     var gun='<li><button type="button" class="a-evre-satir p-ok" data-sayfa-ac="gunler" data-gun-hesap="'+h+'"><span class="p-iki"><b>Günler</b><span data-gun-ozet="'+h+'">'+gunOzet(t.gunler)+'</span></span>'+IK.sag+'</button></li>';
@@ -2214,7 +2207,6 @@ function durumYaz(id){var v=VID[id],b=bekler(id);
     var m={saat_kaldirildi:'Saat kaldırıldı',onaylandi:v.saatsiz?'Saatsiz':'Zamanlandı',reddedildi:'Reddedildi',silindi:'Silindi',paylasildi:'Gönderildi'}[v.durum];is.hidden=!m;is.textContent=m||'';
     $('[data-kart-zaman]',k).textContent=v.kalkan?'saati kalktı ('+v.kalkan+')':'bugün '+v.saat;$('[data-kart-aciklama]',k).textContent=v.aciklama;if(b)k.removeAttribute('data-durum');else k.setAttribute('data-durum',v.durum)}
   detayYaz(id);haftaCiz(v.hesap);takvimCiz();ozetYaz(v.hesap);onayBaslikYaz()}
-/* saati takvimden kalkan video (K8, köprü saat_kaldir): saatsiz onaylanır, takvimle gitmez, yalnız "Şimdi paylaş" ile elle */
 function onayla(id,sessiz){var v=VID[id];if(!v||!kararda(id))return false;var sk=v.durum==='saat_kaldirildi';v.durum='onaylandi';v.saatsiz=sk;kartTasi(id);durumYaz(id);if(!sessiz)bildir(sk?'Onaylandı, saatsiz: takvimle gitmez; yalnız “Şimdi paylaş” ile gider':'Onaylandı: bugün '+ek(v.saat,'de')+' paylaşılacak');return true}
 function reddet(id,neden,sessiz){var v=VID[id];if(!v||!kararda(id))return false;v.durum='reddedildi';v.neden=neden||'';kartTasi(id);durumYaz(id);if(!sessiz)bildir(v.kalkan?'Reddedildi':'Reddedildi: bugün '+v.saat+' boş geçer');return true}
 function geriAl(id){var v=VID[id];if(!v||kararda(id)||v.durum==='paylasildi')return;v.durum=v.kalkan?'saat_kaldirildi':'bekliyor';v.saatsiz=false;v.neden='';v.otoOnay=false;kartTasi(id);durumYaz(id);bildir(v.kalkan?"Geri alındı · saat kaldırıldı, Onay'da bekliyor":'Geri alındı · yine onay bekliyor')}
@@ -2224,8 +2216,6 @@ function simdiPaylas(id){var v=VID[id];if(v.durum!=='onaylandi'||simdiKural(id))
   var ul=$('[data-pay-liste]');if(ul){var li=d.createElement('li');li.className='a-evre-satir';li.style.alignItems='flex-start';li.setAttribute('data-pay-tarz',v.baslik);li.setAttribute('data-pay-hesap',v.hesap);
     li.innerHTML='<span class="p-video p-kucuk" data-renk="'+v.renk+'" role="img" aria-label="'+esc(v.baslik)+' videosu"><img src="'+V.kunduz+'" alt=""></span><span class="p-iki"><span class="a-onay-ust"><b>'+esc(v.baslik)+'</b><span class="a-cip p-durum">Gönderildi</span></span><span class="p-alt">'+v.hesap+' · bugün '+SIMDI+' · '+yerYaz(v.yerler)+'</span><span class="p-olcum">Yayına alınınca “Yayında” olur; kat, 48 saat dolunca yazılır</span></span>';ul.insertBefore(li,ul.firstChild)}
   bildir("Gönderildi (prototip): yayına alınınca Paylaşılanlar'da “Yayında” olur")}
-/* sohbetten üretim: Onay'da "Üretimde" kartı (D3). Kart bir kayıttır (URETIM): kipi ve kredisi üretim başında yazılır (denetim DZ-2, DZ-9).
-   Gün tavanı köprüden (HF_TAVAN): aşan iş gönderilmez, kredi düşmez; Onay'da "Kredi tavanı" kartı (DZ-4). */
 function gunKredi(){var t=0;Object.keys(VID).forEach(function(id){t+=VID[id].kredi||0});URETIM.forEach(function(u){if(!u.tavan)t+=u.kredi});return t}
 function tarzKredi(h,ad){var t=tarzBul(h,ad);return ((t&&t.sure)||10)*KREDI_SN}
 function tavanMetni(u){return 'Kredi tavanı: bugün '+u.harcanan+' kredi gönderildi; bu iş ('+u.kredi+') ile gün tavanı '+HF_TAVAN.gun+' aşılırdı. Üretilmedi, kredi düşmedi.'}
@@ -2288,7 +2278,6 @@ function gonder(f){var y=$('[data-yazi]',f),kap=$('[data-ekler]',f),metin=y.valu
   if(!onr&&e.getAttribute('data-ekran')==='sohbet-yeni'){var t=d.createElement('div');t.innerHTML=onerilerHtml();if(t.firstChild)m.appendChild(t.firstChild)}
   oneriGuncelle();y.value='';kap.innerHTML='';kap.hidden=true;boy(y);gonderDurum(f);m.scrollTop=m.scrollHeight}
 
-/* sohbet: yazılana ve bağlama göre cevap (D3, D4) */
 var ANLADIGI="Prototip şunları anlar: “onayla”, “reddet”, “hangisi tutuyor”, “bu hafta ne tuttu”, “her gün 08:00 ve 20:00'de paylaş”, “her gün 19:00'da Ekip arkası ya da Ürün tanıtımı”, “yarın 19:00'da … paylaş”, “@kullanıcı incele”, “trendlere bak”, “yarının videoları”, “kancası zayıf videolar”; görsel ya da bağlantı ekleyip “bu tarzda”.";
 var SAYI_AD={2:'ikisi',3:'üçü',4:'dördü'};
 function sohbetVideo(e,b){if(b.video&&VID[b.video])return b.video;var k=$('[data-onay-sohbet]',e);return k?k.getAttribute('data-onay-sohbet'):null}
@@ -2297,7 +2286,6 @@ function cumleSaatler(metin){var r=[],re=/(^|[^\d])([01]?\d|2[0-3])[:.]([0-5]\d)
 function cumleTarzlar(h,k){var l=TARZ[h].map(function(t){return t.ad}).filter(function(a){return k.indexOf(kucuk(a))>=0});return l.sort(function(a,b){return k.indexOf(kucuk(a))-k.indexOf(kucuk(b))})}
 function tarzBul(h,ad){return TARZ[h].filter(function(t){return t.ad===ad})[0]||null}
 function yeniTarzAdi(h,taban){var ad=taban,n=2;while(tarzVar(h,ad))ad=taban+' '+(n++);return ad}
-/* tek seferlik Instagram kuralı: bugün, yarın ve öbür günün takvim saatleri ve yarının tek seferlik videoları (köprü igZamanlari, K2; denetim DZ-3) */
 function igZamanlar(h){var r=[];for(var g=0;g<3;g++){var gn=((BUGUN-1+g)%7)+1;if(TAKVIM[h].gunler.indexOf(gn)<0)continue;TAKVIM[h].saatler.forEach(function(s){if(s.yerler.indexOf('Instagram')>=0)r.push({g:g,m:g*1440+dk(s.saat),ne:'takvim '+s.saat})})}
   (TEK[h]||[]).forEach(function(x){if(x.gun==='Yarın'&&x.yerler.indexOf('Instagram')>=0)r.push({g:1,m:1440+dk(x.saat),ne:'tek seferlik '+x.saat})});return r}
 function saatCevap(h,k,sm){var tz=cumleTarzlar(h,k),rs=/hangisi (daha çok )?tut|hangisi daha iyi|recla seçsin/.test(k),sec=rs?'recla_secsin':'sirayla',fb=HESAP[h].yerler.indexOf('Facebook')>=0;
@@ -2406,7 +2394,6 @@ function tarzEkle(h,t,refs){var et=t.etiket||[HESAP[h].etiket];TARZ[h].push({ad:
   $('[data-tarz-listesi="'+h+'"]').appendChild(sab);ta.addEventListener('input',function(){buyut(ta)});buyut(ta);
   var g=$('[data-tarz-grup="'+h+'"]'),rs=$('[data-tarz-sec="Recla seçsin"]',g),w=d.createElement('div');w.innerHTML=secimHtml(t.ad,'',false,'radio','data-tarz-sec="'+esc(t.ad)+'"');g.insertBefore(w.firstChild,rs);
   tarzAdlariYaz(h);oneriGuncelle();return sab}
-/* yeni tarzdan sonra: hangi saate koyalım (D8) */
 function tarzYuvaAc(h,ad){var geri=sonOdak;tyVeri={h:h,ad:ad};sayfaAc('tarz-yuva',sahteKaynak({}));if(geri)sonOdak=geri}
 function refKutusu(tur,adres){var s=d.createElement('span');if(tur==='video'){s.className='p-video p-kucuk';s.setAttribute('data-renk','mor');s.setAttribute('role','img');s.setAttribute('aria-label','Eklenen video: '+adres);s.innerHTML='<img src="'+V.kunduz+'" alt=""><span class="p-oynat">'+IK.oynat+'</span>'}else{s.className='p-ref-neon';s.setAttribute('role','img');s.setAttribute('aria-label','Eklenen görsel')}return s}
 
@@ -2460,7 +2447,6 @@ function bulKartIsaret(id,metin){$$('[data-bul-kart="'+id+'"] [data-bul-durum]')
 function bulKartCevir(b){$$('.p-trend[data-bul-kart="'+b.id+'"]').forEach(function(c){c.setAttribute('data-cevrildi','1');var ev=$('.p-evre',c);if(ev)ev.textContent='Tarza çevrildi';var ilk=$('[data-bul-tarza]',c);
     if(ilk){var g=d.createElement('button');g.type='button';g.className='a-acik-dugme';g.setAttribute('data-bul-tarza-git',b.id);g.textContent='Tarza git';ilk.replaceWith(g)}});
   bulKartIsaret(b.id,'Tarz: '+b.tarz);bulSirala(b.hesap,BUL_SIRA)}
-/* tarz yapmada yinelenme denetimi adla değil kaynak biçimin kimliğiyle (D7) */
 function bulTarzi(b){return b.tarz||((TARZ[b.hesap].filter(function(t){return t.kaynak_bicim===b.id})[0]||{}).ad)||null}
 function bulTarzYap(id){var b=bulBul(id),s=$('[data-sayfa="bul-ayrinti"]');if(!b||!b.kart)return false;var hata=$('[data-bul-tarz-hata]',s),gir=$('[data-bul-tarz-ad]',s),ad=(gir?gir.value:'').trim(),es=bulTarzi(b);
   if(es){if(hata)hata.textContent='Bu biçim zaten tarzın: '+es+'.';return false}
@@ -2680,7 +2666,6 @@ d.addEventListener('keydown',function(e){if(e.key==='Escape'){if(acikSayfa)sayfa
 /* açılış */
 ['@recla.app','@pcssoft'].forEach(function(h){kipYaz(h);tarzAdlariYaz(h)});takvimCiz();hesapSec('@recla.app');bulGoster('@recla.app');sayilar();vvYaz();
 window.paylasim={VID:VID,TAKVIM:TAKVIM,AYAR:AYAR,TARZ:TARZ,BUL:BUL,PAY:PAY,TEK:TEK,URETIM:URETIM,gunKredi:function(){return gunKredi()}};
-/* adresten açılış (görüntü için): e ekran · s sayfa (d_<öznitelik> sayfanın kaynağı) · c=1 çekmece · k kaydırma · sk sayfa kaydırma · t takvim hesabı · b Bul hesabı · o onayla · r reddet · ek ekler · sor=<video> bağlamlı sohbet · y yazıp gönder (birden çok) · kip=@hesap kapat (kb=onayla: bekleyenleri onaylanmış say) · g=1 hafta görünümü · tik=<seçici> sırayla tıkla · e2 sonra geçilecek ekran */
 var q=new URLSearchParams(location.search);
 if(q.toString())isaretci=true;
 if(q.get('kip'))q.get('kip').split(',').forEach(function(h){kipKapat(h,q.get('kb')||'kalsin',true)});
