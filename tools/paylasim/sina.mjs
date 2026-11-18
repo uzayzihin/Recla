@@ -1737,7 +1737,19 @@ await sina('Ekrandan hesap ekle ve kaldır: girdi denetimi, sınama kimliği red
   dogru(!h.veri.find(x => x.hesap === '@deneme.yeni'), 'kaldırılan hesap listede')
   const kuyruklu = h.veri.map(x => x.hesap).find(ad => JSON.parse(fs.readFileSync(path.join(VERI_D, 'durum.json'), 'utf8')).kuyruk.some(o => o.hesap === ad && !['paylasildi', 'reddedildi', 'atlandi'].includes(o.durum)))
   if (kuyruklu) { const kk = await mcp.arac('hesap_kaldir', { hesap: kuyruklu }); dogru(kk.hata && kk.metin.includes('sonuçlanmamış'), 'kuyruklu hesap kaldırıldı') }
-  return `5 kötü girdi reddedildi · Meta'da olmayan kimlik reddedildi · ekle/güncelle/kaldır · kuyruk koruması ${kuyruklu ? kuyruklu : 'bu anda kuyruk yok'}`
+  // Aynı adlı örnek hesap gerçeğe dönerken örneğin takvimi ve tarzları devralınmaz (denetçi #253 r2 B1)
+  const durumYolu = path.join(VERI_D, 'durum.json')
+  const ornekAd = Object.entries(JSON.parse(fs.readFileSync(durumYolu, 'utf8')).hesaplar).find(([, x]) => /^(17841400000000001|17841400000000002|100000000000001|100000000000002)$/.test(String(x.ig_kimlik || x.sayfa_kimlik || '')))
+  if (ornekAd) {
+    const ad = ornekAd[0]
+    const c = await mcp.arac('hesap_ekle', { hesap: ad, platformlar: ['instagram'], ig_kimlik: '17841455550000009' })
+    dogru(!c.hata && c.veri.ornek_sifirlandi === true, `örnekten dönüş bildirilmedi: ${c.metin}`)
+    const dd = JSON.parse(fs.readFileSync(durumYolu, 'utf8'))
+    dogru(dd.takvim[ad].saatler.length === 0 && dd.takvim[ad].gunler.length === 0, `${ad} örnek takvimi devraldı`)
+    dogru((dd.tarzlar[ad] || []).length === 0, `${ad} örnek tarzlarını devraldı`)
+    dogru(dd.hesaplar[ad].ig_kimlik === '17841455550000009' && dd.hesaplar[ad].onay_iste === true, 'dönüşen hesap kaydı yanlış')
+  }
+  return `5 kötü girdi reddedildi · Meta'da olmayan kimlik reddedildi · ekle/güncelle/kaldır · kuyruk koruması ${kuyruklu ? kuyruklu : 'bu anda kuyruk yok'} · örnekten dönüşte takvim ve tarz sıfır ${ornekAd ? ornekAd[0] : '(örnek kalmamıştı)'}`
 })
 
 await sina('K09 · Jeton hiçbir kayıtta ve yanıtta açık görünmez (bütün dosyalar, bütün MCP yanıtları, bütün sunucuların stderr\'i)', async () => {

@@ -33,7 +33,7 @@ export const AYAR = {
   azamiTur: ortam('ICERIK_AZAMI_TUR', '30'), imzaSn: +ortam('ICERIK_IMZA_SN', 86400),
   eylemSiniri: +ortam('ICERIK_EYLEM_SINIRI_MS', 28 * 60000), takvimSiniri: +ortam('ICERIK_TAKVIM_SINIRI_MS', 35 * 60000),
 }
-for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN, process.env.PAYLASIM_TOKEN]) if (g) gizliEkle(g)
+for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN, process.env.PAYLASIM_TOKEN, process.env.PAYLASIM_SAYFA_TOKEN]) if (g) gizliEkle(g)
 
 // Ekrandan istenebilen araçlar: 0111 icerik_eylem_iste ile aynı liste (çift kapı). 'onayla' ve 'takvimi_isle' yok.
 export const EYLEM_IZIN = new Set(['reddet', 'revize_iste', 'onayi_geri_al', 'aciklama_degistir', 'saati_degistir', 'saat_ekle', 'saat_kaldir',
@@ -337,14 +337,18 @@ export async function geriYukle() {
 // ---- bağlantı anahtarları ----
 // Ekrandan kaydedilen Meta anahtarları (0111 icerik_anahtar_oku, yalnız service_role) dakikada bir okunur ve .env'deki değerin yerine geçer.
 // Değişince döngü köprüleri boşta oldukları ilk anda yeniden açar; sohbet her işte claude'u yeni ortamla başlatır.
-let anahtarOkuma = 0
+let anahtarOkuma = 0, anahtarHatasi = { metin: '', zaman: 0 }
 export async function anahtarlariTazele(zorla = false, simdi = Date.now()) {
   if (!zorla && simdi - anahtarOkuma < 60e3) return false
   anahtarOkuma = simdi
   let degisti = false
   for (const [tur, ad] of [['meta', 'PAYLASIM_TOKEN'], ['meta_sayfa', 'PAYLASIM_SAYFA_TOKEN']]) {
     let v
-    try { v = await rpc('icerik_anahtar_oku', { p_tur: tur }) } catch (e) { yaz('anahtar-okunamadi', { tur, hata: hataMetni(e) }); continue }
+    try { v = await rpc('icerik_anahtar_oku', { p_tur: tur }) } catch (e) {
+      const m = hataMetni(e) // aynı hata 10 dakikada bir yazılır (göç uygulanmadan çalışan işçide günlük dolmasın)
+      if (m !== anahtarHatasi.metin || simdi - anahtarHatasi.zaman > 10 * 60e3) { anahtarHatasi = { metin: m, zaman: simdi }; yaz('anahtar-okunamadi', { tur, hata: m }) }
+      continue
+    }
     if (typeof v !== 'string' || v.length < 20) continue
     gizliEkle(v)
     if (process.env[ad] !== v) { process.env[ad] = v; degisti = true }
@@ -364,11 +368,12 @@ export async function isciBaslat({ durdur = () => false } = {}) {
   await Promise.all([hizli.hazir, uzun.hazir])
   const yenilemeler = { hizli: [], uzun: [] }, bekle = { hizli: 0, uzun: 0 }
   const yenile = ad => { // kilitlenen ya da çöken köprü kapatılıp yeniden açılır (#245 denetimi c); açılışta çöküyorsa geri çekilir
-    if (Date.now() < bekle[ad]) return
+    if (Date.now() < bekle[ad]) return false
     yenilemeler[ad] = yenilemeler[ad].filter(t => Date.now() - t < 60e3).concat(Date.now())
-    if (yenilemeler[ad].length > 3) { bekle[ad] = Date.now() + 30e3; yaz('kopru-cokuyor', { ad, not: '60 sn içinde 3 yenileme; 30 sn beklenir' }); return }
+    if (yenilemeler[ad].length > 3) { bekle[ad] = Date.now() + 30e3; yaz('kopru-cokuyor', { ad, not: '60 sn içinde 3 yenileme; 30 sn beklenir' }); return false }
     yaz('kopru-yenilendi', { ad })
     if (ad === 'hizli') { hizli.kapat(); hizli = kopruAc('hizli') } else { uzun.kapat(); uzun = kopruAc('uzun') }
+    return true
   }
   yaz('isci-basladi', { isci: AYAR.isci, surum: SURUM, durum: kaynak })
   let eylemRun = null, sohbetRun = null
@@ -380,8 +385,8 @@ export async function isciBaslat({ durdur = () => false } = {}) {
   const anahtarYenile = { hizli: false, uzun: false }
   while (!durdu && !durdur()) {
     if (await anahtarlariTazele()) { anahtarYenile.hizli = true; anahtarYenile.uzun = true }
-    if (anahtarYenile.hizli && !takvim) { anahtarYenile.hizli = false; yenile('hizli') }
-    if (anahtarYenile.uzun && !eylem) { anahtarYenile.uzun = false; yenile('uzun') }
+    if (anahtarYenile.hizli && !takvim && yenile('hizli')) anahtarYenile.hizli = false // geri çekilmedeyse sonraki turda yeniden denenir
+    if (anahtarYenile.uzun && !eylem && yenile('uzun')) anahtarYenile.uzun = false
     try {
       const a = await rpc('icerik_acik_mi', {})
       if (a === false && acik) yaz('motor-durduruldu', {})

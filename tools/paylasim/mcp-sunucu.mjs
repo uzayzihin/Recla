@@ -818,11 +818,14 @@ const IS = {
     return durumIslem(d => {
       const kaldirilan = Object.keys(d.hesaplar).filter(a => a !== hesap && ornekHesap(d.hesaplar[a]) && !d.kuyruk.some(o => o.hesap === a))
       for (const a of kaldirilan) { delete d.hesaplar[a]; delete d.tarzlar[a]; delete d.takvim[a] }
-      const eski = d.hesaplar[hesap] || {}
+      // Aynı adlı örnek kayıt (kurulum tohumu) devralınmaz: tarzları ve takvimi örnektir; devralınırsa canlıda ücretli üretim kendiliğinden başlar.
+      const ornekten = ornekHesap(d.hesaplar[hesap])
+      const eski = ornekten ? {} : (d.hesaplar[hesap] || {})
       d.hesaplar[hesap] = { ...eski, platformlar: yerler, ig_kimlik: ig || null, sayfa_kimlik: sayfa || null, onay_iste: onay_iste !== false, eklendi: eski.eklendi || simdiIso(), guncellendi: simdiIso() }
+      if (ornekten) { d.tarzlar[hesap] = []; d.takvim[hesap] = { gunler: [], saatler: [] } }
       d.tarzlar[hesap] = d.tarzlar[hesap] || []
       d.takvim[hesap] = d.takvim[hesap] || { gunler: [], saatler: [] }
-      return { hesap, platformlar: yerler, dogrulama: jeton ? dogrulama : 'Meta anahtarı yok: kimlikler doğrulanmadı', kaldirilan_ornek: kaldirilan }
+      return { hesap, platformlar: yerler, dogrulama: jeton ? dogrulama : 'Meta anahtarı yok: kimlikler doğrulanmadı', kaldirilan_ornek: kaldirilan, ornek_sifirlandi: ornekten }
     })
   },
   async hesap_kaldir({ hesap }) {

@@ -170,11 +170,11 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     <h3>Meta anahtarı</h3>
     <p class="ik-soluk">Meta Business ayarlarında sistem kullanıcısı için üretilen anahtar. Şifreli saklanır, ekrana geri gösterilmez.</p>
     <form class="ik-satir-form" id="ik-meta-form" autocomplete="off">
-      <div class="ik-alan"><label for="ik-meta">Sistem kullanıcısı anahtarı · <span id="ik-meta-durum">kayıtlı değil</span></label><input type="password" id="ik-meta" autocomplete="off" spellcheck="false"></div>
+      <div class="ik-alan"><label for="ik-meta">Sistem kullanıcısı anahtarı · <span id="ik-meta-durum">kayıtlı değil</span></label><input type="password" id="ik-meta" autocomplete="new-password" data-1p-ignore data-lpignore="true" spellcheck="false"></div>
       <button class="ik-dugme ik-dugme-ana" type="submit">Kaydet</button>
     </form>
     <form class="ik-satir-form" id="ik-sayfa-form" autocomplete="off">
-      <div class="ik-alan"><label for="ik-sayfa">Sayfa anahtarı, isteğe bağlı · <span id="ik-sayfa-durum">kayıtlı değil</span></label><input type="password" id="ik-sayfa" autocomplete="off" spellcheck="false"></div>
+      <div class="ik-alan"><label for="ik-sayfa">Sayfa anahtarı, isteğe bağlı · <span id="ik-sayfa-durum">kayıtlı değil</span></label><input type="password" id="ik-sayfa" autocomplete="new-password" data-1p-ignore data-lpignore="true" spellcheck="false"></div>
       <button class="ik-dugme" type="submit">Kaydet</button>
     </form>
     <p class="ik-sonuc" id="ik-anahtar-sonuc" aria-live="polite"></p>
@@ -474,9 +474,11 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
       isBekle(id, function (s) {
         $('ik-h-gonder').disabled = false;
         if (s.durum === 'passed') {
-          var c = s.cikti || {}, v = c.veri || c, dg = v.dogrulama, not = '';
+          var c = s.cikti || {}, v = c.sonuc || c.veri || c, dg = v.dogrulama, not = '';
           if (dg && typeof dg === 'object') not = ' Meta doğruladı: ' + [dg.instagram, dg.facebook].filter(Boolean).join(' · ') + '.';
           else if (typeof dg === 'string') not = ' ' + dg + '.';
+          if (v.ornek_sifirlandi) not += ' Önceki örnek takvim ve tarzlar silindi; takvim boş başlar.';
+          if (v.kaldirilan_ornek && v.kaldirilan_ornek.length) not += ' Örnek hesaplar kaldırıldı: ' + v.kaldirilan_ornek.join(', ') + '.';
           sonucYaz('ik-hesap-sonuc', ad + ' eklendi.' + not, 'iyi');
           ['ik-h-ad', 'ik-h-ig', 'ik-h-fb'].forEach(function (i) { $(i).value = ''; });
           yukle();
