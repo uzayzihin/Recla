@@ -1,0 +1,242 @@
+// İşçi sınaması (isci.mjs): sahte Supabase + sahte claude + köprü (sahte Higgsfield). Gerçek Supabase, Claude, Higgsfield ve Meta yok.
+// Koşu: node sina-isci.mjs  → rapor/isci-<zaman>/
+import fs from 'node:fs'
+import path from 'node:path'
+import { spawn } from 'node:child_process'
+import { KOK, TOHUM } from './ortak.mjs'
+import { sahteSupabase } from './sahte-supabase.mjs'
+
+const zaman = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
+const KOSU = path.join(KOK, 'rapor', `isci-${zaman}`)
+const VERI = path.join(KOSU, 'veri')
+fs.mkdirSync(VERI, { recursive: true })
+const GIZLI = { sb: 'sb-gizli-anahtar-sinama-1234', claude: 'claude-gizli-jeton-sinama-5678', meta: 'meta-gizli-jeton-sinama-9012' }
+const OWNER = '00000000-0000-0000-0000-0000000000aa'
+const sonuclar = []
+async function sina(ad, fn) {
+  try { const not = await fn(); sonuclar.push({ ad, gecti: true, not }); console.log(`GEÇTİ · ${ad}${not ? ` · ${not}` : ''}`) }
+  catch (e) { sonuclar.push({ ad, gecti: false, hata: e.message }); console.log(`KALDI · ${ad} · ${e.message}`) }
+}
+const dogru = (k, m) => { if (!k) throw new Error(m) }
+const bekle = async (fn, ms = 20000, ad = 'koşul') => { const son = Date.now() + ms; while (Date.now() < son) { const v = await fn(); if (v) return v; await new Promise(r => setTimeout(r, 50)) } throw new Error(`zaman aşımı: ${ad}`) }
+const durum = () => JSON.parse(fs.readFileSync(path.join(VERI, 'durum.json'), 'utf8'))
+const oge = kim => durum().kuyruk.find(o => o.kimlik === kim)
+
+// bulut: takvimsiz bir durum (gerçek saatte takvim üretmesin), yazım 7
+const sb = sahteSupabase({ anahtar: GIZLI.sb })
+const adres = await sb.baslat()
+const bulut = JSON.parse(JSON.stringify(TOHUM))
+for (const h of Object.keys(bulut.takvim)) bulut.takvim[h].saatler = []
+bulut.yazim_no = 7
+sb.s.durum = { durum: { ...bulut, onizleme: { eski: { adres: 'x' } }, isci: { ad: 'eski' } }, yazim_no: 7 }
+
+const KAYIT = path.join(KOSU, 'claude.jsonl')
+const SARGI = path.join(KOSU, 'claude')
+fs.writeFileSync(SARGI, `#!/bin/sh\nexec '${process.execPath}' '${path.join(KOK, 'sahte-claude.mjs')}' "$@"\n`, { mode: 0o755 })
+const AYAR = path.join(KOSU, 'mcp-bassiz.json')
+const kap = JSON.parse(fs.readFileSync(path.join(KOK, 'isci', 'mcp-bassiz.json'), 'utf8'))
+kap.mcpServers['recla-paylasim'].args = [path.join(KOK, 'mcp-sunucu.mjs')] // kapsayıcıdaki /motor yerine bu klasör; env genişletmesi aynı
+fs.writeFileSync(AYAR, JSON.stringify(kap))
+const env = {
+  PATH: process.env.PATH, HOME: process.env.HOME, LANG: 'C',
+  SUPABASE_URL: adres, SUPABASE_SERVICE_ROLE_KEY: GIZLI.sb, ICERIK_OWNER_ID: OWNER, ICERIK_ISCI: 'isci-sinama',
+  ICERIK_CLAUDE: SARGI, ICERIK_MCP_BASSIZ: AYAR, ICERIK_SAHTE_CLAUDE_KAYIT: KAYIT, CLAUDE_CODE_OAUTH_TOKEN: GIZLI.claude,
+  PAYLASIM_VERI: VERI, PAYLASIM_TOKEN: GIZLI.meta, HIGGSFIELD_KIP: 'sahte',
+  ICERIK_ARALIK_MS: '100', ICERIK_TAKVIM_MS: '1000', ICERIK_ONAY_MS: '300', ICERIK_NABIZ_MS: '1500', ICERIK_SOHBET_SINIRI_MS: '3000', ICERIK_IMZA_SN: '3600',
+}
+if (process.env.FFMPEG) env.FFMPEG = process.env.FFMPEG
+const isci = spawn(process.execPath, [path.join(KOK, 'isci.mjs')], { env, stdio: ['ignore', 'pipe', 'pipe'] })
+let gunluk = '', hata = ''
+isci.stdout.on('data', d => { gunluk += d }); isci.stderr.on('data', d => { hata += d })
+const cikis = new Promise(c => isci.on('exit', (kod, sinyal) => c({ kod, sinyal })))
+const claudeKayitlari = () => (fs.existsSync(KAYIT) ? fs.readFileSync(KAYIT, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : [])
+const bitmis = id => { const x = sb.is(id); return x && ['passed', 'failed'].includes(x.durum) ? x : null }
+const sohbet = async (mesaj, oturum) => { const id = sb.ekle('icerik_sohbet', { mesaj }, oturum); return bekle(() => bitmis(id), 30000, `sohbet ${mesaj.slice(0, 20)}`) }
+const eylem = async (arac, girdi) => { const id = sb.ekle('icerik_eylem', { arac, girdi }); return bekle(() => bitmis(id), 30000, `eylem ${arac}`) }
+const uretim = async oturum => {
+  const x = await sohbet(`ARAC:${JSON.stringify({ ad: 'video_uret', girdi: { hesap: '@recla.app', tarz: 'Neon gece', altyazi: 'Gece mesaisi' } })}`, oturum)
+  const kim = (x.cikti.metin.match(/"kimlik":"(video-[^"]+)"/) || [])[1]
+  dogru(x.durum === 'passed' && kim, `video üretilmedi: ${x.cikti && x.cikti.metin}`)
+  return kim
+}
+
+await sina('Açılış: disk boşken durum buluttan geri yüklenir (önizleme ve işçi alanları düşer)', async () => {
+  await bekle(() => fs.existsSync(path.join(VERI, 'durum.json')), 15000, 'geri yükleme')
+  const d = durum()
+  dogru(d.yazim_no >= 7 && !('onizleme' in d) && !('isci' in d) && d.hesaplar['@recla.app'], `geri yüklenen: ${JSON.stringify(Object.keys(d))}`)
+  return `yazım ${d.yazim_no}`
+})
+
+let ilkOturum
+await sina('Sohbet: başsız claude -p doğru bayraklarla açılır; Supabase anahtarı geçmez; köprü başsız (paylas, onayla yok); akış parça parça yazılır', async () => {
+  const x = await sohbet('merhaba', 'oturum-1')
+  dogru(x.durum === 'passed', `sohbet: ${x.durum} ${x.sebep}`)
+  const k = claudeKayitlari()[0]
+  const a = k.argv, deger = b => a[a.indexOf(b) + 1]
+  for (const b of ['-p', '--strict-mcp-config', '--mcp-config', '--output-format', '--tools', '--allowedTools', '--disallowedTools', '--permission-mode', '--max-turns', '--append-system-prompt']) dogru(a.includes(b), `bayrak yok: ${b}`)
+  dogru(deger('--tools') === '' && deger('--permission-mode') === 'dontAsk' && deger('--allowedTools') === 'mcp__recla-paylasim__*' && deger('--output-format') === 'stream-json', `bayrak değerleri: ${JSON.stringify(a)}`)
+  dogru(['Bash', 'Read', 'WebFetch'].every(t => deger('--disallowedTools').split(',').includes(t)), 'yerleşik araçlar yasaklı değil')
+  dogru(!a.includes('--resume'), 'ilk mesajda --resume var')
+  dogru(!k.ortam.some(e => e.startsWith('SUPABASE_')) && k.ortam.includes('CLAUDE_CODE_OAUTH_TOKEN') && k.ortam.includes('PAYLASIM_BASSIZ'), `claude ortamı: ${k.ortam.join(',')}`)
+  dogru(k.cwd.endsWith('claude-calisma'), `çalışma klasörü: ${k.cwd}`)
+  const tur = (sb.s.parcalar[x.id] || []).map(p => p && p.type)
+  dogru(tur[0] === 'system' && tur.includes('assistant') && tur.at(-1) === 'result', `parçalar: ${tur}`)
+  dogru(/paylas yok; onayla yok/.test(x.cikti.metin) && x.cikti.claude_oturumu, `sonuç: ${x.cikti.metin}`)
+  ilkOturum = x.cikti.claude_oturumu
+  return `${tur.length} parça · ${x.cikti.metin}`
+})
+
+await sina('Sohbet sürer: aynı oturumun ikinci mesajı --resume ile aynı claude oturumunda; eski oturum bulunamazsa bir kez yenisiyle', async () => {
+  const x = await sohbet('ikinci mesaj', 'oturum-1')
+  const a = claudeKayitlari().at(-1).argv
+  dogru(x.durum === 'passed' && a[a.indexOf('--resume') + 1] === ilkOturum, `resume: ${JSON.stringify(a.slice(-2))}`)
+  const o = JSON.parse(fs.readFileSync(path.join(VERI, 'isci-oturumlar.json'), 'utf8')); o['oturum-9'] = 'yok-boyle'
+  fs.writeFileSync(path.join(VERI, 'isci-oturumlar.json'), JSON.stringify(o))
+  const n = claudeKayitlari().length
+  const y = await sohbet('eski oturum', 'oturum-9')
+  const son = claudeKayitlari().slice(n)
+  dogru(y.durum === 'passed' && son.length === 2 && son[0].argv.includes('--resume') && !son[1].argv.includes('--resume'), `yeniden: ${son.length} koşu, ${y.durum}`)
+  return 'resume aynı oturum · bulunamayan oturumda yeni oturum'
+})
+
+let K1
+await sina('Başsız Claude video üretir (Onay\'a düşer) ama paylaşamaz; araç sonucundaki görsel verisi parçaya girmez', async () => {
+  K1 = await uretim('oturum-2')
+  dogru(oge(K1).durum === 'onay_bekliyor', `durum: ${oge(K1).durum}`)
+  const p = await sohbet(`ARAC:${JSON.stringify({ ad: 'paylas', girdi: { kuyruk_kimligi: K1 } })}`, 'oturum-2')
+  dogru(/paylas: hata .*BASSIZ/.test(p.cikti.metin), `paylas: ${p.cikti.metin}`)
+  const tum = JSON.stringify(sb.s.parcalar)
+  dogru(!tum.includes('A'.repeat(300)) && tum.includes('[görsel kaldırıldı]'), 'görsel verisi parçada')
+  return `${K1} onay_bekliyor · paylas BASSIZ`
+})
+
+await sina('Onay: işçi 0095 onay_iste açar; ekip onaylayınca onay_tuket (o anki içerikle) → köprü onaylar; mühür tek kullanımlık', async () => {
+  const o = await bekle(() => sb.s.onaylar.find(x => x.payload.kuyruk_kimligi === K1), 15000, 'onay isteği')
+  dogru(o.subject_type === 'dis_eylem:icerik_paylas' && o.owner_id === OWNER && o.payload.dosya_sha256 && o.payload.altyazi === 'Gece mesaisi', `onay: ${JSON.stringify(o.payload)}`)
+  await new Promise(r => setTimeout(r, 800))
+  dogru(oge(K1).durum === 'onay_bekliyor' && sb.s.onaylar.filter(x => x.payload.kuyruk_kimligi === K1).length === 1, 'onaysız ilerledi ya da ikinci istek açıldı')
+  sb.karar(o.id, 'approved')
+  await bekle(() => oge(K1).durum === 'onaylandi', 15000, 'onaylandı')
+  dogru(o.tuketildi_at, 'mühür tüketilmedi')
+  return `${o.id.slice(0, 8)} → onaylandi`
+})
+
+await sina('İçerik değişince eski onay tutmaz: açıklama değişir → onay_tuket icerik_degisti → yeni onay istenir; yenisiyle onaylanır', async () => {
+  const K2 = await uretim('oturum-3')
+  const o1 = await bekle(() => sb.s.onaylar.find(x => x.payload.kuyruk_kimligi === K2), 15000, 'ilk istek')
+  const e = await eylem('aciklama_degistir', { kuyruk_kimligi: K2, aciklama: 'Yeni açıklama' })
+  dogru(e.durum === 'passed', `açıklama: ${e.sebep}`)
+  sb.karar(o1.id, 'approved')
+  const o2 = await bekle(() => sb.s.onaylar.find(x => x.payload.kuyruk_kimligi === K2 && x.id !== o1.id), 15000, 'yeni istek')
+  dogru(!o1.tuketildi_at && oge(K2).durum === 'onay_bekliyor' && o2.payload.altyazi === 'Yeni açıklama', `eski mühür kullanıldı ya da durum ${oge(K2).durum}`)
+  sb.karar(o2.id, 'approved')
+  await bekle(() => oge(K2).durum === 'onaylandi', 15000, 'yeni onay')
+  return 'eski onay tüketilmedi · yeni içerikle onaylandı'
+})
+
+await sina('Ret: ekip onay sisteminde reddedince köprü videoyu reddeder', async () => {
+  const K3 = await uretim('oturum-4')
+  const o = await bekle(() => sb.s.onaylar.find(x => x.payload.kuyruk_kimligi === K3), 15000, 'istek')
+  sb.karar(o.id, 'rejected')
+  await bekle(() => oge(K3).durum === 'reddedildi', 15000, 'reddedildi')
+  return `${K3} reddedildi`
+})
+
+await sina('Eylem: ekrandan onayla ve takvimi_isle istenemez (işçi de denetler); izinli eylem köprüde koşar', async () => {
+  const a = await eylem('onayla', { kuyruk_kimligi: K1 })
+  const b = await eylem('takvimi_isle', {})
+  const c = await eylem('paylasim_kipi', { hesap: '@recla.app', onay_iste: false, bekleyenler: 'onaylanmis_say' })
+  dogru(a.durum === 'failed' && /istenemez/.test(a.sebep) && b.durum === 'failed' && c.durum === 'failed' && /toplu/.test(c.sebep), `${a.sebep} · ${b.sebep} · ${c.sebep}`)
+  const d = await eylem('tarz_ekle', { hesap: '@recla.app', ad: 'Sınama tarzı', not: 'işçi sınaması', sure: 8 })
+  dogru(d.durum === 'passed' && durum().tarzlar['@recla.app'].some(t => t.ad === 'Sınama tarzı'), `tarz_ekle: ${d.sebep}`)
+  return 'onayla, takvimi_isle, toplu onay reddedildi · tarz_ekle koştu'
+})
+
+await sina('Anlık görüntü: durum yazım sayacıyla buluta gider; onaylı videonun önizlemesi özel bucket\'a yüklenir, imzalı adres görüntüde', async () => {
+  await bekle(() => sb.s.durum && sb.s.durum.yazim_no === durum().yazim_no && sb.s.durum.durum.onizleme && sb.s.durum.durum.onizleme[K1], 15000, 'görüntü')
+  const g = sb.s.durum.durum
+  dogru(/\/storage\/v1\/object\/sign\/icerik-video\/video-/.test(g.onizleme[K1].adres) && sb.s.depo[`${K1}.mp4`] > 1000 && g.isci.ad === 'isci-sinama', `önizleme: ${JSON.stringify(g.onizleme[K1])}`)
+  return `yazım ${g.yazim_no} · ${Object.keys(g.onizleme).length} önizleme`
+})
+
+await sina('Nabız: events\'e işçi adı ve kuyruk sayısıyla düşer', async () => {
+  const n = await bekle(() => sb.s.nabizlar.at(-1), 10000, 'nabız')
+  dogru(n.p_isci === 'isci-sinama' && n.p_owner_id === OWNER && typeof n.p_ozet.kuyruk === 'number', JSON.stringify(n))
+  return `${sb.s.nabizlar.length} nabız`
+})
+
+await sina('Takılan sohbet zaman aşımıyla düşer (claude öldürülür), işçi sürer', async () => {
+  const x = await sohbet('UYU', 'oturum-5')
+  dogru(x.durum === 'failed' && /zaman aşımı/.test(x.sebep), `${x.durum} ${x.sebep}`)
+  const y = await sohbet('sonra', 'oturum-6')
+  dogru(y.durum === 'passed', 'zaman aşımından sonra sohbet koşmadı')
+  return 'zaman aşımı → failed · sonraki sohbet koştu'
+})
+
+await sina('Araç koştuktan sonra çöken sohbet yeniden koşulmaz (yan etki iki kez olmaz)', async () => {
+  const n = claudeKayitlari().length
+  const x = await sohbet('COK', 'oturum-1')
+  dogru(x.durum === 'failed' && claudeKayitlari().length === n + 1, `${x.durum} · ${claudeKayitlari().length - n} koşu`)
+  return 'tek koşu · failed'
+})
+
+await sina('Uzun sohbet sürerken eylem kendi yuvasında hemen koşar (alınmış iş beklemez)', async () => {
+  const sid = sb.ekle('icerik_sohbet', { mesaj: 'UYU' }, 'oturum-7')
+  await bekle(() => sb.is(sid).durum === 'calisiyor', 10000, 'sohbet başladı')
+  const bas = Date.now()
+  const e = await eylem('tarz_duraklat', { hesap: '@recla.app', tarz: 'Sınama tarzı', duraklat: false })
+  dogru(e.durum === 'passed' && sb.is(sid).durum === 'calisiyor', `eylem ${e.durum}, sohbet ${sb.is(sid).durum}`)
+  await bekle(() => bitmis(sid), 15000, 'uzun sohbet bitti')
+  return `eylem ${Date.now() - bas} ms'de bitti, sohbet sürerken`
+})
+
+await sina('Köprü kendiliğinden çökerse (bellek gibi) işçi yeniden açar; sonraki eylem koşar', async () => {
+  const { execFileSync } = await import('node:child_process')
+  const pidler = execFileSync('pgrep', ['-P', String(isci.pid), '-f', 'mcp-sunucu.mjs']).toString().trim().split('\n').filter(Boolean)
+  dogru(pidler.length >= 2, `köprü süreçleri: ${pidler}`)
+  for (const p of pidler) process.kill(+p, 'SIGKILL')
+  await bekle(() => (gunluk.match(/kopru-yenilendi/g) || []).length >= 2, 10000, 'yenileme')
+  const e = await eylem('tarz_duraklat', { hesap: '@recla.app', tarz: 'Sınama tarzı', duraklat: true })
+  dogru(e.durum === 'passed', `eylem: ${e.durum} ${e.sebep}`)
+  return `${pidler.length} köprü öldürüldü · ikisi de yenilendi · eylem koştu`
+})
+
+await sina('DUR: motor durdurulunca iş alınmaz; açılınca sürer', async () => {
+  sb.s.acik = false
+  await new Promise(r => setTimeout(r, 300))
+  const id = sb.ekle('icerik_eylem', { arac: 'tarz_duraklat', girdi: { hesap: '@recla.app', tarz: 'Sınama tarzı', duraklat: true } })
+  await new Promise(r => setTimeout(r, 1200))
+  dogru(sb.is(id).durum === 'open', `dur iken iş alındı: ${sb.is(id).durum}`)
+  sb.s.acik = true
+  await bekle(() => bitmis(id), 15000, 'açılınca iş')
+  return 'dur iken open kaldı · açılınca bitti'
+})
+
+await sina('Sır: Supabase anahtarı, Claude ve Meta jetonu işçi günlüğünde, veri klasöründe ve buluta giden parça/çıktılarda açık görünmez; yetkisiz istek yok', async () => {
+  const dosyalar = []
+  const gez = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const y = path.join(d, f.name); if (f.isDirectory()) gez(y); else if (!/\.mp4$/.test(f.name)) dosyalar.push(y) } }
+  gez(KOSU)
+  const metinler = [gunluk, hata, JSON.stringify(sb.s.parcalar), JSON.stringify(sb.s.isler), JSON.stringify(sb.s.durum), ...dosyalar.map(f => fs.readFileSync(f, 'utf8'))]
+  for (const [ad, g] of Object.entries(GIZLI)) dogru(!metinler.some(m => m.includes(g)), `${ad} sızdı`)
+  dogru(sb.s.yetkisiz === 0, `${sb.s.yetkisiz} yetkisiz istek`)
+  return `${dosyalar.length} dosya + günlük + bulut tarandı`
+})
+
+await sina('Kapanış: SIGTERM ile işçi temiz durur; çalışan claude da durdurulur', async () => {
+  const sid = sb.ekle('icerik_sohbet', { mesaj: 'UYU' }, 'oturum-8')
+  await bekle(() => sb.is(sid).durum === 'calisiyor' && claudeKayitlari().some(k => k.argv.includes('UYU')), 10000, 'sohbet başladı')
+  await new Promise(r => setTimeout(r, 300))
+  isci.kill('SIGTERM')
+  const c = await Promise.race([cikis, new Promise(r => setTimeout(() => r(null), 15000))])
+  dogru(c && c.kod === 0 && /isci-durdu/.test(gunluk), `çıkış: ${JSON.stringify(c)} ${hata.slice(-300)}`)
+  dogru(sb.is(sid).durum === 'failed' && /sinyal/.test(sb.is(sid).sebep), `sohbet: ${sb.is(sid).durum} ${sb.is(sid).sebep}`)
+  return 'isci-durdu · çalışan sohbet sinyalle kapandı'
+})
+
+if (!isci.killed) isci.kill('SIGKILL')
+await sb.kapat()
+fs.writeFileSync(path.join(KOSU, 'rapor.json'), JSON.stringify({ sonuclar }, null, 1))
+fs.writeFileSync(path.join(KOSU, 'isci-gunlugu.jsonl'), gunluk)
+const gecen = sonuclar.filter(x => x.gecti).length
+console.log(`\n${gecen}/${sonuclar.length} geçti · rapor: ${path.relative(path.resolve(KOK, '..'), path.join(KOSU, 'rapor.json'))}`)
+process.exit(gecen === sonuclar.length ? 0 : 1)

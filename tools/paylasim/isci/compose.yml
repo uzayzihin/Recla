@@ -1,0 +1,14 @@
+# EC2 (n8n.recla.app) üzerinde n8n ile yan yana; RAM 1,9 GB olduğu için bellek sınırı.
+services:
+  icerik-isci:
+    build: { context: .., dockerfile: isci/Dockerfile }
+    container_name: recla-icerik-isci
+    restart: unless-stopped
+    stop_grace_period: 30s   # SIGTERM → çalışan claude durur, işler biter (isci.mjs)
+    mem_limit: 768m   # claude CLI + iki köprü örneği + sohbetin başsız köprüsü; sunucuda ölçülecek (boş RAM ~1 GB)
+    env_file: .env          # 600 izin, depoya girmez (isci/.env.ornek)
+    volumes:
+      - icerik-veri:/veri
+    # ports: yok — işçi yalnız giden bağlantı kurar
+volumes:
+  icerik-veri:

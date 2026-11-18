@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "recla-paylasim": {
+      "command": "node",
+      "args": ["<depo-kökü>/tools/paylasim/mcp-sunucu.mjs"],
+      "env": { "HIGGSFIELD_KIP": "sahte" }
+    }
+  }
+}
