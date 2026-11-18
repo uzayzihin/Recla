@@ -1075,6 +1075,26 @@ await sina('K03 · Kredi tavanı: iş başı ve gün başı tavan aşılırsa g�
   return 'iş tavanı 100: 128 gönderilmedi · gün tavanı 150: 24 + 96 gitti, 36 gönderilmedi · sahte kipte de'
 })
 
+await sina('Çok kiracı · platform kredi defteri: işletmelerin ayrı defterleri tek Higgsfield girişinin ortak gün tavanına da sayılır (denetçi B1)', async () => {
+  const once = { d: process.env.HIGGSFIELD_ORTAK_DEFTER, t: process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI }
+  process.env.HIGGSFIELD_ORTAK_DEFTER = path.join(VERI_D, 'ortak-defter'); process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI = '200'
+  try {
+    const a = higgsfield({ kip: 'sahte', ciktiDizini: path.join(VERI_D, 'kiraci-a', 'uretim') })
+    const b = higgsfield({ kip: 'sahte', ciktiDizini: path.join(VERI_D, 'kiraci-b', 'uretim') })
+    await a.uret({ istem: 'a', sure: 6 }) // 96
+    await b.uret({ istem: 'b', sure: 6 }) // 96 → platform 192
+    let e = null
+    try { await b.uret({ istem: 'b2', sure: 6 }) } catch (x) { e = x } // 288 > 200
+    dogru(e && e.kod === 'HF_TAVAN' && e.ayrinti && e.ayrinti.platform === true || (e && e.kod === 'HF_TAVAN' && /platform gün tavanı 200/.test(e.message)), `platform tavanı: ${e && e.kod} ${e && e.message}`)
+    esit(b.gunHarcanan(), 96, 'b işletmesinin kendi defteri')
+    esit(a.gunHarcanan(), 96, 'a işletmesinin kendi defteri')
+  } finally {
+    if (once.d == null) delete process.env.HIGGSFIELD_ORTAK_DEFTER; else process.env.HIGGSFIELD_ORTAK_DEFTER = once.d
+    if (once.t == null) delete process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI; else process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI = once.t
+  }
+  return 'a 96 + b 96 = 192 · üçüncü 96 platform tavanı 200\'ü aşar, gönderilmedi · işletme defterleri ayrı'
+})
+
 await sina('Higgsfield sahte kip: taslak 480x854, son hâl 1080x1920, krediler ayrı; 7 günü geçen taslak kesinleşmez', async () => {
   const hf = higgsfield({ kip: 'sahte', ciktiDizini: path.join(VERI_D, 'sahte-uretim') })
   const t = await hf.taslak({ istem: 'x', sure: 4, etiket: 'Kunduz günlüğü' })

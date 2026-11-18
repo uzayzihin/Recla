@@ -83,6 +83,18 @@ create index if not exists engine_runs_icerik_kuyruk_idx
 create unique index if not exists engine_runs_icerik_oturum_uniq
   on engine_runs (subject_id) where engine = 'icerik' and subject_type = 'icerik_sohbet' and status in ('open','calisiyor');
 
+-- Eski tek işletmeli 0111 bir ortama uygulandıysa (icerik_durum.id, icerik_baglanti pk tur) tablolar silinmez, kenara taşınır.
+do $$
+begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'icerik_durum' and column_name = 'id') then
+    alter table icerik_durum rename to icerik_durum_tek_isletme;
+  end if;
+  if exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'icerik_baglanti')
+     and not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'icerik_baglanti' and column_name = 'owner_id') then
+    alter table icerik_baglanti rename to icerik_baglanti_tek_isletme;
+  end if;
+end $$;
+
 -- ── 2 · icerik_durum: işçinin durum.json anlık görüntüsü (işletme başına bir satır) ──
 create table if not exists icerik_durum (
   owner_id       uuid primary key references owners(id) on delete cascade,
@@ -227,6 +239,13 @@ begin
   if v_bugun >= 200 then
     raise exception 'icerik: günlük sohbet tavanı (200)' using errcode = 'program_limit_exceeded';
   end if;
+  -- Platform geneli (bütün işletmeler; sohbetler Recla'nın tek Claude planından koşar · denetçi çok kiracı B1): tek işletmeli
+  -- dönemdeki tavanın aynısı, böylece haftalık plan korunur. Kayıt olan her hesap kendi işletmesini açabildiği için şart.
+  select count(*) into v_bugun from engine_runs e
+   where e.engine = 'icerik' and e.subject_type = 'icerik_sohbet' and e.created_at >= date_trunc('day', now());
+  if v_bugun >= 200 then
+    raise exception 'icerik: günlük platform sohbet tavanı (200)' using errcode = 'program_limit_exceeded';
+  end if;
   insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status, input, actor)
   values (v_owner, 'icerik', 'icerik.sohbet', 'icerik_sohbet', v_oturum, 'open',
           jsonb_build_object('mesaj', v_mesaj, 'isteyen', auth.uid()), 'owner')
@@ -267,6 +286,11 @@ begin
    where e.engine = 'icerik' and e.owner_id = v_owner and e.subject_type = 'icerik_eylem' and e.created_at >= date_trunc('day', now());
   if v_bugun >= 500 then
     raise exception 'icerik: günlük eylem tavanı (500)' using errcode = 'program_limit_exceeded';
+  end if;
+  select count(*) into v_bugun from engine_runs e -- platform geneli (B1; üretim Recla'nın tek Higgsfield girişinden)
+   where e.engine = 'icerik' and e.subject_type = 'icerik_eylem' and e.created_at >= date_trunc('day', now());
+  if v_bugun >= 500 then
+    raise exception 'icerik: günlük platform eylem tavanı (500)' using errcode = 'program_limit_exceeded';
   end if;
   insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status, input, actor)
   values (v_owner, 'icerik', 'icerik.eylem.' || p_arac, 'icerik_eylem', gen_random_uuid(), 'open',

@@ -43,6 +43,11 @@ for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN]) if (g) gizl
 const ANAHTAR_ADLARI = [['meta', 'PAYLASIM_TOKEN'], ['meta_sayfa', 'PAYLASIM_SAYFA_TOKEN'], ['youtube', 'YOUTUBE_ANAHTAR']]
 const ANAHTAR_ORTAMI = new Set(ANAHTAR_ADLARI.map(x => x[1]))
 
+// Bütün işletmelerin köprülerine giden ortak ayar: Higgsfield platform defteri (tek Higgsfield girişi; denetçi B1) ve
+// anahtar zinciri yedeğinin kapalı olması (Ö2). Ortak klasör işletme klasörü değildir (adı kimlik biçiminde değil).
+const ortakOrtam = () => ({ HIGGSFIELD_ORTAK_DEFTER: path.join(AYAR.veri, '_ortak', 'higgsfield'), PAYLASIM_ANAHTAR_ZINCIRI: '0',
+  ...(process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI ? { HIGGSFIELD_PLATFORM_GUN_TAVANI: process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI } : {}) })
+
 // ---- işletmeler (kiracılar) ----
 const OWNER_DESEN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export const KIRACILAR = new Map()
@@ -201,7 +206,7 @@ const sinirli = (soz, ms, ad) => new Promise((coz, red) => { const t = setTimeou
 export function kopruAc(kr, ad) {
   const env = { ...process.env, PAYLASIM_BASSIZ: '' }
   for (const k of Object.keys(env)) if (k.startsWith('SUPABASE_') || k === 'CLAUDE_CODE_OAUTH_TOKEN' || ANAHTAR_ORTAMI.has(k)) delete env[k]
-  Object.assign(env, kr.env, { PAYLASIM_VERI: kr.veri })
+  Object.assign(env, kr.env, ortakOrtam(), { PAYLASIM_VERI: kr.veri })
   const c = spawn(process.execPath, [path.join(KOK, 'mcp-sunucu.mjs')], { env, stdio: ['pipe', 'pipe', 'pipe'] })
   let tampon = '', no = 0
   const bekleyen = new Map()
@@ -242,7 +247,7 @@ function claudeOrtami(kr) { // Supabase anahtarı geçmez; köprünün çalışm
     if (k.startsWith('SUPABASE_') || ANAHTAR_ORTAMI.has(k)) continue
     if (['PATH', 'HOME', 'LANG', 'TZ', 'USER', 'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CONFIG_DIR', 'NODE_EXTRA_CA_CERTS', 'FFMPEG'].includes(k) || /^(PAYLASIM_|HIGGSFIELD_|META_|YOUTUBE_|ICERIK_SAHTE_)/.test(k)) e[k] = v
   }
-  Object.assign(e, kr.env) // yalnız bu işletmenin anahtarları
+  Object.assign(e, kr.env, ortakOrtam()) // yalnız bu işletmenin anahtarları + platform ortak defteri
   e.PAYLASIM_VERI = kr.veri
   e.PAYLASIM_BASSIZ = '1'
   return e
@@ -486,14 +491,19 @@ export async function isciBaslat({ durdur = () => false } = {}) {
     return true
   }
   const uzunKapat = () => { if (uzun) uzun.kapat(); uzun = null; uzunKiraci = null }
-  const hazirla = async kr => { // ilk görüldüğünde: durum diskte yoksa buluttan, anahtarlar, hızlı köprü
+  const hazirla = kr => { // ilk görüldüğünde: durum diskte yoksa buluttan, anahtarlar, hızlı köprü · tek uçuş (denetçi Ö1)
     kr.aktif = true
-    if (kr.hazirlandi) return
-    const kaynak = await geriYukle(kr)
-    await anahtarlariTazele(kr, true)
-    kr.hizli = kopruAc(kr, 'hizli'); await kr.hizli.hazir
-    kr.hazirlandi = true
-    yaz('isletme-hazir', { owner: kr.owner, durum: kaynak })
+    if (kr.hazirlandi) return Promise.resolve()
+    if (!kr.hazirlaniyor) {
+      kr.hazirlaniyor = (async () => {
+        const kaynak = await geriYukle(kr)
+        await anahtarlariTazele(kr, true)
+        kr.hizli = kopruAc(kr, 'hizli'); await kr.hizli.hazir
+        kr.hazirlandi = true
+        yaz('isletme-hazir', { owner: kr.owner, durum: kaynak })
+      })().finally(() => { kr.hazirlaniyor = null })
+    }
+    return kr.hazirlaniyor
   }
   const birak = kr => { // kapatılmış ya da durdurulmuş işletme: takvim, onay, köprü durur (veri kalır)
     kr.aktif = false
@@ -552,7 +562,7 @@ export async function isciBaslat({ durdur = () => false } = {}) {
             if (!uzun || uzun.olu || uzunKiraci !== kr || kr.uzunYenile) { uzunKapat(); uzun = kopruAc(kr, 'uzun'); uzunKiraci = kr; kr.uzunYenile = false; await uzun.hazir }
             return eylemIsle(kr, () => uzun, is, () => { yaz('kopru-yenilendi', { ad: 'uzun', owner: kr.owner }); uzunKapat() })
           })().then(r => r, e => { yaz('eylem-hata', { run: is.run_id, hata: hataMetni(e) }); return rpc('icerik_is_bitir', { p_run_id: is.run_id, p_durum: 'failed', p_cikti: {}, p_sebep: hataMetni(e) }).catch(() => {}) })
-            .finally(() => { eylem = null; eylemRun = null })
+            .finally(() => { eylem = null; eylemRun = null; if (uzunKiraci && !uzunKiraci.aktif) uzunKapat() }) // bırakılan işletmenin anahtarı köprüde kalmaz (Ö4)
         }
       }
     } catch (e) { yaz('kuyruk-hata', { hata: hataMetni(e) }) }

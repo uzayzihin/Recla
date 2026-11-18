@@ -40,6 +40,10 @@ export const BITIS_DURUMLARI = ['completed', 'failed', 'nsfw', 'ip_detected'] //
 //     + 2 tek seferlik 10 sn (320) + 1 revize 10 sn (160) = 912 → 960. Prototip bu sayıyı buradan okur (betik/uret.py HF_TAVAN; denetim DZ-4).
 //   Değiştirmek: HIGGSFIELD_IS_TAVANI, HIGGSFIELD_GUN_TAVANI (0 = kapalı). Gün, yerel takvim günüdür; gönderilen her iş sayılır (iade düşülmez).
 export const TAVAN_VARSAYILAN = { is: 480, gun: 960 }
+// Çok kiracı (19 Kas, denetçi B1): işçi her işletmeye ayrı ciktiDizini verir ama üretim Recla'nın tek Higgsfield girişinden.
+// HIGGSFIELD_ORTAK_DEFTER (klasör) verilirse her gönderim ayrıca bu ortak deftere yazılır ve gün tavanı bütün işletmelerin
+// toplamına da uygulanır (HIGGSFIELD_PLATFORM_GUN_TAVANI; varsayılan tek işletmeli dönemin gün tavanı). Ortak kayıt iade düşmez.
+const ORTAK_TAVAN_VARSAYILAN = TAVAN_VARSAYILAN.gun
 // HF-16: desteklenmeyen değer sessizce en yakına çekilir ve `adjustments` haritasında döner. Bu üç alandan biri değiştiyse video
 // "beklenen biçim değil" sayılır, kipten bağımsız onaysız paylaşılmaz (denetim K05). Taslakta çözünürlük zaten 480p'dir (HF-06), sayılmaz.
 export const BICIM_ALANLARI = ['aspect_ratio', 'resolution', 'duration']
@@ -222,7 +226,21 @@ export function higgsfield({
   if (!ciktiDizini) throw new Error('higgsfield: ciktiDizini gerekli')
   const model = VARSAYILAN.model
   const defter = isDefteri(ciktiDizini)
+  const ortakDizin = process.env.HIGGSFIELD_ORTAK_DEFTER || ''
+  const ortak = ortakDizin ? (fs.mkdirSync(ortakDizin, { recursive: true }), isDefteri(ortakDizin)) : null
+  const platformTavani = +(process.env.HIGGSFIELD_PLATFORM_GUN_TAVANI ?? ORTAK_TAVAN_VARSAYILAN)
   const simdiIso = () => new Date().toISOString()
+  // Yerel defter kilidinin İÇİNDE çağrılır (kilit sırası her işletmede aynı: önce kendi defteri, sonra ortak; kilitlenme yok).
+  function ortakKaydet(kredi) {
+    if (!ortak) return
+    ortak.islem(t => {
+      const gun = yerelGun(new Date())
+      let harcanan = 0
+      for (const k of Object.values(t)) if (typeof k.kredi === 'number' && k.gonderim && yerelGun(new Date(k.gonderim)) === gun) harcanan += k.kredi
+      if (platformTavani > 0 && harcanan + kredi > platformTavani) throw new KopruHatasi('HF_TAVAN', `Bugün bütün işletmelerde ${harcanan} kredi gönderildi; bu iş (${kredi}) ile platform gün tavanı ${platformTavani} aşılır. Gönderilmedi.`, { asama: 'once', kredi, harcanan, tavan: platformTavani, platform: true })
+      t[kimlik('ortak')] = { kredi, gonderim: simdiIso() }
+    })
+  }
 
   function tavanDenetle(t, kredi) {
     if (isTavani > 0 && kredi > isTavani) throw new KopruHatasi('HF_TAVAN', `Bu iş ${kredi} kredi; iş başı tavan ${isTavani}. Gönderilmedi (tavan: HIGGSFIELD_IS_TAVANI).`, { asama: 'once', kredi, tavan: isTavani })
@@ -270,6 +288,7 @@ export function higgsfield({
     const kredi = await cliMaliyet(bayrak)
     const yerel = defter.islem(t => {
       tavanDenetle(t, kredi)
+      ortakKaydet(kredi)
       const y = `yerel-${kimlik('hf')}`
       t[y] = { ...kayit, tur, model, kredi, dosya, bayrak, yerel: true, durum: 'gonderiliyor', gonderim: simdiIso(), pid: process.pid }
       return y
@@ -374,7 +393,7 @@ export function higgsfield({
     const kayit = { anahtar, istem, sure, referanslar, etiket, olusturma: simdiIso(), ...ekKayit }
     if (kip === 'sahte') {
       const kredi = sure * kredi_sn
-      defter.islem(t => tavanDenetle(t, kredi))
+      defter.islem(t => { tavanDenetle(t, kredi); ortakKaydet(kredi) })
       await sahteVideo({ cikti: dosya, sure, en: piksel[0], boy: piksel[1], zemin: renk(etiket) }) // aynı çekim: aynı süre, aynı zemin
       const id = `sahte-${kim}`
       defter.yaz(id, { ...kayit, tur, model, kredi, dosya, durum: 'tamam', gonderim: simdiIso() })

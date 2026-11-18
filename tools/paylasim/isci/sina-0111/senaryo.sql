@@ -232,5 +232,14 @@ begin
   if (select d.yazim_no from icerik_durum_al('00000000-0000-0000-0000-0000000000aa') d) <> 5 then raise exception 'T24l ikinci işletmenin yazımı birinciyi ezdi'; end if;
   reset role;
   if (select count(*) from vault.secrets) <> 3 then raise exception 'T24m işletme başına ayrı sır açılmadı'; end if;
-  raise notice 'SENARYO 0111: 24/24 geçti';
+  -- T25 platform geneli günlük tavan: başka işletmelerin sohbetleri de sayılır (tek Claude planı · denetçi B1)
+  perform set_config('test.uid', '00000000-0000-0000-0000-000000000003', false);
+  perform set_config('test.owner', '00000000-0000-0000-0000-0000000000bb', false);
+  set role authenticated; perform icerik_dur(false); reset role;
+  insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status)
+    select '00000000-0000-0000-0000-0000000000aa', 'icerik', 'icerik.sohbet', 'icerik_sohbet', gen_random_uuid(), 'passed' from generate_series(1, 200);
+  set role authenticated;
+  begin perform icerik_sohbet_gonder('platform doldu'); raise exception 'T25 platform tavanı aşıldı'; exception when program_limit_exceeded then null; end;
+  reset role;
+  raise notice 'SENARYO 0111: 25/25 geçti';
 end $$;
