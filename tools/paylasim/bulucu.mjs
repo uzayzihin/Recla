@@ -18,8 +18,18 @@ export const EVRE_EN_AZ = 3 // evre en az 3 taramadan sonra, 3 anlıkla; daha az
 export const BULUNAN_KARE = { adet: 3, enCok: 4, genislik: 240 }
 // Ekrandan yüklenen video (hedef 4, The Reader 18 Kas 2026: «bir video attıgımda çıkartabilsin»): istemi çıkarmak için
 // daha çok ve daha büyük kare; video köprüde kalır (karelere yeniden bakılabilir), diskte en çok son 10 yükleme tutulur.
-export const YUKLEME = { enCokBoyut: 200 * 1024 * 1024, enCokSure: 600, diskte: 10, kare: { adet: 6, enCok: 8, genislik: 360 } }
+// Boyut 50 MB: Supabase'in varsayılan genel yükleme sınırı (proje sınırı ölçülemedi: yönetim jetonunda storage_config_read yok,
+// 18 Kas); kova, ekran, işçi ve köprü aynı sayıyı söyler. Reddedilen yüklemelerden yalnız son 5'i tutulur (denetçi #256 önerisi 3).
+export const YUKLEME = { enCokBoyut: 50 * 1024 * 1024, enCokSure: 600, diskte: 10, reddedilenTut: 5, kare: { adet: 6, enCok: 8, genislik: 360 } }
 export const yuklenenDizini = () => path.join(VERI(), 'yuklenen')
+// Reddedilen yüklemeler (başkasının videosu olabilir) sınırsız birikmez: en yeni `tut` dosya kalır, eskisi silinir.
+export function reddedilenBuda(dizin, tut = YUKLEME.reddedilenTut) {
+  let l = []
+  try { l = fs.readdirSync(dizin, { withFileTypes: true }).filter(f => f.isFile()).map(f => { const y = path.join(dizin, f.name); return { y, z: fs.statSync(y).mtimeMs } }) } catch { return 0 }
+  l.sort((a, b) => b.z - a.z)
+  for (const f of l.slice(tut)) fs.rmSync(f.y, { force: true })
+  return Math.max(0, l.length - tut)
+}
 
 export function bulucuDurum(d) {
   d.izlenenler = d.izlenenler || {}   // hesap → [{ kullanici, eklenme }]
@@ -29,14 +39,25 @@ export function bulucuDurum(d) {
 
 export function izlenenEkle(d, hesap, kullanici) {
   bulucuDurum(d)
-  const ad = kullanici.replace(/^@/, '')
-  if (!/^[A-Za-z0-9._]{1,30}$/.test(ad)) throw new KopruHatasi('GIRDI', 'Kullanıcı adı geçersiz.')
+  const ad = String(kullanici || '').trim().replace(/^@/, '').toLowerCase() // Instagram kullanıcı adları küçük harftir
+  if (!/^[a-z0-9._]{1,30}$/.test(ad)) throw new KopruHatasi('GIRDI', 'Kullanıcı adı geçersiz.')
   d.izlenenler[hesap] = d.izlenenler[hesap] || []
-  if (d.izlenenler[hesap].some(x => x.kullanici === ad)) throw new KopruHatasi('GIRDI', `@${ad} zaten izleniyor.`)
+  if (d.izlenenler[hesap].some(x => String(x.kullanici).toLowerCase() === ad)) throw new KopruHatasi('GIRDI', `@${ad} zaten izleniyor.`) // eski büyük harfli kayıt da (denetçi #257 c)
   if (d.izlenenler[hesap].length >= 25) throw new KopruHatasi('GIRDI', 'Hesap başına en çok 25 izlenen hesap (Meta saatlik istek sınırı).')
   const o = { kullanici: ad, eklenme: new Date().toISOString() }
   d.izlenenler[hesap].push(o)
   return o
+}
+
+// İzlenen hesabı listeden çıkarır (ekrandaki Kaldır); ondan bulunan videolar ve biçim kartları kalır.
+export function izlenenKaldir(d, hesap, kullanici) {
+  bulucuDurum(d)
+  const ad = String(kullanici || '').trim().replace(/^@/, '').toLowerCase()
+  const l = d.izlenenler[hesap] || []
+  const i = l.findIndex(x => String(x.kullanici).toLowerCase() === ad)
+  if (i < 0) throw new KopruHatasi('GIRDI', `@${ad} ${hesap} için izlenmiyor.`)
+  l.splice(i, 1)
+  return { kaldirildi: `@${ad}`, hesap, kalan: l.length }
 }
 
 // Yaşam evresi: en az 3 taramadan sonra, son 3 anlıkla (KOPRU_FARK D6). Saatlik izlenme artışı, hesabın ortancasına oranla; son aralık

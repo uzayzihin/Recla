@@ -178,5 +178,11 @@ begin
   begin insert into storage.objects (bucket_id, name) values ('icerik-yukleme', '00000000-0000-0000-0000-000000000001/22222222-3333-4444-5555-666666666666.mp4'); raise exception 'T21l anon yükledi'; exception when insufficient_privilege then null; end;
   reset role;
   if (select count(*) from storage.objects) <> 2 then raise exception 'T21m kovada beklenmeyen nesne sayısı'; end if;
-  raise notice 'SENARYO 0111: 21/21 geçti';
+  -- T22 ekrandan izlenen hesap eklenip çıkarılabilir
+  perform set_config('test.yonetici', 't', false);
+  set role authenticated;
+  v_e1 := icerik_eylem_iste('izlenen_ekle', '{"hesap":"@recla.app","kullanici":"ornek.hesap"}');
+  v_e1 := icerik_eylem_iste('izlenen_kaldir', '{"hesap":"@recla.app","kullanici":"ornek.hesap"}');
+  reset role;
+  raise notice 'SENARYO 0111: 22/22 geçti';
 end $$;

@@ -751,6 +751,35 @@ await sina('SINIRSIZ · video_uret yol sinirsiz kredi düşürmeden tarif döner
   } finally { s.kapat(); await s.cikis; sunucu.closeAllConnections(); sunucu.close() }
 })
 
+await sina('İZLENEN · ekrandan izlenen hesap: küçük harfe çevrilir, aynısı (büyük harfle de) reddedilir, kaldırılır, olmayan kaldırılamaz, olmayan hesapta hata; başsız Claude da kaldırabilir', async () => {
+  const dz = path.join(KOSU, 'veri-izlenen')
+  const s = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte' })
+  const b = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte', PAYLASIM_BASSIZ: '1' })
+  try {
+    await s.ac(); await b.ac()
+    const e = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: '@Ornek.Hesap' })
+    dogru(!e.hata && e.veri.kullanici === 'ornek.hesap', `ekle: ${e.metin}`)
+    const ay = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'ORNEK.HESAP' })
+    dogru(ay.hata && /zaten izleniyor/.test(ay.veri.ileti), `aynısı büyük harfle: ${ay.metin}`)
+    const gz = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'bosluk var' })
+    dogru(gz.hata && gz.veri.hata === 'GIRDI', `geçersiz ad: ${gz.metin}`)
+    const k = await s.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: '@ornek.hesap' })
+    dogru(!k.hata && k.veri.kaldirildi === '@ornek.hesap' && k.veri.kalan === 0 && durumDosyasi(dz).izlenenler['@recla.app'].length === 0, `kaldır: ${k.metin}`)
+    const k2 = await s.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'ornek.hesap' })
+    dogru(k2.hata && /izlenmiyor/.test(k2.veri.ileti), `ikinci kaldırma: ${k2.metin}`)
+    const kh = await s.arac('izlenen_kaldir', { hesap: '@olmayan.hesap', kullanici: 'ornek.hesap' })
+    dogru(kh.hata, `olmayan hesap: ${kh.metin}`)
+    await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'diger.hesap' })
+    const bk = await b.arac('izlenen_kaldir', { hesap: '@recla.app', kullanici: 'diger.hesap' })
+    dogru(!bk.hata, `başsız kaldırma: ${bk.metin}`)
+    const dd = durumDosyasi(dz); dd.izlenenler['@recla.app'] = [{ kullanici: 'Eski.Hesap', eklenme: '2026-11-01T00:00:00Z' }] // eski büyük harfli kayıt
+    fs.writeFileSync(path.join(dz, 'durum.json'), JSON.stringify(dd))
+    const eb = await s.arac('izlenen_ekle', { hesap: '@recla.app', kullanici: 'eski.hesap' })
+    dogru(eb.hata && /zaten izleniyor/.test(eb.veri.ileti), `eski büyük harfli kayıt yanına kopya: ${eb.metin}`)
+    return 'küçük harf · büyük harfli yinelenme ve eski büyük harfli kayıt reddedildi · geçersiz ad GIRDI · kaldırıldı (kalan 0) · ikinci kaldırma ve olmayan hesap hata · başsızda kaldırma açık'
+  } finally { s.kapat(); b.kapat(); await s.cikis; await b.cikis }
+})
+
 await sina('YÜKLEME · ekrandan yüklenen video (hedef 4): yalnız yükleme klasöründen alınır, ölçülür; video olmayan taşınır; kareler (6, en çok 8, 360 px) yerel dosyadan çıkar, video kalır; biçim kartı ve tarz; tarza çevrilince video kalkar; diskte en çok 10 yükleme; başsızda kapalı', async () => {
   const dz = path.join(KOSU, 'veri-yukleme')
   const yk = path.join(dz, 'yuklenen')
@@ -775,6 +804,12 @@ await sina('YÜKLEME · ekrandan yüklenen video (hedef 4): yalnız yükleme kla
     fs.writeFileSync(path.join(yk, 'metin.mp4'), 'bu bir video değil')
     const mv = await s.arac('yuklenen_ekle', { dosya: path.join(yk, 'metin.mp4') })
     dogru(mv.hata && mv.veri.hata === 'VIDEO' && !fs.existsSync(path.join(yk, 'metin.mp4')) && fs.existsSync(path.join(yk, 'reddedilen', 'metin.mp4')), `video olmayan: ${mv.metin}`)
+    const buyuk = path.join(yk, 'buyuk.mp4'); fs.writeFileSync(buyuk, ''); fs.truncateSync(buyuk, 51 * 1024 * 1024) // seyrek dosya
+    const bv = await s.arac('yuklenen_ekle', { dosya: buyuk })
+    dogru(bv.hata && bv.veri.hata === 'VIDEO' && /en çok 50 MB/.test(bv.veri.ileti) && !fs.existsSync(buyuk), `50 MB üstü: ${bv.metin}`)
+    for (let i = 0; i < 4; i++) { const y = path.join(yk, `cop${i}.mp4`); fs.writeFileSync(y, 'x'); const z = new Date(Date.now() + (i + 1) * 60000); fs.utimesSync(y, z, z); await s.arac('yuklenen_ekle', { dosya: y }) }
+    const rd = fs.readdirSync(path.join(yk, 'reddedilen'))
+    dogru(rd.length === 5 && rd.includes('cop3.mp4') && rd.includes('cop0.mp4') && !rd.includes('h.mp4'), `reddedilen tavanı (son 5): ${rd.join(', ')}`)
     // geçerli yükleme
     const a = await s.arac('yuklenen_ekle', { dosya: koy('a.mp4') })
     dogru(!a.hata && /^yuklenen-/.test(a.veri.kimlik) && a.veri.cozunurluk === '1920x1080' && Math.abs(a.veri.sure - 6) < 0.6 && a.veri.ses === true && a.veri.hesap === null && /bulunan_kareleri/.test(a.veri.sonra), `yükleme: ${a.metin}`)
@@ -815,7 +850,7 @@ await sina('YÜKLEME · ekrandan yüklenen video (hedef 4): yalnız yükleme kla
     dogru(son.veri.kaldirilan && son.veri.kaldirilan.includes(c.veri.kimlik) && !fs.existsSync(path.join(yk, 'c.mp4')), `en eski kalkmadı: ${son.metin}`)
     const cKayit = d.bulunanlar.find(x => x.kimlik === c.veri.kimlik)
     dogru(cKayit && cKayit.bicim_karti && /son 10 yükleme/.test(cKayit.not), 'kaldırılanın kaydı ya da kartı gitti')
-    return 'klasör dışı, ../, mutlak yol, alt klasör GIRDI · olmayan VIDEO_YOK · olmayan hesap reddedildi, dosya reddedilen/ klasörüne taşındı · metin dosyası VIDEO ve reddedilen/ klasörüne taşındı · 6 sn 1920x1080 sesli kayıt, trend listesinde yok · 6 kare (360 px), adet 8 → 8, video kaldı, geçici boş · kart → tarz (hesap boşken istenen hesaba), video kalktı, sonra kare yok · hesaplı yükleme başka hesaba tarz olmadı · 11. yüklemede en eskinin videosu kalktı, kaydı ve kartı kaldı'
+    return 'klasör dışı, ../, mutlak yol, alt klasör GIRDI · olmayan VIDEO_YOK · olmayan hesap reddedildi, dosya reddedilen/ klasörüne taşındı · metin dosyası VIDEO ve reddedilen/ klasörüne taşındı · 51 MB VIDEO (en çok 50 MB) · reddedilen/ en yeni 5 dosyada kaldı · 6 sn 1920x1080 sesli kayıt, trend listesinde yok · 6 kare (360 px), adet 8 → 8, video kaldı, geçici boş · kart → tarz (hesap boşken istenen hesaba), video kalktı, sonra kare yok · hesaplı yükleme başka hesaba tarz olmadı · 11. yüklemede en eskinin videosu kalktı, kaydı ve kartı kaldı'
   } finally { s.kapat(); await s.cikis }
 })
 

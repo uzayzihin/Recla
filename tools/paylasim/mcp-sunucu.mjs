@@ -20,7 +20,7 @@ import { KopruHatasi, SINAMA, VERI, canli, durumIslem, durumOku, gunluk, jetonAl
 import { FB_ZAMAN, metaIstemci } from './meta.mjs'
 import { VARSAYILAN, higgsfield, sureSinirla } from './higgsfield.mjs'
 import { bilgi, kareCikar, reelsUygun } from './video.mjs'
-import { BULUNAN_KARE, YUKLEME, bicimKartiYaz, bulunanKareleri, bulunanlar, geciciSupur, izlenenEkle, taramaIsle, taramaTopla, tarzaCevir, yuklenenDizini, yuklenenEkle } from './bulucu.mjs'
+import { BULUNAN_KARE, YUKLEME, bicimKartiYaz, bulunanKareleri, bulunanlar, geciciSupur, izlenenEkle, izlenenKaldir, taramaIsle, taramaTopla, tarzaCevir, reddedilenBuda, yuklenenDizini, yuklenenEkle } from './bulucu.mjs'
 
 const SURUMLER = ['2025-06-18', '2025-03-26', '2024-11-05']
 const ONAY = { 'anthropic/requiresUserInteraction': true }
@@ -31,7 +31,7 @@ const ONAY = { 'anthropic/requiresUserInteraction': true }
 const BASSIZ = process.env.PAYLASIM_BASSIZ === '1'
 const BASSIZ_ACIK = new Set(['hesaplari_listele', 'tarzlari_listele', 'tarz_ekle', 'takvimi_goster', 'saat_ekle', 'hesabi_incele', 'kare_cikar',
   'video_uret', 'disaridan_al', 'onay_kuyrugu', 'onayi_geri_al', 'aciklama_degistir', 'tarz_duraklat', 'gunleri_ayarla', 'reddet', 'revize_iste',
-  'hangisi_tutuyor', 'izlenen_ekle', 'bulucu_tara', 'bulunanlari_listele', 'bulunan_kareleri', 'bicim_karti_yaz', 'bulunandan_tarz'])
+  'hangisi_tutuyor', 'izlenen_ekle', 'izlenen_kaldir', 'bulucu_tara', 'bulunanlari_listele', 'bulunan_kareleri', 'bicim_karti_yaz', 'bulunandan_tarz'])
 const HESAP = { type: 'string', description: 'Hesap, ör. @recla.app' }
 // Kurulum tohumunun sınama kimlikleri (ortak.mjs TOHUM): bu kimlikli hesaplar gerçek değildir; takvim onlar için üretmez.
 const ORNEK_KIMLIK = /^(17841400000000001|17841400000000002|100000000000001|100000000000002)$/
@@ -74,6 +74,7 @@ const ARACLAR = [
   { name: 'hangisi_tutuyor', title: 'Hangisi tutuyor', description: 'Hesabın kendi Instagram paylaşımlarının iç görülerini okur (izlenme, erişim, ortalama izleme, kaldı % = 100 − ilk 3 sn atlama oranı, paylaşım, kaydetme) ve tarz başına izlenme katını (hesabın kendi ortancasına göre) sıralar. Meta verisi 48 saate dek gecikebilir; boş ölçü null döner, 0 sayılmaz.', inputSchema: { type: 'object', properties: { hesap: HESAP }, required: ['hesap'], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: 'takvimi_isle', title: 'Takvimi işle', description: 'Zamanı gelen saatler için videoyu üretir ve kipe göre Onay\'a koyar ya da paylaşır; saati geçen onaysız videoyu atlar. Takvim saatine bağlı olmayan, saati gelmiş onaylı videoları da paylaşır. Yarıda kalan üretimleri yeniden göndermeden sürdürür. Zamanlanmış görev bunu çağırır; aynı saat iki kez işlenmez; bir saatin hatası turu durdurmaz.', inputSchema: { type: 'object', properties: { ...SIMDI() }, additionalProperties: false } },
   { name: 'izlenen_ekle', title: 'İzlenen hesap ekle', description: 'Bulucunun düzenli tarayacağı herkese açık profesyonel bir Instagram hesabını ekler (hesap başına en çok 25).', inputSchema: { type: 'object', properties: { hesap: HESAP, kullanici: { type: 'string' } }, required: ['hesap', 'kullanici'], additionalProperties: false } },
+  { name: 'izlenen_kaldir', title: 'İzlenen hesabı çıkar', description: 'Trend için izlenen hesabı listeden çıkarır; ondan bulunan videolar ve biçim kartları kalır.', inputSchema: { type: 'object', properties: { hesap: HESAP, kullanici: { type: 'string', description: 'Instagram kullanıcı adı, @ ile ya da @ olmadan' } }, required: ['hesap', 'kullanici'], additionalProperties: false } },
   { name: 'bulucu_tara', title: 'Bulucuyu çalıştır', description: 'İzlenen hesapları resmî Business Discovery ile tarar; 7 günden eski hit Reels\'i (izlenme / hesabın ortancası ≥3) katıyla, 0-7 günlük olanları "erken" (kat yazılmaz, 7. günde yazılır) bulunanlara ekler. Yaşam evresi (yükseliyor, zirvede, düşüyor) en az 3 taramadan sonra 3 anlıkla yazılır; daha azında veri_az. Açıklama metni tutulmaz; medya başına yalnız son 3 anlık sayı, 7 güne dek.', inputSchema: { type: 'object', properties: { hesap: HESAP, adet: { type: 'integer', minimum: 10, maximum: 100 }, ...SIMDI() }, required: ['hesap'], additionalProperties: false }, annotations: { openWorldHint: true } },
   { name: 'bulunanlari_listele', title: 'Bulunanlar', description: 'Bulucunun bulduğu hit videoları yükselenler önde, kata göre sıralar; "erken" (0-7 gün, kat yok; erkenlik yayın tarihinden) olanlar sonda. evre veri_az: 3 taramadan az.', inputSchema: { type: 'object', properties: { ...SIMDI(), hesap: HESAP, en_az_kat: { type: 'number' }, evreler: { type: 'array', items: { type: 'string', enum: ['veri_az', 'yukseliyor', 'zirvede', 'dusuyor'] } }, erken: { type: 'boolean', description: 'Erken (0-7 günlük, katı yazılmamış) videolar listeye girsin mi; varsayılan true' }, adet: { type: 'integer', minimum: 1, maximum: 50 } }, additionalProperties: false }, annotations: { readOnlyHint: true } },
   { name: 'bulunan_kareleri', title: 'Bulunan videoya bak', description: `Bulunan videodan ${BULUNAN_KARE.adet} küçük kareyi (${BULUNAN_KARE.genislik} px) görsel olarak döndürür. Video geçici indirilir; video da kareler de köprünün diskinden silinir, yeniden yayınlanmaz. Görseller yanıtla birlikte Claude oturum dökümüne yazılır (Claude Code araç sonuçlarını dökümde tutar).`, inputSchema: { type: 'object', properties: { kimlik: { type: 'string' }, adet: { type: 'integer', minimum: 1, maximum: Math.max(BULUNAN_KARE.enCok, YUKLEME.kare.enCok), description: `Bulunan videoda en çok ${BULUNAN_KARE.enCok}; ekrandan yüklenen videoda (kimlik yuklenen-…) varsayılan ${YUKLEME.kare.adet}, en çok ${YUKLEME.kare.enCok} kare (${YUKLEME.kare.genislik} px), video köprüde kalır.` } }, required: ['kimlik'], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
@@ -1265,6 +1266,7 @@ const IS = {
     })
   },
   async izlenen_ekle({ hesap, kullanici }) { return durumIslem(d => { hesapAl(d, hesap); return izlenenEkle(d, hesap, kullanici) }) },
+  async izlenen_kaldir({ hesap, kullanici }) { return durumIslem(d => { hesapAl(d, hesap); return izlenenKaldir(d, hesap, kullanici) }) },
   async bulucu_tara({ hesap, adet = 60, simdi }) {
     const zaman = simdiAl(simdi)
     const d0 = durumOku()
@@ -1288,7 +1290,7 @@ const IS = {
     if (path.dirname(yolu) !== kok) throw new KopruHatasi('GIRDI', 'Yüklenen video yalnız köprünün yükleme klasöründen alınır.')
     let st = null; try { st = fs.lstatSync(yolu) } catch {}
     if (!st || !st.isFile()) throw new KopruHatasi('VIDEO_YOK', 'Yüklenen video bulunamadı.')
-    const red = (kod, ileti) => { reddedileneTasi(yolu); return new KopruHatasi(kod, ileti) }
+    const red = (kod, ileti) => { reddedileneTasi(yolu); reddedilenBuda(path.join(kok, 'reddedilen')); return new KopruHatasi(kod, ileti) }
     if (hesap) { try { hesapAl(durumOku(), hesap) } catch (e) { throw red(e.kod || 'GIRDI', e.message) } }
     if (st.size > YUKLEME.enCokBoyut) throw red('VIDEO', `Video ${Math.round(st.size / 1048576)} MB; en çok ${YUKLEME.enCokBoyut / 1048576} MB.`)
     let b
