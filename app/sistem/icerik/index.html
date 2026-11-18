@@ -17,7 +17,7 @@ html[data-icerik-yetki="yok"] .ik-kapi{display:flex}
 </style>
 <script>
 (function () {
-  /* Yalnız PCS yöneticisi (pcs_yonetici_mi). Yanıt true değilse sayfa açılmaz; yanıt 10 sn'de gelmezse kapalı. */
+  /* Girişli ve kendi işletmesi olan her kullanıcı, kendi işletmesi için (icerik_kullanabilir_mi, 0111; yönetici rolü gerekmez). Yanıt true değilse sayfa açılmaz; yanıt 10 sn'de gelmezse kapalı. */
   var kok = document.documentElement;
   if (kok.getAttribute('data-oturum') === 'yok') return;
   kok.setAttribute('data-icerik-yetki', 'bekle');
@@ -25,7 +25,7 @@ html[data-icerik-yetki="yok"] .ik-kapi{display:flex}
   function bitir(acik) { if (bitti) return; bitti = true; kok.setAttribute('data-icerik-yetki', acik ? 'var' : 'yok'); document.dispatchEvent(new Event('icerik-yetki')); }
   setTimeout(function () { bitir(false); }, 10000);
   try {
-    RC_OTURUM.iste('rpc/pcs_yonetici_mi', {}).then(function (c) { bitir(c === true); }, function () { bitir(false); });
+    RC_OTURUM.iste('rpc/icerik_kullanabilir_mi', {}).then(function (c) { bitir(c === true); }, function () { bitir(false); });
   } catch (e) { bitir(false); }
 })();
 </script>
@@ -96,7 +96,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
 </style>
 </head>
 <body>
-<div class="ik-kapi" id="icerik-kapi" role="alert"><p><strong>Sosyal medya içerik yönetimi</strong> yalnız PCS yöneticilerine açık.</p><p>Yönetici hesabıyla girdiysen sayfayı yenile.</p><a href="/app">‹ Recla'ya dön</a></div>
+<div class="ik-kapi" id="icerik-kapi" role="alert"><p><strong>Sosyal medya içerik yönetimi</strong> için Recla hesabınla giriş yapmalısın; videolar kendi işletmen için üretilir ve kendi hesabında paylaşılır.</p><p>Girdiysen sayfayı yenile.</p><a href="/app">‹ Recla'ya dön</a></div>
 
 <header class="ik-ust">
   <div class="ik-ust-ic">
@@ -271,7 +271,8 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     var m = String((h && h.message) || h || '');
     if (kurulmadi(h)) return 'Sunucu programı henüz kurulmadı.';
     if (/oturum yok/.test(m)) return 'Oturum süresi doldu; sayfayı yenile.';
-    if (/işletme yok/.test(m)) return 'Bu hesap bir işletmeye bağlı değil; yönetici hesabında işletme kaydı gerekir.';
+    if (/işletme gerekir|işletme yok/.test(m)) return 'Bu hesap bir işletmeye bağlı değil; önce Recla\'da işletmeni kaydet.';
+    if (/içerik sistemi kapalı/.test(m)) return 'Bu işletmenin içerik sistemi kapalı. Bağlantılar bölümünden "Sistemi aç".';
     if (/motor durduruldu/.test(m)) return 'Sistem kapalı. Bağlantılar bölümünden "Sistemi aç".';
     if (/önceki mesajı işleniyor/.test(m)) return 'Önceki mesaj hâlâ işleniyor; bitince tekrar yaz.';
     if (/tavan/.test(m)) return 'Bugünlük sınır doldu.';
@@ -486,6 +487,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     var isciCanli = yas != null && yas < 600;
     var anahtarVar = !!(b && (b.anahtarlar || []).some(function (a) { return a.tur === 'meta'; }));
     var acik = !!(b && b.acik);
+    var platformKapali = !!(b && b.platform_acik === false), isletmeAcik = !!(b && (b.isletme_acik !== undefined ? b.isletme_acik : b.acik));
 
     adim('ik-adim-motor', true);
     adim('ik-adim-meta', anahtarVar);
@@ -495,6 +497,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
 
     if (!satir) durumYaz('Sunucu kuruldu · program henüz haber vermedi', 'uyari');
     else if (!isciCanli) durumYaz('Sunucu programı yanıt vermiyor · son haber ' + Math.round(yas / 60) + ' dk önce', 'uyari');
+    else if (platformKapali) durumYaz('Recla içerik sistemini geçici olarak durdurdu', 'uyari');
     else if (!acik) durumYaz('Sistem kapalı', 'uyari');
     else if (hes.length === 0) durumYaz('Sistem açık · hesap bağlı değil', 'uyari');
     else durumYaz('Sistem çalışıyor', 'iyi');
@@ -548,8 +551,9 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     $('ik-youtube-durum').textContent = yt ? 'kayıtlı (…' + yt.son4 + ', ' + zaman(yt.guncellendi_at) + ')' : 'kayıtlı değil';
     var sd = $('ik-sistem-dugme');
     if (b) {
-      $('ik-sistem-yazi').textContent = acik ? 'Açık: üretim, takvim ve paylaşım çalışır.' : 'Kapalı: hiçbir video üretilmez ve paylaşılmaz.';
-      sd.textContent = acik ? 'Sistemi kapat' : 'Sistemi aç';
+      $('ik-sistem-yazi').textContent = platformKapali ? 'Recla içerik sistemini geçici olarak durdurdu; senin ayarın korunur.'
+        : (acik ? 'Açık: üretim, takvim ve paylaşım çalışır.' : 'Kapalı: hiçbir video üretilmez ve paylaşılmaz.');
+      sd.textContent = isletmeAcik ? 'Sistemi kapat' : 'Sistemi aç';
       sd.disabled = false;
     }
   }
@@ -647,7 +651,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     if (x.status === 413 || /too large|exceeded the maximum/i.test(m)) return 'video yükleme sınırını aşıyor; daha kısa ya da küçük bir video dene.';
     if (/bucket not found/i.test(m) || x.status === 404) return 'sunucu programı henüz kurulmadı.';
     if (x.status === 401 || /jwt|expired/i.test(m)) { oturumTazele(); return 'oturum süresi doldu; sayfayı yenile.'; }
-    if (x.status === 403 || /row-level security|unauthorized/i.test(m)) return 'yükleme izni yok (yalnız PCS yöneticisi, yalnız kendi klasörü).';
+    if (x.status === 403 || /row-level security|unauthorized/i.test(m)) return 'yükleme izni yok (girişli kullanıcı, yalnız kendi klasörü).';
     if (x.status === 415 || /mime/i.test(m)) return 'bu video biçimi alınmıyor (mp4, mov, webm ya da m4v).';
     return (m || ('HTTP ' + x.status)).slice(0, 160);
   }
@@ -734,7 +738,8 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
   function sistemDegistir() {
     var b = son.baglanti; if (!b) return;
     var dugme = $('ik-sistem-dugme'); dugme.disabled = true;
-    rpc('icerik_dur', { p_dur: !!b.acik, p_neden: b.acik ? 'ekrandan kapatıldı' : 'ekrandan açıldı' }).then(function () { yukle(); },
+    var isletmeAcik = b.isletme_acik !== undefined ? !!b.isletme_acik : !!b.acik; // kullanıcı yalnız kendi işletmesini açar ya da kapatır
+    rpc('icerik_dur', { p_dur: isletmeAcik, p_neden: isletmeAcik ? 'ekrandan kapatıldı' : 'ekrandan açıldı' }).then(function () { yukle(); },
       function (h) { dugme.disabled = false; $('ik-sistem-yazi').textContent = 'Değiştirilemedi: ' + duzHata(h); });
   }
 

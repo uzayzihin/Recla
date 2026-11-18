@@ -95,7 +95,7 @@
   window.RC_KABUK_ISLETME = { ciz: ciz, katla: katla };
 })();
 
-/* Sistemler ekranı: kurulu sistem satırları yalnız yöneticiye görünür. Kapı rpc/pcs_yonetici_mi; yanıt true değilse liste gizli kalır,
+/* Sistemler ekranı: kurulu sistem satırları girişli ve kendi işletmesi olan her kullanıcıya görünür (yönetici rolü gerekmez). Kapı rpc/icerik_kullanabilir_mi; yanıt true değilse liste gizli kalır,
    boş durum yazısı yerinde durur. Girişsiz kipte istek yok. */
 (function () {
   'use strict';
@@ -105,7 +105,7 @@
   function goster() {
     var liste = d.querySelector('[data-sistem-liste]'), o = oturum();
     if (!liste || !o || !o.oku()) return;
-    if (!sonuc) sonuc = o.iste('rpc/pcs_yonetici_mi', {}).then(function (c) { return c === true; }, function () { sonuc = null; return false; });
+    if (!sonuc) sonuc = o.iste('rpc/icerik_kullanabilir_mi', {}).then(function (c) { return c === true; }, function () { sonuc = null; return false; });
     sonuc.then(function (yonetici) {
       liste.hidden = !yonetici;
       d.querySelectorAll('[data-sistem-bos]').forEach(function (p) { p.hidden = yonetici; });

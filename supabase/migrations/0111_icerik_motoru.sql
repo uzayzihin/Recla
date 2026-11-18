@@ -13,18 +13,24 @@
 --      subject_type 'icerik_eylem'  (ekrandaki insanın bir köprü aracını çalıştırması; subject_id = istek kimliği)
 --    'calisiyor' durumu artık geo ve icerik'te (0105'te yalnız geo idi). 0105 canlıya uygulanmamış olabilir: sütunlar ve
 --    kısıtlar burada da "if not exists / drop + add" ile kurulur, 0105'in değerleri korunur.
---  · Ekran yalnız Recla ekibi: pcs_yonetici_mi() (0098). İş ortağı yüzeyi değil; satır isteyenin owner'ıyla açılır.
+--  · ÇOK KİRACILI (The Reader 19 Kas: «evet tabiki de herkes kendi hesabina uretip kendi hesabinda paylasacak» · «olum sayfaya
+--    birini sokmak icin neden yonetici yapiyon mal misin normal uye olarak girsinler» · vizyon 23-VIZYON V1 «video üretip atmaya
+--    kadar»): her girişli kullanıcı kendi işletmesinde (current_owner_id) kullanır. Anahtar (icerik_baglanti), durum (icerik_durum),
+--    aç/kapat (icerik_isletme) ve işler işletme başınadır; başka işletmenin satırı görünmez. Yönetici rolü bu ekranı açmaz.
+--    Kontrol yalnız yusuf@recla.app (The Reader 19 Kas «kontrol sadece yusuf@recla.app te olacak»): platform geneli DUR
+--    (platform_flags icerik_enabled) yalnız icerik_platform_dur ile ve yalnız pcs_yonetici_mi().
 --  · Paylaşım onayı mevcut onay sisteminde (0095), yeni tür/enum yok: işçi onay_iste(owner, 'icerik_paylas', …) açar,
 --    ekip ekrandan ya da Web Push'tan onay_karar verir, işçi onay_tuket true dönmeden köprünün onayla aracını çağırmaz.
 --    Bu yüzden 'onayla' ekrandan eylem olarak istenemez; paylaşım kipini "bekleyenleri onaylanmış say" ile kapatmak da istenemez.
 --    Öteki eylemler (paylas, paylasim_kipi, saati_degistir, saat_kaldir, uretimi_yeniden_gonder …) ekrandaki insanın kendi
 --    kararıdır; paylas onay isteyen hesapta yalnız onay sisteminden onaylanmış videoyu gönderir (köprü denetler; işçi listeyi
 --    ikinci kez denetler: tools/paylasim/isci.mjs EYLEM_IZIN).
---    onay_karar owner'a bağlıdır: ekip üyelerinin current_owner_id()'si işçinin ICERIK_OWNER_ID'si (Recla işletmesi) olmalı.
---  · DUR: platform_flags 'icerik_enabled' (yoksa açık). Ekip icerik_dur ile kapatır: işçi iş almaz, takvim ve onay turu durur,
+--    onay_karar owner'a bağlıdır (current_owner_id = patron): işçi onayı işin işletmesinde açar, o işletmenin patronu verir.
+--  · DUR: platform_flags 'icerik_enabled' (yoksa açık; yalnız yönetici, icerik_platform_dur) ve işletme başına icerik_isletme.acik
+--    (kullanıcı kendi sistemini icerik_dur ile kapatır). Kapalıysa işçi iş almaz, takvim ve onay turu durur,
 --    ekran yeni istek yazamaz. owners.robot_active = false ya da paused_at dolu işletmenin işi de alınmaz (0105 süzgeci).
 --  · Başsız Claude (claude -p) köprüyü PAYLASIM_BASSIZ=1 ile açar: onaylı araçlar ve takvimi_isle kapalı (tools/paylasim/README.md).
---  · Durum anlık görüntüsü icerik_durum (tek satır): işçinin durum.json'u. Ekran okur; işçi açılışta diski boşsa geri yükler.
+--  · Durum anlık görüntüsü icerik_durum (işletme başına bir satır): işçinin o işletmedeki durum.json'u. Ekran okur; işçi açılışta diski boşsa geri yükler.
 --    Yazım sayacı geri gitmez (bayat işçi yeni durumu ezemez).
 --  · Sohbet akışı icerik_parcalar: claude -p stream-json olayları, istek başına sıra; parça en çok 64 KB, istek başına 2.000 parça.
 --  · Tavanlar (haftalık plan sınırını korur): günde en çok 200 sohbet mesajı ve 500 eylem; çalışan iş 30 dk'da bitmezse failed.
@@ -77,9 +83,9 @@ create index if not exists engine_runs_icerik_kuyruk_idx
 create unique index if not exists engine_runs_icerik_oturum_uniq
   on engine_runs (subject_id) where engine = 'icerik' and subject_type = 'icerik_sohbet' and status in ('open','calisiyor');
 
--- ── 2 · icerik_durum: işçinin durum.json anlık görüntüsü (tek satır) ─────────
+-- ── 2 · icerik_durum: işçinin durum.json anlık görüntüsü (işletme başına bir satır) ──
 create table if not exists icerik_durum (
-  id             smallint primary key default 1 check (id = 1),
+  owner_id       uuid primary key references owners(id) on delete cascade,
   durum          jsonb not null check (jsonb_typeof(durum) = 'object' and octet_length(durum::text) <= 4194304),
   yazim_no       bigint not null default 0 check (yazim_no >= 0),
   isci           text not null check (isci ~ '^[a-z0-9][a-z0-9._-]{1,40}$'),
@@ -95,6 +101,18 @@ create table if not exists icerik_parcalar (
   primary key (run_id, sira)
 );
 
+-- İşletmenin kendi aç/kapat anahtarı (satır yoksa açık).
+create table if not exists icerik_isletme (
+  owner_id       uuid primary key references owners(id) on delete cascade,
+  acik           boolean not null default true,
+  neden          text check (char_length(neden) <= 300),
+  guncelleyen    uuid,
+  guncellendi_at timestamptz not null default now()
+);
+alter table icerik_isletme enable row level security;
+revoke all on icerik_isletme from anon, authenticated;
+grant select, insert, update, delete on icerik_isletme to service_role;
+
 alter table icerik_durum    enable row level security;
 alter table icerik_parcalar enable row level security;
 revoke all on icerik_durum, icerik_parcalar from anon, authenticated;
@@ -102,6 +120,14 @@ grant select, insert, update, delete on icerik_durum, icerik_parcalar to service
 -- authenticated için politika yok: ekip yalnız aşağıdaki RPC'lerle okur.
 
 -- ── 4 · Ekip kapısı ─────────────────────────────────────────────────────────
+-- Ekran ve yükleme kapısı: girişli ve kendi işletmesi olan herkes (normal kullanıcı; yönetici rolü gerekmez).
+create or replace function icerik_kullanabilir_mi() returns boolean
+language sql stable
+security definer
+set search_path = public, pg_catalog
+as $$ select auth.uid() is not null and current_owner_id() is not null $$;
+
+-- Kapı: oturumdaki kullanıcının kendi işletmesini döndürür; bütün ekran RPC'leri yalnız bu işletmenin satırına dokunur.
 create or replace function icerik_kapisi() returns uuid
 language plpgsql stable
 security definer
@@ -109,14 +135,18 @@ set search_path = public, pg_catalog
 as $$
 declare v_owner uuid := current_owner_id();
 begin
-  if auth.uid() is null or not pcs_yonetici_mi() then
-    raise exception 'icerik: yalnız Recla ekibi' using errcode = 'insufficient_privilege';
-  end if;
-  if v_owner is null then
-    raise exception 'icerik: işletme yok' using errcode = 'insufficient_privilege';
+  if auth.uid() is null or v_owner is null then
+    raise exception 'icerik: giriş ve işletme gerekir' using errcode = 'insufficient_privilege';
   end if;
   return v_owner;
 end $$;
+
+-- İşletmenin kendi anahtarı (satır yoksa açık).
+create or replace function icerik_isletme_acik_mi(p_owner_id uuid) returns boolean
+language sql stable
+security definer
+set search_path = public, pg_catalog
+as $$ select coalesce((select i.acik from icerik_isletme i where i.owner_id = p_owner_id), true) $$;
 
 -- DUR bayrağı (yoksa açık).
 create or replace function icerik_acik_mi() returns boolean
@@ -125,6 +155,7 @@ security definer
 set search_path = public, pg_catalog
 as $$ select coalesce((select f.value from platform_flags f where f.key = 'icerik_enabled'), 'true'::jsonb) = 'true'::jsonb $$;
 
+-- Kullanıcı kendi işletmesinin içerik sistemini kapatır ya da açar (başka işletmeye ve platforma dokunmaz).
 create or replace function icerik_dur(p_dur boolean, p_neden text default null)
 returns boolean
 language plpgsql
@@ -134,10 +165,30 @@ as $$
 declare v_owner uuid := icerik_kapisi();
 begin
   if p_dur is null then raise exception 'icerik: dur true|false' using errcode = 'invalid_parameter_value'; end if;
+  insert into icerik_isletme (owner_id, acik, neden, guncelleyen, guncellendi_at)
+  values (v_owner, not p_dur, left(nullif(btrim(coalesce(p_neden, '')), ''), 300), auth.uid(), now())
+  on conflict (owner_id) do update set acik = excluded.acik, neden = excluded.neden, guncelleyen = excluded.guncelleyen, guncellendi_at = now();
+  perform log_event(v_owner, 'icerik.dur', null, jsonb_build_object('dur', p_dur, 'neden', p_neden), 'owner',
+                    case when p_dur then 'warn' else 'info' end);
+  return not p_dur;
+end $$;
+
+-- Platform geneli DUR: yalnız yönetici (pcs_yonetici_mi; tek yönetici yusuf@recla.app). Bütün işletmelerin içerik işi durur.
+create or replace function icerik_platform_dur(p_dur boolean, p_neden text default null)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  if auth.uid() is null or not pcs_yonetici_mi() then
+    raise exception 'icerik: platform anahtarı yalnız yönetici' using errcode = 'insufficient_privilege';
+  end if;
+  if p_dur is null then raise exception 'icerik: dur true|false' using errcode = 'invalid_parameter_value'; end if;
   insert into platform_flags (key, value, reason, updated_by, updated_at)
   values ('icerik_enabled', to_jsonb(not p_dur), left(nullif(btrim(coalesce(p_neden, '')), ''), 300), auth.uid(), now())
   on conflict (key) do update set value = excluded.value, reason = excluded.reason, updated_by = excluded.updated_by, updated_at = now();
-  perform log_event(v_owner, 'icerik.dur', null, jsonb_build_object('dur', p_dur, 'neden', p_neden), 'owner',
+  perform log_event(current_owner_id(), 'icerik.platform_dur', null, jsonb_build_object('dur', p_dur, 'neden', p_neden), 'owner',
                     case when p_dur then 'warn' else 'info' end);
   return not p_dur;
 end $$;
@@ -154,20 +205,25 @@ declare v_owner uuid := icerik_kapisi(); v_mesaj text := btrim(coalesce(p_mesaj,
         v_id uuid; v_bugun int;
 begin
   if not icerik_acik_mi() then raise exception 'icerik: motor durduruldu' using errcode = 'object_not_in_prerequisite_state'; end if;
+  if not icerik_isletme_acik_mi(v_owner) then raise exception 'icerik: bu işletmenin içerik sistemi kapalı' using errcode = 'object_not_in_prerequisite_state'; end if;
   if char_length(v_mesaj) = 0 or char_length(v_mesaj) > 8000 then
     raise exception 'icerik: mesaj 1-8000 karakter' using errcode = 'invalid_parameter_value';
   end if;
   -- İşçi ölmüşse oturum kilitli kalmaz: 30 dk'dır alınmayan ya da bitmeyen mesaj düşer.
   update engine_runs set status = 'failed', bitti_at = now(),
          reason = case when status = 'open' then 'zaman aşımı: işçi almadı' else 'zaman aşımı: işçi bitirmedi (' || coalesce(kosucu, '?') || ')' end
-   where engine = 'icerik' and subject_type = 'icerik_sohbet' and subject_id = v_oturum
+   where engine = 'icerik' and owner_id = v_owner and subject_type = 'icerik_sohbet' and subject_id = v_oturum
      and ((status = 'open' and created_at < now() - interval '30 minutes') or (status = 'calisiyor' and basladi_at < now() - interval '30 minutes'));
+  if exists (select 1 from engine_runs e where e.engine = 'icerik' and e.subject_type = 'icerik_sohbet'
+               and e.subject_id = v_oturum and e.owner_id <> v_owner) then
+    raise exception 'icerik: oturum bu işletmenin değil' using errcode = 'insufficient_privilege';
+  end if;
   if exists (select 1 from engine_runs e where e.engine = 'icerik' and e.subject_type = 'icerik_sohbet'
                and e.subject_id = v_oturum and e.status in ('open','calisiyor')) then
     raise exception 'icerik: bu oturumun önceki mesajı işleniyor' using errcode = 'lock_not_available';
   end if;
   select count(*) into v_bugun from engine_runs e
-   where e.engine = 'icerik' and e.subject_type = 'icerik_sohbet' and e.created_at >= date_trunc('day', now());
+   where e.engine = 'icerik' and e.owner_id = v_owner and e.subject_type = 'icerik_sohbet' and e.created_at >= date_trunc('day', now());
   if v_bugun >= 200 then
     raise exception 'icerik: günlük sohbet tavanı (200)' using errcode = 'program_limit_exceeded';
   end if;
@@ -190,6 +246,7 @@ as $$
 declare v_owner uuid := icerik_kapisi(); v_id uuid; v_bugun int; v_girdi jsonb := coalesce(p_girdi, '{}'::jsonb);
 begin
   if not icerik_acik_mi() then raise exception 'icerik: motor durduruldu' using errcode = 'object_not_in_prerequisite_state'; end if;
+  if not icerik_isletme_acik_mi(v_owner) then raise exception 'icerik: bu işletmenin içerik sistemi kapalı' using errcode = 'object_not_in_prerequisite_state'; end if;
   if p_arac is null or p_arac not in ('reddet','revize_iste','onayi_geri_al','aciklama_degistir','saati_degistir','saat_ekle',
        'saat_kaldir','gunleri_ayarla','tarz_ekle','tarz_duraklat','paylasim_kipi','paylas','uretimi_yeniden_gonder','video_uret',
        'disaridan_al','izlenen_ekle','izlenen_kaldir','bulucu_tara','bicim_karti_yaz','bulunandan_tarz','hesap_ekle','hesap_kaldir',
@@ -207,7 +264,7 @@ begin
     raise exception 'icerik: bekleyenler toplu onaylanmaz; her video onay sisteminden tek tek onaylanır' using errcode = 'insufficient_privilege';
   end if;
   select count(*) into v_bugun from engine_runs e
-   where e.engine = 'icerik' and e.subject_type = 'icerik_eylem' and e.created_at >= date_trunc('day', now());
+   where e.engine = 'icerik' and e.owner_id = v_owner and e.subject_type = 'icerik_eylem' and e.created_at >= date_trunc('day', now());
   if v_bugun >= 500 then
     raise exception 'icerik: günlük eylem tavanı (500)' using errcode = 'program_limit_exceeded';
   end if;
@@ -226,9 +283,8 @@ security definer
 set search_path = public, pg_catalog
 as $$
 begin
-  perform icerik_kapisi();
   return query select d.durum, d.yazim_no, d.isci, d.guncellendi_at, extract(epoch from now() - d.guncellendi_at)::int
-                 from icerik_durum d where d.id = 1;
+                 from icerik_durum d where d.owner_id = icerik_kapisi();
 end $$;
 
 create or replace function icerik_islerim(p_limit integer default 50, p_oturum uuid default null)
@@ -239,12 +295,11 @@ security definer
 set search_path = public, pg_catalog
 as $$
 begin
-  perform icerik_kapisi();
   return query
   select e.id, e.subject_type, case when e.subject_type = 'icerik_sohbet' then e.subject_id end, e.step, e.status, e.reason,
          e.input - 'isteyen', e.output, e.created_at, e.basladi_at, e.bitti_at
     from engine_runs e
-   where e.engine = 'icerik' and (p_oturum is null or (e.subject_type = 'icerik_sohbet' and e.subject_id = p_oturum))
+   where e.engine = 'icerik' and e.owner_id = icerik_kapisi() and (p_oturum is null or (e.subject_type = 'icerik_sohbet' and e.subject_id = p_oturum))
    order by e.created_at desc
    limit least(greatest(coalesce(p_limit, 50), 1), 200);
 end $$;
@@ -256,8 +311,8 @@ security definer
 set search_path = public, pg_catalog
 as $$
 begin
-  perform icerik_kapisi();
   return query select p.sira, p.veri from icerik_parcalar p
+                 join engine_runs e on e.id = p.run_id and e.engine = 'icerik' and e.owner_id = icerik_kapisi()
                 where p.run_id = p_run_id and p.sira > coalesce(p_sonra, -1)
                 order by p.sira limit 500;
 end $$;
@@ -286,7 +341,7 @@ begin
     select e.id from engine_runs e
       join owners o on o.id = e.owner_id
      where e.engine = 'icerik' and e.status = 'open' and (p_tur is null or e.subject_type = p_tur)
-       and coalesce(o.robot_active, true) and o.paused_at is null
+       and coalesce(o.robot_active, true) and o.paused_at is null and icerik_isletme_acik_mi(e.owner_id)
      order by e.created_at, e.id
      limit least(greatest(coalesce(p_azami, 1), 1), 20)
      for update skip locked
@@ -338,26 +393,45 @@ begin
   return p_durum;
 end $$;
 
-create or replace function icerik_durum_yaz(p_isci text, p_durum jsonb, p_yazim_no bigint)
+drop function if exists icerik_durum_yaz(text, jsonb, bigint);
+drop function if exists icerik_durum_al();
+create or replace function icerik_durum_yaz(p_isci text, p_owner_id uuid, p_durum jsonb, p_yazim_no bigint)
 returns boolean
 language plpgsql
 security definer
 set search_path = public, pg_catalog
 as $$
 begin
+  if p_owner_id is null then raise exception 'icerik: işletme' using errcode = 'invalid_parameter_value'; end if;
   -- Tek deyim: ilk yazımda da (satır yokken) bayat işçi yeni durumu ezemez.
-  insert into icerik_durum (id, durum, yazim_no, isci, guncellendi_at) values (1, p_durum, p_yazim_no, p_isci, now())
-  on conflict (id) do update set durum = excluded.durum, yazim_no = excluded.yazim_no, isci = excluded.isci, guncellendi_at = now()
+  insert into icerik_durum (owner_id, durum, yazim_no, isci, guncellendi_at) values (p_owner_id, p_durum, p_yazim_no, p_isci, now())
+  on conflict (owner_id) do update set durum = excluded.durum, yazim_no = excluded.yazim_no, isci = excluded.isci, guncellendi_at = now()
    where icerik_durum.yazim_no <= excluded.yazim_no;
   return found;
 end $$;
 
-create or replace function icerik_durum_al()
+create or replace function icerik_durum_al(p_owner_id uuid)
 returns table (durum jsonb, yazim_no bigint)
 language sql stable
 security definer
 set search_path = public, pg_catalog
-as $$ select d.durum, d.yazim_no from icerik_durum d where d.id = 1 $$;
+as $$ select d.durum, d.yazim_no from icerik_durum d where d.owner_id = p_owner_id $$;
+
+-- İşçinin işletme listesi: içerik sistemini kullanmış (durum, anahtar ya da son 30 günde iş), kapatılmamış ve durdurulmamış işletmeler.
+create or replace function icerik_kiracilar()
+returns table (owner_id uuid)
+language plpgsql stable
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  return query select o.id from owners o
+   where coalesce(o.robot_active, true) and o.paused_at is null and icerik_isletme_acik_mi(o.id)
+     and (exists (select 1 from icerik_durum d where d.owner_id = o.id)
+       or exists (select 1 from icerik_baglanti b where b.owner_id = o.id)
+       or exists (select 1 from engine_runs e where e.owner_id = o.id and e.engine = 'icerik' and e.created_at > now() - interval '30 days'))
+   order by o.id;
+end $$;
 
 -- Nabız: SUNUCU-PLANI §4 adım 10 ölçütü "events'te 5 dk'lık nabız satırı".
 create or replace function icerik_nabiz(p_isci text, p_owner_id uuid, p_ozet jsonb default '{}'::jsonb)
@@ -382,13 +456,16 @@ on conflict (id) do update set public = false, file_size_limit = excluded.file_s
 
 drop policy if exists icerik_yukleme_ekle on storage.objects;
 create policy icerik_yukleme_ekle on storage.objects for insert to authenticated
-  with check (bucket_id = 'icerik-yukleme' and (storage.foldername(name))[1] = auth.uid()::text and public.pcs_yonetici_mi());
+  with check (bucket_id = 'icerik-yukleme' and (storage.foldername(name))[1] = auth.uid()::text and public.icerik_kullanabilir_mi());
 -- Kendi klasörünü görme: yükleme isteği eklediği satırı geri okursa (INSERT … RETURNING) ekleme düşmesin diye; başkasının klasörü görünmez.
 drop policy if exists icerik_yukleme_kendi on storage.objects;
 create policy icerik_yukleme_kendi on storage.objects for select to authenticated
-  using (bucket_id = 'icerik-yukleme' and (storage.foldername(name))[1] = auth.uid()::text and public.pcs_yonetici_mi());
+  using (bucket_id = 'icerik-yukleme' and (storage.foldername(name))[1] = auth.uid()::text and public.icerik_kullanabilir_mi());
 
 -- ── 8 · Yetkiler ────────────────────────────────────────────────────────────
+revoke all on function icerik_kullanabilir_mi()               from public, anon;
+revoke all on function icerik_isletme_acik_mi(uuid)           from public, anon, authenticated;
+revoke all on function icerik_platform_dur(boolean, text)     from public, anon;
 revoke all on function icerik_kapisi()                        from public, anon;
 revoke all on function icerik_dur(boolean, text)              from public, anon;
 revoke all on function icerik_acik_mi()                       from public, anon, authenticated;
@@ -397,6 +474,9 @@ revoke all on function icerik_eylem_iste(text, jsonb)         from public, anon;
 revoke all on function icerik_durum_oku()                     from public, anon;
 revoke all on function icerik_islerim(integer, uuid)          from public, anon;
 revoke all on function icerik_parcalar_oku(uuid, integer)     from public, anon;
+grant execute on function icerik_kullanabilir_mi()            to authenticated, service_role;
+grant execute on function icerik_isletme_acik_mi(uuid)        to service_role;
+grant execute on function icerik_platform_dur(boolean, text)  to authenticated;
 grant execute on function icerik_kapisi()                     to authenticated;
 grant execute on function icerik_dur(boolean, text)           to authenticated;
 grant execute on function icerik_acik_mi()                    to service_role;
@@ -409,24 +489,28 @@ grant execute on function icerik_parcalar_oku(uuid, integer)  to authenticated;
 revoke all on function icerik_is_al(text, integer, text)                from public, anon, authenticated;
 revoke all on function icerik_parca_yaz(uuid, integer, jsonb)           from public, anon, authenticated;
 revoke all on function icerik_is_bitir(uuid, text, jsonb, text)         from public, anon, authenticated;
-revoke all on function icerik_durum_yaz(text, jsonb, bigint)            from public, anon, authenticated;
-revoke all on function icerik_durum_al()                                from public, anon, authenticated;
+revoke all on function icerik_durum_yaz(text, uuid, jsonb, bigint)      from public, anon, authenticated;
+revoke all on function icerik_durum_al(uuid)                            from public, anon, authenticated;
+revoke all on function icerik_kiracilar()                               from public, anon, authenticated;
 revoke all on function icerik_nabiz(text, uuid, jsonb)                  from public, anon, authenticated;
 grant execute on function icerik_is_al(text, integer, text)             to service_role;
 grant execute on function icerik_parca_yaz(uuid, integer, jsonb)        to service_role;
 grant execute on function icerik_is_bitir(uuid, text, jsonb, text)      to service_role;
-grant execute on function icerik_durum_yaz(text, jsonb, bigint)         to service_role;
-grant execute on function icerik_durum_al()                             to service_role;
+grant execute on function icerik_durum_yaz(text, uuid, jsonb, bigint)   to service_role;
+grant execute on function icerik_durum_al(uuid)                         to service_role;
+grant execute on function icerik_kiracilar()                            to service_role;
 grant execute on function icerik_nabiz(text, uuid, jsonb)               to service_role;
 
 -- Bağlantı anahtarları (ekrandaki Bağlantılar formu): Meta sistem kullanıcısı anahtarı ve isteğe bağlı Sayfa anahtarı.
 -- Değer Supabase Vault'ta şifreli durur, ekrana geri okunmaz (yalnız son 4 karakter ve zaman). İşçi service_role ile okur.
 create table if not exists icerik_baglanti (
-  tur            text primary key check (tur in ('meta', 'meta_sayfa', 'youtube')),
+  owner_id       uuid not null references owners(id) on delete cascade,
+  tur            text not null check (tur in ('meta', 'meta_sayfa', 'youtube')),
   secret_id      uuid not null,
   son4           text not null check (char_length(son4) <= 4),
   guncelleyen    uuid,
-  guncellendi_at timestamptz not null default now()
+  guncellendi_at timestamptz not null default now(),
+  primary key (owner_id, tur)
 );
 -- Göç yeniden koşulursa (tablo varken) tür kısıtı da genişler (youtube: resmî YouTube Data API anahtarı, 18 Kas · denetçi #258 B1).
 alter table icerik_baglanti drop constraint if exists icerik_baglanti_tur_check;
@@ -449,15 +533,15 @@ begin
   if char_length(v) < 20 or char_length(v) > 4096 or v ~ '\s' then
     raise exception 'icerik: anahtar 20-4096 karakter, boşluksuz' using errcode = 'invalid_parameter_value';
   end if;
-  select b.secret_id into v_id from icerik_baglanti b where b.tur = p_tur;
+  select b.secret_id into v_id from icerik_baglanti b where b.owner_id = v_owner and b.tur = p_tur;
   if v_id is null then
-    v_id := vault.create_secret(v, 'icerik_' || p_tur, 'Sosyal medya içerik yönetimi · ekrandan kaydedildi');
+    v_id := vault.create_secret(v, 'icerik_' || v_owner || '_' || p_tur, 'Sosyal medya içerik yönetimi · işletmenin kendi anahtarı · ekrandan kaydedildi');
   else
-    perform vault.update_secret(v_id, v, 'icerik_' || p_tur);
+    perform vault.update_secret(v_id, v, 'icerik_' || v_owner || '_' || p_tur);
   end if;
-  insert into icerik_baglanti (tur, secret_id, son4, guncelleyen, guncellendi_at)
-  values (p_tur, v_id, right(v, 4), auth.uid(), now())
-  on conflict (tur) do update set secret_id = excluded.secret_id, son4 = excluded.son4,
+  insert into icerik_baglanti (owner_id, tur, secret_id, son4, guncelleyen, guncellendi_at)
+  values (v_owner, p_tur, v_id, right(v, 4), auth.uid(), now())
+  on conflict (owner_id, tur) do update set secret_id = excluded.secret_id, son4 = excluded.son4,
                                   guncelleyen = excluded.guncelleyen, guncellendi_at = excluded.guncellendi_at;
   perform log_event(v_owner, 'icerik.anahtar', null::uuid, jsonb_build_object('tur', p_tur), 'owner');
   return jsonb_build_object('tur', p_tur, 'son4', right(v, 4), 'guncellendi_at', now());
@@ -469,26 +553,30 @@ language plpgsql stable
 security definer
 set search_path = public, pg_catalog
 as $$
+declare v_owner uuid := icerik_kapisi();
 begin
-  perform icerik_kapisi();
   return jsonb_build_object(
-    'acik', icerik_acik_mi(),
+    'acik', icerik_acik_mi() and icerik_isletme_acik_mi(v_owner),
+    'platform_acik', icerik_acik_mi(),
+    'isletme_acik', icerik_isletme_acik_mi(v_owner),
     'anahtarlar', coalesce((select jsonb_agg(jsonb_build_object('tur', b.tur, 'son4', b.son4, 'guncellendi_at', b.guncellendi_at) order by b.tur)
-                              from icerik_baglanti b), '[]'::jsonb));
+                              from icerik_baglanti b where b.owner_id = v_owner), '[]'::jsonb));
 end $$;
 
-create or replace function icerik_anahtar_oku(p_tur text)
+drop function if exists icerik_anahtar_oku(text);
+create or replace function icerik_anahtar_oku(p_owner_id uuid, p_tur text)
 returns text
 language sql stable
 security definer
 set search_path = public, pg_catalog
 as $$
-  select d.decrypted_secret from icerik_baglanti b join vault.decrypted_secrets d on d.id = b.secret_id where b.tur = p_tur
+  select d.decrypted_secret from icerik_baglanti b join vault.decrypted_secrets d on d.id = b.secret_id
+   where b.owner_id = p_owner_id and b.tur = p_tur
 $$;
 
 revoke all on function icerik_anahtar_kaydet(text, text) from public, anon;
 revoke all on function icerik_baglanti_durumu()          from public, anon;
-revoke all on function icerik_anahtar_oku(text)          from public, anon, authenticated;
+revoke all on function icerik_anahtar_oku(uuid, text)    from public, anon, authenticated;
 grant execute on function icerik_anahtar_kaydet(text, text) to authenticated;
 grant execute on function icerik_baglanti_durumu()          to authenticated;
-grant execute on function icerik_anahtar_oku(text)          to service_role;
+grant execute on function icerik_anahtar_oku(uuid, text)    to service_role;
