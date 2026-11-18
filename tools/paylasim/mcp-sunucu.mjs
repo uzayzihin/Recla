@@ -977,17 +977,17 @@ const IS = {
     } catch (e) { reddedileneTasi(dosya); throw new KopruHatasi(e.kod || 'INDIRME', e.message, ayr) }
     const uy = reelsUygun(b, { platformlar: yer })
     if (!uy.uygun) { reddedileneTasi(dosya); throw new KopruHatasi('VIDEO', `Video Reels'e uygun değil: ${uy.sorunlar.join('; ')}.${kuyruk_kimligi ? ' Satır bekliyor; uygun videoyla yeniden al.' : ''}`, ayr) }
-    let kim = kuyruk_kimligi
+    let kim = kuyruk_kimligi, hedef = null, baglandi = false
     try {
       if (!kim) kim = sinirsizAc({ hesap, tarz, altyazi, yerler, saat, kaynak: 'disaridan' }).kimlik
-      const hedef = path.join(VERI(), 'uretim', `${kim}-disaridan.mp4`)
-      fs.renameSync(dosya, hedef)
-      dosya = hedef
+      hedef = path.join(VERI(), 'uretim', `${kim}-disaridan.mp4`)
       const o = durumIslem(d => {
         const x = ogeAl(d, kim)
         if (x.durum !== 'sinirsiz_bekliyor') throw new KopruHatasi('DURUM', `Bu arada satır ${x.durum} oldu; video bağlanmadı.`, { kuyruk_kimligi: kim, kuyruk_durumu: x.durum })
         const baska = ayni(d)
         if (baska) throw new KopruHatasi('YINELENME', `Bu Higgsfield videosu bu arada kuyruğa alındı (${baska.kimlik}).`, { kuyruk_kimligi: baska.kimlik })
+        // Kilit içinde ve denetimden sonra: aynı satıra eşzamanlı alım öbürünün bağlanmış dosyasını ezemez (#245 denetimi F).
+        fs.renameSync(dosya, hedef)
         Object.assign(x, { dosya: hedef, cozunurluk: `${b.en}x${b.boy}`, sure: b.sure, model: model || 'higgsfield (dışarıda)' })
         if (kuyruk_kimligi && altyazi != null) x.altyazi = altyazi
         x.dis_uretim = { kimlik: isId, adres: u.hostname, adres_ozu: oz, alinma: simdiIso(), boyut }
@@ -996,10 +996,13 @@ const IS = {
         x.durum = x.saat_kaldirildi && x.saat ? 'saat_kaldirildi' : 'onay_bekliyor'
         return kopya(x)
       })
+      baglandi = true
       gunluk('disaridan_al', { kimlik: kim, is: isId, boyut })
       return { kimlik: kim, durum: o.durum, cozunurluk: o.cozunurluk, sure: o.sure, yerler: o.yerler, saat: o.saat, not: 'Onay\'da: her hesapta onay ister (kip otomatik olsa da).' }
     } catch (e) {
+      if (baglandi) throw e // bağlanmış dosyaya dokunulmaz (#245 denetimi G)
       reddedileneTasi(dosya)
+      try { if (hedef && fs.existsSync(hedef) && ogeAl(durumOku(), kim).dosya !== hedef) reddedileneTasi(hedef) } catch {} // yeniden adlandırılıp yazılamadıysa
       if (!kuyruk_kimligi && kim) { try { await durumuDegistir(kim, 'reddedildi', { neden: `dışarıdan alım tamamlanmadı: ${e.message}` }, { yalniz: ['sinirsiz_bekliyor'] }) } catch {} }
       throw e
     }

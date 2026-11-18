@@ -1,0 +1,343 @@
+-- ============================================================================
+-- 0111 · İçerik üretim motoru · /app/sistem/icerik → kuyruk (engine_runs) → EC2 işçisi → /app (TASLAK · canlıya uygulanmadı)
+-- ============================================================================
+-- Söz (The Reader, 18 Kas 2026, birebir): «sistemi sunucuya taşıyalım zaten recla websitesinin altında bir sayfa açalım
+-- İçerik üretim motoru diye» · K1 «1 evet» (ekran /app/sistem/icerik) · K4 «şimdilik doğrudan mcp gibi sunucuda claude desktop
+-- yada clı varmış gibi yapalım istek geldiğinde chat açıp konusturalım».
+-- Plan: Bilinc/orkestra/plan-anlik/20261117-PAYLASIM-PROTOTIP/SUNUCU-PLANI.md §3.2 A, §3.5 A, §4 adım 8. İş kaydı: uzayzihin/recla-bilinc#262.
+-- Uygulama: The Reader `dagit.sh` ile (dagitim-betigi-kullanici); bu dosya yalnız yazılır.
+--
+-- Kararlar [TÜRETİLDİ, ders kapsamıyor — SUNUCU-PLANI §5 "Higgsfield, Meta, kuyruk, sır kasası için ders yok"]:
+--  · YENİ KUYRUK TABLOSU AÇILMAZ (0105 §M2): istekler engine_runs'ta engine = 'icerik'.
+--      subject_type 'icerik_sohbet' (subject_id = sohbet oturumu; oturum başına aynı anda tek açık/çalışan mesaj)
+--      subject_type 'icerik_eylem'  (ekrandaki insanın bir köprü aracını çalıştırması; subject_id = istek kimliği)
+--    'calisiyor' durumu artık geo ve icerik'te (0105'te yalnız geo idi). 0105 canlıya uygulanmamış olabilir: sütunlar ve
+--    kısıtlar burada da "if not exists / drop + add" ile kurulur, 0105'in değerleri korunur.
+--  · Ekran yalnız Recla ekibi: pcs_yonetici_mi() (0098). İş ortağı yüzeyi değil; satır isteyenin owner'ıyla açılır.
+--  · Paylaşım onayı mevcut onay sisteminde (0095), yeni tür/enum yok: işçi onay_iste(owner, 'icerik_paylas', …) açar,
+--    ekip ekrandan ya da Web Push'tan onay_karar verir, işçi onay_tuket true dönmeden köprünün onayla aracını çağırmaz.
+--    Bu yüzden 'onayla' ekrandan eylem olarak istenemez; paylaşım kipini "bekleyenleri onaylanmış say" ile kapatmak da istenemez.
+--  · Başsız Claude (claude -p) köprüyü PAYLASIM_BASSIZ=1 ile açar: onaylı araçlar ve takvimi_isle kapalı (tools/paylasim/README.md).
+--  · Durum anlık görüntüsü icerik_durum (tek satır): işçinin durum.json'u. Ekran okur; işçi açılışta diski boşsa geri yükler.
+--    Yazım sayacı geri gitmez (bayat işçi yeni durumu ezemez).
+--  · Sohbet akışı icerik_parcalar: claude -p stream-json olayları, istek başına sıra; parça en çok 64 KB, istek başına 2.000 parça.
+--  · Tavanlar (haftalık plan sınırını korur): günde en çok 200 sohbet mesajı ve 500 eylem; çalışan iş 30 dk'da bitmezse failed.
+--  · Video: özel bucket icerik-video (herkese kapalı, 300 MB, yalnız mp4). Politikası yok: yalnız service_role; ekran işçinin
+--    anlık görüntüye yazdığı imzalı adresle görür.
+--  · Doğrudan yazım 0: ekip tablolara yazamaz; her değişiklik security definer RPC ile ve events'e iz bırakır. Silme yok.
+-- ============================================================================
+
+-- ── 1 · engine_runs: icerik türü (0105'in değerleri korunur) ─────────────────
+alter table engine_runs
+  add column if not exists basladi_at timestamptz,
+  add column if not exists bitti_at   timestamptz,
+  add column if not exists kosucu     text;
+
+alter table engine_runs drop constraint if exists engine_runs_engine_check;
+alter table engine_runs add constraint engine_runs_engine_check check (engine in
+  ('offer','list','outreach','call','delivery','measure','frame','prototype','swarm','legal','geo','icerik'));
+
+alter table engine_runs drop constraint if exists engine_runs_status_check;
+alter table engine_runs add constraint engine_runs_status_check check (status in
+  ('open','passed','failed','skipped','overridden','calisiyor','insan'));
+
+alter table engine_runs drop constraint if exists engine_runs_subject_type_check;
+alter table engine_runs add constraint engine_runs_subject_type_check check (subject_type in
+  ('offer','lead','batch','campaign','call','system','geo_profil','icerik_sohbet','icerik_eylem'));
+
+-- 'calisiyor' / 'insan' yalnız kuyruk motorlarında (öteki motorların yaşam döngüsü değişmez).
+alter table engine_runs drop constraint if exists engine_runs_geo_durum_check;
+alter table engine_runs add constraint engine_runs_geo_durum_check
+  check (status not in ('calisiyor','insan') or engine in ('geo','icerik'));
+
+alter table engine_runs drop constraint if exists engine_runs_icerik_tur_check;
+alter table engine_runs add constraint engine_runs_icerik_tur_check
+  check (engine <> 'icerik' or subject_type in ('icerik_sohbet','icerik_eylem'));
+
+create index if not exists engine_runs_icerik_kuyruk_idx
+  on engine_runs (created_at) where engine = 'icerik' and status = 'open';
+-- Oturum başına aynı anda tek açık/çalışan sohbet mesajı (claude -p oturumu sırayla sürer).
+create unique index if not exists engine_runs_icerik_oturum_uniq
+  on engine_runs (subject_id) where engine = 'icerik' and subject_type = 'icerik_sohbet' and status in ('open','calisiyor');
+
+-- ── 2 · icerik_durum: işçinin durum.json anlık görüntüsü (tek satır) ─────────
+create table if not exists icerik_durum (
+  id             smallint primary key default 1 check (id = 1),
+  durum          jsonb not null check (jsonb_typeof(durum) = 'object' and octet_length(durum::text) <= 4194304),
+  yazim_no       bigint not null default 0 check (yazim_no >= 0),
+  isci           text not null check (isci ~ '^[a-z0-9][a-z0-9._-]{1,40}$'),
+  guncellendi_at timestamptz not null default now()
+);
+
+-- ── 3 · icerik_parcalar: sohbet akışı (claude -p stream-json olayları) ──────
+create table if not exists icerik_parcalar (
+  run_id     uuid not null references engine_runs(id) on delete cascade,
+  sira       integer not null check (sira between 0 and 1999),
+  veri       jsonb not null check (octet_length(veri::text) <= 65536),
+  created_at timestamptz not null default now(),
+  primary key (run_id, sira)
+);
+
+alter table icerik_durum    enable row level security;
+alter table icerik_parcalar enable row level security;
+revoke all on icerik_durum, icerik_parcalar from anon, authenticated;
+grant select, insert, update, delete on icerik_durum, icerik_parcalar to service_role;
+-- authenticated için politika yok: ekip yalnız aşağıdaki RPC'lerle okur.
+
+-- ── 4 · Ekip kapısı ─────────────────────────────────────────────────────────
+create or replace function icerik_kapisi() returns uuid
+language plpgsql stable
+security definer
+set search_path = public, pg_catalog
+as $$
+declare v_owner uuid := current_owner_id();
+begin
+  if auth.uid() is null or not pcs_yonetici_mi() then
+    raise exception 'icerik: yalnız Recla ekibi' using errcode = 'insufficient_privilege';
+  end if;
+  if v_owner is null then
+    raise exception 'icerik: işletme yok' using errcode = 'insufficient_privilege';
+  end if;
+  return v_owner;
+end $$;
+
+-- ── 5 · Ekranın RPC'leri (authenticated + ekip kapısı) ──────────────────────
+-- Sohbet mesajı: işçi claude -p'yi bu oturumla açar (aynı oturumun önceki mesajı bitmeden yenisi alınmaz).
+create or replace function icerik_sohbet_gonder(p_mesaj text, p_oturum uuid default null)
+returns table (run_id uuid, oturum uuid)
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare v_owner uuid := icerik_kapisi(); v_mesaj text := btrim(coalesce(p_mesaj, '')); v_oturum uuid := coalesce(p_oturum, gen_random_uuid());
+        v_id uuid; v_bugun int;
+begin
+  if char_length(v_mesaj) = 0 or char_length(v_mesaj) > 8000 then
+    raise exception 'icerik: mesaj 1-8000 karakter' using errcode = 'invalid_parameter_value';
+  end if;
+  if exists (select 1 from engine_runs e where e.engine = 'icerik' and e.subject_type = 'icerik_sohbet'
+               and e.subject_id = v_oturum and e.status in ('open','calisiyor')) then
+    raise exception 'icerik: bu oturumun önceki mesajı işleniyor' using errcode = 'lock_not_available';
+  end if;
+  select count(*) into v_bugun from engine_runs e
+   where e.engine = 'icerik' and e.subject_type = 'icerik_sohbet' and e.created_at >= date_trunc('day', now());
+  if v_bugun >= 200 then
+    raise exception 'icerik: günlük sohbet tavanı (200)' using errcode = 'program_limit_exceeded';
+  end if;
+  insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status, input, actor)
+  values (v_owner, 'icerik', 'icerik.sohbet', 'icerik_sohbet', v_oturum, 'open',
+          jsonb_build_object('mesaj', v_mesaj, 'isteyen', auth.uid()), 'owner')
+  returning id into v_id;
+  perform log_event(v_owner, 'icerik.sohbet', v_id, jsonb_build_object('oturum', v_oturum), 'owner');
+  run_id := v_id; oturum := v_oturum;
+  return next;
+end $$;
+
+-- Eylem: ekrandaki insanın köprü aracı (başsız Claude'un yapamadıkları dahil). 'onayla' yok: onay 0095 onay sisteminden geçer.
+create or replace function icerik_eylem_iste(p_arac text, p_girdi jsonb default '{}'::jsonb)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare v_owner uuid := icerik_kapisi(); v_id uuid; v_bugun int; v_girdi jsonb := coalesce(p_girdi, '{}'::jsonb);
+begin
+  if p_arac is null or p_arac not in ('reddet','revize_iste','onayi_geri_al','aciklama_degistir','saati_degistir','saat_ekle',
+       'saat_kaldir','gunleri_ayarla','tarz_ekle','tarz_duraklat','paylasim_kipi','paylas','uretimi_yeniden_gonder','video_uret',
+       'disaridan_al','izlenen_ekle','bulucu_tara','bicim_karti_yaz','bulunandan_tarz') then
+    raise exception 'icerik: bu araç ekrandan istenemez (%)', coalesce(p_arac, 'boş') using errcode = 'invalid_parameter_value';
+  end if;
+  if jsonb_typeof(v_girdi) <> 'object' or octet_length(v_girdi::text) > 65536 then
+    raise exception 'icerik: girdi json nesnesi (en çok 64 KB)' using errcode = 'invalid_parameter_value';
+  end if;
+  if p_arac = 'paylasim_kipi' and v_girdi->>'bekleyenler' = 'onaylanmis_say' then
+    raise exception 'icerik: bekleyenler toplu onaylanmaz; her video onay sisteminden tek tek onaylanır' using errcode = 'insufficient_privilege';
+  end if;
+  select count(*) into v_bugun from engine_runs e
+   where e.engine = 'icerik' and e.subject_type = 'icerik_eylem' and e.created_at >= date_trunc('day', now());
+  if v_bugun >= 500 then
+    raise exception 'icerik: günlük eylem tavanı (500)' using errcode = 'program_limit_exceeded';
+  end if;
+  insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status, input, actor)
+  values (v_owner, 'icerik', 'icerik.eylem.' || p_arac, 'icerik_eylem', gen_random_uuid(), 'open',
+          jsonb_build_object('arac', p_arac, 'girdi', v_girdi, 'isteyen', auth.uid()), 'owner')
+  returning id into v_id;
+  perform log_event(v_owner, 'icerik.eylem', v_id, jsonb_build_object('arac', p_arac), 'owner');
+  return v_id;
+end $$;
+
+create or replace function icerik_durum_oku()
+returns table (durum jsonb, yazim_no bigint, isci text, guncellendi_at timestamptz, yas_sn integer)
+language plpgsql stable
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  perform icerik_kapisi();
+  return query select d.durum, d.yazim_no, d.isci, d.guncellendi_at, extract(epoch from now() - d.guncellendi_at)::int
+                 from icerik_durum d where d.id = 1;
+end $$;
+
+create or replace function icerik_islerim(p_limit integer default 50, p_oturum uuid default null)
+returns table (id uuid, tur text, oturum uuid, adim text, durum text, sebep text, girdi jsonb, cikti jsonb,
+               istendi_at timestamptz, basladi_at timestamptz, bitti_at timestamptz)
+language plpgsql stable
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  perform icerik_kapisi();
+  return query
+  select e.id, e.subject_type, case when e.subject_type = 'icerik_sohbet' then e.subject_id end, e.step, e.status, e.reason,
+         e.input - 'isteyen', e.output, e.created_at, e.basladi_at, e.bitti_at
+    from engine_runs e
+   where e.engine = 'icerik' and (p_oturum is null or (e.subject_type = 'icerik_sohbet' and e.subject_id = p_oturum))
+   order by e.created_at desc
+   limit least(greatest(coalesce(p_limit, 50), 1), 200);
+end $$;
+
+create or replace function icerik_parcalar_oku(p_run_id uuid, p_sonra integer default -1)
+returns table (sira integer, veri jsonb)
+language plpgsql stable
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  perform icerik_kapisi();
+  return query select p.sira, p.veri from icerik_parcalar p
+                where p.run_id = p_run_id and p.sira > coalesce(p_sonra, -1)
+                order by p.sira limit 500;
+end $$;
+
+-- ── 6 · İşçinin RPC'leri (yalnız service_role) ──────────────────────────────
+create or replace function icerik_is_al(p_isci text, p_azami integer default 1)
+returns table (run_id uuid, owner_id uuid, tur text, oturum uuid, girdi jsonb, istendi_at timestamptz)
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  if p_isci is null or p_isci !~ '^[a-z0-9][a-z0-9._-]{1,40}$' then
+    raise exception 'icerik: işçi adı' using errcode = 'invalid_parameter_value';
+  end if;
+  update engine_runs set status = 'failed', reason = 'zaman aşımı: işçi bitirmedi (' || coalesce(kosucu, '?') || ')', bitti_at = now()
+   where engine = 'icerik' and status = 'calisiyor' and basladi_at < now() - interval '30 minutes';
+  return query
+  with secilen as (
+    select e.id from engine_runs e
+     where e.engine = 'icerik' and e.status = 'open'
+     order by e.created_at, e.id
+     limit least(greatest(coalesce(p_azami, 1), 1), 20)
+     for update skip locked
+  ), alinan as (
+    update engine_runs e set status = 'calisiyor', basladi_at = now(), kosucu = p_isci
+      from secilen s where e.id = s.id
+    returning e.id, e.owner_id, e.subject_type, e.subject_id, e.input, e.created_at
+  )
+  select a.id, a.owner_id, a.subject_type, case when a.subject_type = 'icerik_sohbet' then a.subject_id end, a.input, a.created_at
+    from alinan a order by a.created_at;
+end $$;
+
+create or replace function icerik_parca_yaz(p_run_id uuid, p_sira integer, p_veri jsonb)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare v_durum text;
+begin
+  select status into v_durum from engine_runs where id = p_run_id and engine = 'icerik';
+  if not found then raise exception 'icerik: iş yok' using errcode = 'no_data_found'; end if;
+  if v_durum <> 'calisiyor' then
+    raise exception 'icerik: iş çalışmıyor (%)', v_durum using errcode = 'invalid_parameter_value';
+  end if;
+  insert into icerik_parcalar (run_id, sira, veri) values (p_run_id, p_sira, p_veri) on conflict do nothing;
+  return found;
+end $$;
+
+create or replace function icerik_is_bitir(p_run_id uuid, p_durum text, p_cikti jsonb default '{}'::jsonb, p_sebep text default null)
+returns text
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare e engine_runs%rowtype;
+begin
+  if p_durum not in ('passed','failed') then
+    raise exception 'icerik: durum passed|failed' using errcode = 'invalid_parameter_value';
+  end if;
+  select * into e from engine_runs where id = p_run_id and engine = 'icerik' for update;
+  if not found then raise exception 'icerik: iş yok' using errcode = 'no_data_found'; end if;
+  if e.status <> 'calisiyor' then return e.status; end if; -- zaman aşımıyla düşmüş iş ezilmez
+  update engine_runs set status = p_durum, output = coalesce(p_cikti, '{}'::jsonb),
+         reason = case when p_durum = 'failed' then left(coalesce(p_sebep, 'hata'), 1000) else null end, bitti_at = now()
+   where id = e.id;
+  perform log_event(e.owner_id, 'icerik.bitti', e.id, jsonb_build_object('durum', p_durum, 'adim', e.step), 'engine',
+                    case when p_durum = 'failed' then 'warn' else 'info' end);
+  return p_durum;
+end $$;
+
+create or replace function icerik_durum_yaz(p_isci text, p_durum jsonb, p_yazim_no bigint)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+declare v_simdiki bigint;
+begin
+  select yazim_no into v_simdiki from icerik_durum where id = 1 for update;
+  if found and p_yazim_no < v_simdiki then return false; end if; -- bayat işçi yeni durumu ezemez
+  insert into icerik_durum (id, durum, yazim_no, isci, guncellendi_at) values (1, p_durum, p_yazim_no, p_isci, now())
+  on conflict (id) do update set durum = excluded.durum, yazim_no = excluded.yazim_no, isci = excluded.isci, guncellendi_at = now();
+  return true;
+end $$;
+
+create or replace function icerik_durum_al()
+returns table (durum jsonb, yazim_no bigint)
+language sql stable
+security definer
+set search_path = public, pg_catalog
+as $$ select d.durum, d.yazim_no from icerik_durum d where d.id = 1 $$;
+
+-- Nabız: SUNUCU-PLANI §4 adım 10 ölçütü "events'te 5 dk'lık nabız satırı".
+create or replace function icerik_nabiz(p_isci text, p_owner_id uuid, p_ozet jsonb default '{}'::jsonb)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  perform log_event(p_owner_id, 'icerik.nabiz', null, jsonb_build_object('isci', p_isci) || coalesce(p_ozet, '{}'::jsonb), 'engine');
+end $$;
+
+-- ── 7 · Video bucket'ı (herkese kapalı) ─────────────────────────────────────
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('icerik-video', 'icerik-video', false, 314572800, array['video/mp4'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+-- ── 8 · Yetkiler ────────────────────────────────────────────────────────────
+revoke all on function icerik_kapisi()                        from public, anon;
+revoke all on function icerik_sohbet_gonder(text, uuid)       from public, anon;
+revoke all on function icerik_eylem_iste(text, jsonb)         from public, anon;
+revoke all on function icerik_durum_oku()                     from public, anon;
+revoke all on function icerik_islerim(integer, uuid)          from public, anon;
+revoke all on function icerik_parcalar_oku(uuid, integer)     from public, anon;
+grant execute on function icerik_kapisi()                     to authenticated;
+grant execute on function icerik_sohbet_gonder(text, uuid)    to authenticated;
+grant execute on function icerik_eylem_iste(text, jsonb)      to authenticated;
+grant execute on function icerik_durum_oku()                  to authenticated;
+grant execute on function icerik_islerim(integer, uuid)       to authenticated;
+grant execute on function icerik_parcalar_oku(uuid, integer)  to authenticated;
+
+revoke all on function icerik_is_al(text, integer)                      from public, anon, authenticated;
+revoke all on function icerik_parca_yaz(uuid, integer, jsonb)           from public, anon, authenticated;
+revoke all on function icerik_is_bitir(uuid, text, jsonb, text)         from public, anon, authenticated;
+revoke all on function icerik_durum_yaz(text, jsonb, bigint)            from public, anon, authenticated;
+revoke all on function icerik_durum_al()                                from public, anon, authenticated;
+revoke all on function icerik_nabiz(text, uuid, jsonb)                  from public, anon, authenticated;
+grant execute on function icerik_is_al(text, integer)                   to service_role;
+grant execute on function icerik_parca_yaz(uuid, integer, jsonb)        to service_role;
+grant execute on function icerik_is_bitir(uuid, text, jsonb, text)      to service_role;
+grant execute on function icerik_durum_yaz(text, jsonb, bigint)         to service_role;
+grant execute on function icerik_durum_al()                             to service_role;
+grant execute on function icerik_nabiz(text, uuid, jsonb)               to service_role;
