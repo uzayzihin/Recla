@@ -9,7 +9,7 @@ const kanonik = v => (Array.isArray(v) ? `[${v.map(kanonik).join(',')}]`
 const muhur = v => crypto.createHash('sha256').update(kanonik(v)).digest('hex')
 
 export function sahteSupabase({ anahtar }) {
-  const s = { isler: [], parcalar: {}, durum: null, durumYazimi: 0, nabizlar: [], onaylar: [], depo: {}, kayit: [], acik: true, yetkisiz: 0 }
+  const s = { isler: [], parcalar: {}, durum: null, durumYazimi: 0, nabizlar: [], onaylar: [], depo: {}, kayit: [], acik: true, yetkisiz: 0, yuklemeler: {}, kaldirilan: [] }
   const is = id => s.isler.find(x => x.id === id)
   const RPC = {
     icerik_acik_mi: () => s.acik,
@@ -79,6 +79,17 @@ export function sahteSupabase({ anahtar }) {
       if (q.method === 'POST' && (m = u.pathname.match(/^\/storage\/v1\/object\/icerik-video\/(.+)$/))) {
         s.depo[decodeURIComponent(m[1])] = govde.length
         return yanit(200, { Key: `icerik-video/${m[1]}` })
+      }
+      // Ekrandan yüklenen video (0111 icerik-yukleme): işçi indirir, sonra kovadan kaldırır (storage-js remove: DELETE + prefixes)
+      if (q.method === 'GET' && (m = u.pathname.match(/^\/storage\/v1\/object\/icerik-yukleme\/(.+)$/))) {
+        const v = s.yuklemeler[decodeURIComponent(m[1])]
+        if (!v) return yanit(400, { statusCode: '404', error: 'not_found', message: 'Object not found' })
+        r.writeHead(200, { 'content-type': 'video/mp4', 'content-length': v.length }); return r.end(v)
+      }
+      if (q.method === 'DELETE' && u.pathname === '/storage/v1/object/icerik-yukleme') {
+        const { prefixes = [] } = govde.length ? JSON.parse(govde) : {}
+        for (const n of prefixes) { if (s.yuklemeler[n]) { delete s.yuklemeler[n]; s.kaldirilan.push(n) } }
+        return yanit(200, prefixes.map(name => ({ name })))
       }
       return yanit(404, { message: 'yok' })
     } catch (e) { return yanit(e.kod || 500, { message: e.message }) }

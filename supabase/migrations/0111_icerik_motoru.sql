@@ -30,6 +30,10 @@
 --  · Tavanlar (haftalık plan sınırını korur): günde en çok 200 sohbet mesajı ve 500 eylem; çalışan iş 30 dk'da bitmezse failed.
 --  · Video: özel bucket icerik-video (herkese kapalı, 300 MB, yalnız mp4). Politikası yok: yalnız service_role; ekran işçinin
 --    anlık görüntüye yazdığı imzalı adresle görür.
+--  · Yükleme (hedef 4, The Reader 18 Kas: «bir video attıgımda çıkartabilsin»): özel bucket icerik-yukleme (herkese kapalı,
+--    200 MB, mp4/mov/webm/m4v). PCS yöneticisi yalnız kendi klasörüne (<auth.uid()>/…) EKLER ve yalnız onu görür; üzerine yazma
+--    ve silme yok (yalnız service_role). Ekran yükler → icerik_eylem_iste('yuklenen_ekle', {nesne}) → işçi indirir, kovadan kaldırır,
+--    köprü bulunanlara ekler; sohbet karelere bakıp istemi çıkarır.
 --  · Doğrudan yazım 0: ekip tablolara yazamaz; her değişiklik security definer RPC ile ve events'e iz bırakır. Silme yok
 --    (istek çıktısı icerik işinde en çok 256 KB; parça ve çıktı büyümesi izlenir, arşiv sonra).
 --  · Sıra: 0105 bu göçten SONRA uygulanırsa engine_runs kısıtlarını daraltır; o durumda 0111 yeniden koşulur (yeniden koşulabilir).
@@ -187,11 +191,15 @@ begin
   if not icerik_acik_mi() then raise exception 'icerik: motor durduruldu' using errcode = 'object_not_in_prerequisite_state'; end if;
   if p_arac is null or p_arac not in ('reddet','revize_iste','onayi_geri_al','aciklama_degistir','saati_degistir','saat_ekle',
        'saat_kaldir','gunleri_ayarla','tarz_ekle','tarz_duraklat','paylasim_kipi','paylas','uretimi_yeniden_gonder','video_uret',
-       'disaridan_al','izlenen_ekle','bulucu_tara','bicim_karti_yaz','bulunandan_tarz','hesap_ekle','hesap_kaldir') then
+       'disaridan_al','izlenen_ekle','bulucu_tara','bicim_karti_yaz','bulunandan_tarz','hesap_ekle','hesap_kaldir','yuklenen_ekle') then
     raise exception 'icerik: bu araç ekrandan istenemez (%)', coalesce(p_arac, 'boş') using errcode = 'invalid_parameter_value';
   end if;
   if jsonb_typeof(v_girdi) <> 'object' or octet_length(v_girdi::text) > 65536 then
     raise exception 'icerik: girdi json nesnesi (en çok 64 KB)' using errcode = 'invalid_parameter_value';
+  end if;
+  if p_arac = 'yuklenen_ekle' and coalesce(v_girdi->>'nesne', '') !~
+       ('^' || auth.uid()::text || '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp4|mov|webm|m4v)$') then
+    raise exception 'icerik: yüklenen video adı geçersiz (kendi klasörün/<rastgele kimlik>.mp4)' using errcode = 'invalid_parameter_value';
   end if;
   if p_arac = 'paylasim_kipi' and v_girdi->>'bekleyenler' = 'onaylanmis_say' then
     raise exception 'icerik: bekleyenler toplu onaylanmaz; her video onay sisteminden tek tek onaylanır' using errcode = 'insufficient_privilege';
@@ -364,6 +372,19 @@ end $$;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('icerik-video', 'icerik-video', false, 314572800, array['video/mp4'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+-- ── 7b · Yükleme bucket'ı (ekrandan video; yalnız ekleme, yalnız kendi klasörü) ──
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('icerik-yukleme', 'icerik-yukleme', false, 209715200, array['video/mp4','video/quicktime','video/webm','video/x-m4v'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists icerik_yukleme_ekle on storage.objects;
+create policy icerik_yukleme_ekle on storage.objects for insert to authenticated
+  with check (bucket_id = 'icerik-yukleme' and (storage.foldername(name))[1] = auth.uid()::text and public.pcs_yonetici_mi());
+-- Kendi klasörünü görme: yükleme isteği eklediği satırı geri okursa (INSERT … RETURNING) ekleme düşmesin diye; başkasının klasörü görünmez.
+drop policy if exists icerik_yukleme_kendi on storage.objects;
+create policy icerik_yukleme_kendi on storage.objects for select to authenticated
+  using (bucket_id = 'icerik-yukleme' and (storage.foldername(name))[1] = auth.uid()::text and public.pcs_yonetici_mi());
 
 -- ── 8 · Yetkiler ────────────────────────────────────────────────────────────
 revoke all on function icerik_kapisi()                        from public, anon;

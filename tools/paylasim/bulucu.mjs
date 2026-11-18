@@ -16,6 +16,10 @@ import { kareCikar } from './video.mjs'
 export const ANLIK = { enCok: 3, gun: 7 }
 export const EVRE_EN_AZ = 3 // evre en az 3 taramadan sonra, 3 anlıkla; daha azında veri_az (BULUCU-TASARIM:45; KOPRU_FARK D6)
 export const BULUNAN_KARE = { adet: 3, enCok: 4, genislik: 240 }
+// Ekrandan yüklenen video (hedef 4, The Reader 18 Kas 2026: «bir video attıgımda çıkartabilsin»): istemi çıkarmak için
+// daha çok ve daha büyük kare; video köprüde kalır (karelere yeniden bakılabilir), diskte en çok son 10 yükleme tutulur.
+export const YUKLEME = { enCokBoyut: 200 * 1024 * 1024, enCokSure: 600, diskte: 10, kare: { adet: 6, enCok: 8, genislik: 360 } }
+export const yuklenenDizini = () => path.join(VERI(), 'yuklenen')
 
 export function bulucuDurum(d) {
   d.izlenenler = d.izlenenler || {}   // hesap → [{ kullanici, eklenme }]
@@ -158,10 +162,12 @@ export function geciciSupur({ yalnizBenim = false } = {}) {
 
 // Kareler: video geçici indirilir, kareler geçici klasöre çıkar ve belleğe okunur; sonra video da kare klasörü de silinir.
 // d yalnız okunur (kilit gerekmez). Video adresi yoksa küçük resim döner.
-export async function bulunanKareleri(d, kim, { adet = BULUNAN_KARE.adet, genislik = BULUNAN_KARE.genislik } = {}) {
+export async function bulunanKareleri(d, kim, { adet, genislik = BULUNAN_KARE.genislik } = {}) {
   bulucuDurum(d)
   const b = d.bulunanlar.find(x => x.kimlik === kim)
   if (!b) throw new KopruHatasi('GIRDI', `Bulunan kayıt yok: ${kim}`)
+  if (b.kaynak === 'yukleme') return yuklenenKareleri(b, { adet })
+  adet = adet || BULUNAN_KARE.adet
   if (!b.video_adresi) return { not: 'Meta bu video için dosya vermiyor (lisanslı müzik ya da indirme kapalı) ya da biçim tarza çevrildi; yalnız küçük resim ve bağlantı var.', kucuk_resim: b.kucuk_resim || null }
   geciciSupur() // önceki yarıda kalmış süreçlerin artığı
   const dz = path.join(VERI(), 'gecici')
@@ -184,6 +190,52 @@ export async function bulunanKareleri(d, kim, { adet = BULUNAN_KARE.adet, genisl
   }
 }
 
+// Yüklenen video: kareler yerel dosyadan çıkar; video silinmez (yeniden bakılabilir), yalnız kare klasörü silinir.
+async function yuklenenKareleri(b, { adet }) {
+  if (!b.dosya || !fs.existsSync(b.dosya)) return { not: b.not || 'Yüklenen video artık köprüde yok; karelere bakmak için videoyu yeniden yükle.' }
+  geciciSupur()
+  const dz = path.join(VERI(), 'gecici')
+  const ad = `${process.pid}-${b.kimlik}-kareler`
+  const kareDizini = path.join(dz, ad)
+  fs.mkdirSync(dz, { recursive: true })
+  SUREN.add(ad)
+  try {
+    const n = Math.min(Math.max(1, adet || YUKLEME.kare.adet), YUKLEME.kare.enCok)
+    const yollar = await kareCikar({ dosya: b.dosya, adet: n, genislik: YUKLEME.kare.genislik, cikti: kareDizini })
+    return { kareler: yollar.map(y => ({ ad: path.basename(y), veri: fs.readFileSync(y) })), saklama: 'Kareler köprünün diskinden silindi; yüklenen video köprüde kalır (son 10 yükleme). Görseller bu yanıtla Claude oturum dökümüne yazılır.' }
+  } finally {
+    fs.rmSync(kareDizini, { recursive: true, force: true })
+    SUREN.delete(ad)
+    gunluk('yuklenen-kare', { kimlik: b.kimlik })
+  }
+}
+
+// Ekrandan yüklenen videonun kaydı (köprü yuklenen_ekle; video ölçülmüş: b = video.mjs bilgi). Hesap boş olabilir:
+// biçim tarza çevrilirken istenen hesaba bağlanır. Diskte en çok YUKLEME.diskte yüklenen video kalır; eskisi silinir
+// (başkasının videosu olabilir; bulunan videolar gibi saklanmaz), kaydı ve biçim kartı kalır.
+export function yuklenenEkle(d, { dosya, hesap = null, b }) {
+  bulucuDurum(d)
+  const simdi = new Date().toISOString()
+  const y = {
+    kimlik: kimlik('yuklenen'), hesap, kaynak: 'yukleme', dosya, ilk_gorulme: simdi, anliklar: [],
+    yukleme: { sure: Math.round(b.sure * 10) / 10, cozunurluk: `${b.en}x${b.boy}`, boyut: b.boyut, ses: !!b.akodek, alinma: simdi },
+  }
+  d.bulunanlar.push(y)
+  const diskte = d.bulunanlar.filter(x => x.kaynak === 'yukleme' && x.dosya).sort((p, q) => String(p.ilk_gorulme).localeCompare(String(q.ilk_gorulme)))
+  const kaldirilan = []
+  for (const x of diskte.slice(0, Math.max(0, diskte.length - YUKLEME.diskte))) {
+    try { fs.rmSync(x.dosya, { force: true }) } catch {}
+    delete x.dosya
+    x.not = `Video köprüden kaldırıldı (yalnız son ${YUKLEME.diskte} yükleme tutulur); biçim kartı duruyor. Karelere yeniden bakmak için yeniden yükle.`
+    kaldirilan.push(x.kimlik)
+  }
+  return {
+    kimlik: y.kimlik, ...y.yukleme, hesap,
+    sonra: `bulunan_kareleri { kimlik: "${y.kimlik}", adet: ${YUKLEME.kare.adet} } ile karelere bak, istemi çıkar; bicim_karti_yaz ile kaydet.`,
+    ...(kaldirilan.length ? { kaldirilan } : {}),
+  }
+}
+
 export function bicimKartiYaz(d, kim, kart) {
   bulucuDurum(d)
   const b = d.bulunanlar.find(x => x.kimlik === kim)
@@ -201,7 +253,7 @@ export function tarzaCevir(d, kim, { hesap, ad }) {
   if (!b) throw new KopruHatasi('GIRDI', `Bulunan kayıt yok: ${kim}`)
   if (!b.bicim_karti) throw new KopruHatasi('KART_YOK', 'Önce biçim kartı yazılmalı (bulunan_kareleri ile bak, bicim_karti_yaz ile yaz).')
   // Biçim bir kez tarz olunca bir daha yapılmaz; tarz bulunanın kendi hesabına eklenir (prototip bulTarzi, tarzEkle(b.hesap); denetim K7-D7).
-  if (hesap !== b.hesap) throw new KopruHatasi('GIRDI', `Bu biçim ${b.hesap} hesabının bulucusundan; tarz yalnız o hesaba eklenir.`)
+  if (b.hesap && hesap !== b.hesap) throw new KopruHatasi('GIRDI', `Bu biçim ${b.hesap} hesabının ${b.kaynak === 'yukleme' ? 'yüklemesinden' : 'bulucusundan'}; tarz yalnız o hesaba eklenir.`)
   if (b.durum === 'tarza_cevrildi') {
     const ad0 = Object.values(d.tarzlar).flat().find(t => t.kaynak_bicim === b.kimlik || (t.kaynak && t.kaynak.bulunan === b.kimlik))
     throw new KopruHatasi('YINELENME', `Bu biçim zaten tarzın: ${ad0 ? ad0.ad : (b.tarz || 'adı bulunamadı')}.`, { tarz: ad0 ? ad0.ad : null })
@@ -213,12 +265,17 @@ export function tarzaCevir(d, kim, { hesap, ad }) {
   const es = d.tarzlar[hesap].find(t => t.kaynak_bicim === b.kimlik || (t.kaynak && (t.kaynak.bulunan === b.kimlik || (b.medya && t.kaynak.medya === b.medya))))
   if (es) throw new KopruHatasi('YINELENME', `Bu biçim zaten tarzın: ${es.ad}.`, { tarz: es.ad })
   if (d.tarzlar[hesap].some(t => t.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'))) throw new KopruHatasi('GIRDI', `"${ad}" ${hesap} hesabında zaten var; başka ad yaz.`)
-  const t = { ad, not, sure: parseInt(k.sure, 10) || 8, kaynak_bicim: b.kimlik, kaynak: { bulunan: b.kimlik, medya: b.medya, kullanici: b.kullanici, baglanti: b.baglanti }, olusturma: new Date().toISOString() }
+  const t = { ad, not, sure: parseInt(k.sure, 10) || 8, kaynak_bicim: b.kimlik, kaynak: b.kaynak === 'yukleme' ? { bulunan: b.kimlik, yukleme: true } : { bulunan: b.kimlik, medya: b.medya, kullanici: b.kullanici, baglanti: b.baglanti }, olusturma: new Date().toISOString() }
   d.tarzlar[hesap].push(t)
   b.durum = 'tarza_cevrildi'
   b.tarz = ad
   b.anliklar = []
   delete b.video_adresi
   delete b.metin
+  if (b.kaynak === 'yukleme') { // iş bitti: yüklenen video da saklanmaz
+    if (b.dosya) { try { fs.rmSync(b.dosya, { force: true }) } catch {} }
+    delete b.dosya
+    if (!b.hesap) b.hesap = hesap
+  }
   return t
 }

@@ -13,6 +13,13 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 create table auth.users (id uuid primary key);
 insert into auth.users values ('00000000-0000-0000-0000-000000000001');
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+-- storage.objects ve foldername (Supabase'teki tanımla aynı; RLS açık, politikaları göç yazar)
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid, created_at timestamptz default now());
+alter table storage.objects enable row level security;
+create function storage.foldername(name text) returns text[] language plpgsql as $$
+declare _parts text[]; begin select string_to_array(name, '/') into _parts; return _parts[1:array_length(_parts,1)-1]; end $$;
+grant usage on schema storage to anon, authenticated, service_role;
+grant select, insert, update, delete on storage.objects to authenticated, service_role;
 create table owners (id uuid primary key default gen_random_uuid(), robot_active boolean default true, paused_at timestamptz);
 create function current_owner_id() returns uuid language sql stable as $$ select nullif(current_setting('test.owner', true), '')::uuid $$;
 create function pcs_yonetici_mi() returns boolean language sql stable as $$ select coalesce(nullif(current_setting('test.yonetici', true), ''), 'f')::boolean $$;
