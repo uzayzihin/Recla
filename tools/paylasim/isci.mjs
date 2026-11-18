@@ -108,8 +108,13 @@ export function kopruAc(ad) {
     }
   })
   c.stderr.on('data', () => {})
-  c.on('exit', kod => { for (const [, b] of bekleyen) b({ error: { message: `köprü kapandı (${kod})` } }); bekleyen.clear(); yaz('kopru-kapandi', { ad, kod }) })
-  const istek = (method, params) => new Promise(coz => { const id = ++no; bekleyen.set(id, coz); c.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n') })
+  c.stdin.on('error', () => {}) // ölü köprüye yazım (EPIPE) işçiyi düşürmez
+  const k = { olu: false }
+  c.on('exit', kod => { k.olu = true; for (const [, b] of bekleyen) b({ error: { message: `köprü kapandı (${kod})` } }); bekleyen.clear(); yaz('kopru-kapandi', { ad, kod }) })
+  const istek = (method, params) => new Promise(coz => {
+    if (k.olu) return coz({ error: { message: 'köprü kapalı' } })
+    const id = ++no; bekleyen.set(id, coz); c.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n')
+  })
   const arac = async (name, args = {}) => {
     const m = await istek('tools/call', { name, arguments: args })
     if (m.error) return { hata: true, metin: m.error.message, veri: null }
@@ -119,7 +124,7 @@ export function kopruAc(ad) {
   }
   const hazir = istek('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: `icerik-isci-${ad}`, version: SURUM } })
     .then(() => c.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n'))
-  return { arac, hazir, kapat: () => { try { c.stdin.end() } catch {} ; setTimeout(() => { try { c.kill() } catch {} }, 2000).unref() }, surec: c }
+  return Object.assign(k, { arac, hazir, kapat: () => { k.kapandi = true; try { c.stdin.end() } catch {} ; setTimeout(() => { try { c.kill() } catch {} }, 2000).unref() }, surec: c })
 }
 
 // ---- sohbet: başsız claude -p ----
@@ -209,7 +214,7 @@ async function eylemIsle(kopruAl, is, yenile = () => {}) {
   else {
     let r
     try { r = await sinirli(kopruAl().arac(arac, girdi), AYAR.eylemSiniri, `eylem ${arac}`) }
-    catch (e) { if (!e.zamanAsimi) throw e; yenile('uzun'); r = { hata: true, metin: 'zaman aşımı: köprü yanıt vermedi (köprü yeniden açıldı; iş köprüde sürüyor olabilir, kuyruğa bak)', veri: null, zamanAsimi: true } }
+    catch (e) { if (!e.zamanAsimi) throw e; yenile('uzun'); r = { hata: true, metin: 'zaman aşımı: köprü yanıt vermedi, kapatılıp yeniden açıldı; yarım kalan üretim takvim turunda sürdürülür, kuyruğa bak', veri: null, zamanAsimi: true } }
     let s = r.veri ?? r.metin
     if (Buffer.byteLength(JSON.stringify(s ?? null)) > 200000) s = { kesildi: true }
     cikti = { sonuc: s }
@@ -264,7 +269,7 @@ async function onayTuru(kopru) {
         else yaz('onay-tuketilemedi', { kimlik: kim, sebep: t && t.sebep })
       } else if (s.status === 'rejected') {
         const r = await kopru.arac('reddet', { kuyruk_kimligi: kim, neden: 'onay sisteminde reddedildi' })
-        if (r.hata) { yaz('ret-hata', { kimlik: kim, onay: s.id, hata: r.metin.slice(0, 300) }); continue } // girdi kalır: yeniden onay istenmez, sonraki turda yeniden denenir (f)
+        if (r.hata) { if (!k.ret_hata || Date.now() - Date.parse(k.ret_hata) > 10 * 60e3) { k.ret_hata = new Date().toISOString(); jsonYaz('isci-onaylar.json', harita); yaz('ret-hata', { kimlik: kim, onay: s.id, hata: r.metin.slice(0, 300) }) } continue } // girdi kalır: yeniden onay istenmez, sonraki turda yeniden denenir (f)
         yaz('reddedildi', { kimlik: kim, onay: s.id })
         delete harita[kim]
       } else if (s.status === 'expired' || s.tuketildi_at) delete harita[kim]
@@ -284,10 +289,14 @@ async function onizlemeler(d) {
     const ad = `${o.kimlik}.mp4`
     let k = kayit[o.kimlik]
     const boy = fs.statSync(o.dosya).size
-    if (k && k.hata_zaman && Date.now() - Date.parse(k.hata_zaman) < 10 * 60e3) continue // başarısız yüklemeyi 10 dk bekle (i)
+    if (k && k.hata_zaman && Date.now() - Date.parse(k.hata_zaman) < 10 * 60e3) { // başarısız yüklemeyi 10 dk bekle (i); geçerli adres görüntüde kalır
+      if (k.adres && Date.parse(k.bitis) > Date.now()) sonuc[o.kimlik] = { adres: k.adres, bitis: k.bitis }
+      continue
+    }
     try {
       if (!k || k.boy !== boy) { await depoyaYukle(ad, o.dosya); k = { boy } }
       if (!k.adres || Date.parse(k.bitis) - Date.now() < 2 * 3600e3) { k.adres = await imzala(ad, AYAR.imzaSn); k.bitis = new Date(Date.now() + AYAR.imzaSn * 1000).toISOString() }
+      delete k.hata_zaman
       kayit[o.kimlik] = k
       sonuc[o.kimlik] = { adres: k.adres, bitis: k.bitis }
     } catch (e) { kayit[o.kimlik] = { ...(k || {}), hata_zaman: new Date().toISOString() }; yaz('onizleme-hata', { kimlik: o.kimlik, hata: hataMetni(e) }) }
@@ -328,6 +337,7 @@ export async function isciBaslat({ durdur = () => false } = {}) {
     if (ad === 'hizli') { hizli.kapat(); hizli = kopruAc('hizli') } else { uzun.kapat(); uzun = kopruAc('uzun') }
   }
   yaz('isci-basladi', { isci: AYAR.isci, surum: SURUM, durum: kaynak })
+  let eylemRun = null
   let sohbet = null, eylem = null, takvim = null, sonTakvim = 0, sonOnay = 0, sonNabiz = 0, sonDurum = null, durdu = false
   // DUR okunamazsa: hiç okunmadıysa kapalı say; okunduysa son bilinen değer 10 dk geçerli, sonra kapalı (#245 denetimi k).
   let acik = false, acikOkuma = 0
@@ -350,9 +360,12 @@ export async function isciBaslat({ durdur = () => false } = {}) {
       }
       if (!eylem) {
         const is = ilk(await rpc('icerik_is_al', { p_isci: AYAR.isci, p_azami: 1, p_tur: 'icerik_eylem' }))
-        if (is) eylem = eylemIsle(() => uzun, is, yenile).then(r => r, e => { yaz('eylem-hata', { run: is.run_id, hata: hataMetni(e) }) }).finally(() => { eylem = null })
+        if (is) eylemRun = is.run_id
+        if (is) eylem = eylemIsle(() => uzun, is, yenile).then(r => r, e => { yaz('eylem-hata', { run: is.run_id, hata: hataMetni(e) }) }).finally(() => { eylem = null; eylemRun = null })
       }
     } catch (e) { yaz('kuyruk-hata', { hata: hataMetni(e) }) }
+    if (hizli.olu && !hizli.kapandi && !takvim) yenile('hizli') // kendiliğinden çöken köprü (bellek) beklenmeden yeniden açılır
+    if (uzun.olu && !uzun.kapandi && !eylem) yenile('uzun')
     const t = Date.now()
     if (acik && !takvim && t - sonTakvim >= AYAR.takvimAralik) {
       sonTakvim = t
@@ -370,6 +383,9 @@ export async function isciBaslat({ durdur = () => false } = {}) {
     await new Promise(c => setTimeout(c, AYAR.aralik))
   }
   await Promise.race([Promise.allSettled([sohbet, eylem, takvim].filter(Boolean)), new Promise(c => setTimeout(c, 20000))])
+  if (eylem && eylemRun) { // 20 sn'de bitmeyen eylem 30 dk 'calisiyor' kalmaz
+    try { await rpc('icerik_is_bitir', { p_run_id: eylemRun, p_durum: 'failed', p_cikti: {}, p_sebep: 'işçi durduruldu; eylem yarım kalmış olabilir, kuyruğa bak' }) } catch (e) { yaz('kapanis-hata', { hata: hataMetni(e) }) }
+  }
   hizli.kapat(); uzun.kapat()
   yaz('isci-durdu', { isci: AYAR.isci })
 }
