@@ -12,6 +12,8 @@ import fs from 'node:fs'
 export const KALITE = ['paylasilabilir', 'duzeltilmeli', 'paylasilamaz']
 // Hüküm olmayan durumlar: üretim düştü (kredi yok), bölgesel parça (hüküm kurgusunda), denetlenmedi (yalnız `gerekce` ile geçer).
 export const DURUMLAR = ['uretilmedi', 'parca', 'denetlenmedi']
+// Ölçüm makinelerinin hükümleri (#515): ölçüm geçerli mi. Video hükümleriyle aynı alanda (kalite) durur, karışmaz.
+export const OLCUM_HUKUM = ['gecerli', 'eksik', 'gecersiz']
 // Eski kayıtlardaki serbest hüküm sözcükleri. Yalnız denetçinin üç hükmü geçerlidir (SK-1); ötekiler "eski" diye saklanır, kaliteye çevrilmez.
 const ESKI_HUKUM = new Set(['kismen', 'iyi', 'tekinsiz', 'calisti'])
 
@@ -23,7 +25,9 @@ export const SEMA = {
 // İsteğe bağlı ama tanımlı alanlar (biçimleri denetlenir, yoklukları kusur değildir).
 export const SECMELI = {
   kalip: 's', giydirme: 's|b', hizalama: 's|b', mod: 's', sure_sn: 'n', cozunurluk: 's', muzik_kaynak: 's', lisans: 's',
-  hook: 's', kalici_yol: 's', sha256: 's', gerekce: 's', kaynak_denetim: 'u', deney: 'o', paylasim: 'o', olcum: 'a', kaynak_kayit: 'u', hukum_eski: 's',
+  hook: 's', kalici_yol: 's', sha256: 's', gerekce: 's', kaynak_denetim: 'u',
+  // ölçüm makinesi alanları (#515): hangi site, hangi soru/sorgu, ölçülen değer ve birimi, hangi resmî uç
+  site: 's', sorgu: 's', olcum_degeri: 'n|s', birim: 's', api: 's', deney: 'o', paylasim: 'o', olcum: 'a', kaynak_kayit: 'u', hukum_eski: 's',
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/
@@ -36,7 +40,7 @@ function tipUyar(deger, tip) {
     if (t === 'b') return typeof deger === 'boolean'
     if (t === 'z') return typeof deger === 'string' && ISO.test(deger) && !Number.isNaN(Date.parse(deger))
     if (t === 'u') return typeof deger === 'string' && /^https:\/\/\S+$/.test(deger)
-    if (t === 'k') return KALITE.includes(deger) || DURUMLAR.includes(deger)
+    if (t === 'k') return KALITE.includes(deger) || DURUMLAR.includes(deger) || OLCUM_HUKUM.includes(deger)
     if (t === 'a') return Array.isArray(deger)
     if (t === 'o') return deger !== null && typeof deger === 'object' && !Array.isArray(deger)
     return false

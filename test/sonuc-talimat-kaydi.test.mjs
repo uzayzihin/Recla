@@ -212,3 +212,14 @@ test('MK · başka hat kendi makinesini dosyaya yazmadan ekler; eksik tanım red
   assert.throws(() => MK.makineEkle('olcum_deneme', {}))
   assert.throws(() => MK.makineEkle('eksik', { ad: 'x' }))
 })
+
+test('EG · Google anahtar ve OAuth jeton biçimleri gizlenir (#515)', () => {
+  const m = EG.maskele('k=AIzaSyA1234567890abcdefghijklmnopqrstu t=ya29.a0AfH6SMBxxxxxxxxxxxxxxxxxxxxx r=1//0gxxxxxxxxxxxxxxxxxxxxxxx')
+  assert.doesNotMatch(m, /AIzaSyA1234|ya29\.a0AfH|1\/\/0gxxxx/)
+})
+
+test('SK · ölçüm satırı şemadan geçer (#515)', () => {
+  const s = tamSatir({ kalite: 'gecerli', site: 'recla.app', sorgu: 'en iyi yapay zekâ otomasyonu', olcum_degeri: 3, birim: 'sıra', api: 'gemini' })
+  assert.equal(SK.semaDogrula([s]).gecti, true)
+  assert.equal(SK.semaDogrula([tamSatir({ kalite: 'belki' })]).gecti, false)
+})

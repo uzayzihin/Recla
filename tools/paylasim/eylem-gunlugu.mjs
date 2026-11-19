@@ -21,6 +21,9 @@ export function maskele(metin) {
     .replace(/\b(EAA[A-Za-z0-9]{20,})/g, 'EAA****')
     .replace(/\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/g, 'gh****')
     .replace(/\b(sk-[A-Za-z0-9_-]{20,})/g, 'sk-****')
+    .replace(/\b(AIza[0-9A-Za-z_-]{30,})/g, 'AIza****')            // Google API anahtarı (#515)
+    .replace(/\b(ya29\.[0-9A-Za-z_-]{20,})/g, 'ya29.****')        // Google OAuth erişim jetonu
+    .replace(/\b(1\/\/[0-9A-Za-z_-]{20,})/g, '1//****')            // Google OAuth yenileme jetonu
     .replace(/((?:token|key|secret|password|sifre|anahtar)["'=:\s]+)([^\s"',}]{12,})/gi, '$1****')
 }
 
