@@ -17,7 +17,7 @@ html[data-icerik-yetki="yok"] .ik-kapi{display:flex}
 </style>
 <script>
 (function () {
-  /* Girişli ve kendi işletmesi olan her kullanıcı, kendi işletmesi için (icerik_kullanabilir_mi, 0111; yönetici rolü gerekmez). Yanıt true değilse sayfa açılmaz; yanıt 10 sn'de gelmezse kapalı. */
+  /* Girişli kullanıcı, kendi işletmesinde içerik motoru açıksa (Recla'nın işletmesi her zaman; müşteri satın alma ya da yönetici atamasıyla · icerik_kullanabilir_mi, 0111; yönetici rolü gerekmez). Yanıt true değilse sayfa açılmaz; yanıt 10 sn'de gelmezse kapalı. */
   var kok = document.documentElement;
   if (kok.getAttribute('data-oturum') === 'yok') return;
   kok.setAttribute('data-icerik-yetki', 'bekle');
@@ -96,7 +96,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
 </style>
 </head>
 <body>
-<div class="ik-kapi" id="icerik-kapi" role="alert"><p><strong>Sosyal medya içerik yönetimi</strong> için Recla hesabınla giriş yapmalısın; videolar kendi işletmen için üretilir ve kendi hesabında paylaşılır.</p><p>Girdiysen sayfayı yenile.</p><a href="/app">‹ Recla'ya dön</a></div>
+<div class="ik-kapi" id="icerik-kapi" role="alert"><p><strong>Sosyal medya içerik motoru</strong> Recla'nın ek motorudur: işletmende açıldığında videolar kendi işletmen için üretilir ve kendi hesabında paylaşılır.</p><p>Bu işletmede motor açık değil ya da giriş yapılmamış. Motoru açtırmak için Recla'yla görüş; açıldıysa sayfayı yenile.</p><a href="/app">‹ Recla'ya dön</a></div>
 
 <header class="ik-ust">
   <div class="ik-ust-ic">
@@ -271,6 +271,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     var m = String((h && h.message) || h || '');
     if (kurulmadi(h)) return 'Sunucu programı henüz kurulmadı.';
     if (/oturum yok/.test(m)) return 'Oturum süresi doldu; sayfayı yenile.';
+    if (/içerik motoru açık değil/.test(m)) return 'Bu işletmede içerik motoru açık değil (Recla ek motoru).';
     if (/işletme gerekir|işletme yok/.test(m)) return 'Bu hesap bir işletmeye bağlı değil; önce Recla\'da işletmeni kaydet.';
     if (/içerik sistemi kapalı/.test(m)) return 'Bu işletmenin içerik sistemi kapalı. Bağlantılar bölümünden "Sistemi aç".';
     if (/motor durduruldu/.test(m)) return 'Sistem kapalı. Bağlantılar bölümünden "Sistemi aç".';

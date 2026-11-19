@@ -19,6 +19,13 @@
 --    aç/kapat (icerik_isletme) ve işler işletme başınadır; başka işletmenin satırı görünmez. Yönetici rolü bu ekranı açmaz.
 --    Kontrol yalnız yusuf@recla.app (The Reader 19 Kas «kontrol sadece yusuf@recla.app te olacak»): platform geneli DUR
 --    (platform_flags icerik_enabled) yalnız icerik_platform_dur ile ve yalnız pcs_yonetici_mi().
+--  · EK MOTOR (The Reader 19 Kas: «Recla karsilayacak ama bu bir upsell ekstra motor olarak satilacak The Cycle - Attention &
+--    MONEY IN sistemini once recla icin (recla once recla icin calisir) ... kullanicilarina (is ortaklarina yani musterilerine)
+--    upsell yapacagi cycle evresinde motor olarak satacak»; 25-CANLI-PLAN m8 Upsell): içerik motorunu Recla'nın kendi işletmesi
+--    (yönetici hesabının) her zaman kullanır; müşteri işletmesi yalnız isletme_motorlari'nda 'icerik' motoru açıksa. Motor iki
+--    yoldan açılır (The Reader 19 Kas: «motorlar hem satin alinarak acilabilir hem de yusuf@recla.app hesabindan ... bir baska
+--    normal uye is ortagi hesabina atanabilir»): satın alma (isletme_motoru_satin_alindi, yalnız sunucu: ödeme bildirimi) ya da
+--    yönetici ataması (isletme_motoru_ayarla, yalnız pcs_yonetici_mi). Maliyet (Claude, Higgsfield) Recla'da; işletme payları aşağıda.
 --  · Paylaşım onayı mevcut onay sisteminde (0095), yeni tür/enum yok: işçi onay_iste(owner, 'icerik_paylas', …) açar,
 --    ekip ekrandan ya da Web Push'tan onay_karar verir, işçi onay_tuket true dönmeden köprünün onayla aracını çağırmaz.
 --    Bu yüzden 'onayla' ekrandan eylem olarak istenemez; paylaşım kipini "bekleyenleri onaylanmış say" ile kapatmak da istenemez.
@@ -134,10 +141,13 @@ grant select, insert, update, delete on icerik_durum, icerik_parcalar to service
 -- ── 4 · Ekip kapısı ─────────────────────────────────────────────────────────
 -- Ekran ve yükleme kapısı: girişli ve kendi işletmesi olan herkes (normal kullanıcı; yönetici rolü gerekmez).
 create or replace function icerik_kullanabilir_mi() returns boolean
-language sql stable
+language plpgsql stable
 security definer
 set search_path = public, pg_catalog
-as $$ select auth.uid() is not null and current_owner_id() is not null $$;
+as $$
+begin
+  return auth.uid() is not null and current_owner_id() is not null and isletme_motoru_var_mi(current_owner_id(), 'icerik');
+end $$;
 
 -- Kapı: oturumdaki kullanıcının kendi işletmesini döndürür; bütün ekran RPC'leri yalnız bu işletmenin satırına dokunur.
 create or replace function icerik_kapisi() returns uuid
@@ -150,6 +160,9 @@ begin
   if auth.uid() is null or v_owner is null then
     raise exception 'icerik: giriş ve işletme gerekir' using errcode = 'insufficient_privilege';
   end if;
+  if not isletme_motoru_var_mi(v_owner, 'icerik') then
+    raise exception 'icerik: bu işletmede içerik motoru açık değil (ek motor)' using errcode = 'insufficient_privilege';
+  end if;
   return v_owner;
 end $$;
 
@@ -161,6 +174,96 @@ security definer
 set search_path = public, pg_catalog
 as $$
   select exists (select 1 from owners o join pcs_yoneticiler y on y.kullanici_id = o.auth_user_id and y.aktif where o.id = p_owner_id)
+$$;
+
+-- Ek motorlar (upsell): hangi işletmede hangi motor açık. Satırı yalnız yönetici RPC'si ve service_role yazar; kullanıcı okuyamaz,
+-- kendi motorlarını isletmemin_motorlari ile görür. Silme yok: kapatılan motor durum='kapali' olur.
+create table if not exists isletme_motorlari (
+  owner_id       uuid not null references owners(id) on delete cascade,
+  motor          text not null check (motor in ('icerik')),
+  durum          text not null default 'aktif' check (durum in ('aktif', 'kapali')),
+  kaynak         text not null default 'atama' check (kaynak in ('atama', 'satin_alma')),
+  odeme_ref      text check (char_length(odeme_ref) <= 120),
+  baslangic      timestamptz not null default now(),
+  bitis          timestamptz,
+  not_metni      text check (char_length(not_metni) <= 300),
+  veren          uuid,
+  guncellendi_at timestamptz not null default now(),
+  primary key (owner_id, motor)
+);
+alter table isletme_motorlari enable row level security;
+revoke all on isletme_motorlari from anon, authenticated;
+grant select, insert, update on isletme_motorlari to service_role;
+
+-- Motor bu işletmede kullanılabilir mi: Recla'nın kendi işletmesi her zaman; öteki işletmeler satın alınmış (açık, süresi dolmamış) motorla.
+create or replace function isletme_motoru_var_mi(p_owner_id uuid, p_motor text) returns boolean
+language sql stable
+security definer
+set search_path = public, pg_catalog
+as $$
+  select p_owner_id is not null and (icerik_yonetici_isletmesi_mi(p_owner_id) or exists (
+    select 1 from isletme_motorlari m where m.owner_id = p_owner_id and m.motor = p_motor and m.durum = 'aktif'
+       and (m.bitis is null or m.bitis > now())))
+$$;
+
+-- Yönetici (yalnız pcs_yonetici_mi; tek yönetici yusuf@recla.app) satış sonrası motoru açar ya da kapatır; olay izi bırakır.
+create or replace function isletme_motoru_ayarla(p_owner_id uuid, p_motor text, p_acik boolean, p_bitis timestamptz default null, p_not text default null)
+returns text
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  if auth.uid() is null or not pcs_yonetici_mi() then
+    raise exception 'motor: yalnız yönetici açar ya da kapatır' using errcode = 'insufficient_privilege';
+  end if;
+  if p_motor is null or p_motor not in ('icerik') or p_acik is null then
+    raise exception 'motor: tür icerik, açık true|false' using errcode = 'invalid_parameter_value';
+  end if;
+  if not exists (select 1 from owners o where o.id = p_owner_id) then
+    raise exception 'motor: işletme yok' using errcode = 'no_data_found';
+  end if;
+  insert into isletme_motorlari (owner_id, motor, durum, kaynak, baslangic, bitis, not_metni, veren, guncellendi_at)
+  values (p_owner_id, p_motor, case when p_acik then 'aktif' else 'kapali' end, 'atama', now(), p_bitis,
+          left(nullif(btrim(coalesce(p_not, '')), ''), 300), auth.uid(), now())
+  on conflict (owner_id, motor) do update set durum = excluded.durum, bitis = excluded.bitis, not_metni = excluded.not_metni,
+       veren = excluded.veren, guncellendi_at = now(),
+       kaynak = case when excluded.durum = 'aktif' then 'atama' else isletme_motorlari.kaynak end,
+       baslangic = case when isletme_motorlari.durum = 'kapali' and excluded.durum = 'aktif' then now() else isletme_motorlari.baslangic end;
+  perform log_event(p_owner_id, 'motor.ayar', null, jsonb_build_object('motor', p_motor, 'acik', p_acik, 'bitis', p_bitis), 'owner', 'info');
+  return case when p_acik then 'acik' else 'kapali' end;
+end $$;
+
+-- Satın alma: ödeme onaylanınca sunucu (service_role; Stripe bildirimi) açar. Kullanıcı ve yönetici çağıramaz (ödeme kaydı sunucuda).
+create or replace function isletme_motoru_satin_alindi(p_owner_id uuid, p_motor text, p_bitis timestamptz, p_odeme_ref text)
+returns text
+language plpgsql
+security definer
+set search_path = public, pg_catalog
+as $$
+begin
+  if p_motor is null or p_motor not in ('icerik') then raise exception 'motor: tür icerik' using errcode = 'invalid_parameter_value'; end if;
+  if nullif(btrim(coalesce(p_odeme_ref, '')), '') is null then raise exception 'motor: ödeme kaydı gerekir' using errcode = 'invalid_parameter_value'; end if;
+  if not exists (select 1 from owners o where o.id = p_owner_id) then raise exception 'motor: işletme yok' using errcode = 'no_data_found'; end if;
+  insert into isletme_motorlari (owner_id, motor, durum, kaynak, odeme_ref, baslangic, bitis, guncellendi_at)
+  values (p_owner_id, p_motor, 'aktif', 'satin_alma', left(p_odeme_ref, 120), now(), p_bitis, now())
+  on conflict (owner_id, motor) do update set durum = 'aktif', kaynak = 'satin_alma', odeme_ref = excluded.odeme_ref,
+       bitis = excluded.bitis, guncellendi_at = now(),
+       baslangic = case when isletme_motorlari.durum = 'kapali' then now() else isletme_motorlari.baslangic end;
+  perform log_event(p_owner_id, 'motor.satin_alindi', null, jsonb_build_object('motor', p_motor, 'bitis', p_bitis), 'system', 'info');
+  return 'acik';
+end $$;
+
+-- Kullanıcı kendi işletmesinin motorlarını görür (ekranda ek motor satırı; satın almamışsa teklif gösterilebilir).
+create or replace function isletmemin_motorlari()
+returns table (motor text, acik boolean, bitis timestamptz)
+language sql stable
+security definer
+set search_path = public, pg_catalog
+as $$
+  select 'icerik'::text, isletme_motoru_var_mi(current_owner_id(), 'icerik'),
+         (select m.bitis from isletme_motorlari m where m.owner_id = current_owner_id() and m.motor = 'icerik')
+   where auth.uid() is not null and current_owner_id() is not null
 $$;
 
 -- İşletmenin kendi anahtarı (satır yoksa açık).
@@ -384,6 +487,7 @@ begin
       join owners o on o.id = e.owner_id
      where e.engine = 'icerik' and e.status = 'open' and (p_tur is null or e.subject_type = p_tur)
        and coalesce(o.robot_active, true) and o.paused_at is null and icerik_isletme_acik_mi(e.owner_id)
+       and isletme_motoru_var_mi(e.owner_id, 'icerik')
      order by e.created_at, e.id
      limit least(greatest(coalesce(p_azami, 1), 1), 20)
      for update skip locked
@@ -468,7 +572,7 @@ set search_path = public, pg_catalog
 as $$
 begin
   return query select o.id from owners o
-   where coalesce(o.robot_active, true) and o.paused_at is null and icerik_isletme_acik_mi(o.id)
+   where coalesce(o.robot_active, true) and o.paused_at is null and icerik_isletme_acik_mi(o.id) and isletme_motoru_var_mi(o.id, 'icerik')
      and (exists (select 1 from icerik_durum d where d.owner_id = o.id)
        or exists (select 1 from icerik_baglanti b where b.owner_id = o.id)
        or exists (select 1 from engine_runs e where e.owner_id = o.id and e.engine = 'icerik' and e.created_at > now() - interval '30 days'))
@@ -535,6 +639,10 @@ revoke all on function icerik_durum_yaz(text, uuid, jsonb, bigint)      from pub
 revoke all on function icerik_durum_al(uuid)                            from public, anon, authenticated;
 revoke all on function icerik_kiracilar()                               from public, anon, authenticated;
 revoke all on function icerik_yonetici_isletmesi_mi(uuid)               from public, anon, authenticated;
+revoke all on function isletme_motoru_var_mi(uuid, text)                from public, anon, authenticated;
+revoke all on function isletme_motoru_ayarla(uuid, text, boolean, timestamptz, text) from public, anon;
+revoke all on function isletmemin_motorlari()                           from public, anon;
+revoke all on function isletme_motoru_satin_alindi(uuid, text, timestamptz, text) from public, anon, authenticated;
 revoke all on function icerik_nabiz(text, uuid, jsonb)                  from public, anon, authenticated;
 grant execute on function icerik_is_al(text, integer, text)             to service_role;
 grant execute on function icerik_parca_yaz(uuid, integer, jsonb)        to service_role;
@@ -543,6 +651,10 @@ grant execute on function icerik_durum_yaz(text, uuid, jsonb, bigint)   to servi
 grant execute on function icerik_durum_al(uuid)                         to service_role;
 grant execute on function icerik_kiracilar()                            to service_role;
 grant execute on function icerik_yonetici_isletmesi_mi(uuid)            to service_role;
+grant execute on function isletme_motoru_var_mi(uuid, text)             to service_role;
+grant execute on function isletme_motoru_ayarla(uuid, text, boolean, timestamptz, text) to authenticated, service_role;
+grant execute on function isletmemin_motorlari()                        to authenticated;
+grant execute on function isletme_motoru_satin_alindi(uuid, text, timestamptz, text) to service_role;
 grant execute on function icerik_nabiz(text, uuid, jsonb)               to service_role;
 
 -- Bağlantı anahtarları (ekrandaki Bağlantılar formu): Meta sistem kullanıcısı anahtarı ve isteğe bağlı Sayfa anahtarı.

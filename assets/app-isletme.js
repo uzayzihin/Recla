@@ -95,7 +95,7 @@
   window.RC_KABUK_ISLETME = { ciz: ciz, katla: katla };
 })();
 
-/* Sistemler ekranı: kurulu sistem satırları girişli ve kendi işletmesi olan her kullanıcıya görünür (yönetici rolü gerekmez). Kapı rpc/icerik_kullanabilir_mi; yanıt true değilse liste gizli kalır,
+/* Sistemler ekranı: kurulu sistem satırları işletmesinde içerik motoru açık olana görünür (Recla'nın işletmesi her zaman; müşteri işletmesinde ek motor açıldığında; yönetici rolü gerekmez). Kapı rpc/icerik_kullanabilir_mi; yanıt true değilse liste gizli kalır,
    boş durum yazısı yerinde durur. Girişsiz kipte istek yok. */
 (function () {
   'use strict';
