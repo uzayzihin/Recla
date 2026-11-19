@@ -53,8 +53,13 @@ test('doğrulama sonucu kayda son4 ile bağlanır, zamanla değil (denetçi bulg
   // A'nın "çalışmıyor" sonucu T'de yazıldı; B 20 sn sonra kaydedildi: A'nın sonucu B'ye gösterilmez
   const aSonucu = { durum: 'hata', ozet: 'geçersiz', zaman: iso(T), son4: 'aaaa' }
   assert.equal(buKaydin(aSonucu, { son4: 'bbbb', guncellendi_at: iso(T + 20e3) }), false)
-  // aynı anahtar yeniden kaydedildi: işçi yeniden sormaz ama eski sonuç bu anahtarındır, gösterilir
+  // kayıt zamanı taşımayan sonuç: aynı son4 bu anahtarındır
   assert.equal(buKaydin(aSonucu, { son4: 'aaaa', guncellendi_at: iso(T + 3600e3) }), true)
+  // kayıt zamanı taşıyan sonuç: aynı anahtar yeniden kaydedilince eski sonuç değil yeni soru beklenir (yeniden dene)
+  const kayitli = { ...aSonucu, kayit: '2026-11-19T10:00:00.123456+00:00' }
+  assert.equal(buKaydin(kayitli, { son4: 'aaaa', guncellendi_at: '2026-11-19T10:00:00.123456+00:00' }), true)
+  assert.equal(buKaydin(kayitli, { son4: 'aaaa', guncellendi_at: '2026-11-19T10:00:00.123Z' }), true)
+  assert.equal(buKaydin(kayitli, { son4: 'aaaa', guncellendi_at: '2026-11-19T11:00:00.000001+00:00' }), false)
   // son4 taşımayan eski işçi sonucu: zaman kuralı sürer
   assert.equal(buKaydin({ zaman: iso(T) }, { son4: 'x', guncellendi_at: iso(T + 20e3) }), true)
   assert.equal(buKaydin({ zaman: iso(T) }, { son4: 'x', guncellendi_at: iso(T + 60e3) }), false)
@@ -98,4 +103,14 @@ test('3 dakikalık "yanıt vermedi" uyarısı sonraki yenilemede "soruluyor"a d�
   assert.equal(yazilan['ik-youtube-dogrulama'].renk, 'iyi')
   dogrulamaYaz('youtube', { son4: 'dddd', guncellendi_at: kayit.guncellendi_at }, {})
   assert.match(yazilan['ik-youtube-dogrulama'].metin, /soruluyor/)
+})
+
+test('aynı anahtar yeniden kaydedilince (yeniden dene) eski "çalışmıyor" değil "soruluyor" görünür', () => {
+  const { yazilan, dogrulamaYaz } = ekranSonucu()
+  const eski = '2026-11-19T10:00:00.123456+00:00', yeni = new Date().toISOString()
+  const g = { meta: { durum: 'hata', ozet: 'Anahtarın Sayfaları okuma izni yok.', zaman: eski, son4: 'aaaa', kayit: eski } }
+  dogrulamaYaz('meta', { son4: 'aaaa', guncellendi_at: eski }, g)
+  assert.equal(yazilan['ik-meta-dogrulama'].renk, 'kotu')
+  dogrulamaYaz('meta', { son4: 'aaaa', guncellendi_at: yeni }, g)
+  assert.equal(yazilan['ik-meta-dogrulama'].metin, "Meta'ya soruluyor…")
 })

@@ -10,7 +10,7 @@ const muhur = v => crypto.createHash('sha256').update(kanonik(v)).digest('hex')
 
 const AA = '00000000-0000-0000-0000-0000000000aa'
 export function sahteSupabase({ anahtar }) {
-  const s = { isler: [], parcalar: {}, durumlar: {}, durumYazimi: 0, baglantiYazimlari: [], anahtarlar: {}, kiracilar: [AA], anahtarOkumalari: [], nabizlar: [], onaylar: [], depo: {}, kayit: [], acik: true, yetkisiz: 0, yuklemeler: {}, yuklemeZamani: {}, kaldirilan: [] }
+  const s = { isler: [], parcalar: {}, durumlar: {}, durumYazimi: 0, baglantiYazimlari: [], anahtarlar: {}, anahtarZamanlari: {}, kiracilar: [AA], anahtarOkumalari: [], nabizlar: [], onaylar: [], depo: {}, kayit: [], acik: true, yetkisiz: 0, yuklemeler: {}, yuklemeZamani: {}, kaldirilan: [] }
   const is = id => s.isler.find(x => x.id === id)
   const RPC = {
     icerik_acik_mi: () => s.acik,
@@ -75,6 +75,10 @@ export function sahteSupabase({ anahtar }) {
       if (q.method === 'POST' && (m = u.pathname.match(/^\/rest\/v1\/rpc\/([a-z_]+)$/))) {
         if (!RPC[m[1]]) return yanit(404, { message: `rpc yok: ${m[1]}` })
         return yanit(200, RPC[m[1]](govde.length ? JSON.parse(govde) : {}) ?? null)
+      }
+      if (q.method === 'GET' && u.pathname === '/rest/v1/icerik_baglanti') { // kaydın zamanı (aynı anahtar yeniden kaydedilince değişir)
+        const owner = (u.searchParams.get('owner_id') || '').replace(/^eq\./, '')
+        return yanit(200, Object.entries(s.anahtarZamanlari[owner] || {}).map(([tur, guncellendi_at]) => ({ tur, guncellendi_at })))
       }
       if (q.method === 'GET' && u.pathname === '/rest/v1/approvals') {
         const ids = ((u.searchParams.get('id') || '').match(/^in\.\((.*)\)$/) || [, ''])[1].split(',').filter(Boolean)

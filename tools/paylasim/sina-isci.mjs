@@ -39,13 +39,16 @@ const ONCEKI_BAGLANTI = { meta: { durum: 'calisiyor', ozet: 'önceki işçinin s
   youtube: { durum: 'hata', ozet: 'başka anahtarın eski sonucu', zaman: '2026-11-18T10:00:00.000Z', son4: 'zzzz' } }
 sb.s.durumlar[OWNER] = { durum: { ...bulut, onizleme: { eski: { adres: 'x' } }, isci: { ad: 'eski' }, baglanti: ONCEKI_BAGLANTI }, yazim_no: 7 }
 sb.s.anahtarlar[OWNER] = { meta: GIZLI.meta, youtube: GIZLI.yt } // işletmenin ekrandan kaydettiği anahtarlar (ortamdan değil)
+sb.s.anahtarZamanlari[OWNER] = { meta: '2026-11-19T07:00:00.123456+00:00', youtube: '2026-11-19T07:00:01.123456+00:00' } // kaydın zamanı (icerik_baglanti.guncellendi_at)
 
 // sahte resmî YouTube Data API (başsız köprünün anahtarı ve adresi mcp-bassiz.json'dan almasını sınamak için; denetçi #258 r2 B1)
 const YT_KANAL = 'UCabcdefghijklmnopqrstuv'
 const ytIstekler = []
+let ytAriza = false // true iken YouTube geçici arıza verir (503 backendError)
 const ytSunucu = http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x')
   ytIstekler.push({ yol: u.pathname, anahtar: q.headers['x-goog-api-key'] || '' })
+  if (ytAriza) { r.writeHead(503, { 'content-type': 'application/json' }); return r.end(JSON.stringify({ error: { code: 503, message: 'The service is currently unavailable.', errors: [{ reason: 'backendError' }] } })) }
   r.writeHead(q.headers['x-goog-api-key'] === GIZLI.yt ? 200 : 400, { 'content-type': 'application/json' })
   if (q.headers['x-goog-api-key'] !== GIZLI.yt) return r.end(JSON.stringify({ error: { code: 400, errors: [{ reason: 'badRequest' }], details: [{ reason: 'API_KEY_INVALID' }] } }))
   if (u.pathname === '/i18nLanguages') return r.end(JSON.stringify({ items: [{ id: 'tr', snippet: { hl: 'tr', name: 'Türkçe' } }] }))
@@ -63,6 +66,7 @@ const grafSunucu = http.createServer((q, r) => {
   if (grafAriza === 'ag') return q.socket.destroy()
   const yanit = (kod, govde) => { r.writeHead(kod, { 'content-type': 'application/json' }); r.end(JSON.stringify(govde)) }
   if (grafAriza === 'sinir') return yanit(400, { error: { message: 'Application request limit reached', type: 'OAuthException', code: 4 } })
+  if (grafAriza === 'gecici') return yanit(500, { error: { message: 'Service temporarily unavailable', type: 'OAuthException', code: 2, is_transient: true } })
   if (q.method !== 'GET' || u.pathname !== '/v21.0/me/accounts') return yanit(404, { error: { message: 'bilinmeyen uç', code: 803 } })
   if (jeton === GIZLI.meta) return yanit(200, { data: [{ name: 'Recla Sayfa', id: '111', instagram_business_account: { username: 'recla.app', id: '222' } }, { name: 'Yan Sayfa', id: '333' }] })
   if (jeton === GIZLI.meta2) return yanit(200, { data: [] })
@@ -391,6 +395,7 @@ await sina('Bağlantı doğrulaması: anahtar yenilenince her işletmenin anahta
   dogru(a.meta.durum === 'calisiyor' && a.meta.ozet === 'Recla Sayfa → @recla.app · Yan Sayfa → Instagram bağlı değil' && Date.parse(a.meta.zaman), `a meta: ${JSON.stringify(a.meta)}`)
   dogru(a.youtube.durum === 'calisiyor' && /çalışıyor/.test(a.youtube.ozet), `a youtube: ${JSON.stringify(a.youtube)}`)
   dogru(a.meta.son4 === GIZLI.meta.slice(-4) && a.youtube.son4 === GIZLI.yt.slice(-4), `son4 yok ya da yanlış: ${a.meta.son4} · ${a.youtube.son4}`) // ekran sonucu kendi kaydına bununla bağlar
+  dogru(a.meta.kayit === sb.s.anahtarZamanlari[OWNER].meta && a.youtube.kayit === sb.s.anahtarZamanlari[OWNER].youtube, `kayıt zamanı yok: ${a.meta.kayit} · ${a.youtube.kayit}`)
   // yeniden başlayan işçi buluttaki önceki sonucu boşla ezmedi: a'nın her yazımında meta var; başka anahtarın youtube sonucu taşınmadı
   const aYazim = sb.s.baglantiYazimlari.filter(x => x.owner === OWNER)
   dogru(aYazim.length && aYazim.every(x => x.baglanti && x.baglanti.meta && x.baglanti.meta.son4 === GIZLI.meta.slice(-4)), `önceki bağlantı ezildi: ${JSON.stringify(aYazim[0])}`)
@@ -404,10 +409,24 @@ await sina('Bağlantı doğrulaması: anahtar yenilenince her işletmenin anahta
   // a anahtarını yeniler: yeniden sorulur (Sayfasız anahtar), b değişmez
   const aZaman = a.meta.zaman, bZaman = b.zaman, nOnce = grafIstekler.length
   sb.s.anahtarlar[OWNER].meta = GIZLI.meta2
+  sb.s.anahtarZamanlari[OWNER].meta = '2026-11-19T08:00:00.000000+00:00'
   const a2 = await bekle(() => { const x = bag(OWNER).meta; return x && x.zaman !== aZaman && x }, 15000, 'a yenilenen anahtar')
   dogru(a2.durum === 'calisiyor' && /bağlı bir Facebook Sayfası görünmüyor/.test(a2.ozet), `a2: ${JSON.stringify(a2)}`)
   dogru(a2.son4 === GIZLI.meta2.slice(-4) && a2.son4 !== a.meta.son4, `a2 son4: ${a2.son4}`)
   dogru(grafIstekler.slice(nOnce).every(x => x.jeton === GIZLI.meta2) && bag(OWNER_B).meta.zaman === bZaman, 'yenileme başka işletmeyi sordu')
+  // aynı anahtar yeniden kaydedilir ("yeniden dene"): kaydın zamanı değişir, işçi yeniden sorar; sonuç yeni kayda bağlanır
+  const nAyni = grafIstekler.length
+  sb.s.anahtarZamanlari[OWNER].meta = '2026-11-19T08:30:00.000000+00:00'
+  const a3 = await bekle(() => { const x = bag(OWNER).meta; return x && x.kayit === '2026-11-19T08:30:00.000000+00:00' && x }, 15000, 'aynı anahtar yeniden kaydı')
+  dogru(a3.son4 === a2.son4 && grafIstekler.slice(nAyni).some(x => x.jeton === GIZLI.meta2), `aynı anahtar yeniden sorulmadı: ${JSON.stringify(a3)}`)
+  // YouTube geçici arızası (503 backendError): 'hata' değil 'sorulamadi'; arıza geçince yeniden sorulur
+  ytAriza = true
+  sb.s.anahtarZamanlari[OWNER].youtube = '2026-11-19T08:31:00.000000+00:00'
+  const y1 = await bekle(() => { const x = bag(OWNER).youtube; return x && x.kayit === '2026-11-19T08:31:00.000000+00:00' && x }, 15000, 'youtube geçici arıza')
+  ytAriza = false
+  dogru(y1.durum === 'sorulamadi' && /geçici/.test(y1.ozet), `youtube geçici arıza: ${JSON.stringify(y1)}`)
+  const y2 = await bekle(() => { const x = bag(OWNER).youtube; return x && x.durum === 'calisiyor' && x }, 15000, 'youtube arıza sonrası')
+  dogru(y2.kayit === y1.kayit, `youtube y2: ${JSON.stringify(y2)}`)
   // ağ kesik: işçi durmaz, 'ulaşılamadı' yazar, sonra yeniden sorar
   grafAriza = 'ag'
   sb.s.anahtarlar[OWNER_B].meta = GIZLI.metaB2
@@ -419,11 +438,15 @@ await sina('Bağlantı doğrulaması: anahtar yenilenince her işletmenin anahta
   grafAriza = 'sinir'
   const bs = await bekle(() => { const x = bag(OWNER_B).meta; return x && /çok fazla istek/.test(x.ozet) && x }, 15000, 'b istek sınırı')
   dogru(bs.durum === 'sorulamadi', `b sınır: ${JSON.stringify(bs)}`)
+  // Meta geçici arızası (500, kod 2, is_transient): yine 'sorulamadi'
+  grafAriza = 'gecici'
+  const bg = await bekle(() => { const x = bag(OWNER_B).meta; return x && /geçici bir arıza/.test(x.ozet) && x }, 15000, 'b geçici arıza')
+  dogru(bg.durum === 'sorulamadi', `b geçici: ${JSON.stringify(bg)}`)
   grafAriza = null
   const b3 = await bekle(() => { const x = bag(OWNER_B).meta; return x && /geçersiz sayıyor/.test(x.ozet) && x }, 15000, 'b yeniden soru')
   dogru(!b3.ozet.includes(GIZLI.metaB2) && grafIstekler.some(x => x.jeton === GIZLI.metaB2), `b3: ${JSON.stringify(b3)}`)
   dogru(/"olay":"baglanti-dogrulandi"/.test(gunluk), 'günlükte doğrulama yok')
-  return 'a: Recla Sayfa → @recla.app · YouTube çalışıyor · önceki sonuç ezilmedi · b: Meta reddetti (maskeli) · yenileme yalnız a · ağ kesikken ve istek sınırında sorulamadı, işçi sürdü, sonra yeniden sordu'
+  return 'a: Recla Sayfa → @recla.app · YouTube çalışıyor · önceki sonuç ezilmedi · b: Meta reddetti (maskeli) · yenileme yalnız a · aynı anahtar yeniden kaydı yeniden soruldu · ağ kesikken, istek sınırında ve Meta/YouTube geçici arızasında sorulamadı, işçi sürdü, sonra yeniden sordu'
 })
 
 await sina('Sır: Supabase anahtarı, Claude, Meta ve YouTube anahtarı işçi günlüğünde, veri klasöründe ve buluta giden parça/çıktılarda açık görünmez; yetkisiz istek yok', async () => {

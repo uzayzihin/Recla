@@ -905,15 +905,19 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
   }
   var SORULAN = { meta: 'Meta\'ya', youtube: 'YouTube\'a' };
   var DOGRULAMA_PAYI = 30e3; /* son4 taşımayan eski işçi sonuçları için: işçinin saati ile veritabanı saati arasındaki küçük fark */
+  function anZaman(z) { return Date.parse(String(z || '').replace(/(\.\d{3})\d+/, '$1')); }
+  /* Sonuç kayda önce kaydın zamanıyla bağlanır: aynı anahtar yeniden kaydedilince eski sonuç değil yeni soru beklenir. Zamanı taşımayan sonuçta son4. */
   function buKaydin(g, kayit) {
     if (!g || !kayit) return false;
+    if (g.kayit && kayit.guncellendi_at) return anZaman(g.kayit) === anZaman(kayit.guncellendi_at);
     if (g.son4) return g.son4 === kayit.son4;
     return Date.parse(g.zaman || '') >= Date.parse(kayit.guncellendi_at || '') - DOGRULAMA_PAYI;
   }
   /* Sunucu programı 3 dakikada cevap vermediyse bu uyarı, aynı kayıt için sonraki yenilemelerde de kalır ("soruluyor…"ya dönmez). */
   var YANITSIZ = {};
+  function kayitKimligi(kayit) { return kayit ? kayit.son4 + '|' + anZaman(kayit.guncellendi_at) : ''; }
   function yanitsizYaz(tur, kayit) {
-    YANITSIZ[tur] = kayit && kayit.son4;
+    YANITSIZ[tur] = kayitKimligi(kayit);
     sonucYaz('ik-' + tur + '-dogrulama', SORULAN[tur] + ' sorulamadı: sunucu programı yanıt vermedi. Biraz sonra sayfayı yenile.', 'uyari');
   }
   function dogrulamaYaz(tur, kayit, baglanti) {
@@ -924,7 +928,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
       delete YANITSIZ[tur];
       if (g.durum === 'sorulamadi') sonucYaz(id, 'Henüz sorulamadı, birkaç dakika sonra yeniden denenecek.', 'uyari');
       else sonucYaz(id, (g.durum === 'calisiyor' ? 'Çalışıyor: ' : 'Çalışmıyor: ') + String(g.ozet || '').slice(0, 300) + ' (' + zaman(g.zaman) + ')', g.durum === 'calisiyor' ? 'iyi' : 'kotu');
-    } else if (YANITSIZ[tur] && YANITSIZ[tur] === kayit.son4) yanitsizYaz(tur, kayit);
+    } else if (YANITSIZ[tur] && YANITSIZ[tur] === kayitKimligi(kayit)) yanitsizYaz(tur, kayit);
     else if (Date.now() - kayitZamani < 10 * 60e3) sonucYaz(id, SORULAN[tur] + ' soruluyor…', '');
     else sonucYaz(id, 'Henüz denenmedi; sunucu programı çalışınca ' + SORULAN[tur] + ' sorulur.', 'uyari');
   }
