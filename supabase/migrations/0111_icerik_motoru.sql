@@ -322,6 +322,11 @@ begin
   insert into platform_flags (key, value, reason, updated_by, updated_at)
   values ('icerik_enabled', to_jsonb(not p_dur), left(nullif(btrim(coalesce(p_neden, '')), ''), 300), auth.uid(), now())
   on conflict (key) do update set value = excluded.value, reason = excluded.reason, updated_by = excluded.updated_by, updated_at = now();
+  -- Açılırken: durdurma süresince 30 dk'dan uzun bekleyen iş düşer (işçi DUR'dayken iş almadığı için süpürme koşmaz · r6 Ö1).
+  if not p_dur then
+    update engine_runs set status = 'failed', bitti_at = now(), reason = 'zaman aşımı: platform durdurulmuşken bekledi'
+     where engine = 'icerik' and status = 'open' and created_at < now() - interval '30 minutes';
+  end if;
   perform log_event(current_owner_id(), 'icerik.platform_dur', null, jsonb_build_object('dur', p_dur, 'neden', p_neden), 'owner',
                     case when p_dur then 'warn' else 'info' end);
   return not p_dur;
@@ -497,7 +502,8 @@ begin
    where e.engine = 'icerik' and e.status = 'open'
      and (e.created_at < now() - interval '6 hours'
           or (e.created_at < now() - interval '30 minutes'
-              and (not icerik_acik_mi() or not icerik_isletme_acik_mi(e.owner_id) or not isletme_motoru_var_mi(e.owner_id, 'icerik'))));
+              and (not icerik_acik_mi() or not icerik_isletme_acik_mi(e.owner_id) or not isletme_motoru_var_mi(e.owner_id, 'icerik')
+                   or exists (select 1 from owners o where o.id = e.owner_id and (not coalesce(o.robot_active, true) or o.paused_at is not null)))));
   if not icerik_acik_mi() then return; end if; -- DUR
   return query
   with secilen as (

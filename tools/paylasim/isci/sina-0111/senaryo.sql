@@ -223,7 +223,11 @@ begin
   if icerik_acik_mi() then raise exception 'T23b platform kapanmadı'; end if;
   set role service_role; select count(*) into v_n from icerik_is_al('isci-1', 5); reset role;
   if v_n <> 0 then raise exception 'T23c platform kapalıyken iş alındı'; end if;
+  set role authenticated; v_r2 := null; reset role;
+  insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status, input, created_at)
+    values ('00000000-0000-0000-0000-0000000000aa', 'icerik', 'icerik.eylem.paylas', 'icerik_eylem', gen_random_uuid(), 'open', '{}', now() - interval '45 minutes') returning id into v_r2;
   set role authenticated; perform icerik_platform_dur(false); reset role;
+  if (select status from engine_runs where id = v_r2) <> 'failed' then raise exception 'T23e platform açılınca durdurmada bekleyen iş düşmedi'; end if;
   perform set_config('test.yonetici', 'f', false);
   set role anon;
   begin perform icerik_platform_dur(true); raise exception 'T23d anon platformu durdurdu'; exception when insufficient_privilege then null; end;
