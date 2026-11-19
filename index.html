@@ -188,6 +188,13 @@ body.lp-menu-acik{overflow:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* deneme: tuş köşesi iPhone kasası gibi (sürekli eğri; desteklemeyen tarayıcıda 14 px yuvarlak) */
 .lp-cta{border-radius:14px}
+.lp-tani{display:flex;flex-direction:column;gap:6px;max-width:420px}
+.lp-tani-et{font-size:13px;color:var(--soluk)}
+.lp-tani-sat{display:flex;gap:8px}
+.lp-tani input{flex:1;min-width:0;min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--cizgi);background:rgba(10,14,24,.82);color:var(--yazi);font:16px var(--font);outline:none}
+.lp-tani input:focus{border-color:var(--mavi)}
+.lp-tani-alt{font-size:12px;color:var(--soluk);text-decoration:none;min-height:24px;display:inline-flex;align-items:center}
+@supports (corner-shape:squircle){.lp-tani input{border-radius:22px;corner-shape:squircle}}
 @supports (corner-shape:squircle){.lp-cta{border-radius:22px;corner-shape:squircle}}
 </style>
 </head>
@@ -213,7 +220,7 @@ body.lp-menu-acik{overflow:hidden}
     </div>
     <div class="sb-alt-blok">
       <div>
-        <div class="sb-tekrar-s"><div class="sb-tekrar lp-yerler">Süre · on beş dakika</div><a class="lp-cta" href="/teshis" data-olay-yer="hero">Ücretsiz teşhisi başlat</a></div>
+        <form class="lp-tani" action="/tani" method="get" role="search" aria-label="İşletmeni tanıyalım"><label class="lp-tani-et" for="lp-tani-site">Web siten · Recla gerisini bulur</label><div class="lp-tani-sat"><input id="lp-tani-site" name="site" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="ornek.com" required><button class="lp-cta" type="submit" data-olay-yer="hero">Tanı</button></div><a class="lp-tani-alt" href="/teshis">ya da ücretsiz teşhis görüşmesi · on beş dakika</a></form>
         <div class="lp-tut"><div id="sb-tekrar-y"></div><button type="button" id="sb-tekrar-d" hidden></button></div>
         <div class="sb-cubuk"><div id="sb-tekrar-c"></div></div>
       </div>

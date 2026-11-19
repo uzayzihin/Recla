@@ -1,0 +1,195 @@
+// Tanıma motoru birim sınamaları (recla-bilinc#552). Ağ yok: öğrenme kaydı kapalı koşulur.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+process.env.TANI_OGRENME = '0';
+const require = createRequire(import.meta.url);
+const tani = require('../api/tani.js');
+const { platformBul, sayfaOku, robotsIzin, adimLinkler, adimStrateji, ozelIp, kural, OGREN } = tani._ic;
+const BILGI = require('../api/_tani-bilgi.json');
+
+test('platform tanıma: hesap adresleri tanınır, paylaşım/gönderi adresleri hesap sayılmaz', () => {
+  assert.equal(platformBul('https://www.instagram.com/recla.app/').tutamac, 'recla.app');
+  assert.equal(platformBul('https://instagram.com/p/ABC123/'), null);
+  assert.equal(platformBul('https://www.facebook.com/sharer/sharer.php?u=x'), null);
+  assert.equal(platformBul('https://twitter.com/intent/tweet?text=x'), null);
+  assert.equal(platformBul('https://x.com/ReclaStrategic').platform, 'x');
+  assert.equal(platformBul('https://www.youtube.com/@recla').tutamac, '@recla');
+  assert.equal(platformBul('https://www.youtube.com/watch?v=abc'), null);
+  assert.equal(platformBul('https://www.linkedin.com/company/pcssoft/').tutamac, 'company/pcssoft');
+  assert.equal(platformBul('https://www.tiktok.com/@isletme').platform, 'tiktok');
+  assert.equal(platformBul('https://wa.me/905352072606').platform, 'whatsapp');
+  assert.equal(platformBul('https://ornek.com/iletisim'), null);
+  assert.equal(platformBul('javascript:alert(1)'), null);
+});
+
+test('ağ güvenliği: özel ve yerel adresler reddedilir', () => {
+  for (const ip of ['127.0.0.1', '10.0.0.5', '192.168.1.1', '172.16.0.1', '169.254.169.254', '100.64.0.1', '::1', 'fd00::1', '::ffff:127.0.0.1', '0.0.0.0']) assert.equal(ozelIp(ip), true, ip);
+  for (const ip of ['8.8.8.8', '76.76.21.21', '2606:4700::1111']) assert.equal(ozelIp(ip), false, ip);
+});
+
+test('robots.txt: en uzun eşleşen kural geçer', () => {
+  const r = 'User-agent: *\nDisallow: /gizli\nAllow: /gizli/acik\n';
+  assert.equal(robotsIzin(r, '/'), true);
+  assert.equal(robotsIzin(r, '/gizli/x'), false);
+  assert.equal(robotsIzin(r, '/gizli/acik/y'), true);
+  assert.equal(robotsIzin('User-agent: *\nDisallow: /\n', '/'), false);
+  assert.equal(robotsIzin('', '/'), true);
+});
+
+test('sayfa okuma: sameAs, bağlantı, izleme izi ve kimlik çıkar', () => {
+  const html = `<html><head><title>Dönerci Ali | Döner</title><meta name="description" content="Kadıköy&#x27;de döner">
+  <script type="application/ld+json">{"@type":"Restaurant","name":"Dönerci Ali","sameAs":["https://instagram.com/donerciali"]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X"></script></head>
+  <body><h1>Döner</h1><a href="https://wa.me/905551112233">Yaz</a><a href="tel:+90 555 111 22 33">Ara</a><form action="/x"></form><p>randevu almak için</p></body></html>`;
+  const o = sayfaOku(html, 'https://ornek.com/');
+  assert.deepEqual(o.sameAs, ['https://instagram.com/donerciali']);
+  assert.equal(o.jsonldAd, 'Dönerci Ali');
+  assert.equal(o.aciklama, "Kadıköy'de döner");
+  assert.equal(o.izler.analitik, true);
+  assert.equal(o.izler.whatsapp, true);
+  assert.equal(o.izler.form, true);
+  assert.equal(o.izler.randevu, false, 'düz yazıdaki "randevu" sözü randevu sistemi sayılmaz');
+  assert.deepEqual(o.tel, ['+905551112233']);
+});
+
+test('linkler: sitede bağlantısı olmayan hesap için ölçülmüş neden ve yapılacak iş döner', () => {
+  const tarama = { kok: 'https://ornek.com', sayfalar: [{}, {}], baglantiHaritasi: ['https://x.com/baskasi'], sameAsTum: [], nedenler: [] };
+  const g = []; const r = adimLinkler(['@isletmem', 'https://ornek.org/sayfa'], tarama, (...a) => g.push(a));
+  assert.equal(r.hesaplar[0].platform, 'instagram');
+  assert.equal(r.hesaplar[0].sitede, false);
+  assert.match(r.hesaplar[0].nedenler.join(' '), /okunan 2 sayfada bu hesaba giden bağlantı yok/);
+  assert.match(r.hesaplar[0].nedenler.join(' '), /sameAs/);
+  assert.equal(r.hesaplar[0].bulunmaliydi.length, 3);
+  assert.ok(r.hesaplar[0].kaynak.length >= 1);
+  assert.equal(r.hesaplar[1].gecerli, false);
+});
+
+test('strateji: her adım ve her pazarlama seçeneği en az bir doğrulanmış katalog kuralına bağlı', async () => {
+  const tarama = { kok: 'https://ornek.com', kimlik: { ad: 'Ornek', alan: 'ornek.com', aciklama: '', h1: [], baslik: 'Ornek', tel: [], eposta: [] }, iz: { analitik: false, metaPiksel: false, form: false, randevu: false, whatsapp: false }, sayfalar: [{}] };
+  const g = []; const r = await adimStrateji(tarama, [], (...a) => g.push(a));
+  assert.equal(r.ilk, 'talep', 'iletişim kanalı yoksa ilk düzeltme talep yakalamadır');
+  const kimlikler = new Set(BILGI.kurallar.map(k => k.id));
+  for (const s of r.strateji) { assert.ok(s.kaynak.length >= 1, s.baslik); s.kaynak.forEach(k => assert.ok(kimlikler.has(k.id))); }
+  for (const s of r.secenekler) assert.ok(s.kaynak.length >= 1, s.baslik);
+  assert.ok(r.secenekler.some(s => s.k === 'recla-otomatik' && s.ana));
+  assert.equal(r.videolar.length, 3);
+  assert.equal(r.ogrenme.acik, false, 'kayıt kapalıyken açık denmez');
+  assert.ok(r.ogrenme.neden);
+  assert.ok(g.some(x => x[0] === 'ogrenme'));
+});
+
+test('katalog: strateji ve linklerde anılan kural kimlikleri bilgi dosyasında var', () => {
+  for (const id of ['T0007', 'T0015', 'T0019', 'T0030', 'T0052', 'T0133', 'T0153', 'T0159', 'T0166', 'T0194', 'T0254', 'T0356', 'T0452', 'T0724', 'T0857', 'T0915']) assert.ok(kural(id), id);
+});
+
+test('istatistik: Wilson aralığı, Beta ortalaması, en iyi olma olasılığı', () => {
+  const [a, b] = OGREN.wilson(8, 10);
+  assert.ok(a > 0.5 && a < 0.8 && b > 0.9 && b <= 1);
+  assert.deepEqual(OGREN.wilson(0, 0), [0, 1]);
+  const k = OGREN.kolIstatistik({ iyi: { gosterim: 50, uygulama: 40, basari: 30 }, kotu: { gosterim: 50, uygulama: 40, basari: 8 } });
+  assert.equal(k[0].kol, 'iyi');
+  assert.ok(k[0].en_iyi_olasiligi > 0.99);
+  assert.equal(k[0].ortalama, 31 / 42);
+  assert.equal(k[0].uygulama_orani, 0.8);
+});
+
+test('strateji sınaması: Thompson iyi kolu çoğunlukla seçer ama keşfi kesmez', () => {
+  const sayim = { soru_cevap: { uygulama: 60, basari: 10 }, once_sonra: { uygulama: 60, basari: 45 }, sahip_konusur: { uygulama: 0, basari: 0 } };
+  const say = { soru_cevap: 0, once_sonra: 0, sahip_konusur: 0 };
+  for (let i = 0; i < 2000; i++) say[OGREN.thompsonSec('video_kalibi', sayim)]++;
+  assert.ok(say.once_sonra > 1000, JSON.stringify(say));
+  assert.ok(say.sahip_konusur > 20, 'hiç denenmemiş kol yine denenir: ' + JSON.stringify(say));
+  assert.ok(say.soru_cevap < 50);
+});
+
+test('bilgi adayı: kaynak doğrulanmadan ve yeterli deney olmadan kurala yükselmez', () => {
+  const taban = { uygulama: 100, basari: 30 };
+  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: false, uygulama: 100, basari: 90 }, taban).hukum, 'aday');
+  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, uygulama: 5, basari: 5 }, taban).hukum, 'deneyde');
+  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, uygulama: 60, basari: 40 }, taban).hukum, 'kural');
+  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, uygulama: 60, basari: 3 }, taban).hukum, 'reddedildi');
+});
+
+test('uç: yöntem, içerik türü ve bilinmeyen adım reddedilir', async () => {
+  const cagir = (req) => new Promise(r => { const res = { setHeader() {}, status(c) { this.c = c; return this; }, json(o) { r({ c: this.c, o }); } }; tani(Object.assign({ headers: { 'content-type': 'application/json' }, socket: {} }, req), res); });
+  assert.equal((await cagir({ method: 'GET' })).c, 405);
+  assert.equal((await cagir({ method: 'POST', headers: { 'content-type': 'text/plain' } })).c, 415);
+  assert.equal((await cagir({ method: 'POST', body: { adim: 'yok' } })).c, 400);
+  assert.equal((await cagir({ method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://kotu.example' }, body: { adim: 'oku' } })).c, 403);
+  assert.equal((await cagir({ method: 'POST', body: { adim: 'sonuc', kosu_id: 'x', karar: 'video_kalibi', uygulandi: true } })).c, 400);
+  assert.equal((await cagir({ method: 'POST', body: { adim: 'oku', site: 'http://127.0.0.1/' } })).o.tarama.erisim, false, 'yerel adres okunmaz');
+});
+
+// ---- denetim tur 1 bulgularının sınamaları (Sonnet denetçisi, 19 Kas)
+test('D1: IPv4-eşlenmiş IPv6 onaltılı biçim, NAT64, fec0 ve ayrılmış IPv4 blokları yasak', () => {
+  for (const ip of ['::ffff:7f00:1', '::ffff:a00:1', '64:ff9b::7f00:1', 'fec0::1', '198.18.0.1', '192.0.0.8', '::127.0.0.1']) assert.equal(ozelIp(ip), true, ip);
+  assert.equal(ozelIp('8.8.8.8'), false);
+});
+
+test('D3: kimliksiz tarama (Instagram girdisi, robots engeli) stratejiyi çökertmez', async () => {
+  for (const t of [undefined, {}, { kok: null, sayfalar: [], adaylar: [] }, { kimlik: { ad: 5, h1: 'x' } }]) {
+    const r = await adimStrateji(t, [{ adres: 'https://www.instagram.com/isletme' }], () => {});
+    assert.equal(r.strateji.length >= 3, true);
+  }
+});
+
+test('D4: kapanmayan etiket yığını sayfa okumayı ikinci derecede yavaşlatmaz', () => {
+  const kotu = '<a href="x">'.repeat(60000) + '<script>'.repeat(20000) + '<h1>'.repeat(20000);
+  const bas = Date.now();
+  sayfaOku(kotu, 'https://ornek.com/');
+  assert.ok(Date.now() - bas < 800, 'süre ' + (Date.now() - bas) + ' ms');
+});
+
+test('D5: robots.txt joker, $ sonu, ardışık user-agent grubu, eşit uzunlukta Allow', () => {
+  assert.equal(robotsIzin('User-agent: *\nDisallow: /*.pdf$\n', '/a/b.pdf'), false);
+  assert.equal(robotsIzin('User-agent: *\nDisallow: /*.pdf$\n', '/a/b.pdfx'), true);
+  assert.equal(robotsIzin('User-agent: *\nUser-agent: Googlebot\nDisallow: /\n', '/'), false);
+  assert.equal(robotsIzin('User-agent: *\nDisallow: /a\nAllow: /a\n', '/a'), true);
+  assert.equal(robotsIzin('User-agent: ReclaTaniBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n', '/'), false);
+  assert.equal(robotsIzin(null, '/'), false, 'robots 5xx: okunmaz');
+});
+
+test('D6: hesap eşleşmesi platform ve tutamakla tam yapılır (alt dize yanlış pozitifi yok)', () => {
+  const tarama = { kok: 'https://ornek.com', sayfalar: [{}], baglantiHaritasi: ['https://youtube.com/about', 'https://www.facebook.com/ab'], sameAsTum: [], nedenler: [] };
+  const r = adimLinkler(['instagram.com/ab', 'facebook.com/ab'], tarama, () => {});
+  assert.equal(r.hesaplar[0].sitede, false, 'youtube.com/about Instagram ab sayılmaz');
+  assert.equal(r.hesaplar[1].sitede, true);
+});
+
+test('D10: sahte google alan adı harita sayılmaz; LinkedIn alt sayfası aynı hesaptır', () => {
+  assert.equal(platformBul('https://google.attacker.com/maps/x'), null);
+  assert.equal(platformBul('https://www.google.com/maps/place/x').platform, 'harita');
+  assert.equal(platformBul('https://www.linkedin.com/company/pcssoft/about/').adres, platformBul('https://www.linkedin.com/company/pcssoft').adres);
+  assert.equal(platformBul('https://www.facebook.com/marketplace'), null);
+  assert.equal(platformBul('https://x.com/explore'), null);
+});
+
+test('D12: her video önerisi kaynaklı; kaynaksız açılış kolu yok', async () => {
+  const r = await adimStrateji({ kimlik: { ad: 'A', alan: 'a.com' } }, [], () => {});
+  for (const v of r.videolar) assert.ok(v.kaynak.length >= 1, v.ad);
+  assert.ok(!OGREN.KARARLAR.hook_bicimi.kollar.includes('itiraf'));
+  assert.ok(r.motorlarKaynak.includes('#494'));
+});
+
+test('D2: imza SQL ile aynı biçimde (HMAC-SHA256, metin|zaman, hex)', async () => {
+  const { createHmac } = await import('node:crypto');
+  process.env.TANI_IMZA_ANAHTARI = 'k'.repeat(40);
+  const o = require('../api/_tani-ogren.js');
+  const i = o.imzala('kosu|a.com|trafik');
+  assert.equal(i.p_imza, createHmac('sha256', 'k'.repeat(40)).update('kosu|a.com|trafik|' + i.p_zaman).digest('hex'));
+});
+
+test('Türkçe büyük İ harfi bağlantı ve yapısal veri okumasını kaydırmaz', () => {
+  const html = '<title>İSTANBUL İŞLETME</title><p>İİİİİİİİİİ</p><a href="https://instagram.com/isletme">İnstagram</a><script type="application/ld+json">{"@type":"Organization","name":"İş","sameAs":["https://x.com/isletme"]}</script><a href="/iletisim">İletişim</a>';
+  const o = sayfaOku(html, 'https://ornek.com/');
+  assert.equal(o.baglantilar.length, 2);
+  assert.deepEqual(o.sameAs, ['https://x.com/isletme']);
+  assert.equal(o.baslik, 'İSTANBUL İŞLETME');
+});
+
+test('herkese açık yanıtta kurs ya da ders dosyası adı yok (#24)', async () => {
+  const r = await adimStrateji({ kimlik: { ad: 'A', alan: 'a.com' } }, [], () => {});
+  const metin = JSON.stringify(r);
+  for (const yasak of ['Live-Captions', 'ai-automation', 'strategic-marketing', 'business-mastery', 'ALTYAZI', '"kampus"', '"yol"', '"dosya"']) assert.ok(!metin.includes(yasak), yasak);
+});
