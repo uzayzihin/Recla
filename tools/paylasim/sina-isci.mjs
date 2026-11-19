@@ -15,7 +15,8 @@ const VERI_KOK = path.join(KOSU, 'veri')
 const OWNER = '00000000-0000-0000-0000-0000000000aa'
 const VERI = path.join(VERI_KOK, OWNER) // işletmenin kendi veri klasörü (çok kiracı)
 fs.mkdirSync(VERI, { recursive: true })
-const GIZLI = { sb: 'sb-gizli-anahtar-sinama-1234', claude: 'claude-gizli-jeton-sinama-5678', meta: 'meta-gizli-jeton-sinama-9012', yt: 'AIza-yt-gizli-anahtar-sinama-3456789012', ortam: 'ortam-meta-jetonu-hicbir-isletmeye-gecmez-77', metaB: 'meta-b-isletmesi-gizli-jeton-4455' }
+const GIZLI = { sb: 'sb-gizli-anahtar-sinama-1234', claude: 'claude-gizli-jeton-sinama-5678', meta: 'meta-gizli-jeton-sinama-9012', yt: 'AIza-yt-gizli-anahtar-sinama-3456789012', ortam: 'ortam-meta-jetonu-hicbir-isletmeye-gecmez-77', metaB: 'meta-b-isletmesi-gizli-jeton-4455',
+  meta2: 'meta-yenilenen-gizli-jeton-sinama-6677', metaB2: 'meta-b-yenilenen-gizli-jeton-8899' }
 const OWNER_B = '00000000-0000-0000-0000-0000000000bb'
 const sonuclar = []
 async function sina(ad, fn) {
@@ -44,9 +45,26 @@ const ytSunucu = http.createServer((q, r) => {
   ytIstekler.push({ yol: u.pathname, anahtar: q.headers['x-goog-api-key'] || '' })
   r.writeHead(q.headers['x-goog-api-key'] === GIZLI.yt ? 200 : 400, { 'content-type': 'application/json' })
   if (q.headers['x-goog-api-key'] !== GIZLI.yt) return r.end(JSON.stringify({ error: { code: 400, errors: [{ reason: 'badRequest' }], details: [{ reason: 'API_KEY_INVALID' }] } }))
+  if (u.pathname === '/i18nLanguages') return r.end(JSON.stringify({ items: [{ id: 'tr', snippet: { hl: 'tr', name: 'Türkçe' } }] }))
   r.end(JSON.stringify(u.pathname === '/channels' ? { items: [{ id: YT_KANAL, contentDetails: { relatedPlaylists: { uploads: 'UU' + YT_KANAL.slice(2) } } }] } : { items: [] }))
 })
 await new Promise(c => ytSunucu.listen(0, '127.0.0.1', c))
+// sahte resmî Graph API (bağlantı doğrulaması: GET /v21.0/me/accounts, anahtar başlıkta). Bilinmeyen anahtarda Meta gibi 190 döner ve
+// anahtarı iletide yankılar (maske sınaması). grafAriza 'ag' iken bağlantı yanıtsız kesilir.
+const grafIstekler = []
+let grafAriza = null
+const grafSunucu = http.createServer((q, r) => {
+  const u = new URL(q.url, 'http://x')
+  const jeton = String(q.headers.authorization || '').replace(/^Bearer\s+/, '')
+  grafIstekler.push({ yol: u.pathname, sorgu: u.search, jeton, yontem: q.method })
+  if (grafAriza === 'ag') return q.socket.destroy()
+  const yanit = (kod, govde) => { r.writeHead(kod, { 'content-type': 'application/json' }); r.end(JSON.stringify(govde)) }
+  if (q.method !== 'GET' || u.pathname !== '/v21.0/me/accounts') return yanit(404, { error: { message: 'bilinmeyen uç', code: 803 } })
+  if (jeton === GIZLI.meta) return yanit(200, { data: [{ name: 'Recla Sayfa', id: '111', instagram_business_account: { username: 'recla.app', id: '222' } }, { name: 'Yan Sayfa', id: '333' }] })
+  if (jeton === GIZLI.meta2) return yanit(200, { data: [] })
+  yanit(400, { error: { message: `Invalid OAuth access token - Cannot parse access token ${jeton}`, type: 'OAuthException', code: 190 } })
+})
+await new Promise(c => grafSunucu.listen(0, '127.0.0.1', c))
 const KAYIT = path.join(KOSU, 'claude.jsonl')
 const SARGI = path.join(KOSU, 'claude')
 fs.writeFileSync(SARGI, `#!/bin/sh\nexec '${process.execPath}' '${path.join(KOK, 'sahte-claude.mjs')}' "$@"\n`, { mode: 0o755 })
@@ -61,6 +79,7 @@ const env = {
   PAYLASIM_VERI: VERI_KOK, PAYLASIM_TOKEN: GIZLI.ortam, HIGGSFIELD_KIP: 'sahte', YOUTUBE_API_TABAN: `http://127.0.0.1:${ytSunucu.address().port}`,
   ICERIK_ARALIK_MS: '100', ICERIK_TAKVIM_MS: '1000', ICERIK_ONAY_MS: '300', ICERIK_NABIZ_MS: '1500', ICERIK_SOHBET_SINIRI_MS: '3000', ICERIK_IMZA_SN: '3600',
   ICERIK_SUPUR_MS: '1500', ICERIK_SUPUR_ESIK_MS: '60000', ICERIK_SUPUR_KOVA_ESIK_MS: '60000',
+  META_TABAN: `http://127.0.0.1:${grafSunucu.address().port}`, ICERIK_ANAHTAR_MS: '500', ICERIK_DOGRULAMA_YENIDEN_MS: '1000',
 }
 if (process.env.FFMPEG) env.FFMPEG = process.env.FFMPEG
 const isci = spawn(process.execPath, [path.join(KOK, 'isci.mjs')], { env, stdio: ['ignore', 'pipe', 'pipe'] })
@@ -362,6 +381,36 @@ await sina('Harcama dökümü: işletmenin Higgsfield defteri özetlenip anlık 
   return `bugün 208 gerçek + 128 deneme · hafta 240 · pay 336/240 · eşleşmiş ve gönderilmemiş sayılmadı · istem ve yol yok`
 })
 
+await sina('Bağlantı doğrulaması: anahtar yenilenince her işletmenin anahtarı kendi başına Meta ve YouTube\'da salt okumayla sınanır; sonuç anlık görüntüde; anahtar adreste ve sonuçta yok; ağ hatası işçiyi durdurmaz', async () => {
+  const bag = o => (sb.s.durumlar[o] && sb.s.durumlar[o].durum.baglanti) || {}
+  const a = await bekle(() => { const x = bag(OWNER); return x.meta && x.youtube && x }, 15000, 'a bağlantısı')
+  dogru(a.meta.durum === 'calisiyor' && a.meta.ozet === 'Recla Sayfa → @recla.app · Yan Sayfa → Instagram bağlı değil' && Date.parse(a.meta.zaman), `a meta: ${JSON.stringify(a.meta)}`)
+  dogru(a.youtube.durum === 'calisiyor' && /çalışıyor/.test(a.youtube.ozet), `a youtube: ${JSON.stringify(a.youtube)}`)
+  const b = await bekle(() => bag(OWNER_B).meta, 15000, 'b bağlantısı')
+  dogru(b.durum === 'hata' && /^Meta bu anahtarı geçersiz sayıyor ya da süresi dolmuş\. Meta'nın sebebi: Invalid OAuth .*Cannot parse/.test(b.ozet) && !b.ozet.includes(GIZLI.metaB) && /████/.test(b.ozet) && !bag(OWNER_B).youtube, `b meta: ${JSON.stringify(bag(OWNER_B))}`)
+  dogru(grafIstekler.length >= 2 && grafIstekler.every(x => x.yontem === 'GET' && x.yol === '/v21.0/me/accounts' && !/access_token/.test(x.sorgu) && /instagram_business_account/.test(decodeURIComponent(x.sorgu))), `graph istekleri: ${JSON.stringify(grafIstekler.map(x => x.yol + x.sorgu))}`)
+  dogru(new Set(grafIstekler.map(x => x.jeton)).size === 2 && grafIstekler.every(x => [GIZLI.meta, GIZLI.metaB].includes(x.jeton)), 'graph\'a işletmenin kendisinden başka anahtar gitti')
+  dogru(ytIstekler.some(x => x.yol === '/i18nLanguages' && x.anahtar === GIZLI.yt), 'youtube doğrulaması yok')
+  // a anahtarını yeniler: yeniden sorulur (Sayfasız anahtar), b değişmez
+  const aZaman = a.meta.zaman, bZaman = b.zaman, nOnce = grafIstekler.length
+  sb.s.anahtarlar[OWNER].meta = GIZLI.meta2
+  const a2 = await bekle(() => { const x = bag(OWNER).meta; return x && x.zaman !== aZaman && x }, 15000, 'a yenilenen anahtar')
+  dogru(a2.durum === 'calisiyor' && /bağlı bir Facebook Sayfası görünmüyor/.test(a2.ozet), `a2: ${JSON.stringify(a2)}`)
+  dogru(grafIstekler.slice(nOnce).every(x => x.jeton === GIZLI.meta2) && bag(OWNER_B).meta.zaman === bZaman, 'yenileme başka işletmeyi sordu')
+  // ağ kesik: işçi durmaz, 'ulaşılamadı' yazar, sonra yeniden sorar
+  grafAriza = 'ag'
+  sb.s.anahtarlar[OWNER_B].meta = GIZLI.metaB2
+  const b2 = await bekle(() => { const x = bag(OWNER_B).meta; return x && x.zaman !== bZaman && x }, 15000, 'b ağ hatası')
+  dogru(b2.durum === 'hata' && /ulaşılamadı/.test(b2.ozet), `b ağ: ${JSON.stringify(b2)}`)
+  const s = await sohbet('ağ kesikken merhaba', 'oturum-ag')
+  dogru(s.durum === 'passed' && isci.exitCode === null, `ağ kesikken işçi: ${s.durum}`)
+  grafAriza = null
+  const b3 = await bekle(() => { const x = bag(OWNER_B).meta; return x && /geçersiz sayıyor/.test(x.ozet) && x }, 15000, 'b yeniden soru')
+  dogru(!b3.ozet.includes(GIZLI.metaB2) && grafIstekler.some(x => x.jeton === GIZLI.metaB2), `b3: ${JSON.stringify(b3)}`)
+  dogru(/"olay":"baglanti-dogrulandi"/.test(gunluk), 'günlükte doğrulama yok')
+  return 'a: Recla Sayfa → @recla.app · YouTube çalışıyor · b: Meta reddetti (maskeli) · yenileme yalnız a · ağ kesikken işçi sürdü, sonra yeniden sordu'
+})
+
 await sina('Sır: Supabase anahtarı, Claude, Meta ve YouTube anahtarı işçi günlüğünde, veri klasöründe ve buluta giden parça/çıktılarda açık görünmez; yetkisiz istek yok', async () => {
   const dosyalar = []
   const gez = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const y = path.join(d, f.name); if (f.isDirectory()) gez(y); else if (!/\.mp4$/.test(f.name)) dosyalar.push(y) } }
@@ -386,6 +435,7 @@ await sina('Kapanış: SIGTERM ile işçi temiz durur; çalışan claude da durd
 if (!isci.killed) isci.kill('SIGKILL')
 await sb.kapat()
 ytSunucu.closeAllConnections(); ytSunucu.close()
+grafSunucu.closeAllConnections(); grafSunucu.close()
 fs.writeFileSync(path.join(KOSU, 'rapor.json'), JSON.stringify({ sonuclar }, null, 1))
 fs.writeFileSync(path.join(KOSU, 'isci-gunlugu.jsonl'), gunluk)
 const gecen = sonuclar.filter(x => x.gecti).length
