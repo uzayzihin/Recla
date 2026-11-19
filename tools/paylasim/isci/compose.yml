@@ -7,6 +7,10 @@ services:
     stop_grace_period: 30s   # SIGTERM → çalışan claude durur, işler biter (isci.mjs)
     mem_limit: 768m   # claude CLI + iki köprü örneği + sohbetin başsız köprüsü; sunucuda ölçülecek (boş RAM ~1 GB)
     env_file: .env          # 600 izin, depoya girmez (isci/.env.ornek)
+    environment:
+      # Takvim saatleri (ör. 12:00) işletmenin yerel saatidir; kap UTC'de çalışınca 12:00, İstanbul'da 15:00'e kayıyordu (19 Kas ölçüldü).
+      # .env'de TZ verilirse o geçerli; verilmezse İstanbul.
+      TZ: ${TZ:-Europe/Istanbul}
     volumes:
       - icerik-veri:/veri
       # Higgsfield CLI girişi (OAuth PKCE, `higgsfield auth login`) node kullanıcısının ev klasörüne yazılır; kap yenilense de kalsın diye
