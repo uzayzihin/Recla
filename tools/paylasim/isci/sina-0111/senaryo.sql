@@ -3,6 +3,30 @@ do $$
 declare v_r1 uuid; v_o1 uuid; v_r2 uuid; v_e1 uuid; v_n int; v_s text; v_b boolean; r record; v_j jsonb;
 begin
   perform set_config('test.uid', '00000000-0000-0000-0000-000000000001', false);
+  perform set_config('test.owner', '00000000-0000-0000-0000-0000000000aa', false);
+  -- T0 ek motor: motoru açık olmayan müşteri işletmesi giremez (The Reader 19 Kas upsell)
+  set role authenticated;
+  if icerik_kullanabilir_mi() then raise exception 'T0 motorsuz işletme kullanabiliyor'; end if;
+  begin perform icerik_sohbet_gonder('motorsuz'); raise exception 'T0b motorsuz işletme yazdı'; exception when insufficient_privilege then null; end;
+  begin perform isletme_motoru_ayarla('00000000-0000-0000-0000-0000000000aa', 'icerik', true); raise exception 'T0c yönetici olmayan motor açtı'; exception when insufficient_privilege then null; end;
+  begin perform isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000aa', 'icerik', null, 'x'); raise exception 'T0d kullanıcı satın alma yazdı'; exception when insufficient_privilege then null; end;
+  begin insert into isletme_motorlari (owner_id, motor) values ('00000000-0000-0000-0000-0000000000aa', 'icerik'); raise exception 'T0e kullanıcı motor tablosuna yazdı'; exception when insufficient_privilege then null; end;
+  if (select m.acik from isletmemin_motorlari() m) then raise exception 'T0f motor açık görünüyor'; end if;
+  reset role;
+  -- yönetici ataması (pcs_yonetici_mi) ve satın alma (service_role) iki yoldan açar
+  perform set_config('test.yonetici', 't', false);
+  set role authenticated; perform isletme_motoru_ayarla('00000000-0000-0000-0000-0000000000aa', 'icerik', true, null, 'sınama ataması'); reset role;
+  perform set_config('test.yonetici', 'f', false);
+  insert into owners (id) values ('00000000-0000-0000-0000-0000000000bb'), ('00000000-0000-0000-0000-0000000000cc');
+  set role service_role;
+  perform isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000bb', 'icerik', now() + interval '30 days', 'odeme-sinama-1');
+  perform isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000cc', 'icerik', now() + interval '30 days', 'odeme-sinama-2');
+  reset role;
+  if (select kaynak from isletme_motorlari where owner_id = '00000000-0000-0000-0000-0000000000aa') <> 'atama'
+     or (select kaynak from isletme_motorlari where owner_id = '00000000-0000-0000-0000-0000000000bb') <> 'satin_alma' then raise exception 'T0g motor kaynağı'; end if;
+  set role authenticated;
+  if not icerik_kullanabilir_mi() or not (select m.acik from isletmemin_motorlari() m) then raise exception 'T0h atanan motor açılmadı'; end if;
+  reset role;
   -- T1 işletmesi olmayan giremez
   perform set_config('test.owner', '', false);
   set role authenticated;
@@ -199,14 +223,22 @@ begin
   if icerik_acik_mi() then raise exception 'T23b platform kapanmadı'; end if;
   set role service_role; select count(*) into v_n from icerik_is_al('isci-1', 5); reset role;
   if v_n <> 0 then raise exception 'T23c platform kapalıyken iş alındı'; end if;
+  set role authenticated; v_r2 := null; reset role;
+  insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status, input, created_at)
+    values ('00000000-0000-0000-0000-0000000000aa', 'icerik', 'icerik.eylem.paylas', 'icerik_eylem', gen_random_uuid(), 'open', '{}', now() - interval '45 minutes') returning id into v_r2;
   set role authenticated; perform icerik_platform_dur(false); reset role;
+  if (select status from engine_runs where id = v_r2) <> 'failed' then raise exception 'T23e platform açılınca durdurmada bekleyen iş düşmedi'; end if;
+  insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status, input, created_at)
+    values ('00000000-0000-0000-0000-0000000000aa', 'icerik', 'icerik.eylem.paylas', 'icerik_eylem', gen_random_uuid(), 'open', '{}', now() - interval '45 minutes') returning id into v_r2;
+  set role authenticated; perform icerik_platform_dur(false); reset role;
+  if (select status from engine_runs where id = v_r2) = 'failed' then raise exception 'T23f açıkken yeniden aç iş düşürdü'; end if;
+  update engine_runs set status = 'failed', reason = 'sınama' where id = v_r2;
   perform set_config('test.yonetici', 'f', false);
   set role anon;
   begin perform icerik_platform_dur(true); raise exception 'T23d anon platformu durdurdu'; exception when insufficient_privilege then null; end;
   reset role;
   -- T24 çok kiracı: ikinci işletme kendi anahtarını kaydeder; birincinin durumunu, işlerini, parçalarını, anahtarını, oturumunu göremez;
   --     işçi iki işletmenin anahtarını ayrı okur; kiracı listesinde ikisi de var; birinin kapatması ötekini durdurmaz
-  insert into owners (id) values ('00000000-0000-0000-0000-0000000000bb');
   perform set_config('test.uid', '00000000-0000-0000-0000-000000000003', false);
   perform set_config('test.owner', '00000000-0000-0000-0000-0000000000bb', false);
   set role authenticated;
@@ -244,7 +276,6 @@ begin
   -- T26 işletme payı platformun altında: yönetici olmayan işletme günde 50 sohbetten fazlasını açamaz (tek hesap havuzu tüketemez)
   perform set_config('test.uid', '00000000-0000-0000-0000-000000000004', false);
   perform set_config('test.owner', '00000000-0000-0000-0000-0000000000cc', false);
-  insert into owners (id) values ('00000000-0000-0000-0000-0000000000cc');
   delete from engine_runs where step = 'icerik.sohbet' and status = 'passed' and owner_id = '00000000-0000-0000-0000-0000000000aa' and reason is null and output = '{}'::jsonb; -- T25 dolgusu
   insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status)
     select '00000000-0000-0000-0000-0000000000cc', 'icerik', 'icerik.sohbet', 'icerik_sohbet', gen_random_uuid(), 'passed' from generate_series(1, 50);
@@ -264,5 +295,38 @@ begin
   set role service_role;
   if not icerik_yonetici_isletmesi_mi('00000000-0000-0000-0000-0000000000dd') or icerik_yonetici_isletmesi_mi('00000000-0000-0000-0000-0000000000bb') then raise exception 'T27b yönetici işletmesi ayrımı'; end if;
   reset role;
-  raise notice 'SENARYO 0111: 27/27 geçti';
+  -- T28 motor süresi dolunca ekran kapanır, iş alınmaz, kiracı listesinden düşer; Recla'nın işletmesi motorsuz da açık
+  perform set_config('test.uid', '00000000-0000-0000-0000-000000000003', false);
+  perform set_config('test.owner', '00000000-0000-0000-0000-0000000000bb', false);
+  delete from engine_runs where owner_id = '00000000-0000-0000-0000-0000000000bb' and status = 'passed' and step = 'icerik.sohbet' and output = '{}'::jsonb; -- T27 dolgusu
+  set role authenticated; perform icerik_dur(false); v_e1 := icerik_eylem_iste('reddet', '{"kuyruk_kimligi":"video-m"}'); reset role;
+  update isletme_motorlari set bitis = now() - interval '1 minute' where owner_id = '00000000-0000-0000-0000-0000000000bb';
+  set role authenticated;
+  if icerik_kullanabilir_mi() then raise exception 'T28 süresi dolan motor açık'; end if;
+  begin perform icerik_durum_oku(); raise exception 'T28b süresi dolan motorla okundu'; exception when insufficient_privilege then null; end;
+  reset role;
+  set role service_role;
+  select count(*) into v_n from icerik_is_al('isci-1', 20) a where a.run_id = v_e1;
+  if v_n <> 0 then raise exception 'T28c motoru kapalı işletmenin işi alındı'; end if;
+  select count(*) into v_n from icerik_kiracilar() k where k.owner_id = '00000000-0000-0000-0000-0000000000bb';
+  if v_n <> 0 then raise exception 'T28d motoru kapalı işletme kiracı listesinde'; end if;
+  if not isletme_motoru_var_mi('00000000-0000-0000-0000-0000000000dd', 'icerik') then raise exception 'T28e Recla işletmesi motorsuz kapalı'; end if;
+  reset role;
+  -- T29 alınmamış eski iş düşer (motor dönünce eski paylaşım koşmaz); işçi yalnız meşgulken 30 dk'lık iş düşmez
+  perform set_config('test.uid', '00000000-0000-0000-0000-000000000001', false);
+  perform set_config('test.owner', '00000000-0000-0000-0000-0000000000aa', false);
+  set role authenticated; v_r2 := icerik_eylem_iste('reddet', '{"kuyruk_kimligi":"video-mesgul"}'); reset role;
+  update engine_runs set created_at = now() - interval '45 minutes' where id = v_r2;
+  update engine_runs set created_at = now() - interval '2 days' where id = v_e1;
+  set role service_role; perform icerik_is_al('isci-1', 1); reset role;
+  if (select status from engine_runs where id = v_e1) <> 'failed' then raise exception 'T29 eski açık iş düşmedi'; end if;
+  if (select status from engine_runs where id = v_r2) = 'failed' then raise exception 'T29b işçi meşgulken 45 dk bekleyen iş düştü'; end if;
+  -- T30 satın alma: aynı ödeme ikinci kez değişiklik yapmaz; geç bildirim süreyi kısaltmaz; bitişsiz satın alma reddedilir
+  set role service_role;
+  if isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000cc', 'icerik', now() + interval '1 day', 'odeme-sinama-2') <> 'zaten' then raise exception 'T30 aynı ödeme yeniden işlendi'; end if;
+  perform isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000cc', 'icerik', now() + interval '1 day', 'odeme-sinama-3');
+  begin perform isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000cc', 'icerik', null, 'odeme-sinama-4'); raise exception 'T30b bitişsiz satın alma'; exception when invalid_parameter_value then null; end;
+  reset role;
+  if (select bitis from isletme_motorlari where owner_id = '00000000-0000-0000-0000-0000000000cc') < now() + interval '29 days' then raise exception 'T30c geç bildirim süreyi kısalttı'; end if;
+  raise notice 'SENARYO 0111: 31/31 geçti';
 end $$;
