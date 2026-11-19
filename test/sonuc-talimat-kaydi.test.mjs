@@ -223,3 +223,13 @@ test('SK · ölçüm satırı şemadan geçer (#515)', () => {
   assert.equal(SK.semaDogrula([s]).gecti, true)
   assert.equal(SK.semaDogrula([tamSatir({ kalite: 'belki' })]).gecti, false)
 })
+
+test('SK · ölçülemeyen kredi null olabilir (gerekçeyle); yerel satır adres istemez; ortak "yerel" kimliği çelişki sayılmaz', () => {
+  const a = tamSatir({ kredi: null, kredi_kaynak: 'ölçülemedi: bakiye okuması yok' })
+  assert.equal(SK.semaDogrula([a]).gecti, true)
+  assert.equal(SK.semaDogrula([tamSatir({ kredi: null })]).gecti, false)
+  const y1 = tamSatir({ deneme: 'y1', is_kimligi: 'yerel', model: 'yerel:yamult', cikti: undefined, kalici_yol: '/k/y1.png', sha256: 'ab', kalite: 'paylasilabilir' })
+  const y2 = { ...y1, deneme: 'y2', kalite: 'paylasilamaz', kalici_yol: '/k/y2.png' }
+  assert.equal(SK.semaDogrula([y1, y2]).gecti, true)
+  assert.equal(SK.hukumCelisik([y1, y2]).gecti, true)
+})

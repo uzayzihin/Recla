@@ -25,7 +25,7 @@ export const SEMA = {
 // İsteğe bağlı ama tanımlı alanlar (biçimleri denetlenir, yoklukları kusur değildir).
 export const SECMELI = {
   kalip: 's', giydirme: 's|b', hizalama: 's|b', mod: 's', sure_sn: 'n', cozunurluk: 's', muzik_kaynak: 's', lisans: 's',
-  hook: 's', kalici_yol: 's', sha256: 's', gerekce: 's', kaynak_denetim: 'u',
+  hook: 's', kalici_yol: 's', sha256: 's', gerekce: 's', kaynak_denetim: 'u', kredi_kaynak: 's', uretim_turu: 's', zaman_kaynak: 's',
   // ölçüm makinesi alanları (#515): hangi site, hangi soru/sorgu, ölçülen değer ve birimi, hangi resmî uç
   site: 's', sorgu: 's', olcum_degeri: 'n|s', birim: 's', api: 's', deney: 'o', paylasim: 'o', olcum: 'a', kaynak_kayit: 'u', hukum_eski: 's',
 }
@@ -89,10 +89,14 @@ export function semaDogrula(satirlar) {
   const ayrinti = []
   satirlar.forEach((s, i) => {
     // Düşen üretimin çıktısı olmaz; kurgu satırının çıktısı yerel dosyadır (kalici_yol + sha256 zorunlu).
-    const zorunlu = Object.keys(SEMA).filter(a => !(a === 'cikti' && (s.kalite === 'uretilmedi' || s.is_kimligi === 'kurgu')))
+    // Yerel üretim (kurgu, yerel düzeltme) internet adresi taşımaz: kalici_yol + sha256 zorunlu olur.
+    const yerel = s.is_kimligi === 'kurgu' || String(s.is_kimligi || '').startsWith('yerel') || String(s.model || '').startsWith('yerel:')
+    const zorunlu = Object.keys(SEMA).filter(a => !(a === 'cikti' && (s.kalite === 'uretilmedi' || yerel)))
     const eksik = zorunlu.filter(a => s[a] === undefined)
-    if (s.is_kimligi === 'kurgu' && (!s.kalici_yol || !s.sha256)) eksik.push('kalici_yol+sha256')
-    const yanlis = Object.entries({ ...SEMA, ...SECMELI }).filter(([a, t]) => s[a] !== undefined && !tipUyar(s[a], t)).map(([a]) => a)
+    if (yerel && !s.cikti && (!s.kalici_yol || !s.sha256)) eksik.push('kalici_yol+sha256')
+    // Ölçülemeyen kredi uydurulmaz: null yalnız kredi_kaynak «ölçülemedi» ile başlıyorsa geçerlidir (SK-14).
+    const krediBilinmiyor = a => a === 'kredi' && s.kredi === null && /^ölçülemedi/.test(String(s.kredi_kaynak || ''))
+    const yanlis = Object.entries({ ...SEMA, ...SECMELI }).filter(([a, t]) => s[a] !== undefined && !krediBilinmiyor(a) && !tipUyar(s[a], t)).map(([a]) => a)
     if (eksik.length || yanlis.length) ayrinti.push({ sira: i, deneme: s.deneme, eksik, yanlis })
   })
   return { kimlik: 'SK-9', soru: 'her satır şemaya uyuyor mu', gecti: ayrinti.length === 0, ayrinti }
@@ -109,7 +113,9 @@ export function hukumCelisik(satirlar) {
   const ayrinti = []
   const cikti = new Map()
   for (const s of satirlar) {
-    const anahtar = s.is_kimligi || s.cikti || `${s.kaynak}#${s.deneme}`
+    // Genel kimlikler (kurgu, yerel) birden çok satırda ortaktır: o zaman satır kendi denemesiyle anahtarlanır.
+    const genel = !s.is_kimligi || s.is_kimligi === 'kurgu' || String(s.is_kimligi).startsWith('yerel')
+    const anahtar = genel ? (s.cikti || `${s.hat}#${s.deneme}`) : s.is_kimligi
     const h = KALITE.includes(s.kalite) ? s.kalite : (s.kalite ? null : (s.hukum_eski ? 'eski:' + s.hukum_eski : null))
     if (!cikti.has(anahtar)) cikti.set(anahtar, new Set())
     if (h) cikti.get(anahtar).add(h)
