@@ -16,6 +16,7 @@
         "HIGGSFIELD_GUN_TAVANI": "${HIGGSFIELD_GUN_TAVANI:-}",
         "PAYLASIM_ANAHTAR_ZINCIRI": "${PAYLASIM_ANAHTAR_ZINCIRI:-0}",
         "FFMPEG": "${FFMPEG:-}",
+        "TZ": "${TZ:-Europe/Istanbul}",
         "PATH": "${PATH}",
         "HOME": "${HOME}"
       }
