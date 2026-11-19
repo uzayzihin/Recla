@@ -45,6 +45,8 @@ create table approvals (id uuid primary key default gen_random_uuid(), owner_id 
   subject_type text not null, subject_id uuid not null, summary text not null, payload jsonb not null default '{}', status text not null default 'pending',
   content_hash text, expires_at timestamptz, tuketildi_at timestamptz, created_at timestamptz not null default now());
 create table platform_flags (key text primary key, value jsonb not null, reason text, updated_by uuid references auth.users(id), updated_at timestamptz not null default now());
+-- Canlıdaki 0055 kısıtı (yalnız bilinen anahtarlar): 0111'in icerik_enabled yazımı 0113 olmadan düşer (19 Kas canlı kurulum bulgusu).
+alter table platform_flags add constraint platform_flags_bilinen_anahtar check (key in ('send_enabled','outreach_engine_enabled','call_engine_enabled','lead_search_enabled'));
 -- Supabase Vault taklidi (0111 bağlantı anahtarları): yalnız sahibin (security definer) eriştiği şema
 create schema vault;
 create table vault.secrets (id uuid primary key default gen_random_uuid(), name text unique, secret text not null, description text not null default '', updated_at timestamptz default now());

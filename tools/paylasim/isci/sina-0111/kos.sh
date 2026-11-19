@@ -17,5 +17,6 @@ for yol in a b; do
   if [ "$yol" = b ]; then q -d t0111_b -f "$K/supabase/migrations/0105_geo_kopru.sql" 2>/dev/null; q -d t0111_b -f "$K/supabase/migrations/0106_geo_erisim.sql" 2>/dev/null; fi
   q -d "t0111_$yol" -f "$K/supabase/migrations/0111_icerik_motoru.sql" 2>/dev/null
   q -d "t0111_$yol" -f "$K/supabase/migrations/0111_icerik_motoru.sql" 2>/dev/null
+  q -d "t0111_$yol" -f "$K/supabase/migrations/0113_platform_bayrak_icerik.sql" 2>/dev/null
   printf '%s · ' "$yol"; q -d "t0111_$yol" -f "$B/senaryo.sql" 2>&1 | grep -o 'SENARYO 0111: .*'
 done
