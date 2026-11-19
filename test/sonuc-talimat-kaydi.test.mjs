@@ -258,3 +258,11 @@ test('OD · depo ham kayıtlardan kurulur, kayıpsız; özellik görünümü hed
   const md = OD.sozluk(); for (const ad of Object.keys(OD.TABLOLAR)) assert.match(md, new RegExp('## ' + ad))
   OD.csvDisari(db, path.join(kl, 'csv')); assert.ok(fs.existsSync(path.join(kl, 'csv', 'ozellik.csv')))
 })
+
+test('SK · ölçüm makinesi satırı video alanları olmadan geçer; geçerli hükümde değer zorunlu (#515)', async () => {
+  const o = { deneme: 'o1', zaman: '2026-11-19T20:00:00Z', hat: 'final-liste-21', makine: 'olcum', kaynak: 'https://recla.app', model: 'claude', kredi: null, kredi_kaynak: 'ölçülemedi', kalite: 'gecerli', kusurlar: [], site: 'recla.app', sorgu: 'q', api: 'claude', olcum_degeri: 0, birim: 'anılma' }
+  assert.equal(SK.semaDogrula([o]).gecti, true)
+  assert.equal(SK.semaDogrula([{ ...o, olcum_degeri: undefined }]).gecti, false)
+  assert.equal(SK.semaDogrula([{ ...o, kalite: 'gecersiz', olcum_degeri: undefined, http: 403 }]).gecti, true)
+  assert.equal((await SK.baglantiCanli([o])).gecti, true)
+})

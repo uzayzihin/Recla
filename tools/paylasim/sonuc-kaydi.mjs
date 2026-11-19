@@ -27,7 +27,7 @@ export const SECMELI = {
   kalip: 's', giydirme: 's|b', hizalama: 's|b', mod: 's', sure_sn: 'n', cozunurluk: 's', muzik_kaynak: 's', lisans: 's',
   hook: 's', kalici_yol: 's', sha256: 's', gerekce: 's', kaynak_denetim: 'u', kredi_kaynak: 's', uretim_turu: 's', zaman_kaynak: 's',
   // ölçüm makinesi alanları (#515): hangi site, hangi soru/sorgu, ölçülen değer ve birimi, hangi resmî uç
-  site: 's', sorgu: 's', olcum_degeri: 'n|s', birim: 's', api: 's',
+  site: 's', sorgu: 's', olcum_degeri: 'n|s', birim: 's', api: 's', http: 'n',
   // öğrenmeye hazır zenginleştirme (#537): kim için, hangi makine ve kod, hangi tarif, girdinin özellikleri, süre, insan kararı, etiketin kaynağı, dosyadan ölçülen
   isletme_id: 's', makine: 's', kod_surumu: 's', tarif_kimligi: 's', girdi: 'o', sure_ms: 'n', insan_karari: 'o', etiket_kaynagi: 's', olculen: 'o', deney: 'o', paylasim: 'o', olcum: 'a', kaynak_kayit: 'u', hukum_eski: 's',
 }
@@ -93,7 +93,11 @@ export function semaDogrula(satirlar) {
     // Düşen üretimin çıktısı olmaz; kurgu satırının çıktısı yerel dosyadır (kalici_yol + sha256 zorunlu).
     // Yerel üretim (kurgu, yerel düzeltme) internet adresi taşımaz: kalici_yol + sha256 zorunlu olur.
     const yerel = s.is_kimligi === 'kurgu' || String(s.is_kimligi || '').startsWith('yerel') || String(s.model || '').startsWith('yerel:')
-    const zorunlu = Object.keys(SEMA).filter(a => !(a === 'cikti' && (s.kalite === 'uretilmedi' || yerel)))
+    // Ölçüm makinesi satırı (#515): video alanları yerine ölçüm alanları zorunlu; ölçüm değeri yalnız hüküm «gecerli» ise zorunlu.
+    const olcum = s.makine === 'olcum'
+    const zorunlu = olcum
+      ? [...Object.keys(SEMA).filter(a => !['karakter', 'karakter_surum', 'is_kimligi', 'cikti'].includes(a)), 'site', 'sorgu', 'api', ...(s.kalite === 'gecerli' ? ['olcum_degeri', 'birim'] : [])]
+      : Object.keys(SEMA).filter(a => !(a === 'cikti' && (s.kalite === 'uretilmedi' || yerel)))
     const eksik = zorunlu.filter(a => s[a] === undefined)
     if (yerel && !s.cikti && (!s.kalici_yol || !s.sha256)) eksik.push('kalici_yol+sha256')
     // Ölçülemeyen kredi uydurulmaz: null yalnız kredi_kaynak «ölçülemedi» ile başlıyorsa geçerlidir (SK-14).
@@ -147,6 +151,7 @@ export async function baglantiCanli(satirlar, { getir = null } = {}) {
   const ayrinti = []
   for (const s of satirlar) {
     if (s.kalite === 'uretilmedi') continue // düşen üretimin dosyası yoktur
+    if (s.makine === 'olcum' && !s.cikti) continue // dosyasız ölçüm satırı (#515)
     const kalici = typeof s.kalici_yol === 'string' && s.kalici_yol.length > 0
     let durum = null
     if (getir && typeof s.cikti === 'string') {
