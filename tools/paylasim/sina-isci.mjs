@@ -313,6 +313,7 @@ await sina('Çok kiracı: ikinci işletmenin sohbeti kendi veri klasöründe ve 
   const bB = JSON.parse(JSON.stringify(bulut)); bB.yazim_no = 3
   sb.s.durumlar[OWNER_B] = { durum: bB, yazim_no: 3 }
   sb.s.anahtarlar[OWNER_B] = { meta: GIZLI.metaB }
+  sb.s.kiracilar.push(OWNER_B) // bulutta durumu olan işletme kiracı listesindedir (gerçek kiracı listesiyle aynı); yoksa iş bitince bırakılır ve durum yazımı yarışa kalır
   const aOnce = sb.s.durumlar[OWNER].yazim_no
   const id = sb.ekle('icerik_sohbet', { mesaj: 'merhaba b' }, 'oturum-b', OWNER_B)
   const x = await bekle(() => bitmis(id), 30000, 'b sohbeti')
@@ -330,6 +331,35 @@ await sina('Çok kiracı: ikinci işletmenin sohbeti kendi veri klasöründe ve 
   dogru(sb.s.durumlar[OWNER].yazim_no >= aOnce && !sb.s.durumlar[OWNER].durum.hesaplar_b, 'a durumu ezildi')
   dogru(sb.s.anahtarOkumalari.includes(OWNER_B) && sb.s.anahtarOkumalari.includes(OWNER), 'anahtarlar işletmeyle okunmadı')
   return 'b: kendi klasörü, kendi meta anahtarı, youtube yok · a: kendi anahtarı · ortam anahtarı geçmedi · durumlar ayrı'
+})
+
+await sina('Harcama dökümü: işletmenin Higgsfield defteri özetlenip anlık görüntüye gider (yalnız sayı; istem ve dosya yolu yok); deneme kipi ayrı; başka işletmeye karışmaz', async () => {
+  const VERI_B = path.join(VERI_KOK, OWNER_B)
+  const simdi = new Date(), once = g => new Date(simdi.getTime() - g * 86400e3).toISOString()
+  const ucGun = new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate() - 3, 12)
+  const ayni = ucGun.getMonth() === simdi.getMonth() && ucGun.getFullYear() === simdi.getFullYear()
+  const gizli = { istem: 'GIZLI-ISTEM-dokum-sinama', dosya: '/gizli/yol/dokum.mp4', bayrak: ['--prompt', 'GIZLI-ISTEM-dokum-sinama'] }
+  const defter = {
+    'is-gercek-1': { ...gizli, tur: 'son', model: 'seedance_2_5', kredi: 160, durum: 'tamam', gonderim: once(0), on_kayit: 'yerel-hf-1' },
+    'yerel-hf-1': { ...gizli, tur: 'son', kredi: 160, yerel: true, durum: 'eslesti', gonderim: once(0), is: 'is-gercek-1' }, // iki kez sayılmaz
+    'yerel-hf-2': { ...gizli, tur: 'taslak', kredi: 48, yerel: true, durum: 'gonderiliyor', gonderim: once(0) },
+    'yerel-hf-3': { ...gizli, tur: 'son', kredi: 500, yerel: true, durum: 'gonderilmedi', gonderim: once(0) }, // gönderilmedi: sayılmaz
+    'sahte-hf-1': { ...gizli, tur: 'son', kredi: 128, durum: 'tamam', gonderim: once(0) }, // deneme kipi: tahmin
+    'is-gercek-2': { ...gizli, tur: 'son', kredi: 32, durum: 'failed', gonderim: ucGun.toISOString() },
+    'is-gercek-3': { ...gizli, tur: 'son', kredi: 999, durum: 'tamam', gonderim: once(40) },
+  }
+  fs.mkdirSync(path.join(VERI_B, 'uretim'), { recursive: true })
+  fs.writeFileSync(path.join(VERI_B, 'uretim', 'isler.json'), JSON.stringify(defter))
+  const h = await bekle(() => { const x = sb.s.durumlar[OWNER_B]; return x && x.durum.harcama && x.durum.harcama.son_isler.length === 5 && x.durum.harcama }, 15000, 'b harcaması')
+  const metin = JSON.stringify(h)
+  dogru(!/GIZLI-ISTEM|\/gizli\/|--prompt|uretim|isler\.json/.test(metin), `özette iç ayrıntı: ${metin.slice(0, 300)}`)
+  dogru(h.gercek.bugun.kredi === 208 && h.gercek.bugun.is === 2 && h.deneme.bugun.kredi === 128 && h.deneme.bugun.is === 1, `bugün: ${JSON.stringify(h.gercek.bugun)} · deneme ${JSON.stringify(h.deneme.bugun)}`)
+  dogru(h.gercek.hafta.kredi === 240 && h.gercek.ay.kredi === 208 + (ayni ? 32 : 0), `hafta ${h.gercek.hafta.kredi} · ay ${h.gercek.ay.kredi}`)
+  dogru(h.pay_bugun === 336 && h.tavan && h.tavan.gun === 240 && h.tavan.platform === 960 && h.kaynak === 'karisik', `pay ${h.pay_bugun} · tavan ${JSON.stringify(h.tavan)} · ${h.kaynak}`)
+  dogru(h.son_isler.every(x => Object.keys(x).sort().join() === 'deneme,durum,kredi,tur,zaman') && h.son_isler.filter(x => x.deneme).length === 1, `son işler: ${JSON.stringify(h.son_isler[0])}`)
+  const a = sb.s.durumlar[OWNER].durum.harcama
+  dogru(a && a.gercek.bugun.kredi === 0 && a.gercek.ay.is === 0, `a işletmesine b'nin harcaması karıştı: ${JSON.stringify(a && a.gercek)}`)
+  return `bugün 208 gerçek + 128 deneme · hafta 240 · pay 336/240 · eşleşmiş ve gönderilmemiş sayılmadı · istem ve yol yok`
 })
 
 await sina('Sır: Supabase anahtarı, Claude, Meta ve YouTube anahtarı işçi günlüğünde, veri klasöründe ve buluta giden parça/çıktılarda açık görünmez; yetkisiz istek yok', async () => {

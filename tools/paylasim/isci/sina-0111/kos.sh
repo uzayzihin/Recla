@@ -1,5 +1,5 @@
 #!/bin/sh
-# 0111 göçünü geçici bir Postgres kümesinde Supabase taklitleriyle (auth.uid, current_owner_id, pcs_yonetici_mi, log_event,
+# 0111 (ve 0114 döküm) göçünü geçici bir Postgres kümesinde Supabase taklitleriyle (auth.uid, current_owner_id, pcs_yonetici_mi, log_event,
 # storage.buckets, 0046 engine_runs) iki kez uygular ve senaryo.sql'i koşar. Canlıya dokunmaz. Gerekli: initdb, pg_ctl, psql (16).
 set -e
 B=$(cd "$(dirname "$0")" && pwd); K=$(cd "$B/../../../.." && pwd)
@@ -18,5 +18,15 @@ for yol in a b; do
   q -d "t0111_$yol" -f "$K/supabase/migrations/0111_icerik_motoru.sql" 2>/dev/null
   q -d "t0111_$yol" -f "$K/supabase/migrations/0111_icerik_motoru.sql" 2>/dev/null
   q -d "t0111_$yol" -f "$K/supabase/migrations/0113_platform_bayrak_icerik.sql" 2>/dev/null
+  q -d "t0111_$yol" -f "$K/supabase/migrations/0114_icerik_dokum.sql"
+  q -d "t0111_$yol" -f "$K/supabase/migrations/0114_icerik_dokum.sql" # yeniden koşulabilir
   printf '%s · ' "$yol"; q -d "t0111_$yol" -f "$B/senaryo.sql" 2>&1 | grep -o 'SENARYO 0111: .*'
+  printf '%s · ' "$yol"; q -d "t0111_$yol" -f "$B/senaryo-0114.sql" 2>&1 | grep -o 'SENARYO 0114: .*\|ERROR: .*'
 done
+# 0114 olmadan döküm senaryosu kırmızı olmalı (sınama gerçekten göçü sınıyor)
+q -d postgres -c "create database t0114_yok"
+q -d t0114_yok -f "$B/taklit.sql"
+q -d t0114_yok -f "$K/supabase/migrations/0111_icerik_motoru.sql" 2>/dev/null
+q -d t0114_yok -f "$K/supabase/migrations/0113_platform_bayrak_icerik.sql" 2>/dev/null
+q -d t0114_yok -f "$B/senaryo.sql" >/dev/null 2>&1
+if q -d t0114_yok -f "$B/senaryo-0114.sql" >/dev/null 2>&1; then echo 'göçsüz · SENARYO 0114 geçti (olmamalıydı)'; exit 1; else echo 'göçsüz · SENARYO 0114 kırmızı (beklenen)'; fi
