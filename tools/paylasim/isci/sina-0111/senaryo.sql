@@ -303,10 +303,15 @@ begin
   if v_n <> 0 then raise exception 'T28d motoru kapalı işletme kiracı listesinde'; end if;
   if not isletme_motoru_var_mi('00000000-0000-0000-0000-0000000000dd', 'icerik') then raise exception 'T28e Recla işletmesi motorsuz kapalı'; end if;
   reset role;
-  -- T29 30 dk'dır alınmamış iş düşer (motor dönünce eski paylaşım koşmaz)
+  -- T29 alınmamış eski iş düşer (motor dönünce eski paylaşım koşmaz); işçi yalnız meşgulken 30 dk'lık iş düşmez
+  perform set_config('test.uid', '00000000-0000-0000-0000-000000000001', false);
+  perform set_config('test.owner', '00000000-0000-0000-0000-0000000000aa', false);
+  set role authenticated; v_r2 := icerik_eylem_iste('reddet', '{"kuyruk_kimligi":"video-mesgul"}'); reset role;
+  update engine_runs set created_at = now() - interval '45 minutes' where id = v_r2;
   update engine_runs set created_at = now() - interval '2 days' where id = v_e1;
   set role service_role; perform icerik_is_al('isci-1', 1); reset role;
   if (select status from engine_runs where id = v_e1) <> 'failed' then raise exception 'T29 eski açık iş düşmedi'; end if;
+  if (select status from engine_runs where id = v_r2) = 'failed' then raise exception 'T29b işçi meşgulken 45 dk bekleyen iş düştü'; end if;
   -- T30 satın alma: aynı ödeme ikinci kez değişiklik yapmaz; geç bildirim süreyi kısaltmaz; bitişsiz satın alma reddedilir
   set role service_role;
   if isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000cc', 'icerik', now() + interval '1 day', 'odeme-sinama-2') <> 'zaten' then raise exception 'T30 aynı ödeme yeniden işlendi'; end if;

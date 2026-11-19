@@ -17,7 +17,6 @@ html[data-icerik-yetki="yok"] .ik-kapi{display:flex}
 </style>
 <script>
 (function () {
-  /* Girişli kullanıcı, kendi işletmesinde içerik motoru açıksa (Recla'nın işletmesi her zaman; müşteri satın alma ya da yönetici atamasıyla · icerik_kullanabilir_mi, 0111; yönetici rolü gerekmez). Yanıt true değilse sayfa açılmaz; yanıt 10 sn'de gelmezse kapalı. */
   var kok = document.documentElement;
   if (kok.getAttribute('data-oturum') === 'yok') return;
   kok.setAttribute('data-icerik-yetki', 'bekle');
@@ -739,7 +738,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
   function sistemDegistir() {
     var b = son.baglanti; if (!b) return;
     var dugme = $('ik-sistem-dugme'); dugme.disabled = true;
-    var isletmeAcik = b.isletme_acik !== undefined ? !!b.isletme_acik : !!b.acik; // kullanıcı yalnız kendi işletmesini açar ya da kapatır
+    var isletmeAcik = b.isletme_acik !== undefined ? !!b.isletme_acik : !!b.acik;
     rpc('icerik_dur', { p_dur: isletmeAcik, p_neden: isletmeAcik ? 'ekrandan kapatıldı' : 'ekrandan açıldı' }).then(function () { yukle(); },
       function (h) { dugme.disabled = false; $('ik-sistem-yazi').textContent = 'Değiştirilemedi: ' + duzHata(h); });
   }

@@ -489,10 +489,15 @@ begin
   end if;
   update engine_runs set status = 'failed', reason = 'zaman aşımı: işçi bitirmedi (' || coalesce(kosucu, '?') || ')', bitti_at = now()
    where engine = 'icerik' and status = 'calisiyor' and basladi_at < now() - interval '30 minutes';
-  -- 30 dk'dır alınmamış iş (motor ya da sistem kapalıyken bekleyen) düşer: günler önce istenmiş bir paylaşım motor açılınca
-  -- beklenmedik anda koşmaz (denetçi r4 Ö1). Kullanıcı yeniden ister.
-  update engine_runs set status = 'failed', reason = 'zaman aşımı: işçi almadı (sistem ya da motor kapalıydı)', bitti_at = now()
-   where engine = 'icerik' and status = 'open' and created_at < now() - interval '30 minutes';
+  -- Alınmamış eski iş düşer: günler önce istenmiş bir paylaşım motor ya da sistem açılınca beklenmedik anda koşmaz (denetçi r4 Ö1).
+  -- Sistem, işletme ya da motor kapalıyken 30 dk; işçi yalnız meşgulken (tek sohbet + tek eylem yuvası, uzun üretim) 6 saat (r5 Ö1).
+  update engine_runs e set status = 'failed', bitti_at = now(),
+         reason = case when e.created_at < now() - interval '6 hours' then 'zaman aşımı: işçi 6 saatte almadı'
+                       else 'zaman aşımı: sistem, işletme ya da motor kapalıyken bekledi' end
+   where e.engine = 'icerik' and e.status = 'open'
+     and (e.created_at < now() - interval '6 hours'
+          or (e.created_at < now() - interval '30 minutes'
+              and (not icerik_acik_mi() or not icerik_isletme_acik_mi(e.owner_id) or not isletme_motoru_var_mi(e.owner_id, 'icerik'))));
   if not icerik_acik_mi() then return; end if; -- DUR
   return query
   with secilen as (
