@@ -57,8 +57,10 @@ test('sohbet kuralı görsel için istemi ışık, renk, kompozisyon, konu ve ha
 // ---- sahte belge (yalnız Tarz bölümünün kullandığı kadar) ----
 class Oge {
   constructor(etiket) { this.etiket = etiket; this.cocuklar = []; this.nit = {}; this.dinle = {}; this.textContent = ''; this.className = ''; this.value = ''; this.disabled = false; this.open = false }
-  append(...c) { this.cocuklar.push(...c) }
+  append(...c) { for (const x of c) if (x instanceof Oge) x.ana = this; this.cocuklar.push(...c) }
   replaceChildren() { this.cocuklar = [] }
+  get children() { return this.cocuklar }
+  replaceWith(y) { const a = this.ana, i = a.cocuklar.indexOf(this); a.cocuklar[i] = y; y.ana = a; this.ana = null }
   setAttribute(a, v) { this.nit[a] = String(v) }
   getAttribute(a) { return this.nit[a] ?? null }
   removeAttribute(a) { delete this.nit[a] }
@@ -165,4 +167,30 @@ test('tarz araçları ekrandan istenebilir (işçi ve göç listesi)', () => {
     assert.match(isci.slice(isci.indexOf('export const EYLEM_IZIN'), isci.indexOf('])', isci.indexOf('export const EYLEM_IZIN'))), new RegExp(`'${a}'`))
     assert.match(goc, new RegExp(`'${a}'`))
   }
+})
+
+test('Tarz formuna yazılırken liste donmaz: başka hesabın duraklatma sonucu çizilir, yazılan ve form yerinde kalır; hesap kalkınca yazı korunur', () => {
+  const d = { createElement: t => new Oge(t), activeElement: null }
+  const el = (t, c, m) => { const e = d.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e }
+  const liste = new Oge('ul')
+  const k = new Function('d', 'el', 'rpc', 'isBekle', 'yukle', 'duzHata', '$', 'goster', 'yerAd', 'sonucYaz',
+    `${kes('var TARZ_SONUC', "/* Higgsfield'da sınırsız")}; return { cizHesaplar: cizHesaplar };`)(
+    d, el, () => new Promise(() => {}), () => {}, () => {}, String, () => liste, () => {}, String, () => {})
+  const hes = [{ ad: '@a', h: { platformlar: ['instagram'] } }, { ad: '@b', h: { platformlar: ['instagram'] } }]
+  const veri = acik => ({ tarzlar: { '@b': [{ ad: 'Sabah', duraklatildi: acik ? null : '2026-11-19T09:00:00Z' }] } })
+  k.cizHesaplar(hes, veri(true))
+  const adA = liste.bul(x => x.id === 'ik-tarz-ad-0')[0]
+  adA.value = 'Akşam'; adA.tetikle('input'); d.activeElement = adA
+  const bSatir = () => liste.cocuklar[1].bul(x => x.className === 'ik-satir')[0]
+  assert.match(bSatir().metin(), /Sabah \| Açık \| Duraklat/)
+  k.cizHesaplar(hes, veri(false)) // B'de duraklatma başarılı, ekran yenilendi
+  assert.match(bSatir().metin(), /Sabah \| Duraklatıldı \| Aç/)
+  assert.equal(liste.bul(x => x.id === 'ik-tarz-ad-0')[0], adA, 'yazılan form yeniden yaratıldı (imleç ve klavye kapanır)')
+  assert.equal(adA.value, 'Akşam')
+  assert.equal(liste.cocuklar[1].bul(x => x.etiket === 'summary')[0].textContent, 'Tarz · 0 açık, 1 duraklatılmış')
+  // B kaldırıldı: liste baştan çizilir, A'ya yazılan korunur
+  d.activeElement = null
+  k.cizHesaplar(hes.slice(0, 1), veri(false))
+  assert.equal(liste.cocuklar.length, 1)
+  assert.equal(liste.bul(x => x.id === 'ik-tarz-ad-0')[0].value, 'Akşam')
 })

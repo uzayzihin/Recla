@@ -11,7 +11,7 @@ import { sahteIcgoru, sahteMeta } from './sahte-meta.mjs'
 import { TAVAN_VARSAYILAN, higgsfield } from './higgsfield.mjs'
 import { metaIstemci } from './meta.mjs'
 import { FFMPEG, bilgi, reelsUygun, sahteVideo } from './video.mjs'
-import { jpegBaslik, pngYap, webpBaslik } from './sahte-gorsel.mjs'
+import { jpegBaslik, pngBaslik, pngYap, webpBaslik } from './sahte-gorsel.mjs'
 
 const TOKEN = 'sahte-jeton-0123456789'
 const zaman = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
@@ -944,7 +944,7 @@ await sina('YÜKLEME · ekrandan yüklenen video (hedef 4): yalnız yükleme kla
   } finally { s.kapat(); await s.cikis }
 })
 
-await sina('GÖRSEL · ekrandan yüklenen görsel ("bu tarzda", Mustafa 17 Kas): ffmpeg olmadan alınır; türü ve boyu dosyanın başından okunur, adıyla uyuşmalı; 15 MB sınırı; görsel tek kare olarak kendi türüyle döner, köprüde kalır; büyük görsel ffmpeg yoksa nedeniyle döner; biçim kartı ve tarz', async () => {
+await sina('GÖRSEL · ekrandan yüklenen görsel ("bu tarzda", Mustafa 17 Kas): ffmpeg olmadan alınır; türü ve boyu dosyanın başından okunur, adı ne derse desin içteki türle alınır; 15 MB ve en-boy sınırı; görsel tek kare olarak kendi türüyle döner, köprüde kalır; büyük görsel ffmpeg yoksa nedeniyle döner; biçim kartı ve tarz', async () => {
   const dz = path.join(KOSU, 'veri-gorsel')
   const yk = path.join(dz, 'yuklenen')
   fs.mkdirSync(yk, { recursive: true })
@@ -967,9 +967,17 @@ await sina('GÖRSEL · ekrandan yüklenen görsel ("bu tarzda", Mustafa 17 Kas):
     dogru(!w.hata && w.veri.cozunurluk === '300x200' && w.veri.mime === 'image/webp', `webp: ${w.metin}`)
     const kw = await s.arac('bulunan_kareleri', { kimlik: w.veri.kimlik })
     dogru(kw.icerik.filter(x => x.type === 'image').every(x => x.mimeType === 'image/webp'), 'webp türü')
-    // ad ve içerik uyuşmazlığı, görsel olmayan, 15 MB üstü: reddedilir, dosya reddedilen/ klasörüne taşınır
+    // adı .jpg ama içi png (siteler webp'yi .jpg adıyla verir): alınır, kayda ve Claude'a içteki tür gider
     const u = await s.arac('yuklenen_ekle', { dosya: koy('png-ama.jpg', png) })
-    dogru(u.hata && u.veri.hata === 'GORSEL' && /uyuşmuyor/.test(u.veri.ileti) && fs.existsSync(path.join(yk, 'reddedilen', 'png-ama.jpg')), `ad uyuşmazlığı: ${u.metin}`)
+    dogru(!u.hata && u.veri.mime === 'image/png' && fs.existsSync(path.join(yk, 'png-ama.jpg')), `ad uyuşmazlığı: ${u.metin}`)
+    const ku = await s.arac('bulunan_kareleri', { kimlik: u.veri.kimlik })
+    dogru(ku.icerik.filter(x => x.type === 'image').every(x => x.mimeType === 'image/png'), 'ad uyuşmazlığında tür')
+    // en ya da boy 8000 pikselden büyük, ya da toplam 40 milyon pikselden çok: reddedilir (Claude reddeder, sohbet tıkanır)
+    for (const [ad, en, boy] of [['dev.png', 60000, 60000], ['panorama.jpg', 12000, 1500], ['kare.png', 7000, 7000]]) {
+      const v = await s.arac('yuklenen_ekle', { dosya: koy(ad, /png$/.test(ad) ? pngBaslik(en, boy) : jpegBaslik(en, boy)) })
+      dogru(v.hata && v.veri.hata === 'GORSEL' && /çok büyük/.test(v.veri.ileti) && !/image\//.test(v.veri.ileti) && fs.existsSync(path.join(yk, 'reddedilen', ad)), `${ad} ${en}x${boy}: ${v.metin}`)
+    }
+    // görsel olmayan, 15 MB üstü: reddedilir, dosya reddedilen/ klasörüne taşınır
     const t = await s.arac('yuklenen_ekle', { dosya: koy('metin.png', 'bu bir görsel değil') })
     dogru(t.hata && t.veri.hata === 'GORSEL' && /görsel değil/.test(t.veri.ileti), `görsel olmayan: ${t.metin}`)
     const buyuk = koy('buyuk.jpg', ''); fs.truncateSync(buyuk, 16 * 1024 * 1024)
@@ -986,7 +994,7 @@ await sina('GÖRSEL · ekrandan yüklenen görsel ("bu tarzda", Mustafa 17 Kas):
     dogru(!tz.hata && !fs.existsSync(path.join(yk, 'a.png')), `tarz: ${tz.metin}`)
     const d = durumDosyasi(dz)
     dogru(d.bulunanlar.filter(x => x.kaynak === 'yukleme').every(x => !x.yukleme || x.yukleme.tur === 'gorsel'), 'kayıt türü')
-    return 'ffmpeg yokken png 64x48, jpg 1080x1350 (hesaplı), webp 300x200 alındı · tek kare kendi türüyle (png verisi aynen), görsel köprüde kaldı · ad uyuşmazlığı, metin dosyası, 16 MB GORSEL ve reddedilen/ · 4 MB görsel alındı, ffmpeg yokken kare yerine neden · kart → tarz, görsel kalktı'
+    return 'ffmpeg yokken png 64x48, jpg 1080x1350 (hesaplı), webp 300x200 alındı · tek kare kendi türüyle (png verisi aynen), görsel köprüde kaldı · adı .jpg içi png alındı (içteki türle) · 60000², 12000x1500, 7000² GORSEL · metin dosyası, 16 MB GORSEL ve reddedilen/ · 4 MB görsel alındı, ffmpeg yokken kare yerine neden · kart → tarz, görsel kalktı'
   } finally { s.kapat(); await s.cikis }
 })
 

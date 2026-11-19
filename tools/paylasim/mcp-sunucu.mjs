@@ -1303,12 +1303,16 @@ const IS = {
     if (!st || !st.isFile()) throw new KopruHatasi('VIDEO_YOK', 'Yüklenen video bulunamadı.')
     const red = (kod, ileti) => { reddedileneTasi(yolu); reddedilenBuda(path.join(kok, 'reddedilen')); return new KopruHatasi(kod, ileti) }
     if (hesap) { try { hesapAl(durumOku(), hesap) } catch (e) { throw red(e.kod || 'GIRDI', e.message) } }
-    // Görsel (recla-bilinc#390 madde 15): ffmpeg'e gitmez; türü ve boyu dosyanın başından okunur, uzantıyla uyuşmalı.
+    // Görsel (recla-bilinc#390 madde 15): türü ve boyu dosyanın başından okunur; adı ne derse desin içi jpg, png ya da webp ise alınır
+    // (birçok site webp'yi .jpg adıyla verir) ve kayda içteki tür yazılır. En ve boy sınırlı: Claude 8000 pikselden büyüğünü reddeder
+    // (reddedilen görsel sohbet geçmişinde kalıp sohbeti tıkar), çok pikselli görseli küçültmek de ortak sunucuda çok bellek ister.
     if (GORSEL_UZANTI[uzanti]) {
       if (st.size > YUKLEME.gorselEnCok) throw red('GORSEL', `Görsel ${Math.round(st.size / 1048576)} MB; en çok ${YUKLEME.gorselEnCok / 1048576} MB.`)
       let g = null; try { g = gorselBilgi(yolu) } catch {}
-      if (!g || !g.en || !g.boy) throw red('GORSEL', 'Dosya görsel değil ya da okunamadı (jpg, png ya da webp olmalı).')
-      if (g.mime !== GORSEL_UZANTI[uzanti]) throw red('GORSEL', `Dosyanın içi ${g.mime}, adı .${uzanti}; görsel türü adıyla uyuşmuyor.`)
+      if (!g || !g.en || !g.boy || !Object.values(GORSEL_UZANTI).includes(g.mime)) throw red('GORSEL', 'Dosya görsel değil ya da okunamadı (jpg, png ya da webp olmalı).')
+      if (g.en > YUKLEME.gorselEnCokKenar || g.boy > YUKLEME.gorselEnCokKenar || g.en * g.boy > YUKLEME.gorselEnCokPiksel) {
+        throw red('GORSEL', `Görsel çok büyük (${g.en}×${g.boy} piksel). Her kenarı en çok ${YUKLEME.gorselEnCokKenar} piksel, toplamı en çok ${YUKLEME.gorselEnCokPiksel / 1e6} milyon piksel olmalı; küçültüp yeniden yükle.`)
+      }
       const r = durumIslem(d => yuklenenEkle(d, { dosya: yolu, hesap, gorsel: g }))
       gunluk('yuklenen_ekle', { kimlik: r.kimlik, tur: 'gorsel', cozunurluk: r.cozunurluk })
       return r

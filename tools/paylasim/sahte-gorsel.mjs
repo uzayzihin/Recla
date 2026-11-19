@@ -28,3 +28,8 @@ export function webpBaslik(en, boy) {
   b.writeUIntLE(en - 1, 24, 3); b.writeUIntLE(boy - 1, 27, 3)
   return b
 }
+// Yalnız başlığı olan PNG (çok büyük en ve boy yazılabilir; veri yok): boyut sınırı sınaması.
+export function pngBaslik(en, boy) {
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(en, 0); ihdr.writeUInt32BE(boy, 4); ihdr[8] = 8; ihdr[9] = 2
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), parca('IHDR', ihdr), parca('IEND', Buffer.alloc(0))])
+}

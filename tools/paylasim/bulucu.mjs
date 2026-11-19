@@ -25,7 +25,7 @@ export const BULUNAN_KARE = { adet: 3, enCok: 4, genislik: 240 }
 // köprü aynı sayıyı söyler; kova 0116). Görsel tek kare sayılır: ffmpeg gerekmez, kare çıkarılmaz. Claude'a doğrudan gösterilebilen
 // sınır 3,5 MB (base64 ile görsel başına 5 MB); üstündeyse ffmpeg varsa 1280 px'e küçültülür, yoksa nedeni söylenir.
 export const YUKLEME = { enCokBoyut: 50 * 1024 * 1024, enCokSure: 600, diskte: 10, reddedilenTut: 5, kare: { adet: 6, enCok: 8, genislik: 360 },
-  gorselEnCok: 15 * 1024 * 1024, gorselDogrudan: 3.5 * 1024 * 1024, gorselKucuk: 1280 }
+  gorselEnCok: 15 * 1024 * 1024, gorselEnCokKenar: 8000, gorselEnCokPiksel: 40e6, gorselDogrudan: 3.5 * 1024 * 1024, gorselKucuk: 1280 }
 export const yuklenenDizini = () => path.join(VERI(), 'yuklenen')
 export const GORSEL_UZANTI = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
 // Görselin türü ve boyu dosyanın başından okunur (uzantıya güvenilmez): PNG IHDR, JPEG SOF, WebP VP8/VP8L/VP8X. Okunamazsa null.

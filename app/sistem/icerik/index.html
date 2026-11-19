@@ -469,6 +469,8 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
   /* Tarz: her hesabın altında tarzları (açık ya da duraklatılmış), yeni tarz ve notu, duraklat ve aç.
      Ekran köprünün tarz_ekle (hesap, ad, not) ve tarz_duraklat (hesap, tarz, duraklat) araçlarını icerik_eylem_iste ile ister. */
   var TARZ_SONUC = {}, TARZ_ACIK = {}, TARZ_EL = {};
+  /* Liste yenilenince yazılan ad ve not, sürmekte olan ekleme ve duraklatma bu kayıtlardan geri konur (yazılan silinmez, liste donmaz). */
+  var TARZ_YAZI = {}, TARZ_FORM = {}, TARZ_GONDERIM = {}, TARZ_ISLEM = {}, TARZ_LISTE = {};
   function tarzlarOku(dd, hesap) { var t = (dd && dd.tarzlar && dd.tarzlar[hesap]) || []; return Array.isArray(t) ? t : []; }
   function tarzGirdisi(hesap, ad, not, mevcut) {
     ad = String(ad || '').trim(); not = String(not || '').trim();
@@ -505,22 +507,25 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
   }
   function tarzBolumu(hesap, dd, no) {
     var tarzlar = tarzlarOku(dd, hesap);
+    TARZ_LISTE[hesap] = tarzlar; /* aynı ad denetimi en son listeyle yapılır */
     var kutu = el('details', 'ik-tarz'); if (TARZ_ACIK[hesap]) kutu.open = true;
     kutu.addEventListener('toggle', function () { TARZ_ACIK[hesap] = kutu.open; });
-    var ic = el('div', 'ik-tarz-ic'), ul = el('ul', 'ik-liste');
-    kutu.append(el('summary', null, tarzOzet(tarzlar)), ic);
+    var ic = el('div', 'ik-tarz-ic'), ul = el('ul', 'ik-liste'), ozet = el('summary', null, tarzOzet(tarzlar));
+    kutu.append(ozet, ic);
     tarzlar.forEach(function (t) {
       var li = el('li', 'ik-satir'), sol = el('div'), sag = el('div', 'ik-satir-sag');
       sol.append(el('div', 'ik-satir-ad', t.ad));
       if (t.not) sol.append(el('div', 'ik-satir-alt', t.not));
       sag.append(el('span', 'ik-cip', t.duraklatildi ? 'Duraklatıldı' : 'Açık'));
       var b = el('button', 'ik-dugme ik-dugme-kucuk', t.duraklatildi ? 'Aç' : 'Duraklat'); b.type = 'button';
+      var islem = hesap + '\n' + t.ad;
+      b.disabled = !!TARZ_ISLEM[islem];
       b.addEventListener('click', function () {
         var dur = !t.duraklatildi;
-        b.disabled = true;
+        b.disabled = true; TARZ_ISLEM[islem] = true;
         tarzIste('tarz_duraklat', { hesap: hesap, tarz: t.ad, duraklat: dur }, hesap,
           dur ? '"' + t.ad + '" duraklatıldı: sırası gelince bu tarzdan video üretilmez, tarz silinmez.' : '"' + t.ad + '" yeniden açık: sırası gelince bu tarzdan video üretilir.',
-          function () { b.disabled = false; });
+          function () { delete TARZ_ISLEM[islem]; b.disabled = false; });
       });
       sag.append(b); li.append(sol, sag); ul.append(li);
     });
@@ -533,50 +538,80 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     notI.id = 'ik-tarz-not-' + no; notI.maxLength = 1000; notI.rows = 2; notI.placeholder = 'Ör. Sıcak ışık, yavaş kamera, kunduz kahve hazırlıyor'; l2.htmlFor = notI.id;
     a2.append(l2, notI);
     var ekle = el('button', 'ik-dugme ik-dugme-kucuk', 'Tarz ekle'); ekle.type = 'submit';
+    var yazi = TARZ_YAZI[hesap] || {};
+    adI.value = yazi.ad || ''; notI.value = yazi.not || ''; ekle.disabled = !!TARZ_GONDERIM[hesap];
+    function yaziSakla() { TARZ_YAZI[hesap] = { ad: adI.value, not: notI.value }; }
+    adI.addEventListener('input', yaziSakla); notI.addEventListener('input', yaziSakla);
+    TARZ_FORM[hesap] = { ad: adI, not: notI, ekle: ekle, sonuc: null };
     f.append(a1, a2, ekle);
     f.addEventListener('submit', function (e) {
       if (e && e.preventDefault) e.preventDefault();
-      var g = tarzGirdisi(hesap, adI.value, notI.value, tarzlar);
+      var g = tarzGirdisi(hesap, adI.value, notI.value, TARZ_LISTE[hesap] || tarzlar);
       if (g.hata) { TARZ_SONUC[hesap] = { metin: g.hata, renk: 'kotu' }; tarzSonucYaz(hesap); return; }
-      ekle.disabled = true;
+      ekle.disabled = true; TARZ_GONDERIM[hesap] = true;
       tarzIste('tarz_ekle', g.girdi, hesap, '"' + g.girdi.ad + '" tarzı eklendi.', function (s) {
-        ekle.disabled = false;
-        if (s.durum === 'passed') { adI.value = ''; notI.value = ''; }
+        delete TARZ_GONDERIM[hesap];
+        var fm = TARZ_FORM[hesap] || { ad: adI, not: notI, ekle: ekle }; /* bu arada liste yenilendiyse şimdiki form */
+        fm.ekle.disabled = false;
+        if (s.durum === 'passed') { fm.ad.value = ''; fm.not.value = ''; delete TARZ_YAZI[hesap]; }
       });
     });
     var sonuc = el('p', 'ik-sonuc'); sonuc.setAttribute('aria-live', 'polite');
-    TARZ_EL[hesap] = sonuc; tarzSonucYaz(hesap);
+    TARZ_EL[hesap] = sonuc; TARZ_FORM[hesap].sonuc = sonuc; tarzSonucYaz(hesap);
     ic.append(ul, f, sonuc);
+    kutu.tarzParca = { ozet: ozet, ul: ul };
     return kutu;
+  }
+
+  function hesapOgesi(x, dd, no) {
+    var kap = el('li', 'ik-hesap'), li = el('div', 'ik-hesap-ust'), sol = el('div'), sag = el('div', 'ik-satir-sag');
+    var kimlik = [x.h.ig_kimlik ? 'Instagram kimliği ' + x.h.ig_kimlik : '', x.h.sayfa_kimlik ? 'Facebook Sayfa kimliği ' + x.h.sayfa_kimlik : ''].filter(Boolean).join(' · ');
+    sol.append(el('div', 'ik-satir-ad', x.ad), el('div', 'ik-satir-alt', 'Paylaştığı yer: ' + ((x.h.platformlar || []).map(yerAd).join(' ve ') || '—')), el('div', 'ik-satir-alt', kimlik));
+    sag.append(el('span', 'ik-cip', x.h.onay_iste === false ? 'Otomatik paylaşır' : 'Paylaşmadan önce sorar'));
+    var k = el('button', 'ik-dugme ik-dugme-kucuk', 'Kaldır'); k.type = 'button';
+    k.addEventListener('click', function () {
+      if (k.getAttribute('data-emin') !== '1') { k.setAttribute('data-emin', '1'); k.textContent = 'Emin misin? Kaldır'; return; }
+      k.disabled = true; k.textContent = 'Kaldırılıyor…';
+      rpc('icerik_eylem_iste', { p_arac: 'hesap_kaldir', p_girdi: { hesap: x.ad } }).then(function (id) {
+        isBekle(id, function (s) {
+          if (s.durum === 'passed') { k.textContent = 'Kaldırıldı'; yukle(); }
+          else { k.disabled = false; k.removeAttribute('data-emin'); k.textContent = 'Kaldır'; sonucYaz('ik-hesap-sonuc', 'Kaldırılamadı: ' + (s.sebep || s.durum), 'kotu'); }
+        });
+      }, function (h) { k.disabled = false; k.removeAttribute('data-emin'); k.textContent = 'Kaldır'; sonucYaz('ik-hesap-sonuc', duzHata(h), 'kotu'); });
+    });
+    sag.append(k);
+    li.append(sol, sag);
+    var kutu = tarzBolumu(x.ad, dd, no);
+    kap.append(li, kutu);
+    kap.hesapParca = { ad: x.ad, ust: li, kutu: kutu };
+    return kap;
   }
 
   function cizHesaplar(hes, dd) {
     var hl = $('ik-hesap-liste');
-    /* Tarz formuna yazılırken liste yeniden çizilmez (yazılan silinmez); yazı bitince sonraki yenilemede çizilir. */
-    var yaziliyor = Array.prototype.some.call(hl.querySelectorAll('input, textarea'), function (i) { return i.value || i === d.activeElement; });
-    if (yaziliyor) { goster('ik-hesaplar', true); return; }
-    hl.replaceChildren();
-    hes.forEach(function (x, no) {
-      var kap = el('li', 'ik-hesap'), li = el('div', 'ik-hesap-ust'), sol = el('div'), sag = el('div', 'ik-satir-sag');
-      var kimlik = [x.h.ig_kimlik ? 'Instagram kimliği ' + x.h.ig_kimlik : '', x.h.sayfa_kimlik ? 'Facebook Sayfa kimliği ' + x.h.sayfa_kimlik : ''].filter(Boolean).join(' · ');
-      sol.append(el('div', 'ik-satir-ad', x.ad), el('div', 'ik-satir-alt', 'Paylaştığı yer: ' + ((x.h.platformlar || []).map(yerAd).join(' ve ') || '—')), el('div', 'ik-satir-alt', kimlik));
-      sag.append(el('span', 'ik-cip', x.h.onay_iste === false ? 'Otomatik paylaşır' : 'Paylaşmadan önce sorar'));
-      var k = el('button', 'ik-dugme ik-dugme-kucuk', 'Kaldır'); k.type = 'button';
-      k.addEventListener('click', function () {
-        if (k.getAttribute('data-emin') !== '1') { k.setAttribute('data-emin', '1'); k.textContent = 'Emin misin? Kaldır'; return; }
-        k.disabled = true; k.textContent = 'Kaldırılıyor…';
-        rpc('icerik_eylem_iste', { p_arac: 'hesap_kaldir', p_girdi: { hesap: x.ad } }).then(function (id) {
-          isBekle(id, function (s) {
-            if (s.durum === 'passed') { k.textContent = 'Kaldırıldı'; yukle(); }
-            else { k.disabled = false; k.removeAttribute('data-emin'); k.textContent = 'Kaldır'; sonucYaz('ik-hesap-sonuc', 'Kaldırılamadı: ' + (s.sebep || s.durum), 'kotu'); }
-          });
-        }, function (h) { k.disabled = false; k.removeAttribute('data-emin'); k.textContent = 'Kaldır'; sonucYaz('ik-hesap-sonuc', duzHata(h), 'kotu'); });
-      });
-      sag.append(k);
-      li.append(sol, sag);
-      kap.append(li, tarzBolumu(x.ad, dd, no));
-      hl.append(kap);
+    /* Tarz formuna yazılırken (yazı ya da imleç oradaysa) hesaplar aynıysa her şey yenilenir ama formlar yerinde kalır: yazılan silinmez,
+       imleç ve telefon klavyesi kapanmaz; durumlar, düğmeler ve tarz listeleri yine güncellenir. */
+    var yaziliyor = Object.keys(TARZ_FORM).some(function (h) {
+      var f = TARZ_FORM[h]; return f.ad.value || f.not.value || f.ad === d.activeElement || f.not === d.activeElement;
     });
+    var eskiler = Array.prototype.slice.call(hl.children || []);
+    var ayni = eskiler.length === hes.length && hes.every(function (x, i) { return eskiler[i].hesapParca && eskiler[i].hesapParca.ad === x.ad; });
+    if (yaziliyor && ayni) {
+      hes.forEach(function (x, no) {
+        var eski = eskiler[no].hesapParca, form = TARZ_FORM[x.ad];
+        var yeni = hesapOgesi(x, dd, no).hesapParca;
+        eski.ust.replaceWith(yeni.ust); eski.ust = yeni.ust;
+        eski.kutu.tarzParca.ozet.replaceWith(yeni.kutu.tarzParca.ozet);
+        eski.kutu.tarzParca.ul.replaceWith(yeni.kutu.tarzParca.ul);
+        eski.kutu.tarzParca = yeni.kutu.tarzParca;
+        if (form) { TARZ_FORM[x.ad] = form; TARZ_EL[x.ad] = form.sonuc; form.ekle.disabled = !!TARZ_GONDERIM[x.ad]; }
+      });
+      goster('ik-hesaplar', true); goster('ik-hesap-bos', hes.length === 0);
+      return;
+    }
+    TARZ_FORM = {};
+    hl.replaceChildren();
+    hes.forEach(function (x, no) { hl.append(hesapOgesi(x, dd, no)); });
     goster('ik-hesaplar', true); goster('ik-hesap-bos', hes.length === 0);
   }
 
