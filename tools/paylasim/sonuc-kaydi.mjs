@@ -27,7 +27,9 @@ export const SECMELI = {
   kalip: 's', giydirme: 's|b', hizalama: 's|b', mod: 's', sure_sn: 'n', cozunurluk: 's', muzik_kaynak: 's', lisans: 's',
   hook: 's', kalici_yol: 's', sha256: 's', gerekce: 's', kaynak_denetim: 'u', kredi_kaynak: 's', uretim_turu: 's', zaman_kaynak: 's',
   // ölçüm makinesi alanları (#515): hangi site, hangi soru/sorgu, ölçülen değer ve birimi, hangi resmî uç
-  site: 's', sorgu: 's', olcum_degeri: 'n|s', birim: 's', api: 's', deney: 'o', paylasim: 'o', olcum: 'a', kaynak_kayit: 'u', hukum_eski: 's',
+  site: 's', sorgu: 's', olcum_degeri: 'n|s', birim: 's', api: 's',
+  // öğrenmeye hazır zenginleştirme (#537): kim için, hangi makine ve kod, hangi tarif, girdinin özellikleri, süre, insan kararı, etiketin kaynağı, dosyadan ölçülen
+  isletme_id: 's', makine: 's', kod_surumu: 's', tarif_kimligi: 's', girdi: 'o', sure_ms: 'n', insan_karari: 'o', etiket_kaynagi: 's', olculen: 'o', deney: 'o', paylasim: 'o', olcum: 'a', kaynak_kayit: 'u', hukum_eski: 's',
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/

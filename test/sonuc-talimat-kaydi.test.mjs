@@ -233,3 +233,28 @@ test('SK · ölçülemeyen kredi null olabilir (gerekçeyle); yerel satır adres
   assert.equal(SK.semaDogrula([y1, y2]).gecti, true)
   assert.equal(SK.hukumCelisik([y1, y2]).gecti, true)
 })
+
+// ---- öğrenme deposu (#537) ----
+import * as OD from '../tools/paylasim/ogrenme-deposu.mjs'
+
+test('OD · depo ham kayıtlardan kurulur, kayıpsız; özellik görünümü hedefi verir; tarif bağlanır; sözlük her tabloyu anlatır', () => {
+  const kl = fs.mkdtempSync(path.join(os.tmpdir(), 'od-'))
+  const sonuc = path.join(kl, 's.jsonl')
+  fs.writeFileSync(sonuc, [
+    tamSatir({ deneme: 1, kalite: 'paylasilamaz', cozunurluk: '720x1280', kusurlar: [{ motor: 'GY', kimlik: 'GY-3', kareler: [1, 2] }, { motor: 'HZ', kimlik: 'HZ-5', kareler: [] }] }),
+    tamSatir({ deneme: 2, kalite: 'paylasilabilir', cozunurluk: '1080x1920', kusurlar: [], is_kimligi: 'hf_20261119_152033_3d04f22d-7096-4a00-8c8a-7043c303107a' }),
+    tamSatir({ deneme: 3, kalite: 'parca', kredi: null, kredi_kaynak: 'ölçülemedi', kusurlar: [] }),
+  ].map(s => JSON.stringify(s)).join('\n') + '\n')
+  const tarifYol = path.join(kl, 't.json'); const t = tarif({ cikti: { is_kimligi: 'hf_3d04f22d-7096-4a00-8c8a-7043c303107a', kalici_yol: '/k', sha256: 'ab' } }); fs.writeFileSync(tarifYol, JSON.stringify(t))
+  const db = OD.kur(path.join(kl, 'd.sqlite'), { sonuc: [sonuc], tarif: [tarifYol] })
+  const r = OD.denetle(db)
+  assert.equal(r.gecti, true)
+  assert.equal(r.ayrinti.kusur, 2)
+  assert.equal(r.ayrinti.tarife_bagli_uretim, 1)
+  const oz = db.prepare('SELECT id, hedef, kusur_gy, hedef_cozunurluk, kredi FROM ozellik ORDER BY id').all()
+  assert.deepEqual(oz.map(x => [x.hedef, x.kusur_gy, x.hedef_cozunurluk]), [[0, 1, 0], [1, 0, 1], [null, 0, null]])
+  assert.equal(oz[2].kredi, null)
+  assert.equal(JSON.parse(db.prepare('SELECT ham FROM uretim WHERE id = ?').get('icerik#1').ham).deneme, 1)
+  const md = OD.sozluk(); for (const ad of Object.keys(OD.TABLOLAR)) assert.match(md, new RegExp('## ' + ad))
+  OD.csvDisari(db, path.join(kl, 'csv')); assert.ok(fs.existsSync(path.join(kl, 'csv', 'ozellik.csv')))
+})
