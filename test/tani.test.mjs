@@ -233,3 +233,9 @@ test('D2-1b: izleme izi ifadeleri büyük düşmanca girdide doğrusal kalır', 
     const bas = Date.now(); sayfaOku(kotu, 'https://o.com/'); assert.ok(Date.now() - bas < 1500, kotu.slice(0, 20));
   }
 });
+test('D3-1: script/style/ld+json yığınları (1,5 MB) doğrusal okunur', () => {
+  for (const parca of ['<script></script>', '<script type="application/ld+json">{}</script>', '<style></style><script></script>', '<noscript></noscript><style>']) {
+    const kotu = parca.repeat(Math.floor(1.5e6 / parca.length));
+    const bas = Date.now(); sayfaOku(kotu, 'https://o.com/'); assert.ok(Date.now() - bas < 2000, parca + ' ' + (Date.now() - bas) + ' ms');
+  }
+});

@@ -222,9 +222,15 @@ function bloklar(html, ad, fn) {
 function bloksuz(html, adlar) {
   const kucuk = asciiKucuk(html);
   let cikti = '', i = 0;
+  const sonraki = Object.fromEntries(adlar.map(a => [a, -2])); // -2: aranmadı · -1: yok · n: konum
   for (;;) {
     let en = -1, ad = '';
-    for (const a of adlar) { const b = kucuk.indexOf('<' + a, i); if (b >= 0 && (en < 0 || b < en)) { en = b; ad = a; } }
+    for (const a of adlar) {
+      // Konum önbelleği: aynı etiket yalnız imleç onu geçtiyse yeniden aranır → toplam tarama doğrusal.
+      if (sonraki[a] === -2 || (sonraki[a] >= 0 && sonraki[a] < i)) sonraki[a] = kucuk.indexOf('<' + a, i);
+      const bb = sonraki[a];
+      if (bb >= 0 && (en < 0 || bb < en)) { en = bb; ad = a; }
+    }
     if (en < 0) { cikti += html.slice(i); break; }
     cikti += html.slice(i, en) + ' ';
     const k = kucuk.indexOf('</' + ad, en);
