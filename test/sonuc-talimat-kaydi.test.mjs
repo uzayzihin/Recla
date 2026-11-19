@@ -154,3 +154,52 @@ test('EG · zincir sağlam; araya ekleme, silme ve değişiklik yakalanır; jeto
   assert.equal(EG.dogrula([s[0], s[2]]).gecti, false)
   assert.throws(() => EG.ekle(yol, { katman: 'yok', ad: 'x', eylem: 'y' }))
 })
+
+// ---- makine yapısı ve yerleşik motorlar (#510-#513) ----
+import * as MK from '../tools/paylasim/makine.mjs'
+
+const v = (deneme, zaman, kalite, kred, kusurlar = [], ek = {}) => ({ deneme, zaman, kalite, kredi: kred, kalip: 'milyoner_telefon', model: 'kling', mod: 'std', kusurlar, ...ek })
+const k = (kimlik, motor = 'GY') => ({ motor, kimlik, kareler: [] })
+
+test('MK · kendini geliştirme: tekrar eden en pahalı kusuru defterdeki çözümle önerir', () => {
+  const defter = MK.defterOku('| # | Sorun | Çözüm | Durum |\n|---|---|---|---|\n| GY-3 | pati insan eli | kısa tombul pati | görüldü |')
+  const r = MK.kendiniGelistirme([v(4, '2026-11-19T11:00:00Z', 'paylasilamaz', 25, [k('GY-3'), k('HZ-2', 'HZ')]), v(5, '2026-11-19T14:00:00Z', 'paylasilamaz', 25, [k('GY-3')]), v(6, '2026-11-19T15:00:00Z', 'duzeltilmeli', 29, [k('GY-3')])], { defter })
+  assert.equal(r.oneriler[0].kimlik, 'GY-3')
+  assert.equal(r.oneriler[0].tekrar, 3)
+  assert.equal(r.oneriler[0].kredi_kaybi, 79)
+  assert.equal(r.oneriler[0].oneri, 'kısa tombul pati')
+  assert.equal(r.oneriler[0].suruyor, true)
+  assert.deepEqual(r.defterde_olmayan_kusur, ['HZ-2'])
+})
+
+test('MK · fiyat/performans: paylaşılabilir yoksa israf oranını verir; kip ortalaması', () => {
+  const r = MK.fiyatPerformans([v(1, 'z', 'paylasilamaz', 30), v(2, 'z', 'uretilmedi', 0), v(3, 'z', 'duzeltilmeli', 20)])
+  assert.equal(r.kredi_basina_paylasilabilir, null)
+  assert.equal(r.israf_kredi, 30)
+  assert.equal(r.israf_orani, 0.6)
+  assert.equal(r.kipler[0].ortalama_kredi, 25)
+  assert.equal(MK.fiyatPerformans([v(1, 'z', 'paylasilabilir', 30), v(2, 'z', 'paylasilamaz', 30)]).kredi_basina_paylasilabilir, 60)
+})
+
+test('MK · etkililik: ilk geçen deneme sırası ve viral eşiği', () => {
+  const ss = [v(1, '2026-11-19T10:00:00Z', 'paylasilamaz', 1), v(2, '2026-11-19T11:00:00Z', 'paylasilabilir', 1, [], { paylasim: { platform: 'instagram' }, olcum: [{ izlenme: 150000 }] })]
+  const r = MK.etkililik(ss, { viralEsigi: 100000 })
+  assert.equal(r.kaliplar.milyoner_telefon.ilk_gecen, 2)
+  assert.equal(r.paylasilabilir_orani, 0.5)
+  assert.equal(r.viral_mi, true)
+  assert.equal(MK.etkililik(ss).viral_mi, null)
+})
+
+test('MK · koşu üç yerleşik motoru birlikte çalıştırır ve günlüğe üç satır yazar', async () => {
+  const yol = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mk-')), 'g.jsonl')
+  const r = await MK.kos('viral_video', [v(1, '2026-11-19T10:00:00Z', 'paylasilamaz', 10, [k('GY-3')])], { gunluk: yol })
+  assert.deepEqual(Object.keys(r.yerlesik), MK.YERLESIK)
+  assert.equal(EG.satirlariOku(yol).length, 3)
+  assert.equal(EG.dogrula(EG.satirlariOku(yol)).gecti, true)
+})
+
+test('MK · makine hat başınadır: öteki hattın satırı sayılmaz', async () => {
+  const ss = [{ ...v(1, '2026-11-19T10:00:00Z', 'parca', 2), tur: 'gorsel', hat: 'icerik' }, { ...v(2, '2026-11-19T10:00:00Z', 'parca', 2), tur: 'gorsel', hat: 'recla-nehri' }]
+  assert.equal((await MK.kos('karakter', ss)).satir, 1)
+  assert.equal((await MK.kos('karakter', ss, { hat: 'recla-nehri' })).satir, 1)
+})
