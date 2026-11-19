@@ -19,7 +19,7 @@ begin
   perform set_config('test.yonetici', 'f', false);
   insert into owners (id) values ('00000000-0000-0000-0000-0000000000bb'), ('00000000-0000-0000-0000-0000000000cc');
   set role service_role;
-  perform isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000bb', 'icerik', null, 'odeme-sinama-1');
+  perform isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000bb', 'icerik', now() + interval '30 days', 'odeme-sinama-1');
   perform isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000cc', 'icerik', now() + interval '30 days', 'odeme-sinama-2');
   reset role;
   if (select kaynak from isletme_motorlari where owner_id = '00000000-0000-0000-0000-0000000000aa') <> 'atama'
@@ -303,5 +303,16 @@ begin
   if v_n <> 0 then raise exception 'T28d motoru kapalı işletme kiracı listesinde'; end if;
   if not isletme_motoru_var_mi('00000000-0000-0000-0000-0000000000dd', 'icerik') then raise exception 'T28e Recla işletmesi motorsuz kapalı'; end if;
   reset role;
-  raise notice 'SENARYO 0111: 29/29 geçti';
+  -- T29 30 dk'dır alınmamış iş düşer (motor dönünce eski paylaşım koşmaz)
+  update engine_runs set created_at = now() - interval '2 days' where id = v_e1;
+  set role service_role; perform icerik_is_al('isci-1', 1); reset role;
+  if (select status from engine_runs where id = v_e1) <> 'failed' then raise exception 'T29 eski açık iş düşmedi'; end if;
+  -- T30 satın alma: aynı ödeme ikinci kez değişiklik yapmaz; geç bildirim süreyi kısaltmaz; bitişsiz satın alma reddedilir
+  set role service_role;
+  if isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000cc', 'icerik', now() + interval '1 day', 'odeme-sinama-2') <> 'zaten' then raise exception 'T30 aynı ödeme yeniden işlendi'; end if;
+  perform isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000cc', 'icerik', now() + interval '1 day', 'odeme-sinama-3');
+  begin perform isletme_motoru_satin_alindi('00000000-0000-0000-0000-0000000000cc', 'icerik', null, 'odeme-sinama-4'); raise exception 'T30b bitişsiz satın alma'; exception when invalid_parameter_value then null; end;
+  reset role;
+  if (select bitis from isletme_motorlari where owner_id = '00000000-0000-0000-0000-0000000000cc') < now() + interval '29 days' then raise exception 'T30c geç bildirim süreyi kısalttı'; end if;
+  raise notice 'SENARYO 0111: 31/31 geçti';
 end $$;

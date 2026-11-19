@@ -229,6 +229,7 @@ begin
   on conflict (owner_id, motor) do update set durum = excluded.durum, bitis = excluded.bitis, not_metni = excluded.not_metni,
        veren = excluded.veren, guncellendi_at = now(),
        kaynak = case when excluded.durum = 'aktif' then 'atama' else isletme_motorlari.kaynak end,
+       odeme_ref = case when excluded.durum = 'aktif' then null else isletme_motorlari.odeme_ref end, -- atamada ödeme izi taşınmaz (r4 Ö2)
        baslangic = case when isletme_motorlari.durum = 'kapali' and excluded.durum = 'aktif' then now() else isletme_motorlari.baslangic end;
   perform log_event(p_owner_id, 'motor.ayar', null, jsonb_build_object('motor', p_motor, 'acik', p_acik, 'bitis', p_bitis), 'owner', 'info');
   return case when p_acik then 'acik' else 'kapali' end;
@@ -244,11 +245,19 @@ as $$
 begin
   if p_motor is null or p_motor not in ('icerik') then raise exception 'motor: tür icerik' using errcode = 'invalid_parameter_value'; end if;
   if nullif(btrim(coalesce(p_odeme_ref, '')), '') is null then raise exception 'motor: ödeme kaydı gerekir' using errcode = 'invalid_parameter_value'; end if;
+  if p_bitis is null or p_bitis <= now() then raise exception 'motor: satın almada bitiş gelecekte olmalı' using errcode = 'invalid_parameter_value'; end if;
+  -- Aynı ödeme bildirimi ikinci kez gelirse hiçbir şey değişmez (r4 Ö2).
+  if exists (select 1 from isletme_motorlari m where m.owner_id = p_owner_id and m.motor = p_motor and m.odeme_ref = left(p_odeme_ref, 120)) then
+    return 'zaten';
+  end if;
   if not exists (select 1 from owners o where o.id = p_owner_id) then raise exception 'motor: işletme yok' using errcode = 'no_data_found'; end if;
   insert into isletme_motorlari (owner_id, motor, durum, kaynak, odeme_ref, baslangic, bitis, guncellendi_at)
   values (p_owner_id, p_motor, 'aktif', 'satin_alma', left(p_odeme_ref, 120), now(), p_bitis, now())
   on conflict (owner_id, motor) do update set durum = 'aktif', kaynak = 'satin_alma', odeme_ref = excluded.odeme_ref,
-       bitis = excluded.bitis, guncellendi_at = now(),
+       -- geç gelen bildirim süreyi kısaltmaz; süresiz (atama) motor süresiz kalır
+       bitis = case when isletme_motorlari.durum = 'aktif' and isletme_motorlari.bitis is null then null
+                    when isletme_motorlari.durum = 'aktif' then greatest(isletme_motorlari.bitis, excluded.bitis) else excluded.bitis end,
+       guncellendi_at = now(),
        baslangic = case when isletme_motorlari.durum = 'kapali' then now() else isletme_motorlari.baslangic end;
   perform log_event(p_owner_id, 'motor.satin_alindi', null, jsonb_build_object('motor', p_motor, 'bitis', p_bitis), 'system', 'info');
   return 'acik';
@@ -480,6 +489,10 @@ begin
   end if;
   update engine_runs set status = 'failed', reason = 'zaman aşımı: işçi bitirmedi (' || coalesce(kosucu, '?') || ')', bitti_at = now()
    where engine = 'icerik' and status = 'calisiyor' and basladi_at < now() - interval '30 minutes';
+  -- 30 dk'dır alınmamış iş (motor ya da sistem kapalıyken bekleyen) düşer: günler önce istenmiş bir paylaşım motor açılınca
+  -- beklenmedik anda koşmaz (denetçi r4 Ö1). Kullanıcı yeniden ister.
+  update engine_runs set status = 'failed', reason = 'zaman aşımı: işçi almadı (sistem ya da motor kapalıydı)', bitti_at = now()
+   where engine = 'icerik' and status = 'open' and created_at < now() - interval '30 minutes';
   if not icerik_acik_mi() then return; end if; -- DUR
   return query
   with secilen as (
@@ -652,7 +665,7 @@ grant execute on function icerik_durum_al(uuid)                         to servi
 grant execute on function icerik_kiracilar()                            to service_role;
 grant execute on function icerik_yonetici_isletmesi_mi(uuid)            to service_role;
 grant execute on function isletme_motoru_var_mi(uuid, text)             to service_role;
-grant execute on function isletme_motoru_ayarla(uuid, text, boolean, timestamptz, text) to authenticated, service_role;
+grant execute on function isletme_motoru_ayarla(uuid, text, boolean, timestamptz, text) to authenticated; -- girişli yönetici (r4 Ö3)
 grant execute on function isletmemin_motorlari()                        to authenticated;
 grant execute on function isletme_motoru_satin_alindi(uuid, text, timestamptz, text) to service_role;
 grant execute on function icerik_nabiz(text, uuid, jsonb)               to service_role;
