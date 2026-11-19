@@ -191,3 +191,19 @@ dosyada mı" ile bitirildiği için hiçbiri yakalanmadı.
   gerekenler" de yazılır — yanlış pozitif, kaçırmadan daha pahalıdır.
 - **Ölü metin yanlış metindir.** Bir akış değişince onun statik ilk-kare
   metinleri de değişir; JS üzerine yazıyor olması gerekçe değildir.
+
+---
+
+## 5. Git kuralları (dersin beş kuralı)
+
+The Reader, 19 Kas 2026 16:38, birebir: «Evet, yazılsın» (recla-bilinc#370; iş kaydı #456).
+Kaynak: AI Automation · (05) Command Your Subagents Army [01M080C5] · kare K0326
+(2192.5-2203.5 sn), ham dosya `READER-CORE/MODULLER/ai-automation/(05) Command Your Subagents Army [01M080C5]/KAYNAK/kareler-tekil.txt:327`:
+"Written into AGENTS.md and CLAUDE.md before a single line of feature code."
+
+1. "One issue, one branch, cut from dev" · her iş kaydına bir dal; dal `dev`'den kesilir.
+2. "Commit as you go, open a PR into dev" · iş ilerledikçe işle; PR `dev`'e açılır.
+3. "No force pushes, no history rewrites" · zorla gönderim yok, geçmiş yeniden yazılmaz.
+4. "No agent pushes to main. Ever." · hiçbir ajan `main`'e göndermez; `main`'e geçiş yalnız The Reader'ın sözüyle.
+5. "Branch names follow a fixed pattern" · dal adları sabit bir kalıba uyar. Kalıbın kendisini ders vermiyor
+   (kaynak söylemiyor); kalıp The Reader'ın kararıyla bu maddeye yazılır.
