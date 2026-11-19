@@ -22,6 +22,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { gizliEkle, maskele } from './ortak.mjs'
+import { defterOzeti } from './higgsfield.mjs'
 
 const KOK = path.dirname(fileURLToPath(import.meta.url))
 export const SURUM = '0.1.0'
@@ -437,13 +438,23 @@ async function onizlemeler(kr, d) {
   jsonYaz(kr, 'isci-onizleme.json', kayit)
   return sonuc
 }
+// Ekrandaki harcama dökümü: işletmenin kendi Higgsfield defterinden yalnız sayılar (istem, dosya yolu, bayrak gitmez).
+// Tavan, köprüye verilen ortamla aynı (işletme payı; ortak havuzdakilerde platform tavanı da).
+export function harcamaOzeti(kr, simdi = new Date()) {
+  let t = {}
+  try { t = JSON.parse(fs.readFileSync(path.join(kr.veri, 'uretim', 'isler.json'), 'utf8')) } catch { t = {} }
+  const o = ortakOrtam(kr)
+  return defterOzeti(t, simdi, { gun: +o.HIGGSFIELD_GUN_TAVANI, platform: o.HIGGSFIELD_PLATFORM_GUN_TAVANI ? +o.HIGGSFIELD_PLATFORM_GUN_TAVANI : null })
+}
 async function durumGonder(kr, son) {
   if (!fs.existsSync(yol(kr, 'durum.json'))) return son
   const d = durumOku(kr)
   const oniz = await onizlemeler(kr, d)
-  const anahtar = `${d.yazim_no}|${ozet(oniz)}`
+  let harcama = null
+  try { harcama = harcamaOzeti(kr) } catch (e) { yaz('harcama-hata', { owner: kr.owner, hata: hataMetni(e) }) }
+  const anahtar = `${d.yazim_no}|${ozet(oniz)}|${ozet(harcama)}` // kredi değişince görüntü hemen yazılır
   if (son && son.anahtar === anahtar && Date.now() - son.zaman < 5 * 60e3) return son
-  const r = await rpc('icerik_durum_yaz', { p_isci: AYAR.isci, p_owner_id: kr.owner, p_durum: { ...d, onizleme: oniz, isci: { ad: AYAR.isci, surum: SURUM, zaman: new Date().toISOString() } }, p_yazim_no: d.yazim_no || 0 })
+  const r = await rpc('icerik_durum_yaz', { p_isci: AYAR.isci, p_owner_id: kr.owner, p_durum: { ...d, onizleme: oniz, harcama, isci: { ad: AYAR.isci, surum: SURUM, zaman: new Date().toISOString() } }, p_yazim_no: d.yazim_no || 0 })
   if (r === false) yaz('durum-bayat', { owner: kr.owner, yazim_no: d.yazim_no })
   return { anahtar, zaman: Date.now() }
 }
@@ -451,7 +462,7 @@ export async function geriYukle(kr) {
   if (fs.existsSync(yol(kr, 'durum.json'))) return 'disk'
   const s = ilk(await rpc('icerik_durum_al', { p_owner_id: kr.owner }))
   if (!s || !s.durum) return 'yok'
-  const { onizleme, isci, ...d } = s.durum
+  const { onizleme, isci, harcama, ...d } = s.durum
   jsonYaz(kr, 'durum.json', d)
   yaz('durum-geri-yuklendi', { owner: kr.owner, yazim_no: d.yazim_no })
   return 'bulut'

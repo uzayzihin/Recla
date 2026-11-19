@@ -25,9 +25,16 @@ create table pcs_yoneticiler (kullanici_id uuid primary key, aktif boolean not n
 create function current_owner_id() returns uuid language sql stable as $$ select nullif(current_setting('test.owner', true), '')::uuid $$;
 create function pcs_yonetici_mi() returns boolean language sql stable as $$ select coalesce(nullif(current_setting('test.yonetici', true), ''), 'f')::boolean $$;
 create table olaylar (id bigserial primary key, tur text, ref uuid, veri jsonb, seviye text);
+-- Canlıdaki events (0001 + 0048 + 0053 sütunları; 0114 dökümü okur): sahibi işletme, zaman ve seviyeyle. Okuma kuralı 0001'deki gibi.
+create table events (id bigserial primary key, owner_id uuid, type text not null, ref_id uuid, payload jsonb not null default '{}'::jsonb,
+  actor text, severity text not null default 'info', created_at timestamptz not null default now());
+create index events_owner_type_idx on events (owner_id, type, created_at desc);
+alter table events enable row level security;
+create policy events_owner_select on events for select using (owner_id = current_owner_id());
 create function log_event(p_owner_id uuid, p_type text, p_ref_id uuid default null, p_payload jsonb default '{}'::jsonb, p_actor text default 'system',
   p_severity text default 'info', p_gate_run_id uuid default null, p_checks_run text[] default '{}', p_checks_skipped text[] default '{}')
-  returns bigint language plpgsql security definer as $$ declare v bigint; begin insert into olaylar(tur, ref, veri, seviye) values (p_type, p_ref_id, p_payload, p_severity) returning id into v; return v; end $$;
+  returns bigint language plpgsql security definer as $$ declare v bigint; begin insert into olaylar(tur, ref, veri, seviye) values (p_type, p_ref_id, p_payload, p_severity) returning id into v;
+    insert into events (owner_id, type, ref_id, payload, actor, severity) values (p_owner_id, p_type, p_ref_id, p_payload, p_actor, p_severity); return v; end $$;
 create table engine_runs (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references owners(id) on delete cascade,
