@@ -193,3 +193,43 @@ test('herkese açık yanıtta kurs ya da ders dosyası adı yok (#24)', async ()
   const metin = JSON.stringify(r);
   for (const yasak of ['Live-Captions', 'ai-automation', 'strategic-marketing', 'business-mastery', 'ALTYAZI', '"kampus"', '"yol"', '"dosya"']) assert.ok(!metin.includes(yasak), yasak);
 });
+
+// ---- denetim tur 2 bulgularının sınamaları
+test('D2-1: kapanmayan etiket, <meta ve <a yığınları doğrusal sürede okunur', () => {
+  for (const kotu of ['<a href=x '.repeat(40000), '<meta '.repeat(20000), '<meta name="description" '.repeat(20000), '<form '.repeat(100000), '<a<a<a<a'.repeat(40000), '&#99999999999;'.repeat(1000)]) {
+    const bas = Date.now();
+    sayfaOku(kotu, 'https://ornek.com/');
+    assert.ok(Date.now() - bas < 1500, kotu.slice(0, 20) + ' süre ' + (Date.now() - bas));
+  }
+});
+test('D2-2: robots joker deseni geri izleme patlaması yapmaz ve doğru eşleşir', () => {
+  const bas = Date.now();
+  assert.equal(robotsIzin('User-agent: *\nDisallow: ' + '*a'.repeat(15) + 'b\n', '/' + 'a'.repeat(2000)), true);
+  assert.ok(Date.now() - bas < 500);
+  assert.equal(robotsIzin('User-agent: *\nDisallow: /x*y\n', '/x123y456'), false);
+  assert.equal(robotsIzin('User-agent: *\nDisallow: /x*y$\n', '/x123y456'), true);
+});
+test('D2-3: 800+ bağlantılı sayfanın altbilgisindeki hesap bulunur', () => {
+  const html = '<a href="/s">s</a>'.repeat(1200) + '<a href="https://instagram.com/altbilgi">ig</a>';
+  assert.ok(sayfaOku(html, 'https://ornek.com/').baglantilar.some(b => b.href.includes('altbilgi')));
+});
+test('D2-4: imzasız ya da başka alana ait tarama koşu kaydı açamaz', () => {
+  process.env.TANI_IMZA_ANAHTARI = 'k'.repeat(40);
+  const i = OGREN.taramaImzala('a.com');
+  assert.equal(OGREN.taramaDogru('a.com', i.imzaZaman, i.imza), true);
+  assert.equal(OGREN.taramaDogru('b.com', i.imzaZaman, i.imza), false);
+  assert.equal(OGREN.taramaDogru('a.com', i.imzaZaman, '0'.repeat(64)), false);
+  assert.equal(OGREN.taramaDogru('a.com', i.imzaZaman - 7200, i.imza), false);
+});
+test('D2-6/7/8: derin JSON-LD, SIIT adresi, dizi olmayan linkler çökertmez', () => {
+  const derin = '<script type="application/ld+json">' + '['.repeat(6000) + ']'.repeat(6000) + '</script>';
+  assert.doesNotThrow(() => sayfaOku(derin, 'https://ornek.com/'));
+  assert.equal(ozelIp('::ffff:0:7f00:1'), true);
+  assert.deepEqual(adimLinkler({ x: 1 }, {}, () => {}).hesaplar, []);
+  assert.deepEqual(adimLinkler(5, {}, () => {}).hesaplar, []);
+});
+test('D2-1b: izleme izi ifadeleri büyük düşmanca girdide doğrusal kalır', () => {
+  for (const kotu of ['connect.facebook.net/'.repeat(60000), 'href="calendly'.repeat(80000), 'href="tel:' + '1'.repeat(1400000)]) {
+    const bas = Date.now(); sayfaOku(kotu, 'https://o.com/'); assert.ok(Date.now() - bas < 1500, kotu.slice(0, 20));
+  }
+});

@@ -31,6 +31,19 @@ function imzala(metin) {
   const zaman = Math.floor(Date.now() / 1000);
   return { p_zaman: zaman, p_imza: crypto.createHmac('sha256', imzaAnahtari()).update(metin + '|' + zaman).digest('hex') };
 }
+// Tarama imzası: koşu kaydı yalnız sunucunun gerçekten okuduğu alan adı için açılır (istemci başka alan uyduramaz).
+function taramaImzala(alan) {
+  if (!imzaAnahtari() || !alan) return {};
+  const zaman = Math.floor(Date.now() / 1000);
+  return { imzaZaman: zaman, imza: crypto.createHmac('sha256', imzaAnahtari()).update('tarama|' + alan + '|' + zaman).digest('hex') };
+}
+function taramaDogru(alan, zaman, imza) {
+  if (!imzaAnahtari() || !alan || !Number.isInteger(zaman) || typeof imza !== 'string' || imza.length !== 64) return false;
+  if (Math.abs(Date.now() / 1000 - zaman) > 3600) return false;
+  const beklenen = crypto.createHmac('sha256', imzaAnahtari()).update('tarama|' + alan + '|' + zaman).digest();
+  const gelen = Buffer.from(imza, 'hex');
+  return gelen.length === beklenen.length && crypto.timingSafeEqual(gelen, beklenen);
+}
 async function kosuYaz(alan, ilk, kollar, sosyal) {
   if (!imzaAnahtari()) return { ok: false, neden: 'TANI_IMZA_ANAHTARI ortamda yok' };
   return rpc('tani_kosu_yaz', { p_alan: alan, p_ilk: ilk, p_kollar: kollar, p_sosyal: sosyal, ...imzala('kosu|' + alan.toLowerCase() + '|' + ilk) });
@@ -140,4 +153,4 @@ async function sayimOkuOnbellekli() {
 }
 function onbellekSil() { onbellek = null; }
 
-module.exports = { KARARLAR, wilson, kolIstatistik, thompsonSec, adayHukmu, rpc, sayimOku: sayimOkuOnbellekli, kosuYaz, sonucYaz, onbellekSil, imzala };
+module.exports = { KARARLAR, wilson, kolIstatistik, thompsonSec, adayHukmu, rpc, sayimOku: sayimOkuOnbellekli, kosuYaz, sonucYaz, onbellekSil, imzala, taramaImzala, taramaDogru };

@@ -90,7 +90,7 @@ function platformBul(href) {
 // soket açılırken çözülen IP üzerinde yapılır (lookup kancası): DNS yeniden bağlamaya karşı TOCTOU yok.
 const YASAK4 = new net.BlockList(), YASAK6 = new net.BlockList();
 for (const [a, b] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15], ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4]]) YASAK4.addSubnet(a, b, 'ipv4');
-for (const [a, b] of [['::', 128], ['::1', 128], ['64:ff9b::', 96], ['64:ff9b:1::', 48], ['100::', 64], ['2001::', 23], ['2001:db8::', 32], ['2002::', 16], ['fc00::', 7], ['fe80::', 10], ['fec0::', 10], ['ff00::', 8]]) YASAK6.addSubnet(a, b, 'ipv6');
+for (const [a, b] of [['::', 128], ['::1', 128], ['64:ff9b::', 96], ['64:ff9b:1::', 48], ['100::', 64], ['2001::', 23], ['2001:db8::', 32], ['2002::', 16], ['fc00::', 7], ['fe80::', 10], ['fec0::', 10], ['ff00::', 8], ['::ffff:0:0:0', 96]]) YASAK6.addSubnet(a, b, 'ipv6');
 function ozelIp(ip) {
   const tur = net.isIP(ip);
   if (!tur) return true;
@@ -143,7 +143,7 @@ function tekIstek(u, kabul, sinir, kalanMs) {
 }
 
 // Bitiş zamanı (son) bütün adımın ortak bütçesidir; aşan istek yapılmaz.
-async function getir(adres, { kabul = 'text/html,application/xhtml+xml', sinir = EN_BUYUK_SAYFA, son = Date.now() + ZAMAN_ASIMI_MS } = {}) {
+async function getir(adres, { kabul = 'text/html,application/xhtml+xml', sinir = EN_BUYUK_SAYFA, son = Date.now() + ZAMAN_ASIMI_MS, koken = null } = {}) {
   let u = new URL(adres);
   const zincir = [];
   for (let i = 0; i <= 3; i++) {
@@ -156,6 +156,7 @@ async function getir(adres, { kabul = 'text/html,application/xhtml+xml', sinir =
     if (r.kod >= 300 && r.kod < 400 && r.konum) {
       zincir.push(u.href + ' → ' + r.kod);
       try { u = new URL(r.konum, u); } catch { return { ok: false, neden: 'bozuk yönlendirme', adres: u.href, zincir }; }
+      if (koken && u.origin !== koken) return { ok: false, neden: 'başka siteye yönlendirdi (' + u.hostname + '), okunmadı', adres: u.href, zincir };
       continue;
     }
     return { ok: r.kod >= 200 && r.kod < 300, kod: r.kod, tur: r.tur, metin: r.metin, adres: u.href, zincir, ms: r.ms };
@@ -164,15 +165,38 @@ async function getir(adres, { kabul = 'text/html,application/xhtml+xml', sinir =
 }
 
 // ---------------------------------------------------------------- html okuma
-const coz = s => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
-const temiz = s => coz(String(s || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const kod = n => (Number.isInteger(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ' ');
+const coz = s => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&#x([0-9a-f]{1,6});/gi, (_, n) => kod(parseInt(n, 16))).replace(/&#(\d{1,7});/g, (_, n) => kod(+n));
+// Etiket sökücü doğrusal: '<' görünce bir sonraki '>'a atlar; kapanmayan '<' metnin sonunu atar.
+function etiketsiz(h) {
+  let cikti = '', i = 0;
+  for (;;) {
+    const b = h.indexOf('<', i);
+    if (b < 0) { cikti += h.slice(i); break; }
+    cikti += h.slice(i, b) + ' ';
+    const k = h.indexOf('>', b);
+    if (k < 0) break;
+    i = k + 1;
+  }
+  return cikti;
+}
+const temiz = s => coz(etiketsiz(String(s || ''))).replace(/\s+/g, ' ').trim();
 
+// <meta> etiketleri doğrusal taranır; her etiket en çok 2000 harf.
 function metaAl(html, ad) {
-  const r = new RegExp('<meta[^>]+(?:name|property)=["\']' + ad + '["\'][^>]*>', 'i');
-  const m = html.match(r);
-  if (!m) return '';
-  const c = m[0].match(/content=["']([^"']*)["']/i);
-  return c ? coz(c[1]).trim() : '';
+  const kucuk = asciiKucuk(html);
+  let i = 0, n = 0;
+  while (n++ < 2000) {
+    const b = kucuk.indexOf('<meta', i);
+    if (b < 0) return '';
+    const k = kucuk.indexOf('>', b);
+    if (k < 0) return '';
+    const etiket = html.slice(b, Math.min(k + 1, b + 2000));
+    const ozAd = (ozellik(etiket, 'name') || ozellik(etiket, 'property')).toLowerCase();
+    if (ozAd === ad) return ozellik(etiket, 'content');
+    i = k + 1;
+  }
+  return '';
 }
 
 // Uzunluğu koruyan küçültme: toLowerCase 'İ' harfini iki karaktere açar ve konumları kaydırır.
@@ -181,7 +205,7 @@ const asciiKucuk = h => h.replace(/[A-Z]+/g, x => x.toLowerCase());
 function bloklar(html, ad, fn) {
   const kucuk = asciiKucuk(html), ac = '<' + ad, kapa = '</' + ad;
   let i = 0, n = 0;
-  while (n < 400) {
+  while (n < 5000) {
     const b = kucuk.indexOf(ac, i);
     if (b < 0) break;
     const sonrakiHarf = kucuk.charCodeAt(b + ac.length);
@@ -190,7 +214,7 @@ function bloklar(html, ad, fn) {
     if (etiketSon < 0) break;
     const k = kucuk.indexOf(kapa, etiketSon);
     const ic = k < 0 ? html.slice(etiketSon + 1) : html.slice(etiketSon + 1, k);
-    fn(html.slice(b, etiketSon + 1), ic);
+    fn(html.slice(b, Math.min(etiketSon + 1, b + 2000)), ic);
     i = k < 0 ? html.length : k + kapa.length;
     n++;
   }
@@ -215,26 +239,26 @@ function sayfaOku(html, taban) {
   const govdeYok = bloksuz(html, ['script', 'style', 'noscript']);
   const baglantilar = [];
   bloklar(html, 'a', (etiket, ic) => {
-    if (baglantilar.length >= 800) return;
     const href = ozellik(etiket, 'href');
     if (!href || href.startsWith('#')) return;
+    if (baglantilar.length >= 800 && (baglantilar.length >= 1500 || !platformBul(href))) return; // altbilgideki hesaplar kaçmasın
     try { baglantilar.push({ href: new URL(href, taban).href, yazi: temiz(ic.slice(0, 600)).slice(0, 80) }); } catch { /* bozuk adres */ }
   });
   const jsonld = [];
   bloklar(html, 'script', (etiket, ic) => { if (/application\/ld\+json/i.test(ozellik(etiket, 'type'))) { try { jsonld.push(JSON.parse(ic.trim())); } catch { jsonld.push(null); } } });
   const sameAs = [];
-  const gez = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(gez); for (const [k, v] of Object.entries(o)) { if (k === 'sameAs') [].concat(v).forEach(x => typeof x === 'string' && sameAs.push(x)); else gez(v); } };
+  const gez = (o, d = 0) => { if (!o || typeof o !== 'object' || d > 40) return; if (Array.isArray(o)) return o.forEach(x => gez(x, d + 1)); for (const [k, v] of Object.entries(o)) { if (k === 'sameAs') [].concat(v).forEach(x => typeof x === 'string' && sameAs.length < 100 && sameAs.push(x)); else gez(v, d + 1); } };
   jsonld.forEach(gez);
   const adlar = [];
-  const gezA = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(gezA); const t = [].concat(o['@type'] || []).join(' '); if (/Organization|LocalBusiness|Restaurant|Store|Brand|WebSite/.test(t) && typeof o.name === 'string') adlar.push(o.name); Object.values(o).forEach(gezA); };
+  const gezA = (o, d = 0) => { if (!o || typeof o !== 'object' || d > 40) return; if (Array.isArray(o)) return o.forEach(x => gezA(x, d + 1)); const t = [].concat(o['@type'] || []).join(' '); if (/Organization|LocalBusiness|Restaurant|Store|Brand|WebSite/.test(t) && typeof o.name === 'string') adlar.push(o.name.slice(0, 120)); Object.values(o).forEach(x => gezA(x, d + 1)); };
   jsonld.forEach(gezA);
   const turler = [];
-  const gezT = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(gezT); if (o['@type']) [].concat(o['@type']).forEach(t => turler.push(String(t))); Object.values(o).forEach(gezT); };
+  const gezT = (o, d = 0) => { if (!o || typeof o !== 'object' || d > 40) return; if (Array.isArray(o)) return o.forEach(x => gezT(x, d + 1)); if (o['@type']) [].concat(o['@type']).forEach(t => turler.length < 50 && turler.push(String(t).slice(0, 60))); Object.values(o).forEach(x => gezT(x, d + 1)); };
   jsonld.forEach(gezT);
   const metin = temiz(govdeYok);
   const h1 = []; bloklar(govdeYok, 'h1', (e, ic) => { if (h1.length < 3) { const t = temiz(ic.slice(0, 2000)); if (t) h1.push(t.slice(0, 200)); } });
-  const tel = [...new Set([...html.matchAll(/href=["']tel:([^"']+)["']/gi)].map(x => coz(x[1]).replace(/[^\d+]/g, '')))].slice(0, 3);
-  const eposta = [...new Set([...html.matchAll(/href=["']mailto:([^"'?]+)/gi)].map(x => coz(x[1]).trim().toLowerCase()))].slice(0, 3);
+  const tel = [...new Set([...html.matchAll(/href=["']tel:([^"'<>]{1,40})["']/gi)].map(x => coz(x[1]).replace(/[^\d+]/g, '')))].slice(0, 3);
+  const eposta = [...new Set([...html.matchAll(/href=["']mailto:([^"'?<>\s]{1,120})/gi)].map(x => coz(x[1]).trim().toLowerCase()))].slice(0, 3);
   return {
     baslik: (() => { let t = ''; bloklar(html, 'title', (e, ic) => { if (!t) t = temiz(ic.slice(0, 1000)); }); return t.slice(0, 160); })(),
     aciklama: (metaAl(html, 'description') || metaAl(html, 'og:description')).slice(0, 300),
@@ -246,11 +270,11 @@ function sayfaOku(html, taban) {
     ozet: metin.slice(0, 600),
     izler: {
       analitik: /googletagmanager\.com\/gtag|google-analytics\.com|gtag\(|GTM-[A-Z0-9]{4,}|plausible\.io|umami|matomo|clarity\.ms|yandex\.ru\/metrika|vercel-insights|_vercel\/insights/i.test(html),
-      metaPiksel: /connect\.facebook\.net\/[^"']*fbevents\.js|fbq\(['"]init/i.test(html),
+      metaPiksel: /connect\.facebook\.net\/[^"'\s<>]{0,120}fbevents\.js|fbq\(['"]init/i.test(html),
       tiktokPiksel: /analytics\.tiktok\.com|ttq\.load/i.test(html),
       googleReklam: /googleadservices\.com|AW-\d{6,}|gclid/i.test(html),
       form: /<form\b/i.test(html),
-      randevu: /(?:href|action)=["'][^"']*(?:calendly\.com|cal\.com\/|randevu|booking|appointment|rezervasyon)/i.test(html),
+      randevu: /(?:href|action)=["'][^"'\s<>]{0,300}?(?:calendly\.com|cal\.com\/|randevu|booking|appointment|rezervasyon)/i.test(html),
       whatsapp: /wa\.me\/|api\.whatsapp\.com|whatsapp:\/\//i.test(html),
     },
   };
@@ -273,11 +297,26 @@ function robotsIzin(robots, yol) {
   let enUzun = -1, izin = true;
   for (const grup of secili) for (const k of grup.kurallar) {
     if (!k.desen) continue;
-    const kalip = new RegExp('^' + k.desen.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$|\$$/, '$'));
-    if (!kalip.test(yol)) continue;
+    if (!jokerEslesir(k.desen.slice(0, 300), yol.slice(0, 2000))) continue;
     if (k.desen.length > enUzun || (k.desen.length === enUzun && k.izin)) { enUzun = k.desen.length; izin = k.izin; }
   }
   return izin;
+}
+
+// robots.txt deseni: '*' her şey, sondaki '$' yolun sonu; önek eşleşmesi. Geri izlemesiz iki işaretçili eşleştirme.
+function jokerEslesir(desen, yol) {
+  const sonda = desen.endsWith('$');
+  const d = sonda ? desen.slice(0, -1) : desen;
+  let i = 0, j = 0, yildiz = -1, iz = 0;
+  while (j < yol.length) {
+    if (i < d.length && d[i] === '*') { yildiz = i++; iz = j; }
+    else if (i < d.length && d[i] === yol[j]) { i++; j++; }
+    else if (i >= d.length && !sonda) return true; // önek eşleşti
+    else if (yildiz >= 0) { i = yildiz + 1; j = ++iz; }
+    else return false;
+  }
+  while (i < d.length && d[i] === '*') i++;
+  return i >= d.length;
 }
 
 async function robotsGetir(koken, son) {
@@ -339,7 +378,7 @@ async function adimOku(site, gunluk) {
     const yol = new URL(adr).pathname;
     if (!robotsIzin(robots, yol)) { gunluk('ic', 'bilgi', `${yol}: robots.txt izin vermedi, okunmadı`); continue; }
     if (son - Date.now() < 1500) { gunluk('ic', 'bilgi', `${yol} okunmadı: adımın süre bütçesi doldu`); continue; }
-    const s = await getir(adr, { son });
+    const s = await getir(adr, { son, koken: sonKok });
     if (s.ok && /html/i.test(s.tur)) {
       const o = sayfaOku(s.metin, s.adres);
       sayfalar.push({ adres: s.adres, tur: 'ic', ...o });
@@ -392,6 +431,7 @@ async function adimOku(site, gunluk) {
   gunluk('kimlik', 'tamam', `Kimlik: ${kimlik.ad}${kimlik.aciklama ? ' · «' + kimlik.aciklama.slice(0, 90) + (kimlik.aciklama.length > 90 ? '…' : '') + '»' : ' · açıklama yok'}`);
 
   return {
+    ...OGREN.taramaImzala(kimlik.alan),
     kok: sonKok, kimlik, iz, adaylar: liste, nedenler,
     sayfalar: sayfalar.map(s => ({ adres: s.adres, tur: s.tur, baslik: s.baslik, baglanti: s.baglantilar.length, sameAs: s.sameAs.length, jsonld: s.jsonldSayisi, metinBoyu: s.metinBoyu, betik: s.betikSayisi })),
     baglantiHaritasi: sayfalar.flatMap(s => s.baglantilar.map(b => b.href)).filter(h => !h.startsWith(sonKok)).slice(0, 300),
@@ -419,6 +459,8 @@ function taramaTemizle(t) {
     baglantiHaritasi: yaziListe(t.baglantiHaritasi, 300, 500),
     sameAsTum: yaziListe(t.sameAsTum, 40, 500),
     nedenler: yaziListe(t.nedenler, 10, 300),
+    imzaZaman: Number.isInteger(t.imzaZaman) ? t.imzaZaman : null,
+    imza: yazi(t.imza, 64),
   };
 }
 
@@ -428,7 +470,7 @@ function adimLinkler(linkler, taramaHam, gunluk) {
   const sonuc = [];
   const harita = (tarama && tarama.baglantiHaritasi) || [];
   const sameAs = (tarama && tarama.sameAsTum) || [];
-  for (const ham of (linkler || []).slice(0, 10)) {
+  for (const ham of (Array.isArray(linkler) ? linkler : []).slice(0, 10)) {
     let s = String(ham || '').trim();
     if (!s) continue;
     if (/^@[\w.]{2,30}$/.test(s)) s = 'https://www.instagram.com/' + s.slice(1);
@@ -528,15 +570,16 @@ async function adimStrateji(taramaHam, hesaplarHam, gunluk) {
   videolar[0].kaynak = [...videolar[0].kaynak, kural('T0463')].filter(Boolean);
   const istatistik = Object.fromEntries(Object.entries(OGREN.KARARLAR).map(([karar, t]) => [karar, { soru: t.soru, taban: t.taban, secilen: kollar[karar], kollar: OGREN.kolIstatistik(Object.fromEntries(t.kollar.map(k => [k, (okunan.sayim[karar] || {})[k] || { gosterim: 0, uygulama: 0, basari: 0 }]))) }]));
   let kosuId = null, kayitNeden = okunan.neden || null;
-  if (okunan.acik && tarama.kimlik.alan) {
+  if (kayitNeden) console.warn('[tani] öğrenme kaydı kapalı:', kayitNeden);
+  if (okunan.acik && tarama.kimlik.alan && OGREN.taramaDogru(tarama.kimlik.alan, tarama.imzaZaman, tarama.imza)) {
     const w = await OGREN.kosuYaz(tarama.kimlik.alan, ilk, kollar, platformlar.length);
     if (w.ok) kosuId = w.veri; else kayitNeden = w.neden;
   }
   gunluk('ogrenme', kosuId ? 'tamam' : 'bilgi', kosuId
     ? `Deney kaydı açıldı: video kalıbı «${kollar.video_kalibi}», ilk teklif «${kollar.ilk_teklif}», açılış «${kollar.hook_bicimi}» (Thompson örneklemesi)`
-    : `Öğrenme kaydı kapalı (${kayitNeden || 'bilinmiyor'}); öneriler öncelik değerleriyle verildi, sayı uydurulmadı.`);
+    : 'Öğrenme kaydı henüz açılmadı; öneriler öncelik değerleriyle verildi, sayı uydurulmadı.');
 
-  return { yedi, ilk, strateji, videolar, motorlar, motorlarKaynak, secenekler, bilgi: BILGI.meta, ogrenme: { acik: !!kosuId, neden: kosuId ? null : kayitNeden, kosu_id: kosuId, kollar, istatistik, denenenBilgi } };
+  return { yedi, ilk, strateji, videolar, motorlar, motorlarKaynak, secenekler, bilgi: BILGI.meta, ogrenme: { acik: !!kosuId, neden: kosuId ? null : 'öğrenme kaydı henüz açılmadı', kosu_id: kosuId, kollar, istatistik, denenenBilgi } };
 }
 
 // ---------------------------------------------------------------- uç
@@ -585,11 +628,12 @@ module.exports = async function handler(req, res) {
       const w = await OGREN.sonucYaz(g.kosu_id, g.karar, g.uygulandi, typeof g.basari === 'boolean' ? g.basari : null, metrik);
       const tamam = w.ok && w.veri && w.veri.ok;
       if (tamam) OGREN.onbellekSil();
-      return res.status(tamam ? 200 : 503).json({ ok: !!tamam, reason: tamam ? undefined : 'kayit', neden: w.neden || (w.veri && w.veri.neden), sonuc: w.veri });
+      if (!tamam) console.warn('[tani] sonuç yazılamadı:', w.neden || (w.veri && w.veri.neden));
+      return res.status(tamam ? 200 : 503).json({ ok: !!tamam, reason: tamam ? undefined : 'kayit', neden: tamam ? undefined : 'kayıt alınamadı', sonuc: tamam ? { kol: w.veri.kol } : undefined });
     }
     if (g.adim === 'istatistik') {
       const w = await OGREN.rpc('tani_istatistik_oku', {});
-      if (!w.ok) return res.status(200).json({ ok: true, acik: false, neden: w.neden });
+      if (!w.ok) { console.warn('[tani] istatistik okunamadı:', w.neden); return res.status(200).json({ ok: true, acik: false, neden: 'öğrenme kaydı henüz açılmadı' }); }
       const v = w.veri || {};
       const kararlar = Object.fromEntries(Object.entries(OGREN.KARARLAR).map(([karar, t]) => [karar, { soru: t.soru, taban: t.taban, kollar: OGREN.kolIstatistik(Object.fromEntries(t.kollar.map(k => [k, ((v.sayim || {})[karar] || {})[k] || { gosterim: 0, uygulama: 0, basari: 0 }]))) }]));
       return res.status(200).json({ ok: true, acik: true, genel: { kosu: v.kosu, alan: v.alan, son7: v.son7, ilk: v.ilk, sonuc: v.sonuc, uygulandi: v.uygulandi, basari: v.basari }, kararlar, adaylar: v.adaylar || [] });

@@ -111,8 +111,9 @@ returns jsonb language sql stable security definer set search_path = public, pg_
   -- Bir alan adı, bir karar, bir gün: en çok bir gösterim ve bir sonuç oyu. Ölçüm (olcum) beyanın önüne geçer.
   with g as (
     select karar, kol, count(*) as gosterim from (
-      select distinct t.alan, date_trunc('day', t.created_at) as gun, k.key as karar, k.value #>> '{}' as kol
+      select distinct on (t.alan, date_trunc('day', t.created_at), k.key) k.key as karar, k.value #>> '{}' as kol
       from tani_kosu t, jsonb_each(t.kollar) k
+      order by t.alan, date_trunc('day', t.created_at), k.key, t.created_at desc
     ) x group by 1, 2
   ), s as (
     select distinct on (t.alan, date_trunc('day', t.created_at), r.karar) r.karar, r.kol, r.uygulandi, r.basari
