@@ -142,7 +142,7 @@
     });
   }
   /* İşletme kaydı: eski uygulamanın owners güncellemesi (business_name · icp · city); boş ad yazılmaz */
-  /* Karşılama (aşama 4 · tek alan, recla-bilinc#441): yalnız web sitesi adresi. owners'ta sütunu yok; meta.website'e yazılır
+  /* Karşılama (aşama 4 · tek alan): yalnız web sitesi adresi. owners'ta sütunu yok; meta.website'e yazılır
      (gmailBagla'nın oku-birleştir-yaz yolu: meta'daki öteki anahtarlar korunur). Boş adres yazılmaz, istek yok. */
   function karsilamaKaydet(a) {
     if (!SAHIP) return Promise.reject(new Error('oturum yok'));

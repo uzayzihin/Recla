@@ -1,7 +1,6 @@
-/* /app kabuğu · karşılama (aşama 4 · tek alan, recla-bilinc#441): ilk girişte işletme kaydında web sitesi adresi yoksa sohbet ekranında
-   Recla'nın karşılama cümlesi ve tek alanlı form (yalnız web sitesi adresi) çıkar. The Reader: «CTA tusuna basarak girecegim tek sey ...
-   sadece ve sadece web sitemi vericem» (17 Kas 2026) · üç soru için «Evet, kalksın» (#342, 19 Kas 2026). Kaydedince adres işletme
-   kaydına (owners.meta.website) yazılır ve ilk komut yazma kutusuna kurulur: gönderilmez, kişi görüp kendisi gönderir.
+/* /app kabuğu · karşılama (aşama 4 · tek alan): ilk girişte işletme kaydında web sitesi adresi yoksa sohbet ekranında
+   Recla'nın karşılama cümlesi ve tek alanlı form (yalnız web sitesi adresi) çıkar; ziyaretçiden adres dışında bir şey istenmez.
+   Kaydedince adres işletme kaydına (owners.meta.website) yazılır ve ilk komut yazma kutusuna kurulur: gönderilmez, kişi görüp kendisi gönderir.
    Bir kez çıkar (bu cihazda kişi başına işaret); adres kayıtlıysa hiç çıkmaz. Girişsiz örnek kipte çıkmaz. */
 (function () {
   'use strict';
