@@ -63,6 +63,12 @@ test('SK-10 · makine satırı olmayan denetim yorumu yakalanır', () => {
   assert.deepEqual(r.ayrinti.map(a => a.adres), ['u1'])
 })
 
+test('SK-10 · sonradan yazılan satır denetim yorumunu anıyorsa karşılanmış sayılır', () => {
+  const r = SK.yorumSatirEslesmesi([{ html_url: 'u1', body: 'deneme 4 KALİTE: PAYLAŞILAMAZ' },
+    { html_url: 'u3', body: 'düzeltme\n```jsonl\n{"deneme":4,"kaynak_denetim":"u1"}\n```' }])
+  assert.equal(r.gecti, true)
+})
+
 const tarif = (ek = {}) => {
   const t = {
     surum: 'v1', sahip: 'isletme-1', makine: 'karakter_olusturma', aktif: true, zaman: '2026-11-19T15:20:33Z', ebeveyn: null,
@@ -94,6 +100,9 @@ test('TK-4 · geçici klasördeki dosya kalıcı sayılmaz', () => {
 
 test('TK-5/TK-7 · tohumsuz tarif ve model sapması yakalanır', () => {
   assert.equal(TK.yenidenUretilebilir(tarif({ parametreler: { seed: null } })).gecti, false)
+  const refli = tarif({ parametreler: { seed: null }, tohum_destegi: { var: false, kaynak: 'models_get' }, kimlik_referansi: { kalici_yol: '/k/v1.png', sha256: 'ab' } })
+  assert.equal(TK.yenidenUretilebilir(refli, { varMi }).gecti, true)
+  assert.equal(TK.yenidenUretilebilir(tarif({ parametreler: { seed: null }, tohum_destegi: { var: false } }), { varMi }).gecti, false)
   assert.equal(TK.modelSapmasi(tarif({ model: { istenen: 'nano_banana_pro', bildirilen: 'nano_banana_2' } })).gecti, false)
 })
 

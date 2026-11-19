@@ -58,10 +58,16 @@ export function dosyaKaliciligi(t, { varMi = p => fs.existsSync(p) } = {}) {
 }
 
 // TK-5 · yeniden üretilebilirlik: tohum (seed) ya da sağlayıcının belirlenimci yolu; yoksa "aynısı garanti değil" diye işaretlenir
-export function yenidenUretilebilir(t) {
+// Sağlayıcı tohum vermiyorsa (ölçülmüş: `tohum_destegi:false` + kaynağı) kimlik referans görselle sabitlenir: kalıcı yol + sha256 zorunlu.
+export function yenidenUretilebilir(t, { varMi = p => fs.existsSync(p) } = {}) {
   const p = t.parametreler || {}
   const tohum = p.seed !== undefined && p.seed !== null
-  return { kimlik: 'TK-5', soru: 'aynı çıktı yeniden üretilebilir mi (tohum)', gecti: tohum ? true : false, ayrinti: tohum ? {} : { not: 'tohum kaydedilmedi: istem ve parametreler aynı, görüntü birebir aynı olmayabilir; kimlik kartı referans görselle sabitlenmeli' } }
+  if (tohum) return { kimlik: 'TK-5', soru: 'aynı kimlik yeniden üretilebilir mi', gecti: true, ayrinti: { yol: 'tohum' } }
+  const d = t.tohum_destegi || {}
+  const r = t.kimlik_referansi || {}
+  const refTamam = Boolean(r.kalici_yol && r.sha256 && varMi(r.kalici_yol))
+  const gecti = d.var === false && Boolean(d.kaynak) && refTamam
+  return { kimlik: 'TK-5', soru: 'aynı kimlik yeniden üretilebilir mi', gecti, ayrinti: gecti ? { yol: 'kimlik referansı', not: 'sağlayıcı tohum vermiyor; kimlik referans görselle sabit' } : { not: 'tohum yok; tohum desteği ölçülmemiş ya da kimlik referansı eksik', tohum_destegi: d, referans_tamam: refTamam } }
 }
 
 // TK-6 · zincir: ebeveyn tarif varsa erişilebilir; sürüm numarası ebeveynden büyük
@@ -94,7 +100,7 @@ export function kimlikButunlugu(t) {
 }
 
 export function denetle(t, tumTarifler = [t], secenek = {}) {
-  const probotlar = [butunluk(t), sozBagi(t), sozSahibi(t), dosyaKaliciligi(t, secenek), yenidenUretilebilir(t), zincir(t, tumTarifler), modelSapmasi(t), kiraci(t, tumTarifler), kimlikButunlugu(t)]
+  const probotlar = [butunluk(t), sozBagi(t), sozSahibi(t), dosyaKaliciligi(t, secenek), yenidenUretilebilir(t, secenek), zincir(t, tumTarifler), modelSapmasi(t), kiraci(t, tumTarifler), kimlikButunlugu(t)]
   return { tarif: t.tarif_kimligi, surum: t.surum, ozet: { gecti: probotlar.filter(p => p.gecti === true).length, kaldi: probotlar.filter(p => p.gecti === false).length, olculmedi: probotlar.filter(p => p.gecti === null).length }, probotlar }
 }
 

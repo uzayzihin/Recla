@@ -10,6 +10,8 @@
 import fs from 'node:fs'
 
 export const KALITE = ['paylasilabilir', 'duzeltilmeli', 'paylasilamaz']
+// Hüküm olmayan durumlar: üretim düştü (kredi yok), bölgesel parça (hüküm kurgusunda), denetlenmedi (yalnız `gerekce` ile geçer).
+export const DURUMLAR = ['uretilmedi', 'parca', 'denetlenmedi']
 // Eski kayıtlardaki serbest hüküm sözcükleri. Yalnız denetçinin üç hükmü geçerlidir (SK-1); ötekiler "eski" diye saklanır, kaliteye çevrilmez.
 const ESKI_HUKUM = new Set(['kismen', 'iyi', 'tekinsiz', 'calisti'])
 
@@ -21,7 +23,7 @@ export const SEMA = {
 // İsteğe bağlı ama tanımlı alanlar (biçimleri denetlenir, yoklukları kusur değildir).
 export const SECMELI = {
   kalip: 's', giydirme: 's|b', hizalama: 's|b', mod: 's', sure_sn: 'n', cozunurluk: 's', muzik_kaynak: 's', lisans: 's',
-  hook: 's', kalici_yol: 's', deney: 'o', paylasim: 'o', olcum: 'a', kaynak_kayit: 'u', hukum_eski: 's',
+  hook: 's', kalici_yol: 's', sha256: 's', gerekce: 's', kaynak_denetim: 'u', deney: 'o', paylasim: 'o', olcum: 'a', kaynak_kayit: 'u', hukum_eski: 's',
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/
@@ -34,7 +36,7 @@ function tipUyar(deger, tip) {
     if (t === 'b') return typeof deger === 'boolean'
     if (t === 'z') return typeof deger === 'string' && ISO.test(deger) && !Number.isNaN(Date.parse(deger))
     if (t === 'u') return typeof deger === 'string' && /^https:\/\/\S+$/.test(deger)
-    if (t === 'k') return KALITE.includes(deger)
+    if (t === 'k') return KALITE.includes(deger) || DURUMLAR.includes(deger)
     if (t === 'a') return Array.isArray(deger)
     if (t === 'o') return deger !== null && typeof deger === 'object' && !Array.isArray(deger)
     return false
@@ -82,7 +84,10 @@ export function normalle({ satir, zaman, adres }, { hat = 'icerik' } = {}) {
 export function semaDogrula(satirlar) {
   const ayrinti = []
   satirlar.forEach((s, i) => {
-    const eksik = Object.keys(SEMA).filter(a => s[a] === undefined)
+    // Düşen üretimin çıktısı olmaz; kurgu satırının çıktısı yerel dosyadır (kalici_yol + sha256 zorunlu).
+    const zorunlu = Object.keys(SEMA).filter(a => !(a === 'cikti' && (s.kalite === 'uretilmedi' || s.is_kimligi === 'kurgu')))
+    const eksik = zorunlu.filter(a => s[a] === undefined)
+    if (s.is_kimligi === 'kurgu' && (!s.kalici_yol || !s.sha256)) eksik.push('kalici_yol+sha256')
     const yanlis = Object.entries({ ...SEMA, ...SECMELI }).filter(([a, t]) => s[a] !== undefined && !tipUyar(s[a], t)).map(([a]) => a)
     if (eksik.length || yanlis.length) ayrinti.push({ sira: i, deneme: s.deneme, eksik, yanlis })
   })
@@ -101,11 +106,12 @@ export function hukumCelisik(satirlar) {
   const cikti = new Map()
   for (const s of satirlar) {
     const anahtar = s.is_kimligi || s.cikti || `${s.kaynak}#${s.deneme}`
-    const h = s.kalite ?? (s.hukum_eski ? 'eski:' + s.hukum_eski : null)
+    const h = KALITE.includes(s.kalite) ? s.kalite : (s.kalite ? null : (s.hukum_eski ? 'eski:' + s.hukum_eski : null))
     if (!cikti.has(anahtar)) cikti.set(anahtar, new Set())
     if (h) cikti.get(anahtar).add(h)
     if (!s.kalite && s.hukum_eski) ayrinti.push({ deneme: s.deneme, sorun: 'denetçi hükmü yok, yalnız eski serbest hüküm', hukum_eski: s.hukum_eski })
-    if (s.hukum_eski && ESKI_HUKUM.has(s.hukum_eski) && s.hukum_eski === 'calisti') ayrinti.push({ deneme: s.deneme, sorun: '«calisti» denetçi hükmü değildir (#466)' })
+    if (s.kalite === 'denetlenmedi' && !s.gerekce) ayrinti.push({ deneme: s.deneme, sorun: 'denetlenmedi ama gerekçesi yazılmamış' })
+    if (s.hukum_eski === 'calisti' && !KALITE.includes(s.kalite)) ayrinti.push({ deneme: s.deneme, sorun: '«calisti» denetçi hükmü değildir (#466)' })
   }
   for (const [anahtar, hs] of cikti) if (hs.size > 1) ayrinti.push({ anahtar, sorun: 'aynı çıktıya birden çok hüküm', hukumler: [...hs] })
   return { kimlik: 'SK-1', soru: 'her çıktının tek denetçi hükmü var mı', gecti: ayrinti.length === 0, ayrinti }
@@ -117,7 +123,7 @@ export function krediMutabakati(satirlar, isler = null) {
   const kimliksiz = satirlar.filter(s => !s.is_kimligi).map(s => s.deneme)
   if (!isler) return { kimlik: 'SK-4', soru: 'kayıttaki işler Higgsfield iş listesiyle kapanıyor mu', gecti: null, ayrinti: [{ not: 'iş listesi verilmedi; ölçülmedi', kayit_kredi_toplami: toplam, is_kimligi_olmayan: kimliksiz }] }
   const liste = (Array.isArray(isler) ? isler : isler.items || isler.jobs || []).map(j => String(j.id || j.job_id || ''))
-  const kayitta = new Set(satirlar.map(s => s.is_kimligi).filter(Boolean))
+  const kayitta = new Set(satirlar.map(s => s.is_kimligi).filter(k => k && k !== 'kurgu'))
   const kayitsiz = liste.filter(id => id && ![...kayitta].some(k => k.includes(id) || id.includes(k.replace(/^hf_/, ''))))
   const listede_yok = [...kayitta].filter(k => !liste.some(id => k.includes(id) || id.includes(k.replace(/^hf_/, ''))))
   const ayrinti = [{ kayit_kredi_toplami: toplam, is_kimligi_olmayan: kimliksiz, kayda_girmemis_isler: kayitsiz, listede_olmayan_kayitlar: listede_yok }]
@@ -128,6 +134,7 @@ export function krediMutabakati(satirlar, isler = null) {
 export async function baglantiCanli(satirlar, { getir = null } = {}) {
   const ayrinti = []
   for (const s of satirlar) {
+    if (s.kalite === 'uretilmedi') continue // düşen üretimin dosyası yoktur
     const kalici = typeof s.kalici_yol === 'string' && s.kalici_yol.length > 0
     let durum = null
     if (getir && typeof s.cikti === 'string') {
@@ -154,12 +161,15 @@ export function deneyTekDegisken(satirlar) {
 }
 
 // SK-10 · denetim yorumu ↔ makine satırı: "deneme N" ve hüküm sözcüğü geçen her yorumda jsonl bloğu olmalı.
+// Sonradan yazılan düzeltme satırı, denetim yorumunun adresini `kaynak_denetim` ya da `kaynak_kayit` ile anıyorsa o yorum karşılanmış sayılır.
 export function yorumSatirEslesmesi(yorumlar) {
   const ayrinti = []
+  const anilan = new Set()
+  for (const { satir } of yorumlardanTopla(yorumlar).satirlar) for (const a of [satir.kaynak_denetim, satir.kaynak_kayit]) if (a) anilan.add(a)
   for (const y of yorumlar) {
     const b = String(y.body || '')
     const denetimYorumu = /deneme\s*\d+/i.test(b) && /(PAYLAŞILAMAZ|DÜZELTİLMELİ|PAYLAŞILABİLİR)/i.test(b)
-    if (denetimYorumu && !/```jsonl/.test(b)) ayrinti.push({ adres: y.html_url, zaman: y.created_at, ilk_satir: b.split('\n')[0].slice(0, 140) })
+    if (denetimYorumu && !/```jsonl/.test(b) && !anilan.has(y.html_url)) ayrinti.push({ adres: y.html_url, zaman: y.created_at, ilk_satir: b.split('\n')[0].slice(0, 140) })
   }
   return { kimlik: 'SK-10', soru: 'her denetim yorumunda makine satırı var mı', gecti: ayrinti.length === 0, ayrinti }
 }
