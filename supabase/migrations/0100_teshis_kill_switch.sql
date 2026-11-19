@@ -30,7 +30,8 @@
 alter table platform_flags drop constraint if exists platform_flags_bilinen_anahtar;
 alter table platform_flags add constraint platform_flags_bilinen_anahtar
   check (key in ('send_enabled','outreach_engine_enabled',
-                 'call_engine_enabled','lead_search_enabled','teshis_enabled'));
+                 'call_engine_enabled','lead_search_enabled','teshis_enabled',
+                 'icerik_enabled'));
 
 -- Varsayılan KAPALI (YV7bVCQO:48): ilk canlı koşu bilinçli açılır. Var olan satıra dokunulmaz.
 insert into platform_flags (key, value, reason) values
