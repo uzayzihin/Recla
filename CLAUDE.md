@@ -204,6 +204,7 @@ Kaynak: AI Automation · (05) Command Your Subagents Army [01M080C5] · kare K03
 1. "One issue, one branch, cut from dev" · her iş kaydına bir dal; dal `dev`'den kesilir.
 2. "Commit as you go, open a PR into dev" · iş ilerledikçe işle; PR `dev`'e açılır.
 3. "No force pushes, no history rewrites" · zorla gönderim yok, geçmiş yeniden yazılmaz.
-4. "No agent pushes to main. Ever." · hiçbir ajan `main`'e göndermez; `main`'e geçiş yalnız The Reader'ın sözüyle.
+4. "No agent pushes to main. Ever." · hiçbir ajan `main`'e göndermez. (Recla kuralı, recla-bilinc#456: `main`'e
+   geçiş yalnız The Reader'ın sözüyle; aynı karede ders: "Nothing merges to main without a human.")
 5. "Branch names follow a fixed pattern" · dal adları sabit bir kalıba uyar. Kalıbın kendisini ders vermiyor
    (kaynak söylemiyor); kalıp The Reader'ın kararıyla bu maddeye yazılır.
