@@ -11,6 +11,7 @@
 //  4 · durum.json → icerik_durum (yazım sayacıyla); önizleme videoları özel bucket'a, imzalı adres anlık görüntüde.
 //      Açılışta disk boşsa durum buluttan geri yüklenir.
 //  5 · 5 dk'da bir nabız (events: icerik.nabiz).
+//  6 · anahtar yenilenince (anahtar-yenilendi) Meta ve YouTube anahtarı resmî uçlarda salt okumayla sınanır; sonuç anlık görüntüde 'baglanti'.
 // ÇOK KİRACILI (The Reader 19 Kas: «herkes kendi hesabina uretip kendi hesabinda paylasacak»): her işletmenin kendi veri klasörü
 // (PAYLASIM_VERI/<owner>), kendi anahtarları (0111 icerik_anahtar_oku(owner, tür); başka işletmeye ve ortama düşmez), kendi köprüsü,
 // takvimi, onayı (onay_iste o işletmede) ve durumu (icerik_durum o işletmenin satırı). İşletme listesi icerik_kiracilar'dan.
@@ -38,6 +39,7 @@ export const AYAR = {
   eylemSiniri: +ortam('ICERIK_EYLEM_SINIRI_MS', 28 * 60000), takvimSiniri: +ortam('ICERIK_TAKVIM_SINIRI_MS', 35 * 60000),
   supurAralik: +ortam('ICERIK_SUPUR_MS', 3600000), supurEsik: +ortam('ICERIK_SUPUR_ESIK_MS', 3600000),
   supurKovaEsik: +ortam('ICERIK_SUPUR_KOVA_ESIK_MS', 24 * 3600000), // kuyruk işçi kapalıyken beklerse nesne işlenmeden silinmesin (denetçi #257)
+  anahtarAralik: +ortam('ICERIK_ANAHTAR_MS', 60000), dogrulamaYeniden: +ortam('ICERIK_DOGRULAMA_YENIDEN_MS', 5 * 60000),
 }
 for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN]) if (g) gizliEkle(g)
 // İşletme anahtarları yalnız o işletmenin köprüsüne ve sohbetine geçer; ortamdaki aynı adlı değer hiçbir işletmeye geçmez.
@@ -64,7 +66,8 @@ export function kiraci(owner) {
   let k = KIRACILAR.get(owner)
   if (!k) {
     k = { owner, veri: path.join(AYAR.veri, owner), env: {}, anahtarOkuma: 0, anahtarHatasi: { metin: '', zaman: 0 }, hizli: null, takvim: null,
-      sonTakvim: 0, sonOnay: 0, sonDurum: null, anahtarYenile: false, yenilemeler: [], bekle: 0, hazirlandi: false }
+      sonTakvim: 0, sonOnay: 0, sonDurum: null, anahtarYenile: false, yenilemeler: [], bekle: 0, hazirlandi: false,
+      baglanti: {}, kayitZamani: {}, dogrulanacak: new Set(), dogrulamaSonra: 0, dogrulama: null }
     fs.mkdirSync(k.veri, { recursive: true })
     KIRACILAR.set(owner, k)
   }
@@ -452,17 +455,33 @@ async function durumGonder(kr, son) {
   const oniz = await onizlemeler(kr, d)
   let harcama = null
   try { harcama = harcamaOzeti(kr) } catch (e) { yaz('harcama-hata', { owner: kr.owner, hata: hataMetni(e) }) }
-  const anahtar = `${d.yazim_no}|${ozet(oniz)}|${ozet(harcama)}` // kredi değişince görüntü hemen yazılır
+  if (!kr.baglantiAlindi) await oncekiBaglanti(kr)
+  const baglanti = kr.baglanti || {}
+  const anahtar = `${d.yazim_no}|${ozet(oniz)}|${ozet(harcama)}|${ozet(baglanti)}` // kredi ya da bağlantı sonucu değişince görüntü hemen yazılır
   if (son && son.anahtar === anahtar && Date.now() - son.zaman < 5 * 60e3) return son
-  const r = await rpc('icerik_durum_yaz', { p_isci: AYAR.isci, p_owner_id: kr.owner, p_durum: { ...d, onizleme: oniz, harcama, isci: { ad: AYAR.isci, surum: SURUM, zaman: new Date().toISOString() } }, p_yazim_no: d.yazim_no || 0 })
+  const r = await rpc('icerik_durum_yaz', { p_isci: AYAR.isci, p_owner_id: kr.owner, p_durum: { ...d, onizleme: oniz, harcama, baglanti, isci: { ad: AYAR.isci, surum: SURUM, zaman: new Date().toISOString() } }, p_yazim_no: d.yazim_no || 0 })
   if (r === false) yaz('durum-bayat', { owner: kr.owner, yazim_no: d.yazim_no })
   return { anahtar, zaman: Date.now() }
+}
+// İşçi yeniden başlayınca buluttaki son bağlantı sonucu boşla ezilmez: ilk yazımdan önce önceki anlık görüntünün 'baglanti' alanı
+// alınır; yeni sonuç gelince yerine geçer. Anahtar o arada değiştiyse (son4 tutmuyor) eski sonuç taşınmaz. Okunamazsa bu tur yazılmaz.
+async function oncekiBaglanti(kr) {
+  const s = ilk(await rpc('icerik_durum_al', { p_owner_id: kr.owner }))
+  const onceki = (s && s.durum && s.durum.baglanti) || {}
+  for (const [tur, g] of Object.entries(onceki)) {
+    if (!DOGRULANAN[tur] || !g || typeof g !== 'object' || kr.baglanti[tur]) continue
+    const deger = kr.env[DOGRULANAN[tur][0]]
+    if (deger && g.son4 && g.son4 !== deger.slice(-4)) continue
+    if (g.kayit && kr.kayitZamani[tur] && Date.parse(g.kayit) !== Date.parse(kr.kayitZamani[tur])) continue // anahtar o arada yeniden kaydedildi
+    kr.baglanti[tur] = g
+  }
+  kr.baglantiAlindi = true
 }
 export async function geriYukle(kr) {
   if (fs.existsSync(yol(kr, 'durum.json'))) return 'disk'
   const s = ilk(await rpc('icerik_durum_al', { p_owner_id: kr.owner }))
   if (!s || !s.durum) return 'yok'
-  const { onizleme, isci, harcama, ...d } = s.durum
+  const { onizleme, isci, harcama, baglanti, ...d } = s.durum
   jsonYaz(kr, 'durum.json', d)
   yaz('durum-geri-yuklendi', { owner: kr.owner, yazim_no: d.yazim_no })
   return 'bulut'
@@ -473,9 +492,13 @@ export async function geriYukle(kr) {
 // işletmenin köprüsüne ve sohbetine geçer. Kaldırılan anahtar o işletmeden de düşer. Değişince o işletmenin köprüsü boşta olduğu ilk anda
 // yeniden açılır; sohbet her işte claude'u yeni ortamla başlatır.
 export async function anahtarlariTazele(kr, zorla = false, simdi = Date.now()) {
-  if (!zorla && simdi - kr.anahtarOkuma < 60e3) return false
+  if (!zorla && simdi - kr.anahtarOkuma < AYAR.anahtarAralik) return false
   kr.anahtarOkuma = simdi
   let degisti = false
+  // Kaydın zamanı (icerik_baglanti.guncellendi_at): aynı anahtar yeniden kaydedilince de zaman değişir, işçi yeniden sorar ("yeniden dene").
+  // Okunamazsa yalnız anahtarın kendisi değişince sorulur (eski davranış).
+  let kayitZamanlari = null
+  try { kayitZamanlari = Object.fromEntries((await tabloOku(`icerik_baglanti?owner_id=eq.${encodeURIComponent(kr.owner)}&select=tur,guncellendi_at`)).map(x => [x.tur, x.guncellendi_at])) } catch {}
   for (const [tur, ad] of ANAHTAR_ADLARI) {
     let v
     try { v = await rpc('icerik_anahtar_oku', { p_owner_id: kr.owner, p_tur: tur }) } catch (e) {
@@ -485,11 +508,80 @@ export async function anahtarlariTazele(kr, zorla = false, simdi = Date.now()) {
     }
     if (typeof v === 'string' && v.length >= 20) {
       gizliEkle(v)
+      const kz = kayitZamanlari && kayitZamanlari[tur], oncekiKz = kr.kayitZamani[tur]
+      if (kz) kr.kayitZamani[tur] = kz
+      const yeniden = kz && oncekiKz && kz !== oncekiKz // aynı anahtar yeniden kaydedildi
       if (kr.env[ad] !== v) { kr.env[ad] = v; degisti = true }
-    } else if (kr.env[ad] != null) { delete kr.env[ad]; degisti = true }
+      else if (!yeniden) continue
+      if (DOGRULANAN[tur]) { kr.dogrulanacak.add(tur); kr.dogrulamaSonra = 0 } // yeni ya da yeniden kaydedilen anahtar beklemeden sorulur
+    } else if (kr.env[ad] != null) { delete kr.env[ad]; degisti = true; kr.dogrulanacak.delete(tur); delete kr.baglanti[tur]; delete kr.kayitZamani[tur] }
   }
   if (degisti) yaz('anahtar-yenilendi', { owner: kr.owner })
   return degisti
+}
+
+// ---- bağlantı doğrulaması (anahtar yenilenince; uzayzihin/recla-bilinc#326) ----
+// Yeni kaydedilen anahtar işletmenin kendi anahtarıyla, resmî uçlarda yalnız okuyarak sınanır; sonuç ekrandaki Bağlantılar bölümü için
+// anlık görüntüye 'baglanti' alanıyla yazılır: { meta|youtube: { durum: 'calisiyor'|'hata'|'sorulamadi', ozet, zaman, son4 } } ('sorulamadi': ağ hatası,
+// zaman aşımı ya da Meta'nın istek sınırı; anahtar hakkında bir şey söylemez, birkaç dakika sonra yeniden sorulur); son4 ekranın da gösterdiği son dört
+// karakterdir (0111 icerik_baglanti.son4); kayit sorulan kaydın zamanıdır (icerik_baglanti.guncellendi_at). Ekran sonucu önce kayit, yoksa son4 ile kendi kaydına bağlar;
+// aynı anahtar yeniden kaydedilince zaman değişir, yeniden sorulur. Meta ya da YouTube'un geçici arızası da 'sorulamadi' sayılır. Anahtar adrese, günlüğe,
+// duruma ya da hataya girmez (başlıkta gider, özet maskelenir). Ağ hatası işçiyi durdurmaz; birkaç dakika sonra yeniden sorulur.
+const GRAPH_TABAN = () => (process.env.META_TABAN || 'https://graph.facebook.com').replace(/\/$/, '')
+const YOUTUBE_TABAN = () => (process.env.YOUTUBE_API_TABAN || 'https://www.googleapis.com/youtube/v3').replace(/\/$/, '')
+const kisalt = (m, n = 300) => { const x = maskele(String(m || '')).replace(/\s+/g, ' ').trim(); return x.length > n ? `${x.slice(0, n - 1)}…` : x }
+async function oku(adres, baslik) {
+  const r = await fetch(adres, { headers: { accept: 'application/json', ...baslik }, signal: AbortSignal.timeout(20000) })
+  let j = null
+  try { j = await r.json() } catch {}
+  return { ok: r.ok, kod: r.status, j }
+}
+export async function metaDogrula(anahtar) {
+  let y
+  try { y = await oku(`${GRAPH_TABAN()}/v21.0/me/accounts?fields=${encodeURIComponent('name,instagram_business_account{username}')}`, { authorization: `Bearer ${anahtar}` }) }
+  catch { return { durum: 'hata', ag: true, ozet: 'Meta\'ya ulaşılamadı; birkaç dakika sonra yeniden sorulacak.' } }
+  const h = y.j && y.j.error
+  if (!y.ok || h || !y.j) {
+    const kod = h && +h.code, sebep = `Meta'nın sebebi: ${kisalt((h && h.message) || `yanıt ${y.kod}`, 200)}`
+    if ([4, 17, 32, 613].includes(kod)) return { durum: 'hata', ag: true, ozet: `Meta şu an çok fazla istek var dedi; birkaç dakika sonra yeniden sorulacak. ${sebep}` }
+    // Meta'nın geçici arızası (is_transient, kod 1/2, sunucu hatası ya da okunamayan yanıt): anahtar hakkında bir şey söylemez
+    if ((h && h.is_transient === true) || kod === 1 || kod === 2 || y.kod >= 500 || (!h && !y.j)) return { durum: 'hata', ag: true, ozet: `Meta şu an geçici bir arıza yaşıyor; birkaç dakika sonra yeniden sorulacak. ${sebep}` }
+    const bas = kod === 190 ? 'Meta bu anahtarı geçersiz sayıyor ya da süresi dolmuş.'
+      : (kod === 10 || (kod >= 200 && kod < 300)) ? 'Anahtarın Sayfaları okuma izni yok.' : 'Meta anahtarı kabul etmedi.'
+    return { durum: 'hata', ozet: `${bas} ${sebep}` }
+  }
+  const sayfalar = Array.isArray(y.j.data) ? y.j.data : []
+  if (!sayfalar.length) return { durum: 'calisiyor', ozet: 'Anahtar çalışıyor ama bu anahtara bağlı bir Facebook Sayfası görünmüyor.' }
+  const satir = s => { const ig = s.instagram_business_account && s.instagram_business_account.username; return `${s.name || 'adsız Sayfa'} → ${ig ? `@${ig}` : 'Instagram bağlı değil'}` }
+  return { durum: 'calisiyor', ozet: sayfalar.slice(0, 5).map(satir).join(' · ') + (sayfalar.length > 5 ? ` · ve ${sayfalar.length - 5} Sayfa daha` : '') }
+}
+export async function youtubeDogrula(anahtar) {
+  let y
+  try { y = await oku(`${YOUTUBE_TABAN()}/i18nLanguages?part=snippet&hl=tr`, { 'x-goog-api-key': anahtar }) } // 1 kota birimi, salt okuma
+  catch { return { durum: 'hata', ag: true, ozet: 'YouTube\'a ulaşılamadı; birkaç dakika sonra yeniden sorulacak.' } }
+  if (y.ok && y.j && !y.j.error) return { durum: 'calisiyor', ozet: 'YouTube anahtarı çalışıyor.' }
+  const er = (y.j && y.j.error) || {}
+  const neden = `${((er.errors || [])[0] || {}).reason || ''} ${er.status || ''} ${(er.details || []).map(x => x.reason || '').join(' ')}`
+  if (/keyInvalid|API_KEY_INVALID/i.test(neden) || /API key not valid/i.test(er.message || '')) return { durum: 'hata', ozet: 'YouTube anahtarı geçersiz dedi.' }
+  if (/accessNotConfigured|SERVICE_DISABLED/i.test(neden)) return { durum: 'hata', ozet: 'Bu anahtarın Google Cloud projesinde YouTube Data API v3 açık değil.' }
+  if (/quotaExceeded|dailyLimitExceeded|rateLimitExceeded/i.test(neden)) return { durum: 'calisiyor', ozet: 'Anahtar doğru; bugünkü YouTube kotası dolmuş, yarın sürer.' }
+  // YouTube'un geçici arızası (sunucu hatası, backendError, okunamayan yanıt): anahtar hakkında bir şey söylemez
+  if (y.kod >= 500 || /backendError|internalError|UNAVAILABLE|INTERNAL/i.test(neden) || !y.j) return { durum: 'hata', ag: true, ozet: 'YouTube şu an geçici bir arıza yaşıyor; birkaç dakika sonra yeniden sorulacak.' }
+  return { durum: 'hata', ozet: `YouTube anahtarı kabul etmedi: ${kisalt(er.message || `yanıt ${y.kod}`, 240)}` }
+}
+const DOGRULANAN = { meta: ['PAYLASIM_TOKEN', metaDogrula], youtube: ['YOUTUBE_ANAHTAR', youtubeDogrula] }
+export async function baglantilariDogrula(kr, simdi = Date.now()) {
+  for (const tur of [...kr.dogrulanacak]) {
+    const [ad, sor] = DOGRULANAN[tur]
+    const deger = kr.env[ad], kayit = kr.kayitZamani[tur]
+    if (!deger) { kr.dogrulanacak.delete(tur); continue }
+    let s
+    try { s = await sor(deger) } catch (e) { s = { durum: 'hata', ag: true, ozet: `Sorulamadı: ${hataMetni(e)}` } }
+    if (kr.env[ad] !== deger || kr.kayitZamani[tur] !== kayit) continue // soru sürerken anahtar yine kaydedildi: yenisi sorulacak
+    kr.baglanti[tur] = { durum: s.ag ? 'sorulamadi' : s.durum, ozet: kisalt(s.ozet), zaman: new Date().toISOString(), son4: deger.slice(-4), ...(kayit ? { kayit } : {}) } // ekran sonucu kayit (yoksa son4) ile kendi kaydına bağlar
+    if (s.ag) kr.dogrulamaSonra = simdi + AYAR.dogrulamaYeniden; else kr.dogrulanacak.delete(tur)
+    yaz('baglanti-dogrulandi', { owner: kr.owner, tur, durum: kr.baglanti[tur].durum, ag: s.ag || undefined })
+  }
 }
 
 // ---- ana döngü ----
@@ -591,6 +683,9 @@ export async function isciBaslat({ durdur = () => false } = {}) {
       try {
         if (await anahtarlariTazele(kr)) { kr.anahtarYenile = true; kr.uzunYenile = true }
       } catch (e) { yaz('anahtar-hata', { owner: kr.owner, hata: hataMetni(e) }) }
+      if (kr.dogrulanacak.size && !kr.dogrulama && Date.now() >= kr.dogrulamaSonra) { // döngüyü bekletmez
+        kr.dogrulama = baglantilariDogrula(kr).catch(e => yaz('baglanti-hata', { owner: kr.owner, hata: hataMetni(e) })).finally(() => { kr.dogrulama = null })
+      }
       if (kr.anahtarYenile && !kr.takvim && yenile(kr)) kr.anahtarYenile = false // geri çekilmedeyse sonraki turda yeniden denenir
       if (kr.uzunYenile && uzunKiraci === kr && !eylem) { uzunKapat(); kr.uzunYenile = false }
       if (kr.hizli && kr.hizli.olu && !kr.hizli.kapandi && !kr.takvim) yenile(kr) // kendiliğinden çöken köprü (bellek) beklenmeden yeniden açılır

@@ -78,6 +78,7 @@ body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui
 .ik-sonuc{font-size:13px;min-height:1em}
 .ik-sonuc[data-renk="iyi"]{color:var(--iyi)}
 .ik-sonuc[data-renk="kotu"]{color:var(--kotu)}
+.ik-sonuc[data-renk="uyari"]{color:var(--uyari)}
 .ik-ayrac{border:0;border-top:1px solid var(--cizgi);margin:4px 0}
 .ik-mesajlar{display:grid;gap:10px;max-height:55vh;overflow:auto}
 .ik-mesaj{padding:10px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -242,6 +243,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
       <button class="ik-dugme" type="submit">Kaydet</button>
     </form>
     <p class="ik-sonuc" id="ik-anahtar-sonuc" aria-live="polite"></p>
+    <p class="ik-sonuc" id="ik-meta-dogrulama" aria-live="polite"></p>
 
     <hr class="ik-ayrac">
     <h3>YouTube API anahtarı</h3>
@@ -250,6 +252,8 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
       <div class="ik-alan"><label for="ik-youtube">YouTube Data API anahtarı · <span id="ik-youtube-durum">kayıtlı değil</span></label><input type="password" id="ik-youtube" autocomplete="new-password" data-1p-ignore data-lpignore="true" spellcheck="false"></div>
       <button class="ik-dugme" type="submit">Kaydet</button>
     </form>
+    <p class="ik-sonuc" id="ik-youtube-sonuc" aria-live="polite"></p>
+    <p class="ik-sonuc" id="ik-youtube-dogrulama" aria-live="polite"></p>
     <details class="ik-yardim">
       <summary>Anahtarı nasıl alırım?</summary>
       <p>Google Cloud Console → bir proje seç → API'ler ve Hizmetler → Kitaplık → "YouTube Data API v3" → Etkinleştir. Sonra Kimlik bilgileri → Kimlik bilgisi oluştur → API anahtarı. Anahtarı yalnız "YouTube Data API v3" ile sınırla. Ücretsiz günlük kota 10.000 birim; bir kanal taraması 2 birim.</p>
@@ -319,6 +323,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     if (/motor durduruldu/.test(m)) return 'Sistem kapalı. Bağlantılar bölümünden "Sistemi aç".';
     if (/önceki mesajı işleniyor/.test(m)) return 'Önceki mesaj hâlâ işleniyor; bitince tekrar yaz.';
     if (/tavan/.test(m)) return 'Bugünlük sınır doldu.';
+    if (/anahtar biçimi:/.test(m)) return m.replace(/^.*anahtar biçimi:\s*/, '');
     if (/anahtar 20-4096/.test(m)) return 'Anahtar çok kısa ya da içinde boşluk var.';
     if (/Failed to fetch|Load failed|NetworkError/i.test(m)) return 'Bağlantı kesildi.';
     return m.replace(/^icerik:\s*/, '').slice(0, 160);
@@ -592,6 +597,8 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     $('ik-meta-durum').textContent = m ? 'kayıtlı (…' + m.son4 + ', ' + zaman(m.guncellendi_at) + ')' : 'kayıtlı değil';
     $('ik-sayfa-durum').textContent = s ? 'kayıtlı (…' + s.son4 + ', ' + zaman(s.guncellendi_at) + ')' : 'kayıtlı değil';
     $('ik-youtube-durum').textContent = yt ? 'kayıtlı (…' + yt.son4 + ', ' + zaman(yt.guncellendi_at) + ')' : 'kayıtlı değil';
+    dogrulamaYaz('meta', m, dd.baglanti);
+    dogrulamaYaz('youtube', yt, dd.baglanti);
     var sd = $('ik-sistem-dugme');
     if (b) {
       $('ik-sistem-yazi').textContent = platformKapali ? 'Recla içerik sistemini geçici olarak durdurdu; senin ayarın korunur.'
@@ -885,16 +892,78 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     x.send(f);
   }
 
+  /* Anahtar biçimi: sunucudaki kayıt kuralıyla aynı (0115). Yanlış metin gönderilmeden burada durur. */
+  var BICIM = {
+    meta: { desen: /^EAA[A-Za-z0-9]+$/, enAz: 100, uyari: 'Bu bir Meta anahtarı değil. Meta anahtarı EAA ile başlar, yalnız harf ve rakamdır, yaklaşık 200 karakterdir. Meta\'daki anahtarın tamamını kopyalayıp yapıştır.' },
+    youtube: { desen: /^AIza[0-9A-Za-z_-]{35}$/, enAz: 39, uyari: 'Bu bir YouTube API anahtarı değil. YouTube anahtarı AIza ile başlar ve 39 karakterdir. Google Cloud\'daki anahtarın tamamını kopyalayıp yapıştır.' }
+  };
+  BICIM.meta_sayfa = BICIM.meta;
+  function bicimUyarisi(tur, deger) {
+    var b = BICIM[tur]; if (!b) return '';
+    if (!b.desen.test(deger) || deger.length < b.enAz) return b.uyari + ' (Yapıştırdığın ' + deger.length + ' karakter.)';
+    return '';
+  }
+  var SORULAN = { meta: 'Meta\'ya', youtube: 'YouTube\'a' };
+  var DOGRULAMA_PAYI = 30e3; /* son4 taşımayan eski işçi sonuçları için: işçinin saati ile veritabanı saati arasındaki küçük fark */
+  function anZaman(z) { return Date.parse(String(z || '').replace(/(\.\d{3})\d+/, '$1')); }
+  /* Sonuç kayda önce kaydın zamanıyla bağlanır: aynı anahtar yeniden kaydedilince eski sonuç değil yeni soru beklenir. Zamanı taşımayan sonuçta son4. */
+  function buKaydin(g, kayit) {
+    if (!g || !kayit) return false;
+    if (g.kayit && kayit.guncellendi_at) return anZaman(g.kayit) === anZaman(kayit.guncellendi_at);
+    if (g.son4) return g.son4 === kayit.son4;
+    return Date.parse(g.zaman || '') >= Date.parse(kayit.guncellendi_at || '') - DOGRULAMA_PAYI;
+  }
+  /* Sunucu programı 3 dakikada cevap vermediyse bu uyarı, aynı kayıt için sonraki yenilemelerde de kalır ("soruluyor…"ya dönmez). */
+  var YANITSIZ = {};
+  function kayitKimligi(kayit) { return kayit ? kayit.son4 + '|' + anZaman(kayit.guncellendi_at) : ''; }
+  function yanitsizYaz(tur, kayit) {
+    YANITSIZ[tur] = kayitKimligi(kayit);
+    sonucYaz('ik-' + tur + '-dogrulama', SORULAN[tur] + ' sorulamadı: sunucu programı yanıt vermedi. Biraz sonra sayfayı yenile.', 'uyari');
+  }
+  function dogrulamaYaz(tur, kayit, baglanti) {
+    var id = 'ik-' + tur + '-dogrulama', g = baglanti && baglanti[tur];
+    if (!kayit) { sonucYaz(id, '', ''); return; }
+    var kayitZamani = Date.parse(kayit.guncellendi_at || '');
+    if (buKaydin(g, kayit)) {
+      delete YANITSIZ[tur];
+      if (g.durum === 'sorulamadi') sonucYaz(id, 'Henüz sorulamadı, birkaç dakika sonra yeniden denenecek.', 'uyari');
+      else sonucYaz(id, (g.durum === 'calisiyor' ? 'Çalışıyor: ' : 'Çalışmıyor: ') + String(g.ozet || '').slice(0, 300) + ' (' + zaman(g.zaman) + ')', g.durum === 'calisiyor' ? 'iyi' : 'kotu');
+    } else if (YANITSIZ[tur] && YANITSIZ[tur] === kayitKimligi(kayit)) yanitsizYaz(tur, kayit);
+    else if (Date.now() - kayitZamani < 10 * 60e3) sonucYaz(id, SORULAN[tur] + ' soruluyor…', '');
+    else sonucYaz(id, 'Henüz denenmedi; sunucu programı çalışınca ' + SORULAN[tur] + ' sorulur.', 'uyari');
+  }
+  var dogrulamaSayaci = {};
+  function dogrulamaBekle(tur, kayit) {
+    clearTimeout(dogrulamaSayaci[tur]);
+    delete YANITSIZ[tur];
+    var bitis = Date.now() + 3 * 60e3;
+    function tur1() {
+      rpc('icerik_durum_oku').then(function (r) {
+        son.satir = Array.isArray(r) ? (r[0] || null) : r; ciz();
+        var g = son.satir && son.satir.durum && son.satir.durum.baglanti && son.satir.durum.baglanti[tur];
+        if (buKaydin(g, kayit) && g.durum !== 'sorulamadi') return;
+        if (buKaydin(g, kayit)) bitis = Date.now() + 3 * 60e3; /* sunucu programı yanıt veriyor ama Meta ya da YouTube'a ulaşamadı: beklemek sürer */
+        if (Date.now() < bitis) dogrulamaSayaci[tur] = setTimeout(tur1, 4000);
+        else yanitsizYaz(tur, kayit);
+      }, function () { if (Date.now() < bitis) dogrulamaSayaci[tur] = setTimeout(tur1, 4000); });
+    }
+    dogrulamaSayaci[tur] = setTimeout(tur1, 3000);
+  }
+
   function anahtarKaydet(tur, giris, e) {
     e.preventDefault();
-    var deger = giris.value.trim();
-    if (!deger) { sonucYaz('ik-anahtar-sonuc', 'Önce anahtarı yapıştır.', 'kotu'); return; }
-    sonucYaz('ik-anahtar-sonuc', 'Kaydediliyor…', '');
+    var deger = giris.value.trim(), sonucId = tur === 'youtube' ? 'ik-youtube-sonuc' : 'ik-anahtar-sonuc';
+    if (!deger) { sonucYaz(sonucId, 'Önce anahtarı yapıştır.', 'kotu'); return; }
+    var uyari = bicimUyarisi(tur, deger);
+    if (uyari) { sonucYaz(sonucId, uyari, 'kotu'); return; }
+    sonucYaz(sonucId, 'Kaydediliyor…', '');
     rpc('icerik_anahtar_kaydet', { p_tur: tur, p_deger: deger }).then(function (r) {
       giris.value = '';
-      sonucYaz('ik-anahtar-sonuc', ({ meta: 'Meta anahtarı', meta_sayfa: 'Sayfa anahtarı', youtube: 'YouTube API anahtarı' }[tur] || 'Anahtar') + ' kaydedildi (…' + ((r && r.son4) || '') + '). Sunucu programı bir dakika içinde kullanmaya başlar.', 'iyi');
+      var ad = ({ meta: 'Meta anahtarı', meta_sayfa: 'Sayfa anahtarı', youtube: 'YouTube API anahtarı' }[tur] || 'Anahtar');
+      sonucYaz(sonucId, ad + ' kaydedildi (…' + ((r && r.son4) || '') + ').' + (SORULAN[tur] ? ' Çalışıp çalışmadığı ' + SORULAN[tur] + ' soruluyor…' : ''), 'iyi');
       yukle();
-    }, function (h) { sonucYaz('ik-anahtar-sonuc', 'Kaydedilemedi: ' + duzHata(h), 'kotu'); });
+      if (SORULAN[tur]) { sonucYaz('ik-' + tur + '-dogrulama', SORULAN[tur] + ' soruluyor…', ''); dogrulamaBekle(tur, { son4: r && r.son4, guncellendi_at: r && r.guncellendi_at }); }
+    }, function (h) { sonucYaz(sonucId, 'Kaydedilemedi: ' + duzHata(h), 'kotu'); });
   }
 
   function hesapEkle(e) {
