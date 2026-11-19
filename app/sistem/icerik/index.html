@@ -91,6 +91,18 @@ body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui
 .ik-ipucu{color:var(--soluk);font-size:13px;margin:0}
 details.ik-yardim summary{cursor:pointer;color:var(--soluk);font-size:13px}
 details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
+.ik-sekme{display:flex;gap:6px;flex-wrap:wrap}
+.ik-sekme button[aria-pressed="true"]{background:var(--vurgu);color:var(--vurgu-yazi);border-color:var(--vurgu)}
+.ik-sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0}
+.ik-sayi{padding:10px 12px;border-radius:10px;background:var(--yumusak);min-width:0}
+.ik-sayi dt{color:var(--soluk);font-size:13px;overflow-wrap:anywhere}
+.ik-sayi dd{margin:2px 0 0;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ik-sayi dd small{font-size:12px;font-weight:400;color:var(--soluk)}
+.ik-olcu{height:6px;border-radius:999px;background:var(--cizgi);overflow:hidden;margin-top:6px}
+.ik-olcu span{display:block;height:100%;background:var(--iyi)}
+.ik-olcu[data-renk="uyari"] span{background:var(--uyari)}
+.ik-olcu[data-renk="kotu"] span{background:var(--kotu)}
+.ik-olaylar{max-height:420px;overflow:auto}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -177,6 +189,37 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     <h2 id="ik-paylasilan-bas">Paylaşılanlar</h2>
     <ul class="ik-liste" id="ik-paylasilan-liste"></ul>
     <p class="ik-soluk" id="ik-paylasilan-bos" hidden>Henüz paylaşılan video yok.</p>
+  </section>
+
+  <section class="ik-kart" id="ik-dokum" hidden aria-labelledby="ik-dokum-bas">
+    <h2 id="ik-dokum-bas">Harcama ve yapılan işler</h2>
+    <p class="ik-soluk">Bütün sayılar kayıtlardan gelir. Kaydı tutulmayan şey "ölçülmedi" yazar; tahmin yazılmaz.</p>
+    <div class="ik-sekme" role="group" aria-label="Dönem">
+      <button class="ik-dugme ik-dugme-kucuk" type="button" data-donem="bugun" aria-pressed="true">Bugün</button>
+      <button class="ik-dugme ik-dugme-kucuk" type="button" data-donem="hafta" aria-pressed="false">Son 7 gün</button>
+      <button class="ik-dugme ik-dugme-kucuk" type="button" data-donem="ay" aria-pressed="false">Bu ay</button>
+    </div>
+    <h3>Bugünkü payın</h3>
+    <dl class="ik-sayilar" id="ik-dk-pay"></dl>
+    <p class="ik-ipucu" id="ik-dk-pay-not"></p>
+    <h3>Sohbet</h3>
+    <dl class="ik-sayilar" id="ik-dk-sohbet"></dl>
+    <h3>İstekler</h3>
+    <ul class="ik-liste" id="ik-dk-eylem"></ul>
+    <p class="ik-soluk" id="ik-dk-eylem-bos" hidden>Bu dönemde istek yok.</p>
+    <h3>Videolar</h3>
+    <dl class="ik-sayilar" id="ik-dk-video"></dl>
+    <dl class="ik-sayilar" id="ik-dk-video-simdi"></dl>
+    <ul class="ik-liste" id="ik-dk-paylasilan"></ul>
+    <h3>Higgsfield kredisi</h3>
+    <dl class="ik-sayilar" id="ik-dk-kredi"></dl>
+    <p class="ik-ipucu" id="ik-dk-kredi-not"></p>
+    <ul class="ik-liste" id="ik-dk-kredi-isler"></ul>
+    <details class="ik-yardim" id="ik-dk-iz">
+      <summary>Olay izi · son 50</summary>
+      <ul class="ik-liste ik-olaylar" id="ik-dk-olaylar"></ul>
+    </details>
+    <p class="ik-ipucu" id="ik-dk-zaman"></p>
   </section>
 
   <section class="ik-kart" id="ik-baglantilar" hidden aria-labelledby="ik-baglantilar-bas">
@@ -558,15 +601,164 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     }
   }
 
+  /* Harcama ve yapılan işler: yalnız kayıttan gelen sayılar. */
+  var dokum = null, dokumDonem = 'bugun';
+  var EYLEM_AD = { video_uret: 'Video üretimi', paylas: 'Paylaşım', bulucu_tara: 'İzlenen hesap taraması', yuklenen_ekle: 'Video yükleme',
+    reddet: 'Ret', revize_iste: 'Düzeltme isteği', onayi_geri_al: 'Onayı geri alma', aciklama_degistir: 'Açıklama değişikliği',
+    saati_degistir: 'Saat değişikliği', saat_ekle: 'Saat ekleme', saat_kaldir: 'Saat kaldırma', gunleri_ayarla: 'Gün ayarı',
+    tarz_ekle: 'Tarz ekleme', tarz_duraklat: 'Tarz duraklatma', paylasim_kipi: 'Paylaşım biçimi', uretimi_yeniden_gonder: 'Üretimi yeniden gönderme',
+    disaridan_al: 'Dışarıdan video alma', izlenen_ekle: 'İzlenen hesap ekleme', izlenen_kaldir: 'İzlenen hesap çıkarma',
+    bicim_karti_yaz: 'Biçim kartı', bulunandan_tarz: 'Bulunandan tarz', hesap_ekle: 'Hesap ekleme', hesap_kaldir: 'Hesap kaldırma' };
+  var KREDI_IS_AD = { tamam: 'bitti', gonderildi: 'sürüyor', gonderiliyor: 'sürüyor', failed: 'olmadı', nsfw: 'olmadı', ip_detected: 'olmadı', bilinmiyor: 'belirsiz', vazgecildi: 'bırakıldı' };
+  var DONEM_AD = { bugun: 'bugün', hafta: 'son 7 günde', ay: 'bu ay' };
+  function sayiYaz(n) { return typeof n === 'number' && isFinite(n) ? n.toLocaleString('tr-TR') : 'ölçülmedi'; }
+  function sureYaz(ms) {
+    if (typeof ms !== 'number' || !isFinite(ms)) return 'ölçülmedi';
+    var sn = Math.round(ms / 1000);
+    if (sn < 60) return sn + ' sn';
+    var dk = Math.floor(sn / 60);
+    return dk < 60 ? dk + ' dk ' + (sn % 60) + ' sn' : Math.floor(dk / 60) + ' sa ' + (dk % 60) + ' dk';
+  }
+  function eylemAd(a) { return EYLEM_AD[a] || String(a || '?').replace(/_/g, ' '); }
+  function sayiKutusu(dl, ad, deger, alt, olcu) {
+    var k = el('div', 'ik-sayi'), dd = el('dd', null, deger);
+    if (alt) { dd.append(' '); dd.append(el('small', null, alt)); }
+    k.append(el('dt', null, ad), dd);
+    if (olcu && typeof olcu.kullanilan === 'number' && typeof olcu.pay === 'number') {
+      var o = el('div', 'ik-olcu'), ic = el('span'), oran = olcu.pay > 0 ? Math.min(1, olcu.kullanilan / olcu.pay) : 0;
+      ic.style.width = Math.round(oran * 100) + '%';
+      o.setAttribute('data-renk', oran >= 1 ? 'kotu' : oran >= 0.8 ? 'uyari' : '');
+      o.setAttribute('role', 'img'); o.setAttribute('aria-label', olcu.kullanilan + ' / ' + olcu.pay);
+      o.append(ic); k.append(o);
+    }
+    dl.append(k);
+  }
+  function olayYaz(o) {
+    var a = o.ayrinti || {}, t = o.tur;
+    if (t === 'icerik.sohbet') return 'Sohbete mesaj yazıldı';
+    if (t === 'icerik.eylem') return 'İstek verildi: ' + eylemAd(a.arac);
+    if (t === 'icerik.bitti') {
+      var ad = /^icerik\.eylem\./.test(a.adim || '') ? eylemAd(String(a.adim).replace(/^icerik\.eylem\./, '')) : 'Sohbet';
+      return ad + ': ' + (a.durum === 'passed' ? 'tamamlandı' : a.durum === 'failed' ? 'olmadı' : (a.durum || 'bitti'));
+    }
+    if (t === 'icerik.dur') return (a.dur ? 'Sistem kapatıldı' : 'Sistem açıldı') + (a.neden ? ': ' + a.neden : '');
+    if (t === 'icerik.platform_dur') return (a.dur ? 'Recla sistemi geçici olarak durdurdu' : 'Recla sistemi yeniden açtı') + (a.neden ? ': ' + a.neden : '');
+    if (t === 'icerik.anahtar') return 'Bağlantı anahtarı kaydedildi' + (a.tur ? ' (' + ({ meta: 'Meta', meta_sayfa: 'Meta sayfa', youtube: 'YouTube' }[a.tur] || a.tur) + ')' : '');
+    if (t === 'motor.ayar') return (a.acik ? 'İçerik motoru açıldı' : 'İçerik motoru kapatıldı') + (a.bitis ? ' · bitiş ' + zaman(a.bitis) : '');
+    if (t === 'motor.satin_alindi') return 'İçerik motoru satın alındı' + (a.bitis ? ' · bitiş ' + zaman(a.bitis) : '');
+    return t;
+  }
+  function cizDokum() {
+    var v = dokum;
+    goster('ik-dokum', !!v);
+    if (!v) return;
+    Array.prototype.forEach.call(d.querySelectorAll('#ik-dokum [data-donem]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-donem') === dokumDonem)); });
+    var dn = (v.donem || {})[dokumDonem] || {}, so = dn.sohbet || {}, ey = dn.eylem || {}, vd = dn.video, pay = v.pay || {};
+
+    var pl = $('ik-dk-pay'); pl.replaceChildren();
+    ['sohbet', 'eylem'].forEach(function (k) {
+      var p = pay[k] || {};
+      sayiKutusu(pl, k === 'sohbet' ? 'Sohbet' : 'İstek', sayiYaz(p.kullanilan), '/ ' + sayiYaz(p.pay), p);
+    });
+    var kp = pay.kredi;
+    if (kp && typeof kp.pay === 'number') sayiKutusu(pl, 'Higgsfield kredisi', sayiYaz(kp.kullanilan), '/ ' + sayiYaz(kp.pay), kp);
+    else sayiKutusu(pl, 'Higgsfield kredisi', 'ölçülmedi');
+    var gb = Date.parse(v.gun_basi || ''), not = [];
+    if (isFinite(gb)) { var g = new Date(gb); not.push('Günlük sayım her gün ' + String(g.getHours()).padStart(2, '0') + ':' + String(g.getMinutes()).padStart(2, '0') + '\'te yenilenir.'); }
+    if (pay.ortak_havuz) not.push('Recla\'nın ortak havuzu doluysa payın dolmadan da beklenebilir.');
+    $('ik-dk-pay-not').textContent = not.join(' ');
+
+    var sl = $('ik-dk-sohbet'); sl.replaceChildren();
+    sayiKutusu(sl, 'Mesaj', sayiYaz(so.istek));
+    sayiKutusu(sl, 'Cevaplandı', sayiYaz(so.basarili));
+    sayiKutusu(sl, 'Olmadı', sayiYaz(so.basarisiz));
+    if (so.suruyor) sayiKutusu(sl, 'Sürüyor', sayiYaz(so.suruyor));
+    sayiKutusu(sl, 'Toplam süre', so.sure_olculen ? sureYaz(so.sure_ms) : 'ölçülmedi', so.sure_olculmeyen ? '· ' + so.sure_olculmeyen + ' mesajda ölçülmedi' : '');
+
+    var el2 = $('ik-dk-eylem'); el2.replaceChildren();
+    (ey.araclar || []).forEach(function (a) {
+      var li = el('li', 'ik-satir'), sol = el('div');
+      var alt = [a.basarili + ' tamamlandı', a.basarisiz ? a.basarisiz + ' olmadı' : '', a.istek - a.basarili - a.basarisiz > 0 ? (a.istek - a.basarili - a.basarisiz) + ' sürüyor' : ''].filter(Boolean).join(' · ');
+      sol.append(el('div', 'ik-satir-ad', eylemAd(a.arac)), el('div', 'ik-satir-alt', alt));
+      li.append(sol, el('span', 'ik-cip', sayiYaz(a.istek)));
+      el2.append(li);
+    });
+    goster('ik-dk-eylem-bos', !(ey.araclar || []).length);
+
+    var vl = $('ik-dk-video'); vl.replaceChildren();
+    var vs = $('ik-dk-video-simdi'); vs.replaceChildren();
+    var pyl = $('ik-dk-paylasilan'); pyl.replaceChildren();
+    if (!vd || !v.video) sayiKutusu(vl, 'Videolar', 'ölçülmedi', 'sunucu programı henüz bildirmedi');
+    else {
+      sayiKutusu(vl, 'İstendi', sayiYaz(vd.istenen));
+      sayiKutusu(vl, 'Üretildi', sayiYaz(vd.uretilen));
+      sayiKutusu(vl, 'Onaylandı', sayiYaz(vd.onaylanan));
+      sayiKutusu(vl, 'Paylaşıldı', sayiYaz(vd.paylasilan));
+      sayiKutusu(vl, 'Reddedildi', sayiYaz(vd.reddedilen), 'tarihi kaydedilmiyor');
+      var an = v.video.anlik || {};
+      sayiKutusu(vs, 'Şu an onayını bekliyor', sayiYaz(an.onay_bekleyen));
+      sayiKutusu(vs, 'Onaylı, saatini bekliyor', sayiYaz(an.onaylanan_bekleyen));
+      sayiKutusu(vs, 'Üretimde', sayiYaz(an.uretimde));
+      sayiKutusu(vs, 'Toplam reddedilen', sayiYaz(an.reddedilen));
+      if (an.atlanan) sayiKutusu(vs, 'Atlanan', sayiYaz(an.atlanan));
+      if (an.sorunlu) sayiKutusu(vs, 'Üretimde sorun', sayiYaz(an.sorunlu));
+      (v.video.son_paylasilanlar || []).forEach(function (p) {
+        var li = el('li', 'ik-satir'), sol = el('div');
+        var yer = [p.instagram ? 'Instagram' : '', p.facebook ? 'Facebook' : ''].filter(Boolean).join(' + ') || yerler(p.yerler);
+        sol.append(el('div', 'ik-satir-ad', [p.hesap, p.tarz].filter(Boolean).join(' · ')), el('div', 'ik-satir-alt', [zaman(p.zaman), yer, 'gönderi bağlantısı kaydedilmiyor'].filter(Boolean).join(' · ')));
+        li.append(sol, el('span', 'ik-cip', 'Paylaşıldı'));
+        pyl.append(li);
+      });
+    }
+
+    var kl = $('ik-dk-kredi'); kl.replaceChildren();
+    var kil = $('ik-dk-kredi-isler'); kil.replaceChildren();
+    var kr = v.kredi, knot = [];
+    if (!kr) { sayiKutusu(kl, 'Harcanan kredi', 'ölçülmedi', 'sunucu programı henüz bildirmedi'); }
+    else {
+      var gk = (kr.gercek || {})[dokumDonem], dk = (kr.deneme || {})[dokumDonem];
+      sayiKutusu(kl, 'Harcanan kredi', gk ? sayiYaz(gk.kredi) : 'ölçülmedi', gk ? gk.is + ' iş' : '');
+      if (dk && dk.is) sayiKutusu(kl, 'Deneme üretimi', sayiYaz(dk.kredi), dk.is + ' iş · gerçek harcama yok');
+      knot.push('Kaynak: her işten önce Higgsfield\'in verdiği maliyet yanıtı.');
+      if (dk && dk.is) knot.push('Deneme üretiminin kredisi gerçek harcama değil, yaklaşık hesaptır.');
+      knot.push('Dışarıdan alınan videoların kredisi ölçülmedi.');
+      (kr.son_isler || []).forEach(function (x) {
+        var li = el('li', 'ik-satir'), sol = el('div');
+        sol.append(el('div', 'ik-satir-ad', (x.tur === 'taslak' ? 'Taslak' : 'Video') + ' · ' + sayiYaz(x.kredi) + ' kredi'),
+          el('div', 'ik-satir-alt', [zaman(x.zaman), x.deneme ? 'deneme, gerçek harcama yok' : ''].filter(Boolean).join(' · ')));
+        li.append(sol, el('span', 'ik-cip', KREDI_IS_AD[x.durum] || '—'));
+        kil.append(li);
+      });
+    }
+    $('ik-dk-kredi-not').textContent = knot.join(' ');
+
+    var ol = $('ik-dk-olaylar'); ol.replaceChildren();
+    (v.olaylar || []).forEach(function (o) {
+      var li = el('li', 'ik-satir'), sol = el('div');
+      sol.append(el('div', 'ik-satir-ad', olayYaz(o)), el('div', 'ik-satir-alt', zaman(o.zaman)));
+      li.append(sol);
+      if (o.seviye === 'warn' || o.seviye === 'error' || o.seviye === 'critical') li.append(el('span', 'ik-cip', 'dikkat'));
+      ol.append(li);
+    });
+    if (!(v.olaylar || []).length) ol.append(el('li', 'ik-soluk', 'Henüz olay yok.'));
+
+    $('ik-dk-zaman').textContent = 'Sayılar ' + DONEM_AD[dokumDonem] + ' için · ölçüm ' + zaman(v.olcum)
+      + (v.durum_zamani ? ' · video ve kredi bilgisi ' + zaman(v.durum_zamani) + ' itibarıyla' : '');
+  }
+  function dokumYukle() {
+    return rpc('icerik_dokum').then(function (r) { dokum = r || null; cizDokum(); }, function () { dokum = null; cizDokum(); });
+  }
+
   function yukle() {
     var a = rpc('icerik_durum_oku').then(function (r) { son.satir = Array.isArray(r) ? (r[0] || null) : r; return 'tamam'; });
     var b = rpc('icerik_baglanti_durumu').then(function (r) { son.baglanti = r || null; return 'tamam'; });
+    dokumYukle(); /* ayrı çağrı: döküm okunamazsa sayfanın geri kalanı etkilenmez */
     return Promise.all([a, b]).then(ciz, function (h) {
       if (kurulmadi(h)) {
         durumYaz('Kurulum bekliyor', 'uyari');
         ['ik-adim-motor', 'ik-adim-meta', 'ik-adim-ac', 'ik-adim-hesap'].forEach(function (i) { adim(i, false); });
         goster('ik-kurulum', true);
-        ['ik-hesaplar', 'ik-izlenen', 'ik-onay', 'ik-sirada', 'ik-paylasilan', 'ik-baglantilar'].forEach(function (i) { goster(i, false); });
+        ['ik-hesaplar', 'ik-izlenen', 'ik-onay', 'ik-sirada', 'ik-paylasilan', 'ik-dokum', 'ik-baglantilar'].forEach(function (i) { goster(i, false); });
       } else {
         if (/oturum yok/.test(String(h && h.message))) oturumTazele();
         durumYaz('Durum okunamadı · ' + duzHata(h), 'kotu');
@@ -762,6 +954,9 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     });
     $('ik-iz-tara').addEventListener('click', izlenenTara);
     $('ik-sistem-dugme').addEventListener('click', sistemDegistir);
+    Array.prototype.forEach.call(d.querySelectorAll('#ik-dokum [data-donem]'), function (b) {
+      b.addEventListener('click', function () { dokumDonem = b.getAttribute('data-donem'); cizDokum(); });
+    });
     yukle();
     setInterval(function () { if (!d.hidden) yukle(); }, 30000);
   }

@@ -210,6 +210,40 @@ function gunHarcamasi(t, gun) {
   return top
 }
 
+// İşletmenin ekranındaki harcama dökümü için defter özeti: yalnız sayı, tarih, tür ve durum (istem, dosya yolu, bayrak yok).
+// Gerçek kredi Higgsfield'in maliyet yanıtından gelir; sahte- kayıtların kredisi tahmindir (deneme kipi), ayrı sayılır.
+// Kayıt seçimi gunHarcamasi ile aynı kural (eşleşmiş ön kayıt iki kez sayılmaz). Günler yerel takvim günüdür (tavanla aynı).
+const OZET_DURUMLARI = ['gonderiliyor', 'bilinmiyor', 'vazgecildi', 'gonderildi', 'tamam', 'failed', 'nsfw', 'ip_detected']
+export function defterOzeti(t, simdi = new Date(), tavan = null) {
+  const bugun = yerelGun(simdi)
+  const hafta = new Set(Array.from({ length: 7 }, (_, i) => yerelGun(new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate() - i, 12))))
+  const ay = bugun.slice(0, 7)
+  const bos = () => ({ kredi: 0, is: 0 })
+  const ozet = { gercek: { bugun: bos(), hafta: bos(), ay: bos() }, deneme: { bugun: bos(), hafta: bos(), ay: bos() } }
+  const isler = []
+  for (const [id, k] of Object.entries(t || {})) {
+    if (!k || typeof k.kredi !== 'number' || !isFinite(k.kredi) || !k.gonderim || !isFinite(Date.parse(k.gonderim))) continue
+    if (!(k.yerel ? SAYILAN_YEREL.includes(k.durum) : k.durum !== 'gonderilmedi')) continue
+    const deneme = String(id).startsWith('sahte-')
+    const gun = yerelGun(new Date(k.gonderim))
+    const kume = deneme ? ozet.deneme : ozet.gercek
+    for (const [ad, uyar] of [['bugun', gun === bugun], ['hafta', hafta.has(gun)], ['ay', gun.slice(0, 7) === ay]]) {
+      if (uyar) { kume[ad].kredi += k.kredi; kume[ad].is += 1 }
+    }
+    isler.push({ zaman: new Date(k.gonderim).toISOString(), kredi: k.kredi, tur: k.tur === 'taslak' ? 'taslak' : 'son', durum: OZET_DURUMLARI.includes(k.durum) ? k.durum : 'diger', deneme })
+  }
+  isler.sort((a, b) => (a.zaman < b.zaman ? 1 : -1))
+  const g = ozet.gercek.ay.is > 0, d = ozet.deneme.ay.is > 0
+  return {
+    kaynak: g && d ? 'karisik' : g ? 'higgsfield' : d ? 'deneme' : 'yok',
+    gun: bugun,
+    ...ozet,
+    pay_bugun: gunHarcamasi(t || {}, bugun), // tavan denetimiyle aynı sayı (deneme kipinin tahmini dahil)
+    tavan: tavan || null,
+    son_isler: isler.slice(0, 10),
+  }
+}
+
 const renk = etiket => ['0x1a1030', '0x30180c', '0x0c2a1e', '0x101c33'][[...String(etiket)].reduce((a, c) => a + c.charCodeAt(0), 0) % 4]
 
 export function higgsfield({
