@@ -11,6 +11,7 @@ import { sahteIcgoru, sahteMeta } from './sahte-meta.mjs'
 import { TAVAN_VARSAYILAN, higgsfield } from './higgsfield.mjs'
 import { metaIstemci } from './meta.mjs'
 import { FFMPEG, bilgi, reelsUygun, sahteVideo } from './video.mjs'
+import { jpegBaslik, pngYap, webpBaslik } from './sahte-gorsel.mjs'
 
 const TOKEN = 'sahte-jeton-0123456789'
 const zaman = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
@@ -940,6 +941,74 @@ await sina('YÜKLEME · ekrandan yüklenen video (hedef 4): yalnız yükleme kla
     const cKayit = d.bulunanlar.find(x => x.kimlik === c.veri.kimlik)
     dogru(cKayit && cKayit.bicim_karti && /son 10 yükleme/.test(cKayit.not), 'kaldırılanın kaydı ya da kartı gitti')
     return 'klasör dışı, ../, mutlak yol, alt klasör GIRDI · olmayan VIDEO_YOK · olmayan hesap reddedildi, dosya reddedilen/ klasörüne taşındı · metin dosyası VIDEO ve reddedilen/ klasörüne taşındı · 51 MB VIDEO (en çok 50 MB) · reddedilen/ en yeni 5 dosyada kaldı · 6 sn 1920x1080 sesli kayıt, trend listesinde yok · 6 kare (360 px), adet 8 → 8, video kaldı, geçici boş · kart → tarz (hesap boşken istenen hesaba), video kalktı, sonra kare yok · hesaplı yükleme başka hesaba tarz olmadı · 11. yüklemede en eskinin videosu kalktı, kaydı ve kartı kaldı'
+  } finally { s.kapat(); await s.cikis }
+})
+
+await sina('GÖRSEL · ekrandan yüklenen görsel ("bu tarzda", Mustafa 17 Kas): ffmpeg olmadan alınır; türü ve boyu dosyanın başından okunur, adıyla uyuşmalı; 15 MB sınırı; görsel tek kare olarak kendi türüyle döner, köprüde kalır; büyük görsel ffmpeg yoksa nedeniyle döner; biçim kartı ve tarz', async () => {
+  const dz = path.join(KOSU, 'veri-gorsel')
+  const yk = path.join(dz, 'yuklenen')
+  fs.mkdirSync(yk, { recursive: true })
+  const koy = (ad, veri) => { fs.writeFileSync(path.join(yk, ad), veri); return path.join(yk, ad) }
+  const s = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte', FFMPEG: path.join(KOSU, 'ffmpeg-yok') }) // ffmpeg yok
+  try {
+    await s.ac()
+    const tanim = (await s.istek('tools/list', {})).result.tools.find(t => t.name === 'yuklenen_ekle')
+    dogru(/görsel/.test(tanim.description), 'yuklenen_ekle tanımı görseli söylemiyor')
+    const png = pngYap(64, 48)
+    const a = await s.arac('yuklenen_ekle', { dosya: koy('a.png', png) })
+    dogru(!a.hata && /^yuklenen-/.test(a.veri.kimlik) && a.veri.tur === 'gorsel' && a.veri.cozunurluk === '64x48' && a.veri.mime === 'image/png' && !('sure' in a.veri) && /görsele bak/.test(a.veri.sonra), `png: ${a.metin}`)
+    const k = await s.arac('bulunan_kareleri', { kimlik: a.veri.kimlik })
+    const g = k.icerik.filter(x => x.type === 'image')
+    dogru(g.length === 1 && g[0].mimeType === 'image/png' && g[0].data === png.toString('base64'), `tek kare: ${k.metin}`)
+    dogru(fs.existsSync(path.join(yk, 'a.png')) && /köprüde kalır/.test(k.veri.saklama), `görsel silindi: ${k.metin}`)
+    const j = await s.arac('yuklenen_ekle', { dosya: koy('b.jpg', jpegBaslik(1080, 1350)), hesap: '@recla.app' })
+    dogru(!j.hata && j.veri.cozunurluk === '1080x1350' && j.veri.mime === 'image/jpeg' && j.veri.hesap === '@recla.app', `jpg: ${j.metin}`)
+    const w = await s.arac('yuklenen_ekle', { dosya: koy('c.webp', webpBaslik(300, 200)) })
+    dogru(!w.hata && w.veri.cozunurluk === '300x200' && w.veri.mime === 'image/webp', `webp: ${w.metin}`)
+    const kw = await s.arac('bulunan_kareleri', { kimlik: w.veri.kimlik })
+    dogru(kw.icerik.filter(x => x.type === 'image').every(x => x.mimeType === 'image/webp'), 'webp türü')
+    // ad ve içerik uyuşmazlığı, görsel olmayan, 15 MB üstü: reddedilir, dosya reddedilen/ klasörüne taşınır
+    const u = await s.arac('yuklenen_ekle', { dosya: koy('png-ama.jpg', png) })
+    dogru(u.hata && u.veri.hata === 'GORSEL' && /uyuşmuyor/.test(u.veri.ileti) && fs.existsSync(path.join(yk, 'reddedilen', 'png-ama.jpg')), `ad uyuşmazlığı: ${u.metin}`)
+    const t = await s.arac('yuklenen_ekle', { dosya: koy('metin.png', 'bu bir görsel değil') })
+    dogru(t.hata && t.veri.hata === 'GORSEL' && /görsel değil/.test(t.veri.ileti), `görsel olmayan: ${t.metin}`)
+    const buyuk = koy('buyuk.jpg', ''); fs.truncateSync(buyuk, 16 * 1024 * 1024)
+    const bv = await s.arac('yuklenen_ekle', { dosya: buyuk })
+    dogru(bv.hata && bv.veri.hata === 'GORSEL' && /en çok 15 MB/.test(bv.veri.ileti) && !fs.existsSync(buyuk), `15 MB üstü: ${bv.metin}`)
+    // 3,5 MB üstü geçerli görsel alınır; ffmpeg yoksa doğrudan gösterilmez, nedeni söylenir (uydurma kare yok)
+    const iri = await s.arac('yuklenen_ekle', { dosya: koy('iri.png', pngYap(32, 32, { ek: 4 * 1024 * 1024 })) })
+    dogru(!iri.hata, `iri görsel: ${iri.metin}`)
+    const ki = await s.arac('bulunan_kareleri', { kimlik: iri.veri.kimlik })
+    dogru(!ki.hata && !ki.icerik.some(x => x.type === 'image') && /küçültülemedi/.test(ki.veri.not), `iri görsel kare: ${ki.metin}`)
+    // biçim kartı → tarz; tarza çevrilince görsel kalkar
+    await s.arac('bicim_karti_yaz', { kimlik: a.veri.kimlik, isik: 'sıcak gün batımı', renk: 'turuncu', kompozisyon: 'ortada tek konu' })
+    const tz = await s.arac('bulunandan_tarz', { kimlik: a.veri.kimlik, hesap: '@recla.app', ad: 'Görselden gün batımı' })
+    dogru(!tz.hata && !fs.existsSync(path.join(yk, 'a.png')), `tarz: ${tz.metin}`)
+    const d = durumDosyasi(dz)
+    dogru(d.bulunanlar.filter(x => x.kaynak === 'yukleme').every(x => !x.yukleme || x.yukleme.tur === 'gorsel'), 'kayıt türü')
+    return 'ffmpeg yokken png 64x48, jpg 1080x1350 (hesaplı), webp 300x200 alındı · tek kare kendi türüyle (png verisi aynen), görsel köprüde kaldı · ad uyuşmazlığı, metin dosyası, 16 MB GORSEL ve reddedilen/ · 4 MB görsel alındı, ffmpeg yokken kare yerine neden · kart → tarz, görsel kalktı'
+  } finally { s.kapat(); await s.cikis }
+})
+
+await sina('TARZ · ekrandaki Tarz bölümünün araçları: tarz_ekle notu saklar, tarzlari_listele notu verir; tarz_duraklat duraklatır ve yeniden açar; aynı ad (büyük küçük harf) ikinci kez eklenmez', async () => {
+  const dz = path.join(KOSU, 'veri-tarz')
+  const s = mcpBaslat({ ...ORTAM, PAYLASIM_VERI: dz, HIGGSFIELD_KIP: 'sahte' })
+  try {
+    await s.ac()
+    const e = await s.arac('tarz_ekle', { hesap: '@recla.app', ad: 'Sabah kahvesi', not: 'Sıcak ışık, yavaş kamera, kunduz kahve hazırlıyor' })
+    dogru(!e.hata && e.veri.not === 'Sıcak ışık, yavaş kamera, kunduz kahve hazırlıyor', `ekle: ${e.metin}`)
+    const notsuz = await s.arac('tarz_ekle', { hesap: '@recla.app', ad: 'Notsuz' })
+    dogru(!notsuz.hata && notsuz.veri.not === '', `notsuz: ${notsuz.metin}`)
+    const ik = await s.arac('tarz_ekle', { hesap: '@recla.app', ad: 'SABAH KAHVESİ' })
+    dogru(ik.hata && /zaten var/.test(ik.veri.ileti), `aynı ad: ${ik.metin}`)
+    const l = await s.arac('tarzlari_listele', { hesap: '@recla.app' })
+    const t = l.veri.find(x => x.ad === 'Sabah kahvesi')
+    dogru(t && /yavaş kamera/.test(t.not) && !t.duraklatildi, `liste: ${l.metin}`)
+    const dr = await s.arac('tarz_duraklat', { hesap: '@recla.app', tarz: 'Sabah kahvesi', duraklat: true })
+    dogru(!dr.hata && dr.veri.duraklatildi === true && durumDosyasi(dz).tarzlar['@recla.app'].find(x => x.ad === 'Sabah kahvesi').duraklatildi, `duraklat: ${dr.metin}`)
+    const ac = await s.arac('tarz_duraklat', { hesap: '@recla.app', tarz: 'Sabah kahvesi', duraklat: false })
+    dogru(!ac.hata && ac.veri.duraklatildi === false && !('duraklatildi' in durumDosyasi(dz).tarzlar['@recla.app'].find(x => x.ad === 'Sabah kahvesi')), `aç: ${ac.metin}`)
+    return 'not saklandı ve listelendi · notsuz tarz boş notla · büyük harfli aynı ad reddedildi · duraklat → duraklatildi, aç → alan kalktı'
   } finally { s.kapat(); await s.cikis }
 })
 

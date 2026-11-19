@@ -102,3 +102,11 @@ export async function kareCikar({ dosya, adet = 4, genislik = 360, cikti }) {
   }
   return yollar
 }
+
+// Büyük yüklenen görseli Claude'a göstermek için küçültür (tek JPEG). Yalnız görsel doğrudan gösterilemeyecek kadar büyükse
+// çağrılır; ffmpeg yoksa FFMPEG_YOK atar, çağıran nedenini söyler.
+export async function gorselKucult({ dosya, genislik = 1280, cikti }) {
+  fs.mkdirSync(path.dirname(cikti), { recursive: true })
+  await ffmpeg(['-y', '-i', dosya, '-frames:v', '1', '-vf', `scale='min(${genislik},iw)':-2`, '-q:v', '4', cikti])
+  return cikti
+}

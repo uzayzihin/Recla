@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process'
 import { KOK, TOHUM } from './ortak.mjs'
 import { sahteSupabase } from './sahte-supabase.mjs'
 import { sahteVideo } from './video.mjs'
+import { jpegBaslik, pngYap } from './sahte-gorsel.mjs'
 
 const zaman = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
 const KOSU = path.join(KOK, 'rapor', `isci-${zaman}`)
@@ -236,6 +237,29 @@ await sina('Video yükleme (hedef 4): işçi yalnız isteyenin klasöründeki ne
   dogru(/yuklenen_ekle: hata .*BASSIZ/.test(y.cikti.metin), `başsız yükleme: ${y.cikti.metin}`)
   dogru(!JSON.stringify(sb.s.parcalar).includes('A'.repeat(300)), 'görsel verisi parçada')
   return 'başkasının klasörü ve yol kaçışı indirmeden reddedildi · ekranın dosya alanı köprüye geçmedi · 1080x1920 kayıt, yerel dosya işçinin yükleme klasöründe · kovadan kaldırıldı · olmayan nesne failed · başsız Claude 6 kareye baktı, yuklenen_ekle BASSIZ'
+})
+
+await sina('Görsel yükleme ("bu tarzda"): işçi görseli (png, jpg, webp) aynı kovadan indirir, köprü tek kare kaydeder (ffmpeg gerekmez); 15 MB üstü görsel indirilirken durur; köprüye yerel dosya gider, kovadan kaldırılır', async () => {
+  const UID = '00000000-0000-0000-0000-0000000000b1'
+  const nesne = `${UID}/33333333-4444-5555-6666-777777777777.png`
+  sb.s.yuklemeler[nesne] = pngYap(40, 30)
+  const bitir = async girdi => { const id = sb.ekle('icerik_eylem', girdi); return bekle(() => bitmis(id), 30000, `eylem ${girdi.arac}`) }
+  const a = await bitir({ arac: 'yuklenen_ekle', girdi: { nesne }, isteyen: UID })
+  const k = a.cikti && a.cikti.sonuc
+  dogru(a.durum === 'passed' && k && k.tur === 'gorsel' && k.cozunurluk === '40x30' && k.mime === 'image/png', `görsel: ${a.sebep} ${JSON.stringify(a.cikti)}`)
+  const kayit = durum().bulunanlar.find(x => x.kimlik === k.kimlik)
+  dogru(kayit && kayit.dosya === path.join(VERI, 'yuklenen', '33333333-4444-5555-6666-777777777777.png') && fs.existsSync(kayit.dosya), `köprüye giden dosya: ${kayit && kayit.dosya}`)
+  await bekle(() => sb.s.kaldirilan.includes(nesne), 10000, 'kovadan kaldırma')
+  const buyuk = `${UID}/44444444-5555-6666-7777-888888888888.jpg`
+  sb.s.yuklemeler[buyuk] = Buffer.concat([jpegBaslik(100, 100), Buffer.alloc(15 * 1024 * 1024 + 10)])
+  const b = await bitir({ arac: 'yuklenen_ekle', girdi: { nesne: buyuk }, isteyen: UID })
+  dogru(b.durum === 'failed' && /görsel 15 MB/.test(b.sebep) && !fs.existsSync(path.join(VERI, 'yuklenen', '44444444-5555-6666-7777-888888888888.jpg')), `15 MB üstü görsel: ${b.sebep}`)
+  delete sb.s.yuklemeler[buyuk]
+  const c = await bitir({ arac: 'yuklenen_ekle', girdi: { nesne: `${UID}/55555555-6666-7777-8888-999999999999.gif` }, isteyen: UID })
+  dogru(c.durum === 'failed' && /adı geçersiz/.test(c.sebep), `gif: ${c.sebep}`)
+  const g = await sohbet(`ARAC:${JSON.stringify({ ad: 'bulunan_kareleri', girdi: { kimlik: k.kimlik } })}`, 'oturum-gorsel')
+  dogru(g.durum === 'passed' && /bulunan_kareleri: tamam/.test(g.cikti.metin), `başsız görsel: ${g.cikti && g.cikti.metin}`)
+  return '40x30 png tek kare kaydı, yerel dosya işçinin yükleme klasöründe, kovadan kaldırıldı · 15 MB üstü jpg indirilirken durdu, dosya kalmadı · gif adı reddedildi · başsız Claude görsele baktı'
 })
 
 await sina('Süpürge: kovada eşikten eski nesne ve yuklenen/ altında kayda bağlı olmayan eski dosya silinir; yenisine ve kayda bağlı dosyaya dokunulmaz', async () => {

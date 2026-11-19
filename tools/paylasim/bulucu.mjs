@@ -11,7 +11,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { KopruHatasi, VERI, canli, gunluk, kimlik } from './ortak.mjs'
-import { kareCikar } from './video.mjs'
+import { gorselKucult, kareCikar } from './video.mjs'
 import { kanalTara } from './youtube.mjs'
 
 export const ANLIK = { enCok: 3, gun: 7 }
@@ -21,8 +21,46 @@ export const BULUNAN_KARE = { adet: 3, enCok: 4, genislik: 240 }
 // daha çok ve daha büyük kare; video köprüde kalır (karelere yeniden bakılabilir), diskte en çok son 10 yükleme tutulur.
 // Boyut 50 MB: Supabase'in varsayılan genel yükleme sınırı (proje sınırı ölçülemedi: yönetim jetonunda storage_config_read yok,
 // 18 Kas); kova, ekran, işçi ve köprü aynı sayıyı söyler. Reddedilen yüklemelerden yalnız son 5'i tutulur (denetçi #256 önerisi 3).
-export const YUKLEME = { enCokBoyut: 50 * 1024 * 1024, enCokSure: 600, diskte: 10, reddedilenTut: 5, kare: { adet: 6, enCok: 8, genislik: 360 } }
+// Görsel (recla-bilinc#390 madde 15, Mustafa 17 Kas: «görsel atıp 'bu tarzda' deme»): jpg, png, webp; en çok 15 MB (ekran, işçi ve
+// köprü aynı sayıyı söyler; kova 0116). Görsel tek kare sayılır: ffmpeg gerekmez, kare çıkarılmaz. Claude'a doğrudan gösterilebilen
+// sınır 3,5 MB (base64 ile görsel başına 5 MB); üstündeyse ffmpeg varsa 1280 px'e küçültülür, yoksa nedeni söylenir.
+export const YUKLEME = { enCokBoyut: 50 * 1024 * 1024, enCokSure: 600, diskte: 10, reddedilenTut: 5, kare: { adet: 6, enCok: 8, genislik: 360 },
+  gorselEnCok: 15 * 1024 * 1024, gorselDogrudan: 3.5 * 1024 * 1024, gorselKucuk: 1280 }
 export const yuklenenDizini = () => path.join(VERI(), 'yuklenen')
+export const GORSEL_UZANTI = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
+// Görselin türü ve boyu dosyanın başından okunur (uzantıya güvenilmez): PNG IHDR, JPEG SOF, WebP VP8/VP8L/VP8X. Okunamazsa null.
+export function gorselBilgi(dosya) {
+  let b
+  const fd = fs.openSync(dosya, 'r')
+  try {
+    const n = Math.min(fs.fstatSync(fd).size, 512 * 1024)
+    b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, 0)
+  } finally { fs.closeSync(fd) }
+  const boyut = fs.statSync(dosya).size
+  if (b.length >= 24 && b.readUInt32BE(0) === 0x89504e47 && b.readUInt32BE(4) === 0x0d0a1a0a && b.toString('latin1', 12, 16) === 'IHDR') {
+    return { mime: 'image/png', en: b.readUInt32BE(16), boy: b.readUInt32BE(20), boyut }
+  }
+  if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) {
+    let i = 2
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) { i++; continue }
+      const m = b[i + 1]
+      if (m === 0xff) { i++; continue }
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue }
+      const uz = b.readUInt16BE(i + 2)
+      if ((m >= 0xc0 && m <= 0xcf) && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { mime: 'image/jpeg', en: b.readUInt16BE(i + 7), boy: b.readUInt16BE(i + 5), boyut }
+      i += 2 + uz
+    }
+    return null
+  }
+  if (b.length >= 30 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') {
+    const t = b.toString('latin1', 12, 16)
+    if (t === 'VP8X') return { mime: 'image/webp', en: 1 + b.readUIntLE(24, 3), boy: 1 + b.readUIntLE(27, 3), boyut }
+    if (t === 'VP8L' && b[20] === 0x2f) { const v = b.readUInt32LE(21); return { mime: 'image/webp', en: (v & 0x3fff) + 1, boy: ((v >> 14) & 0x3fff) + 1, boyut } }
+    if (t === 'VP8 ' && b[23] === 0x9d && b[24] === 0x01 && b[25] === 0x2a) return { mime: 'image/webp', en: b.readUInt16LE(26) & 0x3fff, boy: b.readUInt16LE(28) & 0x3fff, boyut }
+  }
+  return null
+}
 // Reddedilen yüklemeler (başkasının videosu olabilir) sınırsız birikmez: en yeni `tut` dosya kalır, eskisi silinir.
 export function reddedilenBuda(dizin, tut = YUKLEME.reddedilenTut) {
   let l = []
@@ -209,7 +247,7 @@ export async function bulunanKareleri(d, kim, { adet, genislik = BULUNAN_KARE.ge
   bulucuDurum(d)
   const b = d.bulunanlar.find(x => x.kimlik === kim)
   if (!b) throw new KopruHatasi('GIRDI', `Bulunan kayıt yok: ${kim}`)
-  if (b.kaynak === 'yukleme') return yuklenenKareleri(b, { adet })
+  if (b.kaynak === 'yukleme') return (b.yukleme || {}).tur === 'gorsel' ? yuklenenGorsel(b) : yuklenenKareleri(b, { adet })
   adet = adet || BULUNAN_KARE.adet
   if (b.kaynak === 'youtube') return { not: 'YouTube videosu indirilmez (kullanım koşulları); yalnız küçük resim ve bağlantı var. Biçimi küçük resimden ve bağlantıdan yaz.', kucuk_resim: b.kucuk_resim || null, baglanti: b.baglanti || null }
   if (!b.video_adresi) return { not: 'Meta bu video için dosya vermiyor (lisanslı müzik ya da indirme kapalı) ya da biçim tarza çevrildi; yalnız küçük resim ve bağlantı var.', kucuk_resim: b.kucuk_resim || null }
@@ -254,15 +292,43 @@ async function yuklenenKareleri(b, { adet }) {
   }
 }
 
-// Ekrandan yüklenen videonun kaydı (köprü yuklenen_ekle; video ölçülmüş: b = video.mjs bilgi). Hesap boş olabilir:
+// Yüklenen görsel: kendisi tek karedir (ffmpeg gerekmez). Görsel köprüde kalır; çok büyükse küçültülmüş kopyası geçici klasörde
+// çıkar ve hemen silinir.
+async function yuklenenGorsel(b) {
+  if (!b.dosya || !fs.existsSync(b.dosya)) return { not: b.not || 'Yüklenen görsel artık köprüde yok; bakmak için görseli yeniden yükle.' }
+  const saklama = 'Görsel köprüde kalır (son 10 yükleme). Görsel bu yanıtla Claude oturum dökümüne yazılır.'
+  const mime = b.yukleme.mime || 'image/jpeg'
+  if (fs.statSync(b.dosya).size <= YUKLEME.gorselDogrudan) {
+    gunluk('yuklenen-gorsel', { kimlik: b.kimlik })
+    return { kareler: [{ ad: path.basename(b.dosya), veri: fs.readFileSync(b.dosya), mime }], saklama }
+  }
+  geciciSupur()
+  const dz = path.join(VERI(), 'gecici')
+  const ad = `${process.pid}-${b.kimlik}-kucuk.jpg`
+  const kucuk = path.join(dz, ad)
+  SUREN.add(ad)
+  try {
+    try { await gorselKucult({ dosya: b.dosya, genislik: YUKLEME.gorselKucuk, cikti: kucuk }) }
+    catch (e) { return { not: `Görsel ${Math.round(fs.statSync(b.dosya).size / 1048576)} MB; bu boyutta doğrudan gösterilemiyor ve küçültülemedi (${e.message}). 3 MB altında bir görsel yükle.` } }
+    return { kareler: [{ ad: 'gorsel.jpg', veri: fs.readFileSync(kucuk), mime: 'image/jpeg' }], saklama: saklama + ' Büyük olduğu için küçültülmüş kopyası gösterildi; kopya silindi.' }
+  } finally {
+    fs.rmSync(kucuk, { force: true })
+    SUREN.delete(ad)
+    gunluk('yuklenen-gorsel', { kimlik: b.kimlik, kucultuldu: true })
+  }
+}
+
+// Ekrandan yüklenen videonun ya da görselin kaydı (köprü yuklenen_ekle; video ölçülmüş: b = video.mjs bilgi). Hesap boş olabilir:
 // biçim tarza çevrilirken istenen hesaba bağlanır. Diskte en çok YUKLEME.diskte yüklenen video kalır; eskisi silinir
 // (başkasının videosu olabilir; bulunan videolar gibi saklanmaz), kaydı ve biçim kartı kalır.
-export function yuklenenEkle(d, { dosya, hesap = null, b }) {
+export function yuklenenEkle(d, { dosya, hesap = null, b, gorsel = null }) {
   bulucuDurum(d)
   const simdi = new Date().toISOString()
   const y = {
     kimlik: kimlik('yuklenen'), hesap, kaynak: 'yukleme', dosya, ilk_gorulme: simdi, anliklar: [],
-    yukleme: { sure: Math.round(b.sure * 10) / 10, cozunurluk: `${b.en}x${b.boy}`, boyut: b.boyut, ses: !!b.akodek, alinma: simdi },
+    yukleme: gorsel
+      ? { tur: 'gorsel', cozunurluk: `${gorsel.en}x${gorsel.boy}`, boyut: gorsel.boyut, mime: gorsel.mime, alinma: simdi }
+      : { sure: Math.round(b.sure * 10) / 10, cozunurluk: `${b.en}x${b.boy}`, boyut: b.boyut, ses: !!b.akodek, alinma: simdi },
   }
   d.bulunanlar.push(y)
   const diskte = d.bulunanlar.filter(x => x.kaynak === 'yukleme' && x.dosya).sort((p, q) => String(p.ilk_gorulme).localeCompare(String(q.ilk_gorulme)))
@@ -270,12 +336,16 @@ export function yuklenenEkle(d, { dosya, hesap = null, b }) {
   for (const x of diskte.slice(0, Math.max(0, diskte.length - YUKLEME.diskte))) {
     try { fs.rmSync(x.dosya, { force: true }) } catch {}
     delete x.dosya
-    x.not = `Video köprüden kaldırıldı (yalnız son ${YUKLEME.diskte} yükleme tutulur); biçim kartı duruyor. Karelere yeniden bakmak için yeniden yükle.`
+    x.not = (x.yukleme || {}).tur === 'gorsel'
+      ? `Görsel köprüden kaldırıldı (yalnız son ${YUKLEME.diskte} yükleme tutulur); biçim kartı duruyor. Yeniden bakmak için yeniden yükle.`
+      : `Video köprüden kaldırıldı (yalnız son ${YUKLEME.diskte} yükleme tutulur); biçim kartı duruyor. Karelere yeniden bakmak için yeniden yükle.`
     kaldirilan.push(x.kimlik)
   }
   return {
     kimlik: y.kimlik, ...y.yukleme, hesap,
-    sonra: `bulunan_kareleri { kimlik: "${y.kimlik}", adet: ${YUKLEME.kare.adet} } ile karelere bak, istemi çıkar; bicim_karti_yaz ile kaydet.`,
+    sonra: gorsel
+      ? `bulunan_kareleri { kimlik: "${y.kimlik}" } ile görsele bak (tek kare), görselin tarzında video istemi çıkar; bicim_karti_yaz ile kaydet.`
+      : `bulunan_kareleri { kimlik: "${y.kimlik}", adet: ${YUKLEME.kare.adet} } ile karelere bak, istemi çıkar; bicim_karti_yaz ile kaydet.`,
     ...(kaldirilan.length ? { kaldirilan } : {}),
   }
 }
