@@ -171,7 +171,7 @@ export function sozluk() {
   let m = `# Öğrenme deposu · veri sözlüğü (şema sürümü ${SEMA_SURUMU})\n\nBu dosya \`tools/paylasim/ogrenme-deposu.mjs\` şemasından üretilir; elle düzenlenmez. Kayıt: recla-bilinc#537.\n\n`
   for (const [ad, t] of Object.entries(TABLOLAR)) {
     m += `## ${ad}\n${t.aciklama}\n\n| Sütun | Tip | Anlam |\n|---|---|---|\n`
-    for (const [s, [tip, a]] of Object.entries(t.sutunlar)) m += `| ${s} | ${tip} | ${a} |\n`
+    for (const [s, [tip, a]] of Object.entries(t.sutunlar)) m += `| ${s} | ${tip} | ${a.replace(/ \| /g, ' / ')} |\n`
     m += '\n'
   }
   m += `## ozellik (görünüm)\nÖğrenme matrisi: satır = üretim, sütunlar = model, kip, kalıp, karakter sürümü, kredi, süre, piksel, hedef çözünürlük, istem uzunluğu, tohum, motor başına kusur sayısı; **hedef** = 1 paylaşılabilir/geçerli, 0 değil, boş = hükümsüz (eğitime girmez).\n\n\`\`\`sql\n${OZELLIK_GORUNUMU}\n\`\`\`\n`
