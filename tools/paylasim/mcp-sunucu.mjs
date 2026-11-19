@@ -21,7 +21,7 @@ import { FB_ZAMAN, metaIstemci } from './meta.mjs'
 import { VARSAYILAN, higgsfield, sureSinirla } from './higgsfield.mjs'
 import { bilgi, kareCikar, reelsUygun } from './video.mjs'
 import { kanalCoz, kanalTara, ytAnahtar } from './youtube.mjs'
-import { BULUNAN_KARE, YUKLEME, bicimKartiYaz, bulunanKareleri, bulunanlar, geciciSupur, izlenenEkle, izlenenKaldir, taramaIsle, taramaTopla, tarzaCevir, reddedilenBuda, yuklenenDizini, yuklenenEkle } from './bulucu.mjs'
+import { BULUNAN_KARE, GORSEL_UZANTI, YUKLEME, bicimKartiYaz, gorselBilgi, bulunanKareleri, bulunanlar, geciciSupur, izlenenEkle, izlenenKaldir, taramaIsle, taramaTopla, tarzaCevir, reddedilenBuda, yuklenenDizini, yuklenenEkle } from './bulucu.mjs'
 
 const SURUMLER = ['2025-06-18', '2025-03-26', '2024-11-05']
 const ONAY = { 'anthropic/requiresUserInteraction': true }
@@ -79,7 +79,7 @@ const ARACLAR = [
   { name: 'bulucu_tara', title: 'Bulucuyu çalıştır', description: 'İzlenen hesapları tarar: Instagram resmî Business Discovery ile (Meta jetonu gerekir), YouTube resmî Data API v3 ile (son 50 video, YouTube API anahtarı; Shorts = süre ≤ 180 sn, Shorts ve uzun video ayrı ortancayla). Bir platformun anahtarı yoksa yalnız o platformun kayıtları hata verir, öteki yine taranır. Instagram\'da 7 günden eski hit Reels\'i (izlenme / hesabın ortancası ≥3) katıyla, 0-7 günlük olanları "erken" (kat yazılmaz, 7. günde yazılır) bulunanlara ekler. Yaşam evresi (yükseliyor, zirvede, düşüyor) en az 3 taramadan sonra 3 anlıkla yazılır; daha azında veri_az. Açıklama metni tutulmaz; medya başına yalnız son 3 anlık sayı, 7 güne dek.', inputSchema: { type: 'object', properties: { hesap: HESAP, adet: { type: 'integer', minimum: 10, maximum: 100 }, ...SIMDI() }, required: ['hesap'], additionalProperties: false }, annotations: { openWorldHint: true } },
   { name: 'bulunanlari_listele', title: 'Bulunanlar', description: 'Bulucunun bulduğu hit videoları yükselenler önde, kata göre sıralar; "erken" (0-7 gün, kat yok; erkenlik yayın tarihinden) olanlar sonda. evre veri_az: 3 taramadan az.', inputSchema: { type: 'object', properties: { ...SIMDI(), hesap: HESAP, en_az_kat: { type: 'number' }, evreler: { type: 'array', items: { type: 'string', enum: ['veri_az', 'yukseliyor', 'zirvede', 'dusuyor'] } }, erken: { type: 'boolean', description: 'Erken (0-7 günlük, katı yazılmamış) videolar listeye girsin mi; varsayılan true' }, adet: { type: 'integer', minimum: 1, maximum: 50 } }, additionalProperties: false }, annotations: { readOnlyHint: true } },
   { name: 'bulunan_kareleri', title: 'Bulunan videoya bak', description: `Bulunan videodan ${BULUNAN_KARE.adet} küçük kareyi (${BULUNAN_KARE.genislik} px) görsel olarak döndürür. Video geçici indirilir; video da kareler de köprünün diskinden silinir, yeniden yayınlanmaz. Görseller yanıtla birlikte Claude oturum dökümüne yazılır (Claude Code araç sonuçlarını dökümde tutar).`, inputSchema: { type: 'object', properties: { kimlik: { type: 'string' }, adet: { type: 'integer', minimum: 1, maximum: Math.max(BULUNAN_KARE.enCok, YUKLEME.kare.enCok), description: `Bulunan videoda en çok ${BULUNAN_KARE.enCok}; ekrandan yüklenen videoda (kimlik yuklenen-…) varsayılan ${YUKLEME.kare.adet}, en çok ${YUKLEME.kare.enCok} kare (${YUKLEME.kare.genislik} px), video köprüde kalır.` } }, required: ['kimlik'], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
-  { name: 'yuklenen_ekle', title: 'Yüklenen videoyu al', description: 'Ekrandan yüklenen videoyu (işçinin indirdiği dosya) bulunanlara ekler: ölçer (süre, çözünürlük, ses) ve istem çıkarmak için kimlik verir; sonra bulunan_kareleri ile bakılır, bicim_karti_yaz ile biçim yazılır. Yalnız ekrandan (işçi eylemi); başsız kipte kapalı.', inputSchema: { type: 'object', properties: { dosya: { type: 'string', description: 'Köprünün yükleme klasöründeki dosya (işçi indirir)' }, hesap: HESAP }, required: ['dosya'], additionalProperties: false } },
+  { name: 'yuklenen_ekle', title: 'Yüklenen videoyu al', description: 'Ekrandan yüklenen videoyu ya da görseli (jpg, png, webp; işçinin indirdiği dosya) bulunanlara ekler: ölçer (videoda süre, çözünürlük, ses; görselde çözünürlük) ve istem çıkarmak için kimlik verir; sonra bulunan_kareleri ile bakılır (görsel tek karedir), bicim_karti_yaz ile biçim yazılır. Yalnız ekrandan (işçi eylemi); başsız kipte kapalı.', inputSchema: { type: 'object', properties: { dosya: { type: 'string', description: 'Köprünün yükleme klasöründeki dosya (işçi indirir)' }, hesap: HESAP }, required: ['dosya'], additionalProperties: false } },
   { name: 'bicim_karti_yaz', title: 'Biçim kartı yaz', description: 'Karelere bakıp bulunan videonun biçimini yazar: kanca, kurgu, süre, ses türü, metin kalıbı, neden tuttu. Kaynağın metni ve görüntüsü kopyalanmaz.', inputSchema: { type: 'object', properties: { kimlik: { type: 'string' }, kanca: { type: 'string' }, kurgu: { type: 'string' }, sure: { type: 'string' }, ses: { type: 'string' }, metin_kalibi: { type: 'string' }, neden_tuttu: { type: 'string' } }, required: ['kimlik', 'kurgu'], additionalProperties: false } },
   { name: 'bulunandan_tarz', title: 'Biçimden tarz yap', description: 'Biçim kartından hesaba kunduzlu bir tarz ekler (kendi sahnemiz; başkasının görüntüsü, metni, sesi kullanılmaz). Aynı kaynak biçimden ikinci tarz yapılmaz (ad farklı olsa da; denetim kaynak biçim kimliğiyle). Tarza çevrilince kaynağın anlık sayıları silinir.', inputSchema: { type: 'object', properties: { kimlik: { type: 'string' }, hesap: HESAP, ad: { type: 'string', minLength: 2, maxLength: 40 } }, required: ['kimlik', 'hesap', 'ad'], additionalProperties: false } },
 ]
@@ -1290,18 +1290,33 @@ const IS = {
   async bulunan_kareleri({ kimlik: kim, adet }) {
     const r = await bulunanKareleri(durumOku(), kim, { adet }) // kareler bellekte döner; bulunan videoda video ve kare klasörü silinmiş olur
     if (!r.kareler) return r
-    return { _icerik: r.kareler.map(k => ({ type: 'image', data: k.veri.toString('base64'), mimeType: 'image/jpeg' })), kareler: r.kareler.map(k => k.ad), saklama: r.saklama || 'Video ve kareler köprünün diskinden silindi; görseller bu yanıtla Claude oturum dökümüne yazılır (Claude Code araç sonuçlarını dökümde tutar).' }
+    return { _icerik: r.kareler.map(k => ({ type: 'image', data: k.veri.toString('base64'), mimeType: k.mime || 'image/jpeg' })), kareler: r.kareler.map(k => k.ad), saklama: r.saklama || 'Video ve kareler köprünün diskinden silindi; görseller bu yanıtla Claude oturum dökümüne yazılır (Claude Code araç sonuçlarını dökümde tutar).' }
   },
   // Ekrandan yüklenen video (hedef 4): işçi depodan indirip yükleme klasörüne koyar; köprü yalnız o klasörün doğrudan
   // içindeki düz dosyayı alır (yol dışarıdan gelmez), ölçer ve bulunanlara ekler. Video değilse ya da sınırı aşarsa taşınır.
   async yuklenen_ekle({ dosya, hesap = null }) {
     const kok = path.resolve(yuklenenDizini())
+    const uzanti = (path.extname(String(dosya || '')).slice(1) || '').toLowerCase()
     const yolu = path.resolve(kok, String(dosya || ''))
     if (path.dirname(yolu) !== kok) throw new KopruHatasi('GIRDI', 'Yüklenen video yalnız köprünün yükleme klasöründen alınır.')
     let st = null; try { st = fs.lstatSync(yolu) } catch {}
     if (!st || !st.isFile()) throw new KopruHatasi('VIDEO_YOK', 'Yüklenen video bulunamadı.')
     const red = (kod, ileti) => { reddedileneTasi(yolu); reddedilenBuda(path.join(kok, 'reddedilen')); return new KopruHatasi(kod, ileti) }
     if (hesap) { try { hesapAl(durumOku(), hesap) } catch (e) { throw red(e.kod || 'GIRDI', e.message) } }
+    // Görsel (recla-bilinc#390 madde 15): türü ve boyu dosyanın başından okunur; adı ne derse desin içi jpg, png ya da webp ise alınır
+    // (birçok site webp'yi .jpg adıyla verir) ve kayda içteki tür yazılır. En ve boy sınırlı: Claude 8000 pikselden büyüğünü reddeder
+    // (reddedilen görsel sohbet geçmişinde kalıp sohbeti tıkar), çok pikselli görseli küçültmek de ortak sunucuda çok bellek ister.
+    if (GORSEL_UZANTI[uzanti]) {
+      if (st.size > YUKLEME.gorselEnCok) throw red('GORSEL', `Görsel ${Math.round(st.size / 1048576)} MB; en çok ${YUKLEME.gorselEnCok / 1048576} MB.`)
+      let g = null; try { g = gorselBilgi(yolu) } catch {}
+      if (!g || !g.en || !g.boy || !Object.values(GORSEL_UZANTI).includes(g.mime)) throw red('GORSEL', 'Dosya görsel değil ya da okunamadı (jpg, png ya da webp olmalı).')
+      if (g.en > YUKLEME.gorselEnCokKenar || g.boy > YUKLEME.gorselEnCokKenar || g.en * g.boy > YUKLEME.gorselEnCokPiksel) {
+        throw red('GORSEL', `Görsel çok büyük (${g.en}×${g.boy} piksel). Her kenarı en çok ${YUKLEME.gorselEnCokKenar} piksel, toplamı en çok ${YUKLEME.gorselEnCokPiksel / 1e6} milyon piksel olmalı; küçültüp yeniden yükle.`)
+      }
+      const r = durumIslem(d => yuklenenEkle(d, { dosya: yolu, hesap, gorsel: g }))
+      gunluk('yuklenen_ekle', { kimlik: r.kimlik, tur: 'gorsel', cozunurluk: r.cozunurluk })
+      return r
+    }
     if (st.size > YUKLEME.enCokBoyut) throw red('VIDEO', `Video ${Math.round(st.size / 1048576)} MB; en çok ${YUKLEME.enCokBoyut / 1048576} MB.`)
     let b
     try { b = await bilgi(yolu) } catch (e) { throw red('VIDEO', `Video okunamadı (${e.message}).`) }

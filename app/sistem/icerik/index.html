@@ -78,6 +78,7 @@ body{margin:0;background:var(--zemin);color:var(--metin);font:15px/1.5 system-ui
 .ik-sonuc{font-size:13px;min-height:1em}
 .ik-sonuc[data-renk="iyi"]{color:var(--iyi)}
 .ik-sonuc[data-renk="kotu"]{color:var(--kotu)}
+.ik-sonuc[data-renk="uyari"]{color:var(--uyari)}
 .ik-ayrac{border:0;border-top:1px solid var(--cizgi);margin:4px 0}
 .ik-mesajlar{display:grid;gap:10px;max-height:55vh;overflow:auto}
 .ik-mesaj{padding:10px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -103,6 +104,16 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
 .ik-olcu[data-renk="uyari"] span{background:var(--uyari)}
 .ik-olcu[data-renk="kotu"] span{background:var(--kotu)}
 .ik-olaylar{max-height:420px;overflow:auto}
+.ik-hesap{display:grid;gap:8px;padding:10px 12px;border-radius:10px;background:var(--yumusak);min-width:0}
+.ik-hesap-ust{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ik-hesap-ust>div{min-width:0}
+.ik-tarz{border-top:1px solid var(--cizgi);padding-top:8px;min-width:0}
+.ik-tarz summary{cursor:pointer;font-size:14px;font-weight:600}
+.ik-tarz-ic{display:grid;gap:8px;margin-top:8px;min-width:0}
+.ik-tarz .ik-satir{background:var(--panel)}
+.ik-tarz-form{display:grid;gap:8px;min-width:0}
+.ik-alan textarea{width:100%;min-height:64px;max-height:200px;resize:vertical;padding:9px 12px;border-radius:10px;border:1px solid var(--cizgi);background:var(--panel);color:var(--metin);font:inherit}
+.ik-tarz-form .ik-dugme{justify-self:start}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -145,15 +156,15 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     <div class="ik-hizli">
       <button class="ik-dugme ik-dugme-kucuk" type="button" data-hizli="İzlediğim hesaplarda ve kendi paylaşımlarımda şu an ne tutuyor? Gerçek veriye dayanarak sade anlat.">Ne tutuyor? (trend)</button>
       <button class="ik-dugme ik-dugme-kucuk" type="button" data-hizli="uygula" id="ik-uygula" hidden>Uygula</button>
-      <button class="ik-dugme ik-dugme-kucuk" type="button" id="ik-video-ekle" aria-describedby="ik-video-sonuc">Video ekle (istemini çıkarır)</button>
-      <input type="file" id="ik-video-dosya" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,.mp4,.mov,.webm,.m4v" hidden>
+      <button class="ik-dugme ik-dugme-kucuk" type="button" id="ik-video-ekle" aria-describedby="ik-video-sonuc">Video ya da görsel ekle (bu tarzda)</button>
+      <input type="file" id="ik-video-dosya" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,.mp4,.mov,.webm,.m4v,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
     </div>
     <p class="ik-sonuc" id="ik-video-sonuc" aria-live="polite" hidden></p>
     <form class="ik-form" id="ik-form">
       <textarea id="ik-yazi" rows="2" maxlength="8000" placeholder="Ne yapalım? Ör. @recla.app için yeni iş bulan kunduz videosu" aria-label="Recla'ya yaz"></textarea>
       <button class="ik-dugme ik-dugme-ana" type="submit" id="ik-gonder">Gönder</button>
     </form>
-    <p class="ik-ipucu">Videonu anlat; istem zayıfsa Recla daha iyisini önerir, "Uygula"ya basınca o istemle üretir. Beğendiğin bir videoyu "Video ekle" ile yükle: Recla karelerine bakıp istemini çıkarır (en çok 50 MB, 10 dakika). Kredi harcamadan üretmek için "Higgsfield'da sınırsız üret" de: adımlar "Üretimde ve sırada"da çıkar.</p>
+    <p class="ik-ipucu">Videonu anlat; istem zayıfsa Recla daha iyisini önerir, "Uygula"ya basınca o istemle üretir. Beğendiğin bir videoyu ya da görseli "Video ya da görsel ekle" ile yükle: Recla videonun karelerine bakıp istemini çıkarır (en çok 50 MB, 10 dakika); görselde ışığına, rengine ve havasına bakıp o tarzda bir video önerir (en çok 15 MB). Kredi harcamadan üretmek için "Higgsfield'da sınırsız üret" de: adımlar "Üretimde ve sırada"da çıkar.</p>
   </section>
 
   <section class="ik-kart" id="ik-hesaplar" hidden aria-labelledby="ik-hesaplar-bas">
@@ -242,6 +253,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
       <button class="ik-dugme" type="submit">Kaydet</button>
     </form>
     <p class="ik-sonuc" id="ik-anahtar-sonuc" aria-live="polite"></p>
+    <p class="ik-sonuc" id="ik-meta-dogrulama" aria-live="polite"></p>
 
     <hr class="ik-ayrac">
     <h3>YouTube API anahtarı</h3>
@@ -250,6 +262,8 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
       <div class="ik-alan"><label for="ik-youtube">YouTube Data API anahtarı · <span id="ik-youtube-durum">kayıtlı değil</span></label><input type="password" id="ik-youtube" autocomplete="new-password" data-1p-ignore data-lpignore="true" spellcheck="false"></div>
       <button class="ik-dugme" type="submit">Kaydet</button>
     </form>
+    <p class="ik-sonuc" id="ik-youtube-sonuc" aria-live="polite"></p>
+    <p class="ik-sonuc" id="ik-youtube-dogrulama" aria-live="polite"></p>
     <details class="ik-yardim">
       <summary>Anahtarı nasıl alırım?</summary>
       <p>Google Cloud Console → bir proje seç → API'ler ve Hizmetler → Kitaplık → "YouTube Data API v3" → Etkinleştir. Sonra Kimlik bilgileri → Kimlik bilgisi oluştur → API anahtarı. Anahtarı yalnız "YouTube Data API v3" ile sınırla. Ücretsiz günlük kota 10.000 birim; bir kanal taraması 2 birim.</p>
@@ -319,6 +333,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     if (/motor durduruldu/.test(m)) return 'Sistem kapalı. Bağlantılar bölümünden "Sistemi aç".';
     if (/önceki mesajı işleniyor/.test(m)) return 'Önceki mesaj hâlâ işleniyor; bitince tekrar yaz.';
     if (/tavan/.test(m)) return 'Bugünlük sınır doldu.';
+    if (/anahtar biçimi:/.test(m)) return m.replace(/^.*anahtar biçimi:\s*/, '');
     if (/anahtar 20-4096/.test(m)) return 'Anahtar çok kısa ya da içinde boşluk var.';
     if (/Failed to fetch|Load failed|NetworkError/i.test(m)) return 'Bağlantı kesildi.';
     return m.replace(/^icerik:\s*/, '').slice(0, 160);
@@ -451,28 +466,152 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     })(0);
   }
 
-  function cizHesaplar(hes) {
-    var hl = $('ik-hesap-liste'); hl.replaceChildren();
-    hes.forEach(function (x) {
-      var li = el('li', 'ik-satir'), sol = el('div'), sag = el('div', 'ik-satir-sag');
-      var kimlik = [x.h.ig_kimlik ? 'Instagram kimliği ' + x.h.ig_kimlik : '', x.h.sayfa_kimlik ? 'Facebook Sayfa kimliği ' + x.h.sayfa_kimlik : ''].filter(Boolean).join(' · ');
-      sol.append(el('div', 'ik-satir-ad', x.ad), el('div', 'ik-satir-alt', 'Paylaştığı yer: ' + ((x.h.platformlar || []).map(yerAd).join(' ve ') || '—')), el('div', 'ik-satir-alt', kimlik));
-      sag.append(el('span', 'ik-cip', x.h.onay_iste === false ? 'Otomatik paylaşır' : 'Paylaşmadan önce sorar'));
-      var k = el('button', 'ik-dugme ik-dugme-kucuk', 'Kaldır'); k.type = 'button';
-      k.addEventListener('click', function () {
-        if (k.getAttribute('data-emin') !== '1') { k.setAttribute('data-emin', '1'); k.textContent = 'Emin misin? Kaldır'; return; }
-        k.disabled = true; k.textContent = 'Kaldırılıyor…';
-        rpc('icerik_eylem_iste', { p_arac: 'hesap_kaldir', p_girdi: { hesap: x.ad } }).then(function (id) {
-          isBekle(id, function (s) {
-            if (s.durum === 'passed') { k.textContent = 'Kaldırıldı'; yukle(); }
-            else { k.disabled = false; k.removeAttribute('data-emin'); k.textContent = 'Kaldır'; sonucYaz('ik-hesap-sonuc', 'Kaldırılamadı: ' + (s.sebep || s.durum), 'kotu'); }
-          });
-        }, function (h) { k.disabled = false; k.removeAttribute('data-emin'); k.textContent = 'Kaldır'; sonucYaz('ik-hesap-sonuc', duzHata(h), 'kotu'); });
-      });
-      sag.append(k);
-      li.append(sol, sag);
-      hl.append(li);
+  /* Tarz: her hesabın altında tarzları (açık ya da duraklatılmış), yeni tarz ve notu, duraklat ve aç.
+     Ekran köprünün tarz_ekle (hesap, ad, not) ve tarz_duraklat (hesap, tarz, duraklat) araçlarını icerik_eylem_iste ile ister. */
+  var TARZ_SONUC = {}, TARZ_ACIK = {}, TARZ_EL = {};
+  /* Liste yenilenince yazılan ad ve not, sürmekte olan ekleme ve duraklatma bu kayıtlardan geri konur (yazılan silinmez, liste donmaz). */
+  var TARZ_YAZI = {}, TARZ_FORM = {}, TARZ_GONDERIM = {}, TARZ_ISLEM = {}, TARZ_LISTE = {};
+  function tarzlarOku(dd, hesap) { var t = (dd && dd.tarzlar && dd.tarzlar[hesap]) || []; return Array.isArray(t) ? t : []; }
+  function tarzGirdisi(hesap, ad, not, mevcut) {
+    ad = String(ad || '').trim(); not = String(not || '').trim();
+    if (ad.length < 2 || ad.length > 40) return { hata: 'Tarz adı 2 ile 40 harf arasında olmalı.' };
+    if (not.length > 1000) return { hata: 'Not en çok 1000 harf olabilir.' };
+    var kucuk = ad.toLocaleLowerCase('tr');
+    if ((mevcut || []).some(function (t) { return String(t.ad || '').toLocaleLowerCase('tr') === kucuk; })) return { hata: '"' + ad + '" adında bir tarz zaten var.' };
+    var g = { hesap: hesap, ad: ad }; if (not) g.not = not;
+    return { girdi: g };
+  }
+  function tarzOzet(tarzlar) {
+    if (!tarzlar.length) return 'Tarz · henüz yok';
+    var acik = tarzlar.filter(function (t) { return !t.duraklatildi; }).length, dur = tarzlar.length - acik;
+    return 'Tarz · ' + acik + ' açık' + (dur ? ', ' + dur + ' duraklatılmış' : '');
+  }
+  function tarzSonucYaz(hesap) {
+    var e = TARZ_EL[hesap], v = TARZ_SONUC[hesap] || { metin: '', renk: '' };
+    if (!e) return;
+    e.textContent = v.metin; e.setAttribute('data-renk', v.renk || '');
+  }
+  function tarzIste(arac, girdi, hesap, iyiMetin, bitince) {
+    TARZ_SONUC[hesap] = { metin: 'İşleniyor…', renk: '' }; tarzSonucYaz(hesap);
+    rpc('icerik_eylem_iste', { p_arac: arac, p_girdi: girdi }).then(function (id) {
+      isBekle(id, function (s) {
+        if (bitince) bitince(s);
+        TARZ_SONUC[hesap] = s.durum === 'passed' ? { metin: iyiMetin, renk: 'iyi' } : { metin: 'Olmadı: ' + (s.sebep || s.durum), renk: 'kotu' };
+        tarzSonucYaz(hesap);
+        if (s.durum === 'passed') yukle();
+      }, 5 * 60e3);
+    }, function (h) {
+      if (bitince) bitince({ durum: 'failed' });
+      TARZ_SONUC[hesap] = { metin: 'Olmadı: ' + duzHata(h), renk: 'kotu' }; tarzSonucYaz(hesap);
     });
+  }
+  function tarzBolumu(hesap, dd, no) {
+    var tarzlar = tarzlarOku(dd, hesap);
+    TARZ_LISTE[hesap] = tarzlar; /* aynı ad denetimi en son listeyle yapılır */
+    var kutu = el('details', 'ik-tarz'); if (TARZ_ACIK[hesap]) kutu.open = true;
+    kutu.addEventListener('toggle', function () { TARZ_ACIK[hesap] = kutu.open; });
+    var ic = el('div', 'ik-tarz-ic'), ul = el('ul', 'ik-liste'), ozet = el('summary', null, tarzOzet(tarzlar));
+    kutu.append(ozet, ic);
+    tarzlar.forEach(function (t) {
+      var li = el('li', 'ik-satir'), sol = el('div'), sag = el('div', 'ik-satir-sag');
+      sol.append(el('div', 'ik-satir-ad', t.ad));
+      if (t.not) sol.append(el('div', 'ik-satir-alt', t.not));
+      sag.append(el('span', 'ik-cip', t.duraklatildi ? 'Duraklatıldı' : 'Açık'));
+      var b = el('button', 'ik-dugme ik-dugme-kucuk', t.duraklatildi ? 'Aç' : 'Duraklat'); b.type = 'button';
+      var islem = hesap + '\n' + t.ad;
+      b.disabled = !!TARZ_ISLEM[islem];
+      b.addEventListener('click', function () {
+        var dur = !t.duraklatildi;
+        b.disabled = true; TARZ_ISLEM[islem] = true;
+        tarzIste('tarz_duraklat', { hesap: hesap, tarz: t.ad, duraklat: dur }, hesap,
+          dur ? '"' + t.ad + '" duraklatıldı: sırası gelince bu tarzdan video üretilmez, tarz silinmez.' : '"' + t.ad + '" yeniden açık: sırası gelince bu tarzdan video üretilir.',
+          function () { delete TARZ_ISLEM[islem]; b.disabled = false; });
+      });
+      sag.append(b); li.append(sol, sag); ul.append(li);
+    });
+    if (!tarzlar.length) ul.append(el('li', 'ik-soluk', 'Bu hesapta tarz yok. Aşağıdan ekle.'));
+    var f = el('form', 'ik-tarz-form');
+    var a1 = el('div', 'ik-alan'), l1 = el('label', null, 'Tarz adı'), adI = el('input');
+    adI.type = 'text'; adI.id = 'ik-tarz-ad-' + no; adI.maxLength = 40; adI.placeholder = 'Ör. Sabah kahvesi'; l1.htmlFor = adI.id;
+    a1.append(l1, adI);
+    var a2 = el('div', 'ik-alan'), l2 = el('label', null, 'Not: nasıl olsun? (isteğe bağlı)'), notI = el('textarea');
+    notI.id = 'ik-tarz-not-' + no; notI.maxLength = 1000; notI.rows = 2; notI.placeholder = 'Ör. Sıcak ışık, yavaş kamera, kunduz kahve hazırlıyor'; l2.htmlFor = notI.id;
+    a2.append(l2, notI);
+    var ekle = el('button', 'ik-dugme ik-dugme-kucuk', 'Tarz ekle'); ekle.type = 'submit';
+    var yazi = TARZ_YAZI[hesap] || {};
+    adI.value = yazi.ad || ''; notI.value = yazi.not || ''; ekle.disabled = !!TARZ_GONDERIM[hesap];
+    function yaziSakla() { TARZ_YAZI[hesap] = { ad: adI.value, not: notI.value }; }
+    adI.addEventListener('input', yaziSakla); notI.addEventListener('input', yaziSakla);
+    TARZ_FORM[hesap] = { ad: adI, not: notI, ekle: ekle, sonuc: null };
+    f.append(a1, a2, ekle);
+    f.addEventListener('submit', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      var g = tarzGirdisi(hesap, adI.value, notI.value, TARZ_LISTE[hesap] || tarzlar);
+      if (g.hata) { TARZ_SONUC[hesap] = { metin: g.hata, renk: 'kotu' }; tarzSonucYaz(hesap); return; }
+      ekle.disabled = true; TARZ_GONDERIM[hesap] = true;
+      tarzIste('tarz_ekle', g.girdi, hesap, '"' + g.girdi.ad + '" tarzı eklendi.', function (s) {
+        delete TARZ_GONDERIM[hesap];
+        var fm = TARZ_FORM[hesap] || { ad: adI, not: notI, ekle: ekle }; /* bu arada liste yenilendiyse şimdiki form */
+        fm.ekle.disabled = false;
+        if (s.durum === 'passed') { fm.ad.value = ''; fm.not.value = ''; delete TARZ_YAZI[hesap]; }
+      });
+    });
+    var sonuc = el('p', 'ik-sonuc'); sonuc.setAttribute('aria-live', 'polite');
+    TARZ_EL[hesap] = sonuc; TARZ_FORM[hesap].sonuc = sonuc; tarzSonucYaz(hesap);
+    ic.append(ul, f, sonuc);
+    kutu.tarzParca = { ozet: ozet, ul: ul };
+    return kutu;
+  }
+
+  function hesapOgesi(x, dd, no) {
+    var kap = el('li', 'ik-hesap'), li = el('div', 'ik-hesap-ust'), sol = el('div'), sag = el('div', 'ik-satir-sag');
+    var kimlik = [x.h.ig_kimlik ? 'Instagram kimliği ' + x.h.ig_kimlik : '', x.h.sayfa_kimlik ? 'Facebook Sayfa kimliği ' + x.h.sayfa_kimlik : ''].filter(Boolean).join(' · ');
+    sol.append(el('div', 'ik-satir-ad', x.ad), el('div', 'ik-satir-alt', 'Paylaştığı yer: ' + ((x.h.platformlar || []).map(yerAd).join(' ve ') || '—')), el('div', 'ik-satir-alt', kimlik));
+    sag.append(el('span', 'ik-cip', x.h.onay_iste === false ? 'Otomatik paylaşır' : 'Paylaşmadan önce sorar'));
+    var k = el('button', 'ik-dugme ik-dugme-kucuk', 'Kaldır'); k.type = 'button';
+    k.addEventListener('click', function () {
+      if (k.getAttribute('data-emin') !== '1') { k.setAttribute('data-emin', '1'); k.textContent = 'Emin misin? Kaldır'; return; }
+      k.disabled = true; k.textContent = 'Kaldırılıyor…';
+      rpc('icerik_eylem_iste', { p_arac: 'hesap_kaldir', p_girdi: { hesap: x.ad } }).then(function (id) {
+        isBekle(id, function (s) {
+          if (s.durum === 'passed') { k.textContent = 'Kaldırıldı'; yukle(); }
+          else { k.disabled = false; k.removeAttribute('data-emin'); k.textContent = 'Kaldır'; sonucYaz('ik-hesap-sonuc', 'Kaldırılamadı: ' + (s.sebep || s.durum), 'kotu'); }
+        });
+      }, function (h) { k.disabled = false; k.removeAttribute('data-emin'); k.textContent = 'Kaldır'; sonucYaz('ik-hesap-sonuc', duzHata(h), 'kotu'); });
+    });
+    sag.append(k);
+    li.append(sol, sag);
+    var kutu = tarzBolumu(x.ad, dd, no);
+    kap.append(li, kutu);
+    kap.hesapParca = { ad: x.ad, ust: li, kutu: kutu };
+    return kap;
+  }
+
+  function cizHesaplar(hes, dd) {
+    var hl = $('ik-hesap-liste');
+    /* Tarz formuna yazılırken (yazı ya da imleç oradaysa) hesaplar aynıysa her şey yenilenir ama formlar yerinde kalır: yazılan silinmez,
+       imleç ve telefon klavyesi kapanmaz; durumlar, düğmeler ve tarz listeleri yine güncellenir. */
+    var yaziliyor = Object.keys(TARZ_FORM).some(function (h) {
+      var f = TARZ_FORM[h]; return f.ad.value || f.not.value || f.ad === d.activeElement || f.not === d.activeElement;
+    });
+    var eskiler = Array.prototype.slice.call(hl.children || []);
+    var ayni = eskiler.length === hes.length && hes.every(function (x, i) { return eskiler[i].hesapParca && eskiler[i].hesapParca.ad === x.ad; });
+    if (yaziliyor && ayni) {
+      hes.forEach(function (x, no) {
+        var eski = eskiler[no].hesapParca, form = TARZ_FORM[x.ad];
+        var yeni = hesapOgesi(x, dd, no).hesapParca;
+        eski.ust.replaceWith(yeni.ust); eski.ust = yeni.ust;
+        eski.kutu.tarzParca.ozet.replaceWith(yeni.kutu.tarzParca.ozet);
+        eski.kutu.tarzParca.ul.replaceWith(yeni.kutu.tarzParca.ul);
+        eski.kutu.tarzParca = yeni.kutu.tarzParca;
+        if (form) { TARZ_FORM[x.ad] = form; TARZ_EL[x.ad] = form.sonuc; form.ekle.disabled = !!TARZ_GONDERIM[x.ad]; }
+      });
+      goster('ik-hesaplar', true); goster('ik-hesap-bos', hes.length === 0);
+      return;
+    }
+    TARZ_FORM = {};
+    hl.replaceChildren();
+    hes.forEach(function (x, no) { hl.append(hesapOgesi(x, dd, no)); });
     goster('ik-hesaplar', true); goster('ik-hesap-bos', hes.length === 0);
   }
 
@@ -545,7 +684,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     else if (hes.length === 0) durumYaz('Sistem açık · hesap bağlı değil', 'uyari');
     else durumYaz('Sistem çalışıyor', 'iyi');
 
-    cizHesaplar(hes);
+    cizHesaplar(hes, dd);
     cizIzlenen(dd, hes, !!satir);
 
     var kuyruk = Array.isArray(dd.kuyruk) ? dd.kuyruk : [];
@@ -592,6 +731,8 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     $('ik-meta-durum').textContent = m ? 'kayıtlı (…' + m.son4 + ', ' + zaman(m.guncellendi_at) + ')' : 'kayıtlı değil';
     $('ik-sayfa-durum').textContent = s ? 'kayıtlı (…' + s.son4 + ', ' + zaman(s.guncellendi_at) + ')' : 'kayıtlı değil';
     $('ik-youtube-durum').textContent = yt ? 'kayıtlı (…' + yt.son4 + ', ' + zaman(yt.guncellendi_at) + ')' : 'kayıtlı değil';
+    dogrulamaYaz('meta', m, dd.baglanti);
+    dogrulamaYaz('youtube', yt, dd.baglanti);
     var sd = $('ik-sistem-dugme');
     if (b) {
       $('ik-sistem-yazi').textContent = platformKapali ? 'Recla içerik sistemini geçici olarak durdurdu; senin ayarın korunur.'
@@ -603,7 +744,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
 
   /* Harcama ve yapılan işler: yalnız kayıttan gelen sayılar. */
   var dokum = null, dokumDonem = 'bugun';
-  var EYLEM_AD = { video_uret: 'Video üretimi', paylas: 'Paylaşım', bulucu_tara: 'İzlenen hesap taraması', yuklenen_ekle: 'Video yükleme',
+  var EYLEM_AD = { video_uret: 'Video üretimi', paylas: 'Paylaşım', bulucu_tara: 'İzlenen hesap taraması', yuklenen_ekle: 'Video ya da görsel yükleme',
     reddet: 'Ret', revize_iste: 'Düzeltme isteği', onayi_geri_al: 'Onayı geri alma', aciklama_degistir: 'Açıklama değişikliği',
     saati_degistir: 'Saat değişikliği', saat_ekle: 'Saat ekleme', saat_kaldir: 'Saat kaldırma', gunleri_ayarla: 'Gün ayarı',
     tarz_ekle: 'Tarz ekleme', tarz_duraklat: 'Tarz duraklatma', paylasim_kipi: 'Paylaşım biçimi', uretimi_yeniden_gonder: 'Üretimi yeniden gönderme',
@@ -827,32 +968,47 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     gonderMetin(metin);
   }
 
-  /* Video ekle (hedef 4): dosya özel kovaya (icerik-yukleme; yalnız kendi klasörün) yüklenir, sunucu programı indirip
-     bulunanlara ekler, sonra sohbete "Yüklenen video: <kimlik>" gider; Recla karelere bakıp istemi çıkarır. */
-  var VIDEO_TUR = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v' };
-  var VIDEO_MIME = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', m4v: 'video/x-m4v' };
+  /* Video ya da görsel ekle (görsel: "bu tarzda" video istemi): dosya özel kovaya
+     (icerik-yukleme; yalnız kendi klasörün) yüklenir, sunucu programı indirip bulunanlara ekler, sonra sohbete
+     "Yüklenen video: <kimlik>" ya da "Yüklenen görsel: <kimlik>" gider; Recla bakıp istemi çıkarır. */
+  var VIDEO_TUR = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  var VIDEO_MIME = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', m4v: 'video/x-m4v', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+  var GORSEL = { jpg: 1, png: 1, webp: 1 };
   var VIDEO_EN_COK = 50 * 1024 * 1024; /* kova (0111), işçi ve köprüyle aynı; Supabase'in varsayılan genel sınırı */
+  var GORSEL_EN_COK = 15 * 1024 * 1024; /* işçi ve köprüyle aynı (0116) */
   function videoUzanti(f) {
     var u = ((String(f.name || '').match(/\.([A-Za-z0-9]+)$/) || [])[1] || '').toLowerCase();
     if (u === 'qt') u = 'mov';
+    if (u === 'jpeg') u = 'jpg';
     return VIDEO_MIME[u] ? u : (VIDEO_TUR[f.type] || null);
+  }
+  /* Sohbete giden ileti: görselde "bu tarzda" video istemi, videoda istemin kendisi. */
+  function yuklemeIletisi(v, gorsel) {
+    if (gorsel) {
+      var oz = v.cozunurluk ? ' (' + v.cozunurluk + ')' : '';
+      return { ozet: 'görsel' + oz, metin: 'Yüklenen görsel: ' + v.kimlik + '. Bu görselin tarzında video istemi çıkar', gorunen: 'Görsel eklendi' + oz + '. Bu tarzda bir video istemi çıkar.' };
+    }
+    var ozet = v.sure + ' sn · ' + v.cozunurluk + (v.ses ? ' · sesli' : ' · sessiz');
+    return { ozet: ozet, metin: 'Yüklenen video: ' + v.kimlik + ' (' + ozet + '). Bu videonun istemini çıkar.', gorunen: 'Video eklendi (' + ozet + '). İstemini çıkar.' };
   }
   function yuklemeHatasi(x) {
     var j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
     var m = String((j && (j.message || j.error)) || '');
-    if (x.status === 413 || /too large|exceeded the maximum/i.test(m)) return 'video yükleme sınırını aşıyor; daha kısa ya da küçük bir video dene.';
+    if (x.status === 413 || /too large|exceeded the maximum/i.test(m)) return 'dosya yükleme sınırını aşıyor; daha kısa bir video ya da daha küçük bir görsel dene.';
     if (/bucket not found/i.test(m) || x.status === 404) return 'sunucu programı henüz kurulmadı.';
     if (x.status === 401 || /jwt|expired/i.test(m)) { oturumTazele(); return 'oturum süresi doldu; sayfayı yenile.'; }
     if (x.status === 403 || /row-level security|unauthorized/i.test(m)) return 'yükleme izni yok (girişli kullanıcı, yalnız kendi klasörü).';
-    if (x.status === 415 || /mime/i.test(m)) return 'bu video biçimi alınmıyor (mp4, mov, webm ya da m4v).';
+    if (x.status === 415 || /mime/i.test(m)) return 'bu dosya biçimi alınmıyor (video: mp4, mov, webm, m4v · görsel: jpg, png, webp).';
     return (m || ('HTTP ' + x.status)).slice(0, 160);
   }
   function videoGonder(f) {
     var sonuc = 'ik-video-sonuc', dugme = $('ik-video-ekle');
     goster(sonuc, true);
     var uz = videoUzanti(f);
-    if (!uz) { sonucYaz(sonuc, 'Bu dosya video değil (mp4, mov, webm ya da m4v olmalı).', 'kotu'); return; }
-    if (f.size > VIDEO_EN_COK) { sonucYaz(sonuc, 'Video ' + Math.round(f.size / 1048576) + ' MB; en çok 50 MB yüklenir. Daha kısa bir parça ya da daha düşük çözünürlük dene.', 'kotu'); return; }
+    if (!uz) { sonucYaz(sonuc, 'Bu dosya video ya da görsel değil (video: mp4, mov, webm, m4v · görsel: jpg, png, webp).', 'kotu'); return; }
+    var gorsel = !!GORSEL[uz], ad = gorsel ? 'Görsel' : 'Video';
+    if (gorsel && f.size > GORSEL_EN_COK) { sonucYaz(sonuc, 'Görsel ' + Math.round(f.size / 1048576) + ' MB; en çok 15 MB yüklenir. Daha küçük bir görsel dene.', 'kotu'); return; }
+    if (!gorsel && f.size > VIDEO_EN_COK) { sonucYaz(sonuc, 'Video ' + Math.round(f.size / 1048576) + ' MB; en çok 50 MB yüklenir. Daha kısa bir parça ya da daha düşük çözünürlük dene.', 'kotu'); return; }
     var o = window.RC_OTURUM.oku();
     if (!o) { oturumTazele(); sonucYaz(sonuc, 'Oturum süresi doldu; sayfayı yenile.', 'kotu'); return; }
     if (!(window.crypto && crypto.randomUUID)) { sonucYaz(sonuc, 'Bu tarayıcı yüklemeyi desteklemiyor; güncel bir tarayıcı dene.', 'kotu'); return; }
@@ -869,32 +1025,93 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     x.onerror = function () { dugme.disabled = false; sonucYaz(sonuc, 'Yüklenemedi: bağlantı kesildi.', 'kotu'); };
     x.onload = function () {
       if (x.status < 200 || x.status >= 300) { dugme.disabled = false; sonucYaz(sonuc, 'Yüklenemedi: ' + yuklemeHatasi(x), 'kotu'); return; }
-      sonucYaz(sonuc, 'Yüklendi; sunucu programı videoyu alıyor…', '');
+      sonucYaz(sonuc, 'Yüklendi; sunucu programı ' + (gorsel ? 'görseli' : 'videoyu') + ' alıyor…', '');
       rpc('icerik_eylem_iste', { p_arac: 'yuklenen_ekle', p_girdi: { nesne: nesne } }).then(function (id) {
         isBekle(id, function (s) {
           dugme.disabled = false;
           var v = (s.cikti && (s.cikti.sonuc || s.cikti)) || {};
-          if (s.durum !== 'passed' || !v.kimlik) { sonucYaz(sonuc, 'Video alınamadı: ' + (s.sebep || s.durum), 'kotu'); return; }
-          var ozet = v.sure + ' sn · ' + v.cozunurluk + (v.ses ? ' · sesli' : ' · sessiz');
-          sonucYaz(sonuc, 'Video alındı (' + ozet + '). Recla istemini çıkarıyor; cevap aşağıda.', 'iyi');
-          var m = { metin: 'Yüklenen video: ' + v.kimlik + ' (' + ozet + '). Bu videonun istemini çıkar.', gorunen: 'Video eklendi (' + ozet + '). İstemini çıkar.' };
+          if (s.durum !== 'passed' || !v.kimlik) { sonucYaz(sonuc, ad + ' alınamadı: ' + (s.sebep || s.durum), 'kotu'); return; }
+          var m = yuklemeIletisi(v, gorsel);
+          sonucYaz(sonuc, gorsel ? 'Görsel alındı. Recla bu tarzda bir video istemi çıkarıyor; cevap aşağıda.' : 'Video alındı (' + m.ozet + '). Recla istemini çıkarıyor; cevap aşağıda.', 'iyi');
           if (mesgul) bekleyenMesaj = m; else gonderMetin(m.metin, m.gorunen);
         }, 10 * 60e3);
-      }, function (h) { dugme.disabled = false; sonucYaz(sonuc, 'Video alınamadı: ' + duzHata(h), 'kotu'); });
+      }, function (h) { dugme.disabled = false; sonucYaz(sonuc, ad + ' alınamadı: ' + duzHata(h), 'kotu'); });
     };
     x.send(f);
   }
 
+  /* Anahtar biçimi: sunucudaki kayıt kuralıyla aynı (0115). Yanlış metin gönderilmeden burada durur. */
+  var BICIM = {
+    meta: { desen: /^EAA[A-Za-z0-9]+$/, enAz: 100, uyari: 'Bu bir Meta anahtarı değil. Meta anahtarı EAA ile başlar, yalnız harf ve rakamdır, yaklaşık 200 karakterdir. Meta\'daki anahtarın tamamını kopyalayıp yapıştır.' },
+    youtube: { desen: /^AIza[0-9A-Za-z_-]{35}$/, enAz: 39, uyari: 'Bu bir YouTube API anahtarı değil. YouTube anahtarı AIza ile başlar ve 39 karakterdir. Google Cloud\'daki anahtarın tamamını kopyalayıp yapıştır.' }
+  };
+  BICIM.meta_sayfa = BICIM.meta;
+  function bicimUyarisi(tur, deger) {
+    var b = BICIM[tur]; if (!b) return '';
+    if (!b.desen.test(deger) || deger.length < b.enAz) return b.uyari + ' (Yapıştırdığın ' + deger.length + ' karakter.)';
+    return '';
+  }
+  var SORULAN = { meta: 'Meta\'ya', youtube: 'YouTube\'a' };
+  var DOGRULAMA_PAYI = 30e3; /* son4 taşımayan eski işçi sonuçları için: işçinin saati ile veritabanı saati arasındaki küçük fark */
+  function anZaman(z) { return Date.parse(String(z || '').replace(/(\.\d{3})\d+/, '$1')); }
+  /* Sonuç kayda önce kaydın zamanıyla bağlanır: aynı anahtar yeniden kaydedilince eski sonuç değil yeni soru beklenir. Zamanı taşımayan sonuçta son4. */
+  function buKaydin(g, kayit) {
+    if (!g || !kayit) return false;
+    if (g.kayit && kayit.guncellendi_at) return anZaman(g.kayit) === anZaman(kayit.guncellendi_at);
+    if (g.son4) return g.son4 === kayit.son4;
+    return Date.parse(g.zaman || '') >= Date.parse(kayit.guncellendi_at || '') - DOGRULAMA_PAYI;
+  }
+  /* Sunucu programı 3 dakikada cevap vermediyse bu uyarı, aynı kayıt için sonraki yenilemelerde de kalır ("soruluyor…"ya dönmez). */
+  var YANITSIZ = {};
+  function kayitKimligi(kayit) { return kayit ? kayit.son4 + '|' + anZaman(kayit.guncellendi_at) : ''; }
+  function yanitsizYaz(tur, kayit) {
+    YANITSIZ[tur] = kayitKimligi(kayit);
+    sonucYaz('ik-' + tur + '-dogrulama', SORULAN[tur] + ' sorulamadı: sunucu programı yanıt vermedi. Biraz sonra sayfayı yenile.', 'uyari');
+  }
+  function dogrulamaYaz(tur, kayit, baglanti) {
+    var id = 'ik-' + tur + '-dogrulama', g = baglanti && baglanti[tur];
+    if (!kayit) { sonucYaz(id, '', ''); return; }
+    var kayitZamani = Date.parse(kayit.guncellendi_at || '');
+    if (buKaydin(g, kayit)) {
+      delete YANITSIZ[tur];
+      if (g.durum === 'sorulamadi') sonucYaz(id, 'Henüz sorulamadı, birkaç dakika sonra yeniden denenecek.', 'uyari');
+      else sonucYaz(id, (g.durum === 'calisiyor' ? 'Çalışıyor: ' : 'Çalışmıyor: ') + String(g.ozet || '').slice(0, 300) + ' (' + zaman(g.zaman) + ')', g.durum === 'calisiyor' ? 'iyi' : 'kotu');
+    } else if (YANITSIZ[tur] && YANITSIZ[tur] === kayitKimligi(kayit)) yanitsizYaz(tur, kayit);
+    else if (Date.now() - kayitZamani < 10 * 60e3) sonucYaz(id, SORULAN[tur] + ' soruluyor…', '');
+    else sonucYaz(id, 'Henüz denenmedi; sunucu programı çalışınca ' + SORULAN[tur] + ' sorulur.', 'uyari');
+  }
+  var dogrulamaSayaci = {};
+  function dogrulamaBekle(tur, kayit) {
+    clearTimeout(dogrulamaSayaci[tur]);
+    delete YANITSIZ[tur];
+    var bitis = Date.now() + 3 * 60e3;
+    function tur1() {
+      rpc('icerik_durum_oku').then(function (r) {
+        son.satir = Array.isArray(r) ? (r[0] || null) : r; ciz();
+        var g = son.satir && son.satir.durum && son.satir.durum.baglanti && son.satir.durum.baglanti[tur];
+        if (buKaydin(g, kayit) && g.durum !== 'sorulamadi') return;
+        if (buKaydin(g, kayit)) bitis = Date.now() + 3 * 60e3; /* sunucu programı yanıt veriyor ama Meta ya da YouTube'a ulaşamadı: beklemek sürer */
+        if (Date.now() < bitis) dogrulamaSayaci[tur] = setTimeout(tur1, 4000);
+        else yanitsizYaz(tur, kayit);
+      }, function () { if (Date.now() < bitis) dogrulamaSayaci[tur] = setTimeout(tur1, 4000); });
+    }
+    dogrulamaSayaci[tur] = setTimeout(tur1, 3000);
+  }
+
   function anahtarKaydet(tur, giris, e) {
     e.preventDefault();
-    var deger = giris.value.trim();
-    if (!deger) { sonucYaz('ik-anahtar-sonuc', 'Önce anahtarı yapıştır.', 'kotu'); return; }
-    sonucYaz('ik-anahtar-sonuc', 'Kaydediliyor…', '');
+    var deger = giris.value.trim(), sonucId = tur === 'youtube' ? 'ik-youtube-sonuc' : 'ik-anahtar-sonuc';
+    if (!deger) { sonucYaz(sonucId, 'Önce anahtarı yapıştır.', 'kotu'); return; }
+    var uyari = bicimUyarisi(tur, deger);
+    if (uyari) { sonucYaz(sonucId, uyari, 'kotu'); return; }
+    sonucYaz(sonucId, 'Kaydediliyor…', '');
     rpc('icerik_anahtar_kaydet', { p_tur: tur, p_deger: deger }).then(function (r) {
       giris.value = '';
-      sonucYaz('ik-anahtar-sonuc', ({ meta: 'Meta anahtarı', meta_sayfa: 'Sayfa anahtarı', youtube: 'YouTube API anahtarı' }[tur] || 'Anahtar') + ' kaydedildi (…' + ((r && r.son4) || '') + '). Sunucu programı bir dakika içinde kullanmaya başlar.', 'iyi');
+      var ad = ({ meta: 'Meta anahtarı', meta_sayfa: 'Sayfa anahtarı', youtube: 'YouTube API anahtarı' }[tur] || 'Anahtar');
+      sonucYaz(sonucId, ad + ' kaydedildi (…' + ((r && r.son4) || '') + ').' + (SORULAN[tur] ? ' Çalışıp çalışmadığı ' + SORULAN[tur] + ' soruluyor…' : ''), 'iyi');
       yukle();
-    }, function (h) { sonucYaz('ik-anahtar-sonuc', 'Kaydedilemedi: ' + duzHata(h), 'kotu'); });
+      if (SORULAN[tur]) { sonucYaz('ik-' + tur + '-dogrulama', SORULAN[tur] + ' soruluyor…', ''); dogrulamaBekle(tur, { son4: r && r.son4, guncellendi_at: r && r.guncellendi_at }); }
+    }, function (h) { sonucYaz(sonucId, 'Kaydedilemedi: ' + duzHata(h), 'kotu'); });
   }
 
   function hesapEkle(e) {
