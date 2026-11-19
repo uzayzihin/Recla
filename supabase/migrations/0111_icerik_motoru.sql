@@ -314,6 +314,7 @@ language plpgsql
 security definer
 set search_path = public, pg_catalog
 as $$
+declare v_onceki boolean := icerik_acik_mi();
 begin
   if auth.uid() is null or not pcs_yonetici_mi() then
     raise exception 'icerik: platform anahtarı yalnız yönetici' using errcode = 'insufficient_privilege';
@@ -323,7 +324,7 @@ begin
   values ('icerik_enabled', to_jsonb(not p_dur), left(nullif(btrim(coalesce(p_neden, '')), ''), 300), auth.uid(), now())
   on conflict (key) do update set value = excluded.value, reason = excluded.reason, updated_by = excluded.updated_by, updated_at = now();
   -- Açılırken: durdurma süresince 30 dk'dan uzun bekleyen iş düşer (işçi DUR'dayken iş almadığı için süpürme koşmaz · r6 Ö1).
-  if not p_dur then
+  if not p_dur and not v_onceki then -- yalnız kapalıdan açığa geçişte (açıkken yeniden 'aç' iş düşürmez · r7 Ö1)
     update engine_runs set status = 'failed', bitti_at = now(), reason = 'zaman aşımı: platform durdurulmuşken bekledi'
      where engine = 'icerik' and status = 'open' and created_at < now() - interval '30 minutes';
   end if;

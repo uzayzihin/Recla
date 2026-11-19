@@ -228,6 +228,11 @@ begin
     values ('00000000-0000-0000-0000-0000000000aa', 'icerik', 'icerik.eylem.paylas', 'icerik_eylem', gen_random_uuid(), 'open', '{}', now() - interval '45 minutes') returning id into v_r2;
   set role authenticated; perform icerik_platform_dur(false); reset role;
   if (select status from engine_runs where id = v_r2) <> 'failed' then raise exception 'T23e platform açılınca durdurmada bekleyen iş düşmedi'; end if;
+  insert into engine_runs (owner_id, engine, step, subject_type, subject_id, status, input, created_at)
+    values ('00000000-0000-0000-0000-0000000000aa', 'icerik', 'icerik.eylem.paylas', 'icerik_eylem', gen_random_uuid(), 'open', '{}', now() - interval '45 minutes') returning id into v_r2;
+  set role authenticated; perform icerik_platform_dur(false); reset role;
+  if (select status from engine_runs where id = v_r2) = 'failed' then raise exception 'T23f açıkken yeniden aç iş düşürdü'; end if;
+  update engine_runs set status = 'failed', reason = 'sınama' where id = v_r2;
   perform set_config('test.yonetici', 'f', false);
   set role anon;
   begin perform icerik_platform_dur(true); raise exception 'T23d anon platformu durdurdu'; exception when insufficient_privilege then null; end;
