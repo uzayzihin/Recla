@@ -563,8 +563,11 @@ async function adimStrateji(taramaHam, hesaplarHam, gunluk) {
 
   // Öğrenme: kollar Thompson örneklemesiyle seçilir, koşu kaydedilir (göç 0117).
   const okunan = await OGREN.sayimOku();
-  const kollar = {};
-  for (const karar of Object.keys(OGREN.KARARLAR)) kollar[karar] = OGREN.thompsonSec(karar, okunan.sayim[karar], (okunan.deneyde || []).filter(a => a.karar === karar).map(a => a.kol));
+  // Kol seçimi derslerden: tek değişken (T0071), sıra kanca → kalıp → teklif (T0385), test/ölçek dönüşümlü (T0749).
+  const ekKollar = {};
+  for (const a of okunan.deneyde || []) (ekKollar[a.karar] = ekKollar[a.karar] || []).push(a.kol);
+  const secim = OGREN.kollariSec(okunan.sayim || {}, ekKollar);
+  const kollar = secim.kollar;
   gunluk('pazarlama', 'tamam', `${secenekler.length} pazarlama yolu; «Recla ile otomatik sosyal medyadan pazarla» her zaman listede, bu koşuda ilk sırada: «${secenekler[0].baslik}»`);
   const denenenBilgi = (okunan.deneyde || []).filter(a => kollar[a.karar] === a.kol).map(a => ({ karar: a.karar, kol: a.kol, iddia: a.iddia, kaynak_url: a.kaynak_url }));
   videolar.sort((a, b) => (b.k === kollar.video_kalibi) - (a.k === kollar.video_kalibi));
@@ -582,10 +585,10 @@ async function adimStrateji(taramaHam, hesaplarHam, gunluk) {
     if (w.ok) kosuId = w.veri; else kayitNeden = w.neden;
   }
   gunluk('ogrenme', kosuId ? 'tamam' : 'bilgi', kosuId
-    ? `Deney kaydı açıldı: video kalıbı «${kollar.video_kalibi}», ilk teklif «${kollar.ilk_teklif}», açılış «${kollar.hook_bicimi}» (Thompson örneklemesi)`
+    ? `Deney kaydı açıldı: ${secim.evre === 'test' ? 'test haftası, denenen tek değişken «' + secim.denenen + '» → «' + kollar[secim.denenen] + '»' : 'ölçek haftası, kanıtlı kazananlar'} (T0071 · T0385 · T0749)`
     : 'Öğrenme kaydı henüz açılmadı; öneriler öncelik değerleriyle verildi, sayı uydurulmadı.');
 
-  return { yedi, ilk, strateji, videolar, motorlar, motorlarKaynak, secenekler, bilgi: BILGI.meta, ogrenme: { acik: !!kosuId, neden: kosuId ? null : 'öğrenme kaydı henüz açılmadı', kosu_id: kosuId, kollar, istatistik, denenenBilgi } };
+  return { yedi, ilk, strateji, videolar, motorlar, motorlarKaynak, secenekler, bilgi: BILGI.meta, ogrenme: { acik: !!kosuId, neden: kosuId ? null : 'öğrenme kaydı henüz açılmadı', kosu_id: kosuId, kollar, evre: secim.evre, denenen: secim.denenen, yontem: OGREN.YONTEM, istatistik, denenenBilgi } };
 }
 
 // ---------------------------------------------------------------- uç

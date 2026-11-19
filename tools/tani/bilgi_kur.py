@@ -24,6 +24,9 @@ KONULAR = {
     "otomasyon": r"otomasyon|otomatik|automation",
 }
 
+# Öğrenme yönteminin dayandığı kurallar (api/_tani-ogren.js YONTEM): konu kalıbına düşmese de her zaman alınır.
+YONTEM_KIMLIKLERI = {"T0071", "T0093", "T0378", "T0385", "T0463", "T0749", "T0855"}
+
 def main():
     yol = sys.argv[1] if len(sys.argv) > 1 else VARSAYILAN
     satirlar = list(csv.DictReader(open(yol, encoding="utf-8"), delimiter="\t"))
@@ -33,6 +36,8 @@ def main():
             continue
         metin = (r["karar_sorusu"] + " " + r["kural"]).lower()
         et = [k for k, p in KONULAR.items() if re.search(p, metin)]
+        if r["id"] in YONTEM_KIMLIKLERI:
+            et.append("yontem")
         if not et:
             continue
         out.append({

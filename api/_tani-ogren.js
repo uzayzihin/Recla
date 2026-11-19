@@ -53,12 +53,36 @@ async function sonucYaz(kosu, karar, uygulandi, basari, metrik) {
   return rpc('tani_sonuc_yaz', { p_kosu: kosu, p_karar: karar, p_uygulandi: uygulandi, p_basari: basari, p_metrik: metrik, ...imzala('sonuc|' + kosu + '|' + karar) });
 }
 
+// ---------------------------------------------------------------- öğrenme yönteminin kaynakları
+// Öğrenme biçimi uydurulmaz: her eşik ve sıra bir katalog kuralına (Kaynak İzi GECTI) bağlıdır; ders
+// söylemeyen tek değer [yazarın] diye işaretlidir. Mustafa 20 Kas «olur» (eşikler T0855'e, sayım #498 ile tek kayıt).
+const YONTEM = {
+  // T0071 "train it just for builder websites" · aynı anda iki üç tür verme → koşu başına TEK değişken denenir.
+  tek_degisken: { kaynak: 'T0071' },
+  // T0385 "market wants your product, but your messaging needs to be a little bit clearer." · önce video
+  // iterasyonu (küçük resim, kanca, sahne), sonra yeni açı; 2-3 test → sıra kanca → kalıp → teklif; karar başına ≤ 3 kol.
+  sira: { kararlar: ['hook_bicimi', 'video_kalibi', 'ilk_teklif'], en_cok_kol: 3, kaynak: 'T0385' },
+  // T0749 "They're kind of like polar opposites." · test ile ölçek aynı anda yapılmaz, sırayla ve dönüşümlü.
+  donusumlu: { kaynak: 'T0749' },
+  // T0855 "You should not be testing ad copy or landing page copy until you've hit" · 30 günde 30-50 dönüşüm.
+  en_az_olcum: 30, pencere_gun: 30,
+  // T0378 "you need to leave them for at least two to three days to optimize." · en az 2-3 gün beklenir.
+  en_az_gun: 3,
+  // T0093 "the row in the database" · ajanın sözü iddiadır, veritabanı satırı kanıttır → kurala yükseltme
+  // yalnız ölçüm (olcum) satırlarıyla; ziyaretçi beyanı yalnız keşfi yönlendirir.
+  kanit: { kaynak: 'T0093' },
+  // T0463 "If the swipe is low, your hook failed." · kanca başarısı kaydırma oranıyla ölçülür (#498 ölçümü).
+  kanca_olcusu: { metrik: 'kaydirma_orani', kaynak: 'T0463' },
+  // [yazarın] Kurala yükseltme olasılığı: ders bir eşik söylemiyor; 0,90 yazarın seçimidir, The Reader'ın onayına açık.
+  olasilik: 0.9,
+};
+
 // ---------------------------------------------------------------- karar noktaları ve kolları
-// Her karar noktasında motorun deneyebileceği kollar. "taban" kol bugünkü kurala bağlı varsayılandır.
+// Her karar noktasında motorun deneyebileceği kollar (≤ 3, T0385). "taban" kol bugünkü kurala bağlı varsayılandır.
 const KARARLAR = {
-  video_kalibi: { soru: 'Hangi video kalıbı önce önerilsin?', kollar: ['soru_cevap', 'once_sonra', 'sahip_konusur'], taban: 'soru_cevap' },
-  ilk_teklif: { soru: 'Pazarlama seçeneklerinde hangisi ilk sırada dursun?', kollar: ['recla-otomatik', 'meta', 'harita', 'google', 'karsilama'], taban: 'recla-otomatik' },
   hook_bicimi: { soru: 'Video açılışı hangi biçimde olsun?', kollar: ['soru', 'sayi', 'kalip_kirici'], taban: 'soru' },
+  video_kalibi: { soru: 'Hangi video kalıbı önce önerilsin?', kollar: ['soru_cevap', 'once_sonra', 'sahip_konusur'], taban: 'soru_cevap' },
+  ilk_teklif: { soru: 'Pazarlama seçeneklerinde hangisi ilk sırada dursun?', kollar: ['recla-otomatik', 'meta', 'harita'], taban: 'recla-otomatik' },
 };
 
 // ---------------------------------------------------------------- istatistik
@@ -111,16 +135,55 @@ function thompsonSec(karar, sayim, ekKollar = []) {
   return en;
 }
 
-// Bilgi adayı kurala yükselir mi? (aday kol, taban kola karşı)
+// Kanıtlı sayı: kurala yükseltme yalnız ölçüm satırlarıyla (T0093).
+const olcumSay = s => ({ uygulama: (s && s.olcum_uygulama) || 0, basari: Math.min((s && s.olcum_basari) || 0, (s && s.olcum_uygulama) || 0), gun: (s && s.olcum_gun) || 0 });
+
+// Kol kanıtla kazandı mı? Taban (ya da en iyi rakip) karşısında; T0855 en az ölçüm, T0378 en az gün, olasılık [yazarın].
+function karsilastir(aday, rakip) {
+  const a = olcumSay(aday), r = olcumSay(rakip);
+  if (a.uygulama < YONTEM.en_az_olcum) return { hukum: 'deneyde', neden: `en az ${YONTEM.en_az_olcum} ölçüm gerekir (şu an ${a.uygulama}; T0855)` };
+  if (a.gun < YONTEM.en_az_gun) return { hukum: 'deneyde', neden: `en az ${YONTEM.en_az_gun} gün beklenir (şu an ${a.gun}; T0378)` };
+  let ustun = 0; const N = 4000;
+  for (let i = 0; i < N; i++) if (beta(a.basari + 1, a.uygulama - a.basari + 1) > beta(r.basari + 1, r.uygulama - r.basari + 1)) ustun++;
+  const p = ustun / N;
+  if (p >= YONTEM.olasilik) return { hukum: 'kural', neden: `rakibi geçme olasılığı ${(p * 100).toFixed(0)}% (eşik [yazarın])`, olasilik: p };
+  if (p <= 1 - YONTEM.olasilik) return { hukum: 'reddedildi', neden: `rakipten kötü olma olasılığı ${((1 - p) * 100).toFixed(0)}%`, olasilik: p };
+  return { hukum: 'deneyde', neden: `fark henüz belirsiz (${(p * 100).toFixed(0)}%)`, olasilik: p };
+}
+
+// Bilgi adayı kurala yükselir mi? Önce kaynak birebir (bilgi_aday.mjs), sonra ölçümle taban karşısında.
 function adayHukmu(aday, taban) {
   if (!aday.kaynak_dogrulandi) return { hukum: 'aday', neden: 'kaynak birebir doğrulanmadı' };
-  if ((aday.uygulama || 0) < 20) return { hukum: 'deneyde', neden: `en az 20 uygulama gerekir (şu an ${aday.uygulama || 0})` };
-  let ustun = 0; const N = 4000;
-  for (let i = 0; i < N; i++) if (beta(aday.basari + 1, aday.uygulama - aday.basari + 1) > beta(taban.basari + 1, taban.uygulama - taban.basari + 1)) ustun++;
-  const p = ustun / N;
-  if (p >= 0.9) return { hukum: 'kural', neden: `taban kolu geçme olasılığı ${(p * 100).toFixed(0)}%`, olasilik: p };
-  if (p <= 0.1) return { hukum: 'reddedildi', neden: `taban koldan kötü olma olasılığı ${((1 - p) * 100).toFixed(0)}%`, olasilik: p };
-  return { hukum: 'deneyde', neden: `fark henüz belirsiz (${(p * 100).toFixed(0)}%)`, olasilik: p };
+  return karsilastir(aday, taban);
+}
+
+// Bir kararın kazananı: tabanı kanıtla geçen kol (yoksa taban).
+function kazanan(karar, sayim) {
+  const t = KARARLAR[karar];
+  let en = t.taban;
+  for (const kol of t.kollar) if (kol !== t.taban && karsilastir((sayim || {})[kol], (sayim || {})[t.taban]).hukum === 'kural') en = kol;
+  return en;
+}
+
+// Evre (T0749): test ve ölçek dönüşümlü; ISO haftası tekse test haftası, çiftse ölçek haftası.
+function evre(tarih = new Date()) {
+  const d = new Date(Date.UTC(tarih.getUTCFullYear(), tarih.getUTCMonth(), tarih.getUTCDate()));
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  const hafta = Math.ceil(((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7);
+  return hafta % 2 ? 'test' : 'olcek';
+}
+
+// Koşunun kollarını seçer: tek değişken (T0071), sıra kanca → kalıp → teklif (T0385), evre dönüşümlü (T0749).
+function kollariSec(sayimTum, ekKollar = {}, tarih = new Date()) {
+  const ev = evre(tarih);
+  const kollar = {}; let denenen = null;
+  for (const karar of YONTEM.sira.kararlar) kollar[karar] = kazanan(karar, sayimTum[karar]);
+  if (ev === 'test') {
+    // Sıradaki karar: kazananı henüz kanıtla belli olmayan ilk karar; o karar Thompson ile denenir, ötekiler sabit.
+    denenen = YONTEM.sira.kararlar.find(k => kollar[k] === KARARLAR[k].taban) || YONTEM.sira.kararlar[0];
+    kollar[denenen] = thompsonSec(denenen, sayimTum[denenen], ekKollar[denenen] || []);
+  }
+  return { kollar, evre: ev, denenen };
 }
 
 // ---------------------------------------------------------------- kalıcı kayıt (Supabase RPC)
@@ -153,4 +216,4 @@ async function sayimOkuOnbellekli() {
 }
 function onbellekSil() { onbellek = null; }
 
-module.exports = { KARARLAR, wilson, kolIstatistik, thompsonSec, adayHukmu, rpc, sayimOku: sayimOkuOnbellekli, kosuYaz, sonucYaz, onbellekSil, imzala, taramaImzala, taramaDogru };
+module.exports = { YONTEM, evre, kollariSec, karsilastir, kazanan, KARARLAR, wilson, kolIstatistik, thompsonSec, adayHukmu, rpc, sayimOku: sayimOkuOnbellekli, kosuYaz, sonucYaz, onbellekSil, imzala, taramaImzala, taramaDogru };

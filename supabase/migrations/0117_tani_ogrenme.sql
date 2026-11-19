@@ -123,10 +123,20 @@ returns jsonb language sql stable security definer set search_path = public, pg_
     -- "uygulandı ama sonucu henüz bilinmiyor" (basari null) satırı ne uygulama ne başarı sayılır.
     select karar, kol, count(*) filter (where uygulandi and basari is not null) as uygulama, count(*) filter (where uygulandi and basari) as basari
     from s group by 1, 2
+  ), o as (
+    -- Kanıt (T0093 "the row in the database"): yalnız ölçüm kaynağı; son 30 gün (T0855 penceresi); gün = ilk ölçümden bu yana (T0378).
+    select r.karar, r.kol,
+           count(*) filter (where r.uygulandi and r.basari is not null) as olcum_uygulama,
+           count(*) filter (where r.uygulandi and r.basari) as olcum_basari,
+           extract(day from now() - min(r.created_at))::int as olcum_gun
+    from tani_sonuc r where r.kaynak = 'olcum' and r.created_at > now() - interval '30 days'
+    group by 1, 2
   ), b as (
-    select coalesce(g.karar, u.karar) as karar, coalesce(g.kol, u.kol) as kol,
-           jsonb_build_object('gosterim', coalesce(g.gosterim,0), 'uygulama', coalesce(u.uygulama,0), 'basari', coalesce(u.basari,0)) as v
+    select coalesce(g.karar, u.karar, o.karar) as karar, coalesce(g.kol, u.kol, o.kol) as kol,
+           jsonb_build_object('gosterim', coalesce(g.gosterim,0), 'uygulama', coalesce(u.uygulama,0), 'basari', coalesce(u.basari,0),
+                              'olcum_uygulama', coalesce(o.olcum_uygulama,0), 'olcum_basari', coalesce(o.olcum_basari,0), 'olcum_gun', coalesce(o.olcum_gun,0)) as v
     from g full join u on g.karar = u.karar and g.kol = u.kol
+           full join o on o.karar = coalesce(g.karar, u.karar) and o.kol = coalesce(g.kol, u.kol)
   )
   select coalesce(jsonb_object_agg(karar, kollar), '{}'::jsonb)
   from (select karar, jsonb_object_agg(kol, v) as kollar from b group by karar) x;
@@ -157,3 +167,19 @@ grant execute on function tani_sonuc_yaz(uuid,text,boolean,boolean,jsonb,bigint,
 grant execute on function tani_sayim_oku() to anon, authenticated;
 grant execute on function tani_istatistik_oku() to anon, authenticated;
 -- tani_bilgi_aday'a yazma yalnız service_role (tools/tani/bilgi_aday.mjs); anon yazamaz.
+
+-- Ölçüm yazımı (tek kayıt, #498 ile birleşik): içerik hattının Deney motoru, bir tanıma koşusunun önerdiği videoyu
+-- üretip paylaşınca ölçülen sayıyı buraya yazar (kaynak='olcum'; ör. kaydirma_orani T0463, izlenme_24s). Yalnız service_role.
+create or replace function tani_olcum_yaz(p_kosu uuid, p_karar text, p_basari boolean, p_metrik jsonb, p_deney text)
+returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
+declare v_kol text;
+begin
+  select kollar->>p_karar into v_kol from tani_kosu where id = p_kosu;
+  if v_kol is null then return jsonb_build_object('ok', false, 'neden', 'koşu ya da karar yok'); end if;
+  insert into tani_sonuc (kosu_id, karar, kol, uygulandi, basari, metrik, kaynak)
+  values (p_kosu, p_karar, v_kol, true, p_basari, coalesce(p_metrik,'{}'::jsonb) || jsonb_build_object('deney', p_deney), 'olcum')
+  on conflict (kosu_id, karar, kaynak) do update set basari = excluded.basari, metrik = excluded.metrik, created_at = now();
+  return jsonb_build_object('ok', true, 'kol', v_kol);
+end $$;
+revoke all on function tani_olcum_yaz(uuid,text,boolean,jsonb,text) from public, anon, authenticated;
+grant execute on function tani_olcum_yaz(uuid,text,boolean,jsonb,text) to service_role;

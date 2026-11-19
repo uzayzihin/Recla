@@ -103,12 +103,37 @@ test('strateji sınaması: Thompson iyi kolu çoğunlukla seçer ama keşfi kesm
   assert.ok(say.soru_cevap < 50);
 });
 
-test('bilgi adayı: kaynak doğrulanmadan ve yeterli deney olmadan kurala yükselmez', () => {
-  const taban = { uygulama: 100, basari: 30 };
-  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: false, uygulama: 100, basari: 90 }, taban).hukum, 'aday');
-  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, uygulama: 5, basari: 5 }, taban).hukum, 'deneyde');
-  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, uygulama: 60, basari: 40 }, taban).hukum, 'kural');
-  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, uygulama: 60, basari: 3 }, taban).hukum, 'reddedildi');
+test('bilgi adayı: kaynak birebir + ölçümle (T0093) en az 30 (T0855) ve 3 gün (T0378) olmadan kurala yükselmez', () => {
+  const taban = { olcum_uygulama: 100, olcum_basari: 30, olcum_gun: 20 };
+  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: false, olcum_uygulama: 100, olcum_basari: 90, olcum_gun: 9 }, taban).hukum, 'aday');
+  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, olcum_uygulama: 29, olcum_basari: 29, olcum_gun: 9 }, taban).hukum, 'deneyde');
+  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, olcum_uygulama: 60, olcum_basari: 40, olcum_gun: 2 }, taban).hukum, 'deneyde');
+  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, olcum_uygulama: 60, olcum_basari: 40, olcum_gun: 5 }, taban).hukum, 'kural');
+  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, olcum_uygulama: 60, olcum_basari: 3, olcum_gun: 5 }, taban).hukum, 'reddedildi');
+  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, uygulama: 500, basari: 500 }, taban).hukum, 'deneyde', 'ziyaretçi beyanı kanıt sayılmaz');
+});
+
+test('öğrenme yöntemi derslerden: her kaynak kimliği doğrulanmış katalogda, tek değişken, test/ölçek dönüşümlü', () => {
+  const B = require('../api/_tani-bilgi.json');
+  for (const id of ['T0071', 'T0093', 'T0378', 'T0385', 'T0463', 'T0749', 'T0855']) assert.ok(B.kurallar.find(k => k.id === id), id);
+  assert.ok(Object.values(OGREN.KARARLAR).every(k => k.kollar.length <= 3), 'T0385: 2-3 test');
+  const testGun = new Date('2026-11-19T12:00:00Z'), olcekGun = new Date('2026-11-26T12:00:00Z');
+  assert.notEqual(OGREN.evre(testGun), OGREN.evre(olcekGun), 'T0749: haftalar dönüşümlü');
+  const t = OGREN.evre(testGun) === 'test' ? testGun : olcekGun, o = t === testGun ? olcekGun : testGun;
+  for (let i = 0; i < 200; i++) {
+    const r = OGREN.kollariSec({}, {}, t);
+    const farkli = Object.keys(r.kollar).filter(k => r.kollar[k] !== OGREN.KARARLAR[k].taban);
+    assert.ok(farkli.every(k => k === r.denenen), 'T0071: yalnız denenen karar tabandan ayrılabilir');
+    assert.equal(r.denenen, 'hook_bicimi', 'T0385: önce kanca');
+  }
+  const r2 = OGREN.kollariSec({}, {}, o);
+  assert.equal(r2.denenen, null);
+  assert.deepEqual(r2.kollar, { hook_bicimi: 'soru', video_kalibi: 'soru_cevap', ilk_teklif: 'recla-otomatik' }, 'ölçek haftası: kanıtlı kazanan yoksa taban');
+  // kanca kanıtla kazandıysa sıradaki test kalıba geçer
+  const sayim = { hook_bicimi: { soru: { olcum_uygulama: 60, olcum_basari: 10, olcum_gun: 9 }, sayi: { olcum_uygulama: 60, olcum_basari: 45, olcum_gun: 9 } } };
+  const r3 = OGREN.kollariSec(sayim, {}, t);
+  assert.equal(r3.kollar.hook_bicimi, 'sayi');
+  assert.equal(r3.denenen, 'video_kalibi');
 });
 
 test('uç: yöntem, içerik türü ve bilinmeyen adım reddedilir', async () => {
