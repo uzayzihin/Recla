@@ -19,6 +19,15 @@ export const MAKINELER = {
 }
 export const YERLESIK = ['kendini_gelistirme', 'fiyat_performans', 'etkililik']
 
+// Başka hatların makinesi bu dosyaya yazılmaz (aynı dosyaya iki yazar yok): kendi modülünden kaydeder.
+// tanim: { kayit: '#N', ad, sec: satir => boolean, motorlar: [...] }. Üç yerleşik motor kayıtla kendiliğinden gelir.
+export function makineEkle(ad, tanim) {
+  if (MAKINELER[ad]) throw new Error('bu adla makine var: ' + ad)
+  for (const a of ['kayit', 'ad', 'sec', 'motorlar']) if (!tanim?.[a]) throw new Error('makine tanımında eksik: ' + a)
+  MAKINELER[ad] = tanim
+  return MAKINELER[ad]
+}
+
 const HUKUM = new Set(['paylasilabilir', 'duzeltilmeli', 'paylasilamaz'])
 const kredi = s => (typeof s.kredi === 'number' ? s.kredi : 0)
 const sirali = ss => [...ss].sort((a, b) => Date.parse(a.zaman) - Date.parse(b.zaman))

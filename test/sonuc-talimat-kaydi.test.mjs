@@ -203,3 +203,12 @@ test('MK · makine hat başınadır: öteki hattın satırı sayılmaz', async (
   assert.equal((await MK.kos('karakter', ss)).satir, 1)
   assert.equal((await MK.kos('karakter', ss, { hat: 'recla-nehri' })).satir, 1)
 })
+
+test('MK · başka hat kendi makinesini dosyaya yazmadan ekler; eksik tanım reddedilir', async () => {
+  MK.makineEkle('olcum_deneme', { kayit: '#515', ad: 'Ölçüm Makinesi', sec: s => s.kalip === 'olcum', motorlar: ['haritalar'] })
+  const r = await MK.kos('olcum_deneme', [{ ...v(1, '2026-11-19T10:00:00Z', 'paylasilabilir', 0), kalip: 'olcum', hat: 'final-liste-21' }], { hat: 'final-liste-21' })
+  assert.equal(r.satir, 1)
+  assert.deepEqual(Object.keys(r.yerlesik), MK.YERLESIK)
+  assert.throws(() => MK.makineEkle('olcum_deneme', {}))
+  assert.throws(() => MK.makineEkle('eksik', { ad: 'x' }))
+})
