@@ -5,7 +5,7 @@
 //   EO5-2 · girişsiz kabukta kurucu verisi ve görünür kimlik 0 (ad · iş ortağı · iç kimlik · kaynak kimliği · e-posta)
 //   EQ5-1 · ikinci /app yüzeyi yok: app/ altında yayına giden dosya yalnız kabuk + kurulu sistem sayfaları (Focus · İçerik); m/app · pb
 //           yok; eski adresler kalıcı yönlendirmede (rota benzetimi test/app-yayin-rota); depoda yayına giden bağlarda eski adres 0.
-//           İçerik (app/sistem/icerik): yalnız PCS yöneticisine açık kurulu sistem sayfası; The Reader 18 Kas 2026: «Olum recla sitesinin
+//           İçerik (app/sistem/icerik): her kullanıcıya kendi işletmesi için açık kurulu sistem sayfası (19 Kas: yönetici rolü değil); The Reader 18 Kas 2026: «Olum recla sitesinin
 //           erişimi varsa sitenin altına sosyal medya içerik yönetimi diye koysana». Başka app/sistem/* sayfası yine ikinci yüzey sayılır.
 //   EQ5-2 · yayındaki her dosyada "The Run Keyboard" 0 (old/ · _dil dahil); kalan içerik gerekçeli açık listede (RK_IZINLI)
 //   EB    · girişsiz örnek kip: kapı sayfayı açık bırakır (yönlendirme yok); yazma kutusu ve "Google ile devam et" girişi açar
@@ -93,10 +93,11 @@ test('EQ5-1 · ikinci /app yüzeyi yok: app/ altında yalnız kabuk + kurulu sis
   const yayin = new Set(yayinDosyalari());
   assert.deepEqual(ikinciYuzey(izli().filter((f) => yayin.has(f) || /^(?:app|m\/app|pb)\//.test(f))), []);   // yayın kümesi (.vercelignore dışı, old/ dahil)
   for (const d of ['app/uygulama', 'app/runkeyboard', 'app/moduller', 'app/hesaplar', 'app/mentor', 'app/ekip', 'm/app', 'pb']) assert.ok(!existsSync(path.join(KOK, d)), d);
-  // İçerik istisnası yalnız yönetici kapılı önizleme olarak geçer: giriş kapısı, yönetici sorgusu ve kapı açılmadan bütün sayfayı örten kural
+  // İçerik istisnası yalnız kapılı sayfa olarak geçer: giriş kapısı, kullanıcı sorgusu (yönetici rolü değil) ve kapı açılmadan bütün sayfayı örten kural
   const ic = oku('app/sistem/icerik/index.html');
   assert.match(ic, /RC_OTURUM\.kapi\(\)/, 'İçerik: giriş kapısı yok');
-  assert.match(ic, /rpc\/pcs_yonetici_mi/, 'İçerik: yönetici sorgusu yok');
+  assert.match(ic, /rpc\/icerik_kullanabilir_mi/, 'İçerik: kullanıcı sorgusu yok');
+  assert.ok(!/pcs_yonetici_mi/.test(ic), 'İçerik: PCS yönetici rolüyle açılmamalı');
   assert.ok(ic.includes('html:not([data-icerik-yetki="var"]) body>:not(.ik-kapi)'), 'İçerik: kapı açılmadan sayfayı örten kural yok');
   // silme yok: hepsi arşivde
   for (const d of ['_arsiv/app-20261019/uygulama/index.html', '_arsiv/app-20261019/runkeyboard', '_arsiv/app-20261019/pb', '_arsiv/m-app-20261019/index.html']) assert.ok(existsSync(path.join(KOK, d)), d);

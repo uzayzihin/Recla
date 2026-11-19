@@ -1,5 +1,5 @@
 // Sınama için sahte `claude -p` (stream-json). Gerçek Claude'a, plana ya da ağa gitmez.
-// Argümanları ve ortam ANAHTARLARINI (değerleri değil) ICERIK_SAHTE_CLAUDE_KAYIT dosyasına yazar. --mcp-config'teki köprüyü
+// Argümanları, ortam ANAHTARLARINI (değerleri değil), veri klasörünü ve anahtar parmak izlerini ICERIK_SAHTE_CLAUDE_KAYIT dosyasına yazar. --mcp-config'teki köprüyü
 // ${VAR} ve ${VAR:-varsayılan} genişletmesiyle açar (MCP istemcisinin varsayılan ortamı + ayardaki env), tools/list okur.
 // Mesaj "ARAC:{"ad":…,"girdi":…}" ise o aracı çağırır; "UYU" ise hiç bitmez; --resume "yok-boyle" ise oturum bulunamaz.
 import crypto from 'node:crypto'
@@ -10,7 +10,9 @@ const argv = process.argv.slice(2)
 const al = ad => { const i = argv.indexOf(ad); return i >= 0 ? argv[i + 1] : null }
 const mesaj = al('-p') || ''
 const onceki = al('--resume')
-fs.appendFileSync(process.env.ICERIK_SAHTE_CLAUDE_KAYIT, JSON.stringify({ argv, ortam: Object.keys(process.env).sort(), cwd: process.cwd() }) + '\n')
+// Anahtarın kendisi değil, ilk 12 hanelik sha256 parmak izi (hangi işletmenin anahtarının geçtiğini sınamak için)
+const parmak = v => (v ? crypto.createHash('sha256').update(v).digest('hex').slice(0, 12) : null)
+fs.appendFileSync(process.env.ICERIK_SAHTE_CLAUDE_KAYIT, JSON.stringify({ argv, ortam: Object.keys(process.env).sort(), cwd: process.cwd(), veri: process.env.PAYLASIM_VERI || null, meta: parmak(process.env.PAYLASIM_TOKEN), youtube: parmak(process.env.YOUTUBE_ANAHTAR) }) + '\n')
 if (onceki === 'yok-boyle') { // gerçek CLI 2.1.325'in biçimi (18 Kas ölçümü): stderr + is_error result satırı, çıkış 1
   process.stderr.write(`No conversation found with session ID: ${onceki}\n`)
   process.stdout.write(JSON.stringify({ type: 'result', subtype: 'error_during_execution', is_error: true, num_turns: 0, session_id: onceki }) + '\n')

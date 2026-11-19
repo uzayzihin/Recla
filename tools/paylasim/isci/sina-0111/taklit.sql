@@ -20,7 +20,8 @@ create function storage.foldername(name text) returns text[] language plpgsql as
 declare _parts text[]; begin select string_to_array(name, '/') into _parts; return _parts[1:array_length(_parts,1)-1]; end $$;
 grant usage on schema storage to anon, authenticated, service_role;
 grant select, insert, update, delete on storage.objects to authenticated, service_role;
-create table owners (id uuid primary key default gen_random_uuid(), robot_active boolean default true, paused_at timestamptz);
+create table owners (id uuid primary key default gen_random_uuid(), auth_user_id uuid, robot_active boolean default true, paused_at timestamptz);
+create table pcs_yoneticiler (kullanici_id uuid primary key, aktif boolean not null default true); -- 0098 (0111 icerik_yonetici_isletmesi_mi)
 create function current_owner_id() returns uuid language sql stable as $$ select nullif(current_setting('test.owner', true), '')::uuid $$;
 create function pcs_yonetici_mi() returns boolean language sql stable as $$ select coalesce(nullif(current_setting('test.yonetici', true), ''), 'f')::boolean $$;
 create table olaylar (id bigserial primary key, tur text, ref uuid, veri jsonb, seviye text);

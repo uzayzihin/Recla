@@ -11,6 +11,9 @@
 //  4 · durum.json → icerik_durum (yazım sayacıyla); önizleme videoları özel bucket'a, imzalı adres anlık görüntüde.
 //      Açılışta disk boşsa durum buluttan geri yüklenir.
 //  5 · 5 dk'da bir nabız (events: icerik.nabiz).
+// ÇOK KİRACILI (The Reader 19 Kas: «herkes kendi hesabina uretip kendi hesabinda paylasacak»): her işletmenin kendi veri klasörü
+// (PAYLASIM_VERI/<owner>), kendi anahtarları (0111 icerik_anahtar_oku(owner, tür); başka işletmeye ve ortama düşmez), kendi köprüsü,
+// takvimi, onayı (onay_iste o işletmede) ve durumu (icerik_durum o işletmenin satırı). İşletme listesi icerik_kiracilar'dan.
 // Sırlar: SUPABASE_SERVICE_ROLE_KEY hiçbir alt sürece geçmez. claude yalnız CLAUDE_CODE_OAUTH_TOKEN ve köprünün ortamını alır;
 // yerleşik araçları kapalı olduğu için dosya ve ortam okuyamaz. Jeton diske yazılmaz, günlükte maskelenir.
 import crypto from 'node:crypto'
@@ -25,7 +28,7 @@ export const SURUM = '0.1.0'
 const ortam = (ad, varsayilan) => (process.env[ad] != null && process.env[ad] !== '' ? process.env[ad] : varsayilan)
 export const AYAR = {
   url: ortam('SUPABASE_URL', ''), anahtar: ortam('SUPABASE_SERVICE_ROLE_KEY', ''),
-  isci: ortam('ICERIK_ISCI', 'isci-ec2'), owner: ortam('ICERIK_OWNER_ID', ''),
+  isci: ortam('ICERIK_ISCI', 'isci-ec2'), kiraciAralik: +ortam('ICERIK_KIRACI_MS', 60000),
   claude: ortam('ICERIK_CLAUDE', 'claude'), mcpBassiz: ortam('ICERIK_MCP_BASSIZ', path.join(KOK, 'mcp-bassiz.json')),
   veri: ortam('PAYLASIM_VERI', path.join(KOK, 'veri')),
   aralik: +ortam('ICERIK_ARALIK_MS', 5000), takvimAralik: +ortam('ICERIK_TAKVIM_MS', 60000), onayAralik: +ortam('ICERIK_ONAY_MS', 30000),
@@ -35,7 +38,37 @@ export const AYAR = {
   supurAralik: +ortam('ICERIK_SUPUR_MS', 3600000), supurEsik: +ortam('ICERIK_SUPUR_ESIK_MS', 3600000),
   supurKovaEsik: +ortam('ICERIK_SUPUR_KOVA_ESIK_MS', 24 * 3600000), // kuyruk işçi kapalıyken beklerse nesne işlenmeden silinmesin (denetçi #257)
 }
-for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN, process.env.PAYLASIM_TOKEN, process.env.PAYLASIM_SAYFA_TOKEN, process.env.YOUTUBE_ANAHTAR]) if (g) gizliEkle(g)
+for (const g of [AYAR.anahtar, process.env.CLAUDE_CODE_OAUTH_TOKEN]) if (g) gizliEkle(g)
+// İşletme anahtarları yalnız o işletmenin köprüsüne ve sohbetine geçer; ortamdaki aynı adlı değer hiçbir işletmeye geçmez.
+const ANAHTAR_ADLARI = [['meta', 'PAYLASIM_TOKEN'], ['meta_sayfa', 'PAYLASIM_SAYFA_TOKEN'], ['youtube', 'YOUTUBE_ANAHTAR']]
+const ANAHTAR_ORTAMI = new Set(ANAHTAR_ADLARI.map(x => x[1]))
+
+// Bütün işletmelerin köprülerine giden ortak ayar: Higgsfield platform defteri (tek Higgsfield girişi; denetçi B1) ve
+// anahtar zinciri yedeğinin kapalı olması (Ö2). Ortak klasör işletme klasörü değildir (adı kimlik biçiminde değil).
+// Recla'nın kendi işletmesi (yönetici hesabının, 0111 icerik_yonetici_isletmesi_mi) ortak havuzun dışında ve kendi tam gün tavanıyla
+// çalışır; öteki işletmeler ortak havuzu paylaşır ve her biri havuzun dörtte biriyle sınırlıdır (denetçi r2 B2: tek hesap herkesi
+// kilitleyemez, Recla'yı hiç kilitleyemez). Değerler ortamdan değiştirilebilir; boş değer varsayılan sayılır (r2 B1).
+const sayi = (ad, v) => (process.env[ad] ? String(+process.env[ad]) : String(v))
+const PLATFORM_GUN = () => +sayi('HIGGSFIELD_PLATFORM_GUN_TAVANI', 960)
+const ortakOrtam = kr => (kr && kr.yonetici
+  ? { PAYLASIM_ANAHTAR_ZINCIRI: '0', HIGGSFIELD_ORTAK_DEFTER: '', HIGGSFIELD_PLATFORM_GUN_TAVANI: '', HIGGSFIELD_GUN_TAVANI: sayi('HIGGSFIELD_GUN_TAVANI', 960) }
+  : { PAYLASIM_ANAHTAR_ZINCIRI: '0', HIGGSFIELD_ORTAK_DEFTER: path.join(AYAR.veri, '_ortak', 'higgsfield'),
+      HIGGSFIELD_PLATFORM_GUN_TAVANI: String(PLATFORM_GUN()), HIGGSFIELD_GUN_TAVANI: sayi('HIGGSFIELD_ISLETME_GUN_TAVANI', Math.floor(PLATFORM_GUN() / 4)) })
+
+// ---- işletmeler (kiracılar) ----
+const OWNER_DESEN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+export const KIRACILAR = new Map()
+export function kiraci(owner) {
+  if (!OWNER_DESEN.test(String(owner || ''))) throw new Error(`işletme kimliği geçersiz: ${owner}`)
+  let k = KIRACILAR.get(owner)
+  if (!k) {
+    k = { owner, veri: path.join(AYAR.veri, owner), env: {}, anahtarOkuma: 0, anahtarHatasi: { metin: '', zaman: 0 }, hizli: null, takvim: null,
+      sonTakvim: 0, sonOnay: 0, sonDurum: null, anahtarYenile: false, yenilemeler: [], bekle: 0, hazirlandi: false }
+    fs.mkdirSync(k.veri, { recursive: true })
+    KIRACILAR.set(owner, k)
+  }
+  return k
+}
 
 // Ekrandan istenebilen araçlar: 0111 icerik_eylem_iste ile aynı liste (çift kapı). 'onayla' ve 'takvimi_isle' yok.
 export const EYLEM_IZIN = new Set(['reddet', 'revize_iste', 'onayi_geri_al', 'aciklama_degistir', 'saati_degistir', 'saat_ekle', 'saat_kaldir',
@@ -95,10 +128,10 @@ async function imzala(ad, sn) {
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const NESNE = new RegExp(`^(${UUID})/(${UUID})\\.(mp4|mov|webm|m4v)$`)
 export const YUKLEME_BOYUT = 50 * 1024 * 1024 // köprü YUKLEME.enCokBoyut ve 0111 kova sınırıyla aynı
-export async function yuklemeIndir(nesne, isteyen) {
+export async function yuklemeIndir(k, nesne, isteyen) {
   const m = String(nesne || '').match(NESNE)
   if (!m || m[1] !== String(isteyen || '')) throw Object.assign(new Error('yüklenen video adı geçersiz ya da isteyenin klasöründe değil'), { girdi: true })
-  const dz = path.resolve(AYAR.veri, 'yuklenen'); fs.mkdirSync(dz, { recursive: true })
+  const dz = path.resolve(k.veri, 'yuklenen'); fs.mkdirSync(dz, { recursive: true })
   const hedef = path.join(dz, `${m[2]}.${m[3]}`)
   const r = await fetch(`${AYAR.url}/storage/v1/object/icerik-yukleme/${m[1]}/${m[2]}.${m[3]}`, { headers: basliklar(), signal: AbortSignal.timeout(10 * 60000) })
   if (!r.ok) throw new Error(`yüklenen video indirilemedi: HTTP ${r.status}`)
@@ -138,32 +171,37 @@ export async function yuklemeSupur(simdi = Date.now(), esik = AYAR.supurEsik, ko
     for (const n of await kovaListe(`${k.name}/`)) if (n.id && Date.parse(n.created_at) < simdi - kovaEsik) eski.push(`${k.name}/${n.name}`)
   }
   if (eski.length) { await kovadanKaldir(eski); s.kova = eski.length }
-  const dz = path.resolve(AYAR.veri, 'yuklenen')
-  let bagli = new Set()
-  try { bagli = new Set((durumOku().bulunanlar || []).map(b => b.dosya).filter(Boolean).map(y => path.resolve(y))) } catch {}
-  let adlar = []
-  try { adlar = fs.readdirSync(dz, { withFileTypes: true }) } catch {}
-  for (const f of adlar) {
-    if (!f.isFile()) continue
-    const y = path.resolve(dz, f.name)
-    if (bagli.has(y)) continue
-    try { if (fs.statSync(y).mtimeMs < simdi - esik) { fs.rmSync(y, { force: true }); s.yerel++ } } catch {}
+  let klasorler = []
+  try { klasorler = fs.readdirSync(AYAR.veri, { withFileTypes: true }).filter(f => f.isDirectory() && OWNER_DESEN.test(f.name)).map(f => f.name) } catch {}
+  for (const owner of klasorler) { // her işletmenin yuklenen/ klasörü, o işletmenin kaydına göre
+    const kv = { veri: path.join(AYAR.veri, owner) }
+    const dz = path.resolve(kv.veri, 'yuklenen')
+    let bagli = new Set()
+    try { bagli = new Set((durumOku(kv).bulunanlar || []).map(b => b.dosya).filter(Boolean).map(y => path.resolve(y))) } catch {}
+    let adlar = []
+    try { adlar = fs.readdirSync(dz, { withFileTypes: true }) } catch {}
+    for (const f of adlar) {
+      if (!f.isFile()) continue
+      const y = path.resolve(dz, f.name)
+      if (bagli.has(y)) continue
+      try { if (fs.statSync(y).mtimeMs < simdi - esik) { fs.rmSync(y, { force: true }); s.yerel++ } } catch {}
+    }
   }
   return s
 }
 // Eylemin köprüye giden girdisi: yuklenen_ekle'de ekranın girdisi köprüye geçmez; işçi indirip yerel dosyayı verir.
-async function eylemGirdisi(arac, girdi, is) {
+async function eylemGirdisi(k, arac, girdi, is) {
   if (arac !== 'yuklenen_ekle') return { girdi, nesne: null }
-  const dosya = await yuklemeIndir(girdi.nesne, (is.girdi || {}).isteyen)
+  const dosya = await yuklemeIndir(k, girdi.nesne, (is.girdi || {}).isteyen)
   return { girdi: { dosya, ...(girdi.hesap ? { hesap: String(girdi.hesap) } : {}) }, nesne: girdi.nesne }
 }
 const ilk = r => (Array.isArray(r) ? r[0] : r)
 
 // ---- yerel durum dosyaları (köprünün veri klasöründe; jeton yok) ----
-const yol = ad => path.join(AYAR.veri, ad)
-function jsonOku(ad, varsayilan) { try { return JSON.parse(fs.readFileSync(yol(ad), 'utf8')) } catch { return varsayilan } }
-function jsonYaz(ad, v) { fs.mkdirSync(AYAR.veri, { recursive: true }); const g = `${yol(ad)}.yaziliyor-${process.pid}`; fs.writeFileSync(g, JSON.stringify(v, null, 1)); fs.renameSync(g, yol(ad)) }
-const durumOku = () => JSON.parse(fs.readFileSync(yol('durum.json'), 'utf8'))
+const yol = (k, ad) => path.join(k.veri, ad)
+function jsonOku(k, ad, varsayilan) { try { return JSON.parse(fs.readFileSync(yol(k, ad), 'utf8')) } catch { return varsayilan } }
+function jsonYaz(k, ad, v) { fs.mkdirSync(k.veri, { recursive: true }); const g = `${yol(k, ad)}.yaziliyor-${process.pid}`; fs.writeFileSync(g, JSON.stringify(v, null, 1)); fs.renameSync(g, yol(k, ad)) }
+const durumOku = k => JSON.parse(fs.readFileSync(yol(k, 'durum.json'), 'utf8'))
 async function dosyaOzu(dosya) { // akışla: 300 MB'lık video belleğe alınmaz (#245 denetimi d)
   const h = crypto.createHash('sha256')
   for await (const p of fs.createReadStream(dosya)) h.update(p)
@@ -172,9 +210,10 @@ async function dosyaOzu(dosya) { // akışla: 300 MB'lık video belleğe alınma
 const sinirli = (soz, ms, ad) => new Promise((coz, red) => { const t = setTimeout(() => red(Object.assign(new Error(`${ad}: zaman aşımı`), { zamanAsimi: true })), ms); soz.then(v => { clearTimeout(t); coz(v) }, e => { clearTimeout(t); red(e) }) })
 
 // ---- köprü istemcisi (tam örnek; başsız değil) ----
-export function kopruAc(ad) {
+export function kopruAc(kr, ad) {
   const env = { ...process.env, PAYLASIM_BASSIZ: '' }
-  for (const k of Object.keys(env)) if (k.startsWith('SUPABASE_') || k === 'CLAUDE_CODE_OAUTH_TOKEN') delete env[k]
+  for (const k of Object.keys(env)) if (k.startsWith('SUPABASE_') || k === 'CLAUDE_CODE_OAUTH_TOKEN' || ANAHTAR_ORTAMI.has(k)) delete env[k]
+  Object.assign(env, kr.env, ortakOrtam(kr), { PAYLASIM_VERI: kr.veri })
   const c = spawn(process.execPath, [path.join(KOK, 'mcp-sunucu.mjs')], { env, stdio: ['pipe', 'pipe', 'pipe'] })
   let tampon = '', no = 0
   const bekleyen = new Map()
@@ -191,7 +230,7 @@ export function kopruAc(ad) {
   c.stderr.on('data', () => {})
   c.stdin.on('error', () => {}) // ölü köprüye yazım (EPIPE) işçiyi düşürmez
   const k = { olu: false }
-  c.on('exit', kod => { k.olu = true; for (const [, b] of bekleyen) b({ error: { message: `köprü kapandı (${kod})` } }); bekleyen.clear(); yaz('kopru-kapandi', { ad, kod }) })
+  c.on('exit', kod => { k.olu = true; for (const [, b] of bekleyen) b({ error: { message: `köprü kapandı (${kod})` } }); bekleyen.clear(); yaz('kopru-kapandi', { ad, owner: kr.owner, kod }) })
   const istek = (method, params) => new Promise(coz => {
     if (k.olu) return coz({ error: { message: 'köprü kapalı' } })
     const id = ++no; bekleyen.set(id, coz); c.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n')
@@ -203,18 +242,20 @@ export function kopruAc(ad) {
     let veri = null; try { veri = JSON.parse(metin) } catch {}
     return { hata: !!m.result.isError, metin, veri }
   }
-  const hazir = istek('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: `icerik-isci-${ad}`, version: SURUM } })
+  const hazir = istek('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: `icerik-isci-${ad}-${kr.owner.slice(0, 8)}`, version: SURUM } })
     .then(() => c.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n'))
   return Object.assign(k, { arac, hazir, kapat: () => { k.kapandi = true; try { c.stdin.end() } catch {} ; setTimeout(() => { try { c.kill() } catch {} }, 2000).unref() }, surec: c })
 }
 
 // ---- sohbet: başsız claude -p ----
-function claudeOrtami() { // Supabase anahtarı geçmez; köprünün çalışması için PAYLASIM_*, HIGGSFIELD_*, META_*, FFMPEG geçer
+function claudeOrtami(kr) { // Supabase anahtarı geçmez; köprünün çalışması için PAYLASIM_*, HIGGSFIELD_*, META_*, FFMPEG geçer
   const e = {}
   for (const [k, v] of Object.entries(process.env)) {
-    if (k.startsWith('SUPABASE_')) continue
+    if (k.startsWith('SUPABASE_') || ANAHTAR_ORTAMI.has(k)) continue
     if (['PATH', 'HOME', 'LANG', 'TZ', 'USER', 'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CONFIG_DIR', 'NODE_EXTRA_CA_CERTS', 'FFMPEG'].includes(k) || /^(PAYLASIM_|HIGGSFIELD_|META_|YOUTUBE_|ICERIK_SAHTE_)/.test(k)) e[k] = v
   }
+  Object.assign(e, kr.env, ortakOrtam(kr)) // yalnız bu işletmenin anahtarları + platform ortak defteri
+  e.PAYLASIM_VERI = kr.veri
   e.PAYLASIM_BASSIZ = '1'
   return e
 }
@@ -233,9 +274,9 @@ function arindir(v, ad = '') { // görsel verisi ve uzun metinler parçaya girme
 }
 const PARCA_TAVANI = 1990
 const CALISAN = new Set() // SIGTERM'de çalışan claude'a da sinyal gider (#245 denetimi e)
-async function claudeKos(is, onceki, ilkSira = 0) {
-  const calisma = yol('claude-calisma'); fs.mkdirSync(calisma, { recursive: true }) // proje dosyası ya da CLAUDE.md yok
-  const c = spawn(AYAR.claude, claudeArgumanlari(is.girdi.mesaj, onceki), { env: claudeOrtami(), cwd: calisma, stdio: ['ignore', 'pipe', 'pipe'] })
+async function claudeKos(kr, is, onceki, ilkSira = 0) {
+  const calisma = yol(kr, 'claude-calisma'); fs.mkdirSync(calisma, { recursive: true }) // proje dosyası ya da CLAUDE.md yok
+  const c = spawn(AYAR.claude, claudeArgumanlari(is.girdi.mesaj, onceki), { env: claudeOrtami(kr), cwd: calisma, stdio: ['ignore', 'pipe', 'pipe'] })
   CALISAN.add(c)
   let tampon = '', sira = ilkSira, sonuc = null, oturum = null, stderr = '', zincir = Promise.resolve(), kesildi = false, aracKullandi = false, zamanAsildi = false
   const parca = obj => {
@@ -267,11 +308,11 @@ async function claudeKos(is, onceki, ilkSira = 0) {
   return { kod, sinyal, sonuc, oturum, stderr: maskele(stderr), kesildi, zamanAsimi: zamanAsildi, aracKullandi, sira }
 }
 const OTURUM_YOK = /no conversation found|session[^\n]*not found|could not find session/i
-async function sohbetIsle(is) {
-  const oturumlar = jsonOku('isci-oturumlar.json', {})
+async function sohbetIsle(kr, is) {
+  const oturumlar = jsonOku(kr, 'isci-oturumlar.json', {})
   const onceki = (is.oturum && oturumlar[is.oturum]) || null
   const bas = Date.now()
-  let r = await claudeKos(is, onceki)
+  let r = await claudeKos(kr, is, onceki)
   // Yalnız açık "oturum bulunamadı" hatasında ve hiçbir araç koşmadıysa bir kez yeni oturumla; yan etki (kredi) iki kez olmaz,
   // parça sırası sürer (#245 denetimi a).
   // Gerçek CLI (2.1.325, 18 Kas ölçümü) bulunamayan oturumda stderr'e "No conversation found with session ID" yazar ve
@@ -279,32 +320,32 @@ async function sohbetIsle(is) {
   const oturumYok = onceki && (!r.sonuc || (r.sonuc.is_error && !r.sonuc.num_turns)) && !r.zamanAsimi && !r.aracKullandi && OTURUM_YOK.test(r.stderr)
   if (oturumYok) {
     yaz('sohbet-yeni-oturum', { run: is.run_id, kod: r.kod })
-    r = await claudeKos(is, null, r.sira)
+    r = await claudeKos(kr, is, null, r.sira)
   }
-  if (r.oturum && is.oturum) { const o = jsonOku('isci-oturumlar.json', {}); o[is.oturum] = r.oturum; jsonYaz('isci-oturumlar.json', o) }
+  if (r.oturum && is.oturum) { const o = jsonOku(kr, 'isci-oturumlar.json', {}); o[is.oturum] = r.oturum; jsonYaz(kr, 'isci-oturumlar.json', o) }
   const ok = r.sonuc && !r.sonuc.is_error
   const cikti = { metin: r.sonuc ? maskele(String(r.sonuc.result ?? '')).slice(0, 20000) : null, claude_oturumu: r.oturum, sure_ms: Date.now() - bas, kesildi: r.kesildi || undefined }
   const sebep = ok ? null : (r.zamanAsimi ? 'zaman aşımı' : r.sinyal ? `claude sinyalle kapandı (${r.sinyal}; bellek ya da durdurma)` : `claude çıktı: ${r.kod} ${r.stderr.slice(-300)}`)
   await rpc('icerik_is_bitir', { p_run_id: is.run_id, p_durum: ok ? 'passed' : 'failed', p_cikti: cikti, p_sebep: sebep })
-  yaz('sohbet-bitti', { run: is.run_id, ok, sure_ms: cikti.sure_ms })
+  yaz('sohbet-bitti', { run: is.run_id, owner: kr.owner, ok, sure_ms: cikti.sure_ms })
 }
 
 // ---- eylem: ekrandaki insanın köprü aracı ----
-async function eylemIsle(kopruAl, is, yenile = () => {}) {
+async function eylemIsle(kr, kopruAl, is, yenile = () => {}) {
   const { arac, girdi = {} } = is.girdi || {}
   let durum = 'failed', cikti = {}, sebep = null
   let hazir = null
   if (!EYLEM_IZIN.has(arac)) sebep = `araç ekrandan istenemez: ${arac}`
   else if (arac === 'paylasim_kipi' && girdi.bekleyenler === 'onaylanmis_say') sebep = 'bekleyenler toplu onaylanmaz'
   else {
-    try { hazir = await eylemGirdisi(arac, girdi, is) } catch (e) { sebep = hataMetni(e) }
+    try { hazir = await eylemGirdisi(kr, arac, girdi, is) } catch (e) { sebep = hataMetni(e) }
     // video işçinin diskine indiyse kovadaki kopya kalkar (köprü reddederse dosya köprünün reddedilen klasörüne taşınır)
     if (hazir && hazir.nesne) yuklemeKaldir(hazir.nesne).catch(e => yaz('yukleme-kaldirma-hata', { run: is.run_id, hata: hataMetni(e) }))
   }
   if (hazir) {
     let r
     try { r = await sinirli(kopruAl().arac(arac, hazir.girdi), AYAR.eylemSiniri, `eylem ${arac}`) }
-    catch (e) { if (!e.zamanAsimi) throw e; yenile('uzun'); r = { hata: true, metin: 'zaman aşımı: köprü yanıt vermedi, kapatılıp yeniden açıldı; yarım kalan üretim takvim turunda sürdürülür, kuyruğa bak', veri: null, zamanAsimi: true } }
+    catch (e) { if (!e.zamanAsimi) throw e; yenile(); r = { hata: true, metin: 'zaman aşımı: köprü yanıt vermedi, kapatılıp yeniden açıldı; yarım kalan üretim takvim turunda sürdürülür, kuyruğa bak', veri: null, zamanAsimi: true } }
     let s = r.veri ?? r.metin
     if (Buffer.byteLength(JSON.stringify(s ?? null)) > 200000) s = { kesildi: true }
     cikti = { sonuc: s }
@@ -312,7 +353,7 @@ async function eylemIsle(kopruAl, is, yenile = () => {}) {
     else durum = 'passed'
   }
   await rpc('icerik_is_bitir', { p_run_id: is.run_id, p_durum: durum, p_cikti: cikti, p_sebep: sebep })
-  yaz('eylem-bitti', { run: is.run_id, arac, durum })
+  yaz('eylem-bitti', { run: is.run_id, owner: kr.owner, arac, durum })
   return cikti
 }
 
@@ -322,11 +363,12 @@ export function onayIcerigi(o, oz) {
   return { kuyruk_kimligi: o.kimlik, hesap: o.hesap, tarz: o.tarz, yerler: o.yerler, saat: o.saat || null, altyazi: o.altyazi || '', cozunurluk: o.cozunurluk || null, sure: o.sure ?? null, dosya_sha256: oz }
 }
 const ozet = v => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex')
-async function onayTuru(kopru) {
-  const d = durumOku()
-  const harita = jsonOku('isci-onaylar.json', {})
-  const ozler = jsonOku('isci-dosya-ozleri.json', {})
-  const oz = async o => { const k = `${o.dosya}|${fs.statSync(o.dosya).size}`; if (!ozler[k]) { ozler[k] = await dosyaOzu(o.dosya); jsonYaz('isci-dosya-ozleri.json', ozler) } return ozler[k] }
+async function onayTuru(kr, kopru) {
+  if (!fs.existsSync(yol(kr, 'durum.json'))) return
+  const d = durumOku(kr)
+  const harita = jsonOku(kr, 'isci-onaylar.json', {})
+  const ozler = jsonOku(kr, 'isci-dosya-ozleri.json', {})
+  const oz = async o => { const k = `${o.dosya}|${fs.statSync(o.dosya).size}`; if (!ozler[k]) { ozler[k] = await dosyaOzu(o.dosya); jsonYaz(kr, 'isci-dosya-ozleri.json', ozler) } return ozler[k] }
   for (const o of d.kuyruk) { // 1 · onay iste
     if (!ONAY_ISTER.includes(o.durum) || !o.dosya || !fs.existsSync(o.dosya)) continue
     const icerik = onayIcerigi(o, await oz(o))
@@ -334,10 +376,10 @@ async function onayTuru(kopru) {
     if (k && k.ozet === ozet(icerik) && Date.parse(k.bitis) > Date.now()) continue
     const kalan = o.saat ? Math.min(7 * 86400e3, Date.parse(o.saat) - Date.now() - 60e3) : 7 * 86400e3
     if (!(kalan > 60e3)) continue // saati çok yakın: onay penceresi yok, takvim atlar
-    const r = ilk(await rpc('onay_iste', { p_owner_id: AYAR.owner, p_tur: 'icerik_paylas', p_ozet: `${o.hesap} · ${o.tarz} · ${o.saat || 'saatsiz'} · ${(o.yerler || []).join('+')}`, p_icerik: icerik, p_sure: `${Math.floor(kalan / 1000)} seconds` }))
+    const r = ilk(await rpc('onay_iste', { p_owner_id: kr.owner, p_tur: 'icerik_paylas', p_ozet: `${o.hesap} · ${o.tarz} · ${o.saat || 'saatsiz'} · ${(o.yerler || []).join('+')}`, p_icerik: icerik, p_sure: `${Math.floor(kalan / 1000)} seconds` }))
     harita[o.kimlik] = { onay_id: r.id, ozet: ozet(icerik), bitis: r.expires_at }
-    jsonYaz('isci-onaylar.json', harita) // tur ortasında hata olsa da açılan onay kaybolmaz (h)
-    yaz('onay-istendi', { kimlik: o.kimlik, onay: r.id })
+    jsonYaz(kr, 'isci-onaylar.json', harita) // tur ortasında hata olsa da açılan onay kaybolmaz (h)
+    yaz('onay-istendi', { owner: kr.owner, kimlik: o.kimlik, onay: r.id })
   }
   const kimlikler = Object.values(harita).map(x => x.onay_id).filter(Boolean)
   if (kimlikler.length) { // 2 · kararlar
@@ -360,24 +402,24 @@ async function onayTuru(kopru) {
         else yaz('onay-tuketilemedi', { kimlik: kim, sebep: t && t.sebep })
       } else if (s.status === 'rejected') {
         const r = await kopru.arac('reddet', { kuyruk_kimligi: kim, neden: 'onay sisteminde reddedildi' })
-        if (r.hata) { if (!k.ret_hata || Date.now() - Date.parse(k.ret_hata) > 10 * 60e3) { k.ret_hata = new Date().toISOString(); jsonYaz('isci-onaylar.json', harita); yaz('ret-hata', { kimlik: kim, onay: s.id, hata: r.metin.slice(0, 300) }) } continue } // girdi kalır: yeniden onay istenmez, sonraki turda yeniden denenir (f)
+        if (r.hata) { if (!k.ret_hata || Date.now() - Date.parse(k.ret_hata) > 10 * 60e3) { k.ret_hata = new Date().toISOString(); jsonYaz(kr, 'isci-onaylar.json', harita); yaz('ret-hata', { kimlik: kim, onay: s.id, hata: r.metin.slice(0, 300) }) } continue } // girdi kalır: yeniden onay istenmez, sonraki turda yeniden denenir (f)
         yaz('reddedildi', { kimlik: kim, onay: s.id })
         delete harita[kim]
       } else if (s.status === 'expired' || s.tuketildi_at) delete harita[kim]
     }
   }
-  jsonYaz('isci-onaylar.json', harita)
-  jsonYaz('isci-dosya-ozleri.json', ozler)
+  jsonYaz(kr, 'isci-onaylar.json', harita)
+  jsonYaz(kr, 'isci-dosya-ozleri.json', ozler)
 }
 
 // ---- durum anlık görüntüsü + önizleme ----
 const ONIZLEME = ['onay_bekliyor', 'bicim_degisti', 'saat_kaldirildi', 'onaylandi', 'zamanlandi', 'kismen', 'revize']
-async function onizlemeler(d) {
-  const kayit = jsonOku('isci-onizleme.json', {})
+async function onizlemeler(kr, d) {
+  const kayit = jsonOku(kr, 'isci-onizleme.json', {})
   const sonuc = {}
   for (const o of d.kuyruk) {
     if (!ONIZLEME.includes(o.durum) || !o.dosya || !fs.existsSync(o.dosya)) continue
-    const ad = `${o.kimlik}.mp4`
+    const ad = `${kr.owner}/${o.kimlik}.mp4` // video kovasında işletmenin kendi klasörü
     let k = kayit[o.kimlik]
     const boy = fs.statSync(o.dosya).size
     if (k && k.hata_zaman && Date.now() - Date.parse(k.hata_zaman) < 10 * 60e3) { // başarısız yüklemeyi 10 dk bekle (i); geçerli adres görüntüde kalır
@@ -392,82 +434,114 @@ async function onizlemeler(d) {
       sonuc[o.kimlik] = { adres: k.adres, bitis: k.bitis }
     } catch (e) { kayit[o.kimlik] = { ...(k || {}), hata_zaman: new Date().toISOString() }; yaz('onizleme-hata', { kimlik: o.kimlik, hata: hataMetni(e) }) }
   }
-  jsonYaz('isci-onizleme.json', kayit)
+  jsonYaz(kr, 'isci-onizleme.json', kayit)
   return sonuc
 }
-async function durumGonder(son) {
-  if (!fs.existsSync(yol('durum.json'))) return son
-  const d = durumOku()
-  const oniz = await onizlemeler(d)
+async function durumGonder(kr, son) {
+  if (!fs.existsSync(yol(kr, 'durum.json'))) return son
+  const d = durumOku(kr)
+  const oniz = await onizlemeler(kr, d)
   const anahtar = `${d.yazim_no}|${ozet(oniz)}`
   if (son && son.anahtar === anahtar && Date.now() - son.zaman < 5 * 60e3) return son
-  const r = await rpc('icerik_durum_yaz', { p_isci: AYAR.isci, p_durum: { ...d, onizleme: oniz, isci: { ad: AYAR.isci, surum: SURUM, zaman: new Date().toISOString() } }, p_yazim_no: d.yazim_no || 0 })
-  if (r === false) yaz('durum-bayat', { yazim_no: d.yazim_no })
+  const r = await rpc('icerik_durum_yaz', { p_isci: AYAR.isci, p_owner_id: kr.owner, p_durum: { ...d, onizleme: oniz, isci: { ad: AYAR.isci, surum: SURUM, zaman: new Date().toISOString() } }, p_yazim_no: d.yazim_no || 0 })
+  if (r === false) yaz('durum-bayat', { owner: kr.owner, yazim_no: d.yazim_no })
   return { anahtar, zaman: Date.now() }
 }
-export async function geriYukle() {
-  if (fs.existsSync(yol('durum.json'))) return 'disk'
-  const s = ilk(await rpc('icerik_durum_al', {}))
+export async function geriYukle(kr) {
+  if (fs.existsSync(yol(kr, 'durum.json'))) return 'disk'
+  const s = ilk(await rpc('icerik_durum_al', { p_owner_id: kr.owner }))
   if (!s || !s.durum) return 'yok'
   const { onizleme, isci, ...d } = s.durum
-  jsonYaz('durum.json', d)
-  yaz('durum-geri-yuklendi', { yazim_no: d.yazim_no })
+  jsonYaz(kr, 'durum.json', d)
+  yaz('durum-geri-yuklendi', { owner: kr.owner, yazim_no: d.yazim_no })
   return 'bulut'
 }
 
-// ---- bağlantı anahtarları ----
-// Ekrandan kaydedilen Meta anahtarları (0111 icerik_anahtar_oku, yalnız service_role) dakikada bir okunur ve .env'deki değerin yerine geçer.
-// Değişince döngü köprüleri boşta oldukları ilk anda yeniden açar; sohbet her işte claude'u yeni ortamla başlatır.
-let anahtarOkuma = 0, anahtarHatasi = { metin: '', zaman: 0 }
-export async function anahtarlariTazele(zorla = false, simdi = Date.now()) {
-  if (!zorla && simdi - anahtarOkuma < 60e3) return false
-  anahtarOkuma = simdi
+// ---- bağlantı anahtarları (işletme başına) ----
+// İşletmenin ekrandan kaydettiği anahtarlar (0111 icerik_anahtar_oku(owner, tür), yalnız service_role) dakikada bir okunur; yalnız o
+// işletmenin köprüsüne ve sohbetine geçer. Kaldırılan anahtar o işletmeden de düşer. Değişince o işletmenin köprüsü boşta olduğu ilk anda
+// yeniden açılır; sohbet her işte claude'u yeni ortamla başlatır.
+export async function anahtarlariTazele(kr, zorla = false, simdi = Date.now()) {
+  if (!zorla && simdi - kr.anahtarOkuma < 60e3) return false
+  kr.anahtarOkuma = simdi
   let degisti = false
-  for (const [tur, ad] of [['meta', 'PAYLASIM_TOKEN'], ['meta_sayfa', 'PAYLASIM_SAYFA_TOKEN'], ['youtube', 'YOUTUBE_ANAHTAR']]) {
+  for (const [tur, ad] of ANAHTAR_ADLARI) {
     let v
-    try { v = await rpc('icerik_anahtar_oku', { p_tur: tur }) } catch (e) {
+    try { v = await rpc('icerik_anahtar_oku', { p_owner_id: kr.owner, p_tur: tur }) } catch (e) {
       const m = hataMetni(e) // aynı hata 10 dakikada bir yazılır (göç uygulanmadan çalışan işçide günlük dolmasın)
-      if (m !== anahtarHatasi.metin || simdi - anahtarHatasi.zaman > 10 * 60e3) { anahtarHatasi = { metin: m, zaman: simdi }; yaz('anahtar-okunamadi', { tur, hata: m }) }
+      if (m !== kr.anahtarHatasi.metin || simdi - kr.anahtarHatasi.zaman > 10 * 60e3) { kr.anahtarHatasi = { metin: m, zaman: simdi }; yaz('anahtar-okunamadi', { owner: kr.owner, tur, hata: m }) }
       continue
     }
-    if (typeof v !== 'string' || v.length < 20) continue
-    gizliEkle(v)
-    if (process.env[ad] !== v) { process.env[ad] = v; degisti = true }
+    if (typeof v === 'string' && v.length >= 20) {
+      gizliEkle(v)
+      if (kr.env[ad] !== v) { kr.env[ad] = v; degisti = true }
+    } else if (kr.env[ad] != null) { delete kr.env[ad]; degisti = true }
   }
-  if (degisti) yaz('anahtar-yenilendi', {})
+  if (degisti) yaz('anahtar-yenilendi', { owner: kr.owner })
   return degisti
 }
 
 // ---- ana döngü ----
+// Yuvalar işçi geneli: aynı anda bir sohbet ve bir eylem (hangi işletmeden gelirse). Takvim, onay ve durum her etkin işletme için ayrı;
+// her işletmenin kendi 'hızlı' köprüsü (takvim + onay) var; eylem köprüsü o anki eylemin işletmesi için açılır.
 export async function isciBaslat({ durdur = () => false } = {}) {
-  if (!AYAR.url || !AYAR.anahtar || !AYAR.owner) throw new Error('SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY ve ICERIK_OWNER_ID gerekir')
+  if (!AYAR.url || !AYAR.anahtar) throw new Error('SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY gerekir')
   fs.mkdirSync(AYAR.veri, { recursive: true })
-  const kaynak = await geriYukle()
-  await anahtarlariTazele(true)
-  let hizli = kopruAc('hizli') // takvim + onay
-  let uzun = kopruAc('uzun') // ekran eylemleri (üretim, indirme, Meta yükleme uzun sürebilir)
-  await Promise.all([hizli.hazir, uzun.hazir])
-  const yenilemeler = { hizli: [], uzun: [] }, bekle = { hizli: 0, uzun: 0 }
-  const yenile = ad => { // kilitlenen ya da çöken köprü kapatılıp yeniden açılır (#245 denetimi c); açılışta çöküyorsa geri çekilir
-    if (Date.now() < bekle[ad]) return false
-    yenilemeler[ad] = yenilemeler[ad].filter(t => Date.now() - t < 60e3).concat(Date.now())
-    if (yenilemeler[ad].length > 3) { bekle[ad] = Date.now() + 30e3; yaz('kopru-cokuyor', { ad, not: '60 sn içinde 3 yenileme; 30 sn beklenir' }); return false }
-    yaz('kopru-yenilendi', { ad })
-    if (ad === 'hizli') { hizli.kapat(); hizli = kopruAc('hizli') } else { uzun.kapat(); uzun = kopruAc('uzun') }
+  let uzun = null, uzunKiraci = null
+  const yenile = kr => { // kilitlenen ya da çöken köprü kapatılıp yeniden açılır (#245 denetimi c); açılışta çöküyorsa geri çekilir
+    if (Date.now() < kr.bekle) return false
+    kr.yenilemeler = kr.yenilemeler.filter(t => Date.now() - t < 60e3).concat(Date.now())
+    if (kr.yenilemeler.length > 3) { kr.bekle = Date.now() + 30e3; yaz('kopru-cokuyor', { ad: 'hizli', owner: kr.owner, not: '60 sn içinde 3 yenileme; 30 sn beklenir' }); return false }
+    yaz('kopru-yenilendi', { ad: 'hizli', owner: kr.owner })
+    if (kr.hizli) kr.hizli.kapat()
+    kr.hizli = kopruAc(kr, 'hizli')
     return true
   }
-  yaz('isci-basladi', { isci: AYAR.isci, surum: SURUM, durum: kaynak })
+  const uzunKapat = () => { if (uzun) uzun.kapat(); uzun = null; uzunKiraci = null }
+  const hazirla = kr => { // ilk görüldüğünde: durum diskte yoksa buluttan, anahtarlar, hızlı köprü · tek uçuş (denetçi Ö1)
+    kr.aktif = true
+    if (kr.hazirlandi) return Promise.resolve()
+    if (!kr.hazirlaniyor) {
+      kr.hazirlaniyor = (async () => {
+        const kaynak = await geriYukle(kr)
+        kr.yonetici = (await rpc('icerik_yonetici_isletmesi_mi', { p_owner_id: kr.owner })) === true
+        await anahtarlariTazele(kr, true)
+        kr.hizli = kopruAc(kr, 'hizli'); await kr.hizli.hazir
+        kr.hazirlandi = true
+        yaz('isletme-hazir', { owner: kr.owner, durum: kaynak })
+      })().finally(() => { kr.hazirlaniyor = null })
+    }
+    return kr.hazirlaniyor
+  }
+  const birak = kr => { // kapatılmış ya da durdurulmuş işletme: takvim, onay, köprü durur (veri kalır)
+    kr.aktif = false
+    if (kr.takvim) return // takvim bitince sonraki turda bırakılır
+    if (kr.hizli) { kr.hizli.kapat(); kr.hizli = null }
+    if (uzunKiraci === kr && !eylem) uzunKapat()
+    if (kr.hazirlandi) yaz('isletme-birakildi', { owner: kr.owner })
+    kr.hazirlandi = false
+  }
+  yaz('isci-basladi', { isci: AYAR.isci, surum: SURUM })
   let eylemRun = null, sohbetRun = null
-  let sohbet = null, eylem = null, takvim = null, sonTakvim = 0, sonOnay = 0, sonNabiz = 0, sonSupur = 0, sonDurum = null, durdu = false
+  let sohbet = null, eylem = null, sonNabiz = 0, sonSupur = 0, sonKiraci = 0, durdu = false
   // DUR okunamazsa: hiç okunmadıysa kapalı say; okunduysa son bilinen değer 10 dk geçerli, sonra kapalı (#245 denetimi k).
   let acik = false, acikOkuma = 0
   const isaret = () => { durdu = true; for (const c of CALISAN) { try { c.kill('SIGTERM') } catch {} } }
   process.once('SIGTERM', isaret); process.once('SIGINT', isaret)
-  const anahtarYenile = { hizli: false, uzun: false }
   while (!durdu && !durdur()) {
-    if (await anahtarlariTazele()) { anahtarYenile.hizli = true; anahtarYenile.uzun = true }
-    if (anahtarYenile.hizli && !takvim && yenile('hizli')) anahtarYenile.hizli = false // geri çekilmedeyse sonraki turda yeniden denenir
-    if (anahtarYenile.uzun && !eylem && yenile('uzun')) anahtarYenile.uzun = false
+    const t = Date.now()
+    if (t - sonKiraci >= AYAR.kiraciAralik) { // etkin işletmeler (icerik_kiracilar: kullanmış, kapatmamış, durdurulmamış)
+      sonKiraci = t
+      try {
+        const liste = new Set((await rpc('icerik_kiracilar', {}) || []).map(r => r.owner_id))
+        for (const o of liste) kiraci(o).aktif = true
+        for (const kr of KIRACILAR.values()) if (!liste.has(kr.owner) && kr.aktif) birak(kr)
+      } catch (e) { yaz('isletme-listesi-hata', { hata: hataMetni(e) }) }
+    }
+    for (const kr of KIRACILAR.values()) {
+      if (!kr.aktif && kr.hazirlandi) birak(kr)
+      if (kr.aktif && !kr.hazirlandi) try { await hazirla(kr) } catch (e) { yaz('isletme-hazirlanamadi', { owner: kr.owner, hata: hataMetni(e) }) }
+    }
     try {
       const a = await rpc('icerik_acik_mi', {})
       if (a === false && acik) yaz('motor-durduruldu', {})
@@ -480,44 +554,67 @@ export async function isciBaslat({ durdur = () => false } = {}) {
     if (acik) try { // yalnız boş yuvanın türü alınır: alınmış iş başka işin arkasında beklemez (b)
       if (!sohbet) {
         const is = ilk(await rpc('icerik_is_al', { p_isci: AYAR.isci, p_azami: 1, p_tur: 'icerik_sohbet' }))
-        if (is) sohbetRun = is.run_id
-        if (is) sohbet = sohbetIsle(is).catch(e => yaz('sohbet-hata', { run: is.run_id, hata: hataMetni(e) })).finally(() => { sohbet = null; sohbetRun = null })
+        if (is) {
+          sohbetRun = is.run_id
+          sohbet = (async () => { const kr = kiraci(is.owner_id); await hazirla(kr); await sohbetIsle(kr, is) })()
+            .catch(e => { yaz('sohbet-hata', { run: is.run_id, hata: hataMetni(e) }); return rpc('icerik_is_bitir', { p_run_id: is.run_id, p_durum: 'failed', p_cikti: {}, p_sebep: hataMetni(e) }).catch(() => {}) })
+            .finally(() => { sohbet = null; sohbetRun = null })
+        }
       }
       if (!eylem) {
         const is = ilk(await rpc('icerik_is_al', { p_isci: AYAR.isci, p_azami: 1, p_tur: 'icerik_eylem' }))
-        if (is) eylemRun = is.run_id
-        if (is) eylem = eylemIsle(() => uzun, is, yenile).then(r => r, e => { yaz('eylem-hata', { run: is.run_id, hata: hataMetni(e) }) }).finally(() => { eylem = null; eylemRun = null })
+        if (is) {
+          eylemRun = is.run_id
+          eylem = (async () => {
+            const kr = kiraci(is.owner_id); await hazirla(kr)
+            if (!uzun || uzun.olu || uzunKiraci !== kr || kr.uzunYenile) { uzunKapat(); uzun = kopruAc(kr, 'uzun'); uzunKiraci = kr; kr.uzunYenile = false; await uzun.hazir }
+            return eylemIsle(kr, () => uzun, is, () => { yaz('kopru-yenilendi', { ad: 'uzun', owner: kr.owner }); uzunKapat() })
+          })().then(r => r, e => { yaz('eylem-hata', { run: is.run_id, hata: hataMetni(e) }); return rpc('icerik_is_bitir', { p_run_id: is.run_id, p_durum: 'failed', p_cikti: {}, p_sebep: hataMetni(e) }).catch(() => {}) })
+            .finally(() => { eylem = null; eylemRun = null; if (uzunKiraci && !uzunKiraci.aktif) uzunKapat() }) // bırakılan işletmenin anahtarı köprüde kalmaz (Ö4)
+        }
       }
     } catch (e) { yaz('kuyruk-hata', { hata: hataMetni(e) }) }
-    if (hizli.olu && !hizli.kapandi && !takvim) yenile('hizli') // kendiliğinden çöken köprü (bellek) beklenmeden yeniden açılır
-    if (uzun.olu && !uzun.kapandi && !eylem) yenile('uzun')
-    const t = Date.now()
-    if (acik && !takvim && t - sonTakvim >= AYAR.takvimAralik) {
-      sonTakvim = t
-      takvim = sinirli(hizli.arac('takvimi_isle', {}), AYAR.takvimSiniri, 'takvim')
-        .then(r => { const o = (r.veri && r.veri.olaylar) || []; if (o.length) yaz('takvim', { olaylar: o.map(x => ({ olay: x.olay, kimlik: x.kimlik, anahtar: x.anahtar })) }) })
-        .catch(e => { yaz('takvim-hata', { hata: hataMetni(e) }); if (e.zamanAsimi) yenile('hizli') }).finally(() => { takvim = null })
+    if (uzun && uzun.olu && !uzun.kapandi && !eylem) uzunKapat() // kendiliğinden çöken eylem köprüsü bir sonraki eylemde yeniden açılır
+    for (const kr of KIRACILAR.values()) {
+      if (!kr.aktif || !kr.hazirlandi) continue
+      try {
+        if (await anahtarlariTazele(kr)) { kr.anahtarYenile = true; kr.uzunYenile = true }
+      } catch (e) { yaz('anahtar-hata', { owner: kr.owner, hata: hataMetni(e) }) }
+      if (kr.anahtarYenile && !kr.takvim && yenile(kr)) kr.anahtarYenile = false // geri çekilmedeyse sonraki turda yeniden denenir
+      if (kr.uzunYenile && uzunKiraci === kr && !eylem) { uzunKapat(); kr.uzunYenile = false }
+      if (kr.hizli && kr.hizli.olu && !kr.hizli.kapandi && !kr.takvim) yenile(kr) // kendiliğinden çöken köprü (bellek) beklenmeden yeniden açılır
+      if (!kr.hizli) continue
+      if (acik && !kr.takvim && t - kr.sonTakvim >= AYAR.takvimAralik) {
+        kr.sonTakvim = t
+        kr.takvim = sinirli(kr.hizli.arac('takvimi_isle', {}), AYAR.takvimSiniri, 'takvim')
+          .then(r => { const o = (r.veri && r.veri.olaylar) || []; if (o.length) yaz('takvim', { owner: kr.owner, olaylar: o.map(x => ({ olay: x.olay, kimlik: x.kimlik, anahtar: x.anahtar })) }) })
+          .catch(e => { yaz('takvim-hata', { owner: kr.owner, hata: hataMetni(e) }); if (e.zamanAsimi) yenile(kr) }).finally(() => { kr.takvim = null })
+      }
+      // köprü ölüyken onay turu koşmaz: onay tüketilip yanmasın
+      if (acik && !kr.takvim && !kr.hizli.olu && t - kr.sonOnay >= AYAR.onayAralik) { kr.sonOnay = t; try { await onayTuru(kr, kr.hizli) } catch (e) { yaz('onay-hata', { owner: kr.owner, hata: hataMetni(e) }) } }
+      try { kr.sonDurum = await durumGonder(kr, kr.sonDurum) } catch (e) { yaz('durum-hata', { owner: kr.owner, hata: hataMetni(e) }) }
     }
-    // köprü ölüyken onay turu koşmaz: onay tüketilip yanmasın
-    if (acik && !takvim && !hizli.olu && t - sonOnay >= AYAR.onayAralik) { sonOnay = t; try { await onayTuru(hizli) } catch (e) { yaz('onay-hata', { hata: hataMetni(e) }) } }
-    try { sonDurum = await durumGonder(sonDurum) } catch (e) { yaz('durum-hata', { hata: hataMetni(e) }) }
     if (!eylem && t - sonSupur >= AYAR.supurAralik) { // eylem sürerken (indirme ya da kayıt) süpürülmez
       sonSupur = t
       try { const s = await yuklemeSupur(); if (s.kova || s.yerel) yaz('yukleme-supurge', s) } catch (e) { yaz('supurge-hata', { hata: hataMetni(e) }) }
     }
-    if (t - sonNabiz >= AYAR.nabizAralik) {
+    if (t - sonNabiz >= AYAR.nabizAralik) { // işletme başına bir nabız satırı (events owner'a bağlıdır)
       sonNabiz = t
-      try { const d = fs.existsSync(yol('durum.json')) ? durumOku() : { kuyruk: [] }; await rpc('icerik_nabiz', { p_isci: AYAR.isci, p_owner_id: AYAR.owner, p_ozet: { surum: SURUM, kuyruk: d.kuyruk.length, sohbet: !!sohbet, eylem: !!eylem, dur: !acik } }) }
-      catch (e) { yaz('nabiz-hata', { hata: hataMetni(e) }) }
+      for (const kr of KIRACILAR.values()) {
+        if (!kr.aktif) continue
+        try { const d = fs.existsSync(yol(kr, 'durum.json')) ? durumOku(kr) : { kuyruk: [] }; await rpc('icerik_nabiz', { p_isci: AYAR.isci, p_owner_id: kr.owner, p_ozet: { surum: SURUM, kuyruk: d.kuyruk.length, sohbet: !!sohbet, eylem: !!eylem, dur: !acik, isletme_sayisi: [...KIRACILAR.values()].filter(x => x.aktif).length } }) }
+        catch (e) { yaz('nabiz-hata', { owner: kr.owner, hata: hataMetni(e) }) }
+      }
     }
     await new Promise(c => setTimeout(c, AYAR.aralik))
   }
-  await Promise.race([Promise.allSettled([sohbet, eylem, takvim].filter(Boolean)), new Promise(c => setTimeout(c, 20000))])
+  await Promise.race([Promise.allSettled([sohbet, eylem, ...[...KIRACILAR.values()].map(k => k.takvim)].filter(Boolean)), new Promise(c => setTimeout(c, 20000))])
   if (sohbet && sohbetRun) { try { await rpc('icerik_is_bitir', { p_run_id: sohbetRun, p_durum: 'failed', p_cikti: {}, p_sebep: 'işçi durduruldu' }) } catch (e) { yaz('kapanis-hata', { hata: hataMetni(e) }) } }
   if (eylem && eylemRun) { // 20 sn'de bitmeyen eylem 30 dk 'calisiyor' kalmaz
     try { await rpc('icerik_is_bitir', { p_run_id: eylemRun, p_durum: 'failed', p_cikti: {}, p_sebep: 'işçi durduruldu; eylem yarım kalmış olabilir, kuyruğa bak' }) } catch (e) { yaz('kapanis-hata', { hata: hataMetni(e) }) }
   }
-  hizli.kapat(); uzun.kapat()
+  for (const kr of KIRACILAR.values()) if (kr.hizli) kr.hizli.kapat()
+  uzunKapat()
   yaz('isci-durdu', { isci: AYAR.isci })
 }
 

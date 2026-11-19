@@ -211,6 +211,8 @@ export function kimlik(onek) { sayac += 1; return `${onek}-${Date.now().toString
 export function jetonAl(hesap, tur = 'kullanici') {
   if (tur === 'sayfa' && process.env.PAYLASIM_SAYFA_TOKEN) { gizliEkle(process.env.PAYLASIM_SAYFA_TOKEN); return process.env.PAYLASIM_SAYFA_TOKEN }
   if (process.env.PAYLASIM_TOKEN) { gizliEkle(process.env.PAYLASIM_TOKEN); return process.env.PAYLASIM_TOKEN }
+  // İşçide (çok kiracı) Mac anahtar zinciri yedeği kapalı: anahtarı olmayan işletmeye başkasının anahtarı geçmesin (denetçi Ö2).
+  if (process.env.PAYLASIM_ANAHTAR_ZINCIRI === '0') throw new KopruHatasi('JETON_YOK', `${hesap} için Meta anahtarı yok. Ekranda Bağlantılar → Meta anahtarı ile kaydet.`)
   try {
     const t = execFileSync('security', ['find-generic-password', '-s', `recla-paylasim-${tur}`, '-a', hesap, '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
     gizliEkle(t)
