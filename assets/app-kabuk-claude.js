@@ -178,7 +178,7 @@
     K.mesajlar(id).then(function (l) { l.forEach(function (x) { if (x.kim === 's') balon(m, x.metin); else cevap(m).textContent = x.metin; }); });
   }, true);
 
-  /* karşılama (aşama 4): ilk girişte arama için gereken üç alandan biri eksikse sohbet ekranında; kayıttan sonra ilk arama komutu
+  /* karşılama (aşama 4 · tek alan, #441): ilk girişte web sitesi adresi yoksa sohbet ekranında; kayıttan sonra ilk komut
      yazma kutusuna kurulur, gönderilmez */
   function karsilamaBak(v) {
     var Y = window.RC_KABUK_KARSILAMA; if (!Y || !Y.gerekli(v)) return;

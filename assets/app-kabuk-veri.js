@@ -142,16 +142,16 @@
     });
   }
   /* İşletme kaydı: eski uygulamanın owners güncellemesi (business_name · icp · city); boş ad yazılmaz */
-  /* Karşılama (aşama 4): eski uygulamanın finishOnboarding'i birebir — üç alan kullanıcının onayladığı hâliyle düz yazılır
-     (icp = kime · city = nerede · package_summary = ne); boş alan yazılmaz, hepsi boşsa istek yok */
+  /* Karşılama (aşama 4 · tek alan, recla-bilinc#441): yalnız web sitesi adresi. owners'ta sütunu yok; meta.website'e yazılır
+     (gmailBagla'nın oku-birleştir-yaz yolu: meta'daki öteki anahtarlar korunur). Boş adres yazılmaz, istek yok. */
   function karsilamaKaydet(a) {
     if (!SAHIP) return Promise.reject(new Error('oturum yok'));
-    var g = {};
-    if (a && String(a.kim || '').trim()) g.icp = String(a.kim).trim();
-    if (a && String(a.nerede || '').trim()) g.city = String(a.nerede).trim();
-    if (a && String(a.ne || '').trim()) g.package_summary = String(a.ne).trim();
-    if (!Object.keys(g).length) return Promise.reject(new Error('boş'));
-    return O.iste('owners?id=eq.' + SAHIP, g, 'PATCH');
+    var site = a && String(a.site || '').trim();
+    if (!site) return Promise.reject(new Error('boş'));
+    return O.iste('owners?select=meta&id=eq.' + SAHIP).then(function (r) {
+      var m = (r && r[0] && r[0].meta) || {}; m.website = site;
+      return O.iste('owners?id=eq.' + SAHIP, { meta: m }, 'PATCH');
+    });
   }
   function isletmeKaydet(alan) {
     if (!SAHIP) return Promise.reject(new Error('oturum yok'));
@@ -238,7 +238,7 @@
     var oturum = O && O.oku();
     if (!oturum) return Promise.resolve(null);
     var hatalar = [];
-    return O.iste('owners?select=id,business_name,city,icp,package_summary,brand_color&auth_user_id=eq.' + oturum.uid).then(function (r) {
+    return O.iste('owners?select=id,business_name,city,icp,package_summary,brand_color,site:meta->>website&auth_user_id=eq.' + oturum.uid).then(function (r) {
       var o = r && r[0];
       if (!o && !yukle.acildi) { yukle.acildi = true; return isletmeAc(oturum).then(yukle, function (h) { log('işletme kaydı', h); return { oturum: oturum, owner: null, kisi: ilkAd(null, oturum), hatalar: hatalar.concat('isletme') }; }); }
       if (!o) return { oturum: oturum, owner: null, kisi: ilkAd(null, oturum), hatalar: hatalar };
@@ -269,7 +269,7 @@
           oturum: oturum, kisi: ilkAd(o, oturum), hatalar: hatalar, sonHareket: sonHareket,
           /* Gmail: gerçek uygulamanın e-posta kanalı (channels.type='email', status 'connected', active) */
           eposta: x[6].some(function (c) { return c.type === 'email' && c.status === 'connected' && c.active !== false; }),
-          owner: { id: o.id, ad: ad, harf: ad.charAt(0).toLocaleUpperCase('tr-TR'), renk: o.brand_color || '#20201F', tur: o.icp || '', ozet: o.package_summary || '', sehir: o.city || '' },
+          owner: { id: o.id, ad: ad, harf: ad.charAt(0).toLocaleUpperCase('tr-TR'), renk: o.brand_color || '#20201F', tur: o.icp || '', ozet: o.package_summary || '', sehir: o.city || '', site: o.site || '' },
           onay: onay, musteri: musteri, cevap: cevap, parti: x[7], ayar: x[8],
           sohbet: x[4].map(function (s) { return { id: s.id, ad: s.title || 'Sohbet', onizleme: '', saat: gun(s.updated_at), okunmamis: 0, gercek: true }; }),
           gun: { onay: bugunOnay, hedef: bugunOnay + onay.length, seri: 0, cevaplanan: cevap.filter(function (c) { return c.okundu; }).length, kazanilan: kazanilan,
