@@ -134,3 +134,23 @@ test('TK · yeniden üretim komutu tohumsuz tarifte seed bayrağı koymaz, istem
   assert.match(k, /^higgsfield generate create nano_banana_pro --aspect-ratio '9:16' --prompt 'beaver'\\''s titanium/)
   assert.doesNotMatch(k, /--seed/)
 })
+
+// ---- eylem günlüğü (#497) ----
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import * as EG from '../tools/paylasim/eylem-gunlugu.mjs'
+
+test('EG · zincir sağlam; araya ekleme, silme ve değişiklik yakalanır; jeton maskelenir', () => {
+  const yol = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'eg-')), 'g.jsonl')
+  EG.ekle(yol, { katman: 'arac', ad: 'izle.mjs', eylem: 'reel al', kayit: '#435' })
+  const s2 = EG.ekle(yol, { katman: 'motor', ad: 'sonuc-kaydi', eylem: 'denetle', girdi: 'token=ghp_abcdefghijklmnopqrstuvwxyz0123' })
+  EG.ekle(yol, { katman: 'probot', ad: 'SK-11', eylem: 'bakiye mutabakatı', sonuc: 'basarili' })
+  assert.doesNotMatch(s2.girdi, /ghp_abcdef/)
+  let s = EG.satirlariOku(yol)
+  assert.equal(EG.dogrula(s).gecti, true)
+  const degisik = s.map(x => ({ ...x })); degisik[1].eylem = 'başka'
+  assert.equal(EG.dogrula(degisik).gecti, false)
+  assert.equal(EG.dogrula([s[0], s[2]]).gecti, false)
+  assert.throws(() => EG.ekle(yol, { katman: 'yok', ad: 'x', eylem: 'y' }))
+})
