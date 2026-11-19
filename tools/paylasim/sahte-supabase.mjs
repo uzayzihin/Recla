@@ -10,7 +10,7 @@ const muhur = v => crypto.createHash('sha256').update(kanonik(v)).digest('hex')
 
 const AA = '00000000-0000-0000-0000-0000000000aa'
 export function sahteSupabase({ anahtar }) {
-  const s = { isler: [], parcalar: {}, durumlar: {}, durumYazimi: 0, anahtarlar: {}, kiracilar: [AA], anahtarOkumalari: [], nabizlar: [], onaylar: [], depo: {}, kayit: [], acik: true, yetkisiz: 0, yuklemeler: {}, yuklemeZamani: {}, kaldirilan: [] }
+  const s = { isler: [], parcalar: {}, durumlar: {}, durumYazimi: 0, baglantiYazimlari: [], anahtarlar: {}, kiracilar: [AA], anahtarOkumalari: [], nabizlar: [], onaylar: [], depo: {}, kayit: [], acik: true, yetkisiz: 0, yuklemeler: {}, yuklemeZamani: {}, kaldirilan: [] }
   const is = id => s.isler.find(x => x.id === id)
   const RPC = {
     icerik_acik_mi: () => s.acik,
@@ -39,6 +39,7 @@ export function sahteSupabase({ anahtar }) {
       if (d && p_yazim_no < d.yazim_no) return false
       s.durumlar[p_owner_id] = { durum: p_durum, yazim_no: p_yazim_no, isci: p_isci }
       s.durumYazimi++
+      s.baglantiYazimlari.push({ owner: p_owner_id, baglanti: p_durum && p_durum.baglanti }) // işçi yeniden başlayınca bağlantı sonucu boşla ezilmesin diye
       return true
     },
     icerik_durum_al: ({ p_owner_id }) => { const d = s.durumlar[p_owner_id]; return d ? [{ durum: d.durum, yazim_no: d.yazim_no }] : [] },

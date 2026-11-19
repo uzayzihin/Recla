@@ -40,3 +40,62 @@ test('kayıttan sonra doğrulama sonucu Bağlantılar bölümünde gösterilir',
   assert.match(sayfa, /' soruluyor…'/)
   assert.match(sayfa, /'Çalışıyor: '/); assert.match(sayfa, /'Çalışmıyor: '/)
 })
+
+function eslesme() {
+  const bas = sayfa.indexOf('var DOGRULAMA_PAYI'), son = sayfa.indexOf('function dogrulamaYaz')
+  assert.ok(bas > 0 && son > bas, 'ekranda eşleştirme yok')
+  return new Function(`${sayfa.slice(bas, son)}; return buKaydin;`)()
+}
+
+test('doğrulama sonucu kayda son4 ile bağlanır, zamanla değil (denetçi bulguları)', () => {
+  const buKaydin = eslesme()
+  const T = Date.parse('2026-11-19T10:00:00Z'), iso = ms => new Date(ms).toISOString()
+  // A'nın "çalışmıyor" sonucu T'de yazıldı; B 20 sn sonra kaydedildi: A'nın sonucu B'ye gösterilmez
+  const aSonucu = { durum: 'hata', ozet: 'geçersiz', zaman: iso(T), son4: 'aaaa' }
+  assert.equal(buKaydin(aSonucu, { son4: 'bbbb', guncellendi_at: iso(T + 20e3) }), false)
+  // aynı anahtar yeniden kaydedildi: işçi yeniden sormaz ama eski sonuç bu anahtarındır, gösterilir
+  assert.equal(buKaydin(aSonucu, { son4: 'aaaa', guncellendi_at: iso(T + 3600e3) }), true)
+  // son4 taşımayan eski işçi sonucu: zaman kuralı sürer
+  assert.equal(buKaydin({ zaman: iso(T) }, { son4: 'x', guncellendi_at: iso(T + 20e3) }), true)
+  assert.equal(buKaydin({ zaman: iso(T) }, { son4: 'x', guncellendi_at: iso(T + 60e3) }), false)
+  assert.equal(buKaydin(null, { son4: 'aaaa' }), false)
+  assert.match(sayfa, /dogrulamaBekle\(tur, \{ son4: r && r\.son4, guncellendi_at: r && r\.guncellendi_at \}\)/)
+})
+
+function ekranSonucu() {
+  const bas = sayfa.indexOf('var SORULAN'), son = sayfa.indexOf('function anahtarKaydet')
+  assert.ok(bas > 0 && son > bas, 'ekranda doğrulama yazımı yok')
+  const yazilan = {}
+  const sonucYaz = (id, metin, renk) => { yazilan[id] = { metin, renk } }
+  const f = new Function('sonucYaz', 'zaman', 'rpc', 'ciz', 'son', `${sayfa.slice(bas, son)}; return { dogrulamaYaz: dogrulamaYaz, yanitsizYaz: yanitsizYaz };`)
+  return { yazilan, ...f(sonucYaz, () => 'az önce', () => new Promise(() => {}), () => {}, {}) }
+}
+
+test('aynı anahtar yeniden kaydedilince eski sonucu gösterir, yeniden "soruluyor" demez', () => {
+  const { yazilan, dogrulamaYaz } = ekranSonucu()
+  const simdi = new Date().toISOString()
+  dogrulamaYaz('meta', { son4: 'aaaa', guncellendi_at: simdi }, { meta: { durum: 'calisiyor', ozet: 'Recla Sayfa', zaman: '2026-11-18T10:00:00Z', son4: 'aaaa' } })
+  assert.equal(yazilan['ik-meta-dogrulama'].renk, 'iyi'); assert.match(yazilan['ik-meta-dogrulama'].metin, /^Çalışıyor: Recla Sayfa/)
+  dogrulamaYaz('meta', { son4: 'bbbb', guncellendi_at: simdi }, { meta: { durum: 'calisiyor', ozet: 'Recla Sayfa', zaman: simdi, son4: 'aaaa' } })
+  assert.equal(yazilan['ik-meta-dogrulama'].metin, "Meta'ya soruluyor…")
+})
+
+test('ağ hatası ya da Meta istek sınırı "çalışmıyor" değil: sarı "henüz sorulamadı"', () => {
+  const { yazilan, dogrulamaYaz } = ekranSonucu()
+  dogrulamaYaz('meta', { son4: 'aaaa', guncellendi_at: new Date().toISOString() }, { meta: { durum: 'sorulamadi', ozet: 'Meta şu an çok fazla istek var dedi', zaman: new Date().toISOString(), son4: 'aaaa' } })
+  assert.deepEqual(yazilan['ik-meta-dogrulama'], { metin: 'Henüz sorulamadı, birkaç dakika sonra yeniden denenecek.', renk: 'uyari' })
+  assert.match(sayfa, /if \(buKaydin\(g, kayit\) && g\.durum !== 'sorulamadi'\) return;/) // bekleme sürer
+})
+
+test('3 dakikalık "yanıt vermedi" uyarısı sonraki yenilemede "soruluyor"a dönmez', () => {
+  const { yazilan, dogrulamaYaz, yanitsizYaz } = ekranSonucu()
+  const kayit = { son4: 'cccc', guncellendi_at: new Date().toISOString() }
+  yanitsizYaz('youtube', kayit)
+  dogrulamaYaz('youtube', kayit, {})
+  assert.equal(yazilan['ik-youtube-dogrulama'].renk, 'uyari'); assert.match(yazilan['ik-youtube-dogrulama'].metin, /yanıt vermedi/)
+  // sonuç gelince yerine geçer
+  dogrulamaYaz('youtube', kayit, { youtube: { durum: 'calisiyor', ozet: 'YouTube anahtarı çalışıyor.', zaman: kayit.guncellendi_at, son4: 'cccc' } })
+  assert.equal(yazilan['ik-youtube-dogrulama'].renk, 'iyi')
+  dogrulamaYaz('youtube', { son4: 'dddd', guncellendi_at: kayit.guncellendi_at }, {})
+  assert.match(yazilan['ik-youtube-dogrulama'].metin, /soruluyor/)
+})

@@ -904,30 +904,46 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
     return '';
   }
   var SORULAN = { meta: 'Meta\'ya', youtube: 'YouTube\'a' };
-  var DOGRULAMA_PAYI = 30e3; /* işçinin saati ile veritabanı saati arasındaki küçük fark */
+  var DOGRULAMA_PAYI = 30e3; /* son4 taşımayan eski işçi sonuçları için: işçinin saati ile veritabanı saati arasındaki küçük fark */
+  function buKaydin(g, kayit) {
+    if (!g || !kayit) return false;
+    if (g.son4) return g.son4 === kayit.son4;
+    return Date.parse(g.zaman || '') >= Date.parse(kayit.guncellendi_at || '') - DOGRULAMA_PAYI;
+  }
+  /* Sunucu programı 3 dakikada cevap vermediyse bu uyarı, aynı kayıt için sonraki yenilemelerde de kalır ("soruluyor…"ya dönmez). */
+  var YANITSIZ = {};
+  function yanitsizYaz(tur, kayit) {
+    YANITSIZ[tur] = kayit && kayit.son4;
+    sonucYaz('ik-' + tur + '-dogrulama', SORULAN[tur] + ' sorulamadı: sunucu programı yanıt vermedi. Biraz sonra sayfayı yenile.', 'uyari');
+  }
   function dogrulamaYaz(tur, kayit, baglanti) {
     var id = 'ik-' + tur + '-dogrulama', g = baglanti && baglanti[tur];
     if (!kayit) { sonucYaz(id, '', ''); return; }
     var kayitZamani = Date.parse(kayit.guncellendi_at || '');
-    if (g && Date.parse(g.zaman || '') >= kayitZamani - DOGRULAMA_PAYI) {
-      sonucYaz(id, (g.durum === 'calisiyor' ? 'Çalışıyor: ' : 'Çalışmıyor: ') + String(g.ozet || '').slice(0, 300) + ' (' + zaman(g.zaman) + ')', g.durum === 'calisiyor' ? 'iyi' : 'kotu');
-    } else if (Date.now() - kayitZamani < 10 * 60e3) sonucYaz(id, SORULAN[tur] + ' soruluyor…', '');
+    if (buKaydin(g, kayit)) {
+      delete YANITSIZ[tur];
+      if (g.durum === 'sorulamadi') sonucYaz(id, 'Henüz sorulamadı, birkaç dakika sonra yeniden denenecek.', 'uyari');
+      else sonucYaz(id, (g.durum === 'calisiyor' ? 'Çalışıyor: ' : 'Çalışmıyor: ') + String(g.ozet || '').slice(0, 300) + ' (' + zaman(g.zaman) + ')', g.durum === 'calisiyor' ? 'iyi' : 'kotu');
+    } else if (YANITSIZ[tur] && YANITSIZ[tur] === kayit.son4) yanitsizYaz(tur, kayit);
+    else if (Date.now() - kayitZamani < 10 * 60e3) sonucYaz(id, SORULAN[tur] + ' soruluyor…', '');
     else sonucYaz(id, 'Henüz denenmedi; sunucu programı çalışınca ' + SORULAN[tur] + ' sorulur.', 'uyari');
   }
-  var dogrulamaSayaci = null;
-  function dogrulamaBekle(tur, kayitZamani) {
-    clearTimeout(dogrulamaSayaci);
+  var dogrulamaSayaci = {};
+  function dogrulamaBekle(tur, kayit) {
+    clearTimeout(dogrulamaSayaci[tur]);
+    delete YANITSIZ[tur];
     var bitis = Date.now() + 3 * 60e3;
     function tur1() {
       rpc('icerik_durum_oku').then(function (r) {
         son.satir = Array.isArray(r) ? (r[0] || null) : r; ciz();
         var g = son.satir && son.satir.durum && son.satir.durum.baglanti && son.satir.durum.baglanti[tur];
-        if (g && Date.parse(g.zaman || '') >= Date.parse(kayitZamani || '') - DOGRULAMA_PAYI) return;
-        if (Date.now() < bitis) dogrulamaSayaci = setTimeout(tur1, 4000);
-        else sonucYaz('ik-' + tur + '-dogrulama', SORULAN[tur] + ' sorulamadı: sunucu programı yanıt vermedi. Biraz sonra sayfayı yenile.', 'uyari');
-      }, function () { if (Date.now() < bitis) dogrulamaSayaci = setTimeout(tur1, 4000); });
+        if (buKaydin(g, kayit) && g.durum !== 'sorulamadi') return;
+        if (buKaydin(g, kayit)) bitis = Date.now() + 3 * 60e3; /* sunucu programı yanıt veriyor ama Meta ya da YouTube'a ulaşamadı: beklemek sürer */
+        if (Date.now() < bitis) dogrulamaSayaci[tur] = setTimeout(tur1, 4000);
+        else yanitsizYaz(tur, kayit);
+      }, function () { if (Date.now() < bitis) dogrulamaSayaci[tur] = setTimeout(tur1, 4000); });
     }
-    dogrulamaSayaci = setTimeout(tur1, 3000);
+    dogrulamaSayaci[tur] = setTimeout(tur1, 3000);
   }
 
   function anahtarKaydet(tur, giris, e) {
@@ -942,7 +958,7 @@ details.ik-yardim p{font-size:13px;color:var(--soluk);margin:6px 0 0}
       var ad = ({ meta: 'Meta anahtarı', meta_sayfa: 'Sayfa anahtarı', youtube: 'YouTube API anahtarı' }[tur] || 'Anahtar');
       sonucYaz(sonucId, ad + ' kaydedildi (…' + ((r && r.son4) || '') + ').' + (SORULAN[tur] ? ' Çalışıp çalışmadığı ' + SORULAN[tur] + ' soruluyor…' : ''), 'iyi');
       yukle();
-      if (SORULAN[tur]) { sonucYaz('ik-' + tur + '-dogrulama', SORULAN[tur] + ' soruluyor…', ''); dogrulamaBekle(tur, r && r.guncellendi_at); }
+      if (SORULAN[tur]) { sonucYaz('ik-' + tur + '-dogrulama', SORULAN[tur] + ' soruluyor…', ''); dogrulamaBekle(tur, { son4: r && r.son4, guncellendi_at: r && r.guncellendi_at }); }
     }, function (h) { sonucYaz(sonucId, 'Kaydedilemedi: ' + duzHata(h), 'kotu'); });
   }
 

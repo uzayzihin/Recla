@@ -455,12 +455,26 @@ async function durumGonder(kr, son) {
   const oniz = await onizlemeler(kr, d)
   let harcama = null
   try { harcama = harcamaOzeti(kr) } catch (e) { yaz('harcama-hata', { owner: kr.owner, hata: hataMetni(e) }) }
+  if (!kr.baglantiAlindi) await oncekiBaglanti(kr)
   const baglanti = kr.baglanti || {}
   const anahtar = `${d.yazim_no}|${ozet(oniz)}|${ozet(harcama)}|${ozet(baglanti)}` // kredi ya da bağlantı sonucu değişince görüntü hemen yazılır
   if (son && son.anahtar === anahtar && Date.now() - son.zaman < 5 * 60e3) return son
   const r = await rpc('icerik_durum_yaz', { p_isci: AYAR.isci, p_owner_id: kr.owner, p_durum: { ...d, onizleme: oniz, harcama, baglanti, isci: { ad: AYAR.isci, surum: SURUM, zaman: new Date().toISOString() } }, p_yazim_no: d.yazim_no || 0 })
   if (r === false) yaz('durum-bayat', { owner: kr.owner, yazim_no: d.yazim_no })
   return { anahtar, zaman: Date.now() }
+}
+// İşçi yeniden başlayınca buluttaki son bağlantı sonucu boşla ezilmez: ilk yazımdan önce önceki anlık görüntünün 'baglanti' alanı
+// alınır; yeni sonuç gelince yerine geçer. Anahtar o arada değiştiyse (son4 tutmuyor) eski sonuç taşınmaz. Okunamazsa bu tur yazılmaz.
+async function oncekiBaglanti(kr) {
+  const s = ilk(await rpc('icerik_durum_al', { p_owner_id: kr.owner }))
+  const onceki = (s && s.durum && s.durum.baglanti) || {}
+  for (const [tur, g] of Object.entries(onceki)) {
+    if (!DOGRULANAN[tur] || !g || typeof g !== 'object' || kr.baglanti[tur]) continue
+    const deger = kr.env[DOGRULANAN[tur][0]]
+    if (deger && g.son4 && g.son4 !== deger.slice(-4)) continue
+    kr.baglanti[tur] = g
+  }
+  kr.baglantiAlindi = true
 }
 export async function geriYukle(kr) {
   if (fs.existsSync(yol(kr, 'durum.json'))) return 'disk'
@@ -498,7 +512,9 @@ export async function anahtarlariTazele(kr, zorla = false, simdi = Date.now()) {
 
 // ---- bağlantı doğrulaması (anahtar yenilenince; uzayzihin/recla-bilinc#326) ----
 // Yeni kaydedilen anahtar işletmenin kendi anahtarıyla, resmî uçlarda yalnız okuyarak sınanır; sonuç ekrandaki Bağlantılar bölümü için
-// anlık görüntüye 'baglanti' alanıyla yazılır: { meta|youtube: { durum: 'calisiyor'|'hata', ozet, zaman } }. Anahtar adrese, günlüğe,
+// anlık görüntüye 'baglanti' alanıyla yazılır: { meta|youtube: { durum: 'calisiyor'|'hata'|'sorulamadi', ozet, zaman, son4 } } ('sorulamadi': ağ hatası,
+// zaman aşımı ya da Meta'nın istek sınırı; anahtar hakkında bir şey söylemez, birkaç dakika sonra yeniden sorulur); son4 ekranın da gösterdiği son dört
+// karakterdir (0111 icerik_baglanti.son4), sonucun hangi anahtara ait olduğunu söyler; aynı anahtar yeniden kaydedilince eski sonuç geçerli kalır. Anahtar adrese, günlüğe,
 // duruma ya da hataya girmez (başlıkta gider, özet maskelenir). Ağ hatası işçiyi durdurmaz; birkaç dakika sonra yeniden sorulur.
 const GRAPH_TABAN = () => (process.env.META_TABAN || 'https://graph.facebook.com').replace(/\/$/, '')
 const YOUTUBE_TABAN = () => (process.env.YOUTUBE_API_TABAN || 'https://www.googleapis.com/youtube/v3').replace(/\/$/, '')
@@ -547,9 +563,9 @@ export async function baglantilariDogrula(kr, simdi = Date.now()) {
     let s
     try { s = await sor(deger) } catch (e) { s = { durum: 'hata', ag: true, ozet: `Sorulamadı: ${hataMetni(e)}` } }
     if (kr.env[ad] !== deger) continue // soru sürerken anahtar yine değişti: yenisi sorulacak
-    kr.baglanti[tur] = { durum: s.durum, ozet: kisalt(s.ozet), zaman: new Date().toISOString() }
+    kr.baglanti[tur] = { durum: s.ag ? 'sorulamadi' : s.durum, ozet: kisalt(s.ozet), zaman: new Date().toISOString(), son4: deger.slice(-4) } // ekran sonucu bu son4 ile kendi kaydına bağlar
     if (s.ag) kr.dogrulamaSonra = simdi + AYAR.dogrulamaYeniden; else kr.dogrulanacak.delete(tur)
-    yaz('baglanti-dogrulandi', { owner: kr.owner, tur, durum: s.durum, ag: s.ag || undefined })
+    yaz('baglanti-dogrulandi', { owner: kr.owner, tur, durum: kr.baglanti[tur].durum, ag: s.ag || undefined })
   }
 }
 
