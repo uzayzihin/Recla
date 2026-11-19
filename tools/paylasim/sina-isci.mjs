@@ -1,5 +1,6 @@
 // İşçi sınaması (isci.mjs): sahte Supabase + sahte claude + köprü (sahte Higgsfield). Gerçek Supabase, Claude, Higgsfield ve Meta yok.
 // Koşu: node sina-isci.mjs  → rapor/isci-<zaman>/
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import http from 'node:http'
@@ -10,10 +11,12 @@ import { sahteVideo } from './video.mjs'
 
 const zaman = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
 const KOSU = path.join(KOK, 'rapor', `isci-${zaman}`)
-const VERI = path.join(KOSU, 'veri')
-fs.mkdirSync(VERI, { recursive: true })
-const GIZLI = { sb: 'sb-gizli-anahtar-sinama-1234', claude: 'claude-gizli-jeton-sinama-5678', meta: 'meta-gizli-jeton-sinama-9012', yt: 'AIza-yt-gizli-anahtar-sinama-3456789012' }
+const VERI_KOK = path.join(KOSU, 'veri')
 const OWNER = '00000000-0000-0000-0000-0000000000aa'
+const VERI = path.join(VERI_KOK, OWNER) // işletmenin kendi veri klasörü (çok kiracı)
+fs.mkdirSync(VERI, { recursive: true })
+const GIZLI = { sb: 'sb-gizli-anahtar-sinama-1234', claude: 'claude-gizli-jeton-sinama-5678', meta: 'meta-gizli-jeton-sinama-9012', yt: 'AIza-yt-gizli-anahtar-sinama-3456789012', ortam: 'ortam-meta-jetonu-hicbir-isletmeye-gecmez-77', metaB: 'meta-b-isletmesi-gizli-jeton-4455' }
+const OWNER_B = '00000000-0000-0000-0000-0000000000bb'
 const sonuclar = []
 async function sina(ad, fn) {
   try { const not = await fn(); sonuclar.push({ ad, gecti: true, not }); console.log(`GEÇTİ · ${ad}${not ? ` · ${not}` : ''}`) }
@@ -30,7 +33,8 @@ const adres = await sb.baslat()
 const bulut = JSON.parse(JSON.stringify(TOHUM))
 for (const h of Object.keys(bulut.takvim)) bulut.takvim[h].saatler = []
 bulut.yazim_no = 7
-sb.s.durum = { durum: { ...bulut, onizleme: { eski: { adres: 'x' } }, isci: { ad: 'eski' } }, yazim_no: 7 }
+sb.s.durumlar[OWNER] = { durum: { ...bulut, onizleme: { eski: { adres: 'x' } }, isci: { ad: 'eski' } }, yazim_no: 7 }
+sb.s.anahtarlar[OWNER] = { meta: GIZLI.meta, youtube: GIZLI.yt } // işletmenin ekrandan kaydettiği anahtarlar (ortamdan değil)
 
 // sahte resmî YouTube Data API (başsız köprünün anahtarı ve adresi mcp-bassiz.json'dan almasını sınamak için; denetçi #258 r2 B1)
 const YT_KANAL = 'UCabcdefghijklmnopqrstuv'
@@ -52,9 +56,9 @@ kap.mcpServers['recla-paylasim'].args = [path.join(KOK, 'mcp-sunucu.mjs')] // ka
 fs.writeFileSync(AYAR, JSON.stringify(kap))
 const env = {
   PATH: process.env.PATH, HOME: process.env.HOME, LANG: 'C',
-  SUPABASE_URL: adres, SUPABASE_SERVICE_ROLE_KEY: GIZLI.sb, ICERIK_OWNER_ID: OWNER, ICERIK_ISCI: 'isci-sinama',
+  SUPABASE_URL: adres, SUPABASE_SERVICE_ROLE_KEY: GIZLI.sb, ICERIK_ISCI: 'isci-sinama', ICERIK_KIRACI_MS: '500',
   ICERIK_CLAUDE: SARGI, ICERIK_MCP_BASSIZ: AYAR, ICERIK_SAHTE_CLAUDE_KAYIT: KAYIT, CLAUDE_CODE_OAUTH_TOKEN: GIZLI.claude,
-  PAYLASIM_VERI: VERI, PAYLASIM_TOKEN: GIZLI.meta, HIGGSFIELD_KIP: 'sahte', YOUTUBE_ANAHTAR: GIZLI.yt, YOUTUBE_API_TABAN: `http://127.0.0.1:${ytSunucu.address().port}`,
+  PAYLASIM_VERI: VERI_KOK, PAYLASIM_TOKEN: GIZLI.ortam, HIGGSFIELD_KIP: 'sahte', YOUTUBE_API_TABAN: `http://127.0.0.1:${ytSunucu.address().port}`,
   ICERIK_ARALIK_MS: '100', ICERIK_TAKVIM_MS: '1000', ICERIK_ONAY_MS: '300', ICERIK_NABIZ_MS: '1500', ICERIK_SOHBET_SINIRI_MS: '3000', ICERIK_IMZA_SN: '3600',
   ICERIK_SUPUR_MS: '1500', ICERIK_SUPUR_ESIK_MS: '60000', ICERIK_SUPUR_KOVA_ESIK_MS: '60000',
 }
@@ -224,11 +228,11 @@ await sina('Süpürge: kovada eşikten eski nesne ve yuklenen/ altında kayda ba
   dogru(/yukleme-supurge/.test(gunluk), 'süpürge günlükte yok')
   delete sb.s.yuklemeler[yeni]
   // göreli PAYLASIM_VERI: kayda bağlı dosya yine korunur (denetçi #257 b); kova eşiği varsayılan 24 saat
-  const gk = path.join(KOSU, 'goreli'), gy = path.join(gk, 'veri-goreli', 'yuklenen')
+  const gk = path.join(KOSU, 'goreli'), gy = path.join(gk, 'veri-goreli', OWNER, 'yuklenen')
   fs.mkdirSync(gy, { recursive: true })
   const bagliG = path.join(gy, 'bagli.mp4'), yetimG = path.join(gy, 'yetim.mp4')
   for (const y of [bagliG, yetimG]) { fs.writeFileSync(y, 'x'); fs.utimesSync(y, iki, iki) }
-  fs.writeFileSync(path.join(gk, 'veri-goreli', 'durum.json'), JSON.stringify({ kuyruk: [], bulunanlar: [{ kimlik: 'yuklenen-g', kaynak: 'yukleme', dosya: bagliG }] }))
+  fs.writeFileSync(path.join(gk, 'veri-goreli', OWNER, 'durum.json'), JSON.stringify({ kuyruk: [], bulunanlar: [{ kimlik: 'yuklenen-g', kaynak: 'yukleme', dosya: bagliG }] }))
   const sb2 = sahteSupabase({ anahtar: GIZLI.sb }), adres2 = await sb2.baslat()
   const onDokuz = `${UID}/55555555-6666-7777-8888-999999999999.mp4`
   sb2.s.yuklemeler[onDokuz] = Buffer.from('x'); sb2.s.yuklemeZamani[onDokuz] = new Date(Date.now() - 19 * 3600e3).toISOString()
@@ -243,9 +247,9 @@ await sina('Süpürge: kovada eşikten eski nesne ve yuklenen/ altında kayda ba
 })
 
 await sina('Anlık görüntü: durum yazım sayacıyla buluta gider; onaylı videonun önizlemesi özel bucket\'a yüklenir, imzalı adres görüntüde', async () => {
-  await bekle(() => sb.s.durum && sb.s.durum.yazim_no === durum().yazim_no && sb.s.durum.durum.onizleme && sb.s.durum.durum.onizleme[K1], 15000, 'görüntü')
-  const g = sb.s.durum.durum
-  dogru(/\/storage\/v1\/object\/sign\/icerik-video\/video-/.test(g.onizleme[K1].adres) && sb.s.depo[`${K1}.mp4`] > 1000 && g.isci.ad === 'isci-sinama', `önizleme: ${JSON.stringify(g.onizleme[K1])}`)
+  await bekle(() => sb.s.durumlar[OWNER] && sb.s.durumlar[OWNER].yazim_no === durum().yazim_no && sb.s.durumlar[OWNER].durum.onizleme && sb.s.durumlar[OWNER].durum.onizleme[K1], 15000, 'görüntü')
+  const g = sb.s.durumlar[OWNER].durum
+  dogru(/\/storage\/v1\/object\/sign\/icerik-video\/video-/.test(g.onizleme[K1].adres) && sb.s.depo[`${OWNER}/${K1}.mp4`] > 1000 && g.isci.ad === 'isci-sinama', `önizleme: ${JSON.stringify(g.onizleme[K1])}`)
   return `yazım ${g.yazim_no} · ${Object.keys(g.onizleme).length} önizleme`
 })
 
@@ -280,15 +284,17 @@ await sina('Uzun sohbet sürerken eylem kendi yuvasında hemen koşar (alınmı�
   return `eylem ${Date.now() - bas} ms'de bitti, sohbet sürerken`
 })
 
-await sina('Köprü kendiliğinden çökerse (bellek gibi) işçi yeniden açar; sonraki eylem koşar', async () => {
+await sina('Köprü kendiliğinden çökerse (bellek gibi) işçi yeniden açar (hızlı hemen, eylem köprüsü sonraki eylemde); sonraki eylem koşar', async () => {
   const { execFileSync } = await import('node:child_process')
   const pidler = execFileSync('pgrep', ['-P', String(isci.pid), '-f', 'mcp-sunucu.mjs']).toString().trim().split('\n').filter(Boolean)
   dogru(pidler.length >= 2, `köprü süreçleri: ${pidler}`)
   for (const p of pidler) process.kill(+p, 'SIGKILL')
-  await bekle(() => (gunluk.match(/kopru-yenilendi/g) || []).length >= 2, 10000, 'yenileme')
+  const once = (gunluk.match(/"olay":"kopru-yenilendi","ad":"hizli"/g) || []).length
+  await bekle(() => (gunluk.match(/"olay":"kopru-yenilendi","ad":"hizli"/g) || []).length > once, 10000, 'yenileme')
+  // eylem köprüsü (uzun) gerektiğinde açılır: öldürülen köprünün yerine sonraki eylemde yenisi açılır
   const e = await eylem('tarz_duraklat', { hesap: '@recla.app', tarz: 'Sınama tarzı', duraklat: true })
   dogru(e.durum === 'passed', `eylem: ${e.durum} ${e.sebep}`)
-  return `${pidler.length} köprü öldürüldü · ikisi de yenilendi · eylem koştu`
+  return `${pidler.length} köprü öldürüldü · hızlı köprü yenilendi · eylem yeni köprüde koştu`
 })
 
 await sina('DUR: motor durdurulunca iş alınmaz; açılınca sürer', async () => {
@@ -302,11 +308,35 @@ await sina('DUR: motor durdurulunca iş alınmaz; açılınca sürer', async () 
   return 'dur iken open kaldı · açılınca bitti'
 })
 
+await sina('Çok kiracı: ikinci işletmenin sohbeti kendi veri klasöründe ve yalnız kendi anahtarıyla koşar; ortamdaki anahtar hiçbir işletmeye geçmez; durumlar ayrı yazılır', async () => {
+  const parmak = v => crypto.createHash('sha256').update(v).digest('hex').slice(0, 12)
+  const bB = JSON.parse(JSON.stringify(bulut)); bB.yazim_no = 3
+  sb.s.durumlar[OWNER_B] = { durum: bB, yazim_no: 3 }
+  sb.s.anahtarlar[OWNER_B] = { meta: GIZLI.metaB }
+  const aOnce = sb.s.durumlar[OWNER].yazim_no
+  const id = sb.ekle('icerik_sohbet', { mesaj: 'merhaba b' }, 'oturum-b', OWNER_B)
+  const x = await bekle(() => bitmis(id), 30000, 'b sohbeti')
+  dogru(x.durum === 'passed', `b sohbeti: ${x.durum} ${x.sebep}`)
+  const k = claudeKayitlari().at(-1)
+  const VERI_B = path.join(VERI_KOK, OWNER_B)
+  dogru(k.veri === VERI_B && k.cwd.startsWith(VERI_B), `b veri klasörü: ${k.veri} · ${k.cwd}`)
+  dogru(k.meta === parmak(GIZLI.metaB) && k.youtube === null, `b anahtarları: meta ${k.meta} youtube ${k.youtube}`)
+  const hepsi = claudeKayitlari()
+  dogru(hepsi.filter(r => r.veri === VERI).every(r => r.meta === parmak(GIZLI.meta)), 'a işletmesinin sohbetine başka anahtar geçti')
+  dogru(!hepsi.some(r => r.meta === parmak(GIZLI.ortam)), 'ortamdaki anahtar bir işletmeye geçti')
+  const oA = JSON.parse(fs.readFileSync(path.join(VERI, 'isci-oturumlar.json'), 'utf8')), oB = JSON.parse(fs.readFileSync(path.join(VERI_B, 'isci-oturumlar.json'), 'utf8'))
+  dogru(oB['oturum-b'] && !oA['oturum-b'], 'oturum kaydı işletmeye ayrılmadı')
+  await bekle(() => sb.s.durumlar[OWNER_B] && sb.s.durumlar[OWNER_B].durum.isci, 15000, 'b durumu')
+  dogru(sb.s.durumlar[OWNER].yazim_no >= aOnce && !sb.s.durumlar[OWNER].durum.hesaplar_b, 'a durumu ezildi')
+  dogru(sb.s.anahtarOkumalari.includes(OWNER_B) && sb.s.anahtarOkumalari.includes(OWNER), 'anahtarlar işletmeyle okunmadı')
+  return 'b: kendi klasörü, kendi meta anahtarı, youtube yok · a: kendi anahtarı · ortam anahtarı geçmedi · durumlar ayrı'
+})
+
 await sina('Sır: Supabase anahtarı, Claude, Meta ve YouTube anahtarı işçi günlüğünde, veri klasöründe ve buluta giden parça/çıktılarda açık görünmez; yetkisiz istek yok', async () => {
   const dosyalar = []
   const gez = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const y = path.join(d, f.name); if (f.isDirectory()) gez(y); else if (!/\.mp4$/.test(f.name)) dosyalar.push(y) } }
   gez(KOSU)
-  const metinler = [gunluk, hata, JSON.stringify(sb.s.parcalar), JSON.stringify(sb.s.isler), JSON.stringify(sb.s.durum), ...dosyalar.map(f => fs.readFileSync(f, 'utf8'))]
+  const metinler = [gunluk, hata, JSON.stringify(sb.s.parcalar), JSON.stringify(sb.s.isler), JSON.stringify(sb.s.durumlar), ...dosyalar.map(f => fs.readFileSync(f, 'utf8'))]
   for (const [ad, g] of Object.entries(GIZLI)) dogru(!metinler.some(m => m.includes(g)), `${ad} sızdı`)
   dogru(sb.s.yetkisiz === 0, `${sb.s.yetkisiz} yetkisiz istek`)
   return `${dosyalar.length} dosya + günlük + bulut tarandı`

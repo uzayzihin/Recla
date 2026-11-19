@@ -8,8 +8,9 @@ const kanonik = v => (Array.isArray(v) ? `[${v.map(kanonik).join(',')}]`
   : v && typeof v === 'object' ? `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${kanonik(v[k])}`).join(',')}}` : JSON.stringify(v))
 const muhur = v => crypto.createHash('sha256').update(kanonik(v)).digest('hex')
 
+const AA = '00000000-0000-0000-0000-0000000000aa'
 export function sahteSupabase({ anahtar }) {
-  const s = { isler: [], parcalar: {}, durum: null, durumYazimi: 0, nabizlar: [], onaylar: [], depo: {}, kayit: [], acik: true, yetkisiz: 0, yuklemeler: {}, yuklemeZamani: {}, kaldirilan: [] }
+  const s = { isler: [], parcalar: {}, durumlar: {}, durumYazimi: 0, anahtarlar: {}, kiracilar: [AA], anahtarOkumalari: [], nabizlar: [], onaylar: [], depo: {}, kayit: [], acik: true, yetkisiz: 0, yuklemeler: {}, yuklemeZamani: {}, kaldirilan: [] }
   const is = id => s.isler.find(x => x.id === id)
   const RPC = {
     icerik_acik_mi: () => s.acik,
@@ -32,13 +33,18 @@ export function sahteSupabase({ anahtar }) {
       Object.assign(x, { durum: p_durum, cikti: p_cikti, sebep: p_sebep, bitti: Date.now() })
       return p_durum
     },
-    icerik_durum_yaz: ({ p_isci, p_durum, p_yazim_no }) => {
-      if (s.durum && p_yazim_no < s.durum.yazim_no) return false
-      s.durum = { durum: p_durum, yazim_no: p_yazim_no, isci: p_isci }
+    icerik_durum_yaz: ({ p_isci, p_owner_id, p_durum, p_yazim_no }) => {
+      if (!p_owner_id) throw Object.assign(new Error('işletme yok'), { kod: 400 })
+      const d = s.durumlar[p_owner_id]
+      if (d && p_yazim_no < d.yazim_no) return false
+      s.durumlar[p_owner_id] = { durum: p_durum, yazim_no: p_yazim_no, isci: p_isci }
       s.durumYazimi++
       return true
     },
-    icerik_durum_al: () => (s.durum ? [{ durum: s.durum.durum, yazim_no: s.durum.yazim_no }] : []),
+    icerik_durum_al: ({ p_owner_id }) => { const d = s.durumlar[p_owner_id]; return d ? [{ durum: d.durum, yazim_no: d.yazim_no }] : [] },
+    icerik_anahtar_oku: ({ p_owner_id, p_tur }) => { s.anahtarOkumalari.push(p_owner_id); return (s.anahtarlar[p_owner_id] || {})[p_tur] ?? null },
+    icerik_kiracilar: () => s.kiracilar.map(owner_id => ({ owner_id })),
+    icerik_yonetici_isletmesi_mi: ({ p_owner_id }) => (s.yoneticiIsletmeleri || []).includes(p_owner_id),
     icerik_nabiz: g => { s.nabizlar.push(g); return null },
     onay_iste: ({ p_owner_id, p_tur, p_ozet, p_icerik, p_sure }) => {
       const id = crypto.randomUUID()
@@ -104,7 +110,7 @@ export function sahteSupabase({ anahtar }) {
     s,
     baslat: () => new Promise(c => sunucu.listen(0, '127.0.0.1', () => c(`http://127.0.0.1:${sunucu.address().port}`))),
     kapat: () => new Promise(c => { sunucu.closeAllConnections(); sunucu.close(c) }),
-    ekle: (tur, girdi, oturum = null) => { const id = crypto.randomUUID(); s.isler.push({ id, owner: '00000000-0000-0000-0000-0000000000aa', tur, oturum, girdi, durum: 'open', zaman: new Date().toISOString() }); return id },
+    ekle: (tur, girdi, oturum = null, owner = AA) => { const id = crypto.randomUUID(); s.isler.push({ id, owner, tur, oturum, girdi, durum: 'open', zaman: new Date().toISOString() }); return id },
     karar: (id, status) => { const o = s.onaylar.find(x => x.id === id); o.status = status },
     is,
   }

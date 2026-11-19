@@ -22,6 +22,7 @@ export const SHORTS_SN = 180
 export function ytAnahtar() {
   const e = String(process.env.YOUTUBE_ANAHTAR || '').trim()
   if (e) { gizliEkle(e); return e }
+  if (process.env.PAYLASIM_ANAHTAR_ZINCIRI === '0') throw new KopruHatasi('YOUTUBE_ANAHTAR_YOK', 'YouTube API anahtarı yok. Ekranda Bağlantılar → YouTube API anahtarı ile kaydet.') // işçi: yedek yok (Ö2)
   try {
     const t = execFileSync('security', ['find-generic-password', '-s', 'recla-paylasim-youtube', '-a', 'anahtar', '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
     if (t) { gizliEkle(t); return t }
