@@ -174,10 +174,26 @@ export function yorumSatirEslesmesi(yorumlar) {
   return { kimlik: 'SK-10', soru: 'her denetim yorumunda makine satırı var mı', gecti: ayrinti.length === 0, ayrinti }
 }
 
-export async function denetle(satirlar, { isler = null, getir = null, yorumlar = null } = {}) {
+// SK-11 · bakiye mutabakatı: iki bakiye okuması arasındaki düşüş, o aralıkta açılan satırların kredisine (hat hat) eşit mi.
+// okumalar: [{ zaman, bakiye }] (ör. `higgsfield account status` kayıtları). Düşen/süzgece takılan işler 0 sayılır (iade).
+export function bakiyeMutabakati(satirlar, okumalar = null, { tolerans = 1 } = {}) {
+  if (!okumalar || okumalar.length < 2) return { kimlik: 'SK-11', soru: 'bakiye düşüşü kayıttaki kredilerle kapanıyor mu', gecti: null, ayrinti: [{ not: 'en az iki bakiye okuması gerekir; ölçülmedi' }] }
+  const o = [...okumalar].sort((a, b) => Date.parse(a.zaman) - Date.parse(b.zaman))
+  const bas = o[0], son = o[o.length - 1]
+  const dusus = +(bas.bakiye - son.bakiye).toFixed(2)
+  const icinde = satirlar.filter(s => typeof s.kredi === 'number' && Date.parse(s.zaman) > Date.parse(bas.zaman) && Date.parse(s.zaman) <= Date.parse(son.zaman))
+  const hat = {}
+  for (const s of icinde) hat[s.hat || '?'] = (hat[s.hat || '?'] || 0) + s.kredi
+  const toplam = icinde.reduce((t, s) => t + s.kredi, 0)
+  const fark = +(toplam - dusus).toFixed(2)
+  return { kimlik: 'SK-11', soru: 'bakiye düşüşü kayıttaki kredilerle kapanıyor mu', gecti: Math.abs(fark) <= tolerans,
+    ayrinti: [{ aralik: [bas.zaman, son.zaman], bakiye_dususu: dusus, kayit_toplami: toplam, fark, hat }] }
+}
+
+export async function denetle(satirlar, { isler = null, getir = null, yorumlar = null, okumalar = null } = {}) {
   const sonuc = [
     semaDogrula(satirlar), zamanVar(satirlar), hukumCelisik(satirlar), krediMutabakati(satirlar, isler),
-    await baglantiCanli(satirlar, { getir }), deneyTekDegisken(satirlar),
+    await baglantiCanli(satirlar, { getir }), deneyTekDegisken(satirlar), bakiyeMutabakati(satirlar, okumalar),
   ]
   if (yorumlar) sonuc.push(yorumSatirEslesmesi(yorumlar))
   const ozet = { satir: satirlar.length, gecti: sonuc.filter(p => p.gecti === true).length, kaldi: sonuc.filter(p => p.gecti === false).length, olculmedi: sonuc.filter(p => p.gecti === null).length }
@@ -202,16 +218,17 @@ async function ana(argv) {
   }
   if (komut === 'denetle') {
     const satirlar = jsonlOku(girdi)
-    const islerYol = bayrak('--isler'); const yorumYol = bayrak('--yorumlar')
+    const islerYol = bayrak('--isler'); const yorumYol = bayrak('--yorumlar'); const okumaYol = bayrak('--bakiye')
     const rapor = await denetle(satirlar, {
       isler: islerYol ? JSON.parse(fs.readFileSync(islerYol, 'utf8')) : null,
       getir: bayrak('--canli') ? fetch : null,
       yorumlar: yorumYol ? [JSON.parse(fs.readFileSync(yorumYol, 'utf8'))].flat(2) : null,
+      okumalar: okumaYol ? JSON.parse(fs.readFileSync(okumaYol, 'utf8')) : null,
     })
     console.log(JSON.stringify(rapor, null, 2))
     return rapor.ozet.kaldi ? 1 : 0
   }
-  console.error('kullanım: sonuc-kaydi.mjs topla <yorumlar.json> [--cikis x.jsonl] | denetle <kayit.jsonl> [--canli] [--isler isler.json] [--yorumlar yorumlar.json]')
+  console.error('kullanım: sonuc-kaydi.mjs topla <yorumlar.json> [--cikis x.jsonl] | denetle <kayit.jsonl> [--canli] [--isler isler.json] [--yorumlar yorumlar.json] [--bakiye okumalar.json]')
   return 2
 }
 

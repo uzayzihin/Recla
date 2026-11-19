@@ -69,6 +69,16 @@ test('SK-10 · sonradan yazılan satır denetim yorumunu anıyorsa karşılanmı
   assert.equal(r.gecti, true)
 })
 
+test('SK-11 · bakiye düşüşü kayıtla kapanmazsa farkı ve hat dağılımını verir', () => {
+  const ok = [{ zaman: '2026-11-19T10:00:00Z', bakiye: 100 }, { zaman: '2026-11-19T12:00:00Z', bakiye: 60 }]
+  const s = [tamSatir({ zaman: '2026-11-19T10:30:00Z', kredi: 30 }), tamSatir({ zaman: '2026-11-19T11:00:00Z', kredi: 10, hat: 'recla-nehri' })]
+  assert.equal(SK.bakiyeMutabakati(s, ok).gecti, true)
+  const r = SK.bakiyeMutabakati([tamSatir({ zaman: '2026-11-19T10:30:00Z', kredi: 45 })], ok)
+  assert.equal(r.gecti, false)
+  assert.equal(r.ayrinti[0].fark, 5)
+  assert.equal(SK.bakiyeMutabakati(s).gecti, null)
+})
+
 const tarif = (ek = {}) => {
   const t = {
     surum: 'v1', sahip: 'isletme-1', makine: 'karakter_olusturma', aktif: true, zaman: '2026-11-19T15:20:33Z', ebeveyn: null,
