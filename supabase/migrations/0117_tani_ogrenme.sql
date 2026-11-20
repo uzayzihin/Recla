@@ -162,7 +162,7 @@ begin
   if v_kol is null then return jsonb_build_object('ok', false, 'neden', 'koşu ya da karar yok'); end if;
   insert into tani_sonuc (kosu_id, karar, kol, uygulandi, basari, metrik, kaynak)
   values (p_kosu, p_karar, v_kol, true, p_basari, coalesce(p_metrik,'{}'::jsonb) || jsonb_build_object('deney', p_deney), 'olcum')
-  on conflict (kosu_id, karar, kaynak) do update set basari = excluded.basari, metrik = excluded.metrik, created_at = now();
+  on conflict (kosu_id, karar, kaynak) do update set basari = excluded.basari, metrik = excluded.metrik; -- created_at korunur: ilk ölçüm günü (T0378) sıfırlanmaz
   return jsonb_build_object('ok', true, 'kol', v_kol);
 end $$;
 revoke all on function tani_olcum_yaz(uuid,text,boolean,jsonb,text) from public, anon, authenticated;

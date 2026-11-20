@@ -55,17 +55,22 @@ async function sonucYaz(kosu, karar, uygulandi, basari, metrik) {
 }
 
 // ---------------------------------------------------------------- öğrenme yönteminin kaynakları
-// Öğrenme biçimi uydurulmaz: her eşik ve sıra bir katalog kuralına (Kaynak İzi GECTI) bağlıdır; ders
-// söylemeyen tek değer [yazarın] diye işaretlidir. Mustafa 20 Kas «olur» (eşikler T0855'e, sayım #498 ile tek kayıt).
+// Öğrenme biçimi uydurulmaz: her eşik ve sıra bir katalog kuralına (Kaynak İzi GECTI) bağlıdır. Dersin
+// söylediğinin ötesine geçen her yorum [yazarın] diye işaretlidir (denetim 20 Kas, Sonnet: bulgu 1-4). Mustafa 20 Kas «olur» (eşikler T0855'e, sayım #498 ile tek kayıt).
 const YONTEM = {
-  // T0071 "train it just for builder websites" · aynı anda iki üç tür verme → koşu başına TEK değişken denenir.
+  // T0071 "train it just for builder websites" · ders: aynı anda iki üç tür verme (eğitim verisi için).
+  // [yazarın] bunu deneyde «koşu başına tek değişken» diye genişletmek; #498 SK-8 tek değişken kuralıyla uyumlu.
   tek_degisken: { kaynak: 'T0071' },
   // T0385 "market wants your product, but your messaging needs to be a little bit clearer." · önce video
-  // iterasyonu (küçük resim, kanca, sahne), sonra yeni açı; 2-3 test → sıra kanca → kalıp → teklif; karar başına ≤ 3 kol.
+  // iterasyonu (küçük resim, kanca, sahne), sonra yeni açı; 2-3 test → kanca → kalıp sırası ve karar başına ≤ 3 kol dersten.
+  // [yazarın] teklif (ilk_teklif) kararının üçüncü sıraya konması dersten çıkmıyor.
   sira: { kararlar: ['hook_bicimi', 'video_kalibi', 'ilk_teklif'], en_cok_kol: 3, kaynak: 'T0385' },
   // T0749 "They're kind of like polar opposites." · test ile ölçek aynı anda yapılmaz, sırayla ve dönüşümlü.
+  // [yazarın] dönüşümün birimi (tek/çift ISO haftası) dersten değil.
   donusumlu: { kaynak: 'T0749' },
   // T0855 "You should not be testing ad copy or landing page copy until you've hit" · 30 günde 30-50 dönüşüm.
+  // [yazarın] ders reklam/açılış metni testinin BAŞLAMA eşiğini söylüyor; burada video ve teklif kolunun KURALA YÜKSELME
+  // eşiğine (aday VE rakip için en az 30 ölçüm) uyarlandı. Alt sınır 30 dersten, uyarlama yazarın.
   en_az_olcum: 30, pencere_gun: 30,
   // T0378 "you need to leave them for at least two to three days to optimize." · en az 2-3 gün beklenir.
   en_az_gun: 3,
@@ -143,6 +148,7 @@ const olcumSay = s => ({ uygulama: (s && s.olcum_uygulama) || 0, basari: Math.mi
 function karsilastir(aday, rakip) {
   const a = olcumSay(aday), r = olcumSay(rakip);
   if (a.uygulama < YONTEM.en_az_olcum) return { hukum: 'deneyde', neden: `en az ${YONTEM.en_az_olcum} ölçüm gerekir (şu an ${a.uygulama}; T0855)` };
+  if (r.uygulama < YONTEM.en_az_olcum) return { hukum: 'deneyde', neden: `rakip (taban) için de en az ${YONTEM.en_az_olcum} ölçüm gerekir (şu an ${r.uygulama}; T0855)` };
   if (a.gun < YONTEM.en_az_gun) return { hukum: 'deneyde', neden: `en az ${YONTEM.en_az_gun} gün beklenir (şu an ${a.gun}; T0378)` };
   let ustun = 0; const N = 4000;
   for (let i = 0; i < N; i++) if (beta(a.basari + 1, a.uygulama - a.basari + 1) > beta(r.basari + 1, r.uygulama - r.basari + 1)) ustun++;
@@ -155,9 +161,10 @@ function karsilastir(aday, rakip) {
 // Bir kararın kazananı: tabanı kanıtla geçen kol (yoksa taban).
 function kazanan(karar, sayim) {
   const t = KARARLAR[karar];
-  let en = t.taban;
-  for (const kol of t.kollar) if (kol !== t.taban && karsilastir((sayim || {})[kol], (sayim || {})[t.taban]).hukum === 'kural') en = kol;
-  return en;
+  // Tabanı kanıtla geçenler arasından ölçülmüş başarı oranı en yüksek olan (liste sırası değil).
+  const oran = kol => { const o = olcumSay((sayim || {})[kol]); return o.uygulama ? o.basari / o.uygulama : -1; };
+  const gecenler = t.kollar.filter(kol => kol !== t.taban && karsilastir((sayim || {})[kol], (sayim || {})[t.taban]).hukum === 'kural');
+  return gecenler.length ? gecenler.sort((x, y) => oran(y) - oran(x))[0] : t.taban;
 }
 
 // Evre (T0749): test ve ölçek dönüşümlü; ISO haftası tekse test haftası, çiftse ölçek haftası.

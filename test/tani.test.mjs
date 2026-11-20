@@ -341,3 +341,10 @@ test('#590: pazar_ekle ret ve kabul (yerel sahte sunucu, kaynak_izi.py PAZAR den
     assert.equal(readFileSync(dosya, 'utf8'), once, 'denetim geçmedi → dosya eski hâlinde');
   } finally { sunucu.close(); }
 });
+
+test('denetim 20 Kas: rakip ölçümsüzken kural yok; iki kazanandan oranı yüksek olan seçilir', () => {
+  const az = { olcum_uygulama: 5, olcum_basari: 1, olcum_gun: 9 };
+  assert.equal(OGREN.karsilastir({ olcum_uygulama: 60, olcum_basari: 50, olcum_gun: 9 }, az).hukum, 'deneyde');
+  const sayim = { soru: { olcum_uygulama: 60, olcum_basari: 10, olcum_gun: 9 }, sayi: { olcum_uygulama: 60, olcum_basari: 40, olcum_gun: 9 }, kalip_kirici: { olcum_uygulama: 60, olcum_basari: 55, olcum_gun: 9 } };
+  assert.equal(OGREN.kazanan('hook_bicimi', sayim), 'kalip_kirici');
+});
