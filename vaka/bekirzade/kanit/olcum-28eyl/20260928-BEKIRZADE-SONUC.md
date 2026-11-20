@@ -1,19 +1,19 @@
-# SONUC · Bekirzade robotu · 28 Eyl 2026 00:5x-01:3x · şef Reader Claude 9a1767
+# SONUC · Bekirzade robotu · 28 Eyl 2026 00:5x-01:3x · şef Recla 9a1767
 
-Para: **0** (ücretli API 0, başsız claude 0, hesap açma 0). Dış aksiyon: **0**. Recla/canlı: dokunulmadı. Alt ajan: 1 (ders taraması, salt okur).
+Para: **0** (ücretli API 0, başsız claude 0, hesap açma 0). Dış aksiyon: **0**. Recla/canlı: dokunulmadı. Alt ajan: 1 (████ taraması, salt okur).
 Kullanıcı (28 Eyl 00:5x, birebir): "bekirzade ve gaccia milano calismalrini neden baslatmadin · sektorde one gecicek sekilde aramalar tespit et ve onlari o arama yanitlarinda cikartmayi basar."
 
 ## 1 · Çıktılar
 
 | Dosya | Ne |
 |---|---|
-| `Bilinc/recla/bekirzade/calisma.md` | kim · ne · nerede · sözler (birebir) · söz verilen · yapılan · kalan · sıradaki adım |
-| `Bilinc/recla/bekirzade/olcum/sorular.tsv` | 32 soru (TR 29 · EN 3; yerel 12 · şehir 2 · B2B yemekhane 6 · hazır döner 3 · franchise 5 · marka 2 · ödül 1 · konsept 1) |
-| `Bilinc/recla/bekirzade/olcum/tablo.md` | başlangıç (önce) tablosu · `perplexity/qNN.json` 32 ham kayıt · `kaydet.py` · `tablo_uret.py` (yeniden koşulabilir) |
-| `Bilinc/recla/bekirzade/PLAN.md` | ölçülen durum + P1-P9 adımları, her biri ham ders satırıyla (42 alıntı; 4'ü bu robotça `grep -n -F` ile yeniden doğrulandı) |
-| `Bilinc/recla/bekirzade/ham/` | site + 6 dizin sayfası (curl) |
+| ████ (iç yol) | kim · ne · nerede · sözler (birebir) · söz verilen · yapılan · kalan · sıradaki adım |
+| ████ (iç yol) | 32 soru (TR 29 · EN 3; yerel 12 · şehir 2 · B2B yemekhane 6 · hazır döner 3 · franchise 5 · marka 2 · ödül 1 · konsept 1) |
+| ████ (iç yol) | başlangıç (önce) tablosu · `perplexity/qNN.json` 32 ham kayıt · `kaydet.py` · `tablo_uret.py` (yeniden koşulabilir) |
+| ████ (iç yol) | ölçülen durum + P1-P9 adımları, her biri ham ████ satırıyla (42 alıntı; 4'ü bu robotça `grep -n -F` ile yeniden doğrulandı) |
+| ████ (iç yol) | site + 6 dizin sayfası (curl) |
 
-Yol: şefin 01:3x yol değişikliğiyle çalışma dosyası `Bilinc/recla/bekirzade/calisma.md` (önce `musteriler/kendi-isi/bekirzade-calisma.md`'ye yazılmıştı, taşındı; üst `musteriler/`'e hiç yazılmadı). Kart: `musteriler/kendi-isi/bekirzade.md`.
+Yol: şefin 01:3x yol değişikliğiyle çalışma dosyası ████ (iç yol) (önce `musteriler/kendi-isi/bekirzade-calisma.md`'ye yazılmıştı, taşındı; üst `musteriler/`'e hiç yazılmadı). Kart: `musteriler/kendi-isi/bekirzade.md`.
 
 ## 2 · Başlangıç ölçümü (28 Eyl 00:54-01:14)
 
@@ -27,20 +27,20 @@ Cevabı besleyen alanlar: mekanlar.com 8 · yemek.com 8 · menu-tr 7 · tripadvi
 G5 Semrush (`21-IS-LISTESI-24eyl.md:308`): kullanıcı kararı bekliyor; ücretli araç açılmadı. Maliyet satırı: Google ölçümü için ücretsiz yol = kullanıcının girişli tarayıcısı (Timeturk 27 Eyl'de böyle ölçüldü) → kullanıcı izni gerekir.
 
 ## 3 · Plan (özet; tam hali `PLAN.md` §2)
-P1 kimlik birliği (NAP; M1:227) → P2 Google İşletme Profili (M1:331 · B8:193 · ████ (ders atfı); risk M1:319) → P3 yorum (████ (ders atfı) · ████ (ders atfı)) → P4 sayfa içi + JSON-LD (M1:239 · G2:933 · A3:11) → P5 SSS/cevap + yer sayfaları, boş "Hazır döner" sayfası (G1:51 · G2:761 · G1:141) → P6 `bekirzade.com/yemekhane` (K49; ████ (ders atfı)/213 corporate) → P7 dizin sahiplenme (G1:66) → P8 portal `recla.app/bekirzade` (K48) → P9 30 gün sonra aynı 32 soru (G2:1137).
+P1 kimlik birliği (NAP; M1:227) → P2 Google İşletme Profili (M1:331 · B8:193 · ████ (kaynak atfı); risk M1:319) → P3 yorum (████ (kaynak atfı) · ████ (kaynak atfı)) → P4 sayfa içi + JSON-LD (M1:239 · G2:933 · A3:11) → P5 SSS/cevap + yer sayfaları, boş "Hazır döner" sayfası (G1:51 · G2:761 · G1:141) → P6 `bekirzade.com/yemekhane` (K49; ████ (kaynak atfı)/213 corporate) → P7 dizin sahiplenme (G1:66) → P8 portal `recla.app/bekirzade` (K48) → P9 30 gün sonra aynı 32 soru (G2:1137).
 K48/K49: yol `/bekirzade` + başlık "Bekirzade Yemekhane · Mahmutbey Günün Menüsü"; yemekhane sayfası `bekirzade.com/yemekhane`. [TÜRETİLDİ] çakışma çözümü: canonical ve dönüşüm = bekirzade.com/yemekhane; portal = önce/sonra kanıt vitrini + bağlantı. Şef onayı gerekir.
-Ders sınırı: G2:1217 küçük pazar hacmi · ████ (ders atfı) "Al is barely driving traffic" (OCR) → harita/yorum (P2-P3) önce.
+████ sınırı: G2:1217 küçük pazar hacmi · ████ (kaynak atfı) "Al is barely driving traffic" (OCR) → harita/yorum (P2-P3) önce.
 
 ## 4 · Recla fiş taslakları (tools/kur birleşme sırası şefte)
 
 **F1 · recla.app/bekirzade portalı (K48)**
 - DOSYALAR: `Recla/p/bekirzade/index.html` (+ og.png) · `Recla/p/recla/` biçimi örnek · üretici kur_musteri işletme-bağımsız olduysa onunla
-- İÇERİK: başlık/H1 "Bekirzade Yemekhane · Mahmutbey Günün Menüsü"; önce tablosu = `Bilinc/recla/bekirzade/olcum/tablo.md` özet sayıları (4/32 · 2/30 · Google ████); bekirzade.com ve /yemekhane'ye bağlantı; kişi adı/telefon YOK (kural: yalnız kartta)
+- İÇERİK: başlık/H1 "Bekirzade Yemekhane · Mahmutbey Günün Menüsü"; önce tablosu = ████ (iç yol) özet sayıları (4/32 · 2/30 · Google ████); bekirzade.com ve /yemekhane'ye bağlantı; kişi adı/telefon YOK (kural: yalnız kartta)
 - OKUYANA ETKİSİ: bugün `grep -rli "Bekirzade" Recla/tools Recla/*.html` = 0 dosya; `curl recla.app/bekirzade` = 404 → sonra 200
 - ÖN KOŞUL: portföy sırası /recla → /timeturk → /bekirzade (17-UCUSTA) · canonical kararı şefte · yayın son tuşu kullanıcı
 - YASAK: canlı elle düzeltme, uydurma sayı, işletmeye ileti
 
-**F2 · (Recla dışı) bekirzade.com değişiklikleri P4-P6** — Recla deposuna yazmaz; bekirzade.com'a yazma yetkisi ████ (K49 açık). Taslak metinler `Bilinc/recla/bekirzade/` altında hazırlanır, yayın kullanıcıda.
+**F2 · (Recla dışı) bekirzade.com değişiklikleri P4-P6** — Recla deposuna yazmaz; bekirzade.com'a yazma yetkisi ████ (K49 açık). Taslak metinler ████ (iç yol) altında hazırlanır, yayın kullanıcıda.
 
 **F3 · (Recla dışı) tekrar ölçüm** — `olcum/kaydet.py` + `tablo_uret.py` aynı 32 soruyla; tarih P1-P7 bitişi + 30 gün; zamanlayıcı şefte.
 
@@ -58,5 +58,5 @@ Ders sınırı: G2:1217 küçük pazar hacmi · ████ (ders atfı) "Al is
 ## 6 · Açık / sınır
 - Google motoru ölçülemedi (CAPTCHA) → "önce" tablosunun Google sütunu ████.
 - Perplexity tek çekim; firma listeleri tekrar ölçümde değişebilir. q19 ve q23'te motor bozuk cevap verdi (kaynaklar sayıldı).
-- Kullanıcının "müşteri kaybı yaşayan sistem kabul edilemez · sistem bul" isteği: kalıcı araç Müşteri defteri robotunda (`Robotlar/motor/musteri_defteri.py`); bu robotun katkısı yeniden koşulabilir ölçüm (`kaydet.py`, `tablo_uret.py`) + çalışma dosyası.
+- Kullanıcının "müşteri kaybı yaşayan sistem kabul edilemez · sistem bul" isteği: kalıcı araç Müşteri defteri robotunda (████ (iç yol)); bu robotun katkısı yeniden koşulabilir ölçüm (`kaydet.py`, `tablo_uret.py`) + çalışma dosyası.
 - Gaccia Milano: ayrı robot koşuyor (`02-OTURUMLAR.md` 28.09 01:0x satırı); bu fişin kapsamı değil.
