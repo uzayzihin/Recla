@@ -45,4 +45,4 @@ Erişim: 2026-11-20 (saat kaydı yok). Ölçemediğini yazdım, uydurma yok.
 | Şema JSON-LD | ölçülemedi: WebFetch yalnız metne çevirilmiş içerik veriyor, ham HTML görünmüyor; çıktıda bulunmadı (kanıt değil) |
 | Meta açıklama | okunan içerikte yok (ölçülemedi) |
 | Kapalı şube izi | yok; hikâyemiz hâlâ "Cevizlibağ ve Gaziosmanpaşa şubelerimizde lezzet dağıtmaya devam ediyoruz" diyor (güncel değil) |
-| Franchise sitesi | 2 şube listeli (Cevizlibağ, Beşyüzevler), kapanış yok, ana tel ████ (cep numarası karartıldı) |
+| Franchise sitesi | 2 şube listeli (Cevizlibağ, Beşyüzevler), kapanış yok, ana tel thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry |
