@@ -630,6 +630,33 @@ test("ORTA-3: sunucu bağımlılığı npm (esm.sh yok), istemciyle aynı sürü
   assert.match(kur_, /deno install --frozen=false/);
 });
 
+test("ORTA-3 (tur 3): dagit.sh kilitsiz/uyuşmayan kilitte düşer, kilitliyse cache --frozen sonra deploy; KURULUM yalnız onu anlatır", () => {
+  const sh = readFileSync(new URL("./dagit.sh", import.meta.url), "utf8");
+  assert.match(sh, /\[ -f deno\.lock \] \|\| hata/);
+  assert.match(sh, /deno cache --lock=deno\.lock --frozen index\.ts/);
+  assert.match(sh, /supabase functions deploy orkestra-uzak --no-verify-jwt/);
+  assert.ok(sh.indexOf("deno cache") < sh.indexOf("supabase functions deploy"), "önce kilit");
+  const kur_ = readFileSync(new URL("./KURULUM.md", import.meta.url), "utf8");
+  const dagitimlar = kur_.split("\n").filter((l) => /^\s*(?:\d+\.\s*)?`?supabase functions deploy/.test(l));
+  assert.deepEqual(dagitimlar, [], "elle deploy komutu satırı olmamalı");
+  assert.match(kur_, /\n6\. .*`supabase\/functions\/orkestra-uzak\/dagit\.sh`/);
+  assert.match(kur_, /brew install deno/);
+  const sira = [/^1\. .*Google/m, /^2\. .*Redirect URLs.*https:\/\/recla\.app\/app\/recla/m, /^3\. .*göç/mi, /^4\. .*Deno.*deno\.lock/m,
+    /^5\. .*[Ss]ır/m, /^6\. /m, /^7\. .*Vercel/m, /^8\. .*ajan\.env.*launchd/m];
+  let son = -1;
+  for (const r of sira) { const i = kur_.search(r); assert.ok(i > son, String(r)); son = i; }
+});
+
+test("ORTA-3 (tur 3): panel /app'e bağlanmaz, çıkış sessionStorage'ı boşaltır, window.open yok ya da noopener", () => {
+  const h = readFileSync(kok("app/recla/index.html"), "utf8");
+  assert.ok(!/href="\/app(?:["\/?#])/.test(h) && !/href="https?:\/\/recla\.app\/app(?:["\/?#])/.test(h), "/app bağlantısı yok");
+  const o = readFileSync(kok("assets/app-recla-oturum.js"), "utf8");
+  assert.match(o, /window\.sessionStorage\.clear\(\)/);
+  for (const f of ["assets/app-recla.js", "assets/app-recla-oturum.js"]) {
+    for (const m of readFileSync(kok(f), "utf8").matchAll(/window\.open\([^)]*\)/g)) assert.match(m[0], /noopener/, f);
+  }
+});
+
 test("HAFİF-1/2: göç: sayaç dakika kovası, temizleme işlevi, dilimli toplam ('*' tek satır yok)", () => {
   const g = readFileSync(kok("supabase/migrations/0117_orkestra_uzak.sql"), "utf8");
   assert.match(g, /create or replace function orkestra_yetkisiz_sayac_temizle\(/);

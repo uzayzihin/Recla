@@ -3,6 +3,17 @@
 Uzak orkestra paneli: `recla.app/app/recla` → `orkestra-uzak` Edge Function → Mac ajanı (`uzak-ajan/ajan.py`).
 Bu dosyada sır DEĞERİ yoktur; yalnız adlar ve yerler.
 
+## Sıra (The Reader'ın Mac'inde, yukarıdan aşağı; her adım tek satır)
+
+1. Google hesabını sertleştir (2 adımlı doğrulama zorunlu, passkey/güvenlik anahtarı; SMS kapalı): Yönetici Konsolu → Güvenlik → 2 Adımlı Doğrulama (ayrıntı §1).
+2. Girişten sonra panele dönülsün: Supabase → Authentication → URL Configuration → Redirect URLs'e `https://recla.app/app/recla` ekle (ayrıntı §5).
+3. Veritabanı göçünü uygula: `begin; \i supabase/migrations/0117_orkestra_uzak.sql; commit;` (ayrıntı §3).
+4. Deno'yu kur ve bağımlılık kilidini üret (bir kez): `brew install deno` · `cd supabase/functions/orkestra-uzak && deno install --frozen=false --entrypoint index.ts` · üretilen `deno.lock`'u gözden geçirip depoya işle (ayrıntı §2b).
+5. Sırları Supabase'e gir (adlar §2; değerleri sohbete yazma): Project Settings → Edge Functions → Secrets.
+6. Fonksiyonu dağıt (TEK yol; kilit yoksa ya da uyuşmuyorsa kendisi durur): `supabase/functions/orkestra-uzak/dagit.sh`
+7. Siteyi yayınla: `vercel --prod` (ya da deponun her zamanki Vercel yayın yolu).
+8. Mac ajanını kur: `~/.config/recla-orkestra/ajan.env` (izin 600) yaz, sonra launchd ile sürekli koştur (ayrıntı §4).
+
 ## 1 · Google hesabı (The Reader'ın elinde · ZORUNLU)
 
 Panelin tek kapısı `yusuf@recla.app` Google hesabıdır. Bu hesap ele geçerse panel de geçer. Bu yüzden:
@@ -32,15 +43,15 @@ Anahtar üretimi (çıktı yalnız sır kasasına ve ajan.env'e gider, sohbete/k
 Kiracılar arası aynı ajan ya da imza anahtarı (aynı değişken adı ya da aynı değer; bir kiracının ajan anahtarı başka
 kiracının imza anahtarı da olamaz) varsa işlev açılmaz (açık hata, kapalı başarısız; hata metninde yalnız adlar).
 
-Dağıtım: `supabase functions deploy orkestra-uzak --no-verify-jwt` (ajan anahtarı JWT değil; tarayıcı jetonunu işlev
-`auth.getUser` ile kendisi doğrular).
+Dağıtım yalnız `dagit.sh` ile (§2b); elle `supabase functions deploy` çalıştırılmaz (paketleyici `lock.frozen`'u yok sayabilir).
+İşlev `--no-verify-jwt` ile açılır: ajan anahtarı JWT değil; tarayıcı jetonunu işlev `auth.getUser` ile kendisi doğrular.
 
 ## 2b · Bağımlılık kilidi (deno.lock · dağıtımdan ÖNCE, bir kez)
 
 `index.ts` supabase-js'i esm.sh'ten değil npm kayıt defterinden alır: `deno.json` import haritası
 `"@supabase/supabase-js": "npm:@supabase/supabase-js@2.117.1"` (istemcideki `assets/vendor` ile aynı sürüm) ve
 `"lock": { "path": "./deno.lock", "frozen": true }`. Bu depoda `deno.lock` YOK (bu Mac'te Deno kurulu değildi; uydurma
-kilit yazılmadı). Dondurulmuş kilit dosyası olmadan dağıtım bilerek düşer. Deno 2 kurulu bir makinede:
+kilit yazılmadı). Dondurulmuş kilit dosyası olmadan dağıtım bilerek düşer. Deno kurulumu (`brew install deno`; bu belge çalıştırmaz) sonrası:
 
 ```
 cd supabase/functions/orkestra-uzak
@@ -49,7 +60,7 @@ grep -n '"npm:@supabase/supabase-js@2.117.1"' deno.lock   # sürüm doğru mu
 deno check index.ts
 ```
 
-Üretilen `deno.lock` gözden geçirilip depoya işlenir; sonra dağıtım. Sürüm yükseltmede deno.json, vendor dosyası ve
+Üretilen `deno.lock` gözden geçirilip depoya işlenir; sonra `./dagit.sh`: kilit yoksa ya da `deno.json` sürümleriyle uyuşmuyorsa çıkış 1, varsa `deno cache --lock=deno.lock --frozen index.ts` ve ardından `supabase functions deploy orkestra-uzak --no-verify-jwt`. Sürüm yükseltmede deno.json, vendor dosyası ve
 kilit birlikte değişir.
 
 ## 3 · Göç

@@ -15,7 +15,8 @@
   var bellekDepo = {
     getItem: function (k) { return Object.prototype.hasOwnProperty.call(bellek, k) ? bellek[k] : null; },
     setItem: function (k, v) { bellek[k] = String(v); },
-    removeItem: function (k) { delete bellek[k]; }
+    removeItem: function (k) { delete bellek[k]; },
+    clear: function () { for (var k in bellek) delete bellek[k]; }
   };
   var depo = (function () {
     try { var s = window.sessionStorage, t = ANAHTAR + '.sina'; s.setItem(t, '1'); s.removeItem(t); return s; } catch (e) { return bellekDepo; }
@@ -62,6 +63,8 @@
   function cikis() {
     return sb.auth.signOut({ scope: 'local' }).then(null, function () {}).then(function () {
       try { depo.removeItem(ANAHTAR); } catch (e) {}
+      try { depo.clear(); } catch (e) {}                 /* sekmenin sessionStorage'ı tümüyle boşalır */
+      try { window.sessionStorage.clear(); } catch (e) {}
       location.replace(YOL);
     });
   }
