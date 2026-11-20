@@ -6,6 +6,14 @@ ders kimliği + ham dosya + satır + birebir alıntı). Bu betik kural UYDURMAZ;
 Kullanım: python3 -I tools/tani/bilgi_kur.py [TESPIT.tsv yolu]
 """
 import csv, json, os, re, sys
+import importlib.util
+
+def _alici_cevir_yukle(kok):
+    """Sitenin kendi kelime kuralı (F5): yayında «alıcı» 0 → «müşteri». tools/kur/alici_geri.py cevir() aynen kullanılır."""
+    yol = os.path.join(kok, "tools", "kur", "alici_geri.py")
+    spec = importlib.util.spec_from_file_location("alici_geri", yol)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return lambda t: m.cevir(t)[0]
 
 VARSAYILAN = "/Users/thereader/Documents/$/Bilinc/orkestra/plan-anlik/20261110-SEKIZ-PLAN/01-IS-ORTAKLARI-ISLER/TESPIT.tsv"
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -28,6 +36,8 @@ KONULAR = {
 YONTEM_KIMLIKLERI = {"T0071", "T0093", "T0378", "T0385", "T0463", "T0749", "T0855"}
 
 def main():
+    global CEVIR
+    CEVIR = _alici_cevir_yukle(KOK)
     yol = sys.argv[1] if len(sys.argv) > 1 else VARSAYILAN
     satirlar = list(csv.DictReader(open(yol, encoding="utf-8"), delimiter="\t"))
     out = []
@@ -40,9 +50,10 @@ def main():
             et.append("yontem")
         if not et:
             continue
+        # Türkçe özetler (soru, kural) sitenin kelime kuralından geçer; dersin birebir alıntısı (a) DEĞİŞMEZ.
         out.append({
             "id": r["id"], "k": r["kampus"], "d": r["ders_kimligi"],
-            "s": r["karar_sorusu"], "r": r["kural"],
+            "s": CEVIR(r["karar_sorusu"]), "r": CEVIR(r["kural"]),
             "a": re.sub(r"\s+", " ", r["alinti"]).strip(),
             "f": r["ham_dosya"], "l": r["satir"], "e": et,
         })

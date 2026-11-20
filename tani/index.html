@@ -11,7 +11,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
-:root{--zemin:#04060c;--kart:#0b0f1a;--kart2:#0e1220;--yazi:#f2f4f8;--soluk:rgba(226,232,244,.66);--cok-soluk:rgba(226,232,244,.42);--cizgi:rgba(150,170,210,.18);--yesil:#34c759;--altin:#ffc53d;--kirmizi:#ff6b5e;--mavi:#5c9eff;
+:root{--zemin:#04060c;--kart:#0b0f1a;--kart2:#0e1220;--yazi:#f2f4f8;--soluk:rgba(226,232,244,.66);--cok-soluk:rgba(226,232,244,.42);--cizgi:rgba(150,170,210,.18);--yesil:#30d158;--altin:#ffc53d;--kirmizi:#ff6b5e;--mavi:#5c9eff;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--zemin);color:var(--yazi);font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
@@ -93,7 +93,7 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
 
   <p class="etiket">İşletmeni tanıyalım</p>
   <h1>Web siteni yaz.<br>Gerisini Recla bulur.</h1>
-  <p class="alt">Siteni okuruz, sosyal hesaplarını buluruz, sana «bu mu?» diye sorarız. Sonra derslerden kaynaklı strateji, video önerileri ve pazarlama yolları çıkarırız.</p>
+  <p class="alt">Siteni okuruz, sosyal hesaplarını buluruz, sana «bu mu?» diye sorarız. Sonra kaynaklı strateji, video önerileri ve pazarlama yolları çıkarırız.</p>
   <form class="giris" id="giris" novalidate>
     <label for="site" class="etiket" style="position:absolute;left:-9999px">Web siten</label>
     <input class="alan" id="site" name="site" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="ornek.com" required>
@@ -126,13 +126,13 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
 
   <section class="bolum" id="b-teshis" hidden>
     <h2>Yedi soru</h2>
-    <p class="aciklama">Ders: yedi soruyu sor, her boşluğu işaretle, en değerli sızıntıyı bul. Siteden okunmayan yerler «ölçülemedi» diye yazılır, tahmin edilmez.</p>
+    <p class="aciklama">Kaynak kuralı: yedi soruyu sor, her boşluğu işaretle, en değerli sızıntıyı bul. Siteden okunmayan yerler «ölçülemedi» diye yazılır, tahmin edilmez.</p>
     <table class="tablo" id="yedi"></table>
   </section>
 
   <section class="bolum" id="b-strateji" hidden>
     <h2>Strateji</h2>
-    <p class="aciklama">Sırayla. Her adımın dayandığı ders kuralını görmek için kimliğine dokun.</p>
+    <p class="aciklama">Sırayla. Her adımın dayandığı kaynak kuralını görmek için kimliğine dokun.</p>
     <div id="strateji"></div>
   </section>
 
@@ -151,7 +151,7 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
 
   <section class="bolum" id="b-pazar" hidden>
     <h2>Pazarlama yolları</h2>
-    <p class="aciklama">Bilgi sistemindeki ders kurallarından seçildi. Fiyat ve kapsam görüşmede yazılır.</p>
+    <p class="aciklama">Bilgi sistemindeki kaynak kurallarından seçildi. Fiyat ve kapsam görüşmede yazılır.</p>
     <div id="teklifler"></div>
   </section>
 
@@ -217,8 +217,8 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
         b.setAttribute('aria-expanded', 'true');
         acik.appendChild(el('div', { class: 'kaynak-acik' }, [
           el('div', { text: k.soru }), el('div', { text: 'Kural: ' + k.kural }),
-          el('div', null, ['Ders sözü: ', el('q', { text: k.alinti })]),
-          el('code', { text: 'ders ' + k.ders + ' · satır ' + k.satir })
+          el('div', null, ['Kaynak sözü: ', el('q', { text: k.alinti })]),
+          el('code', { text: 'kaynak ' + k.ders + ' · satır ' + k.satir })
         ]));
       });
       kap.appendChild(b);
@@ -334,7 +334,7 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
 
   // ------------------------------------------------ 4. strateji
   function strateji() {
-    var c = calisiyor('Bulgular ders kurallarıyla birleştiriliyor: yedi soru, darboğaz, strateji, video, pazarlama…');
+    var c = calisiyor('Bulgular kaynak kurallarıyla birleştiriliyor: yedi soru, darboğaz, strateji, video, pazarlama…');
     motor({ adim: 'strateji', tarama: durum.tarama, hesaplar: durum.hesaplar }).then(function (v) {
       c.remove();
       if (!v.ok) { satir('strateji', 'hata', HATA[v.reason] || v.reason); return; }
