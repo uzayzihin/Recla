@@ -12,5 +12,5 @@ with open(sys.argv[1], 'a') as f:
                 r = urllib.request.urlopen(urllib.request.Request(f'https://{alan}{yol}', headers=h), timeout=30); kod, govde = r.status, r.read()
             except urllib.error.HTTPError as e: kod, govde = e.code, e.read()
             except Exception as e: kod, govde = None, b''
-            s = {'zaman': datetime.datetime.now().astimezone().isoformat(timespec='seconds'), 'olcen': 'Vaka oturumu local_████', 'url': f'https://{alan}{yol}', 'goz': ad, 'http': kod, 'bayt': len(govde), 'baslik': (govde.split(b'<title>')[1].split(b'</title>')[0].decode('utf8', 'replace').strip() if b'<title>' in govde else None)}
+            s = {'zaman': datetime.datetime.now().astimezone().isoformat(timespec='seconds'), 'olcen': 'Vaka oturumu thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry', 'url': f'https://{alan}{yol}', 'goz': ad, 'http': kod, 'bayt': len(govde), 'baslik': (govde.split(b'<title>')[1].split(b'</title>')[0].decode('utf8', 'replace').strip() if b'<title>' in govde else None)}
             print(json.dumps(s, ensure_ascii=False)); f.write(json.dumps(s, ensure_ascii=False) + '\n')

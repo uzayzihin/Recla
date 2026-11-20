@@ -1,8 +1,8 @@
-# Vaka #595 · uc_goz'un DNS sabitli hâli: yerel önbellek eski adresi tutarken Google DNS'in (████ (sunucu adresi karartıldı)) verdiği adresle ölçer · salt okur, yalnız GET
+# Vaka #595 · uc_goz'un DNS sabitli hâli: yerel önbellek eski adresi tutarken Google DNS'in (thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry) verdiği adresle ölçer · salt okur, yalnız GET
 # Kullanım: python3 -I uc_goz_ip.py <çıktı.jsonl> [alan adı]
 import json, subprocess, sys, datetime
 alan = sys.argv[2] if len(sys.argv) > 2 else 'bekirzade.com'
-ip = subprocess.run(['dig', '+short', alan, '@████ (sunucu adresi karartıldı)'], capture_output=True, text=True).stdout.split()[0]
+ip = subprocess.run(['dig', '+short', alan, '@thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry'], capture_output=True, text=True).stdout.split()[0]
 GOZ = {'normal': ['-A', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'],
        'googlebot': ['-A', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'],
        'google-ref': ['-A', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', '-e', 'https://www.google.com/']}
