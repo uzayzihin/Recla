@@ -1,0 +1,43 @@
+{
+  "_aciklama": "Kaynak: Robotlar/altyapi/cikti/20261002-bekirzade-kurtarma/KANIT-ONCE.json (2 Eki 2026 07:28, olcum-once.jsonl'den birebir). Bu özet yalnız sayım satırlarını taşır; sunucu adresi, DNS, eklenti sürümleri ve kayıt firması site henüz ele geçirilmişken güvenlik için yayına konmaz, Recla ekibinde durur.",
+  "tarih": "2026-10-02 07:28",
+  "satirlar": [
+    {
+      "olcut": "Herkese kumar sayfası gösteren adres",
+      "once": "1"
+    },
+    {
+      "olcut": "Google'ın robotuna kumar sayfası gösteren adres",
+      "once": "3"
+    },
+    {
+      "olcut": "Google'dan tıklayıp gelen insana kumar sayfası gösteren adres",
+      "once": "3"
+    },
+    {
+      "olcut": "Google'ın robotuna boş açılan adres",
+      "once": "4"
+    },
+    {
+      "olcut": "Google'dan tıklayıp gelen insana boş açılan adres",
+      "once": "4"
+    },
+    {
+      "olcut": "Alan adının kayıtlı sahibi (kurum)",
+      "once": "GNET İnternet Telekomünikasyon A.Ş."
+    },
+    {
+      "olcut": "E-posta gönderim izni (SPF)",
+      "once": "evet"
+    },
+    {
+      "olcut": "E-posta imzası (DKIM)",
+      "once": "evet"
+    },
+    {
+      "olcut": "Sahte e-postaya karşı kural (DMARC)",
+      "once": "hayır"
+    }
+  ],
+  "gizli_tutulan_satir": 10
+}
