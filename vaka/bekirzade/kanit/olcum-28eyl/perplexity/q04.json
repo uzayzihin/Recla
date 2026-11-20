@@ -1,0 +1,23 @@
+{
+ "saat": "2026-09-27T21:56:57Z",
+ "url": "https://www.perplexity.ai/search/55f79d62-8265-407e-b02c-5296b1aad2f6",
+ "metin": "Başkule Plaza’da yemek bulunabilir, özellikle Bağcılar/İnönü Caddesi adresinde bulunan restorantlar ve menü sayfaları mevcut. Öne çıkanlar: Başkule Plaza, İnönü Cd. No: 122 D:-75, Bağcılar/İstanbul; çalışma saatleri [10 sn'de akış bitmemişti; metin yarım]",
+ "kaynaklar": [
+  "https://bekirzade.com/menu/",
+  "https://haritane.com/baskule-plaza-detay5343153/",
+  "https://zaferplaza.com.tr/lezzet",
+  "https://basil.com.tr/",
+  "https://www.bursakebapevi.com/restoranlar/",
+  "https://plaza-otel.eatbu.com/?lang=tr",
+  "https://bosphoruscuisine.com/",
+  "https://basiskelegezi.com/yeic/",
+  "https://mezklaistanbul.com/",
+  "https://www.buyukkulup.org.tr/facilities?uid=1E1ASOOU4WSH"
+ ],
+ "not": "bekirzade.com/menu 1. kaynak; cevap Bekirzade adresini (İnönü Cd. No:122 D:-75) veriyor, ad yakalanmadı (akış yarım)",
+ "sorgu": "başkule plaza yemek",
+ "motor": "perplexity",
+ "q": "q04",
+ "bekirzade_metinde": false,
+ "bekirzade_kaynakta": true
+}
