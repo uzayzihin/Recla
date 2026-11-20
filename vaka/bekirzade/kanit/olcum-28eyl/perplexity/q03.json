@@ -1,0 +1,27 @@
+{
+ "saat": "2026-09-27T21:56:41Z",
+ "url": "https://www.perplexity.ai/search/4f00b14e-5580-4aa3-a601-7e7e7df5ffa0",
+ "metin": "[Places] Şefin Yeri Döner Restoran 5.0 · İkamet Döner 4.5 (3,188) · Çakır Döner 5.0 · DÖNERCİ METİN USTA 4.8 · Göztepe, Bağcılar’da döner için: Çakır Döner (Maslak Cd. 95C, 5,0) · Dönerci Metin Usta (İSTOÇ, 4,8) · Hey Döner Göztepe (Varlık City 4) · Maydonoz Döner Göztepe · Mogaf Hatay Döner Göztepe · Yakın ve yüksek puanlı seçenek: Çakır Döner ... İkamet Döner de Mahmutbey’de 4,5/5 puan ve 3.000’den fazla yorumla öne çıkıyor.",
+ "kaynaklar": [
+  "https://www.migros.com.tr/yemek/mogaf-hatay-doner-bagcilar-goztepe-mah-st-1b0a5",
+  "https://www.migros.com.tr/yemek/maydonoz-doner-bagcilar-goztepe-mah-st-20a80",
+  "https://www.menu-tr.com/de/istanbul/bagcilar/donerci/hey-doner-goztepe",
+  "https://www.menu-tr.com/ar/istanbul/bagcilar/donerci/maydonoz-doner-mahmutbey",
+  "https://www.tripadvisor.com.tr/Restaurant_Review-g293974-d2674655-Reviews-Bagdat_Iskender_Kebapcisi-Istanbul.html",
+  "https://menuburada.com/restoranlar/istanbul-bagcilar-goztepe-donercileri",
+  "https://www.heydoner.com/subelerimiz/",
+  "https://mekanlar.com/istanbul-bagcilar/donerci",
+  "https://bekirzade.com/menu/",
+  "https://yemek.com/bagcilar-gungoren-zeytinburnu-mekanlari/",
+  "http://www.sefinyeridonerrestoran.com/",
+  "http://www.ikametdoner.com/",
+  "https://www.cakirdoner.com.tr/",
+  "https://donerci-metin-usta.wenqr.com/Menu"
+ ],
+ "not": "bekirzade.com/menu Links sekmesinde (10 kaynaktan biri) ama cevap metninde ve Places listesinde Bekirzade YOK",
+ "sorgu": "göztepe bağcılar döner restoran",
+ "motor": "perplexity",
+ "q": "q03",
+ "bekirzade_metinde": false,
+ "bekirzade_kaynakta": true
+}

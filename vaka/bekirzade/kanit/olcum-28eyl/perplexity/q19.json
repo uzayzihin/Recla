@@ -1,0 +1,23 @@
+{
+ "saat": "2026-09-27T22:05:41",
+ "url": "https://www.perplexity.ai/search/6d9e6e9a-096c-4492-81ea-799ebc768e33",
+ "metin": "I cannot browse the web in this turn. If you want the latest Mahmutbey daily menu from a specific restaurant, please specify which place or",
+ "kaynaklar": [
+  "https://seraf.com.tr/seraf-mahmutbey/menu/",
+  "https://kykyurtmenu.com/",
+  "https://arslancatering.com.tr/blog/uc-cesit-tabldot-yemek-listesi",
+  "https://dhgm.meb.gov.tr/edestek/Yemekhane/yemek_liste.aspx",
+  "https://dominos.com.tr/sube/istanbul/istanbul-mahmutbey/40563",
+  "https://cafezone.com.tr/gunun-menusu/",
+  "https://deryayemek.com.tr/teklif-al/",
+  "https://menuburada.com/pogacaci-mahmutbey-istanbul/",
+  "https://deryayemek.com.tr/",
+  "https://adilesultanevyemekleri.com/sube/mahmutbey-bagcilar/"
+ ],
+ "not": "motor bozuk cevap (tek çekim); kaynaklar sayıldı",
+ "sorgu": "mahmutbey günün menüsü tabldot",
+ "motor": "perplexity",
+ "q": "q19",
+ "bekirzade_metinde": false,
+ "bekirzade_kaynakta": false
+}

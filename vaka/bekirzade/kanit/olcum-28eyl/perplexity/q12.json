@@ -1,0 +1,23 @@
+{
+ "saat": "2026-09-27T22:01:27",
+ "url": "https://www.perplexity.ai/search/0f4ae40d-7d9e-422b-b270-e4c4e43f7ddc",
+ "metin": "Cevizlibağ döner hakkında bilgi verirken en güvenilir sonuçlar Cevizlibağ Metrobüs Durağı ve semtiyle ilgili bilgilerde; Bekirzade Dönerci ve benzeri yerler Cevizlibağ’da bulunan dönercilerdir. wikipedia +2",
+ "kaynaklar": [
+  "https://tr.wikipedia.org/wiki/Cevizliba%C4%9F_Metrob%C3%BCs_%C4%B0stasyonu",
+  "https://hurriyet.com.tr/yazarlar/vedat-milor/dort-farkli-doner-41237296",
+  "https://mekanlar.com/mekan/donerci-bekirzade-cevizlibag-maltepe",
+  "https://tr.wikipedia.org/wiki/Cevizliba%C4%9F,_Zeytinburnu",
+  "https://moovitapp.com/index/tr/toplu_ta%C5%9F%C4%B1ma-Cevizliba%C4%9F_Metrob%C3%BCs_Dura%C4%9F%C4%B1-Istanbul-site_18812610-1563",
+  "https://bekirzade.xmekan.com/hikayemiz/",
+  "https://tripadvisor.com.tr/Restaurant_Review-g2698268-d6726639-Reviews-Cevizlibag_Tesisleri-Beypazari.html",
+  "https://mekanlar.com/mekan/cevizlibag-otel",
+  "https://haritane.com/cevizlibag-pastaneleri-detay630697/",
+  "https://adilesultanevyemekleri.com/sube/cevizlibag/"
+ ],
+ "not": "metin 2. okuma (aynı konu sayfası, yeni sorgu değil)",
+ "sorgu": "cevizlibağ döner",
+ "motor": "perplexity",
+ "q": "q12",
+ "bekirzade_metinde": true,
+ "bekirzade_kaynakta": true
+}

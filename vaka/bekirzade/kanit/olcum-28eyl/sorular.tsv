@@ -1,0 +1,32 @@
+q01	bağcılar en iyi dönerci	yerel-restoran	TR
+q02	mahmutbey döner nerede yenir	yerel-restoran	TR
+q03	göztepe bağcılar döner restoran	yerel-restoran	TR
+q04	başkule plaza yemek	yerel-restoran	TR
+q05	bağcılar iskender nerede yenir	yerel-restoran	TR
+q06	istanbul avrupa yakası en iyi döner	sehir-restoran	TR
+q07	istanbulda en iyi dönerci hangisi	sehir-restoran	TR
+q08	bağcılar burger	yerel-restoran	TR
+q09	dönerden burger yapan restoran	konsept	TR
+q10	mahmutbey öğle yemeği nerede yenir	yerel-restoran	TR
+q11	bağcılar kuzu paça çorbası	yerel-restoran	TR
+q12	cevizlibağ döner	yerel-express	TR
+q13	gaziosmanpaşa beşyüzevler döner	yerel-express	TR
+q14	bağcılar döner paket servis	yerel-restoran	TR
+q15	mahmutbey toplu yemek firması	b2b-yemekhane	TR
+q16	bağcılar catering firmaları	b2b-yemekhane	TR
+q17	istanbul toplu yemek firmaları	b2b-yemekhane	TR
+q18	fabrikalara tabldot yemek firması bağcılar	b2b-yemekhane	TR
+q19	mahmutbey günün menüsü tabldot	b2b-yemekhane	TR
+q20	hazır döner toptan istanbul	b2b-hazir-doner	TR
+q21	restoranlara hazır döner tedarikçisi	b2b-hazir-doner	TR
+q22	hazır döner üreten firmalar	b2b-hazir-doner	TR
+q23	döner franchise veren firmalar	franchise	TR
+q24	döner bayilik şartları	franchise	TR
+q25	en karlı döner franchise markaları	franchise	TR
+q26	burger franchise istanbul	franchise	TR
+q27	dönerci bekirzade	marka	TR
+q28	bekirzade franchise	marka	TR
+q29	yılın en iyi dönercisi ödülü	odul	TR
+q30	best doner kebab in bagcilar istanbul	yerel-restoran	EN
+q31	doner kebab franchise turkey	franchise	EN
+q32	corporate catering company istanbul	b2b-yemekhane	EN
