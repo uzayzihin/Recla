@@ -26,10 +26,16 @@
 //   supabase functions deploy orkestra-uzak --no-verify-jwt
 // Tarayıcı jetonunu bu işlev auth.getUser ile kendisi doğrular.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { type Bag, type Depo, isle, type KomutSatiri } from "./kapi.ts";
+// #606 tur 2 (ORTA-3): bağımlılık esm.sh'ten değil npm kayıt defterinden, istemciyle (assets/vendor) aynı sürüm; sürüm
+// deno.json import haritasında sabit, bütünlük deno.lock'ta (KURULUM.md §2b).
+import { createClient } from "@supabase/supabase-js";
+import { anahtarCakismasi, type Bag, type Depo, isle, type KomutSatiri } from "./kapi.ts";
 
 const env = (ad: string) => Deno.env.get(ad);
+// HAFİF-3: kiracılar arası yinelenen ajan/imza anahtarı (ya da ajan = imza) → açılışta açık hata; işlev ayağa kalkmaz
+// (kapalı başarısız). Hata metni yalnız değişken adlarını taşır, değeri değil.
+const cakisma = anahtarCakismasi(env);
+if (cakisma) throw new Error("orkestra-uzak açılmadı: " + cakisma);
 const admin = createClient(env("SUPABASE_URL") ?? "", env("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
   auth: { persistSession: false, autoRefreshToken: false },
 });

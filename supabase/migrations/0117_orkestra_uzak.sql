@@ -15,7 +15,7 @@
 --
 -- Uygulama: begin; \i 0117_orkestra_uzak.sql; commit;   (idempotent; iki kez koşmak zararsız)
 -- Geri alma: drop table if exists orkestra_komut, orkestra_durum, orkestra_yetkisiz_sayac cascade;
---            drop function if exists orkestra_komut_ekle, orkestra_yetkisiz_kaydet;  (orkestra_denetim append-only; bırakılır)
+--            drop function if exists orkestra_komut_ekle, orkestra_yetkisiz_kaydet, orkestra_yetkisiz_sayac_temizle;  (orkestra_denetim append-only; bırakılır)
 -- ============================================================================
 
 -- ── 1 · Son anlık görüntü: kiracı başına tek satır ──────────────────────────
@@ -74,15 +74,37 @@ create trigger orkestra_denetim_append_only_trg before update or delete on orkes
   for each row execute function orkestra_denetim_append_only();
 revoke all on function orkestra_denetim_append_only() from public, anon, authenticated;
 
--- ── 3b · Yetkisiz istek sayacı: kaynak (IP HMAC özeti) × dakika; '*' = toplam ──
+-- ── 3b · Yetkisiz istek sayacı: kaynak (IP HMAC özeti) × dakika kovası ─────────
 -- Yetkisiz denetim satırı yalnız kaynak başı ve toplam dakikalık tavanın altındaysa yazılır; fazlası yalnız burada sayılır.
+-- Tur 2 (HAFİF-1/2): satırlar dakika kovasına bağlı ve süreli (orkestra_yetkisiz_sayac_temizle; 1 saatten eski satır
+-- gerekmez). Toplam sayaç tek '*' satırı değil, 16 dilim ('*0'…'*f', kaynağın ilk hex hanesi): IP döndüren saldırıda
+-- bütün istekler aynı satırın kilidinde sıraya girmez. Toplam tavan dilim başı tavan × 16 ≤ p_genel_tavan olacak biçimde
+-- bölünür (taşma yok, kilit yok).
 create table if not exists orkestra_yetkisiz_sayac (
   kaynak  text not null,
   dakika  timestamptz not null,
   sayi    integer not null default 0,
   primary key (kaynak, dakika),
-  constraint orkestra_yetkisiz_sayac_kaynak_chk check (kaynak = '*' or kaynak ~ '^[0-9a-f]{64}$')
+  constraint orkestra_yetkisiz_sayac_kaynak_chk check (kaynak ~ '^\*[0-9a-f]$' or kaynak ~ '^[0-9a-f]{64}$'),
+  constraint orkestra_yetkisiz_sayac_dakika_chk check (dakika = date_trunc('minute', dakika))
 );
+create index if not exists orkestra_yetkisiz_sayac_dakika_idx on orkestra_yetkisiz_sayac (dakika);
+
+-- Eski kovaları siler; silinen satır sayısını döner. Açılışta değil, her yeni dakikanın ilk yetkisiz isteğinde (dilim
+-- satırı ilk kez yazıldığında) kendiliğinden çağrılır; pg_cron varsa ayrıca saatlik koşturulabilir (KURULUM.md §3).
+create or replace function orkestra_yetkisiz_sayac_temizle(p_simdi timestamptz default now(), p_saklama interval default interval '1 hour')
+returns integer
+language plpgsql
+security invoker
+set search_path = public, pg_catalog
+as $$
+declare
+  v_silinen integer;
+begin
+  delete from orkestra_yetkisiz_sayac where dakika < date_trunc('minute', p_simdi) - p_saklama;
+  get diagnostics v_silinen = row_count;
+  return v_silinen;
+end $$;
 
 create or replace function orkestra_yetkisiz_kaydet(p_kaynak text, p_simdi timestamptz, p_tavan integer, p_genel_tavan integer,
                                                     p_eylem text, p_sonuc text, p_ayrinti jsonb)
@@ -93,14 +115,26 @@ set search_path = public, pg_catalog
 as $$
 declare
   v_dakika timestamptz := date_trunc('minute', p_simdi);
+  v_dilim  text := '*' || substr(p_kaynak, 1, 1);
+  v_dilim_tavan integer := greatest(1, p_genel_tavan / 16);
   v_kaynak integer;
   v_genel  integer;
 begin
+  if p_kaynak !~ '^[0-9a-f]{64}$' then
+    raise exception 'orkestra_yetkisiz_kaydet: kaynak biçimi' using errcode = 'invalid_parameter_value';
+  end if;
   insert into orkestra_yetkisiz_sayac as s (kaynak, dakika, sayi) values (p_kaynak, v_dakika, 1)
     on conflict (kaynak, dakika) do update set sayi = s.sayi + 1 returning s.sayi into v_kaynak;
-  insert into orkestra_yetkisiz_sayac as s (kaynak, dakika, sayi) values ('*', v_dakika, 1)
+  -- kaynak tavanını aşan istek dilim satırına hiç dokunmaz: tek kaynaktan sel toplam sayacı kilitlemez ve doldurmaz
+  if v_kaynak > p_tavan then
+    return false;
+  end if;
+  insert into orkestra_yetkisiz_sayac as s (kaynak, dakika, sayi) values (v_dilim, v_dakika, 1)
     on conflict (kaynak, dakika) do update set sayi = s.sayi + 1 returning s.sayi into v_genel;
-  if v_kaynak > p_tavan or v_genel > p_genel_tavan then
+  if v_genel = 1 then
+    perform orkestra_yetkisiz_sayac_temizle(p_simdi);
+  end if;
+  if v_genel > v_dilim_tavan then
     return false;
   end if;
   insert into orkestra_denetim (owner_id, kim, eylem, sonuc, ayrinti)
@@ -141,6 +175,8 @@ end $$;
 
 revoke all on function orkestra_yetkisiz_kaydet(text, timestamptz, integer, integer, text, text, jsonb) from public, anon, authenticated;
 revoke all on function orkestra_komut_ekle(uuid, text, jsonb, text, timestamptz, timestamptz, integer) from public, anon, authenticated;
+revoke all on function orkestra_yetkisiz_sayac_temizle(timestamptz, interval) from public, anon, authenticated;
+grant execute on function orkestra_yetkisiz_sayac_temizle(timestamptz, interval) to service_role;
 grant execute on function orkestra_yetkisiz_kaydet(text, timestamptz, integer, integer, text, text, jsonb) to service_role;
 grant execute on function orkestra_komut_ekle(uuid, text, jsonb, text, timestamptz, timestamptz, integer) to service_role;
 
@@ -154,7 +190,8 @@ alter table orkestra_komut   force row level security;
 alter table orkestra_denetim force row level security;
 alter table orkestra_yetkisiz_sayac force row level security;
 revoke all on orkestra_durum, orkestra_komut, orkestra_denetim, orkestra_yetkisiz_sayac from public, anon, authenticated;
-grant select, insert, update on orkestra_durum, orkestra_komut, orkestra_yetkisiz_sayac to service_role;
+grant select, insert, update on orkestra_durum, orkestra_komut to service_role;
+grant select, insert, update, delete on orkestra_yetkisiz_sayac to service_role;
 grant select, insert on orkestra_denetim to service_role;
 
 -- ── Doğrulama: tarayıcı rolleri için ilke ya da yetki kalmışsa göç düşer ─────
@@ -176,7 +213,8 @@ begin
       end if;
     end loop;
     if has_function_privilege(r, 'orkestra_komut_ekle(uuid, text, jsonb, text, timestamptz, timestamptz, integer)', 'execute')
-       or has_function_privilege(r, 'orkestra_yetkisiz_kaydet(text, timestamptz, integer, integer, text, text, jsonb)', 'execute') then
+       or has_function_privilege(r, 'orkestra_yetkisiz_kaydet(text, timestamptz, integer, integer, text, text, jsonb)', 'execute')
+       or has_function_privilege(r, 'orkestra_yetkisiz_sayac_temizle(timestamptz, interval)', 'execute') then
       raise exception '0117: % rolü orkestra işlevlerini çağırabiliyor', r;
     end if;
   end loop;

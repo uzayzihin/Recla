@@ -17,6 +17,7 @@
   var TAZE_YAZI = {
     oturum_eski: 'Oturum 3 saati geçti. Devam etmek için Google ile yeniden doğrula.',
     taze_giris: 'Bu işlem için son 10 dakika içinde yeniden Google doğrulaması gerekir.',
+    taze_okuma: 'Sohbeti okumak için son 30 dakika içinde yeniden Google doğrulaması gerekir.',
     onden: 'İstem, yeni orkestra ve devam için son 10 dakika içinde Google doğrulaması gerekir.'
   };
   function tazeIste(neden) {
@@ -65,7 +66,7 @@
         })();
       });
     }, function (h) {
-      throw new Error(h && h.taze ? TAZE_YAZI.taze_giris : h && h.durum === 429 ? 'Dakikada en çok 30 komut.' : ((h && h.j && h.j.hata) || 'Komut gönderilemedi.'));
+      throw new Error(h && h.taze ? (TAZE_YAZI[h.j && h.j.neden] || TAZE_YAZI.taze_giris) : h && h.durum === 429 ? 'Dakikada en çok 30 komut.' : ((h && h.j && h.j.hata) || 'Komut gönderilemedi.'));
     });
   }
 
@@ -211,7 +212,8 @@
   });
   setInterval(function () { if (D && kok.getAttribute('data-yetki') === 'var') tazelikCiz(); }, 5000);
 
-  /* Açılış: oturum yoksa /app girişine (Google); dönüşte buraya gelinir. Oturum varsa yetkiyi sunucu verir. */
+  /* Açılış: bu sayfanın kendi oturumu (app-recla-oturum.js; /app oturumu okunmaz) yoksa «Google ile gir»; dönüş doğrudan
+     buraya. Oturum varsa yetkiyi sunucu verir. */
   O.tazele().then(function (o) {
     if (!o) { kok.setAttribute('data-yetki', 'giris'); return; }
     dongu();

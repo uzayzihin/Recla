@@ -10,8 +10,8 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { type Bag, DAKIKA_TAVANI, type Depo, govdeDogrula, imzaMetni, isle, IZINLI_UCLAR, izinliUc, kaynakIp, kanonik, type KomutSatiri,
-  YETKISIZ_GENEL_DAKIKA, YETKISIZ_KAYNAK_DAKIKA } from "./kapi.ts";
+import { anahtarCakismasi, type Bag, DAKIKA_TAVANI, type Depo, govdeDogrula, imzaMetni, isle, IZINLI_UCLAR, izinliUc, kaynakIp, kanonik,
+  type KomutSatiri, OKUMA_TAZE_SN, YETKISIZ_GENEL_DAKIKA, YETKISIZ_KAYNAK_DAKIKA } from "./kapi.ts";
 
 // Sınamada kullanılan sahte değerler; canlı sırlarla ilgisi yok.
 const OWNER = "11111111-2222-4333-8444-555555555555";
@@ -82,11 +82,15 @@ function bellekDepo() {
       k.durum = durum_; k.sonuc = sonuc; return true;
     },
     async denetim(s) { denetim.push(s); },
+    // SQL orkestra_yetkisiz_kaydet gibi: toplam sayaç 16 dilimde ('*' + kaynağın ilk hex hanesi), dilim tavanı genel/16.
     async yetkisizKaydet(s) {
-      const dk = s.simdiIso.slice(0, 16);
-      const a = (sayac.get(s.kaynak + "|" + dk) ?? 0) + 1, g = (sayac.get("*|" + dk) ?? 0) + 1;
-      sayac.set(s.kaynak + "|" + dk, a); sayac.set("*|" + dk, g);
-      if (a > s.tavan || g > s.genelTavan) return false;
+      const dk = s.simdiIso.slice(0, 16), dilim = "*" + s.kaynak[0];
+      const a = (sayac.get(s.kaynak + "|" + dk) ?? 0) + 1;
+      sayac.set(s.kaynak + "|" + dk, a);
+      if (a > s.tavan) return false;                      // kaynak tavanı aşan dilime dokunmaz
+      const g = (sayac.get(dilim + "|" + dk) ?? 0) + 1;
+      sayac.set(dilim + "|" + dk, g);
+      if (g > Math.max(1, Math.floor(s.genelTavan / 16))) return false;
       denetim.push({ owner_id: null, kim: "yetkisiz", eylem: s.eylem, sonuc: s.sonuc, ayrinti: { ...s.ayrinti, kaynak: s.kaynak } });
       return true;
     },
@@ -293,7 +297,9 @@ test("yetkisiz: IP döndürse de toplam tavan (dakikada YETKISIZ_GENEL_DAKIKA) a
   for (let i = 0; i < YETKISIZ_GENEL_DAKIKA + 40; i++) {
     await red403(await isle(istek("/durum", { jeton: null, ip: "198.51." + (i >> 8) + "." + (i & 255) }), bag));
   }
-  assert.equal(depo.denetimSatir.filter((s) => s.kim === "yetkisiz").length, YETKISIZ_GENEL_DAKIKA);
+  const n = depo.denetimSatir.filter((s) => s.kim === "yetkisiz").length;
+  assert.ok(n <= YETKISIZ_GENEL_DAKIKA && n >= YETKISIZ_GENEL_DAKIKA * 0.8, "toplam " + n);
+  assert.ok([...depo.sayac.keys()].filter((k) => k.startsWith("*")).length > 8, "toplam sayaç tek satıra yığılmaz (dilimli)");
 });
 
 test("kaynakIp: IPv4, IPv6 /64, bozuk", () => {
@@ -477,7 +483,8 @@ test("başka kiracının ajanı bu kiracının komutunu almaz", async () => {
     ...ENV, ORKESTRA_AJAN_ANAHTARI_ORTAK: "ortak-ajan-anahtari-0123456789abcdef0123",
     ORKESTRA_KIRACILAR: JSON.stringify([...JSON.parse(KIRACILAR),
       { kiraci: "ortak", owner_id: O2, eposta: "a@ortak.com", hd: "ortak.com", sub: "200000000000000000002", kullanici_id: "c05b00d4-0000-4000-8000-000000000000",
-        ajan_anahtar_env: "ORKESTRA_AJAN_ANAHTARI_ORTAK" }]),
+        ajan_anahtar_env: "ORKESTRA_AJAN_ANAHTARI_ORTAK", imza_anahtar_env: "ORKESTRA_IMZA_ANAHTARI_ORTAK" }]),
+    ORKESTRA_IMZA_ANAHTARI_ORTAK: "ortak-imza-anahtari-0123456789abcdef01234",   // tur 2: kiracılar imza anahtarı paylaşamaz
   };
   const { bag } = kur(kullanici(), env);
   assert.equal((await isle(istek("/komut", { govde: komut() }), bag)).status, 202);
@@ -520,9 +527,8 @@ test("/app/recla sayfası: satır içi betik ve olay özniteliği yok, betikler 
   assert.ok(vendor, "vendor betiği SRI ile yüklenmeli");
   const b = readFileSync(kok(vendor![1].slice(1)));
   assert.equal("sha384-" + createHash("sha384").update(b).digest("base64"), vendor![2]);
-  assert.match(h, /<script src="\/assets\/app-oturum\.js" data-sb="yerel"><\/script>/);
   const sira = betikler.map(([, oz]) => /\bsrc="([^"]+)"/.exec(oz)![1]);
-  assert.deepEqual(sira, ["/assets/vendor/supabase-js-2.117.1.min.js", "/assets/app-oturum.js", "/assets/app-recla.js"]);
+  assert.deepEqual(sira, ["/assets/vendor/supabase-js-2.117.1.min.js", "/assets/app-recla-oturum.js", "/assets/app-recla.js"]);
 });
 
 test("vendor supabase-js: başlıktaki sha256 gövdeyle aynı, eval/new Function/dinamik import yok", () => {
@@ -538,14 +544,97 @@ test("vendor supabase-js: başlıktaki sha256 gövdeyle aynı, eval/new Function
   assert.ok(!/\beval\(|new Function|\bimport\(/.test(govde));
 });
 
-test("app-oturum.js: yerel supabase-js yalnız data-sb=yerel ile; öteki /app sayfaları esm.sh yolunda kalır", () => {
-  const o = readFileSync(kok("assets/app-oturum.js"), "utf8");
-  assert.match(o, /getAttribute\('data-sb'\) === 'yerel'/);
-  assert.match(o, /SB_MODUL = 'https:\/\/esm\.sh\/@supabase\/supabase-js@2\.117\.1'/);
-  assert.match(o, /tazeGiris: tazeGiris/);
-  const a = readFileSync(kok("app/index.html"), "utf8");
-  assert.ok(!a.includes("data-sb=") && !a.includes("vendor/supabase-js"), "/app kabuğu değişmemeli");
+// ── Tur 2 (yeniden denetim SARI) ─────────────────────────────────────────────
+
+test("ORTA-1: /app/recla ayrı oturum: /app'in localStorage anahtarını okumaz, kendi storageKey'i + sessionStorage", () => {
+  const h = readFileSync(kok("app/recla/index.html"), "utf8");
+  assert.ok(!/app-oturum\.js/.test(h), "/app/recla ortak /app oturum betiğini yüklememeli");
+  const o = readFileSync(kok("assets/app-recla-oturum.js"), "utf8");
+  const kod = o.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.ok(!/localStorage/.test(kod), "localStorage'a hiç dokunmamalı");
+  assert.ok(!/sb-ksbxeauuxzcwsccfjgpc-auth-token|recla\.kabuk_don|\/app#giris/.test(kod), "/app oturumu ve dönüş işareti yok");
+  assert.match(kod, /storageKey: ANAHTAR/);
+  assert.match(kod, /var ANAHTAR = 'recla\.orkestra\.oturum\.v1'/);
+  assert.match(kod, /window\.sessionStorage/);
+  assert.match(kod, /storage: depo/);
+  assert.match(kod, /flowType: 'pkce'/);
+  assert.match(kod, /redirectTo: location\.origin \+ YOL/);
+  assert.match(kod, /var YOL = '\/app\/recla'/);
+  assert.match(kod, /prompt: 'select_account', max_age: '0'/);
+  assert.match(kod, /signOut\(\{ scope: 'local' \}\)/);
+  assert.ok(!/import\(|esm\.sh/.test(kod));
+  const a = readFileSync(kok("assets/app-oturum.js"), "utf8");
+  assert.ok(!/data-sb|tazeGiris|vendor/.test(a), "app-oturum.js #606 öncesi hâline döndü (öteki /app sayfaları değişmez)");
   const r = readFileSync(kok("assets/app-recla.js"), "utf8");
-  assert.match(r, /yeniden_dogrula === true/);
   assert.match(r, /O\.tazeGiris\(\)/);
+  assert.match(r, /taze_okuma:/);
+});
+
+test("ORTA-1: sohbet/baglilar 30 dk taze giriş ister; durum 3 sa; durdur/igne istemez", async () => {
+  const { bag, depo } = kur();
+  const otuzBir = girisJetonu(OKUMA_TAZE_SN + 60);
+  for (const k of [komut("sohbet", { id: "defter:1" }), komut("baglilar", { id: "defter:1" })]) {
+    const r = await isle(istek("/komut", { jeton: otuzBir, govde: k }), bag);
+    assert.equal(r.status, 401, k.uc);
+    assert.deepEqual(await r.json(), { yeniden_dogrula: true, neden: "taze_okuma", taze_sn: OKUMA_TAZE_SN });
+    assert.equal((await isle(istek("/komut", { jeton: girisJetonu(OKUMA_TAZE_SN - 60), govde: { ...k, nonce: yeniNonce() } }), bag)).status, 202, k.uc);
+  }
+  assert.equal(depo.komutlar.length, 2);
+  assert.equal((await isle(istek("/durum", { jeton: girisJetonu(2 * 3600) }), bag)).status, 200);
+  for (const k of [komut("durdur", { kademe: "hepsi" }), komut("igne", { id: "defter:1", igneli: false })]) {
+    assert.equal((await isle(istek("/komut", { jeton: girisJetonu(2 * 3600), govde: k }), bag)).status, 202, k.uc);
+  }
+  const d = await (await isle(istek("/durum"), bag)).json();
+  assert.deepEqual(d.okuma_taze_uclar, ["sohbet", "baglilar"]);
+  assert.equal(d.okuma_taze_sn, OKUMA_TAZE_SN);
+});
+
+test("HAFİF-3: kiracılar arası yinelenen ajan/imza anahtarı → açılış hatası ve ajan 403 (kapalı başarısız)", async () => {
+  const OWNER2 = "22222222-2222-4333-8444-555555555555", UID2 = "b05b00d4-0000-4000-8000-000000000000";
+  const k2 = (ek: Record<string, string>) => ({ kiraci: "ortak", owner_id: OWNER2, eposta: "a@ortak.example", hd: "ortak.example",
+    sub: "100000000000000000002", kullanici_id: UID2, ...ek });
+  const AJAN2 = "ikinci-ajan-anahtari-0123456789abcdef0123", IMZA2 = "ikinci-imza-anahtari-0123456789abcdef0123";
+  const durumlar: [string, Record<string, string>, boolean][] = [
+    ["ayrı anahtarlar", { ORKESTRA_AJAN_ANAHTARI_2: AJAN2, ORKESTRA_IMZA_ANAHTARI_2: IMZA2 }, false],
+    ["aynı ajan değeri", { ORKESTRA_AJAN_ANAHTARI_2: AJAN, ORKESTRA_IMZA_ANAHTARI_2: IMZA2 }, true],
+    ["aynı imza değeri", { ORKESTRA_AJAN_ANAHTARI_2: AJAN2, ORKESTRA_IMZA_ANAHTARI_2: IMZA }, true],
+    ["ajan = öteki kiracının imzası", { ORKESTRA_AJAN_ANAHTARI_2: IMZA, ORKESTRA_IMZA_ANAHTARI_2: IMZA2 }, true],
+  ];
+  for (const [ad, ek, cakisir] of durumlar) {
+    const env = { ...ENV, ...ek, ORKESTRA_KIRACILAR: JSON.stringify([JSON.parse(KIRACILAR)[0],
+      k2({ ajan_anahtar_env: "ORKESTRA_AJAN_ANAHTARI_2", imza_anahtar_env: "ORKESTRA_IMZA_ANAHTARI_2" })]) };
+    const h = anahtarCakismasi((a) => env[a]);
+    assert.equal(!!h, cakisir, ad);
+    if (h) for (const v of [AJAN, IMZA, AJAN2, IMZA2]) assert.ok(!h.includes(v), "hata metni değer taşımamalı");
+    const { bag } = kur(kullanici(), env);
+    const r = await isle(ajanIstek("/ajan/komutlar", {}, AJAN), bag);
+    assert.equal(r.status, cakisir ? 403 : 200, ad);
+  }
+  // aynı değişken adını iki kiracı paylaşırsa (varsayılan ad) da çakışma
+  const env = { ...ENV, ORKESTRA_KIRACILAR: JSON.stringify([JSON.parse(KIRACILAR)[0], k2({})]) };
+  assert.ok(anahtarCakismasi((a) => env[a]));
+  const ix = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+  assert.match(ix, /const cakisma = anahtarCakismasi\(env\);\nif \(cakisma\) throw new Error/);
+});
+
+test("ORTA-3: sunucu bağımlılığı npm (esm.sh yok), istemciyle aynı sürüm, deno.json import haritası", () => {
+  const ix = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+  const kod = ix.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
+  assert.ok(!/esm\.sh|https?:\/\/[^"]*\.(?:ts|js)"/.test(kod), "uzak URL'den import olmamalı");
+  assert.match(kod, /from "@supabase\/supabase-js";/);
+  const dj = JSON.parse(readFileSync(new URL("./deno.json", import.meta.url), "utf8"));
+  assert.equal(dj.imports["@supabase/supabase-js"], "npm:@supabase/supabase-js@2.117.1");
+  assert.deepEqual(dj.lock, { path: "./deno.lock", frozen: true });
+  assert.ok(readFileSync(kok("app/recla/index.html"), "utf8").includes("supabase-js-2.117.1.min.js"), "istemci sürümüyle aynı");
+  const kur_ = readFileSync(new URL("./KURULUM.md", import.meta.url), "utf8");
+  assert.match(kur_, /deno install --frozen=false/);
+});
+
+test("HAFİF-1/2: göç: sayaç dakika kovası, temizleme işlevi, dilimli toplam ('*' tek satır yok)", () => {
+  const g = readFileSync(kok("supabase/migrations/0117_orkestra_uzak.sql"), "utf8");
+  assert.match(g, /create or replace function orkestra_yetkisiz_sayac_temizle\(/);
+  assert.match(g, /check \(dakika = date_trunc\('minute', dakika\)\)/);
+  assert.match(g, /v_dilim  text := '\*' \|\| substr\(p_kaynak, 1, 1\)/);
+  assert.ok(!/values \('\*', v_dakika/.test(g), "tek '*' satırı kalmamalı");
+  assert.match(g, /has_function_privilege\(r, 'orkestra_yetkisiz_sayac_temizle\(timestamptz, interval\)', 'execute'\)/);
 });

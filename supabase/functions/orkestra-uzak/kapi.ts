@@ -74,6 +74,10 @@ export const SONUC_TAVANI = 256 * 1024;
 export const GOVDE_TAVANI = 32 * 1024;
 export const TAZE_GIRIS_SN = 600;                 // yazan uçlar için son Google girişinin en çok yaşı
 export const TAZE_UCLAR = new Set(["yeni", "ust", "yorum", "devam"]);
+// #606 tur 2 (ORTA-1): sohbet ve bağlılar içerik okur (istem/yanıt metni); son 30 dk taze Google girişi ister.
+// durum/bekleyen (GET /durum) oturum yaşı (varsayılan 3 sa) ile korunur.
+export const OKUMA_TAZE_SN = 1800;
+export const OKUMA_TAZE_UCLAR = new Set(["sohbet", "baglilar"]);
 export const YETKISIZ_KAYNAK_DAKIKA = 10;        // kaynak (IP özeti) başı dakikada en çok denetim satırı
 export const YETKISIZ_GENEL_DAKIKA = 300;        // bütün yetkisizler için dakikada en çok denetim satırı
 const JETON_EN_UZUN = 4096;
@@ -295,8 +299,26 @@ export function imzaAnahtari(k: Kiraci, env: EnvOku, ajanAnahtari: string): stri
   return v.length >= 32 && v !== ajanAnahtari ? v : null;
 }
 
+// HAFİF-3: iki kiracı aynı ajan ya da imza anahtarını (aynı değişken adı ya da aynı değer) paylaşamaz; bir kiracının ajan
+// anahtarı başka kiracının imza anahtarı olamaz. Çakışma → açıklama (yalnız değişken adları), yoksa null.
+export function anahtarCakismasi(env: EnvOku): string | null {
+  const gorulen = new Map<string, string>();     // değer → "kiracı/tür/ad"
+  for (const k of kiracilariOku(env)) {
+    for (const [tur, ad] of [["ajan", k.ajan_anahtar_env || "ORKESTRA_AJAN_ANAHTARI"], ["imza", k.imza_anahtar_env || "ORKESTRA_IMZA_ANAHTARI"]]) {
+      const v = env(ad) || "";
+      if (!v) continue;
+      const etiket = String(k.kiraci || k.owner_id).slice(0, 40) + "/" + tur + "/" + ad;
+      const onceki = gorulen.get(v);
+      if (onceki) return "yinelenen anahtar: " + onceki + " ile " + etiket;
+      gorulen.set(v, etiket);
+    }
+  }
+  return null;
+}
+
 export async function ajanYetki(token: string | null, bag: Bag): Promise<{ kiraci: Kiraci; anahtar: string; imza: string } | null> {
   if (!token) return null;
+  if (anahtarCakismasi(bag.env)) return null;       // açılış denetimi (index.ts) ile aynı; kapalı başarısız
   let bulunan: { kiraci: Kiraci; anahtar: string; imza: string } | null = null;
   for (const k of kiracilariOku(bag.env)) {          // erken çıkış yok: her kiracı karşılaştırılır
     const ad = k.ajan_anahtar_env || "ORKESTRA_AJAN_ANAHTARI";
@@ -468,6 +490,7 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
       kiraci: karar.kiraci.kiraci, eposta: karar.eposta, anlik: d?.anlik ?? null, guncellendi: d?.guncellendi ?? null,
       komutlar: ks.map((k) => ({ id: k.id, uc: k.uc, durum: k.durum, olusturuldu: k.olusturuldu, bitti: k.bitti ?? null })),
       uclar: [...IZINLI_UCLAR.keys()], omur_sn: KOMUT_OMRU_SN, taze_uclar: [...TAZE_UCLAR], taze_sn: TAZE_GIRIS_SN,
+      okuma_taze_uclar: [...OKUMA_TAZE_UCLAR], okuma_taze_sn: OKUMA_TAZE_SN,
       giris_yas_sn: Math.max(0, Math.round(bag.simdi() / 1000 - karar.girisSn)),
     });
   }
@@ -499,6 +522,10 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
     if (TAZE_UCLAR.has(uc) && simdi / 1000 - karar.girisSn > TAZE_GIRIS_SN) {
       await denetle(bag, owner, "tarayici", "komut_ekle", "red:taze_giris", { uc, giris_yas_sn: Math.round(simdi / 1000 - karar.girisSn) });
       return yanit(req, env, 401, { yeniden_dogrula: true, neden: "taze_giris", taze_sn: TAZE_GIRIS_SN });
+    }
+    if (OKUMA_TAZE_UCLAR.has(uc) && simdi / 1000 - karar.girisSn > OKUMA_TAZE_SN) {
+      await denetle(bag, owner, "tarayici", "komut_ekle", "red:taze_giris", { uc, giris_yas_sn: Math.round(simdi / 1000 - karar.girisSn) });
+      return yanit(req, env, 401, { yeniden_dogrula: true, neden: "taze_okuma", taze_sn: OKUMA_TAZE_SN });
     }
     if (!(await denetle(bag, owner, "tarayici", "komut_ekle", "istek", { uc, nonce }))) return yanit(req, env, 503);
     const r = await bag.depo.komutEkleSinirli({

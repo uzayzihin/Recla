@@ -29,13 +29,35 @@ Sunucu bunu ölçemez; ölçtüğü: Google kimliği (sub, hd, email_verified), 
 Anahtar üretimi (çıktı yalnız sır kasasına ve ajan.env'e gider, sohbete/kayda yazılmaz):
 `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` (iki kez, iki ayrı değer).
 
+Kiracılar arası aynı ajan ya da imza anahtarı (aynı değişken adı ya da aynı değer; bir kiracının ajan anahtarı başka
+kiracının imza anahtarı da olamaz) varsa işlev açılmaz (açık hata, kapalı başarısız; hata metninde yalnız adlar).
+
 Dağıtım: `supabase functions deploy orkestra-uzak --no-verify-jwt` (ajan anahtarı JWT değil; tarayıcı jetonunu işlev
 `auth.getUser` ile kendisi doğrular).
+
+## 2b · Bağımlılık kilidi (deno.lock · dağıtımdan ÖNCE, bir kez)
+
+`index.ts` supabase-js'i esm.sh'ten değil npm kayıt defterinden alır: `deno.json` import haritası
+`"@supabase/supabase-js": "npm:@supabase/supabase-js@2.117.1"` (istemcideki `assets/vendor` ile aynı sürüm) ve
+`"lock": { "path": "./deno.lock", "frozen": true }`. Bu depoda `deno.lock` YOK (bu Mac'te Deno kurulu değildi; uydurma
+kilit yazılmadı). Dondurulmuş kilit dosyası olmadan dağıtım bilerek düşer. Deno 2 kurulu bir makinede:
+
+```
+cd supabase/functions/orkestra-uzak
+deno install --frozen=false --entrypoint index.ts     # deno.lock'u üretir (npm integrity özetleriyle)
+grep -n '"npm:@supabase/supabase-js@2.117.1"' deno.lock   # sürüm doğru mu
+deno check index.ts
+```
+
+Üretilen `deno.lock` gözden geçirilip depoya işlenir; sonra dağıtım. Sürüm yükseltmede deno.json, vendor dosyası ve
+kilit birlikte değişir.
 
 ## 3 · Göç
 
 `supabase/migrations/0117_orkestra_uzak.sql` (TASLAK): tablolar + `orkestra_komut_ekle` (atomik hız sınırı) +
-`orkestra_yetkisiz_sayac` / `orkestra_yetkisiz_kaydet` (yetkisiz satır tavanı). Uygulama tek işlemde:
+`orkestra_yetkisiz_sayac` / `orkestra_yetkisiz_kaydet` (yetkisiz satır tavanı; dakika kovası, toplam 16 dilim) +
+`orkestra_yetkisiz_sayac_temizle` (1 saatten eski kovalar; her dakikanın ilk yetkisiz isteğinde kendiliğinden koşar.
+pg_cron varsa isteğe bağlı: `select cron.schedule('orkestra-sayac', '17 * * * *', 'select orkestra_yetkisiz_sayac_temizle()');`). Uygulama tek işlemde:
 `begin; \i 0117_orkestra_uzak.sql; commit;` · Son blok `has_table_privilege` ile anon/authenticated yetkisi kalmışsa düşer.
 
 ## 4 · Mac ajanı anahtarı
@@ -54,6 +76,13 @@ Sürekli koşu: `app.recla.orkestra-uzak-ajan.plist.ornek` → `~/Library/Launch
 
 ## 5 · Tarayıcı tarafı
 
+- `/app/recla` öteki `/app` sayfalarının oturumunu KULLANMAZ (onlarda `'unsafe-inline'` + esm.sh var): kendi Supabase
+  istemcisi (`assets/app-recla-oturum.js`), kendi `storageKey`'i (`recla.orkestra.oturum.v1`), `sessionStorage` (sekme
+  kapanınca biter) ve kendi Google girişi (PKCE). **Supabase → Authentication → URL Configuration → Redirect URLs**'e
+  `https://recla.app/app/recla` eklenmeli; yoksa girişten sonra /app'e düşülür ve panel açılmaz (kapalı başarısız).
+  Google'a `prompt=select_account` ve `max_age=0` gider (tanınmazsa zararsız); asıl güvence sunucunun amr zamanı.
+- Taze giriş eşikleri (sunucu): bütün uçlar oturum yaşı ≤ 3 sa; `sohbet`/`baglilar` ≤ 30 dk; `yeni`/`ust`/`yorum`/
+  `devam` ≤ 10 dk.
 - `/app/recla` supabase-js'i yalnız depodan yükler: `assets/vendor/supabase-js-2.117.1.min.js` (kaynak ve sha256
   dosya başında; npm imzası doğrulandı), SRI'lı. CSP `script-src 'self'`; satır içi betik yok (`assets/app-recla.js`).
 - Sürüm yükseltme: npm tarball'ını indir, `dist.integrity` ve registry imzasını doğrula, `dist/umd/supabase.js`'i

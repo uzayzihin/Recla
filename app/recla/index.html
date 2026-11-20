@@ -66,9 +66,10 @@ details>summary{cursor:pointer;list-style:none}
 .bildirim.hata{background:var(--kotu);color:#fff}
 .eski{color:var(--kotu)}
 </style>
-<!-- #606 onarım 2: supabase-js depodan (üçüncü taraf CDN yok), SRI'lı; app-oturum.js data-sb="yerel" ile yalnız onu kullanır. -->
+<!-- #606 onarım 2: supabase-js depodan (üçüncü taraf CDN yok), SRI'lı. Tur 2 (ORTA-1): ortak /app oturumu (localStorage)
+     bu sayfada YOK; ayrı istemci, ayrı storageKey, sessionStorage, kendi Google girişi: app-recla-oturum.js. -->
 <script src="/assets/vendor/supabase-js-2.117.1.min.js" integrity="sha384-l44S1zA7hLyLKcMlTEde2tInDaUzkkL2NU6WKneYa3z4+l5qwq1cipW4k9YvaHqF"></script>
-<script src="/assets/app-oturum.js" data-sb="yerel"></script>
+<script src="/assets/app-recla-oturum.js"></script>
 </head>
 <body>
 <div class="kapi" role="alert"><p>Bu sayfa yalnız sahibine açıktır.</p></div>
