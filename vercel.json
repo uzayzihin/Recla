@@ -257,6 +257,15 @@
       ]
     },
     {
+      "source": "/app/recla",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ksbxeauuxzcwsccfjgpc.supabase.co https://esm.sh; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" }
+      ]
+    },
+    {
       "source": "/yatirimci",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
