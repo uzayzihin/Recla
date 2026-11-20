@@ -13,10 +13,13 @@
 //
 // Ortam (değerleri yalnız Supabase sırlarında; bu depoda değer yok):
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
-//   ORKESTRA_KIRACILAR    JSON dizi: [{ kiraci, owner_id, eposta, hd, sub, kullanici_id?, ajan_anahtar_env? }]
+//   ORKESTRA_KIRACILAR    JSON dizi: [{ kiraci, owner_id, eposta, hd, sub, kullanici_id, ajan_anahtar_env?, imza_anahtar_env? }]
+//                         kullanici_id ZORUNLU (auth.users.id); eksikse kiracı yok sayılır (kapalı başarısız)
 //   ORKESTRA_IZINLI_SUB   virgüllü Google sub listesi (kiracının sub'ı burada da olmalı)
-//   ORKESTRA_AJAN_ANAHTARI  (ya da kiracının ajan_anahtar_env adı) en az 32 karakter
-//   ORKESTRA_OTURUM_SAAT  isteğe bağlı, varsayılan 12 (Google girişinin üstünden en çok bu kadar saat)
+//   ORKESTRA_AJAN_ANAHTARI  (ya da kiracının ajan_anahtar_env adı) en az 32 karakter: ajanın Bearer anahtarı
+//   ORKESTRA_IMZA_ANAHTARI  (ya da kiracının imza_anahtar_env adı) en az 32 karakter, ajan anahtarından FARKLI:
+//                         komut HMAC imzası; yetkisiz kaynak özetinin anahtarı da budur
+//   ORKESTRA_OTURUM_SAAT  isteğe bağlı, varsayılan 3, en çok 12 (Google girişinin üstünden en çok bu kadar saat)
 //   ORKESTRA_KOKENLER     isteğe bağlı, varsayılan https://recla.app
 //
 // Ağ geçidi JWT doğrulaması kapalı olmalı (ajan anahtarı JWT değil): supabase/config.toml ya da
@@ -47,16 +50,18 @@ const depo: Depo = {
     const { error } = await admin.from("orkestra_durum").upsert({ owner_id: owner, anlik, guncellendi: simdiIso });
     if (error) at(error);
   },
-  async komutSayisi(owner, sinceIso) {
-    const { count, error } = await admin.from("orkestra_komut").select("id", { count: "exact", head: true })
-      .eq("owner_id", owner).gte("olusturuldu", sinceIso);
-    if (error) at(error);
-    return count ?? 0;
-  },
-  async komutEkle(k) {
-    const { data, error } = await admin.from("orkestra_komut").insert({ ...k, durum: "bekliyor" }).select("id").single();
-    if (error) return { ok: false, tekrar: (error as any).code === "23505" };
-    return { ok: true, id: data.id };
+  async komutEkleSinirli(k, tavan) {
+    // Tek SQL işlemi (0117 orkestra_komut_ekle): kiracı kilidi + sayım + ekleme; yarış yok.
+    const { data, error } = await admin.rpc("orkestra_komut_ekle", {
+      p_owner: k.owner_id, p_uc: k.uc, p_govde: k.govde, p_nonce: k.nonce, p_olusturuldu: k.olusturuldu,
+      p_son: k.son_gecerlilik, p_tavan: tavan,
+    });
+    if (error) return { ok: false, neden: "yazilamadi" };
+    const r = Array.isArray(data) ? data[0] : data;
+    if (r?.o_sonuc === "tamam" && r.o_id) return { ok: true, id: r.o_id };
+    if (r?.o_sonuc === "hiz") return { ok: false, neden: "hiz", sayi: r.o_sayi };
+    if (r?.o_sonuc === "tekrar") return { ok: false, neden: "tekrar" };
+    return { ok: false, neden: "yazilamadi" };
   },
   async komutlarSon(owner, n) {
     const { data, error } = await admin.from("orkestra_komut").select(KOMUT_SUTUN).eq("owner_id", owner)
@@ -91,6 +96,14 @@ const depo: Depo = {
   async denetim(s) {
     const { error } = await admin.from("orkestra_denetim").insert(s);
     if (error) at(error);
+  },
+  async yetkisizKaydet(s) {
+    const { data, error } = await admin.rpc("orkestra_yetkisiz_kaydet", {
+      p_kaynak: s.kaynak, p_simdi: s.simdiIso, p_tavan: s.tavan, p_genel_tavan: s.genelTavan,
+      p_eylem: s.eylem, p_sonuc: s.sonuc, p_ayrinti: s.ayrinti,
+    });
+    if (error) at(error);
+    return data === true;
   },
 };
 

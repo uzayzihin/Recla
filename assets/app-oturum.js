@@ -7,6 +7,9 @@
   var DON = 'recla.kabuk_don';
   var GIRIS = '/app#giris';
   var SB_MODUL = 'https://esm.sh/@supabase/supabase-js@2.117.1';
+  /* #606: <script src="/assets/app-oturum.js" data-sb="yerel"> diyen sayfa (yalnız /app/recla) supabase-js'i esm.sh'ten DEĞİL,
+     önceden yüklenmiş /assets/vendor/supabase-js-2.117.1.min.js'ten (global supabase) alır; öteki sayfalar değişmez. */
+  var YEREL_SB = (function () { try { var c = document.currentScript; return !!(c && c.getAttribute('data-sb') === 'yerel'); } catch (e) { return false; } })();
 
   function oku() {
     var ham = null;
@@ -25,7 +28,13 @@
     try { var s = JSON.parse(localStorage.getItem(ANAHTAR) || 'null'); if (s && s.currentSession) s = s.currentSession; return !!(s && s.refresh_token && s.user); } catch (e) { return false; }
   }
   function izinDonusu() { return /(?:^|[#&])access_token=|(?:^|[?&])code=/.test(location.hash.slice(1) + '&' + location.search.slice(1)); }
-  function istemci() { return import(SB_MODUL).then(function (m) { return m.createClient(URL_, ANON); }); }
+  function istemci() {
+    if (YEREL_SB) {
+      var g = window.supabase;
+      return g && typeof g.createClient === 'function' ? Promise.resolve(g.createClient(URL_, ANON)) : Promise.reject(new Error('yerel supabase-js yüklenmedi'));
+    }
+    return import(SB_MODUL).then(function (m) { return m.createClient(URL_, ANON); });
+  }
   function tazele() {
     if (oku() || !(yenilenebilir() || izinDonusu())) return Promise.resolve(oku());
     return istemci().then(function (sb) { return sb.auth.getSession(); }).then(function () { return oku(); }, function () { return null; });
@@ -82,11 +91,25 @@
     if (k !== location || !/^\/app\/?$/.test(location.pathname)) { k.assign(GIRIS); return Promise.resolve(); }
     return istemci().then(function (sb) { return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/app' } }); });
   }
+  /* Adım yükseltme (#606, /app/recla): taze Google girişi. Bu cihazdaki oturum kapanır (scope=local; öteki cihazlar
+     etkilenmez), Google hesap seçici açılır; dönüş /app üzerinden çağıran sayfaya (recla.kabuk_don). Sunucu amr oauth
+     zaman damgasıyla son 10 dakikayı ölçer. Google 'prompt=login' değerini tanımaz; belgelenen 'select_account' kullanılır. */
+  function tazeGiris() {
+    var o = oku();
+    try { sessionStorage.setItem(DON, String(Date.now())); localStorage.setItem(DON, location.pathname + location.search); } catch (e) {}
+    var kapat = o ? fetch(URL_ + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + o.token } }).then(null, function () {}) : Promise.resolve();
+    return kapat.then(function () {
+      try { localStorage.removeItem(ANAHTAR); } catch (e) {}
+      return istemci();
+    }).then(function (sb) {
+      return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/app', queryParams: { prompt: 'select_account' } } });
+    });
+  }
   /* Girişten dönüş: kabuğa dönüldükten sonra çağıran sayfaya geçilir (yalnız /app altı) */
   function donus() {
     var don = null; try { don = localStorage.getItem(DON); localStorage.removeItem(DON); } catch (e) {}
     return don && /^\/app\//.test(don) ? don : null;
   }
 
-  window.RC_OTURUM = { oku: oku, kapi: kapi, girisAc: girisAc, tazele: tazele, donus: donus, izinDonusu: izinDonusu, iste: iste, cikis: cikis, URL: URL_, ANON: ANON, ANAHTAR: ANAHTAR, DON: DON, GIRIS: GIRIS };
+  window.RC_OTURUM = { oku: oku, kapi: kapi, girisAc: girisAc, tazeGiris: tazeGiris, tazele: tazele, donus: donus, izinDonusu: izinDonusu, iste: iste, cikis: cikis, URL: URL_, ANON: ANON, ANAHTAR: ANAHTAR, DON: DON, GIRIS: GIRIS };
 })();

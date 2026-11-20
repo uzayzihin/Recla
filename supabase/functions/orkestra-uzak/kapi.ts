@@ -6,11 +6,16 @@
 //  (a) Tarayıcı (recla.app/app/recla): Bearer Supabase jetonu → auth.getUser → kiracı eşleşmesi. Hepsi tutmalı:
 //      e-posta kiracınınki · email_confirmed_at dolu · Google kimliğinde email_verified === true · hd kiracınınki ·
 //      Google sub ORKESTRA_IZINLI_SUB listesinde ve kiracınınki · jetonun amr'ı Google (oauth) girişi ve girişin
-//      üstünden en çok ORKESTRA_OTURUM_SAAT (varsayılan 12) saat geçmiş. Biri tutmazsa 403, gövdesiz.
+//      üstünden en çok ORKESTRA_OTURUM_SAAT (varsayılan 3) saat geçmiş. Kimlik tutmazsa 403, gövdesiz.
 //      Kimlik yalnız identities[].identity_data'dan okunur: user_metadata kullanıcının kendisince değiştirilebilir.
+//      getUser'dan önce ucuz ön eleme: jeton JWT biçiminde, uzunluğu sınırlı, exp geçmemiş, amr'da oauth var.
+//      Kimlik tuttuktan sonra oturum eskiyse ya da yazan uç (yeni/ust/yorum/devam) son 10 dk'da taze Google girişi
+//      istiyorsa 401 { yeniden_dogrula: true } (yalnız sahibine; yabancı her durumda 403 görür).
 //  (b) Mac ajanı: Bearer <ajan anahtarı> (kiracının ajan_anahtar_env değişkeni), SHA-256 özetleri sabit süreli
-//      karşılaştırılır. Durum yükler, bekleyen komutları HMAC imzalı alır, sonucu yazar.
-// Her eylem orkestra_denetim'e bir satır. Deno'ya özgü import yok; node --test ile de koşar (kapi.test.ts).
+//      karşılaştırılır. Durum yükler, bekleyen komutları HMAC imzalı alır (imza anahtarı AYRI sır:
+//      ORKESTRA_IMZA_ANAHTARI ya da kiracının imza_anahtar_env'i), sonucu yazar.
+// Her eylem orkestra_denetim'e bir satır; yetkisiz satırlar kaynak (IP özeti) başı dakikada en çok YETKISIZ_KAYNAK_DAKIKA,
+// toplamda YETKISIZ_GENEL_DAKIKA (fazlası orkestra_yetkisiz_sayac'ta sayılır). Deno'ya özgü import yok; node --test ile koşar.
 
 type EnvOku = (ad: string) => string | undefined;
 
@@ -20,8 +25,9 @@ export interface Kiraci {
   eposta: string;
   hd: string;
   sub: string;
-  kullanici_id?: string;
+  kullanici_id: string;              // zorunlu: auth.users.id
   ajan_anahtar_env?: string;
+  imza_anahtar_env?: string;
 }
 
 export interface KomutSatiri {
@@ -40,15 +46,18 @@ export interface KomutSatiri {
 export interface Depo {
   durumOku(owner: string): Promise<{ anlik: unknown; guncellendi: string } | null>;
   durumYaz(owner: string, anlik: unknown, simdiIso: string): Promise<void>;
-  komutSayisi(owner: string, sinceIso: string): Promise<number>;
-  komutEkle(k: { owner_id: string; uc: string; govde: unknown; nonce: string; olusturuldu: string; son_gecerlilik: string }):
-    Promise<{ ok: true; id: string } | { ok: false; tekrar: boolean }>;
+  // Atomik: sayım ve ekleme tek işlemde (kiracı kilidiyle); son 60 sn'de `tavan` komut varsa eklemez.
+  komutEkleSinirli(k: { owner_id: string; uc: string; govde: unknown; nonce: string; olusturuldu: string; son_gecerlilik: string },
+    tavan: number): Promise<{ ok: true; id: string } | { ok: false; neden: "hiz" | "tekrar" | "yazilamadi"; sayi?: number }>;
   komutlarSon(owner: string, n: number): Promise<KomutSatiri[]>;
   komutOku(owner: string, id: string): Promise<KomutSatiri | null>;
   suresiGecenler(owner: string, simdiIso: string): Promise<number>;
   komutlariAl(owner: string, simdiIso: string): Promise<KomutSatiri[]>;
   komutSonuc(owner: string, id: string, nonce: string, durum: string, sonuc: unknown, simdiIso: string): Promise<boolean>;
   denetim(s: { owner_id: string | null; kim: string; eylem: string; sonuc: string; ayrinti: Record<string, unknown> }): Promise<void>;
+  // Yetkisiz denetim: kaynak/dakika sayacı artar; satır yalnız sınırın altındaysa yazılır. Yazıldıysa true.
+  yetkisizKaydet(s: { kaynak: string; simdiIso: string; tavan: number; genelTavan: number; eylem: string; sonuc: string;
+    ayrinti: Record<string, unknown> }): Promise<boolean>;
 }
 
 export interface Bag {
@@ -63,6 +72,12 @@ export const DAKIKA_TAVANI = 30;
 export const ANLIK_TAVANI = 1_500_000;      // bayt: ajanın yüklediği anlık görüntü
 export const SONUC_TAVANI = 256 * 1024;
 export const GOVDE_TAVANI = 32 * 1024;
+export const TAZE_GIRIS_SN = 600;                 // yazan uçlar için son Google girişinin en çok yaşı
+export const TAZE_UCLAR = new Set(["yeni", "ust", "yorum", "devam"]);
+export const YETKISIZ_KAYNAK_DAKIKA = 10;        // kaynak (IP özeti) başı dakikada en çok denetim satırı
+export const YETKISIZ_GENEL_DAKIKA = 300;        // bütün yetkisizler için dakikada en çok denetim satırı
+const JETON_EN_UZUN = 4096;
+const JWT_RE = /^[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}$/;
 const VARSAYILAN_KOKENLER = ["https://recla.app"];
 const NONCE_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -76,25 +91,44 @@ type Alan = { tur: "metin"; en: number; enaz?: number; re?: RegExp; zorunlu?: bo
   | { tur: "secim"; secenek: string[]; zorunlu?: boolean };
 const ID: Alan = { tur: "metin", en: 170, re: ORK_ID_RE, zorunlu: true };
 const METIN: Alan = { tur: "metin", en: 8000, enaz: 1, zorunlu: true };
-export const IZINLI_UCLAR: Record<string, Record<string, Alan>> = {
-  yorum: { id: ID, metin: METIN, loop: { tur: "bool" } },
-  ust: { metin: METIN, loop: { tur: "bool" } },
-  yeni: { ad: { tur: "metin", en: 120, enaz: 1, zorunlu: true }, amac: { tur: "metin", en: 4000, bos: true } },
-  durdur: { kademe: { tur: "secim", secenek: KADEMELER, zorunlu: true }, hedef: { tur: "metin", en: 200, bos: true } },
-  devam: { kademe: { tur: "secim", secenek: KADEMELER }, hedef: { tur: "metin", en: 200, bos: true } },
-  igne: { id: ID, igneli: { tur: "bool", zorunlu: true } },
-  sohbet: { id: ID },
-  baglilar: { id: ID },
-};
+// Map: prototip zinciri yok ("constructor", "__proto__", "toString" uç ya da alan sayılmaz).
+const sema = (o: [string, Alan][]) => new Map<string, Alan>(o);
+export const IZINLI_UCLAR: ReadonlyMap<string, ReadonlyMap<string, Alan>> = new Map([
+  ["yorum", sema([["id", ID], ["metin", METIN], ["loop", { tur: "bool" }]])],
+  ["ust", sema([["metin", METIN], ["loop", { tur: "bool" }]])],
+  ["yeni", sema([["ad", { tur: "metin", en: 120, enaz: 1, zorunlu: true }], ["amac", { tur: "metin", en: 4000, bos: true }]])],
+  ["durdur", sema([["kademe", { tur: "secim", secenek: KADEMELER, zorunlu: true }], ["hedef", { tur: "metin", en: 200, bos: true }]])],
+  ["devam", sema([["kademe", { tur: "secim", secenek: KADEMELER }], ["hedef", { tur: "metin", en: 200, bos: true }]])],
+  ["igne", sema([["id", ID], ["igneli", { tur: "bool", zorunlu: true }]])],
+  ["sohbet", sema([["id", ID]])],
+  ["baglilar", sema([["id", ID]])],
+]);
+
+export function izinliUc(uc: unknown): uc is string {
+  return typeof uc === "string" && IZINLI_UCLAR.has(uc);
+}
+
+// Düz JSON nesnesi mi (prototipi Object.prototype ya da null; dizi değil).
+function duzNesne(v: unknown): v is Record<string, unknown> {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+  const p = Object.getPrototypeOf(v);
+  return p === Object.prototype || p === null;
+}
+
+// Gövde yalnız izinli kendi alanlarını taşır; fazladan alan → hata metni.
+export function yalnizAlanlar(g: Record<string, unknown>, izinli: readonly string[]): string | null {
+  for (const k of Object.keys(g)) if (!izinli.includes(k)) return "bilinmeyen alan: " + k.slice(0, 40);
+  return null;
+}
 
 export function govdeDogrula(uc: string, govde: unknown): string | null {
-  const sema = IZINLI_UCLAR[uc];
-  if (!sema) return "izinsiz uç";
-  if (!govde || typeof govde !== "object" || Array.isArray(govde)) return "gövde nesne değil";
-  const g = govde as Record<string, unknown>;
-  for (const k of Object.keys(g)) if (!(k in sema)) return "bilinmeyen alan: " + k;
-  for (const [ad, a] of Object.entries(sema)) {
-    const v = g[ad];
+  const s = izinliUc(uc) ? IZINLI_UCLAR.get(uc) : undefined;
+  if (!s) return "izinsiz uç";
+  if (!duzNesne(govde)) return "gövde nesne değil";
+  const g = govde;
+  for (const k of Object.keys(g)) if (!s.has(k)) return "bilinmeyen alan: " + k.slice(0, 40);
+  for (const [ad, a] of s) {
+    const v = Object.hasOwn(g, ad) ? g[ad] : undefined;
     if (v === undefined || v === null) {
       if (a.zorunlu) return "eksik alan: " + ad;
       continue;
@@ -147,8 +181,28 @@ export async function imzala(anahtar: string, metin: string): Promise<string> {
 
 function jetonAl(req: Request): string | null {
   const h = req.headers.get("authorization") || "";
+  if (h.length > JETON_EN_UZUN + 16) return null;
   const m = /^Bearer\s+(\S{16,4096})$/i.exec(h.trim());
   return m ? m[1] : null;
+}
+
+// getUser'dan önce ucuz ön eleme (imza doğrulanmaz; yalnız biçim): üç parçalı JWT, uzunluk sınırlı, yükü nesne,
+// role authenticated, sub UUID, exp geçmemiş, iat geçerli, amr'da zaman damgalı oauth var. Tutmazsa getUser çağrılmaz.
+export function jetonOnEleme(token: string, simdiSn: number): string | null {
+  if (token.length < 60 || token.length > JETON_EN_UZUN || !JWT_RE.test(token)) return "jeton_bicim";
+  const y = jwtYuku(token);
+  if (!duzNesne(y)) return "jeton_bicim";
+  if (y.role !== "authenticated" || typeof y.sub !== "string" || !UUID_RE.test(y.sub)) return "jeton_bicim";
+  if (typeof y.exp !== "number" || y.exp <= simdiSn) return "jeton_suresi";
+  if (typeof y.iat !== "number" || y.iat > simdiSn + 60) return "jeton_bicim";
+  if (!oauthAmr(y)) return "google_girisi_degil";
+  return null;
+}
+
+function oauthAmr(y: any): { timestamp: number } | null {
+  const amr = Array.isArray(y?.amr) ? y.amr : [];
+  const a = amr.find((x: any) => x && x.method === "oauth" && typeof x.timestamp === "number" && Number.isFinite(x.timestamp));
+  return a ?? null;
 }
 
 function jwtYuku(token: string): any {
@@ -166,9 +220,10 @@ export function kiracilariOku(env: EnvOku): Kiraci[] {
   try {
     const v = JSON.parse(env("ORKESTRA_KIRACILAR") || "[]");
     if (!Array.isArray(v)) return [];
-    return v.filter((k) => k && typeof k === "object" && typeof k.owner_id === "string" && UUID_RE.test(k.owner_id) &&
+    return v.filter((k) => duzNesne(k) && typeof k.owner_id === "string" && UUID_RE.test(k.owner_id) &&
       typeof k.eposta === "string" && k.eposta.includes("@") && typeof k.hd === "string" && k.hd &&
-      typeof k.sub === "string" && /^\d{5,40}$/.test(k.sub));
+      typeof k.sub === "string" && /^\d{5,40}$/.test(k.sub) &&
+      typeof k.kullanici_id === "string" && UUID_RE.test(k.kullanici_id)) as Kiraci[];
   } catch {
     return [];
   }
@@ -179,13 +234,21 @@ function izinliSubler(env: EnvOku): Set<string> {
 }
 
 // ── (a) Tarayıcı kimliği: hepsi tutmalı ────────────────────────────────────
-export type Karar = { ok: true; kiraci: Kiraci; eposta: string } | { ok: false; neden: string; eposta?: string };
+export type Karar = { ok: true; kiraci: Kiraci; eposta: string; girisSn: number }
+  | { ok: false; neden: string; eposta?: string; yenidenDogrula?: boolean };
+
+export function oturumSaat(env: EnvOku): number {
+  return Math.max(1, Math.min(12, Number(env("ORKESTRA_OTURUM_SAAT") || 3) || 3));
+}
 
 export async function tarayiciYetki(token: string | null, bag: Bag): Promise<Karar> {
   if (!token) return { ok: false, neden: "jeton_yok" };
   const kiracilar = kiracilariOku(bag.env);
   const subler = izinliSubler(bag.env);
   if (!kiracilar.length || !subler.size) return { ok: false, neden: "kurulu_degil" };
+  const simdiSn = bag.simdi() / 1000;
+  const on = jetonOnEleme(token, simdiSn);
+  if (on) return { ok: false, neden: on };
   let user: any = null;
   try {
     const r = await bag.getUser(token);
@@ -199,8 +262,10 @@ export async function tarayiciYetki(token: string | null, bag: Bag): Promise<Kar
   if (!k) return { ok: false, neden: "eposta", eposta };
   if (!user.email_confirmed_at) return { ok: false, neden: "eposta_onaysiz", eposta };
   if (!eposta.endsWith("@" + k.hd.toLowerCase())) return { ok: false, neden: "alan", eposta };
-  if (k.kullanici_id && user.id !== k.kullanici_id) return { ok: false, neden: "kullanici_id", eposta };
+  if (user.id !== k.kullanici_id) return { ok: false, neden: "kullanici_id", eposta };
   const kimlikler = Array.isArray(user.identities) ? user.identities : [];
+  // amr'daki "oauth" sağlayıcı adı taşımaz: hesapta Google dışında OAuth/SSO kimliği varsa giriş Google'a bağlanamaz → red.
+  if (kimlikler.some((i: any) => !i || (i.provider !== "google" && i.provider !== "email"))) return { ok: false, neden: "amr_saglayici", eposta };
   const g = kimlikler.find((i: any) => i && i.provider === "google" && i.identity_data &&
     String(i.identity_data.sub ?? i.identity_data.provider_id ?? "") === k.sub);
   if (!g) return { ok: false, neden: "google_sub", eposta };
@@ -210,28 +275,57 @@ export async function tarayiciYetki(token: string | null, bag: Bag): Promise<Kar
   if (d.email_verified !== true) return { ok: false, neden: "email_verified", eposta };
   const hd = d.hd ?? d.custom_claims?.hd;
   if (hd !== k.hd) return { ok: false, neden: "hd", eposta };
-  // Google girişi ve kısa oturum: jeton getUser'dan geçti, amr'ı okunabilir.
+  // Google girişi ve kısa oturum: jeton getUser'dan geçti, yükü okunabilir. Yük bu kullanıcıya ait olmalı.
   const yuk = jwtYuku(token);
-  const amr = Array.isArray(yuk?.amr) ? yuk.amr : [];
-  const oauth = amr.find((a: any) => a && a.method === "oauth" && typeof a.timestamp === "number");
+  if (!yuk || yuk.sub !== user.id) return { ok: false, neden: "jeton_kullanici", eposta };
+  const oauth = oauthAmr(yuk);
   if (!oauth) return { ok: false, neden: "google_girisi_degil", eposta };
-  const saat = Math.max(1, Math.min(72, Number(bag.env("ORKESTRA_OTURUM_SAAT") || 12) || 12));
-  if (bag.simdi() / 1000 - oauth.timestamp > saat * 3600) return { ok: false, neden: "oturum_eski", eposta };
-  return { ok: true, kiraci: k, eposta };
+  // auth_time = amr oauth zaman damgası; iat (jeton yenilendikçe ilerler) ondan önce olamaz, gelecekte olamaz.
+  if (oauth.timestamp > simdiSn + 60 || yuk.iat < oauth.timestamp - 60) return { ok: false, neden: "auth_time", eposta };
+  if (simdiSn - oauth.timestamp > oturumSaat(bag.env) * 3600) return { ok: false, neden: "oturum_eski", eposta, yenidenDogrula: true };
+  return { ok: true, kiraci: k, eposta, girisSn: oauth.timestamp };
 }
 
 // ── (b) Ajan kimliği ────────────────────────────────────────────────────────
-export async function ajanYetki(token: string | null, bag: Bag): Promise<{ kiraci: Kiraci; anahtar: string } | null> {
+// İmza anahtarı ajan anahtarından AYRI sırdır: ajan anahtarı (Bearer) sızsa da imzalı komut üretilemez.
+export function imzaAnahtari(k: Kiraci, env: EnvOku, ajanAnahtari: string): string | null {
+  const ad = k.imza_anahtar_env || "ORKESTRA_IMZA_ANAHTARI";
+  if (!/^ORKESTRA_IMZA_ANAHTARI[A-Z0-9_]*$/.test(ad)) return null;
+  const v = env(ad) || "";
+  return v.length >= 32 && v !== ajanAnahtari ? v : null;
+}
+
+export async function ajanYetki(token: string | null, bag: Bag): Promise<{ kiraci: Kiraci; anahtar: string; imza: string } | null> {
   if (!token) return null;
-  let bulunan: { kiraci: Kiraci; anahtar: string } | null = null;
+  let bulunan: { kiraci: Kiraci; anahtar: string; imza: string } | null = null;
   for (const k of kiracilariOku(bag.env)) {          // erken çıkış yok: her kiracı karşılaştırılır
     const ad = k.ajan_anahtar_env || "ORKESTRA_AJAN_ANAHTARI";
     if (!/^ORKESTRA_AJAN_ANAHTARI[A-Z0-9_]*$/.test(ad)) continue;
     const anahtar = bag.env(ad) || "";
     if (anahtar.length < 32) continue;
-    if ((await sabitEsit(token, anahtar)) && !bulunan) bulunan = { kiraci: k, anahtar };
+    const imza = imzaAnahtari(k, bag.env, anahtar);
+    if ((await sabitEsit(token, anahtar)) && imza && !bulunan) bulunan = { kiraci: k, anahtar, imza };
   }
   return bulunan;
+}
+
+// ── Yetkisiz kaynak: IP (IPv6'da /64) HMAC özeti; ham IP saklanmaz ──────────
+export function kaynakIp(req: Request): string {
+  const ham = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") ||
+    (req.headers.get("x-forwarded-for") || "").split(",")[0] || "";
+  const ip = ham.trim().toLowerCase();
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return ip;
+  if (/^[0-9a-f:]{2,45}$/.test(ip) && ip.includes(":")) {
+    const [bas, son = ""] = ip.split("::");
+    const b = bas ? bas.split(":") : [], s = ip.includes("::") && son ? son.split(":") : [];
+    const tam = ip.includes("::") ? [...b, ...Array(Math.max(0, 8 - b.length - s.length)).fill("0"), ...s] : b;
+    return tam.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+  }
+  return "bilinmiyor";
+}
+
+export async function kaynakOzeti(req: Request, env: EnvOku): Promise<string> {
+  return imzala(env("ORKESTRA_IMZA_ANAHTARI") || "orkestra-uzak-kaynak", "kaynak\n" + kaynakIp(req));
 }
 
 // ── HTTP ────────────────────────────────────────────────────────────────────
@@ -278,6 +372,16 @@ async function denetle(bag: Bag, owner: string | null, kim: string, eylem: strin
   }
 }
 
+// Yetkisiz istek: kaynak başı ve toplamda dakikalık tavan; fazlası yalnız sayaçta. Yazılamazsa sessiz.
+async function yetkisizDenetle(bag: Bag, req: Request, eylem: string, sonuc: string, ayrinti: Record<string, unknown> = {}) {
+  try {
+    await bag.depo.yetkisizKaydet({
+      kaynak: await kaynakOzeti(req, bag.env), simdiIso: new Date(bag.simdi()).toISOString(),
+      tavan: YETKISIZ_KAYNAK_DAKIKA, genelTavan: YETKISIZ_GENEL_DAKIKA, eylem: eylem.slice(0, 120), sonuc: sonuc.slice(0, 60), ayrinti,
+    });
+  } catch { /* sayaç yazılamadı: istek yine reddedilir */ }
+}
+
 function altYol(url: URL): string {
   const i = url.pathname.indexOf("/orkestra-uzak");
   const p = i >= 0 ? url.pathname.slice(i + "/orkestra-uzak".length) : url.pathname;
@@ -299,14 +403,14 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
   if (yol.startsWith("/ajan/")) {
     const a = await ajanYetki(jetonAl(req), bag);
     if (!a) {
-      await denetle(bag, null, "yetkisiz", "ajan" + yol.slice(5), "red:ajan_anahtari");
+      await yetkisizDenetle(bag, req, "ajan" + yol.slice(5, 40), "red:ajan_anahtari");
       return yanit(req, env, 403);
     }
     const owner = a.kiraci.owner_id;
     if (req.method !== "POST") return yanit(req, env, 405);
     if (yol === "/ajan/durum") {
       const g = await govdeOku(req, ANLIK_TAVANI);
-      if (!g || !g.anlik || typeof g.anlik !== "object") return yanit(req, env, 400, { hata: "anlik eksik ya da büyük" });
+      if (!g || !duzNesne(g.anlik) || yalnizAlanlar(g, ["anlik"])) return yanit(req, env, 400, { hata: "anlik eksik, fazladan alan ya da büyük" });
       await bag.depo.durumYaz(owner, g.anlik, iso(bag.simdi()));
       await denetle(bag, owner, "ajan", "durum_yaz", "izin");
       return yanit(req, env, 200, { ok: true });
@@ -318,8 +422,8 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
       const cikti = [];
       for (const k of ks) {
         const son_ms = Date.parse(k.son_gecerlilik);
-        if (!(son_ms > simdi) || !IZINLI_UCLAR[k.uc] || govdeDogrula(k.uc, k.govde)) continue;   // savunma: DB'de bozulmuş satır gitmez
-        const imza = await imzala(a.anahtar, imzaMetni({ id: k.id, owner_id: owner, nonce: k.nonce, uc: k.uc, govde: k.govde, son_ms }));
+        if (!(son_ms > simdi) || !izinliUc(k.uc) || govdeDogrula(k.uc, k.govde)) continue;   // savunma: DB'de bozulmuş satır gitmez
+        const imza = await imzala(a.imza, imzaMetni({ id: k.id, owner_id: owner, nonce: k.nonce, uc: k.uc, govde: k.govde, son_ms }));
         cikti.push({ id: k.id, owner_id: owner, nonce: k.nonce, uc: k.uc, govde: k.govde, son_ms, imza });
       }
       await denetle(bag, owner, "ajan", "komut_al", "izin", { sayi: cikti.length, suresi_gecen: gecen, ids: cikti.map((k) => k.id) });
@@ -327,8 +431,10 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
     }
     if (yol === "/ajan/sonuc") {
       const g = await govdeOku(req, SONUC_TAVANI);
-      if (!g || typeof g.id !== "string" || !UUID_RE.test(g.id) || typeof g.nonce !== "string" || !NONCE_RE.test(g.nonce) ||
-        !SONUC_DURUMLARI.includes(g.durum)) return yanit(req, env, 400, { hata: "gövde geçersiz" });
+      if (!g || yalnizAlanlar(g, ["id", "nonce", "durum", "sonuc"]) || typeof g.id !== "string" || !UUID_RE.test(g.id) ||
+        typeof g.nonce !== "string" || !NONCE_RE.test(g.nonce) || typeof g.durum !== "string" || !SONUC_DURUMLARI.includes(g.durum)) {
+        return yanit(req, env, 400, { hata: "gövde geçersiz" });
+      }
       const ok = await bag.depo.komutSonuc(owner, g.id, g.nonce, g.durum, g.sonuc ?? null, iso(bag.simdi()));
       await denetle(bag, owner, "ajan", "komut_sonuc", ok ? "izin" : "red:eslesmedi", { id: g.id, durum: g.durum });
       return yanit(req, env, ok ? 200 : 409, { ok });
@@ -339,12 +445,17 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
   // ── Tarayıcı uçları ──
   const o = req.headers.get("origin");
   if (o && !kokenler(env).includes(o)) {
-    await denetle(bag, null, "yetkisiz", yol, "red:koken", { koken: o.slice(0, 200) });
+    await yetkisizDenetle(bag, req, yol.slice(0, 80), "red:koken", { koken: o.slice(0, 200) });
     return yanit(req, env, 403);
   }
   const karar = await tarayiciYetki(jetonAl(req), bag);
   if (!karar.ok) {
-    await denetle(bag, null, "yetkisiz", req.method + " " + yol, "red:" + karar.neden, karar.eposta ? { eposta: karar.eposta } : {});
+    if (karar.yenidenDogrula) {       // kimlik tuttu, oturum eski: yalnız sahibine 401 + yeniden doğrula
+      await denetle(bag, null, "tarayici", req.method + " " + yol.slice(0, 80), "red:" + karar.neden, { eposta: karar.eposta });
+      return yanit(req, env, 401, { yeniden_dogrula: true, neden: karar.neden });
+    }
+    await yetkisizDenetle(bag, req, req.method + " " + yol.slice(0, 80), "red:" + karar.neden,
+      karar.eposta ? { eposta: karar.eposta.slice(0, 200) } : {});
     return yanit(req, env, 403);
   }
   const owner = karar.kiraci.owner_id;
@@ -356,7 +467,8 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
     return yanit(req, env, 200, {
       kiraci: karar.kiraci.kiraci, eposta: karar.eposta, anlik: d?.anlik ?? null, guncellendi: d?.guncellendi ?? null,
       komutlar: ks.map((k) => ({ id: k.id, uc: k.uc, durum: k.durum, olusturuldu: k.olusturuldu, bitti: k.bitti ?? null })),
-      uclar: Object.keys(IZINLI_UCLAR), omur_sn: KOMUT_OMRU_SN,
+      uclar: [...IZINLI_UCLAR.keys()], omur_sn: KOMUT_OMRU_SN, taze_uclar: [...TAZE_UCLAR], taze_sn: TAZE_GIRIS_SN,
+      giris_yas_sn: Math.max(0, Math.round(bag.simdi() / 1000 - karar.girisSn)),
     });
   }
   if (req.method === "GET" && yol === "/komut") {
@@ -372,28 +484,33 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
     if (!g) return yanit(req, env, 400, { hata: "gövde JSON nesnesi değil" });
     const uc = typeof g.uc === "string" ? g.uc : "";
     const nonce = typeof g.nonce === "string" ? g.nonce : "";
-    if (!IZINLI_UCLAR[uc]) {
+    if (!izinliUc(uc)) {
       await denetle(bag, owner, "tarayici", "komut_ekle", "red:izinsiz_uc", { uc: uc.slice(0, 40) });
       return yanit(req, env, 403);
     }
-    const hata = govdeDogrula(uc, g.govde ?? {});
+    const govde = Object.hasOwn(g, "govde") ? g.govde : {};
+    const hata = yalnizAlanlar(g, ["uc", "govde", "nonce"]) || govdeDogrula(uc, govde);
     if (hata || !NONCE_RE.test(nonce)) {
       await denetle(bag, owner, "tarayici", "komut_ekle", "red:govde", { uc, hata: hata || "nonce" });
       return yanit(req, env, 400, { hata: hata || "nonce geçersiz" });
     }
     const simdi = bag.simdi();
-    const sayi = await bag.depo.komutSayisi(owner, iso(simdi - 60_000));
-    if (sayi >= DAKIKA_TAVANI) {
-      await denetle(bag, owner, "tarayici", "komut_ekle", "red:hiz", { uc, sayi });
-      return yanit(req, env, 429, { hata: "dakikada en çok " + DAKIKA_TAVANI + " komut" });
+    // Adım yükseltme: yazan uçlar için son TAZE_GIRIS_SN içinde Google girişi.
+    if (TAZE_UCLAR.has(uc) && simdi / 1000 - karar.girisSn > TAZE_GIRIS_SN) {
+      await denetle(bag, owner, "tarayici", "komut_ekle", "red:taze_giris", { uc, giris_yas_sn: Math.round(simdi / 1000 - karar.girisSn) });
+      return yanit(req, env, 401, { yeniden_dogrula: true, neden: "taze_giris", taze_sn: TAZE_GIRIS_SN });
     }
     if (!(await denetle(bag, owner, "tarayici", "komut_ekle", "istek", { uc, nonce }))) return yanit(req, env, 503);
-    const r = await bag.depo.komutEkle({
-      owner_id: owner, uc, govde: g.govde ?? {}, nonce, olusturuldu: iso(simdi), son_gecerlilik: iso(simdi + KOMUT_OMRU_SN * 1000),
-    });
+    const r = await bag.depo.komutEkleSinirli({
+      owner_id: owner, uc, govde, nonce, olusturuldu: iso(simdi), son_gecerlilik: iso(simdi + KOMUT_OMRU_SN * 1000),
+    }, DAKIKA_TAVANI);
     if (!r.ok) {
-      await denetle(bag, owner, "tarayici", "komut_ekle", r.tekrar ? "red:tekrar_nonce" : "red:yazilamadi", { uc, nonce });
-      return yanit(req, env, r.tekrar ? 409 : 500, { hata: r.tekrar ? "nonce daha önce kullanıldı" : "yazılamadı" });
+      const kod = r.neden === "hiz" ? 429 : r.neden === "tekrar" ? 409 : 500;
+      await denetle(bag, owner, "tarayici", "komut_ekle", r.neden === "hiz" ? "red:hiz" : r.neden === "tekrar" ? "red:tekrar_nonce" : "red:yazilamadi",
+        { uc, nonce, sayi: r.sayi ?? null });
+      return yanit(req, env, kod, {
+        hata: r.neden === "hiz" ? "dakikada en çok " + DAKIKA_TAVANI + " komut" : r.neden === "tekrar" ? "nonce daha önce kullanıldı" : "yazılamadı",
+      });
     }
     await denetle(bag, owner, "tarayici", "komut_ekle", "izin", { uc, nonce, id: r.id });
     return yanit(req, env, 202, { id: r.id, son_gecerlilik: iso(simdi + KOMUT_OMRU_SN * 1000) });

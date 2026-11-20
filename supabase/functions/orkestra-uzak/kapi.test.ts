@@ -3,31 +3,41 @@
 // Node 24 tür silmeyi kendisi yapar; kapi.ts Deno'ya özgü import taşımaz (Deno'da da aynı dosya koşar).
 // Sahte getUser ve bellek içi depo ile: girişsiz, başka e-posta, doğru e-posta ama hd/sub yanlış, email_verified false,
 // Google dışı giriş, eski oturum, tekrar nonce, süresi geçmiş komut, izinsiz uç, hız sınırı → hepsi red; doğru hesap → 200.
+// Onarım (güvenlik denetimi SARI): prototip uçları, fazladan alan, yetkisiz satır tavanı, ön eleme, adım yükseltme,
+// atomik hız sınırı, ayrı imza anahtarı, kullanici_id zorunlu, amr sağlayıcısı, /app/recla CSP ve yerel supabase-js.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { type Bag, type Depo, imzaMetni, isle, kanonik, type KomutSatiri } from "./kapi.ts";
+import { createHash } from "node:crypto";
+import { type Bag, DAKIKA_TAVANI, type Depo, govdeDogrula, imzaMetni, isle, IZINLI_UCLAR, izinliUc, kaynakIp, kanonik, type KomutSatiri,
+  YETKISIZ_GENEL_DAKIKA, YETKISIZ_KAYNAK_DAKIKA } from "./kapi.ts";
 
 // Sınamada kullanılan sahte değerler; canlı sırlarla ilgisi yok.
 const OWNER = "11111111-2222-4333-8444-555555555555";
 const SUB = "100000000000000000001";
 const AJAN = "sinama-ajan-anahtari-0123456789abcdef0123";
+const IMZA = "sinama-imza-anahtari-fedcba9876543210fedc";
+const UID = "a05b00d4-0000-4000-8000-000000000000";
 const SIMDI0 = Date.parse("2026-11-20T21:00:00Z");
-const KIRACILAR = JSON.stringify([{ kiraci: "recla", owner_id: OWNER, eposta: "yusuf@recla.app", hd: "recla.app", sub: SUB }]);
-const ENV: Record<string, string> = { ORKESTRA_KIRACILAR: KIRACILAR, ORKESTRA_IZINLI_SUB: SUB, ORKESTRA_AJAN_ANAHTARI: AJAN };
+const SN0 = Math.floor(SIMDI0 / 1000);
+const KIRACILAR = JSON.stringify([{ kiraci: "recla", owner_id: OWNER, eposta: "yusuf@recla.app", hd: "recla.app", sub: SUB, kullanici_id: UID }]);
+const ENV: Record<string, string> = { ORKESTRA_KIRACILAR: KIRACILAR, ORKESTRA_IZINLI_SUB: SUB, ORKESTRA_AJAN_ANAHTARI: AJAN, ORKESTRA_IMZA_ANAHTARI: IMZA };
 
 function b64u(o: unknown) {
   return Buffer.from(JSON.stringify(o)).toString("base64url");
 }
-function jeton(amr: unknown[] = [{ method: "oauth", timestamp: Math.floor(SIMDI0 / 1000) - 600 }]) {
-  return [b64u({ alg: "HS256" }), b64u({ sub: "u", amr }), "imza-sahte"].join(".");
+// Varsayılan: Google girişi 60 sn önce (taze), jeton 1 sa geçerli.
+function jeton(amr: unknown[] = [{ method: "oauth", timestamp: SN0 - 60 }], ek: Record<string, unknown> = {}) {
+  return [b64u({ alg: "HS256", typ: "JWT" }),
+    b64u({ sub: UID, role: "authenticated", aud: "authenticated", iat: SN0 - 30, exp: SN0 + 3600, amr, ...ek }), "imza-sahte-0123456789"].join(".");
 }
+const girisJetonu = (onceSn: number) => jeton([{ method: "oauth", timestamp: SN0 - onceSn }], { iat: SN0 - Math.min(onceSn, 3000) });
 
 function kullanici(deg: any = {}, gdeg: any = {}) {
   const email = deg.email ?? "yusuf@recla.app";
   return {
-    id: "a05b00d4-0000-4000-8000-000000000000", email, email_confirmed_at: "2026-11-01T00:00:00Z",
+    id: UID, email, email_confirmed_at: "2026-11-01T00:00:00Z",
     user_metadata: { custom_claims: { hd: "recla.app" } },
     identities: [{ provider: "google", id: SUB, identity_data: { sub: SUB, email, email_verified: true, custom_claims: { hd: "recla.app" }, ...gdeg } }],
     ...deg,
@@ -37,15 +47,19 @@ function kullanici(deg: any = {}, gdeg: any = {}) {
 function bellekDepo() {
   const komutlar: KomutSatiri[] = [];
   const denetim: any[] = [];
+  const sayac = new Map<string, number>();
   let durum: any = null;
   let n = 0;
-  const d: Depo & { komutlar: KomutSatiri[]; denetimSatir: any[] } = {
-    komutlar, denetimSatir: denetim,
+  const d: Depo & { komutlar: KomutSatiri[]; denetimSatir: any[]; sayac: Map<string, number> } = {
+    komutlar, denetimSatir: denetim, sayac,
     async durumOku() { return durum; },
     async durumYaz(_o, anlik, s) { durum = { anlik, guncellendi: s }; },
-    async komutSayisi(o, since) { return komutlar.filter((k) => k.owner_id === o && k.olusturuldu >= since).length; },
-    async komutEkle(k) {
-      if (komutlar.some((x) => x.nonce === k.nonce)) return { ok: false, tekrar: true };
+    // SQL orkestra_komut_ekle gibi: sayım ve ekleme arasında await yok (tek işlem).
+    async komutEkleSinirli(k, tavan) {
+      const since = new Date(Date.parse(k.olusturuldu) - 60_000).toISOString();
+      const sayi = komutlar.filter((x) => x.owner_id === k.owner_id && x.olusturuldu >= since).length;
+      if (sayi >= tavan) return { ok: false, neden: "hiz", sayi };
+      if (komutlar.some((x) => x.nonce === k.nonce)) return { ok: false, neden: "tekrar" };
       const id = "00000000-0000-4000-8000-" + String(++n).padStart(12, "0");
       komutlar.push({ ...(k as any), id, durum: "bekliyor" });
       return { ok: true, id };
@@ -68,6 +82,14 @@ function bellekDepo() {
       k.durum = durum_; k.sonuc = sonuc; return true;
     },
     async denetim(s) { denetim.push(s); },
+    async yetkisizKaydet(s) {
+      const dk = s.simdiIso.slice(0, 16);
+      const a = (sayac.get(s.kaynak + "|" + dk) ?? 0) + 1, g = (sayac.get("*|" + dk) ?? 0) + 1;
+      sayac.set(s.kaynak + "|" + dk, a); sayac.set("*|" + dk, g);
+      if (a > s.tavan || g > s.genelTavan) return false;
+      denetim.push({ owner_id: null, kim: "yetkisiz", eylem: s.eylem, sonuc: s.sonuc, ayrinti: { ...s.ayrinti, kaynak: s.kaynak } });
+      return true;
+    },
   };
   return d;
 }
@@ -75,20 +97,23 @@ function bellekDepo() {
 function kur(user: any = kullanici(), env: Record<string, string> = ENV) {
   const depo = bellekDepo();
   const saat = { t: SIMDI0 };
+  const getUserSay = { n: 0 };
   const bag: Bag = {
     env: (a) => env[a],
-    getUser: async (t) => (t.startsWith("eyJ") || t.includes(".") ? { user, error: null } : { user: null, error: new Error("x") }),
+    getUser: async (t) => { getUserSay.n++; return t.startsWith("eyJ") ? { user, error: null } : { user: null, error: new Error("x") }; },
     depo,
     simdi: () => saat.t,
   };
-  return { bag, depo, saat };
+  return { bag, depo, saat, getUserSay };
 }
 
 const TABAN = "https://ornek.supabase.co/functions/v1/orkestra-uzak";
-function istek(yol: string, o: { yontem?: string; jeton?: string | null; govde?: unknown; koken?: string } = {}) {
+function istek(yol: string, o: { yontem?: string; jeton?: string | null; govde?: unknown; ham?: string; koken?: string; ip?: string } = {}) {
   const h: Record<string, string> = { "content-type": "application/json", origin: o.koken ?? "https://recla.app" };
   if (o.jeton !== null) h.authorization = "Bearer " + (o.jeton ?? jeton());
-  return new Request(TABAN + yol, { method: o.yontem ?? (o.govde ? "POST" : "GET"), headers: h, body: o.govde ? JSON.stringify(o.govde) : undefined });
+  if (o.ip) h["cf-connecting-ip"] = o.ip;
+  const body = o.ham ?? (o.govde ? JSON.stringify(o.govde) : undefined);
+  return new Request(TABAN + yol, { method: o.yontem ?? (body ? "POST" : "GET"), headers: h, body });
 }
 async function red403(r: Response) {
   assert.equal(r.status, 403);
@@ -167,12 +192,117 @@ test("Google kimliği yok (yalnız e-posta hesabı) 403", async () => {
   await red403(await isle(istek("/durum"), bag));
 });
 
-test("Google dışı giriş (parola/sihirli bağlantı amr) ve eski oturum 403", async () => {
-  const t = Math.floor(SIMDI0 / 1000) - 60;
-  for (const amr of [[{ method: "password", timestamp: t }], [{ method: "otp", timestamp: t }], [], [{ method: "oauth", timestamp: t - 13 * 3600 }]]) {
-    const { bag } = kur();
+test("Google dışı giriş (parola/sihirli bağlantı amr) 403, getUser'a gitmeden", async () => {
+  const t = SN0 - 60;
+  for (const amr of [[{ method: "password", timestamp: t }], [{ method: "otp", timestamp: t }], []]) {
+    const { bag, getUserSay } = kur();
     await red403(await isle(istek("/durum", { jeton: jeton(amr) }), bag));
+    assert.equal(getUserSay.n, 0);
   }
+});
+
+test("adım yükseltme: varsayılan oturum 3 sa; eski oturumda sahibine 401 yeniden_dogrula", async () => {
+  {
+    const { bag } = kur();
+    assert.equal((await isle(istek("/durum", { jeton: girisJetonu(2 * 3600 + 3000) }), bag)).status, 200);   // 2 sa 50 dk
+  }
+  for (const once of [3 * 3600 + 60, 13 * 3600]) {
+    const { bag, depo } = kur();
+    const r = await isle(istek("/durum", { jeton: girisJetonu(once) }), bag);
+    assert.equal(r.status, 401);
+    assert.deepEqual(await r.json(), { yeniden_dogrula: true, neden: "oturum_eski" });
+    assert.ok(depo.denetimSatir.some((s) => s.sonuc === "red:oturum_eski"));
+  }
+  // yabancı (başka e-posta) eski oturumla da yalnız 403 görür: 401 yalnız kimliği tutan sahibe
+  const { bag } = kur(kullanici({ email: "baska@recla.app" }));
+  await red403(await isle(istek("/durum", { jeton: girisJetonu(13 * 3600) }), bag));
+});
+
+test("adım yükseltme: yeni/ust/yorum/devam son 10 dk taze Google girişi ister; ötekiler istemez", async () => {
+  const { bag, depo } = kur();
+  const eski = girisJetonu(11 * 60);
+  const yaz = [komut("yeni", { ad: "x" }), komut("ust", { metin: "x" }), komut("yorum", { id: "defter:1", metin: "x" }), komut("devam", {})];
+  for (const k of yaz) {
+    const r = await isle(istek("/komut", { jeton: eski, govde: k }), bag);
+    assert.equal(r.status, 401, k.uc);
+    assert.equal((await r.json()).yeniden_dogrula, true);
+  }
+  assert.equal(depo.komutlar.length, 0);
+  assert.equal(depo.denetimSatir.filter((s) => s.sonuc === "red:taze_giris").length, 4);
+  for (const k of [komut("durdur", { kademe: "hepsi" }), komut("sohbet", { id: "defter:1" }), komut("igne", { id: "defter:1", igneli: true })]) {
+    assert.equal((await isle(istek("/komut", { jeton: eski, govde: k }), bag)).status, 202, k.uc);
+  }
+  for (const k of yaz) assert.equal((await isle(istek("/komut", { jeton: girisJetonu(9 * 60), govde: { ...k, nonce: yeniNonce() } }), bag)).status, 202, k.uc);
+});
+
+test("jeton: auth_time gelecekte, iat girişten önce ya da yük başka kullanıcının 403", async () => {
+  for (const t of [jeton([{ method: "oauth", timestamp: SN0 + 3600 }], { iat: SN0 + 3600 }),
+    jeton([{ method: "oauth", timestamp: SN0 - 60 }], { iat: SN0 - 7200 }),
+    jeton(undefined, { sub: "b05b00d4-0000-4000-8000-000000000000" })]) {
+    const { bag } = kur();
+    await red403(await isle(istek("/durum", { jeton: t }), bag));
+  }
+});
+
+test("amr Google'a bağlı: hesapta Google dışı OAuth kimliği varsa 403", async () => {
+  for (const p of ["github", "azure", "sso:okta"]) {
+    const u = kullanici();
+    u.identities.push({ provider: p, id: "x", identity_data: { sub: "x", email: "yusuf@recla.app" } } as any);
+    const { bag, depo } = kur(u);
+    await red403(await isle(istek("/durum"), bag));
+    assert.ok(depo.denetimSatir.some((s) => s.sonuc === "red:amr_saglayici"));
+  }
+});
+
+test("kullanici_id zorunlu: kiracı ayarında yoksa ya da uymazsa 403", async () => {
+  const k = JSON.parse(KIRACILAR);
+  for (const deg of [{ kullanici_id: undefined }, { kullanici_id: "" }, { kullanici_id: "b05b00d4-0000-4000-8000-000000000000" }]) {
+    const { bag } = kur(kullanici(), { ...ENV, ORKESTRA_KIRACILAR: JSON.stringify([{ ...k[0], ...deg }]) });
+    await red403(await isle(istek("/durum"), bag));
+  }
+});
+
+test("ön eleme: bozuk/uzun/süresi geçmiş jeton getUser'a gitmez", async () => {
+  const { bag, getUserSay } = kur();
+  for (const t of ["rastgele-jeton-olmayan-deger", "a".repeat(5000), "eyJ.eyJ.x", jeton(undefined, { exp: SN0 - 1 }),
+    jeton(undefined, { role: "anon" }), jeton(undefined, { sub: "u" }), [b64u({ alg: "x" }), "bm90LWpzb24tYXQtYWxs", "imza-sahte-0123"].join(".")]) {
+    await red403(await isle(istek("/durum", { jeton: t }), bag));
+  }
+  assert.equal(getUserSay.n, 0);
+});
+
+test("yetkisiz tablo şişirmesi: kaynak başı dakikada 10 satır, fazlası sayaçta; başka kaynak ayrı; dakika dönünce yeniden", async () => {
+  const { bag, depo, saat } = kur();
+  for (let i = 0; i < 25; i++) await red403(await isle(istek("/durum", { jeton: null, ip: "203.0.113.7" }), bag));
+  for (let i = 0; i < 5; i++) await red403(await isle(ajanIstek("/ajan/komutlar", {}, "yanlis-anahtar-0123456789abcdef", "203.0.113.7"), bag));
+  let y = depo.denetimSatir.filter((s) => s.kim === "yetkisiz");
+  assert.equal(y.length, YETKISIZ_KAYNAK_DAKIKA);
+  assert.equal([...depo.sayac.entries()].find(([k]) => !k.startsWith("*"))![1], 30);
+  assert.ok(y.every((s) => /^[0-9a-f]{64}$/.test(s.ayrinti.kaynak) && !JSON.stringify(s).includes("203.0.113.7")), "ham IP yazılmaz");
+  for (let i = 0; i < 3; i++) await red403(await isle(istek("/durum", { jeton: null, ip: "2001:db8:1:2:aaaa::1" }), bag));
+  await red403(await isle(istek("/durum", { jeton: null, ip: "2001:db8:1:2:bbbb::9" }), bag));   // aynı /64
+  y = depo.denetimSatir.filter((s) => s.kim === "yetkisiz");
+  assert.equal(y.length, YETKISIZ_KAYNAK_DAKIKA + 4);
+  saat.t += 60_000;
+  await red403(await isle(istek("/durum", { jeton: null, ip: "203.0.113.7" }), bag));
+  assert.equal(depo.denetimSatir.filter((s) => s.kim === "yetkisiz").length, YETKISIZ_KAYNAK_DAKIKA + 5);
+});
+
+test("yetkisiz: IP döndürse de toplam tavan (dakikada YETKISIZ_GENEL_DAKIKA) aşılmaz", async () => {
+  const { bag, depo } = kur();
+  for (let i = 0; i < YETKISIZ_GENEL_DAKIKA + 40; i++) {
+    await red403(await isle(istek("/durum", { jeton: null, ip: "198.51." + (i >> 8) + "." + (i & 255) }), bag));
+  }
+  assert.equal(depo.denetimSatir.filter((s) => s.kim === "yetkisiz").length, YETKISIZ_GENEL_DAKIKA);
+});
+
+test("kaynakIp: IPv4, IPv6 /64, bozuk", () => {
+  const r = (h: Record<string, string>) => kaynakIp(new Request(TABAN, { headers: h }));
+  assert.equal(r({ "cf-connecting-ip": "203.0.113.7" }), "203.0.113.7");
+  assert.equal(r({ "x-forwarded-for": "2001:0db8:0001:0002:aaaa::1, 10.0.0.1" }), "2001:db8:1:2::/64");
+  assert.equal(r({ "x-real-ip": "::1" }), "0:0:0:0::/64");
+  assert.equal(r({ "cf-connecting-ip": "<script>" }), "bilinmiyor");
+  assert.equal(r({}), "bilinmiyor");
 });
 
 test("kiracı ayarı yok ya da bozuk: kapalı başarısız 403", async () => {
@@ -210,6 +340,47 @@ test("doğru hesap: komut 202, tekrar nonce 409", async () => {
   assert.ok(depo.denetimSatir.some((s) => s.sonuc === "red:tekrar_nonce"));
 });
 
+test("prototip uçları (constructor/__proto__/toString/hasOwnProperty) 403; govdeDogrula reddeder", async () => {
+  const { bag, depo } = kur();
+  for (const uc of ["constructor", "__proto__", "toString", "hasOwnProperty", "valueOf", "__defineGetter__"]) {
+    await red403(await isle(istek("/komut", { govde: komut(uc, {}) }), bag));
+    assert.equal(govdeDogrula(uc, {}), "izinsiz uç");
+    assert.equal(izinliUc(uc), false);
+  }
+  assert.equal(depo.komutlar.length, 0);
+  assert.deepEqual([...IZINLI_UCLAR.keys()].sort(), ["baglilar", "devam", "durdur", "igne", "sohbet", "ust", "yeni", "yorum"]);
+});
+
+test("gövdede toString/constructor/__proto__/valueOf alanı 400 (zorunlu alan yerine geçmez)", async () => {
+  const { bag, depo } = kur();
+  for (const [uc, ham] of [
+    ["ust", '{"metin":"x","toString":"y"}'], ["ust", '{"metin":"x","constructor":{}}'], ["ust", '{"metin":"x","__proto__":{"loop":true}}'],
+    ["sohbet", '{"__proto__":{"id":"defter:1"}}'], ["igne", '{"id":"defter:1","valueOf":true,"igneli":true}'],
+  ] as const) {
+    const r = await isle(istek("/komut", { ham: '{"uc":"' + uc + '","nonce":"' + yeniNonce() + '","govde":' + ham + "}" }), bag);
+    assert.equal(r.status, 400, ham);
+    assert.match((await r.json()).hata, /bilinmeyen alan|eksik alan/);
+    assert.ok(govdeDogrula(uc, JSON.parse(ham)), ham);
+  }
+  assert.ok(govdeDogrula("ust", Object.create({ metin: "miras" })), "miras alan ve düz olmayan nesne sayılmaz");
+  assert.equal(depo.komutlar.length, 0);
+});
+
+test("üst düzey gövde yalnız uc/govde/nonce; ajan sonuç ve durum gövdeleri de yalnız kendi alanları", async () => {
+  const { bag, depo } = kur();
+  for (const ek of ['"owner_id":"' + OWNER + '"', '"durum":"tamam"', '"__proto__":{"uc":"ust"}', '"constructor":1', '"toString":"x"']) {
+    const g = '{"uc":"ust","govde":{"metin":"x"},"nonce":"' + yeniNonce() + '",' + ek + "}";
+    const r = await isle(istek("/komut", { ham: g }), bag);
+    assert.equal(r.status, 400, g);
+    assert.match((await r.json()).hata, /^bilinmeyen alan/);
+  }
+  assert.equal(depo.komutlar.length, 0);
+  assert.equal((await isle(ajanIstek("/ajan/durum", { anlik: {}, fazla: 1 }), bag)).status, 400);
+  assert.equal((await isle(ajanIstek("/ajan/durum", { anlik: [] }), bag)).status, 400);
+  assert.equal((await isle(ajanIstek("/ajan/sonuc", { id: "00000000-0000-4000-8000-000000000001", nonce: "nonce-sinama-00000001", durum: "tamam", sonuc: {}, owner_id: OWNER }), bag)).status, 400);
+  assert.equal((await isle(ajanIstek("/ajan/sonuc", { id: "00000000-0000-4000-8000-000000000001", nonce: "nonce-sinama-00000001", durum: "toString" }), bag)).status, 400);
+});
+
 test("izinsiz uç 403, bilinmeyen alan ve bozuk nonce 400", async () => {
   const { bag, depo } = kur();
   for (const uc of ["kabuk", "../api/yorum", "maliyet", ""]) await red403(await isle(istek("/komut", { govde: komut(uc, {}) }), bag));
@@ -228,9 +399,23 @@ test("hız sınırı: dakikada 30, 31. 429", async () => {
   assert.equal((await isle(istek("/komut", { govde: komut() }), bag)).status, 202);
 });
 
+test("hız sınırı atomik: 45 eşzamanlı istekten tam 30'u kabul", async () => {
+  const { bag, depo } = kur();
+  const r = await Promise.all(Array.from({ length: 45 }, () => isle(istek("/komut", { govde: komut("durdur", { kademe: "hepsi" }) }), bag)));
+  const kodlar = r.map((x) => x.status);
+  assert.equal(kodlar.filter((k) => k === 202).length, DAKIKA_TAVANI);
+  assert.equal(kodlar.filter((k) => k === 429).length, 45 - DAKIKA_TAVANI);
+  assert.equal(depo.komutlar.length, DAKIKA_TAVANI);
+  const k = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+  assert.ok(k.includes('rpc("orkestra_komut_ekle"') && !/komutSayisi/.test(k), "canlı depo tek SQL işlemini çağırmalı");
+});
+
 // ── Ajan ────────────────────────────────────────────────────────────────────
-const ajanIstek = (yol: string, govde: unknown = {}, anahtar = AJAN) =>
-  new Request(TABAN + yol, { method: "POST", headers: { authorization: "Bearer " + anahtar, "content-type": "application/json" }, body: JSON.stringify(govde) });
+const ajanIstek = (yol: string, govde: unknown = {}, anahtar = AJAN, ip?: string) =>
+  new Request(TABAN + yol, {
+    method: "POST", headers: { authorization: "Bearer " + anahtar, "content-type": "application/json", ...(ip ? { "cf-connecting-ip": ip } : {}) },
+    body: JSON.stringify(govde),
+  });
 
 test("ajan: yanlış anahtar, kullanıcı jetonu ve anahtarsız 403", async () => {
   const { bag } = kur();
@@ -257,8 +442,10 @@ test("ajan: komut imzalı gelir, bir kez alınır, sonuç yazılır; imza Python
   assert.equal(a.komutlar.length, 1);
   const c = a.komutlar[0];
   assert.equal(c.id, r.id);
-  const beklenen = createHmac("sha256", AJAN).update(imzaMetni({ id: c.id, owner_id: OWNER, nonce: c.nonce, uc: c.uc, govde: c.govde, son_ms: c.son_ms })).digest("hex");
+  const beklenen = createHmac("sha256", IMZA).update(imzaMetni({ id: c.id, owner_id: OWNER, nonce: c.nonce, uc: c.uc, govde: c.govde, son_ms: c.son_ms })).digest("hex");
   assert.equal(c.imza, beklenen);
+  assert.notEqual(c.imza, createHmac("sha256", AJAN).update(imzaMetni({ id: c.id, owner_id: OWNER, nonce: c.nonce, uc: c.uc, govde: c.govde, son_ms: c.son_ms })).digest("hex"),
+    "imza ajan anahtarıyla değil, ayrı imza anahtarıyla");
   assert.equal(kanonik(c.govde), '{"id":"defter:553-ust-yönetici","loop":true,"metin":"Atak → «dur» \\"tırnak\\"\\nsatır"}');
   assert.equal((await (await isle(ajanIstek("/ajan/komutlar"), bag)).json()).komutlar.length, 0, "ikinci kez alınmaz");
   assert.equal((await isle(ajanIstek("/ajan/sonuc", { id: c.id, nonce: c.nonce, durum: "tamam", sonuc: { ok: true } }), bag)).status, 200);
@@ -275,12 +462,22 @@ test("süresi geçmiş komut ajana verilmez, suresi_gecti olur", async () => {
   assert.equal(depo.komutlar[0].durum, "suresi_gecti");
 });
 
+test("imza anahtarı ayrı sır: yoksa, kısaysa ya da ajan anahtarıyla aynıysa ajan 403", async () => {
+  for (const imza of [undefined, "kisa", AJAN]) {
+    const env = { ...ENV, ORKESTRA_IMZA_ANAHTARI: imza as any };
+    if (imza === undefined) delete (env as any).ORKESTRA_IMZA_ANAHTARI;
+    const { bag } = kur(kullanici(), env);
+    await red403(await isle(ajanIstek("/ajan/komutlar"), bag));
+  }
+});
+
 test("başka kiracının ajanı bu kiracının komutunu almaz", async () => {
   const O2 = "99999999-2222-4333-8444-555555555555";
   const env = {
     ...ENV, ORKESTRA_AJAN_ANAHTARI_ORTAK: "ortak-ajan-anahtari-0123456789abcdef0123",
     ORKESTRA_KIRACILAR: JSON.stringify([...JSON.parse(KIRACILAR),
-      { kiraci: "ortak", owner_id: O2, eposta: "a@ortak.com", hd: "ortak.com", sub: "200000000000000000002", ajan_anahtar_env: "ORKESTRA_AJAN_ANAHTARI_ORTAK" }]),
+      { kiraci: "ortak", owner_id: O2, eposta: "a@ortak.com", hd: "ortak.com", sub: "200000000000000000002", kullanici_id: "c05b00d4-0000-4000-8000-000000000000",
+        ajan_anahtar_env: "ORKESTRA_AJAN_ANAHTARI_ORTAK" }]),
   };
   const { bag } = kur(kullanici(), env);
   assert.equal((await isle(istek("/komut", { govde: komut() }), bag)).status, 202);
@@ -292,4 +489,63 @@ test("kaynak: kimlik user_metadata'dan okunmaz, pilot/atla dalı yok", () => {
   const k = readFileSync(new URL("./kapi.ts", import.meta.url), "utf8");
   assert.ok(!/user\.user_metadata/.test(k), "user_metadata kimlikte kullanılmamalı");
   assert.ok(!/(pilot|ATLA|SKIP_AUTH|bypass)/i.test(k));
+});
+
+// ── /app/recla: CSP ve üçüncü taraf betik (onarım 2) ─────────────────────────
+const kok = (p: string) => new URL("../../../" + p, import.meta.url);
+
+test("CSP /app/recla: script-src yalnız 'self', esm.sh yok, unsafe-inline betikte yok", () => {
+  const v = JSON.parse(readFileSync(kok("vercel.json"), "utf8"));
+  const h = v.headers.find((x: any) => x.source === "/app/recla");
+  const csp: string = h.headers.find((x: any) => x.key === "Content-Security-Policy").value;
+  const yon = Object.fromEntries(csp.split(";").map((d) => d.trim().split(/\s+/)).map(([k, ...r]) => [k, r]));
+  assert.deepEqual(yon["script-src"], ["'self'"]);
+  assert.ok(!csp.includes("esm.sh"), "CSP'de esm.sh kalmamalı");
+  assert.ok(!yon["connect-src"].some((x: string) => x.includes("esm.sh")));
+  assert.deepEqual(yon["object-src"], ["'none'"]);
+});
+
+test("/app/recla sayfası: satır içi betik ve olay özniteliği yok, betikler kendi alanından, vendor SRI tutuyor", () => {
+  const h = readFileSync(kok("app/recla/index.html"), "utf8");
+  const betikler = [...h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  assert.ok(betikler.length >= 3);
+  for (const [, oz, ic] of betikler) {
+    assert.equal(ic.trim(), "", "satır içi betik olmamalı");
+    const src = /\bsrc="([^"]+)"/.exec(oz)?.[1] ?? "";
+    assert.match(src, /^\/assets\/[\w./-]+\.js$/, "yalnız kendi alanı: " + src);
+  }
+  assert.ok(!/\son[a-z]+\s*=/i.test(h), "olay özniteliği (onclick=…) olmamalı");
+  assert.ok(!/esm\.sh|cdn\.|unpkg|jsdelivr/i.test(h));
+  const vendor = /<script src="(\/assets\/vendor\/supabase-js-2\.117\.1\.min\.js)" integrity="(sha384-[^"]+)"/.exec(h);
+  assert.ok(vendor, "vendor betiği SRI ile yüklenmeli");
+  const b = readFileSync(kok(vendor![1].slice(1)));
+  assert.equal("sha384-" + createHash("sha384").update(b).digest("base64"), vendor![2]);
+  assert.match(h, /<script src="\/assets\/app-oturum\.js" data-sb="yerel"><\/script>/);
+  const sira = betikler.map(([, oz]) => /\bsrc="([^"]+)"/.exec(oz)![1]);
+  assert.deepEqual(sira, ["/assets/vendor/supabase-js-2.117.1.min.js", "/assets/app-oturum.js", "/assets/app-recla.js"]);
+});
+
+test("vendor supabase-js: başlıktaki sha256 gövdeyle aynı, eval/new Function/dinamik import yok", () => {
+  const t = readFileSync(kok("assets/vendor/supabase-js-2.117.1.min.js"), "utf8");
+  const ayrac = "// ---\n";
+  const i = t.indexOf(ayrac);
+  assert.ok(i > 0);
+  const govde = t.slice(i + ayrac.length);
+  const beyan = /Gövde sha256[^:]*: ([0-9a-f]{64})/.exec(t.slice(0, i))![1];
+  assert.equal(createHash("sha256").update(govde, "utf8").digest("hex"), beyan);
+  assert.match(t.slice(0, i), /registry\.npmjs\.org\/@supabase\/supabase-js\/-\/supabase-js-2\.117\.1\.tgz/);
+  assert.ok(govde.startsWith("var supabase="));
+  assert.ok(!/\beval\(|new Function|\bimport\(/.test(govde));
+});
+
+test("app-oturum.js: yerel supabase-js yalnız data-sb=yerel ile; öteki /app sayfaları esm.sh yolunda kalır", () => {
+  const o = readFileSync(kok("assets/app-oturum.js"), "utf8");
+  assert.match(o, /getAttribute\('data-sb'\) === 'yerel'/);
+  assert.match(o, /SB_MODUL = 'https:\/\/esm\.sh\/@supabase\/supabase-js@2\.117\.1'/);
+  assert.match(o, /tazeGiris: tazeGiris/);
+  const a = readFileSync(kok("app/index.html"), "utf8");
+  assert.ok(!a.includes("data-sb=") && !a.includes("vendor/supabase-js"), "/app kabuğu değişmemeli");
+  const r = readFileSync(kok("assets/app-recla.js"), "utf8");
+  assert.match(r, /yeniden_dogrula === true/);
+  assert.match(r, /O\.tazeGiris\(\)/);
 });
