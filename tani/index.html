@@ -448,10 +448,6 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
           ]));
         });
       });
-      if ((v.adaylar || []).length) {
-        kap.appendChild(el('h3', { text: 'İnternetten gelen bilgi adayları', style: 'margin:16px 0 4px;font-size:15px' }));
-        v.adaylar.forEach(function (a) { kap.appendChild(el('div', { class: 'oran' }, [el('span', { text: a.iddia }), el('span', { text: a.durum + (a.kaynak_dogrulandi ? ' · kaynak doğrulandı' : ' · kaynak doğrulanmadı') })])); });
-      }
     });
   }
 

@@ -564,12 +564,9 @@ async function adimStrateji(taramaHam, hesaplarHam, gunluk) {
   // Öğrenme: kollar Thompson örneklemesiyle seçilir, koşu kaydedilir (göç 0117).
   const okunan = await OGREN.sayimOku();
   // Kol seçimi derslerden: tek değişken (T0071), sıra kanca → kalıp → teklif (T0385), test/ölçek dönüşümlü (T0749).
-  const ekKollar = {};
-  for (const a of okunan.deneyde || []) (ekKollar[a.karar] = ekKollar[a.karar] || []).push(a.kol);
-  const secim = OGREN.kollariSec(okunan.sayim || {}, ekKollar);
+  const secim = OGREN.kollariSec(okunan.sayim || {});
   const kollar = secim.kollar;
   gunluk('pazarlama', 'tamam', `${secenekler.length} pazarlama yolu; «Recla ile otomatik sosyal medyadan pazarla» her zaman listede, bu koşuda ilk sırada: «${secenekler[0].baslik}»`);
-  const denenenBilgi = (okunan.deneyde || []).filter(a => kollar[a.karar] === a.kol).map(a => ({ karar: a.karar, kol: a.kol, iddia: a.iddia, kaynak_url: a.kaynak_url }));
   videolar.sort((a, b) => (b.k === kollar.video_kalibi) - (a.k === kollar.video_kalibi));
   secenekler.sort((a, b) => (b.k === kollar.ilk_teklif) - (a.k === kollar.ilk_teklif));
   secenekler.forEach(x => { x.ana = x.k === 'recla-otomatik'; x.ilk = x.k === kollar.ilk_teklif; });
@@ -588,7 +585,7 @@ async function adimStrateji(taramaHam, hesaplarHam, gunluk) {
     ? `Deney kaydı açıldı: ${secim.evre === 'test' ? 'test haftası, denenen tek değişken «' + secim.denenen + '» → «' + kollar[secim.denenen] + '»' : 'ölçek haftası, kanıtlı kazananlar'} (T0071 · T0385 · T0749)`
     : 'Öğrenme kaydı henüz açılmadı; öneriler öncelik değerleriyle verildi, sayı uydurulmadı.');
 
-  return { yedi, ilk, strateji, videolar, motorlar, motorlarKaynak, secenekler, bilgi: BILGI.meta, ogrenme: { acik: !!kosuId, neden: kosuId ? null : 'öğrenme kaydı henüz açılmadı', kosu_id: kosuId, kollar, evre: secim.evre, denenen: secim.denenen, yontem: OGREN.YONTEM, istatistik, denenenBilgi } };
+  return { yedi, ilk, strateji, videolar, motorlar, motorlarKaynak, secenekler, bilgi: BILGI.meta, ogrenme: { acik: !!kosuId, neden: kosuId ? null : 'öğrenme kaydı henüz açılmadı', kosu_id: kosuId, kollar, evre: secim.evre, denenen: secim.denenen, yontem: OGREN.YONTEM, istatistik } };
 }
 
 // ---------------------------------------------------------------- uç
@@ -645,7 +642,7 @@ module.exports = async function handler(req, res) {
       if (!w.ok) { console.warn('[tani] istatistik okunamadı:', w.neden); return res.status(200).json({ ok: true, acik: false, neden: 'öğrenme kaydı henüz açılmadı' }); }
       const v = w.veri || {};
       const kararlar = Object.fromEntries(Object.entries(OGREN.KARARLAR).map(([karar, t]) => [karar, { soru: t.soru, taban: t.taban, kollar: OGREN.kolIstatistik(Object.fromEntries(t.kollar.map(k => [k, ((v.sayim || {})[karar] || {})[k] || { gosterim: 0, uygulama: 0, basari: 0 }]))) }]));
-      return res.status(200).json({ ok: true, acik: true, genel: { kosu: v.kosu, alan: v.alan, son7: v.son7, ilk: v.ilk, sonuc: v.sonuc, uygulandi: v.uygulandi, basari: v.basari }, kararlar, adaylar: v.adaylar || [] });
+      return res.status(200).json({ ok: true, acik: true, genel: { kosu: v.kosu, alan: v.alan, son7: v.son7, ilk: v.ilk, sonuc: v.sonuc, uygulandi: v.uygulandi, basari: v.basari }, kararlar });
     }
     return res.status(400).json({ ok: false, reason: 'adim' });
   } catch (e) {

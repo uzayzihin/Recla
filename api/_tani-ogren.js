@@ -11,9 +11,10 @@
 //  2. İstatistik: her kol için deneme · uygulama · başarı sayısı, Beta(1,1) önceliğiyle ortalama
 //     başarı ve %90 güven aralığı (Wilson), kolun en iyi kol olma olasılığı (Monte Carlo).
 //  3. Strateji sınaması: aynı karar noktasındaki kollar arasından Thompson örneklemesiyle seçim:
-//     iyi giden kol daha sık gösterilir, az denenen kol yine de denenir (keşif). Yeni bilgi adayı
-//     ancak (a) kaynağı birebir doğrulanmış ve (b) deneyde taban kolu geçme olasılığı ≥ 0,90 iken
-//     kurala yükselir; aksi hâlde aday ya da reddedildi kalır.
+//     iyi giden kol daha sık gösterilir, az denenen kol yine de denenir (keşif). Kollar yalnız
+//     KARARLAR'daki ders kollarıdır. İnternet bilgisi kol ya da kural olmaz (recla-bilinc#590; Mustafa,
+//     20 Kas 2026, birebir: «olur. bu zaten uzman talimati.»): yalnız «araştır» diyen bir ders kuralının
+//     altında Kaynak İzi PAZAR satırı olarak durur (tools/tani/pazar_ekle.mjs).
 //
 // Kalıcı kayıt Supabase RPC'leriyle (göç 0117_tani_ogrenme.sql). Göç canlıda yoksa ya da ağ yoksa
 // katman "kapalı" der ve motor öncelik (prior) değerleriyle sürer: sayı uydurulmaz.
@@ -124,10 +125,10 @@ function kolIstatistik(sayim) {
   return kollar.sort((a, b) => b.ortalama - a.ortalama);
 }
 
-function thompsonSec(karar, sayim, ekKollar = []) {
+function thompsonSec(karar, sayim) {
   const tanim = KARARLAR[karar];
   let en = tanim.taban, enV = -1;
-  for (const kol of [...new Set([...tanim.kollar, ...ekKollar])]) {
+  for (const kol of tanim.kollar) {
     const s = (sayim && sayim[kol]) || { uygulama: 0, basari: 0 };
     const v = beta((s.basari || 0) + 1, (s.uygulama || 0) - (s.basari || 0) + 1);
     if (v > enV) { enV = v; en = kol; }
@@ -151,12 +152,6 @@ function karsilastir(aday, rakip) {
   return { hukum: 'deneyde', neden: `fark henüz belirsiz (${(p * 100).toFixed(0)}%)`, olasilik: p };
 }
 
-// Bilgi adayı kurala yükselir mi? Önce kaynak birebir (bilgi_aday.mjs), sonra ölçümle taban karşısında.
-function adayHukmu(aday, taban) {
-  if (!aday.kaynak_dogrulandi) return { hukum: 'aday', neden: 'kaynak birebir doğrulanmadı' };
-  return karsilastir(aday, taban);
-}
-
 // Bir kararın kazananı: tabanı kanıtla geçen kol (yoksa taban).
 function kazanan(karar, sayim) {
   const t = KARARLAR[karar];
@@ -174,14 +169,14 @@ function evre(tarih = new Date()) {
 }
 
 // Koşunun kollarını seçer: tek değişken (T0071), sıra kanca → kalıp → teklif (T0385), evre dönüşümlü (T0749).
-function kollariSec(sayimTum, ekKollar = {}, tarih = new Date()) {
+function kollariSec(sayimTum, tarih = new Date()) {
   const ev = evre(tarih);
   const kollar = {}; let denenen = null;
   for (const karar of YONTEM.sira.kararlar) kollar[karar] = kazanan(karar, sayimTum[karar]);
   if (ev === 'test') {
     // Sıradaki karar: kazananı henüz kanıtla belli olmayan ilk karar; o karar Thompson ile denenir, ötekiler sabit.
     denenen = YONTEM.sira.kararlar.find(k => kollar[k] === KARARLAR[k].taban) || YONTEM.sira.kararlar[0];
-    kollar[denenen] = thompsonSec(denenen, sayimTum[denenen], ekKollar[denenen] || []);
+    kollar[denenen] = thompsonSec(denenen, sayimTum[denenen]);
   }
   return { kollar, evre: ev, denenen };
 }
@@ -200,10 +195,8 @@ async function rpc(ad, govde) {
 
 async function sayimOku() {
   const r = await rpc('tani_istatistik_oku', {});
-  if (!r.ok) return { acik: false, neden: r.neden, sayim: {}, deneyde: [] };
-  // Kaynağı doğrulanmış ve "deneyde" olan bilgi adayları kendi karar noktalarında yeni kol olarak sınanır.
-  const deneyde = ((r.veri && r.veri.adaylar) || []).filter(a => a.kaynak_dogrulandi && a.durum === 'deneyde' && KARARLAR[a.karar]);
-  return { acik: true, sayim: (r.veri && r.veri.sayim) || {}, deneyde };
+  if (!r.ok) return { acik: false, neden: r.neden, sayim: {} };
+  return { acik: true, sayim: (r.veri && r.veri.sayim) || {} };
 }
 
 // İstatistik okuması her stratejide gerekir; 60 sn önbellek (örnek başına) tablo taramasını seyreltir.
@@ -216,4 +209,4 @@ async function sayimOkuOnbellekli() {
 }
 function onbellekSil() { onbellek = null; }
 
-module.exports = { YONTEM, evre, kollariSec, karsilastir, kazanan, KARARLAR, wilson, kolIstatistik, thompsonSec, adayHukmu, rpc, sayimOku: sayimOkuOnbellekli, kosuYaz, sonucYaz, onbellekSil, imzala, taramaImzala, taramaDogru };
+module.exports = { YONTEM, evre, kollariSec, karsilastir, kazanan, KARARLAR, wilson, kolIstatistik, thompsonSec, rpc, sayimOku: sayimOkuOnbellekli, kosuYaz, sonucYaz, onbellekSil, imzala, taramaImzala, taramaDogru };

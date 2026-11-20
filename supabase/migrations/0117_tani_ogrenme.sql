@@ -8,8 +8,9 @@
 --
 -- tani_kosu       : her tanıma koşusu (alan adı, ilk düzeltme adayı, gösterilen kollar). Kişisel veri yok.
 -- tani_sonuc      : bir koşunun bir karar noktasındaki sonucu (uygulandı mı, işe yaradı mı, ölçülen sayı).
--- tani_bilgi_aday : internetten gelen yeni bilgi adayı; kaynak birebir doğrulanmadan ve deneyde tabanı
---                   geçmeden kurala yükselmez (hüküm api/_tani-ogren.js adayHukmu).
+-- İnternet bilgisi burada tutulmaz ve kol olmaz (recla-bilinc#590; Mustafa, 20 Kas 2026, birebir: «olur. bu zaten
+-- uzman talimati.»): yalnız «araştır» diyen bir ders kuralının altında Kaynak İzi PAZAR satırı olarak durur
+-- (tools/tani/pazar_ekle.mjs → tools/tani/pazar/01-PAZAR-TANI.md). Eski tani_bilgi_aday yan yolu kaldırıldı.
 -- Tablolara doğrudan erişim yok (RLS açık, politika yok); yazma ve okuma yalnız aşağıdaki RPC'lerle.
 -- Yazma RPC'leri SUNUCU İMZASI ister (HMAC-SHA256, 5 dk pencere): anon anahtar halka açık olduğu için imzasız
 -- çağrı reddedilir; böylece /api/tani'nin köken ve hız sınırı atlanamaz. Anahtar tani_ayar tablosunda, aynı değer
@@ -41,20 +42,6 @@ create table if not exists tani_sonuc (
   unique (kosu_id, karar, kaynak)
 );
 
-create table if not exists tani_bilgi_aday (
-  id                uuid primary key default gen_random_uuid(),
-  karar             text not null,
-  kol               text not null,
-  iddia             text not null check (length(iddia) between 10 and 600),
-  kaynak_url        text not null check (kaynak_url ~ '^https://'),
-  alinti            text not null check (length(alinti) between 5 and 400),
-  kaynak_dogrulandi boolean not null default false,
-  dogrulama_zamani  timestamptz,
-  durum             text not null default 'aday' check (durum in ('aday','deneyde','kural','reddedildi')),
-  created_at        timestamptz not null default now(),
-  unique (karar, kol)
-);
-
 create table if not exists tani_ayar (
   tek        boolean primary key default true check (tek),
   imza_anahtari text not null check (length(imza_anahtari) >= 32)
@@ -74,7 +61,6 @@ revoke all on function tani_imza_dogru(text,bigint,text) from public;
 
 alter table tani_kosu enable row level security;
 alter table tani_sonuc enable row level security;
-alter table tani_bilgi_aday enable row level security;
 
 -- Koşu yaz: motor (sunucu) çağırır. Kollar yalnız bilinen karar adlarıyla.
 drop function if exists tani_kosu_yaz(text,text,jsonb,int);
@@ -142,7 +128,7 @@ returns jsonb language sql stable security definer set search_path = public, pg_
   from (select karar, jsonb_object_agg(kol, v) as kollar from b group by karar) x;
 $$;
 
--- Genel tablo: koşu sayısı, alan sayısı, darboğaz dağılımı, sonuç sayısı, bilgi adayları.
+-- Genel tablo: koşu sayısı, alan sayısı, darboğaz dağılımı, sonuç sayısı, kol sayımı.
 create or replace function tani_istatistik_oku()
 returns jsonb language sql stable security definer set search_path = public, pg_catalog as $$
   select jsonb_build_object(
@@ -153,8 +139,7 @@ returns jsonb language sql stable security definer set search_path = public, pg_
     'sonuc', (select count(*) from tani_sonuc),
     'uygulandi', (select count(*) from tani_sonuc where uygulandi),
     'basari', (select count(*) from tani_sonuc where uygulandi and basari),
-    'sayim', tani_sayim_oku(),
-    'adaylar', (select coalesce(jsonb_agg(jsonb_build_object('karar',karar,'kol',kol,'iddia',iddia,'kaynak_url',kaynak_url,'kaynak_dogrulandi',kaynak_dogrulandi,'durum',durum) order by created_at desc), '[]'::jsonb) from tani_bilgi_aday)
+    'sayim', tani_sayim_oku()
   );
 $$;
 
@@ -166,7 +151,6 @@ grant execute on function tani_kosu_yaz(text,text,jsonb,int,bigint,text) to anon
 grant execute on function tani_sonuc_yaz(uuid,text,boolean,boolean,jsonb,bigint,text) to anon, authenticated;
 grant execute on function tani_sayim_oku() to anon, authenticated;
 grant execute on function tani_istatistik_oku() to anon, authenticated;
--- tani_bilgi_aday'a yazma yalnız service_role (tools/tani/bilgi_aday.mjs); anon yazamaz.
 
 -- Ölçüm yazımı (tek kayıt, #498 ile birleşik): içerik hattının Deney motoru, bir tanıma koşusunun önerdiği videoyu
 -- üretip paylaşınca ölçülen sayıyı buraya yazar (kaynak='olcum'; ör. kaydirma_orani T0463, izlenme_24s). Yalnız service_role.

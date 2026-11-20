@@ -103,14 +103,13 @@ test('strateji sınaması: Thompson iyi kolu çoğunlukla seçer ama keşfi kesm
   assert.ok(say.soru_cevap < 50);
 });
 
-test('bilgi adayı: kaynak birebir + ölçümle (T0093) en az 30 (T0855) ve 3 gün (T0378) olmadan kurala yükselmez', () => {
+test('kural yükseltme: yalnız ölçümle (T0093) en az 30 (T0855) ve 3 gün (T0378) sonra', () => {
   const taban = { olcum_uygulama: 100, olcum_basari: 30, olcum_gun: 20 };
-  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: false, olcum_uygulama: 100, olcum_basari: 90, olcum_gun: 9 }, taban).hukum, 'aday');
-  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, olcum_uygulama: 29, olcum_basari: 29, olcum_gun: 9 }, taban).hukum, 'deneyde');
-  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, olcum_uygulama: 60, olcum_basari: 40, olcum_gun: 2 }, taban).hukum, 'deneyde');
-  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, olcum_uygulama: 60, olcum_basari: 40, olcum_gun: 5 }, taban).hukum, 'kural');
-  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, olcum_uygulama: 60, olcum_basari: 3, olcum_gun: 5 }, taban).hukum, 'reddedildi');
-  assert.equal(OGREN.adayHukmu({ kaynak_dogrulandi: true, uygulama: 500, basari: 500 }, taban).hukum, 'deneyde', 'ziyaretçi beyanı kanıt sayılmaz');
+  assert.equal(OGREN.karsilastir({ olcum_uygulama: 29, olcum_basari: 29, olcum_gun: 9 }, taban).hukum, 'deneyde');
+  assert.equal(OGREN.karsilastir({ olcum_uygulama: 60, olcum_basari: 40, olcum_gun: 2 }, taban).hukum, 'deneyde');
+  assert.equal(OGREN.karsilastir({ olcum_uygulama: 60, olcum_basari: 40, olcum_gun: 5 }, taban).hukum, 'kural');
+  assert.equal(OGREN.karsilastir({ olcum_uygulama: 60, olcum_basari: 3, olcum_gun: 5 }, taban).hukum, 'reddedildi');
+  assert.equal(OGREN.karsilastir({ uygulama: 500, basari: 500 }, taban).hukum, 'deneyde', 'ziyaretçi beyanı kanıt sayılmaz');
 });
 
 test('öğrenme yöntemi derslerden: her kaynak kimliği doğrulanmış katalogda, tek değişken, test/ölçek dönüşümlü', () => {
@@ -121,17 +120,17 @@ test('öğrenme yöntemi derslerden: her kaynak kimliği doğrulanmış katalogd
   assert.notEqual(OGREN.evre(testGun), OGREN.evre(olcekGun), 'T0749: haftalar dönüşümlü');
   const t = OGREN.evre(testGun) === 'test' ? testGun : olcekGun, o = t === testGun ? olcekGun : testGun;
   for (let i = 0; i < 200; i++) {
-    const r = OGREN.kollariSec({}, {}, t);
+    const r = OGREN.kollariSec({}, t);
     const farkli = Object.keys(r.kollar).filter(k => r.kollar[k] !== OGREN.KARARLAR[k].taban);
     assert.ok(farkli.every(k => k === r.denenen), 'T0071: yalnız denenen karar tabandan ayrılabilir');
     assert.equal(r.denenen, 'hook_bicimi', 'T0385: önce kanca');
   }
-  const r2 = OGREN.kollariSec({}, {}, o);
+  const r2 = OGREN.kollariSec({}, o);
   assert.equal(r2.denenen, null);
   assert.deepEqual(r2.kollar, { hook_bicimi: 'soru', video_kalibi: 'soru_cevap', ilk_teklif: 'recla-otomatik' }, 'ölçek haftası: kanıtlı kazanan yoksa taban');
   // kanca kanıtla kazandıysa sıradaki test kalıba geçer
   const sayim = { hook_bicimi: { soru: { olcum_uygulama: 60, olcum_basari: 10, olcum_gun: 9 }, sayi: { olcum_uygulama: 60, olcum_basari: 45, olcum_gun: 9 } } };
-  const r3 = OGREN.kollariSec(sayim, {}, t);
+  const r3 = OGREN.kollariSec(sayim, t);
   assert.equal(r3.kollar.hook_bicimi, 'sayi');
   assert.equal(r3.denenen, 'video_kalibi');
 });
@@ -263,4 +262,82 @@ test('D3-1: script/style/ld+json yığınları (1,5 MB) doğrusal okunur', () =>
     const kotu = parca.repeat(Math.floor(1.5e6 / parca.length));
     const bas = Date.now(); sayfaOku(kotu, 'https://o.com/'); assert.ok(Date.now() - bas < 2000, parca + ' ' + (Date.now() - bas) + ' ms');
   }
+});
+
+// ---------------------------------------------------------------- #590: yan yol yok, internet bilgisi yalnız PAZAR kanıtı
+test('#590: bilgi adayı yan yolu yok (araç yedekte, tablo, RPC alanı, ek kol, arayüz bölümü)', async () => {
+  const { readFileSync, existsSync, readdirSync } = await import('node:fs');
+  const kok = new URL('../', import.meta.url);
+  const oku = p => readFileSync(new URL(p, kok), 'utf8');
+  assert.equal(existsSync(new URL('tools/tani/bilgi_aday.mjs', kok)), false);
+  assert.ok(readdirSync(new URL('tools/tani/', kok)).some(f => /^bilgi_aday\.mjs\.onceki-\d{8}-\d{4}$/.test(f)), 'silinmedi, yedeklendi');
+  const goc = oku('supabase/migrations/0117_tani_ogrenme.sql');
+  assert.doesNotMatch(goc, /create table[^;]*tani_bilgi_aday|from tani_bilgi_aday|'adaylar'/);
+  assert.equal(OGREN.adayHukmu, undefined);
+  assert.equal(OGREN.thompsonSec.length, 2, 'ek kol parametresi yok');
+  assert.deepEqual(Object.keys(await OGREN.sayimOku()).sort(), ['acik', 'neden', 'sayim']);
+  assert.doesNotMatch(oku('api/tani.js'), /denenenBilgi|ekKollar|\.deneyde|adaylar: v\.adaylar/);
+  assert.doesNotMatch(oku('tani/index.html'), /v\.adaylar|bilgi adayları/);
+  const r = OGREN.kollariSec({}, new Date('2026-11-19T12:00:00Z'));
+  for (const [karar, kol] of Object.entries(r.kollar)) assert.ok(OGREN.KARARLAR[karar].kollar.includes(kol), 'yalnız ders kolları');
+});
+
+test('#590: pazar_ekle ret ve kabul (yerel sahte sunucu, kaynak_izi.py PAZAR denetimi)', async () => {
+  const http = await import('node:http');
+  const { mkdtempSync, readFileSync, writeFileSync, existsSync, chmodSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const path = await import('node:path');
+  const { execFile } = await import('node:child_process');
+  const { promisify } = await import('node:util');
+  const P = await import('../tools/tani/pazar_ekle.mjs');
+  const sunucu = http.createServer((q, r) => {
+    if (q.url === '/yok') { r.statusCode = 404; return r.end('yok'); }
+    r.setHeader('content-type', 'text/html; charset=utf-8');
+    r.end('<html><head><style>p{}</style></head><body><h1>Pazar</h1><p>The businesses ranking in the <b>top 3</b>\n of Google&nbsp;Maps in the area</p></body></html>');
+  });
+  await new Promise(ok => sunucu.listen(0, '127.0.0.1', ok));
+  const taban = `http://127.0.0.1:${sunucu.address().port}`;
+  const dizin = mkdtempSync(path.join(tmpdir(), 'pazar-test-'));
+  const dosya = path.join(dizin, '01-PAZAR-TANI.md');
+  const kos = async (girdi, ortam = {}) => {
+    const g = path.join(dizin, 'girdi.json'); writeFileSync(g, JSON.stringify(girdi));
+    try { const r = await promisify(execFile)('node', [new URL('../tools/tani/pazar_ekle.mjs', import.meta.url).pathname, g], { env: { ...process.env, PAZAR_DOSYA: dosya, PAZAR_YEREL_HTTP: '1', ...ortam } }); return { kod: 0, cikti: r.stdout }; }
+    catch (e) { return { kod: e.code, cikti: e.stdout + e.stderr }; }
+  };
+  const iyi = { ders_kurali: 'T0724', url: taban + '/harita', alinti: 'top 3 of Google Maps in the area', iddia: 'Bölgede Haritalar ilk 3 rakip sınama satırı' };
+  try {
+    // RET: araştır demeyen kural, katalogda olmayan kimlik, https olmayan dış adres, kaynakta olmayan alıntı, 404, harf farkı
+    assert.match(P.girdiSina({ ...iyi, ders_kurali: 'T0071' }).neden, /araştır/);
+    assert.match(P.girdiSina({ ...iyi, ders_kurali: 'T9999' }).neden, /araştır/);
+    assert.match(P.girdiSina({ ...iyi, url: 'http://ornek.com/x' }, { yerelHttp: true }).neden, /https/);
+    assert.match(P.girdiSina(iyi, { yerelHttp: false }).neden, /https/);
+    assert.match(P.girdiSina({ ...iyi, alinti: 'a | b c d' }, { yerelHttp: true }).neden, /\|/);
+    const ret = await kos([{ ...iyi, ders_kurali: 'T0071' }, { ...iyi, alinti: 'top 5 of Google Maps' }, { ...iyi, url: taban + '/yok' }, { ...iyi, alinti: 'TOP 3 of google maps in the area' }]);
+    assert.equal(ret.kod, 6, ret.cikti);
+    assert.equal((ret.cikti.match(/^RET/gm) || []).length, 4, ret.cikti);
+    assert.match(ret.cikti, /alıntı kaynakta birebir yok/);
+    assert.match(ret.cikti, /HTTP 404/);
+    assert.equal(P.satirlar(P.dosyaOku(dosya)).length, 0, 'ret satırı dosyaya girmez');
+    // KABUL: katlanmış alıntı (etiket, &nbsp;, satır sonu) birebir geçer, satır yazılır, kaynak_izi.py PAZAR der
+    if (!existsSync(P.KAYNAK_IZI)) return;
+    const kabul = await kos([iyi]);
+    assert.equal(kabul.kod, 0, kabul.cikti);
+    assert.match(kabul.cikti, /KABUL/);
+    assert.match(kabul.cikti, /KAYNAK İZİ: .* ret 0 · pazar 1/);
+    const s = P.satirlar(readFileSync(dosya, 'utf8'));
+    assert.equal(s.length, 1);
+    assert.match(s[0].tarih, /^\d{4}-\d{2}-\d{2}$/);
+    assert.deepEqual([s[0].kural, s[0].url, s[0].alinti], ['T0724', iyi.url, iyi.alinti]);
+    // aynı satır ikinci kez eklenmez
+    const yine = await kos([iyi]);
+    assert.match(yine.cikti, /ZATEN VAR/);
+    assert.equal(P.satirlar(readFileSync(dosya, 'utf8')).length, 1);
+    // PAZAR denetimi geçmezse dosya eski hâline döner (denetim aracı ret verirse)
+    const sahte = path.join(dizin, 'sahte_izi.py');
+    writeFileSync(sahte, 'import sys\nprint("KAYNAK İZİ: x · üçlü 0 · birebir 0 · katlama 0 · ret 1")\nsys.exit(6)\n'); chmodSync(sahte, 0o644);
+    const once = readFileSync(dosya, 'utf8');
+    const geri = await kos([{ ...iyi, ders_kurali: 'T0982' }], { KAYNAK_IZI: sahte });
+    assert.equal(geri.kod, 6, geri.cikti);
+    assert.equal(readFileSync(dosya, 'utf8'), once, 'denetim geçmedi → dosya eski hâlinde');
+  } finally { sunucu.close(); }
 });
