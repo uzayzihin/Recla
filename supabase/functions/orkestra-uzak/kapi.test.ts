@@ -320,7 +320,7 @@ test("kiracı ayarı yok ya da bozuk: kapalı başarısız 403", async () => {
 
 test("yabancı köken 403", async () => {
   const { bag } = kur();
-  await red403(await isle(istek("/durum", { koken: "https://evil.example" }), bag));
+  await red403(await isle(istek("/durum", { koken: "https://yabanci-alan" }), bag));
 });
 
 // ── Doğru hesap ─────────────────────────────────────────────────────────────

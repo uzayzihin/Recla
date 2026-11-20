@@ -1,6 +1,5 @@
 (function () {
   'use strict';
-  /* recla-bilinc#606 · /app/recla sayfasının betiği (CSP: satır içi betik yok, yalnız 'self'). */
   var O = window.RC_OTURUM, kok = document.documentElement;
   var FN = O.URL + '/functions/v1/orkestra-uzak';
   var D = { anlik: null, guncellendi: null, sec: null, sohbet: {}, ara: '' };
@@ -12,8 +11,6 @@
   function bildir(m, hata) { var b = $('#bildirim'); b.textContent = m; b.className = 'bildirim' + (hata ? ' hata' : ''); b.hidden = false; clearTimeout(bildir.z); bildir.z = setTimeout(function () { b.hidden = true; }, hata ? 6000 : 3000); }
   function yetkisiz() { kok.setAttribute('data-yetki', 'yok'); document.title = 'Recla'; D = null; }
 
-  /* Adım yükseltme (#606): sunucu 401 { yeniden_dogrula } derse «Yeniden doğrula» düğmesi. Oturum eskiyse tam ekran;
-     yazan komut (yeni/ust/yorum/devam) son 10 dk'da taze giriş isterse üst şerit. */
   var TAZE_YAZI = {
     oturum_eski: 'Oturum 3 saati geçti. Devam etmek için Google ile yeniden doğrula.',
     taze_giris: 'Bu işlem için son 10 dakika içinde yeniden Google doğrulaması gerekir.',
@@ -212,8 +209,6 @@
   });
   setInterval(function () { if (D && kok.getAttribute('data-yetki') === 'var') tazelikCiz(); }, 5000);
 
-  /* Açılış: bu sayfanın kendi oturumu (app-recla-oturum.js; /app oturumu okunmaz) yoksa «Google ile gir»; dönüş doğrudan
-     buraya. Oturum varsa yetkiyi sunucu verir. */
   O.tazele().then(function (o) {
     if (!o) { kok.setAttribute('data-yetki', 'giris'); return; }
     dongu();

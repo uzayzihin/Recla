@@ -1,11 +1,5 @@
 (function () {
   'use strict';
-  /* recla-bilinc#606 tur 2 (ORTA-1) · /app/recla'nın AYRI oturumu.
-     Öteki /app sayfaları (esm.sh + 'unsafe-inline' CSP'li) oturumu localStorage'daki ortak anahtarda tutar; orada bir XSS
-     o jetonu okuyabilir. Bu sayfa o oturumu OKUMAZ ve YAZMAZ: kendi Supabase istemcisi, kendi storageKey'i, kendi Google
-     girişi (PKCE) ve sessionStorage (sekme kapanınca biter; başka sekme göremez). sessionStorage yoksa yalnız bellek.
-     Sunucu ayrıca amr oauth zamanıyla oturum yaşını (3 sa) ve sohbet/bağlılar için 30 dk, yazan uçlar için 10 dk taze
-     girişi ölçer. Anon değerler açıktır (assets/app-oturum.js ile aynı); sır değildir. */
   var URL_ = 'https://ksbxeauuxzcwsccfjgpc.supabase.co';
   var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzYnhlYXV1eHpjd3NjY2ZqZ3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5NTc4NjgsImV4cCI6MjA5NDUzMzg2OH0.ir2v4COBL-s8VacbRAVcru-k80s6QMQk2RdAJ5ov1AE';
   var ANAHTAR = 'recla.orkestra.oturum.v1';
@@ -53,7 +47,6 @@
       options: { redirectTo: location.origin + YOL, queryParams: { prompt: 'select_account', max_age: '0' } }
     });
   }
-  /* Adım yükseltme: yalnız BU oturum kapanır (scope local; /app oturumu ve öteki cihazlar etkilenmez), yeni giriş açılır. */
   function tazeGiris() {
     return sb.auth.signOut({ scope: 'local' }).then(null, function () {}).then(function () {
       try { depo.removeItem(ANAHTAR); } catch (e) {}

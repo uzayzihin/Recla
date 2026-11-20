@@ -7,10 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Orkestra · Recla</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<!-- recla-bilinc#606 · recla.app/app/recla: yerel orkestra panelinin uzak görünümü. Yalnız kiracının Google hesabı
-     (bugün yusuf@recla.app). Sayfa veriyi yalnız orkestra-uzak Edge Function'ından alır; yetki kararı sunucudadır
-     (kapi.ts). Yetki gelene dek gövde görünmez; 403'te boş sayfa ve tek cümle; 401 yeniden_dogrula'da «Yeniden doğrula».
-     Satır içi betik yok (CSP script-src 'self'); betik /assets/app-recla.js. -->
+
 <style>
 html:not([data-yetki="var"]) .uyg{display:none!important}
 .kapi{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:24px;text-align:center;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -66,9 +63,8 @@ details>summary{cursor:pointer;list-style:none}
 .bildirim.hata{background:var(--kotu);color:#fff}
 .eski{color:var(--kotu)}
 </style>
-<!-- #606 onarım 2: supabase-js depodan (üçüncü taraf CDN yok), SRI'lı. Tur 2 (ORTA-1): ortak /app oturumu (localStorage)
-     bu sayfada YOK; ayrı istemci, ayrı storageKey, sessionStorage, kendi Google girişi: app-recla-oturum.js. -->
-<script src="/assets/vendor/supabase-js-2.117.1.min.js" integrity="sha384-l44S1zA7hLyLKcMlTEde2tInDaUzkkL2NU6WKneYa3z4+l5qwq1cipW4k9YvaHqF"></script>
+
+<script src="/assets/vendor/supabase-js-2.117.1.min.js" integrity="sha384-lF1GDBAA/UTI2e29Ntv2NVrfH5xGZ01NwTj5lMO+g++IQqHQ1agtQKxxJd8mmXgU"></script>
 <script src="/assets/app-recla-oturum.js"></script>
 </head>
 <body>
