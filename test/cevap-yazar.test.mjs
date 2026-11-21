@@ -98,3 +98,17 @@ test('/cevap/ 28/28: og:type article, article:*_time ve görünür «Yayın/Publ
   }
   assert.deepEqual(sorun, []);
 });
+
+test('site_harita.tarih_yaz article:modified_time\'ı da JSON-LD dateModified ile birlikte yazar (#798, denetçi bulgusu)', () => {
+  const py = `
+import sys, re, types; sys.path.insert(0, 'tools/kur')
+O = types.ModuleType('kur_ortak'); O.tarih_uzun = lambda g: '%d Ocak %d' % (g.day, g.year); O._AY_EN = {1: 'January'}; O.tarih_coz = lambda u: None
+sys.modules['kur_ortak'] = O   # ölçüm kökü gerektirmeyen yalın sınama (CI ve yerel)
+import site_harita as S
+h = open('cevap/musteri-nasil-bulunur/index.html', encoding='utf-8').read(); h2 = S.tarih_yaz(h, '2099-01-02')
+print(re.findall(r'article:modified_time" content="([^"]+)', h2) == ['2099-01-02'] and {g for _, g in S.beyanlar(h2)} == {'2099-01-02'})
+`;
+  const r = spawnSync('python3', ['-c', py], { cwd: KOK, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.trim(), 'True');
+});
