@@ -475,5 +475,80 @@
   "kanit_url": [
    "/vaka/elifyatirim/kanit/kayit/595.html#c7063296204"
   ]
+ },
+ {
+  "an": "2026-11-21T16:29:08+03:00",
+  "tarih": "21.11.2026 16:29",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "her eylem denetlenebilir: vaka sayfasında saatli, kanıtlı günlük",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063312191
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063312191"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:29:09+03:00",
+  "tarih": "21.11.2026 16:29",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "KART: Elif günlüğü her turda",
+  "kanit": [
+   {
+    "kayit": 595,
+    "yorum": 7063312465
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/595.html#c7063312465"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:34:09+03:00",
+  "tarih": "21.11.2026 16:34",
+  "kim": "Yönetici orkestra",
+  "is": "birleştir #298 alındı · 9 çelişki düzelince birleşecek",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063388222
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063388222"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:34:20+03:00",
+  "tarih": "21.11.2026 16:34",
+  "kim": "#632/#633 yürütücüsü",
+  "is": "Elif ilk hacim/anılma ölçümü + avatar + lider taraması",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063390911
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063390911"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:34:21+03:00",
+  "tarih": "21.11.2026 16:34",
+  "kim": "#632/#633 yürütücüsü",
+  "is": "kiracı alanı kuruldu; ilk yeni kiracı elifyatirim",
+  "kanit": [
+   {
+    "kayit": 632,
+    "yorum": 7063391228
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/632.html#c7063391228"
+  ]
  }
 ]
