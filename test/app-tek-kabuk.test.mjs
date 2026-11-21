@@ -3,7 +3,7 @@
 // Ölçülenler:
 //   EO5-1 · /app = claude.ai anatomili kabuk: çekmecede Sistemler · Projeler · Raporlar, son sohbetlerin yerinde Aktif İşler; "müşteri" dili
 //   EO5-2 · girişsiz kabukta kurucu verisi ve görünür kimlik 0 (ad · iş ortağı · iç kimlik · kaynak kimliği · e-posta)
-//   EQ5-1 · ikinci /app yüzeyi yok: app/ altında yayına giden dosya yalnız kabuk + kurulu sistem sayfaları (Focus · İçerik); m/app · pb
+//   EQ5-1 · (tek istisna app/recla/index.html, #606, APP_ISTISNA) ikinci /app yüzeyi yok: app/ altında yayına giden dosya yalnız kabuk + kurulu sistem sayfaları (Focus · İçerik); m/app · pb
 //           yok; eski adresler kalıcı yönlendirmede (rota benzetimi test/app-yayin-rota); depoda yayına giden bağlarda eski adres 0.
 //           İçerik (app/sistem/icerik): her kullanıcıya kendi işletmesi için açık kurulu sistem sayfası (19 Kas: yönetici rolü değil); The Reader 18 Kas 2026: «Olum recla sitesinin
 //           erişimi varsa sitenin altına sosyal medya içerik yönetimi diye koysana». Başka app/sistem/* sayfası yine ikinci yüzey sayılır.
@@ -75,10 +75,13 @@ test('EO5-2 · girişsiz kabukta kurucu verisi · iş ortağı adı · iç/kayna
 const ESKI_YOL = /(?:\b(?:href|src|action|content)\s*=\s*|"(?:url|href|start_url)"\s*:\s*)["'](?:https:\/\/recla\.app)?\/(?:m\/app|app\/(?:uygulama|runkeyboard|moduller|hesaplar|mentor|ekip)|pb)(?=["'#?/])/;
 // yayına giden metin dosyaları (.vercelignore'un düşürdükleri dışı); yönlendirme kaynağı ve yayın listesi araçları sayılmaz
 const YAYIN_DISI = /^(?:_arsiv\/|tools\/|test\/|docs\/|Bilinc\/|design_handoff|outputs\/|node_modules\/|\.github\/|supabase\/|n8n)|^vercel\.json$|\.md$/;
+// Açık, gerekçeli istisna (tek dosya): The Reader 20 Kas 2026 23:4x, birebir: «Recla app slash app'ın yanına bir slash daha koy … oraya recla yaz … Recla app slash recla»
+// (kayıt uzayzihin/recla-bilinc#606, uzak orkestra paneli). Yalnız bu dosya; başka hiçbir yeni /app dosyasına izin yok.
+export const APP_ISTISNA = ['app/recla/index.html'];
 export function ikinciYuzey(dosyalar, okuF = oku) {
   const s = [];
   for (const f of dosyalar) {
-    if (/^app\//.test(f) && f !== 'app/index.html' && !/^app\/sistem\/(?:focus|icerik)\//.test(f)) s.push(`ikinci /app dosyası: ${f}`);
+    if (/^app\//.test(f) && f !== 'app/index.html' && !APP_ISTISNA.includes(f) && !/^app\/sistem\/(?:focus|icerik)\//.test(f)) s.push(`ikinci /app dosyası: ${f}`);
     if (/^(m\/app|pb)\//.test(f)) s.push(`ikinci /app dosyası: ${f}`);
   }
   for (const f of dosyalar) {
@@ -107,6 +110,13 @@ test('EQ5-1 · ikinci /app yüzeyi yok: app/ altında yalnız kabuk + kurulu sis
     'd.html': '<a href="/app/sistem/focus">ok</a><a href="/pbx">ok</a><script>if (y === "/pb") t = 1;</script>' };
   assert.deepEqual(ikinciYuzey(['app/uygulama/index.html', 'app/sistem/baska/index.html', 'app/sistem/iceriksiz/index.html', 'app/sistem/icerik/index.html', 'm/app/index.html', ...Object.keys(sahte)], (f) => sahte[f]),
     ['ikinci /app dosyası: app/uygulama/index.html', 'ikinci /app dosyası: app/sistem/baska/index.html', 'ikinci /app dosyası: app/sistem/iceriksiz/index.html', 'ikinci /app dosyası: m/app/index.html', 'robots/a.html: eski /app bağı 1', 'b.html: eski /app bağı 1', 'c.html: eski /app bağı 1']);
+});
+
+test('EQ5-1 · istisna yalnız app/recla/index.html: yanındaki dosya ve alt yol hâlâ ikinci yüzey', () => {
+  assert.deepEqual(APP_ISTISNA, ['app/recla/index.html']);
+  assert.deepEqual(ikinciYuzey(['app/recla/index.html'], () => null), []);
+  assert.deepEqual(ikinciYuzey(['app/recla/baska.html', 'app/recla/x/index.html', 'app/reclam/index.html', 'app/panel/index.html'], () => null),
+    ['ikinci /app dosyası: app/recla/baska.html', 'ikinci /app dosyası: app/recla/x/index.html', 'ikinci /app dosyası: app/reclam/index.html', 'ikinci /app dosyası: app/panel/index.html']);
 });
 
 // ── EQ5-2 ── (denetçi #220 ✗1, 20 Eki: old/ ve _dil önizlemede 200 döner → kapsam = .vercelignore'un düşürmediği HER izlenen dosya)

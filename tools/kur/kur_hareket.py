@@ -1685,7 +1685,7 @@ def sayfa(v, sinif=_SINIF_CANLI, hh=None):
              + " " + k("GsM5Mjkk") + "</p>"
              + '<p class="duz">' + S(O.LEJANT_TR + " " + O.IZ_NASIL_TR, O.LEJANT_EN + " " + O.IZ_NASIL_EN) + " " + k("SJ9l98kf") + "</p>"
              + "</section></section>"
-             + '<p class="imza">Recla · hello@recla.app · <a href="/kvkk">KVKK</a> · <a href="/iletisim">' + S("İletişim", "Contact")
+             + '<p class="imza">Recla · hello@recla.app · <a class="tel" href="tel:+905352072606">+90 535 207 26 06</a> · <a href="/kvkk">KVKK</a> · <a href="/iletisim">' + S("İletişim", "Contact")
              + "</a><br>" + O.kunye() + "</p>")
     sayfa_dugumu = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc,
                     "inLanguage": "tr", "isPartOf": {"@id": "https://recla.app/#site"}, "about": {"@id": "https://recla.app/#kurum"},

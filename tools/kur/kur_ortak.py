@@ -1105,7 +1105,11 @@ def ld_kurum(knows=None):
       "sameAs":SOSYAL_KURUM,
       "address":{"@type":"PostalAddress","name":KASE["yer"],"streetAddress":KURUM["sokak"],"addressLocality":KURUM["ilce"],
         "addressRegion":KURUM["il"],"postalCode":KURUM["posta"],"addressCountry":KURUM["ulke"]},
-      "taxID":KASE["vkn"],"foundingDate":KASE["kurulus"],
+      "taxID":KASE["vkn"],
+      # MERSİS (21 Kas, recla-bilinc#640 hafta 1 · MIMARI §5 gün 5-7 «Organization legalName/adres/MERSİS resmî künyeden»):
+      # kaşedeki numara, kase() VKN ile sınar; varlık tanınması (NEDEN-1/3) için makine okur tekil kimlik.
+      "identifier":{"@type":"PropertyValue","propertyID":"MERSİS","value":KASE["mersis"]},"alternateName":KURUM["ad"],
+      "foundingDate":KASE["kurulus"],
       "founder":{"@type":"Person","name":KASE["kurucu"],"alumniOf":{"@type":"CollegeOrUniversity","name":uni,
         "department":{"@type":"Organization","name":bolum}}},
       "brand":ld_marka(),
