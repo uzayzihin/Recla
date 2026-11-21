@@ -130,7 +130,7 @@ def tesekkur():
 <p data-tf="eposta" data-tf-var="E-posta adresin kayda geçti; onay e-postası şu an gönderilmiyor." data-tf-yok="E-posta adresi yazmadın, o yüzden e-posta gelmez. Her şey telefonla olur.">E-posta adresini yazdıysan kayda geçti; onay e-postası şu an gönderilmiyor.</p></section>
 <section aria-labelledby="tf-saat"><h2 id="tf-saat">Şimdi konuşamıyor musun?</h2>
 <p>Kendine bir saat seç.</p>
-<a class="tf-cagri" href="/randevu">Teşhis saati seç</a></section>
+<a class="tf-cagri" href="/randevu">Görüşme saati seç</a></section>
 {ULAS}
 <nav class="tf-sonraki" aria-label="Buradan sonra"><a href="/teshis/takip">Formdan sonra ne olur →</a><a href="/">Ana sayfa</a><a href="/app">Giriş</a></nav>
 {IZ}

@@ -22,10 +22,10 @@ UZANTI = (".html", ".htm", ".txt", ".js", ".json", ".webmanifest", ".xml")
 ANINDA_TESHIS = False   # gerekçe: teshis_cevir üstündeki not
 HARF = "A-Za-z0-9_çğıöşüÇĞİÖŞÜâîû"
 # robot + Türkçe/İngilizce ek. robotik/robotic/robotics ayrı sözcük; /robots yolu, robots.txt, robot-sınıf adı dokunulmaz.
-ROBOT = re.compile(r"(?<!name=\")(?<!name=\\\")(?<![%s/\-.#'’])(ROBOT|Robot|robot)(?!ik|ic|o(?![a-zçğıöşü]))([a-zçğıöşü]*)(?![%s\-/=]|\.[A-Za-z]|:[^\s])" % (HARF, HARF))
+ROBOT = re.compile(r"(?<!name=\")(?<!name=\\\")(?<![%s/\-.#'’])(ROBOT(?=[A-ZÇĞİÖŞÜ]*(?![a-zçğıöşü]))|Robot|robot)(?!ik|ic|o(?![a-zçğıöşü]))([a-zçğıöşü]*|(?<=T)[A-ZÇĞİÖŞÜ]*)(?![%s\-/=]|\.[A-Za-z]|:[^\s])" % (HARF, HARF))
 YASAK = [
     ("on beş dakika (teşhis)", re.compile(r"(?i)\bon\s*beş\s*dakika(?!da bir| sonra)|\b15[\s-]*(dakikal[ıi]k|dk'?l[ıi]k)(?!\s*(?:karar|incelem|İncelem|bir görüşme (?:uygun|için)))|"
-                                          r"fifteen[\s-]minute(?!s)|takes fifteen minutes|fifteen minutes, once|(?<!every )(?<!again in )\bfifteen minutes(?! later| after)")),
+                                          r"fifteen[\s-]minute(?!s)|\b15[\s-]minute(?!s)|takes fifteen minutes|fifteen minutes, once|(?<!every )(?<!again in )\bfifteen minutes(?! later| after)")),
     ("robot → probot", ROBOT),
     ("15 saniye iddiası (anında teşhis canlı değil)", re.compile(r"(?i)\b15[\s-]*(saniye|second)(?! Offer Test)|\bon\s*beş\s*saniye(?!lik teklif|[\x22\x27])|\bfifteen[\s-]seconds?(?!s| Offer Test|[\s-]offer|[\x22\x27])") if not ANINDA_TESHIS else re.compile(r"(?!x)x")),
     ("beyin = yapay zekâ modeli", re.compile(r"(?i)yapay zek[aâ] model[a-zçğıöşü]*\s*\(Recla|AI model\s*\(Recla")),
@@ -154,7 +154,7 @@ def yayin_dosyalari():
         r = p.relative_to(KOK).as_posix()
         if r.startswith(DISARI) or "/node_modules/" in r:
             continue
-        if p.suffix == ".json" and not r.startswith(("_dil/", "_yayin/")):
+        if p.suffix == ".json" and not r.startswith(("_dil/", "_yayin/", "assets/")):
             continue   # .json ölçüm/veri kaydıdır (robots/**/*.json): metin değil, kayıt; dokunulmaz
         yield p, r
 
@@ -191,7 +191,16 @@ def gorunen_parcalar(t):
     return out
 
 
+# assets/**/*.json doğrudan yayınlanır (/app kartları, sahne verisi): yalnız ekranda basılan alanların değeri metindir;
+# kod değeri (gorunum, tur, id) ve kayıt günlüğü (log, kaynak) dokunulmaz. #779 denetçi bulgusu (app-hizmet.json).
+GORUNEN_ALAN = ("ad", "baslik", "alt", "etiket", "tur_etiketi", "yer_satiri", "durum_gorunen", "ai_oneri", "yeni_ad", "tr", "en",
+                "aciklama", "ozet", "metin", "is", "ne")
+ALAN_DEGER = re.compile(r'"(%s)"\s*:\s*"((?:[^"\\]|\\.)*)"' % "|".join(GORUNEN_ALAN))
+
+
 def parcalar(p, t):
+    if p.suffix == ".json" and p.as_posix().split("/")[-3:][0] != "_dil" and "assets/" in p.as_posix():
+        return [(m.start(2), m.end(2)) for m in ALAN_DEGER.finditer(t)]
     if p.suffix in (".html", ".htm", ".xml"):
         return gorunen_parcalar(t)
     if p.suffix in (".js", ".json", ".webmanifest"):
@@ -236,7 +245,7 @@ def sina():
     kirmizi = ["<p>Robotların hareket defteri</p>", "<p>On beş dakikalık teşhis</p>", '<a data-tr="Robotlar">x</a>',
                "<li><b>AI:</b> yapay zekâ modeli (Recla’nın beyni)</li>", "<p>Teşhis görüşmesi ücretsizdir</p>",
                '<script>var TR={"k5": "robot"}</script>', '<script type="application/ld+json">{"name":"Robotlar"}</script>',
-               "<p>the free fifteen-minute diagnosis</p>", "<p>Teşhis 15 dakikalık</p>", "<p>In fifteen seconds, see it</p>", "<p>In fifteen minutes we look together</p>", "<p>Fifteen minutes. One call</p>", "<p>on beş saniyede teşhis</p>", "<p>işi yapan robotlar.</p>", "<dt>Robot: kurulum</dt>"]
+               "<p>the free fifteen-minute diagnosis</p>", "<p>Teşhis 15 dakikalık</p>", "<p>In fifteen seconds, see it</p>", "<p>In fifteen minutes we look together</p>", "<td>SİTE ROBOTU · canlı denetim</td>", "<p>Pick a 15-minute diagnosis time</p>", "<p>Fifteen minutes. One call</p>", "<p>on beş saniyede teşhis</p>", "<p>işi yapan robotlar.</p>", "<dt>Robot: kurulum</dt>"]
     yesil = ['<a href="/robots">Probotlar</a>', '<meta name="robots" content="noindex">', '<div class="robot-bas">x</div>',
              '<section id="robotlar">x</section>', '<script>gb.setAttribute("data-bb", "robots")</script>',
              "<p>15 dakikada bir yazılır</p>", "<p>Every fifteen minutes it collects</p>", "<p>Next step: collects again in fifteen minutes</p>", "<p>robotik süreç</p>",

@@ -1163,9 +1163,9 @@
  "meta": {
   "esleme_baslik": "SM ↔ AA bağı",
   "karsi_url": "",
-  "etiket": "Recla Fabrikası · fabrika robotları",
-  "baslik": "1. evrenin (m1) kapısı iç olan 18 robotu · 35 robotun 18'i",
-  "alt": "Kalan 17 robot burada değil, çünkü kapısı içeride değil: 8'i kullanıcının “evet”ini, 4'ü kullanıcının girişini, 5'i İNSAN anını (görüşme ya da karar) bekliyor. Bir karta dokun, ayrıntısı açılır.",
+  "etiket": "Recla Fabrikası · fabrika probotları",
+  "baslik": "1. evrenin (m1) kapısı iç olan 18 probotu · 35 probotun 18'i",
+  "alt": "Kalan 17 probot burada değil, çünkü kapısı içeride değil: 8'i kullanıcının “evet”ini, 4'ü kullanıcının girişini, 5'i İNSAN anını (görüşme ya da karar) bekliyor. Bir karta dokun, ayrıntısı açılır.",
   "kaynak": "fabrika hattı tek envanteri · 2026-10-19 13:17"
  }
 }

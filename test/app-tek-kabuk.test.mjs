@@ -604,6 +604,8 @@ test('EK 43 · §FG1 altı değer EN\'de 0 · karşılık olmayan 144 alan düş
   const tur = Object.values(EN_KARAR); assert.equal(tur.filter((x) => /^E/.test(x)).length, 144, 'soğuk okur kararı'); assert.equal(tur.filter((x) => x === 'K1').length, 13, 'kamu süzgeci eşleşmesi (EK 46)'); assert.ok(FG1.every((r) => EN_KARAR[r + '.ad'] && EN_KARAR[r + '.kart.baslik']), 'FG1 kararda');
   assert.equal(rapor.kalem.length, rapor.en_kipte_tr); assert.equal(enTrSay(y), rapor.en_kipte_tr);
   let r7; try { r7 = JSON.parse(execSync(`git -C "${KOK}" show 390968d2:assets/app-hizmet.json`, { maxBuffer: 1 << 26 }).toString()); } catch { gecmisYok(t); return; }
+  // #779 sözlük (probot · teşhis süresiz): r7'nin TR katmanı aynı araçtan (tools/kur/sozluk_kapi.py) geçirilir, sonra karşılaştırılır
+  const r7Sozluk = JSON.parse(execSync(`python3 -I -c "import sys,pathlib; sys.path.insert(0,'tools/kur'); import sozluk_kapi as sk; t=sys.stdin.read().replace('Teşhis görüşmesini yürütür','Görüşmeyi yürütür'); sys.stdout.write(sk.uygula(pathlib.Path('assets/app-hizmet.json'), t)[0])"`, { cwd: KOK, input: JSON.stringify(r7), maxBuffer: 1 << 26 }).toString());
   const deger = FG1.map((r) => r7.robot_kartlari[r].ad_en);
   assert.ok(deger.every(Boolean), 'r7 değerleri okunamadı');
   const metin = oku('assets/app-hizmet.json').toLowerCase();
@@ -620,5 +622,5 @@ test('EK 43 · §FG1 altı değer EN\'de 0 · karşılık olmayan 144 alan düş
   // TR katmanı r7 ile birebir (yalnız İngilizce alanlar değişti)
   // (EK 46: hizmetin boş kaynak_izi nesnesi kalktı; karşılaştırma dışı)
   const tr = (x) => Array.isArray(x) ? x.map(tr) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([k]) => !(k === 'en' || k === 'kart_en' || k.endsWith('_en') || k === 'kaynak_izi')).map(([k, v]) => [k, tr(v)])) : x;
-  assert.deepEqual(tr(y), tr(r7));
+  assert.deepEqual(tr(y), tr(r7Sozluk));
 });
