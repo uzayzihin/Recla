@@ -133,6 +133,11 @@ html{container-type:inline-size}
 @media (max-width:700px){.emlakci.gorselli{grid-template-columns:minmax(0,1fr);gap:18px}.emlakci.gorselli>img{order:0}}
 @media (prefers-color-scheme:dark){.sayilar svg{color:#64B5F6}}
 @media (max-width:700px){.sayilar .kap{grid-template-columns:repeat(2,minmax(0,1fr))}.sayilar div{padding:18px 8px}}
+.wa{font-weight:600;font-size:1rem;line-height:1.25;letter-spacing:-.01em;min-height:50px;border-radius:999px;padding:14px 24px}
+.yapiskan .wa{font-size:1rem;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.kay{border:0}.kay-n{display:block;text-align:center;font-weight:600}
+.nokta{display:flex;justify-content:center;gap:9px;margin:12px 0 4px}.nokta i{width:8px;height:8px;border-radius:50%;background:rgba(60,60,67,.3);transition:background .2s}.nokta i.on{background:var(--yazi)}
+@media (prefers-color-scheme:dark){.nokta i{background:rgba(235,235,245,.3)}.nokta i.on{background:var(--yazi)}}
 </style>
 </head>
 <body>
@@ -243,7 +248,8 @@ Telefon: <a href="tel:+905322011910">0532 201 19 10</a>
 <div class="yapiskan"><a class="wa" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20F%C4%B1rsat%20Hatt%C4%B1na%20kat%C4%B1lmak%20istiyorum.">Fırsat Hattına Katılın</a></div>
 <script>
 document.querySelectorAll('.kay').forEach(function(k){var s=k.querySelector('.kay-s'),n=k.querySelector('.kay-n'),t=s.children.length;
-s.addEventListener('scroll',function(){var i=Math.round(s.scrollLeft/(s.children[0].offsetWidth+8));n.textContent=Math.min(i+1,t)+' / '+t},{passive:true})});
+var d=document.createElement('div');d.className='nokta';d.setAttribute('aria-hidden','true');var ds=[];for(var j=0;j<t;j++){var e=document.createElement('i');if(!j)e.className='on';d.appendChild(e);ds.push(e)}n.parentNode.insertBefore(d,n);
+s.addEventListener('scroll',function(){var i=Math.min(Math.round(s.scrollLeft/(s.children[0].offsetWidth+8)),t-1);n.textContent=(i+1)+' / '+t;ds.forEach(function(e,j){e.className=j===i?'on':''})},{passive:true})});
 </script>
 </body>
 </html>
