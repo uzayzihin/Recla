@@ -1056,7 +1056,7 @@ def kunye_hizala():
         s = s.replace("Veri sorumlusu: <b>PCS Yazılım Organizasyon Limited Şirketi</b> (Türkiye, İstanbul).",
                       "Veri sorumlusu: <b>%s</b> (%s · MERSİS %s)." % (KASE["yasal"], KASE["tam"], KASE["mersis"]))
         s = s.replace("<div>Recla · PCS Yazılım Organizasyon Ltd. Şti. · hello@recla.app</div>",
-                      "<div>Recla · hello@recla.app · <a class=\"tel\" href=\"tel:+905352072606\">+90 535 207 26 06</a><br>%s</div>" % kunye())
+                      "<div>Recla · hello@recla.app<br>%s</div>" % kunye())
         s = _ld_tazele(s)
         # Kuruluş yılı OLGULAR'dan (şef 23 Eyl 01:1x: Hakkımızda "2023'ten beri" yanlış olgu; metnin geri kalanı F8'de).
         s = re.sub(r"\d{4}'(?:ten|tan|den|dan) beri B2B", "%s'%s beri B2B" % (KASE["kurulus"], sayi_ayrilma_eki(KASE["kurulus"])), s)
