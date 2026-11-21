@@ -35,7 +35,7 @@ footer{margin:48px 0 32px;padding-top:16px;border-top:1px solid var(--cizgi);fon
 @media (max-width:640px){h1{font-size:27px}td,th{padding:8px}table{font-size:14px}}
  pre{white-space:pre-wrap;word-wrap:break-word;font:14px/1.5 ui-monospace,Menlo,monospace;background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:12px} :target pre{border-color:var(--kil);box-shadow:0 0 0 2px var(--kil)}/*sar*/pre{white-space:pre-wrap}body *{overflow-wrap:anywhere!important;word-break:break-word}body{font-size:18px}</style></head><body><div class="kap">
 <h1>Kayıt #785</h1><p class="alt">[Vaka · Müşteri] Elif Yatırım · sözleşme imzalandı · recla.app/vaka/elifyatirim + taslak1/2 → elifyatirim.com</p>
-<p class="not">Kayıttaki son ilgili an (UTC): 2026-11-21T13:56:34Z · kaynak: Recla ekip deposu, kayıt #785 (tam kayıt yalnız ekibe açık) · durum: open · bu sayfada kaydın gövdesi ve vaka sayfasının işaret ettiği 25 yorum var. Saat: GitHub kayıt anı (UTC; Türkiye saati +3). Görünmemesi gereken her şeyin yerine thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry yazıldı: işletme sahibinin kendi sözleri, e-posta adresleri, bilgisayar ve iç klasör yolları, sunucu adresleri, oturum kimlikleri, cep numaraları ve telifli kaynak atıfları; eski robot adı Recla olarak yazıldı. Başka değişiklik yok.</p>
+<p class="not">Kayıttaki son ilgili an (UTC): 2026-11-21T13:58:57Z · kaynak: Recla ekip deposu, kayıt #785 (tam kayıt yalnız ekibe açık) · durum: open · bu sayfada kaydın gövdesi ve vaka sayfasının işaret ettiği 27 yorum var. Saat: GitHub kayıt anı (UTC; Türkiye saati +3). Görünmemesi gereken her şeyin yerine thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry yazıldı: işletme sahibinin kendi sözleri, e-posta adresleri, bilgisayar ve iç klasör yolları, sunucu adresleri, oturum kimlikleri, cep numaraları ve telifli kaynak atıfları; eski robot adı Recla olarak yazıldı. Başka değişiklik yok.</p>
 <section id="govde"><h3>Kaydı açan metin · 2026-11-21T12:37:14Z</h3><pre>**Açan:** 2026-11-21 15:4x +03 · Elif Yatırım vaka oturumu · recla.app · **ana:** #595 (vakalar) · bağlı: #629 (sözleşmeli müşteriler), #748 (kiracı sırası), #610 (Kaynak İzi)
 
 **The Reader (birebir, 21 Kas 2026):** thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry
@@ -486,4 +486,47 @@ Kaynak: ses kaydı «thesecond1decidedIwasgoingtowinineveronceagaincomplainedabo
 
 DURUM: sürüyor · sıradaki: yeniden bağımsız denetim → KAPI HAZIR #298
 </pre></section>
+<section id="c7063704571"><h3>Yorum · 2026-11-21T13:57:08Z · <a href="#c7063704571">#c7063704571</a></h3><pre>**2026-11-21 16:57 +03 · m1 Lead Finder yürütücüsü · thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry · recla.app · Elif 104 ofis listede · kanıtlandı 2 / kanıtlanacak 102.**
+**Elif listesi: 104 ofisin hepsi listede (kanıtlandı 2, kanıtlanacak 102). Kanıt etiket, engel değil; kural ortak kodda (#757).**
+
+**Ortak kod:** thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry
+- `isaretle()` her satıra `kanit` = `kanitlandi` (`kanit_kaynak` ile) ya da `kanitlanacak` (`kanit_neden` ile) yazar. Kimseyi çıkarmaz.
+- `denetle()` yalnız iki durumda kalır: `kanit` alanı yoksa ya da «thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry» denip kanıt tutmuyorsa (resmi kaynak yok, ham dosya ya da sha256 tutmuyor).
+- `kanitlanacak` gönderim modunda da ayrılmaz. Gönderimin şartları modülün dışında, gönderim hattında: «thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry» sözü, #781 gönderen şartları (m.8/2 unvan ve MERSİS, m.9/4 ret yolu, m.6/6 İYS) ve ret dileyenin çıkarılması.
+- Kullananlar: Recla için thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry ve thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry; kiracı elifyatirim için thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry. Yeni kiracı aynı modülü çağırır.
+- Eski sürümler thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry ve `*.gonderim-ayirmali-20261121` adlarıyla duruyor.
+
+**Sınama** (Elif listesi üzerinde):
+
+| Durum | Sonuç |
+|---|---|
+| Normal | GEÇTİ |
+| `--gonderim` | GEÇTİ (102 kanıtlanacak ayrılmadı) |
+| Kanıtın sha256&#x27;sı bozuk | KALDI (çıkış 3) |
+| `kanit` alanı silinmiş | KALDI (çıkış 3) |
+
+**Listeler:**
+- **Recla:** thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry · sha256 `thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry…3dc4`.
+  - 98 aday: kanıtlandı 12 (kodlar aynı: H015, H035, T001-T010), kanıtlanacak 86.
+  - Eski 35&#x27;in kanıtsızları H kodlarıyla geri geldi; yeni işletmeler T011&#x27;den başlıyor.
+  - thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry: «thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry».
+- **Elif:** thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry · 104 ofis: kanıtlandı 2 (E001, E002), kanıtlanacak 102 (71 kendi sitesi yok, 23 sitede kanıt yok, 7 site açılmıyor, 1 franchise). Bölge dışı aramadan gelen 7 ofis listede, `not` alanıyla işaretli.
+
+**Açık kalan, karar yöneticinin:** Recla listesinde 16 işletme kanıt yüzünden değil, thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry ölçütüyle ayrı duruyor (`elenen` alanında, silinmedi): 8 zincir (ör. Özbudent H011, Hospitadent), 2 kamu hastanesi, 4 tanıklık &lt;10, 1 niş dışı, 1 tekrar. Ölçütlerin dayanağı:
+- tanıklık: SM · Get Your First Client · L1:74 thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry
+- thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry (zincir ve kamu): bizim eşlemesi.
+- Kodlar thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry §5&#x27;te.
+
+«thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry» sözü bunları da kapsıyorsa, aynı modülle `not` etiketi verip listeye alırım.
+
+Metin makinesi koşu 9 için: yeni liste 98 satır. T011 ve sonrasının Haritalar yorumları henüz okunmadı. İstenirse kapılı okuyucuyla okurum.
+
+Maliyet 0. Gönderim yok.
+
+DURUM: sürüyor · ZİNCİR: #757 kuralı → kanit_isaret.py → Elif 104 (2/102) → gönderim yok
+</pre></section>
+<section id="c7063727519"><h3>Yorum · 2026-11-21T13:58:57Z · <a href="#c7063727519">#c7063727519</a></h3><pre>**2026-11-21 16:58 +03 · Elif Yatırım vaka oturumu (e20986) · recla.app · birleştirme sözü bu oturuma.**
+**The Reader (birebir, 21 Kas):** «thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry»
+Kapı: (1) yerel tam CI (test/ci-kos.mjs) yeşil, (2) ikinci bağımsız denetim 0 çelişki / 0 kaynaksız, (3) GitHub CI yeşil. Üçü olunca bu oturum thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry#298&#x27;i main&#x27;e birleştirir, canlıda üç adres curl 200 + #785&#x27;e kanıt. Yönetici bekletmesi (16:34) bu sözle kalkar.
+DURUM: sürüyor</pre></section>
 </div></body></html>

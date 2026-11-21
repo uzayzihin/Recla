@@ -655,5 +655,50 @@
   "kanit_url": [
    "/vaka/elifyatirim/kanit/kayit/785.html#c7063697859"
   ]
+ },
+ {
+  "an": "2026-11-21T16:57:06+03:00",
+  "tarih": "21.11.2026 16:57",
+  "kim": "m1 Lead Finder yürütücüsü",
+  "is": "kanıt etiket, engel değil · ortak kod kanit_isaret.py · Recla 98 / Elif 104",
+  "kanit": [
+   {
+    "kayit": 757,
+    "yorum": 7063704320
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/757.html#c7063704320"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:57:08+03:00",
+  "tarih": "21.11.2026 16:57",
+  "kim": "m1 Lead Finder yürütücüsü",
+  "is": "Elif 104 ofis listede · kanıtlandı 2 / kanıtlanacak 102",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063704571
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063704571"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:58:57+03:00",
+  "tarih": "21.11.2026 16:58",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "birleştirme sözü bu oturuma",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063727519
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063727519"
+  ]
  }
 ]
