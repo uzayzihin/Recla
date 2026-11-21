@@ -195,6 +195,221 @@ def yazi_etiketleri(h, loc):
     return _GUNCEL.sub(lambda m: '<p class="r-guncel">' + yayin + m.group(1) + "</p>", h, count=1)
 
 
+# --- YAZI BLOKLARI · recla-bilinc#794 + #797 -------------------------------------------------------------------------------------
+# [WEO 329 #21838] «Definition and summary blocks» · [WEO 329 #21824] «Source transparency» · [WEO 329 #21822] «FAQ and extractable
+# blocks» · [WEO 329 #21839] «Related-content linking». 28 /cevap/ yazısına üç blok; YENİ İÇERİK CÜMLESİ YOK, her değer sayfanın kendisinden:
+#   özet     yazının cevap-önce ilk paragrafı (p.kisa: FAQPage'in ilk cevabı) «Kısa cevap / Short answer» etiketiyle işaretlenir (id=kisa-cevap).
+#            Metin değişmez (SM yazar); 40-60 sözcük dışında kalan yazılar --denetle'de sayısıyla görünür.
+#   kaynak   «Kaynaklar / Sources»: yazının METNİNDE bağlantısı zaten verilen dış adresler ve Recla kayıt sayfaları (/vaka/… ·
+#            /robots/<rol>/log · /robots/hareket), metindeki ilk görünüş sırasıyla. Uydurma kaynak yok: metinde bağlantı yoksa bölüm basılmaz.
+#   ilgili   «İlgili cevaplar / Related answers»: aynı küme (#796: konu + aşama; sayfanın kendi «konu · aşama» satırı) önce, en çok 5;
+#            küme 3'ten küçükse aynı konunun en yakın aşamasından 3'e tamamlanır. Kendisi ve hreflang ikizi (aynı soru öbür dilde) girmez.
+#            Bağlantı tercih edilen biçimde (#795): /cevap/<slug>, sonda eğik çizgi yok. Var olan bölüm yerinde yenilenir, yoksa eklenir.
+# Etiketler sayfanın tembel sözlüğüne (_dil/<özet>.js, TR+EN) yazılır; sözlük içerik adreslidir, yeniden adlandırılır (ka22_metin ile aynı
+# özet kuralı). _yayin/ kopyası (kamu süzgeci çıktısı) aynı bloklarla eşlenir, recla-kaynak özeti tazelenir; .kamu sözlük kopyası,
+# vercel.json yeniden yazımı ve .vercelignore satırı yeni özete taşınır. İkinci koşu ±0.
+KONU = {"Yapay zekâ görünürlüğü": "gorunurluk", "AI visibility": "gorunurluk",
+        "Yapay zekâ otomasyonu ve pazarlama": "otomasyon", "AI automation and marketing": "otomasyon",
+        "Yapay zekâ ile müşteri bulma": "musteri", "Finding clients with AI": "musteri"}
+ASAMA = {"farkındalık": 0, "awareness": 0, "değerlendirme": 1, "consideration": 1, "karar": 2, "decision": 2}
+ETIKET = {"g794o": ("Kısa cevap", "Short answer"), "g794k": ("Kaynaklar", "Sources"),
+          "g794n": ("Bu yazının metninde bağlantısı verilen kaynaklar ve Recla kayıtları.",
+                    "Sources and Recla records linked in the text of this article."),
+          "g797i": ("İlgili cevaplar", "Related answers"),
+          "g797t": ('Bütün sorular: <a href="/cevaplar">Cevaplar</a>.', 'All questions: <a href="/cevaplar">Answers</a>.')}
+ILGILI_EN_AZ, ILGILI_EN_COK = 3, 5
+KAYIT_YOL = re.compile(r"^/(?:vaka/[a-z0-9-]+(?:/[a-z0-9-]+)*|robots/[a-z0-9-]+/log|robots/hareket)$")
+_KAYNAK_BOLUM = re.compile(r'<section class="bolum" id="kaynaklar">.*?</section>', re.S)
+_ILGILI_BOLUM = re.compile(r'(<section class="bolum"(?: id="ilgili")?><h2><span data-i18n="(\w+)">(?:İlgili cevaplar|Related answers)</span></h2>'
+                           r'<ul class="liste">)(.*?)(</ul>)', re.S)
+_ILGILI_TUM = re.compile(r'<section class="bolum"(?: id="ilgili")?><h2><span data-i18n="\w+">(?:İlgili cevaplar|Related answers)</span></h2>.*?</section>', re.S)
+_OZET_ETIKET = re.compile(r'<p class="eksen" id="kisa-cevap">(?:<strong>)?<span data-i18n="g794o">[^<]*</span>(?:</strong>)?</p>')
+_DIL = re.compile(r"/_dil/([0-9a-f]{10})\.js")
+
+
+def yazi_mi(r):
+    return r.startswith("cevap/") and r.endswith("/index.html") and r.count("/") == 2
+
+
+def _duz(s):
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s)).split())
+
+
+def yazi_kunye(h, r):
+    """Sayfanın kendi değerleri: slug · dil · H1 · konu · aşama · ikiz (hreflang) · kısa cevabın sözcük sayısı."""
+    slug = r.split("/")[1]
+    lang = re.search(r'<html[^>]*\blang="(tr|en)"', h).group(1)
+    m = re.search(r'<p class="eksen" data-giris="1">(.*?)</p>', h, re.S)
+    if not m: raise SystemExit("ka22_seo: %s: «konu · aşama» satırı yok. BASILMADI" % r)
+    parca = [x.strip() for x in _duz(m.group(1)).split("·")]
+    if len(parca) != 2 or parca[0] not in KONU or parca[1] not in ASAMA:
+        raise SystemExit("ka22_seo: %s: tanınmayan küme %r. BASILMADI" % (r, parca))
+    ikiz = sorted({x for x in re.findall(r'<link rel="alternate" hreflang="(?:tr|en)" href="https://recla\.app/cevap/([^"]+)"', h)} - {slug})
+    k = re.search(r'<p class="kisa"[^>]*>(.*?)</p>', h, re.S)
+    kisa = _duz(re.sub(r'<code class="k"[^>]*>.*?</code>', " ", k.group(1), flags=re.S)) if k else ""
+    return {"slug": slug, "dil": lang, "h1": _h1(h), "konu": KONU[parca[0]], "asama": ASAMA[parca[1]], "ikiz": ikiz,
+            "kisa_soz": len(kisa.split())}
+
+
+def ilgili_sec(k, hepsi):
+    """Aynı küme önce (en çok 5), 3'ten azsa aynı konunun yakın aşaması, sonra öbür konuların aynı aşaması; eşitlikte aynı dil, sonra adres."""
+    aday = [x for x in hepsi if x["slug"] != k["slug"] and x["slug"] not in k["ikiz"] and k["slug"] not in x["ikiz"]]
+    sira = sorted(aday, key=lambda x: (x["konu"] != k["konu"], abs(x["asama"] - k["asama"]), x["dil"] != k["dil"], x["slug"]))
+    ayni = [x for x in sira if x["konu"] == k["konu"] and x["asama"] == k["asama"]][:ILGILI_EN_COK]
+    return ayni if len(ayni) >= ILGILI_EN_AZ else sira[:ILGILI_EN_AZ]
+
+
+def kaynak_sec(h):
+    """Yazının metninde (giriş → sayfa sonu düğmesi; Kaynaklar ve İlgili bölümleri hariç) bağlantısı verilen kaynaklar, ilk görünüş sırasıyla."""
+    i = h.find('class="m-yazi-giris"'); j = h.find('<section class="son"', i)
+    if i < 0 or j < 0: raise SystemExit("ka22_seo: yazı gövdesi bulunamadı. BASILMADI")
+    g = _KAYNAK_BOLUM.sub(" ", h[i:j]); g = _ILGILI_TUM.sub(" ", g)
+    out = []
+    for u in re.findall(r'<a\b[^>]*\bhref="([^"]+)"', g):
+        u = html.unescape(u)
+        if re.match(r"https?://", u) and not re.match(r"https?://(?:www\.)?recla\.app(?:/|$)", u): pass
+        elif KAYIT_YOL.match(u): u = SITE + u
+        else: continue
+        if u not in out: out.append(u)
+    return out
+
+
+def _bag_metni(u):
+    """Görünür bağlantı metni dilden bağımsız adrestir (alan + yol); eğik çizgiden sonra satır kırılabilir."""
+    t = re.sub(r"^https?://(?:www\.)?", "", u).rstrip("/")
+    return "/<wbr>".join(html.escape(p, quote=False) for p in t.split("/"))
+
+
+def yazi_bloklari(h, k, ilgili, kaynak, en):
+    """Üç bloğu sayfaya yazar ya da tazeler (yerinde, idempotent). en: sayfa EN varsayılanlı mı (etiketin görünür dili)."""
+    d = 1 if en else 0
+    # özet etiketi: p.kisa'nın hemen önü
+    h = _OZET_ETIKET.sub("", h)
+    h = re.sub(r'(<p class="kisa")', '<p class="eksen" id="kisa-cevap"><strong><span data-i18n="g794o">%s</span></strong></p>\\1' % ETIKET["g794o"][d], h, count=1)
+    # ilgili
+    li = "".join('<li data-kova="degil" data-neden="gezinme"><a href="/cevap/%s"%s>%s</a></li>'
+                 % (x["slug"], ' lang="%s"' % x["dil"] if x["dil"] != k["dil"] else "", html.escape(x["h1"], quote=False)) for x in ilgili)
+    if _ILGILI_BOLUM.search(h):
+        h = _ILGILI_BOLUM.sub(lambda m: m.group(1) + li + m.group(4), h, count=1)
+    else:
+        yeni = ('<section class="bolum" id="ilgili"><h2><span data-i18n="g797i">%s</span></h2><ul class="liste">%s</ul>'
+                '<p class="not" data-kova="degil" data-neden="gezinme"><span data-i18n="g797t">%s</span></p></section>'
+                % (ETIKET["g797i"][d], li, ETIKET["g797t"][d]))
+        h = h.replace('<section class="son"', yeni + '<section class="son"', 1)
+    # kaynaklar: İlgili bölümünün önü
+    h = _KAYNAK_BOLUM.sub("", h)
+    if kaynak:
+        ks = "".join('<li data-kova="degil" data-neden="yönlendirme"><a href="%s"%s>%s</a></li>'
+                     % (html.escape(u), "" if u.startswith(SITE) else ' target="_blank" rel="noopener"', _bag_metni(u)) for u in kaynak)
+        blok = ('<section class="bolum" id="kaynaklar"><h2><span data-i18n="g794k">%s</span></h2>'
+                '<p class="not" data-kova="degil" data-neden="yönlendirme"><span data-i18n="g794n">%s</span></p><ul class="liste">%s</ul></section>'
+                % (ETIKET["g794k"][d], ETIKET["g794n"][d], ks))
+        m = re.search(r'<section class="bolum"(?: id="ilgili")?><h2><span data-i18n="\w+">(?:İlgili cevaplar|Related answers)</span></h2>', h)
+        h = h[:m.start()] + blok + h[m.start():]
+    return h
+
+
+def _dil_oku(t):
+    tr, i = json.JSONDecoder().raw_decode(t, t.index("=[") + 2)
+    en, _ = json.JSONDecoder().raw_decode(t, t.index(",", i) + 1)
+    return tr, en
+
+
+def _dil_yaz(tr, en):
+    import hashlib
+    veri = "[" + json.dumps(tr, ensure_ascii=False) + "," + json.dumps(en, ensure_ascii=False) + "]"
+    oz = hashlib.sha1(veri.encode()).hexdigest()[:10]
+    return oz, "(window.__rcDil=window.__rcDil||{})[" + json.dumps(oz) + "]=" + veri + ";\n"
+
+
+def _sozluk(tr, en, h, eski_h):
+    """Etiket anahtarlarını ekler; yalnız eski İlgili listesinde kullanılıp sayfada artık geçmeyen anahtarları düşürür."""
+    tr_var, en_var = any(k not in ETIKET for k in tr), any(k not in ETIKET for k in en)   # TR-EN ikiz sayfada sözlüğün bir yanı boş (öbür dil ayrı adreste): boş yana dil eklenmez
+    tr, en = dict(tr), dict(en)
+    for a, (t, e) in ETIKET.items():
+        if ('data-i18n="%s"' % a) in h:
+            if tr_var: tr[a] = t
+            else: tr.pop(a, None)
+            if en_var: en[a] = e
+            else: en.pop(a, None)
+        else: tr.pop(a, None); en.pop(a, None)
+    m = _ILGILI_BOLUM.search(eski_h)
+    for a in (re.findall(r'data-i18n="(\w+)"', m.group(3)) if m else []):
+        if ('data-i18n="%s"' % a) not in h: tr.pop(a, None); en.pop(a, None)
+    return tr, en
+
+
+def yazilar(son):
+    """→ (son, dosyalar {yol: içerik | None = sil}, rapor). Sitemap'teki 28 /cevap/ yazısı; sözlük ve _yayin eşlemesi dahil."""
+    yazi = [r for r in son if yazi_mi(r)]
+    kunye = {r: yazi_kunye(son[r], r) for r in yazi}
+    hepsi = list(kunye.values())
+    dosya, ad, rapor = {}, {}, {"kaynaksiz": [], "ozet_disi": []}
+    for r in sorted(yazi):
+        k = kunye[r]; eski = son[r]
+        en = k["dil"] == "en"
+        ilg, kay = ilgili_sec(k, hepsi), kaynak_sec(eski)
+        h = yazi_bloklari(eski, k, ilg, kay, en)
+        if not kay: rapor["kaynaksiz"].append(k["slug"])
+        if not 40 <= k["kisa_soz"] <= 60: rapor["ozet_disi"].append((k["slug"], k["kisa_soz"]))
+        ozler = sorted(set(_DIL.findall(h)))
+        if len(ozler) != 1: raise SystemExit("ka22_seo: %s: tembel sözlük %d. BASILMADI" % (r, len(ozler)))
+        oz = ozler[0]
+        if oz in ad: raise SystemExit("ka22_seo: %s: sözlük %s başka yazıyla ortak. BASILMADI" % (r, oz))
+        t = dosya.get("_dil/%s.js" % oz) or (KOK / "_dil" / ("%s.js" % oz)).read_text(encoding="utf-8")
+        tr, en_ = _dil_oku(t); tr2, en2 = _sozluk(tr, en_, h, eski)
+        if (tr2, en2) != (tr, en_):
+            yoz, govde = _dil_yaz(tr2, en2)
+            h = h.replace(oz, yoz); ad[oz] = yoz; dosya["_dil/%s.js" % yoz] = govde
+            yk = KOK / "_yayin/_dil" / ("%s.js.kamu" % oz)
+            if yk.exists():   # kamu kopyası: süzülmüş değerler korunur, etiketler (kimliksiz) eklenir
+                kt = yk.read_text(encoding="utf-8"); ktr, ken = _dil_oku(kt)
+                ktr2, ken2 = _sozluk(ktr, ken, h, eski)
+                kv = "[" + json.dumps(ktr2, ensure_ascii=False) + "," + json.dumps(ken2, ensure_ascii=False) + "]"
+                import hashlib
+                dosya["_yayin/_dil/%s.js.kamu" % yoz] = ("/* recla-kaynak: %s */\n" % hashlib.sha256(govde.encode("utf-8")).hexdigest()
+                                                         + "(window.__rcDil=window.__rcDil||{})[" + json.dumps(yoz) + "]=" + kv + ";\n")
+        son[r] = h
+    return son, dosya, ad, rapor
+
+
+def yayin_esle(son, sayfalar, ad):
+    """_yayin/<yazı>.htm: ham kaynağa yapılan blok değişikliğini kopyaya da yapar (kopyanın süzülmüş metni korunur), özet tazelenir."""
+    import hashlib
+    out = {}
+    for r in son:
+        if not yazi_mi(r) or son[r] == sayfalar[r]: continue
+        yol = "_yayin/" + r[:-len(".html")] + ".htm"
+        p = KOK / yol
+        if not p.exists(): continue
+        c = p.read_text(encoding="utf-8")
+        k = yazi_kunye(son[r], r)
+        ilg = [yazi_kunye(son[x], x) for x in son if yazi_mi(x)]
+        c2 = yazi_bloklari(c, k, ilgili_sec(k, ilg), kaynak_sec(son[r]), k["dil"] == "en")
+        for eski, yo in ad.items(): c2 = c2.replace(eski, yo)
+        c2 = re.sub(r'<meta name="recla-kaynak" content="[0-9a-f]{64}">',
+                    '<meta name="recla-kaynak" content="%s">' % hashlib.sha256(son[r].encode("utf-8")).hexdigest(), c2, count=1)
+        if c2 != c: out[yol] = c2
+    return out
+
+
+def sozluk_tasi(ad, dosya):
+    """Yeniden adlandırılan sözlüğün eski dosyası (artık hiçbir sayfa anmıyorsa) silinir; vercel.json ve .vercelignore yeni özete geçer."""
+    import subprocess
+    for eski, yo in ad.items():
+        for yol in (".vercelignore", "vercel.json"):
+            t = dosya.get(yol) or (KOK / yol).read_text(encoding="utf-8")
+            if eski in t: dosya[yol] = t.replace(eski, yo)
+        g = subprocess.run(["git", "-C", str(KOK), "grep", "-l", eski], capture_output=True, text=True)
+        if g.returncode not in (0, 1): raise SystemExit("ka22_seo: git grep %s okunamadı. BASILMADI" % eski)
+        kendi = {"_dil/%s.js" % eski, "_yayin/_dil/%s.js.kamu" % eski, ".vercelignore", "vercel.json"}
+        anan = [a for a in g.stdout.split() if a not in kendi and not (yazi_mi(a) or (a.startswith("_yayin/cevap/") and a.endswith("/index.htm")))]
+        if not anan:
+            dosya["_dil/%s.js" % eski] = None
+            if (KOK / "_yayin/_dil" / ("%s.js.kamu" % eski)).exists(): dosya["_yayin/_dil/%s.js.kamu" % eski] = None
+    return dosya
+
+
 def _metin(parca):
     parca = re.sub(r'<code class="k"[^>]*>.*?</code>', " ", parca, flags=re.S)   # Kaynak İzi çipi cevap metni değil
     return _n(re.sub(r"<[^>]+>", " ", parca))
@@ -321,14 +536,24 @@ def main():
         sayac["og"] += a; sayac["ld"] += b; sayac["yazar"] += c; sayac["makale"] += d
         if e: yazarsiz.append(r)
     y, s2 = sss(son); son.update(y)
+    son, dosya, ad, rapor = yazilar(son)   # recla-bilinc#794 + #797: özet · kaynaklar · ilgili cevaplar
     deg = [r for r in son if son[r] != sayfalar[r]]
     for r in son: [json.loads(x) for x in LD_RE.findall(son[r])]   # geçerli JSON değilse burada patlar
+    dosya.update(yayin_esle(son, sayfalar, ad)); dosya = sozluk_tasi(ad, dosya)
     if uygula:
         for r in deg: (KOK / r).write_text(son[r], encoding="utf-8")
+        for yol, t in dosya.items():
+            if t is None: (KOK / yol).unlink(missing_ok=True)
+            else: (KOK / yol).write_text(t, encoding="utf-8")
     print("ka22_seo: sayfa %d · og +%d · JSON-LD +%d · yazar +%d · Article ±%d · SSS kalan %d · düşen %d · /sss'e taşınan %d · değişecek %d%s"
           % (len(sm), sayac["og"], sayac["ld"], sayac["yazar"], sayac["makale"], s2["kalan"], s2["dusen"], s2["tasinan"], len(deg), "" if uygula else " (yazılmadı)"))
     for r in yazarsiz:
         print("  yazar beyanı yok, author yazılmadı: %s" % r)
+    print("ka22_seo yazı blokları: sözlük %d · ek dosya %d · kaynaksız %d · kısa cevap 40-60 dışı %d"
+          % (len(ad), len(dosya), len(rapor["kaynaksiz"]), len(rapor["ozet_disi"])))
+    if "--denetle" in sys.argv:
+        for x in rapor["kaynaksiz"]: print("  kaynaksız (metinde bağlantı yok, bölüm basılmadı): %s" % x)
+        for x, n in rapor["ozet_disi"]: print("  kısa cevap %d sözcük (40-60 dışı, metni SM yazar): %s" % (n, x))
     return 1 if yazarsiz else 0
 
 
