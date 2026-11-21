@@ -59,3 +59,16 @@ test('çubuk: taslak logosunda harf de kutu gibi sınırlı (en büyük yazıda 
   const s = oku(SAYFA[1]);
   assert.match(s, /\.logo i\{width:min\([^}]*font-size:min\(/);
 });
+
+test('kahraman görsel üstü: telefondaki karartma durakları piksel (yazı büyüyünce karartma kaymaz; % durak en büyük yazıda 2.4:1 ölçüldü)', () => {
+  const s = oku(SAYFA[1]);
+  const dar = s.match(/@media \(max-width:700px\)\{\.kahraman\{background:linear-gradient\(([^)]*\)[^)]*\)[^)]*\)[^)]*)\)/);
+  if (!dar) return; // kahraman görseli kalkarsa sınanacak bir şey yok
+  assert.doesNotMatch(dar[1], /\d%/, 'telefon kahraman degradesinde % durak: ' + dar[1]);
+});
+
+test('büyük yazı kipinde telefondaki iki sütunlu sayılar tek sütuna iner', () => {
+  const s = oku(SAYFA[1]);
+  if (!/class="sayilar"/.test(s)) return;
+  assert.match(s, /@container \(max-width:12em\)\{[^}]*\}?[^@]*html \.sayilar \.kap\{grid-template-columns:1fr\}/);
+});
