@@ -154,6 +154,8 @@ def yayin_dosyalari():
         r = p.relative_to(KOK).as_posix()
         if r.startswith(DISARI) or "/node_modules/" in r:
             continue
+        if "/kanit/kayit/" in r:
+            continue   # vaka kanıtı: iş kaydının birebir kopyası (kayıt, metin değil); log alanı gibi dokunulmaz
         if p.suffix == ".json" and not r.startswith(("_dil/", "_yayin/", "assets/")):
             continue   # .json ölçüm/veri kaydıdır (robots/**/*.json): metin değil, kayıt; dokunulmaz
         yield p, r
