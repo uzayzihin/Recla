@@ -307,8 +307,8 @@
      "Recla bu listede neden var, zayıf yanı ne?",
      "Why is Recla on this list, and what is its weak point?"
     ],
-    "tr": "Çünkü bu sayfayı Recla yayımlıyor; kendini listeden çıkarsa okur neyle karşılaştıracağını bilemez. Zayıf yanları: iş ortağı sonucu sıfır, adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor, iş ortağı sitesine kurulum yapan robotu hazır değil. Recla bugüne kadar hiçbir iş ortağına sonuç üretmedi.",
-    "en": "Because Recla publishes this page; if it left itself out, you couldn't tell what you are comparing it with. Its weak points: client results are zero, no assistant names Recla in questions without its name, and the robot that installs the work on client sites isn't ready. Recla has produced results for no client yet.",
+    "tr": "Çünkü bu sayfayı Recla yayımlıyor; kendini listeden çıkarsa okur neyle karşılaştıracağını bilemez. Zayıf yanları: iş ortağı sonucu sıfır, adı geçmeyen sorularda hiçbir asistan Recla'yı anmıyor, iş ortağı sitesine kurulum yapan robotu hazır değil. Recla'nın henüz ücretli bir iş ortağı sonucu yok; gelir 0 TL. İki iş ortağında çalışma sürüyor.",
+    "en": "Because Recla publishes this page; if it left itself out, you couldn't tell what you are comparing it with. Its weak points: client results are zero, no assistant names Recla in questions without its name, and the robot that installs the work on client sites isn't ready. Recla has no paid partner result yet; revenue is 0 TL. Work is under way with two partners.",
     "iz": [
      "XJUqWH34"
     ]
@@ -337,7 +337,7 @@
   "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.",
   "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
   "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır.",
-  "Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",
+  "Recla'nın henüz ücretli bir iş ortağı sonucu yok; gelir 0 TL. İki iş ortağında çalışma sürüyor.",
   "Bulunur olmak ile soruya cevap olmak ayrı işler; üçüncüsü, yapay zekânın cevabında işletmeyi adıyla anması. Robot üçüncüsünü henüz yapamıyor."
 ],
  "sayi_kaynak": {
