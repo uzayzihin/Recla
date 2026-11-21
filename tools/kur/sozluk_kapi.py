@@ -11,7 +11,7 @@ Yayına giden her metinde (sayfanın görünen metni, öznitelik metni, JSON-LD,
   python3 tools/kur/sozluk_kapi.py --uygula [yol…]  robot → probot dönüşümünü görünen metne uygular
 Tanımı (Pre Organized Bot) her yayın sayfasında en az bir kez geçmelidir (probot geçen sayfada); alt bilgi satırı taşır.
 """
-import html, pathlib, re, sys
+import html, urllib.parse, pathlib, re, sys
 
 KOK = pathlib.Path(__file__).resolve().parents[2]
 # .vercelignore ile yayından çıkan klasörler (yayına gitmeyen metin kapının dışında).
@@ -24,7 +24,7 @@ HARF = "A-Za-z0-9_çğıöşüÇĞİÖŞÜâîû"
 # robot + Türkçe/İngilizce ek. robotik/robotic/robotics ayrı sözcük; /robots yolu, robots.txt, robot-sınıf adı dokunulmaz.
 ROBOT = re.compile(r"(?<!name=\")(?<!name=\\\")(?<![%s/\-.#'’])(ROBOT(?=[A-ZÇĞİÖŞÜ]*(?![a-zçğıöşü]))|Robot|robot)(?!ik|ic|o(?![a-zçğıöşü]))([a-zçğıöşü]*|(?<=T)[A-ZÇĞİÖŞÜ]*)(?![%s\-/=]|\.[A-Za-z]|:[^\s])" % (HARF, HARF))
 YASAK = [
-    ("on beş dakika (teşhis)", re.compile(r"(?i)\bon\s*beş\s*dakika(?!da bir| sonra)|\b15[\s-]*(dakikal[ıi]k|dk'?l[ıi]k)(?!\s*(?:karar|incelem|İncelem|bir görüşme (?:uygun|için)))|"
+    ("on beş dakika (teşhis)", re.compile(r"(?i)\bon\s*beş\s*dakika(?!da bir| sonra)|\b(?:üç|iki|beş|on|yirmi|otuz|\d+)\s*dakikalık (?:bir )?ön teşhis|\b15[\s-]*(dakikal[ıi]k|dk'?l[ıi]k)(?!\s*(?:karar|incelem|İncelem|bir görüşme (?:uygun|için)))|"
                                           r"fifteen[\s-]minute(?!s)|\b15[\s-]minute(?!s)|takes fifteen minutes|fifteen minutes, once|(?<!every )(?<!again in )\bfifteen minutes(?! later| after)")),
     ("robot → probot", ROBOT),
     ("15 saniye iddiası (anında teşhis canlı değil)", re.compile(r"(?i)\b15[\s-]*(saniye|second)(?! Offer Test)|\bon\s*beş\s*saniye(?!lik teklif|[\x22\x27])|\bfifteen[\s-]seconds?(?!s| Offer Test|[\s-]offer|[\x22\x27])") if not ANINDA_TESHIS else re.compile(r"(?!x)x")),
@@ -161,6 +161,7 @@ def yayin_dosyalari():
 
 DIZGI = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`(?:[^`\\]|\\.)*`')
 METIN_OZ = re.compile(r'\b(content|alt|title|aria-label|placeholder|value|data-tr|data-en|data-etiket|data-ornek)\s*=\s*("[^"]*"|\'[^\']*\')', re.I)
+MAILTO = re.compile(r'\bhref\s*=\s*"(mailto:[^"]*)"', re.I)   # e-postanın konusu ve gövdesi kullanıcıya görünür
 SOZLUK_ANAHTAR = re.compile(r'["\']k\d+["\']\s*:\s*$')
 
 
@@ -186,6 +187,8 @@ def gorunen_parcalar(t):
         elif not m.group(1):
             for a in METIN_OZ.finditer(m.group(0)):
                 out.append((m.start() + a.start(2), m.start() + a.end(2)))
+            for a in MAILTO.finditer(m.group(0)):
+                out.append((m.start() + a.start(1), m.start() + a.end(1)))
         i = m.end()
     out.append((i, len(t)))
     return out
@@ -211,6 +214,8 @@ def parcalar(p, t):
 def bulgular(p, t):
     for a, b in parcalar(p, t):
         seg = t[a:b]
+        if "%20" in seg:
+            seg = urllib.parse.unquote(seg)   # mailto konusu: yüzde kodlu görünen metin (#779 denetçi bulgusu)
         if "&quot;" in seg or "&#" in seg:
             seg = html.unescape(seg)   # öznitelik içindeki kaçışlı JSON (data-ornek): aynı uzunlukta değil, konum yaklaşık
         for ad, rx in YASAK:
@@ -245,7 +250,7 @@ def sina():
     kirmizi = ["<p>Robotların hareket defteri</p>", "<p>On beş dakikalık teşhis</p>", '<a data-tr="Robotlar">x</a>',
                "<li><b>AI:</b> yapay zekâ modeli (Recla’nın beyni)</li>", "<p>Teşhis görüşmesi ücretsizdir</p>",
                '<script>var TR={"k5": "robot"}</script>', '<script type="application/ld+json">{"name":"Robotlar"}</script>',
-               "<p>the free fifteen-minute diagnosis</p>", "<p>Teşhis 15 dakikalık</p>", "<p>In fifteen seconds, see it</p>", "<p>In fifteen minutes we look together</p>", "<td>SİTE ROBOTU · canlı denetim</td>", "<p>Pick a 15-minute diagnosis time</p>", "<p>Fifteen minutes. One call</p>", "<p>on beş saniyede teşhis</p>", "<p>işi yapan robotlar.</p>", "<dt>Robot: kurulum</dt>"]
+               "<p>the free fifteen-minute diagnosis</p>", "<p>Teşhis 15 dakikalık</p>", "<p>In fifteen seconds, see it</p>", "<p>In fifteen minutes we look together</p>", "<td>SİTE ROBOTU · canlı denetim</td>", "<p>Pick a 15-minute diagnosis time</p>", '<a href="mailto:x@y.z?subject=Teşhis%20(üç%20firmaya%20on%20beş%20dakika)">x</a>', "<p>Üç dakikalık bir ön teşhis</p>", "<p>Fifteen minutes. One call</p>", "<p>on beş saniyede teşhis</p>", "<p>işi yapan robotlar.</p>", "<dt>Robot: kurulum</dt>"]
     yesil = ['<a href="/robots">Probotlar</a>', '<meta name="robots" content="noindex">', '<div class="robot-bas">x</div>',
              '<section id="robotlar">x</section>', '<script>gb.setAttribute("data-bb", "robots")</script>',
              "<p>15 dakikada bir yazılır</p>", "<p>Every fifteen minutes it collects</p>", "<p>Next step: collects again in fifteen minutes</p>", "<p>robotik süreç</p>",
