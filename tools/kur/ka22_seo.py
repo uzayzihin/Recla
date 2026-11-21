@@ -5,6 +5,10 @@ og:image · kur_cevap JSON-LD) hiç geçmedi → main'de 14/16 olan SEO kapısı
          dateModified = sitemap lastmod). Kişi (Person) düğümü EKLENMEZ (uydurma yazar yok).
   yazar  DKS §O (12 Eki): /cevap/ sayfası görünür metinde «Yazan: Recla'nın cevap probotu» / «Written by Recla's answer probot» diyorsa
          WebPage.author = #kurum (kurum, kişi değil; XJUqWH34 ASR:80). Beyan yoksa author yazılmaz, --denetle'de sayfa adıyla görünür.
+  makale recla-bilinc#735 (SEO-TEMEL SIRA 3-4 «Article/BlogPosting şeması 0, datePublished 0»): /cevap/ yazısına Article düğümü
+         (#makale; mainEntityOfPage = WebPage #sayfa) · headline = WebPage.headline ya da görünür H1 ya da başlık (≤110) ·
+         datePublished = adresin git'te ilk göründüğü gün (kök, eski düz .html ve m/ yolunun erkeni; lastmod'dan geç olamaz) ·
+         dateModified = sitemap lastmod (WebPage ile aynı) · author = #kurum yalnız görünür probot beyanı varsa · publisher = #kurum.
   sss    FAQPage'de yalnız sorusu sayfada GÖRÜNEN girdi kalır; cevap birebir görünmüyorsa sayfanın kendi görünen cevabı yazılır (Google: işaretleme görünür içerik olmalı); JSON-LD 'alıcı',
          sayfa 'müşteri' diyorsa görünen biçim alınır (patronun müşterisi, 9 Eki kuralı). Ana sayfanın SSS'si /sss'e taşındığı için
          ana sayfanın FAQPage'i /sss'te görünür girdilerle /sss'e geçer.
@@ -103,6 +107,92 @@ def yazar(h, r):
         return m.group(1) + json.dumps(j, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + m.group(3)
     h2 = re.sub(r'(<script type="application/ld\+json"[^>]*>)(.*?)(</script>)', f, h, flags=re.S)
     return (h2 if eklenen else h), eklenen, eksik
+
+
+_ILK = {}
+def ilk_yayin(r):
+    """/cevap/<slug>/index.html → adresin git'te ilk göründüğü gün (ISO) ya da None. Sayfa önce cevap/<slug>.html, sonra m/ altında
+    da yaşadı; üç yolun eklendiği ilk commit günlerinin erkeni (yeni metin yok, tarih git'ten)."""
+    if r not in _ILK:
+        import subprocess
+        slug = r[len("cevap/"):-len("/index.html")]
+        yollar = ["cevap/%s/index.html" % slug, "cevap/%s.html" % slug, "m/cevap/%s/index.html" % slug, "m/cevap/%s.html" % slug]
+        out = subprocess.run(["git", "-C", str(KOK), "log", "--diff-filter=A", "--format=%cs", "--"] + yollar,
+                             capture_output=True, text=True).stdout.split()
+        _ILK[r] = min(out) if out else None
+    return _ILK[r]
+
+
+def _h1(h):
+    m = re.search(r"<h1\b[^>]*>(.*?)</h1>", h.split("</head>", 1)[-1], re.S)
+    return _n(re.sub(r"<[^>]+>", " ", m.group(1))) if m else ""
+
+
+def makale(h, r, loc, lm):
+    """→ (h, eklenen/değişen 0/1). Yalnız /cevap/; WebPage'li ka22 JSON-LD grafiğine Article (#makale) yazar ya da tazeler."""
+    if not r.startswith("cevap/") or not r.endswith("/index.html"):
+        return h, 0
+    ilk = ilk_yayin(r)
+    if not ilk:
+        return h, 0
+    ilk = min(ilk, lm)
+    degisti = 0
+    def f(m):
+        nonlocal degisti
+        j = json.loads(m.group(2)); g = j.get("@graph") if isinstance(j, dict) else None
+        if g is None: return m.group(0)
+        wp = [n for n in g if isinstance(n, dict) and n.get("@type") == "WebPage"]
+        if len(wp) != 1: return m.group(0)
+        w = wp[0]
+        t = html.unescape(re.search(r"<title>([^<]*)</title>", h).group(1))
+        aday = [w.get("headline") or "", _h1(h), re.sub(r"\s*·\s*Recla$", "", t)]
+        bas = next((x for x in aday if x and len(x) <= 110), aday[-1][:110])
+        a = {"@type": "Article", "@id": loc + "#makale", "headline": bas, "description": w.get("description") or _meta(h, "description") or "",
+             "inLanguage": w.get("inLanguage"), "mainEntityOfPage": {"@id": w.get("@id", loc + "#sayfa")},
+             "image": _meta(h, "og:image") or SITE + "/public/og-cover.png", "datePublished": ilk, "dateModified": w.get("dateModified") or lm}
+        if robot_yazar(h): a["author"] = {"@id": SITE + "/#kurum"}
+        a["publisher"] = {"@id": SITE + "/#kurum"}
+        eski = [n for n in g if isinstance(n, dict) and n.get("@type") == "Article"]
+        if eski == [a]: return m.group(0)
+        j["@graph"] = [n for n in g if not (isinstance(n, dict) and n.get("@type") == "Article")] + [a]
+        degisti = 1
+        return m.group(1) + json.dumps(j, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + m.group(3)
+    h2 = re.sub(r'(<script type="application/ld\+json"[^>]*>)(.*?)(</script>)', f, h, flags=re.S)
+    h3 = yazi_etiketleri(h2, loc)
+    return h3, int(degisti or h3 != h2)
+
+
+def _article(h):
+    for b in LD_RE.findall(h):
+        for n in (json.loads(b).get("@graph") or []):
+            if isinstance(n, dict) and n.get("@type") == "Article": return n
+    return None
+
+
+_GUNCEL = re.compile(r'<p class="r-guncel">(?:(?:Yayın|Published): <time datetime="\d{4}-\d\d-\d\d">[^<]*</time> · )?'
+                     r'((?:Son güncelleme|Last updated): <time datetime="\d{4}-\d\d-\d\d">[^<]*</time>)</p>')
+
+
+def yazi_etiketleri(h, loc):
+    """recla-bilinc#798 · [WEO 331 #21934] «Each article - same set plus article:published time / article:modified time» ·
+    [WEO 331 #21952] «Published February 1, 2026-Updated February 22, 2026». Article düğümünün iki günü (tek kaynak) →
+    og:type=article + article:published_time/modified_time + görünür «Yayın: … · Son güncelleme: …» satırı. Yayın tarihi
+    kur_ortak._TARIH_SATIR maskesinde: satırı yazmak içeriği "değiştirmez" (lastmod ilerlemez, Ç4)."""
+    a = _article(h)
+    if not a: return h
+    import datetime, kur_ortak as O
+    yp, ym = a["datePublished"], a["dateModified"]
+    h = h.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
+    h = re.sub(r'\n?<meta property="article:(?:published|modified)_time" content="[^"]*">', "", h)
+    ek = ('\n<meta property="article:published_time" content="%s">\n<meta property="article:modified_time" content="%s">' % (yp, ym))
+    i = h.find('<meta property="og:type" content="article">')
+    if i < 0: return h
+    j = i + len('<meta property="og:type" content="article">')
+    h = h[:j] + ek + h[j:]
+    en = bool(re.search(r'<html[^>]*\blang="en"', h)); g = datetime.date.fromisoformat(yp)
+    yayin = ('Published: <time datetime="%s">%s %d, %d</time> · ' % (yp, O._AY_EN[g.month], g.day, g.year) if en
+             else 'Yayın: <time datetime="%s">%s</time> · ' % (yp, O.tarih_uzun(g)))
+    return _GUNCEL.sub(lambda m: '<p class="r-guncel">' + yayin + m.group(1) + "</p>", h, count=1)
 
 
 def _metin(parca):
@@ -224,19 +314,19 @@ def main():
     uygula = "--uygula" in sys.argv
     sm = sitemap()
     sayfalar = {r: (KOK / r).read_text(encoding="utf-8") for r, _, _ in sm}
-    son, sayac = dict(sayfalar), {"og": 0, "ld": 0, "yazar": 0}
+    son, sayac = dict(sayfalar), {"og": 0, "ld": 0, "yazar": 0, "makale": 0}
     yazarsiz = []
     for r, loc, lm in sm:
-        h, a = og(son[r], loc); h, b = ld(h, loc, lm); h, c, e = yazar(h, r); son[r] = h
-        sayac["og"] += a; sayac["ld"] += b; sayac["yazar"] += c
+        h, a = og(son[r], loc); h, b = ld(h, loc, lm); h, c, e = yazar(h, r); h, d = makale(h, r, loc, lm); son[r] = h
+        sayac["og"] += a; sayac["ld"] += b; sayac["yazar"] += c; sayac["makale"] += d
         if e: yazarsiz.append(r)
     y, s2 = sss(son); son.update(y)
     deg = [r for r in son if son[r] != sayfalar[r]]
     for r in son: [json.loads(x) for x in LD_RE.findall(son[r])]   # geçerli JSON değilse burada patlar
     if uygula:
         for r in deg: (KOK / r).write_text(son[r], encoding="utf-8")
-    print("ka22_seo: sayfa %d · og +%d · JSON-LD +%d · yazar +%d · SSS kalan %d · düşen %d · /sss'e taşınan %d · değişecek %d%s"
-          % (len(sm), sayac["og"], sayac["ld"], sayac["yazar"], s2["kalan"], s2["dusen"], s2["tasinan"], len(deg), "" if uygula else " (yazılmadı)"))
+    print("ka22_seo: sayfa %d · og +%d · JSON-LD +%d · yazar +%d · Article ±%d · SSS kalan %d · düşen %d · /sss'e taşınan %d · değişecek %d%s"
+          % (len(sm), sayac["og"], sayac["ld"], sayac["yazar"], sayac["makale"], s2["kalan"], s2["dusen"], s2["tasinan"], len(deg), "" if uygula else " (yazılmadı)"))
     for r in yazarsiz:
         print("  yazar beyanı yok, author yazılmadı: %s" % r)
     return 1 if yazarsiz else 0
