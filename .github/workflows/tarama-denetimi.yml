@@ -1,0 +1,35 @@
+name: Tarama denetimi (yayın sonrası)
+
+# #795 · #805 · AA · WEO (04) Robots & Sitemap [#21984]
+# «By the end, you will have a repeatable pre/post-deployment crawl-control workflow for any new website section.»
+# main'e her geçişte Vercel yayınını bekler, canlı recla.app'i tarar. Yalnız GET; hiçbir şey yazmaz.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 7 * * 1'   # pazartesi 10:00 TR
+  workflow_dispatch: {}
+
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ağsız sınama
+        run: python3 tools/tarama/sina_tarama_denetci.py
+      - name: Vercel yayınını bekle
+        if: github.event_name == 'push'
+        run: sleep 180
+      - name: Canlı tarama
+        run: |
+          python3 tools/tarama/tarama_denetci.py --taban https://recla.app --json tarama.json | tee tarama.md
+          cat tarama.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tarama-denetimi
+          path: tarama.*
