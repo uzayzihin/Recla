@@ -1,6 +1,6 @@
 // DKS §BU6 + §BV1 (14 Eki 2026): ölçülmemiş "en az 5.000 $/ay" tabanı yayında 0 (K99: sabit taban düştü; fiyat görüşmede, yüzeyde yazılmaz).
 // §BV1c desenleri: 5[.,]000 ?$ · $5,000 · $/ay · per month (izin listesi yok). "per month" yalnız fiyat bağlamında aranır (para birimi ya da
-// "fee/subscription" ile aynı cümlede): sitede "customer calls per month" ölçüt cümlesi var (_dil/1b55c65e04 k112/k235), fiyat değil.
+// "fee/subscription" ile aynı cümlede): sitede "customer calls per month" ölçüt cümlesi var (_dil/0b352e43fd k112/k235), fiyat değil.
 // §BV1b: /randevu'da "Aylık abonelik ücreti … %10-20'si … performans payı." iki cümlesi TR + data-tr + data-en birlikte düşer; "Başlangıç'ın fiyatı
 // kapsam yazıldıktan sonra görüşmede verilir" aynen kalır.
 //   1 · yayına giden dosyalarda (sayfalar · _dil · llms.txt · prototip/asistan.js) "5.000 $" / "$5,000" 0; "%10-20" cümlesi duruyor

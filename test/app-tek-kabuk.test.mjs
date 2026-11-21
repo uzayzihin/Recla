@@ -127,8 +127,8 @@ test('EQ5-1 · istisna yalnız app/recla/index.html: yanındaki dosya ve alt yol
 //   · robots/hareket/gun/*.json: geçmiş hareket günlüğü (log everything; kayıt değiştirilmez)
 export const RK_IZINLI = {
   'robots/kadro/index.html': 'rol metni · karar bekliyor',
-  '_dil/48929eec5a.js': '/robots/sss sözlüğü (kadro metni)', '_dil/49979ac82f.js': '/robots sözlüğü', '_dil/cfa0ce4841.js': '/robots/kadro sözlüğü',
-  '_dil/4ffdd90c8c.js': '/robots/araclar sözlüğü', '_dil/d6a7e117a8.js': '/robots/sistemler sözlüğü', '_dil/baf2c1141a.js': '/robots/kayitlar sözlüğü',
+  '_dil/ce93675c24.js': '/robots/sss sözlüğü (kadro metni)', '_dil/f6c465d7f2.js': '/robots sözlüğü', '_dil/2340e70973.js': '/robots/kadro sözlüğü',
+  '_dil/33c709d97b.js': '/robots/araclar sözlüğü', '_dil/7c748189f7.js': '/robots/sistemler sözlüğü', '_dil/ebb48cfebf.js': '/robots/kayitlar sözlüğü',
   'robots/hareket/gun/20260927.json': 'günlük',
   // main #206 (/robots kamu süzgeci, EK 46): araclar-listesi ve 20260928 günlüğü artık süzülmüş kopyadan yayında (ham .vercelignore'da);
   // old/robots* #206 ile _arsiv/old'a taşındı (listeden çıktı); kaynak izi sayfası · KİKS §FD (The Reader'ın kendi kavramı, ona ait anlatılır)

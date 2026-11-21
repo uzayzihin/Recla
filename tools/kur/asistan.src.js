@@ -110,7 +110,7 @@
        "anahtar": ["musait", "bos saat", "randevu", "ne zaman gorus", "gorusme saat", "yarin", "bugun", "takvim", "saat ver", "gorusebil", "bu hafta"],
        "parcalar": [
          {"metin": "Boş saatleri ben göremem; tahmin de etmem.", "kaynak": {"ad": "K1709"}, "tur": "kural", "kimlik": "Fg2iLiUL"},
-         {"metin": "15 saniye. İşletmende alıcının nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir.", "kaynak": {"ad": "Saat seç sayfası", "yol": "/randevu"}, "dosya": "randevu.html", "tur": "site"}],
+         {"metin": "İşletmende alıcının nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir.", "kaynak": {"ad": "Saat seç sayfası", "yol": "/randevu"}, "dosya": "randevu.html", "tur": "site"}],
        "baglar": [{"ad": "Kendine bir saat seç", "yol": "/randevu"}],
        "sonraki": ["sure", "arama", "fiyat"]},
       {"id": "veri", "soru": "Yazdıklarım nereye gidiyor?",

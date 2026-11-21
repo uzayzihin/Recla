@@ -656,8 +656,8 @@ def isletme_kutusu(m, yem=("", "")):
     return ('<div class="canli" data-isletme-kutusu data-ornek="' + ornek + '">'
       '<div class="baslik"><i></i> ' + S("İşletmeni yaz", "Type your business") + "</div>"
       '<p class="duz">' + S(
-        "İşletmenin adını ve şehrini yaz. On beş saniyede alıcının nerede olduğunu, hangi projeyle başlanacağını ve satırların kaynak izini gör.",
-        "Type your business name and city. In fifteen seconds, see where your customer is, which project to start with, and the Source Trail beside the lines.")
+        "İşletmenin adını ve şehrini yaz. Alıcının nerede olduğunu, hangi projeyle başlanacağını ve satırların kaynak izini gör.",
+        "Type your business name and city. See where your customer is, which project to start with, and the Source Trail beside the lines.")
       + " " + k("X6bW5BcZ", "dwFJ4cP7", "O77lZXzD") + "</p>"
       '<div class="form" style="margin-top:12px">'
       '<label for="k-isletme">' + S("İşletme", "Business") + '</label>'

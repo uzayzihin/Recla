@@ -249,9 +249,9 @@ def iz_ekle(dosya="hakkimizda.html"):
 # Satır 1 ihlali: logo olarak "Rc" ikonu (icon.svg) kullanıyordu; "Rc" yalnız favicon/ikon olmalı.
 # D9 (25 Eyl, GEO Teknik robotu): başlık 58, açıklama 157 karakter (TBhS34km 50-60 · 150-160); ikisi de sayfanın kendi
 # cümleleri (önceki meta açıklaması + giriş paragrafı + h1). randevu.html'in <title>, meta, og ve WebPage düğümü bu ikisiyle aynı.
-RANDEVU_BASLIK = "Müşteri kaçağı teşhisi · saat seç · Recla"
-RANDEVU_ACIKLAMA = ("15 saniye. İşletmende müşterinin nereden kaçtığı ölçülür ve parayı getiren tek proje önerilir. "
-                    "Teşhis ücretsiz, yükümlülük yok. Kendine bir saat seç.")
+RANDEVU_BASLIK = "Teşhisten sonra görüşme · kendine saat seç · Recla"
+RANDEVU_ACIKLAMA = ("Teşhisten sonra isteyene görüşme: işletmende müşterinin nereden kaçtığı ve parayı getiren tek proje konuşulur. "
+                    "Bir kez, yükümlülük yok. Kendine bir saat seç.")
 def randevu_yama():
     p = K22.yol(HEDEF, "randevu.html")
     if not p.exists(): return "dosya yok"

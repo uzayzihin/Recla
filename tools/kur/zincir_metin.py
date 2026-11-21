@@ -92,7 +92,7 @@ TABLO = [
     ("ürünü ve bu teşhisi ücretsiz yapıyor;", "ürünü ve bu teşhisi yapıyor;"),
     ("Müşteri kaçağı teşhisi · 15 dakika, ücretsiz.", "Müşteri kaçağı teşhisi · 15 dakika."),
     ("Ücretsiz teşhis;", "Teşhis;"),
-    ("Ücretsiz, bir kez, yükümlülük yok.", "15 saniye, bir kez, yükümlülük yok."),
+    ("Ücretsiz, bir kez, yükümlülük yok.", "Bir kez, yükümlülük yok."),
     # ---- EN · bileşik cümleler (önce) ----
     ("Recla does the same: The first case study is free; in return you give permission to use the case, the measured before and after, and a testimonial.",
      "Recla did the same: its first case is its own chain, the four sites of PCS Yazılım and its founder."),
@@ -240,7 +240,7 @@ def sina():
              "n8n'in kendi fiyat sayfasına göre kendi sunucunda kurabileceğin ücretsiz bir sürümü var.",
              "İlk işi ücretsiz yapmak doğru mu?", "All four list a free trial.",
              "do the first job for free in exchange for a measured case.", ILK_TR, ILK_EN,
-             "15 saniye, bir kez, yükümlülük yok."]
+             "Bir kez, yükümlülük yok."]
     for g in yesil:
         if kalan(g): hata.append("yeşil örnekte yanlış alarm: %r" % g)
         if uygula_metin(g)[1]: hata.append("tablo yeşil örneği değiştirdi: %r" % g)

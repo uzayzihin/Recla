@@ -22,12 +22,12 @@ UZANTI = (".html", ".htm", ".txt", ".js", ".json", ".webmanifest", ".xml")
 ANINDA_TESHIS = False   # gerekçe: teshis_cevir üstündeki not
 HARF = "A-Za-z0-9_çğıöşüÇĞİÖŞÜâîû"
 # robot + Türkçe/İngilizce ek. robotik/robotic/robotics ayrı sözcük; /robots yolu, robots.txt, robot-sınıf adı dokunulmaz.
-ROBOT = re.compile(r"(?<!name=\")(?<!name=\\\")(?<![%s/\-.#'’])(ROBOT|Robot|robot)(?!ik|ic)([a-zçğıöşü]*)(?![%s\-/=]|\.[A-Za-z]|:[^\s])" % (HARF, HARF))
+ROBOT = re.compile(r"(?<!name=\")(?<!name=\\\")(?<![%s/\-.#'’])(ROBOT|Robot|robot)(?!ik|ic|o(?![a-zçğıöşü]))([a-zçğıöşü]*)(?![%s\-/=]|\.[A-Za-z]|:[^\s])" % (HARF, HARF))
 YASAK = [
     ("on beş dakika (teşhis)", re.compile(r"(?i)\bon\s*beş\s*dakika(?!da bir| sonra)|\b15[\s-]*(dakikal[ıi]k|dk'?l[ıi]k)(?!\s*(?:karar|incelem|İncelem|bir görüşme (?:uygun|için)))|"
-                                          r"fifteen[\s-]minute(?!s)|takes fifteen minutes|fifteen minutes, once")),
+                                          r"fifteen[\s-]minute(?!s)|takes fifteen minutes|fifteen minutes, once|(?<!every )(?<!in )\bfifteen minutes(?! later| after)")),
     ("robot → probot", ROBOT),
-    ("15 saniye iddiası (anında teşhis canlı değil)", re.compile(r"(?i)\b15[\s-]*(saniye|second)(?! Offer Test)") if not ANINDA_TESHIS else re.compile(r"(?!x)x")),
+    ("15 saniye iddiası (anında teşhis canlı değil)", re.compile(r"(?i)\b15[\s-]*(saniye|second)(?! Offer Test)|\bon\s*beş\s*saniye(?!lik teklif|[\x22\x27])|\bfifteen[\s-]seconds?(?!s| Offer Test|[\s-]offer|[\x22\x27])") if not ANINDA_TESHIS else re.compile(r"(?!x)x")),
     ("beyin = yapay zekâ modeli", re.compile(r"(?i)yapay zek[aâ] model[a-zçğıöşü]*\s*\(Recla|AI model\s*\(Recla")),
     ("teşhis görüşmesi", re.compile(r"(?i)teşhis görüşme|diagnosis call")),
 ]
@@ -236,12 +236,12 @@ def sina():
     kirmizi = ["<p>Robotların hareket defteri</p>", "<p>On beş dakikalık teşhis</p>", '<a data-tr="Robotlar">x</a>',
                "<li><b>AI:</b> yapay zekâ modeli (Recla’nın beyni)</li>", "<p>Teşhis görüşmesi ücretsizdir</p>",
                '<script>var TR={"k5": "robot"}</script>', '<script type="application/ld+json">{"name":"Robotlar"}</script>',
-               "<p>the free fifteen-minute diagnosis</p>", "<p>Teşhis 15 dakikalık</p>", "<p>işi yapan robotlar.</p>", "<dt>Robot: kurulum</dt>"]
+               "<p>the free fifteen-minute diagnosis</p>", "<p>Teşhis 15 dakikalık</p>", "<p>In fifteen seconds, see it</p>", "<p>Fifteen minutes. One call</p>", "<p>on beş saniyede teşhis</p>", "<p>işi yapan robotlar.</p>", "<dt>Robot: kurulum</dt>"]
     yesil = ['<a href="/robots">Probotlar</a>', '<meta name="robots" content="noindex">', '<div class="robot-bas">x</div>',
              '<section id="robotlar">x</section>', '<script>gb.setAttribute("data-bb", "robots")</script>',
              "<p>15 dakikada bir yazılır</p>", "<p>Every fifteen minutes it collects</p>", "<p>robotik süreç</p>",
              "<p>Probotların (Pre Organized Bot) işi</p>", '<a href="/robots.txt">robots.txt</a>',
-             "<p>14. günden sonra 15 dakikalık karar görüşmesi</p>", '<script>var b = "<meta name=\\"robots\\" content=\\"noindex\\">";</script>', "<p>15 dakikalık incelemeyi seçin</p>", "<p>15 dakikalık bir görüşme uygun mu?</p>"]
+             "<p>14. günden sonra 15 dakikalık karar görüşmesi</p>", '<script>var b = "<meta name=\\"robots\\" content=\\"noindex\\">";</script>', "<p>15 dakikalık incelemeyi seçin</p>", "<p>15 dakikalık bir görüşme uygun mu?</p>", '<style>p{font-family:"Segoe UI",Roboto,Arial}</style><p>x</p>', "<h2>On beş saniyelik teklif</h2>", "<p>the fifteen-second offer, the first package</p>"]
     hata = [k for k in kirmizi if not list(bulgular(P, k))] + [y for y in yesil if list(bulgular(P, y))]
     for y in yesil:
         if uygula(P, y)[0] != y and "Probot" not in y:

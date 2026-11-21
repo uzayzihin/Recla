@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr" data-theme="dark" data-rd="koyu">
-<head><meta name="recla-kaynak" content="2831a2a857b138793b238bd1c8b4df3eb614f33895c5337f2d7637a88c37c415">
+<head><meta name="recla-kaynak" content="68479d9053dec386d0e1387037dea7ec6e18d4730e0a2da59a85d24eaeafda29">
 <meta charset="utf-8">
 <meta name="theme-color" content="#04060c">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -479,7 +479,7 @@ window.__pb2Hedef = hedefler;
     işletmenin kendi verisi okunmaz, yalnız adı ve şehri kullanılır.</div>
 
   <h1>İşletmeni yaz</h1>
-  <p class="alt">İşletmenin adını ve şehrini yaz. Teşhis on beş saniyede gelir; satırların
+  <p class="alt">İşletmenin adını ve şehrini yaz. Teşhis burada belirir; satırların
     yanındaki kod o satırın kaynak izidir: dayandığı yazılı talimatın kimliği.</p>
 
   <form id="f" novalidate autocomplete="off">
@@ -543,7 +543,7 @@ window.__pb2Hedef = hedefler;
     e.preventDefault();
     cikti.innerHTML = '';
     durum.className = 'durum';
-    durum.textContent = 'Teşhis hazırlanıyor, on beş saniye kadar sürer.';
+    durum.textContent = 'Teşhis hazırlanıyor.';
     btn.disabled = true;
     var veri = { isletme: f.isletme.value, sehir: f.sehir.value, site: f.site.value,
                  web: f.web.value, kaynak: location.href };
