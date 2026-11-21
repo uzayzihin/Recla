@@ -172,6 +172,13 @@ html{container-type:inline-size}
 .hk .s .hk-sira li b{display:flex;align-items:center;justify-content:center;font-size:calc(15rem/17);line-height:1;color:var(--bekle);font-variant-numeric:tabular-nums}
 .gd .sim{display:inline-flex}.gd .sim svg{width:1.1em;height:1.1em}
 .gdurum:empty{display:none}.gdurum.bilgi{color:var(--soluk);font-weight:500}
+.gd{font-weight:600;font-size:1rem;line-height:1.25;letter-spacing:-.01em;min-height:50px;border-radius:999px;padding:14px 20px}
+.gd-ses{background:rgba(118,118,128,.12);color:var(--ana)}.gd-ses.kayit{background:var(--uyari);color:#fff}
+@media (prefers-color-scheme:dark){.gd-ses{background:rgba(118,118,128,.24);color:var(--ana)}.gd-ses.kayit{color:#fff}}
+.hk{border:0}
+.hk-nokta{display:flex;justify-content:center;gap:9px;margin:12px 0 4px}.hk-nokta i{width:8px;height:8px;border-radius:50%;background:rgba(60,60,67,.3);transition:background .2s}.hk-nokta i.on{background:var(--yazi)}
+@media (prefers-color-scheme:dark){.hk-nokta i{background:rgba(235,235,245,.3)}.hk-nokta i.on{background:var(--yazi)}}
+.hk-a{text-align:center}
 </style>
 </head>
 <body>
@@ -296,6 +303,7 @@ html{container-type:inline-size}
 </div>
 </article>
 </div>
+<div class="hk-nokta" id="hkD" aria-hidden="true"></div>
 <div class="hk-a"><span id="hkN">1 / 5</span> · sola kaydırın: geçmiş haberler</div>
 
 <h2>Bugün neredeyiz?</h2>
@@ -362,8 +370,9 @@ Sözleşmeyi yapan: <b>Bekir Aydın</b> · ASKON Genel Başkan Vekili<br>
 (function(){
   var kok=document.getElementById('haberler'); if(!kok) return;
   var hs=kok.querySelectorAll('.hk'), n=document.getElementById('hkN');
+  var dk=document.getElementById('hkD'),ds=[];hs.forEach(function(_,j){var e=document.createElement('i');if(!j)e.className='on';dk.appendChild(e);ds.push(e)});
   n.textContent='1 / '+hs.length;
-  kok.addEventListener('scroll',function(){var i=Math.round(kok.scrollLeft/(hs[0].offsetWidth+12));n.textContent=Math.min(i+1,hs.length)+' / '+hs.length},{passive:true});
+  kok.addEventListener('scroll',function(){var i=Math.min(Math.round(kok.scrollLeft/(hs[0].offsetWidth+12)),hs.length-1);n.textContent=(i+1)+' / '+hs.length;ds.forEach(function(e,j){e.className=j===i?'on':''})},{passive:true});
   hs.forEach(function(h){h.querySelector('.geri').classList.add('acik')});
   var m=/(?:^|[#&])k=([A-Za-z0-9_-]{24,64})/.exec(location.hash||'');
   if(!m){
