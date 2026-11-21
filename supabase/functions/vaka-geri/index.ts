@@ -8,7 +8,8 @@
 // Hata: 400 girdi · 401 anahtar · 403 köken · 404 yol · 413 boyut · 415 tür · 429 günlük tavan · 500 sunucu.
 //
 // Ortam (değer yalnız Supabase sırlarında): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
-//   VAKA_ANAHTARLARI  {"elifyatirim":"<sha256(anahtar) hex>"} — anahtarın kendisi yalnız müşteriye giden bağlantının # kısmında
+//   Anahtar özetleri vaka_anahtar tablosunda (0118); isteğe bağlı VAKA_ANAHTARLARI sırrı {"vaka":"<sha256>"} tabloyu ezer.
+//   Anahtarın kendisi yalnız müşteriye giden bağlantının # kısmında.
 //   VAKA_KOKENLER     isteğe bağlı, virgüllü; varsayılan https://recla.app
 // Dağıtım: supabase functions deploy vaka-geri --no-verify-jwt   (tarayıcıda Supabase oturumu yok; kapı anahtar özeti)
 // AA: service_role yalnız sunucuda (Build Your Own Outreach & Copy Check Tool [hvcj0D2C] #9 «find the API keys, copy the
@@ -34,6 +35,18 @@ function yanit(durum: number, govde: unknown, koken: string | null): Response {
   return new Response(durum === 204 ? null : JSON.stringify(govde), { status: durum, headers: h });
 }
 
+let onbellek: { zaman: number; tablo: Record<string, string> } | null = null;
+async function anahtarTablosu(): Promise<Record<string, string>> {
+  const ortam = anahtarlar(env("VAKA_ANAHTARLARI"));
+  if (Object.keys(ortam).length) return ortam;
+  if (onbellek && Date.now() - onbellek.zaman < 60_000) return onbellek.tablo;
+  const { data, error } = await admin.from("vaka_anahtar").select("vaka,ozet");
+  if (error) throw error;
+  const tablo = anahtarlar(JSON.stringify(Object.fromEntries((data ?? []).map((r) => [r.vaka, r.ozet]))));
+  onbellek = { zaman: Date.now(), tablo };
+  return tablo;
+}
+
 async function tavanDoldu(vaka: string): Promise<boolean> {
   const bugun = new Date(); bugun.setUTCHours(0, 0, 0, 0);
   const { count, error } = await admin.from("vaka_geri_bildirim").select("id", { count: "exact", head: true })
@@ -48,8 +61,8 @@ Deno.serve(async (req) => {
   if (!kokenIzinli(koken, KOKENLER)) return yanit(403, { hata: "koken" }, koken);
   if (req.method !== "POST") return yanit(404, { hata: "yol" }, koken);
   const yol = new URL(req.url).pathname.replace(/^.*\/vaka-geri/, "") || "/";
-  const tablo = anahtarlar(env("VAKA_ANAHTARLARI"));
   try {
+    const tablo = await anahtarTablosu();
     if (yol === "/onay" || yol === "/liste") {
       const g = await req.json().catch(() => null) as Record<string, unknown> | null;
       if (!g || !(await yetkili(g.vaka, g.anahtar, tablo))) return yanit(401, { hata: "anahtar" }, koken);
