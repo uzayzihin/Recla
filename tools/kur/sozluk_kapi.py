@@ -162,7 +162,7 @@ def yayin_dosyalari():
 DIZGI = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`(?:[^`\\]|\\.)*`')
 METIN_OZ = re.compile(r'\b(content|alt|title|aria-label|placeholder|value|data-tr|data-en|data-[a-z0-9-]*-(?:tr|en)|data-etiket|data-ornek)\s*=\s*("[^"]*"|\'[^\']*\')', re.I)
 MAILTO = re.compile(r'\bhref\s*=\s*"(mailto:[^"]*)"', re.I)   # e-postanın konusu ve gövdesi kullanıcıya görünür
-SOZLUK_ANAHTAR = re.compile(r'["\']k\d+["\']\s*:\s*$')
+SOZLUK_ANAHTAR = re.compile(r'["\'][a-z]{1,3}\d+["\']\s*:\s*$')   # kN · cN · ykN i18n anahtarları
 
 
 def betik_dizgileri(govde, g0, ld):
@@ -250,7 +250,7 @@ def sina():
     kirmizi = ["<p>Robotların hareket defteri</p>", "<p>On beş dakikalık teşhis</p>", '<a data-tr="Robotlar">x</a>',
                "<li><b>AI:</b> yapay zekâ modeli (Recla’nın beyni)</li>", "<p>Teşhis görüşmesi ücretsizdir</p>",
                '<script>var TR={"k5": "robot"}</script>', '<script type="application/ld+json">{"name":"Robotlar"}</script>',
-               "<p>the free fifteen-minute diagnosis</p>", "<p>Teşhis 15 dakikalık</p>", "<p>In fifteen seconds, see it</p>", "<p>In fifteen minutes we look together</p>", "<td>SİTE ROBOTU · canlı denetim</td>", "<p>Pick a 15-minute diagnosis time</p>", '<p data-hd-en="the kind of robot">x</p>', '<a href="mailto:x@y.z?subject=Teşhis%20(üç%20firmaya%20on%20beş%20dakika)">x</a>', "<p>Üç dakikalık bir ön teşhis</p>", "<p>Fifteen minutes. One call</p>", "<p>on beş saniyede teşhis</p>", "<p>işi yapan robotlar.</p>", "<dt>Robot: kurulum</dt>"]
+               "<p>the free fifteen-minute diagnosis</p>", "<p>Teşhis 15 dakikalık</p>", "<p>In fifteen seconds, see it</p>", "<p>In fifteen minutes we look together</p>", "<td>SİTE ROBOTU · canlı denetim</td>", "<p>Pick a 15-minute diagnosis time</p>", '<script>var EN={"c371": "Robot"}</script>', '<p data-hd-en="the kind of robot">x</p>', '<a href="mailto:x@y.z?subject=Teşhis%20(üç%20firmaya%20on%20beş%20dakika)">x</a>', "<p>Üç dakikalık bir ön teşhis</p>", "<p>Fifteen minutes. One call</p>", "<p>on beş saniyede teşhis</p>", "<p>işi yapan robotlar.</p>", "<dt>Robot: kurulum</dt>"]
     yesil = ['<a href="/robots">Probotlar</a>', '<meta name="robots" content="noindex">', '<div class="robot-bas">x</div>',
              '<section id="robotlar">x</section>', '<script>gb.setAttribute("data-bb", "robots")</script>',
              "<p>15 dakikada bir yazılır</p>", "<p>Every fifteen minutes it collects</p>", "<p>Next step: collects again in fifteen minutes</p>", "<p>robotik süreç</p>",
