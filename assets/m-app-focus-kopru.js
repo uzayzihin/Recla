@@ -38,17 +38,17 @@
     var plan = V.onay.filter(function (a) { return a.subject_type === 'dis_eylem:geo_plan'; })[0];
     if (!p) return '<h1 class="f-h1">Henüz site yok</h1>' + kapi('Bu oturumda geo_profiller satırı yok; Siteni bağla ile geo_profil_kaydet çağrılır.');
     switch (n) {
-      case 1: return '<h1 class="f-h1">' + e(p.alan_adi) + ' sitesini bağla</h1><p class="f-alt">Robotlar yalnız verdiğin erişimle çalışır.</p><div class="f-kart">' +
+      case 1: return '<h1 class="f-h1">' + e(p.alan_adi) + ' sitesini bağla</h1><p class="f-alt">Probotlar yalnız verdiğin erişimle çalışır.</p><div class="f-kart">' +
         satir('◎', p.alan_adi, 'profil ' + p.durum + ' · son tarama ' + (is0 ? is0.durum : 'yok'), is0 && is0.durum === 'passed' ? 'Okundu' : 'Bekliyor', is0 && is0.durum === 'passed' ? 'iyi' : 'eksik') +
         satir('G', 'Search Console + Bing', (o0.eksik || []).indexOf('panel') >= 0 ? 'yetki iş ortağından bekleniyor' : 'profilde eksik değil', (o0.eksik || []).indexOf('panel') >= 0 ? 'Yetki bekliyor' : 'Tamam', (o0.eksik || []).indexOf('panel') >= 0 ? 'eksik' : 'iyi') + '</div>' +
         kapi('Search Console/Bing/depo yetki akışı (OAuth) köprüde yok; DKS §L5-1.') + uc('GET geo_profiller') + uc('rpc/geo_islerim') + uc('rpc/geo_is_iste');
-      case 2: return '<h1 class="f-h1">Robotun bulduğu profil</h1><p class="f-alt">Keşif sonucu; eksikleri sen tamamlarsın.</p><div class="f-kart">' +
+      case 2: return '<h1 class="f-h1">Probotun bulduğu profil</h1><p class="f-alt">Keşif sonucu; eksikleri sen tamamlarsın.</p><div class="f-kart">' +
         satir('≡', 'Yapılandırılmış veri', Object.keys(o0.sema || {}).length ? Object.keys(o0.sema).slice(0, 4).map(function (k) { return k + ' ' + o0.sema[k]; }).join(' · ') : 'yok', Object.keys(o0.sema || {}).length ? 'Bulundu' : 'Yok', Object.keys(o0.sema || {}).length ? 'iyi' : 'eksik') +
         satir('@', 'İletişim', ((o0.nap || {}).eposta || []).length + ' e-posta · ' + ((o0.nap || {}).telefon || []).length + ' telefon', 'Bulundu', 'iyi') +
         (o0.eksik || []).map(function (x) { return satir('?', x, 'profil alanı', 'Eksik', 'eksik'); }).join('') + '</div>' +
         '<p class="f-bolum">Sorular · ' + (o2.soru || 0) + '</p><div class="f-kart">' + satir('?', o2.durum === 'EKSİK' ? 'Soru listesi yok' : (o2.soru + ' soru'), o2.sebep || o2.focus2 || '', o2.durum || '—', o2.durum === 'BITTI' ? 'iyi' : 'eksik') + '</div>' +
         kapi('Koşucu soru listesi onayını (geo_soru) henüz açmıyor; düğme pasif.') + uc('GET geo_sonuclar adim 0, 2');
-      case 3: return '<h1 class="f-h1">Uygulama planı</h1><p class="f-alt">Robot siteni okudu, kod yazmadı. ' + (o1.madde || 0) + ' bulgu.</p><div class="f-kart">' +
+      case 3: return '<h1 class="f-h1">Uygulama planı</h1><p class="f-alt">Probot siteni okudu, kod yazmadı. ' + (o1.madde || 0) + ' bulgu.</p><div class="f-kart">' +
         Object.keys(o1.bolum || {}).map(function (b, i) { var D = { 'JSON-LD': 'Kurum bilgisi (yapılandırılmış veri)', 'robots + tek adres': 'robots.txt ve tek adres', 'metadata + site haritası': 'Başlık, açıklama ve site haritası' }, a = b.replace(/^\d+\s*/, ''); return satir(String(i + 1), D[a] || a, o1.bolum[b] + ' madde', o1.bolum[b] ? 'Taslak' : 'Temiz', o1.bolum[b] ? '' : 'iyi'); }).join('') + '</div>' +
         (plan ? '<div class="f-kart">' + satir('✓', 'Plan onayı', 'mühür ' + String(plan.content_hash || '').slice(0, 12) + '…', plan.status === 'approved' ? 'Onaylandı' : plan.status, plan.status === 'approved' ? 'iyi' : '') + '</div>' : kapi('Plan onayı açılmamış.')) +
         uc('GET geo_sonuclar adim 1') + uc('GET approvals geo_plan') + uc('rpc/onay_karar');
@@ -64,7 +64,7 @@
         V.isler.map(function (i) { return satir('▸', 'İş ' + String(i.id).slice(0, 8), (i.adimlar || []).join(',') + ' · ' + (i.bitti_at || '').slice(0, 16).replace('T', ' '), i.durum, i.durum === 'passed' ? 'iyi' : ''); }).join('') + '</div>' +
         kapi('Yayın (6) onaylı geo_yayin ister; köprü onu henüz açmıyor.') + uc('rpc/geo_islerim') + uc('rpc/geo_is_iste 6');
       case 6: var olc = V.sonuc.filter(function (s) { return s.adim === 9; });
-        return '<h1 class="f-h1">Yapay zekâ ' + e(p.alan_adi) + '’yı anıyor mu</h1><p class="f-alt">Claude’u robot (ücretli, onayla), ChatGPT/Google/Gemini’yi insan eli sorar.</p><div class="f-kart">' +
+        return '<h1 class="f-h1">Yapay zekâ ' + e(p.alan_adi) + '’yı anıyor mu</h1><p class="f-alt">Claude’u probot (ücretli, onayla), ChatGPT/Google/Gemini’yi insan eli sorar.</p><div class="f-kart">' +
           (olc.length ? olc.map(function (s) { return satir('◷', 'Ölçüm', JSON.stringify(s.ozet).slice(0, 80), s.durum); }).join('') : satir('◷', 'Köprüde ölçüm satırı 0', 'adım 9 onaylı soru listesiyle koşar', 'Yok', 'eksik')) + '</div>' + uc('GET geo_sonuclar adim 9');
       case 7: return '<h1 class="f-h1">Öncesi / sonrası</h1><p class="f-alt">Rapor yapılacaklara döner.</p><div class="f-kart"><table class="f-tablo"><thead><tr><th>Ölçü</th><th>Öncesi</th><th>Sonrası</th></tr></thead><tbody>' +
         '<tr><td>Plan bulgusu</td><td class="f-sayi">' + (o1.madde || 0) + '</td><td>yayından sonra</td></tr><tr><td>Adım 0-5</td><td class="f-sayi">' + V.sonuc.filter(function (s) { return s.adim <= 5 && s.durum === 'BITTI'; }).length + '/6 bitti</td><td>—</td></tr></tbody></table></div>' +

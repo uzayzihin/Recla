@@ -50,7 +50,7 @@ class KapiDurdu(SystemExit):
 M = {
     "title": "Recla'nın robotuyla konuş · Recla",
     "desc": "Recla'nın Türkçe teşhis robotuyla tarayıcıdan konuş: üç dakikalık ön teşhis, istersen on beş "
-            "dakikalık teşhis görüşmesi takvime yazılır. Telefon gerekmez.",
+            "dakikalık teşhis takvime yazılır. Telefon gerekmez.",
     "gozetim": "Tarayıcıdan konuş, telefon gerekmez",
     "h1": "Müşterin nereden kaçıyor, robot sorar.",
     "giris": "Üç dakikalık bir ön teşhis: işletmeni ve müşterinin nerede koptuğunu dinler; istersen on beş "

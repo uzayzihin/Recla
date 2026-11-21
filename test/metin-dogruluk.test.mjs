@@ -80,9 +80,9 @@ test('yeşil: yayımlanan sayfalarda eski çeviri ad 0, /robots/hareket menü ad
   const kalan = htmlListe().filter((f) => ESKI_AD.test(oku(f)));
   assert.deepEqual(kalan, []);
   // KA22 · DKS §AN3 KB11 (Y3): magician üst menüsünde "Robot hareketleri" yerleşimi kurucu bekliyor
-  const menu = /<a href="\/robots\/hareket"><span data-i18n="k\d+">Robot hareketleri<\/span>/.test(oku('index.html'));
+  const menu = /<a href="\/robots\/hareket"><span data-i18n="k\d+">Probot hareketleri<\/span>/.test(oku('index.html'));
   assert.deepEqual(kurucuAyikla('KB11', menu ? [] : ['index.html: üst menüde /robots/hareket "Robot hareketleri" yok']), []);
-  assert.match(oku('tools/kur/kur_ortak.py'), /\("\/robots\/hareket", "Robot hareketleri", "Robot activity", "menu"\)/);
+  assert.match(oku('tools/kur/kur_ortak.py'), /\("\/robots\/hareket", "Probot hareketleri", "Probot activity", "menu"\)/);
 });
 test('kırmızı: çevrilmiş ad geri gelirse yakalanır', () => {
   assert.ok(ESKI_AD.test('<span data-tr="Koşu klavyesi" data-en="The run keyboard">Koşu klavyesi</span>'));

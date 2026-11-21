@@ -83,7 +83,7 @@ CIFT = [
      "Teşhis formundan sonra sırayla ne olur: kayıt, ekibe haber, beş dakika içinde arama,"),
     ("What happens after the diagnosis form, in order: record, confirmation email, a call within five minutes,",
      "What happens after the diagnosis form, in order: record, team notified, a call within five minutes,"),
-    ("on beş dakika konuşulur. Gelen kutuna bak.", "on beş dakika konuşulur."),   # /teshis/tesekkur açıklaması
+    ("Konuşulur. Gelen kutuna bak.", "Konuşulur."),   # /teshis/tesekkur açıklaması
 ]
 # Sahne betiklerindeki istasyon/düğüm etiketi (yalnız assets/sahne/sayfa/*.js; sayfadaki tek tek düzenlemeler aşağıda)
 SAHNE = [('"Onay e-postası gelir."', '"Onay e-postası şu an gönderilmiyor."')]
@@ -129,8 +129,8 @@ KF = [
      '<h2 id="tf-gelen">Onay e-postası</h2>\n<p data-tf="eposta" data-tf-var="E-posta adresin kayda geçti; onay e-postası şu an '
      'gönderilmiyor." data-tf-yok="E-posta adresi yazmadın, o yüzden e-posta gelmez. Her şey telefonla olur.">'
      'E-posta adresini yazdıysan kayda geçti; onay e-postası şu an gönderilmiyor.</p></section>'),
-    ("Teşhis formu gönderildi. Sırada ne var: önce işletmene bakılır, beş dakika içinde aranırsın, on beş dakika konuşulur. Gelen kutuna bak.",
-     "Teşhis formu gönderildi. Sırada ne var: önce işletmene bakılır, beş dakika içinde aranırsın, on beş dakika konuşulur."),
+    ("Teşhis formu gönderildi. Sırada ne var: önce işletmene bakılır, beş dakika içinde aranırsın. Gelen kutuna bak.",
+     "Teşhis formu gönderildi. Sırada ne var: önce işletmene bakılır, beş dakika içinde aranırsın."),
 ]
 # Örnek e-posta bölümü (/teshis/takip#eposta): bugün gönderilmeyen bir e-postanın örneği kalkar (fKqscbp8 "When in doubt, delete it")
 EPOSTA_BOLUM = re.compile(r'<section id="eposta" aria-labelledby="tf-eposta">[\s\S]*?</div></section>\n')
@@ -152,7 +152,7 @@ EN_SAYFA = {
     "teshis/takip/index.html": (["Adresin kayda geçer.", "Onay e-postası şu an gönderilmiyor; gelen kutunu beklemene gerek yok.", "İkinci bir aramayla."],
                                 ["Onay e-postası gelir.", "Gelen kutunda yoksa istenmeyen (spam) klasörüne bak.", "Ne yazdığını gör",
                                  "E-posta yazdıysan e-postayla, yazmadıysan ikinci bir aramayla.",
-                                 "15 dakikalık teşhis saati seç", "işletmenin adı"]),   # yalnız örnek e-postada geçiyordu
+                                 "Teşhis saati seç", "işletmenin adı"]),   # yalnız örnek e-postada geçiyordu
     "teshis/tesekkur/index.html": (["Onay e-postası", "E-posta adresini yazdıysan kayda geçti; onay e-postası şu an gönderilmiyor."],
                                    ["Gelen kutuna bak", "E-posta adresini yazdıysan az sonra bir e-posta gelir. Konusu: “işletmenin adı + için teşhis saatin”. "
                                     "Gelen kutunda yoksa istenmeyen (spam) klasörüne bak.", "E-postada ne yazdığını gör"]),

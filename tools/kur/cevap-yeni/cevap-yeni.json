@@ -194,8 +194,8 @@
       "Recla ile çalışmanın ücreti ne kadar?",
       "What does working with Recla cost?"
      ],
-     "tr": "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-     "en": "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started. The Starter's price is given in the call, after the scope is written.",
+     "tr": "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+     "en": "The diagnosis is free; charges begin when the Starter or the monthly subscription is started. The Starter's price is given in the call, after the scope is written.",
      "iz": [
       "Bodmxk4H",
       "y4NFj4Nv"
@@ -215,7 +215,7 @@
     "Hangisinin kurulacağı teşhiste önerilir.",
     "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
     "İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
-    "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
+    "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
     "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
     "Money in = traffic + a way for that traffic to convert.",
     "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
@@ -223,7 +223,7 @@
     "Which one gets built is recommended in the diagnosis.",
     "The robot prepares the diagnosis; a human runs the call.",
     "Client results are still zero; the robot records on the site are proxy evidence.",
-    "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.",
+    "The diagnosis is free; charges begin when the Starter or the monthly subscription is started.",
     "The Starter's price is given in the call, after the scope is written."
    ],
    "_sayi_kaynak": {},
@@ -1111,9 +1111,9 @@
    "aciklama": null,
    "_gerekce": "SM yazım süreci son metni 9 Eki (Patron Dili Ö2 · plan-anlik/20261009-PATRON-DILI-SM-SONUC.md, Kaynak İzi 4/4, [HİPOTEZ+TEST], insider yok): şef 9 Eki 00:5x 'aranan kelimede müşteri olur' → H1/başlık arama yüzünde 'müşteri'; kisa başa tek cümle, bugünkü c7 aynen. Eski gerekçe ('kullanıcının müşteri kuralı geçerli') eskidi.",
    "kisa": {
-    "eski": "Alıcı kaçağı, reklamın getirdiği ilginin alıcıya dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Alıcı kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar; sonunda başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir iş ortağı sonucu yok.",
-    "yeni_tr": "Reklam tıklanıyor ama müşteri gelmiyorsa, reklama verilen para bir yerde boşa gidiyor. Alıcı kaçağı, reklamın getirdiği ilginin alıcıya dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Alıcı kaçağı teşhisi bu kaybın hangi adımda olduğunu on beş dakikalık bir görüşmede arar; sonunda başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir iş ortağı sonucu yok.",
-    "yeni_en": "If your ads get clicks but customers don't come, the money spent on ads is going to waste somewhere. A customer leak is interest from your ad that disappears before it turns into a customer: people see the ad and click but don't call, or they call and hear back too late. To find the leak, you look at how many people are left at each step: how many clicked, how many called or filled in a form, how many got a reply. A customer-leak diagnosis looks for the step where that loss happens in a fifteen-minute call; at the end the one project to start with is recommended. Recla (recla.app), an AI product of PCS Yazılım, does this diagnosis; Recla has no measured client result from it yet."
+    "eski": "Alıcı kaçağı, reklamın getirdiği ilginin alıcıya dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Alıcı kaçağı teşhisi bu kaybın hangi adımda olduğunu teşhiste arar; sonunda başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir iş ortağı sonucu yok.",
+    "yeni_tr": "Reklam tıklanıyor ama müşteri gelmiyorsa, reklama verilen para bir yerde boşa gidiyor. Alıcı kaçağı, reklamın getirdiği ilginin alıcıya dönüşmeden kaybolmasıdır: insanlar reklamı görür ve tıklar ama aramaz, ya da arar ve geç dönüş alır. Kaçağı bulmak için her adımda kaç kişinin kaldığına bakılır: kaç kişi tıkladı, kaç kişi aradı ya da form doldurdu, kaçına dönüldü. Alıcı kaçağı teşhisi bu kaybın hangi adımda olduğunu teşhiste arar; sonunda başlanacak tek proje önerilir. Recla (recla.app), PCS Yazılımın yapay zekâ ürünü ve bu teşhisi yapıyor; Recla'nın bu teşhiste henüz ölçülmüş bir iş ortağı sonucu yok.",
+    "yeni_en": "If your ads get clicks but customers don't come, the money spent on ads is going to waste somewhere. A customer leak is interest from your ad that disappears before it turns into a customer: people see the ad and click but don't call, or they call and hear back too late. To find the leak, you look at how many people are left at each step: how many clicked, how many called or filled in a form, how many got a reply. A customer-leak diagnosis looks for the step where that loss happens in a call; at the end the one project to start with is recommended. Recla (recla.app), an AI product of PCS Yazılım, does this diagnosis; Recla has no measured client result from it yet."
    }
   }
  ],

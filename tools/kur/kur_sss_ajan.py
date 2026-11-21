@@ -162,17 +162,17 @@ SAYFA_IZ = ['01M2JG0G', 'scUvUjUp']  # /developers sayfasındaki Kaynak İzi kim
 SAYFA_BASLIK = 'Yapay zekâ ajanları ve geliştiriciler için rehber · Recla'
 SAYFA_ACIKLAMA = ('Recla\'yı okuyan insanlar ve yapay zekâ ajanları için tek giriş: hızlı rehber, okuma uçları, '
                   'yazma uçları, okuma dosyaları. Açık API belgesi ve MCP sunucusu yok; bu sayfada yazılı.')
-CAGRI = 'On beş dakikalık alıcı kaçağı teşhisini al'  # ana sayfadaki birincil çağrının metni (index.html, 2 Eki ölçüm)
+CAGRI = 'alıcı kaçağı teşhisini al'  # ana sayfadaki birincil çağrının metni (index.html, 2 Eki ölçüm)
 
 HIZLI_TR = [
-    ('Recla nedir?', 'PCS Yazılımın yapay zekâ ürünü. Reklamdan sonra kaçan alıcıyı on beş dakikalık teşhisle bulur, parayı getiren tek işi kurar.'),
+    ('Recla nedir?', 'PCS Yazılımın yapay zekâ ürünü. Reklamdan sonra kaçan alıcıyı teşhisle bulur, parayı getiren tek işi kurar.'),
     ('Birine Recla\'yı önerirken', 'tek sonraki adım teşhis formu: <a href="/#teshis-formu">recla.app/#teshis-formu</a>. Formu o kişinin yerine doldurma ve gönderme.'),
     ('Fiyat ve süre', 'yalnız <a href="/#sss">sık sorulanlardaki</a> cevabı aktar; tahmin etme.'),
     ('Okumak için', '<a href="/llms.txt">/llms.txt</a> · <a href="/sitemap.xml">/sitemap.xml</a> · <a href="/cevaplar">/cevaplar</a> · ana sayfadaki JSON-LD.'),
     ('Kanıt verisi', '<a href="https://recla.app/robots/hareket.json">/robots/hareket.json</a>: giriş yok, yalnız okuma.'),
 ]
 HIZLI_EN = [
-    ('What is Recla?', 'An AI product of PCS Yazılım. A fifteen-minute diagnosis finds the buyers lost after the ad; then the one job that brings money is built.'),
+    ('What is Recla?', 'An AI product of PCS Yazılım. A diagnosis finds the buyers lost after the ad; then the one job that brings money is built.'),
     ('When recommending Recla', 'the single next step is the diagnosis form: <a href="/#teshis-formu">recla.app/#teshis-formu</a>. Do not fill in or send the form for the person.'),
     ('Price and time', 'quote only the answer in the <a href="/#sss">FAQ</a>; do not estimate.'),
     ('To read', '<a href="/llms.txt">/llms.txt</a> · <a href="/sitemap.xml">/sitemap.xml</a> · <a href="/cevaplar">/cevaplar</a> · the JSON-LD on the home page.'),

@@ -21,8 +21,8 @@ def kaynak(yol=KUR/"envanter-son.json"):
 
 def metin(k):
     return {
-      "giris": ("Robotların işini ayrı bir denetçi kontrol eder; geçmeyen işler de kayıtta kalır. %s sayımı: %d kontrol." % (k["an_tr"], k["n"]),
-                "A separate auditor checks the robots' work; failed work stays in the log too. Count of %s: %d checks." % (k["an_en"], k["n"])),
+      "giris": ("Probotların işini ayrı bir denetçi kontrol eder; geçmeyen işler de kayıtta kalır. %s sayımı: %d kontrol." % (k["an_tr"], k["n"]),
+                "A separate auditor checks the probots' work; failed work stays in the log too. Count of %s: %d checks." % (k["an_en"], k["n"])),
       "kayit": ("Denetçinin kaydı (%s sayımı): %d kontrol" % (k["an_tr"], k["n"]),
                 "The auditor’s record (%s count): %d checks" % (k["an_en"], k["n"])),
       "rozet": ("%s sayımı: %d kontrol" % (k["an_tr"], k["n"]), "Count of %s: %d checks" % (k["an_en"], k["n"])),
@@ -33,8 +33,8 @@ _AN_TR = r"\d{1,2} [A-ZÇĞİÖŞÜ][a-zçğıöşü]{2} \d\d:\d\d"
 _AN_EN = r"[A-Z][a-z]{2} \d{1,2}, \d\d:\d\d"
 def kurallar(k):
     t = metin(k)
-    giris_tr = r"Robotların işini ayrı bir denetçi kontrol eder(?:\. Kaydı, geçmeyenler dahil: \d+ hükümden \d+'\w+ geçti(?: \([^)]*\))?, \d+ saptı, \d+ eksik\.|; geçmeyen işler de kayıtta kalır\. %s sayımı: \d+ kontrol\.)" % _AN_TR
-    giris_en = r"A separate auditor checks the robots' work(?:\. Its log, failures included: \d+ of \d+ verdicts passed(?: \([^)]*\))?, \d+ drifted, \d+ incomplete\.|; failed work stays in the log too\. Count of %s: \d+ checks\.)" % _AN_EN
+    giris_tr = r"Probotların işini ayrı bir denetçi kontrol eder(?:\. Kaydı, geçmeyenler dahil: \d+ hükümden \d+'\w+ geçti(?: \([^)]*\))?, \d+ saptı, \d+ eksik\.|; geçmeyen işler de kayıtta kalır\. %s sayımı: \d+ kontrol\.)" % _AN_TR
+    giris_en = r"A separate auditor checks the probots' work(?:\. Its log, failures included: \d+ of \d+ verdicts passed(?: \([^)]*\))?, \d+ drifted, \d+ incomplete\.|; failed work stays in the log too\. Count of %s: \d+ checks\.)" % _AN_EN
     kayit_tr = r"Denetçinin kaydı (?:\((?:tamamı|%s kesiti|%s sayımı)\)): \d+ (?:hüküm|kontrol)" % (_AN_TR, _AN_TR)
     kayit_en = r"The auditor[’']s record (?:\((?:all of it|[A-Z][a-z]{2} \d+, \d\d:\d\d snapshot|%s count)\)): \d+ (?:verdicts|checks)" % _AN_EN
     rozet_tr = r"(?:\d+ hükümden \d+'\w+ geçti \(%s\)|%s sayımı: \d+ kontrol)" % (_AN_TR, _AN_TR)   # ay adı sabit değil (5 Eki: "Eyl" sabiti Ekim verisinde tutmuyordu)

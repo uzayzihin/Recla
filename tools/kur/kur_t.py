@@ -5,10 +5,10 @@ from kur_k import kullanici, FORM_CSS
 WT=pathlib.Path(os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent))
 SRV=pathlib.Path(os.environ.get("RECLA_SERVE", os.environ.get("RECLA_HEDEF", pathlib.Path(__file__).resolve().parent.parent.parent)))
 TAKVIM=""   # Cal.com 15 dk etkinlik linki hazır olunca buraya yazılır (KARAR §b7); boşken sayfa "aramada söyle" cümlesini gösterir.
-DESC="Recla üç adımda çalışır: işletmen için parayı getiren tek projeyi seçer ve kurar. On beş dakikalık ücretsiz teşhis; ad, telefon, işletme adı yeter, beş dakika içinde aranırsın."
+DESC="Recla üç adımda çalışır: işletmen için parayı getiren tek projeyi seçer ve kurar. Ücretsiz teşhis; ad, telefon, işletme adı yeter, beş dakika içinde aranırsın."
 def kur():
     html=kullanici(form_ici=True,takvim=TAKVIM)
-    html=html.replace('<meta name="description" content="Recla üç adımda çalışır: işletmen için parayı getiren tek projeyi seçer ve kurar. On beş dakikalık ücretsiz teşhis.">','<meta name="description" content="'+DESC+'">',1)
+    html=html.replace('<meta name="description" content="Recla üç adımda çalışır: işletmen için parayı getiren tek projeyi seçer ve kurar. Ücretsiz teşhis.">','<meta name="description" content="'+DESC+'">',1)
     stil,govde=html.split("</style>",1)
     stil=stil.replace("</title>","</title>",1)
     stil=stil.replace("<style>\n","<style>\n",1)
@@ -16,7 +16,7 @@ def kur():
     head=('<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
       '<link rel="canonical" href="https://recla.app/teshis"><meta name="robots" content="index,follow">'
       '<meta property="og:type" content="website"><meta property="og:url" content="https://recla.app/teshis">'
-      '<meta property="og:title" content="On beş dakikalık müşteri kaçağı teşhisi · Recla"><meta property="og:description" content="'+DESC+'">'
+      '<meta property="og:title" content="Müşteri kaçağı teşhisi · Recla"><meta property="og:description" content="'+DESC+'">'
       '<meta property="og:image" content="https://recla.app/public/og-cover.png"><meta name="twitter:card" content="summary_large_image">'
       '<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">'
       '<link rel="icon" type="image/svg+xml" href="/icon.svg">'

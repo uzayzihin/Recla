@@ -26,7 +26,7 @@ KALIP = K22.yol(K, "iletisim.html")
 CIKTI = {"tesekkur": K / "teshis/tesekkur/index.html", "takip": K / "teshis/takip/index.html"}
 
 TEL_GOSTER, TEL_E164, EPOSTA = "0535 207 26 06", "+905352072606", "hello@recla.app"
-UCRET = "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar."  # canlı onay e-postası (0SgKbB…) birebir
+UCRET = "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar."  # canlı onay e-postası (0SgKbB…) birebir
 
 # PPB (S16 · palet-site.css data-pp="ppb") jetonlarıyla; gölge jetonu --golge-rgb = Recla Beyni #121110 (TEK-A C6). Saf siyah 0, #FF0033 0.
 STIL = """<style id="tf-css">
@@ -124,13 +124,13 @@ def tesekkur():
 <ol class="tf-adim">
 <li><b>Önce bakılır.</b> <span data-tf="is" data-tf-dolu="Aramadan önce &lt;b&gt;{{is}}&lt;/b&gt; adına açık kaynaklardan bakılır.">Aramadan önce işletmenin adına açık kaynaklardan bakılır.</span></li>
 <li><b>Beş dakika içinde aranırsın.</b> <span data-tf="tel" data-tf-dolu="&lt;b&gt;{{tel}}&lt;/b&gt; numaran bir kez aranır.">Formdaki numaran bir kez aranır.</span> Cevap veremezsen aynı gün bir hatırlatma gelir, sonra biter.</li>
-<li><b>On beş dakika konuşulur.</b> İki şey çıkar: alıcının nereden kaçtığı ve parayı getiren tek proje önerisi.</li>
+<li><b>Konuşulur.</b> İki şey çıkar: alıcının nereden kaçtığı ve parayı getiren tek proje önerisi.</li>
 </ol></section>
 <section class="tf-kutu" aria-labelledby="tf-gelen"><h2 id="tf-gelen">Onay e-postası</h2>
 <p data-tf="eposta" data-tf-var="E-posta adresin kayda geçti; onay e-postası şu an gönderilmiyor." data-tf-yok="E-posta adresi yazmadın, o yüzden e-posta gelmez. Her şey telefonla olur.">E-posta adresini yazdıysan kayda geçti; onay e-postası şu an gönderilmiyor.</p></section>
 <section aria-labelledby="tf-saat"><h2 id="tf-saat">Şimdi konuşamıyor musun?</h2>
-<p>Kendine bir saat seç. Görüşme on beş dakika sürer.</p>
-<a class="tf-cagri" href="/randevu">15 dakikalık teşhis saati seç</a></section>
+<p>Kendine bir saat seç.</p>
+<a class="tf-cagri" href="/randevu">Teşhis saati seç</a></section>
 {ULAS}
 <nav class="tf-sonraki" aria-label="Buradan sonra"><a href="/teshis/takip">Formdan sonra ne olur →</a><a href="/">Ana sayfa</a><a href="/app">Giriş</a></nav>
 {IZ}
@@ -153,11 +153,11 @@ def takip():
 <li><span class="tf-ne">Beş dakika içinde</span><b>Telefonun bir kez çalar.</b> Aramadan önce işletmenin adına açık kaynaklardan bakılır.</li>
 <li><span class="tf-ne">Cevap veremezsen</span><b>Aynı gün bir hatırlatma.</b> İkinci bir aramayla.</li>
 <li><span class="tf-ne">Sonra</span><b>Biter.</b> Başka arama ya da ileti gelmez. Haber e-postası kutusunu işaretlediysen o ayrı; her e-postada tek tıkla çıkış var.</li>
-<li><span class="tf-ne">Görüşmede · on beş dakika</span><b>İki şey çıkar.</b> Alıcının nereden kaçtığı ve parayı getiren tek proje önerisi. {UCRET}</li>
+<li><span class="tf-ne">Görüşmede</span><b>İki şey çıkar.</b> Alıcının nereden kaçtığı ve parayı getiren tek proje önerisi. {UCRET}</li>
 </ol></section>
 <section aria-labelledby="tf-cagri-b"><h2 id="tf-cagri-b">Henüz doldurmadın mı?</h2>
 <p>Ad, telefon ve işletmenin adı yeter.</p>
-<a class="tf-cagri" href="/#teshis-formu">On beş dakikalık alıcı kaçağı teşhisini al</a></section>
+<a class="tf-cagri" href="/#teshis-formu">Alıcı kaçağı teşhisini al</a></section>
 {ULAS}
 <nav class="tf-sonraki" aria-label="Buradan sonra"><a href="/teshis/tesekkur">Teşekkür ekranı →</a><a href="/">Ana sayfa</a><a href="/app">Giriş</a></nav>
 {IZ_TAKIP}
@@ -172,7 +172,7 @@ def bas():
     k = KALIP.read_text(encoding="utf-8")
     return {
         "tesekkur": sayfa(k, "/teshis/tesekkur", "Teşhis isteğin alındı · sırada ne var · Recla",
-                          "Teşhis formu gönderildi. Sırada ne var: önce işletmene bakılır, beş dakika içinde aranırsın, on beş dakika konuşulur.",
+                          "Teşhis formu gönderildi. Sırada ne var: önce işletmene bakılır, beş dakika içinde aranırsın.",
                           "WebPage", tesekkur()),
         "takip": sayfa(k, "/teshis/takip", "Formdan sonra ne olur · teşhis takibi · Recla",
                        "Teşhis formundan sonra sırayla ne olur: kayıt, ekibe haber, beş dakika içinde arama, aynı gün bir hatırlatma, sonra biter.",

@@ -48,8 +48,8 @@ test('4 · kur_portal son katmanı (basımsız) · Recla\'nın aday robotu adı 
   const o = py(`import alici_geri as A
 print(json.dumps(A.cevir("<p>kurumsal alıcının dili</p>")[0]))`);
   assert.equal(o, '<p>kurumsal müşterinin dili</p>');
-  for (const f of ['tools/kur/kur_hareket.py', 'tools/kur/kur_ortak.py']) assert.ok(oku(f).includes('"musteri-bulma": ("müşteri bulma robotu"'), f);   // DKS §AW: tek ad
-  assert.ok(oku('robots/index.html').includes('"musteri-bulma": ["müşteri bulma robotu"'), 'robots ad sözlüğü tek ad değil');
+  for (const f of ['tools/kur/kur_hareket.py', 'tools/kur/kur_ortak.py']) assert.ok(oku(f).includes('"musteri-bulma": ("müşteri bulma probotu"'), f);   // DKS §AW: tek ad
+  assert.ok(oku('robots/index.html').includes('"musteri-bulma": ["müşteri bulma probotu"'), 'robots ad sözlüğü tek ad değil');
   const s = py(`import pathlib, ka22_cumle as C
 bad = []
 for p in sorted(pathlib.Path("_dil").glob("*.js")):

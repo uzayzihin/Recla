@@ -16,8 +16,8 @@
       },
       "cevap": {
         "anahtar": "sssa1",
-        "tr": "Teşhis görüşmesi ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Bu tutarın sizin işinizdeki karşılığını teşhiste kendi rakamlarınızla hesaplarız.",
-        "en": "The diagnosis call is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit. In the diagnosis we work out what this amount means for your business, with your own numbers."
+        "tr": "Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Bu tutarın sizin işinizdeki karşılığını teşhiste kendi rakamlarınızla hesaplarız.",
+        "en": "The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit. In the diagnosis we work out what this amount means for your business, with your own numbers."
       },
       "iz": [
         "biCkn4qo",
@@ -26,8 +26,8 @@
       "dayanak": "Kullanıcı kararı 30 Eyl 07:4x (hafıza fiyat-5000-referans, birebir: \"5.000 dolar aylık recla calıştırmanın bedeli bu hem de her müşteri için\") + 29 Eyl 19:1x \"ucretsiz yok artik ilk ucretsiz proje haklarimizi\" (hafıza ucretsiz-ilk-is-yok: eski 'İlk vaka bir firma için bir kez ücretsiz' cümlesi geri alınır) · cümle biçimi V09 /satin-al (denetçi aligned, 20261002-V09-SATIN-AL-SONUC.md) · şef bağlam: /satin-al fiyatı iki yol, varsayılan kullanıcının fiyat sözü (PARALEL-E-DALGASI.md BAĞLAM).",
       "ikinci_yol": {
         "not": "E-ADIMI madde 16 (a) yolu: ders 'fiyat sitede yazmaz'. Varsayılan kullanıcının sözü (anayasa kural 7; şef SSS EK 2 Eki). Bu yol sayfada seçici olarak AÇILMAZ (A20, V3); yalnız /karsilastirma #fiyat'ta durur (birleştirici).",
-        "tr": "Teşhis görüşmesi ücretsiz. Ücret aylık abonelikle başlar; tutarı, kurulacak iş yazıldıktan sonra görüşmede söyleriz.",
-        "en": "The diagnosis call is free. Payment starts with a monthly subscription; we give the amount in the call, after the work to be built is written down.",
+        "tr": "Teşhis ücretsiz. Ücret aylık abonelikle başlar; tutarı, kurulacak iş yazıldıktan sonra görüşmede söyleriz.",
+        "en": "The diagnosis is free. Payment starts with a monthly subscription; we give the amount in the call, after the work to be built is written down.",
         "iz": [
           "01M1A5A5",
           "01M0YYWE"

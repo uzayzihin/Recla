@@ -9,7 +9,7 @@ ilk iş kontejyanını doldurmuş oldu artık killer case bu zincir olacak." Der
 
 Ne değişir: (1) "ilk vaka bir firma için bir kez ücretsiz" ve ücretsiz proje sözlerinin hepsi kalkar; yerine Recla'nın ilk vakası =
 kendi zinciri (PCS Yazılım'ın ve kurucusunun dört sitesi, /vaka/zincir). (2) Teşhis için ücretli/ücretsiz iddiası yazılmaz
-(fiş İŞ 2): "Teşhis sıfır", "Fiyat: 0", "teşhis ücretsiz", "free diagnosis" kalkar; teşhisin ne olduğu kalır (on beş dakikalık
+(fiş İŞ 2): "Teşhis sıfır", "Fiyat: 0", "teşhis ücretsiz", "free diagnosis" kalkar; teşhisin ne olduğu kalır (15 saniyelik
 görüşme, bir kez, yükümlülük yok).
   29 Eyl 21:40 (Kaynak İzi hükmü, kullanıcı 21:24 "derslerın talimatlari karar versin"): (2) güncellendi, teşhis GÖRÜŞMESİ
   ücretsizdir; cümlenin TEK kaynağı teshis_metin.py (TESHIS_TR/EN). Aşağıdaki YASAK kalıpları o cümleyi taşımaz, geçerli kalır.
@@ -38,7 +38,7 @@ TABLO = [
     ("İlk vaka, Recla'nın yayımlayacağı ilk ölçülmüş müşteri örneğidir; ilk projenin karşılığı, sonucun öncesi ve sonrasıyla yayımlanma izni ve kısa bir müşteri yorumudur (teyit cümlesi).",
      ILK_TR[:-1] + "; bu bir müşteri sonucu değil."),
     (" yazan model şu: teşhis ücretsiz. İlk proje de ücretsiz, ama tek bir işletme için: Recla'nın ilk vaka çalışması olacak işletme için. Vaka çıktıktan sonra her proje ücretlidir;",
-     " yazan model şu: ilk adım on beş dakikalık teşhis; her proje ücretlidir;"),
+     " yazan model şu: ilk adım teşhis; her proje ücretlidir;"),
     ("kendi sitesinde teşhis dışında bir tutar da yazmıyor.", "kendi sitesinde bir tutar da yazmıyor."),
     ("Ücretsiz proje tek bir işletmeye yapılır: Recla'nın ilk vaka çalışması olacak işletmeye. Karşılığında işletme, işin adıyla yayımlanmasına izin verir, sonuç önce ve sonra ölçülür ve işletme kısa bir görüş cümlesi yazar. Vaka çıktıktan sonra ücretsiz proje yapılmaz. Ondan sonraki projelerde: ",
      "Her proje ücretlidir. " + ILK_TR + " "),
@@ -47,12 +47,12 @@ TABLO = [
     ("Müşteri sonucu olan vaka yok. Ücretsiz proje tek bir işletmeye yapılır: Recla'nın ilk vaka çalışması olacak işletmeye. Karşılığında işletme, işin adıyla yayımlanmasına izin verir, sonuç önce ve sonra ölçülür ve işletme kısa bir görüş cümlesi yazar. Vaka çıktıktan sonra ücretsiz proje yapılmaz. Yayında iki kayıt var:",
      "Müşteri sonucu olan vaka yok. " + ILK_TR + " Yayında ayrıca iki kayıt var:"),
     ("Evet. Fiyat: 0. Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.",
-     "On beş dakikalık bir görüşme: müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Ad, telefon, işletme adı yeter; bir kez, yükümlülük yok."),
+     "Bir görüşme: müşterinin nereden kaçtığı ölçülür ve parayı getiren tek proje önerilir. Ad, telefon, işletme adı yeter; bir kez, yükümlülük yok."),
     ("Recla'nın teşhisi gerçekten ücretsiz mi?", "Recla'nın teşhisinde ne var, ne yok?"),
     ("Müşteri kaçağı teşhisi ücretli mi?", "Müşteri kaçağı teşhisinden sonra bir şey almak zorunda mıyım?"),
     ("Hayır, Recla'da teşhis ücretsiz: tek görüşme, bir kez, sonrasında yükümlülük yok.", "Hayır: tek görüşme, bir kez, sonrasında yükümlülük yok."),
-    ("Teşhis. Recla'da on beş dakikalık müşteri kaçağı teşhisi ücretsizdir; tek görüşme, bir kez, sonrasında yükümlülük yok.",
-     "Teşhis. Recla'da ilk adım on beş dakikalık müşteri kaçağı teşhisidir; tek görüşme, bir kez, sonrasında yükümlülük yok."),
+    ("Teşhis. Recla'da müşteri kaçağı teşhisi ücretsizdir; tek görüşme, bir kez, sonrasında yükümlülük yok.",
+     "Teşhis. Recla'da ilk adım müşteri kaçağı teşhisidir; tek görüşme, bir kez, sonrasında yükümlülük yok."),
     ("Fiyat: 0. İşletmende para nereden kaçıyor.", "İşletmende para nereden kaçıyor."),
     ("Teşhis sıfır, ilk vaka projesi ücretsiz; GEO'yu", "Fiyat kapsamdan sonra verilir; GEO'yu"),
     ("Teşhis ücretsiz, ilk vaka projesi ücretsiz; öbürlerinin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
@@ -81,25 +81,25 @@ TABLO = [
     ("Vaka çıktıktan sonra her proje ücretlidir;", "Her proje ücretlidir;"),
     (" Vaka çıktıktan sonra ücretsiz proje yapılmaz.", ""),
     # ---- TR · teşhis sıfatı ----
-    ("on beş dakikalık ücretsiz müşteri kaçağı teşhisi", "on beş dakikalık müşteri kaçağı teşhisi"),
+    ("Ücretsiz müşteri kaçağı teşhisi", "Müşteri kaçağı teşhisi"),
     ("Ücretsiz teşhis bir kezdir.", "Teşhis bir kezdir."),
     ("önce ücretsiz teşhis, sonra", "önce teşhis, sonra"),
-    ("on beş dakikalık ücretsiz bir teşhisle başlar", "on beş dakikalık bir teşhisle başlar"),
-    ("işe ücretsiz on beş dakikalık teşhisle başlıyor", "işe on beş dakikalık teşhisle başlıyor"),
+    ("Ücretsiz bir teşhisle başlar", "Bir teşhisle başlar"),
+    ("işe ücretsiz teşhisle başlıyor", "işe teşhisle başlıyor"),
     ("müşteri kaçağını ücretsiz teşhis eder", "müşteri kaçağını teşhis eder"),
-    ("on beş dakikalık ücretsiz bir görüşme (teşhis)", "on beş dakikalık bir görüşme (teşhis)"),
+    ("Ücretsiz bir görüşme (teşhis)", "Teşhis"),
     ("; Recla'da ücretsiz, sonucu henüz sıfır.", "; Recla'da sonucu henüz sıfır."),
     ("ürünü ve bu teşhisi ücretsiz yapıyor;", "ürünü ve bu teşhisi yapıyor;"),
     ("Müşteri kaçağı teşhisi · 15 dakika, ücretsiz.", "Müşteri kaçağı teşhisi · 15 dakika."),
-    ("On beş dakikalık ücretsiz teşhis;", "On beş dakikalık teşhis;"),
-    ("Ücretsiz, bir kez, yükümlülük yok.", "On beş dakika, bir kez, yükümlülük yok."),
+    ("Ücretsiz teşhis;", "Teşhis;"),
+    ("Ücretsiz, bir kez, yükümlülük yok.", "15 saniye, bir kez, yükümlülük yok."),
     # ---- EN · bileşik cümleler (önce) ----
     ("Recla does the same: The first case study is free; in return you give permission to use the case, the measured before and after, and a testimonial.",
      "Recla did the same: its first case is its own chain, the four sites of PCS Yazılım and its founder."),
     ("The first case study is the first measured client example Recla will publish; in return for the first project, you allow the result to be published with its before and after, plus a short client comment (a testimonial).",
      ILK_EN[:-1] + "; it is not a client result."),
     (" is: the diagnosis is free. The first case is free too, once for one firm: the one that becomes Recla's first case study. After the case study, every project is paid;",
-     " is: the first step is a fifteen-minute diagnosis; every project is paid;"),
+     " is: the first step is a diagnosis; every project is paid;"),
     ("its own site shows no amount other than for the diagnosis.", "its own site shows no amount."),
     ("The free project is done for one business only: the one that becomes Recla's first case study. In return the business allows the work to be published under its name, the result is measured before and after, and the business writes a short testimonial. Once the case study is out, no more free projects are done. For projects after that: ",
      "Every project is paid. " + ILK_EN + " "),
@@ -108,12 +108,12 @@ TABLO = [
     ("There is no case with a client result. The free project is done for one business only: the one that becomes Recla's first case study. In return the business allows the work to be published under its name, the result is measured before and after, and the business writes a short testimonial. Once the case study is out, no more free projects are done. Two records are published:",
      "There is no case with a client result. " + ILK_EN + " Two more records are published:"),
     ("Yes. Price: 0. Name, phone, business name. Free, once, no obligation.",
-     "A fifteen-minute call: where customers slip away is discussed and the one project that brings in money is recommended. Name, phone and business name are enough; once, no obligation."),
+     "A call: where customers slip away is discussed and the one project that brings in money is recommended. Name, phone and business name are enough; once, no obligation."),
     ("Is Recla's diagnosis really free?", "What is in Recla's diagnosis, and what isn't?"),
     ("Does the customer-leak diagnosis cost anything?", "Do I have to buy anything after the customer-leak diagnosis?"),
     ("No, at Recla the diagnosis is free: one call, once, no obligation afterwards.", "No: one call, once, no obligation afterwards."),
-    ("Diagnosis. At Recla the fifteen-minute customer-leak diagnosis is free: one call, once, no obligation afterwards.",
-     "Diagnosis. At Recla the first step is the fifteen-minute customer-leak diagnosis: one call, once, no obligation afterwards."),
+    ("Diagnosis. At Recla the customer-leak diagnosis is free: one call, once, no obligation afterwards.",
+     "Diagnosis. At Recla the first step is the customer-leak diagnosis: one call, once, no obligation afterwards."),
     ("Price: 0. Where money leaks", "Where money leaks"),
     ("The diagnosis is free and the first case-study project is free; the price of the rest is given in a conversation after the scope is written.",
      "The price is given in a conversation after the scope is written."),
@@ -142,26 +142,26 @@ TABLO = [
     (" Once the case study is out, no more free projects are done.", ""),
     (" After the case study, there are no more free projects.", ""),
     # ---- EN · teşhis sıfatı ----
-    ("a free fifteen-minute customer-leak diagnosis", "a fifteen-minute customer-leak diagnosis"),
+    ("a free customer-leak diagnosis", "a customer-leak diagnosis"),
     ("The free diagnosis happens once.", "The diagnosis happens once."),
     ("first a free diagnosis, then", "first a diagnosis, then"),
-    ("it starts with a free fifteen-minute diagnosis", "it starts with a fifteen-minute diagnosis"),
-    ("starts with a free fifteen-minute diagnosis", "starts with a fifteen-minute diagnosis"),
-    ("a free fifteen-minute call (a diagnosis)", "a fifteen-minute call (a diagnosis)"),
+    ("it starts with a free diagnosis", "it starts with a diagnosis"),
+    ("starts with a free diagnosis", "starts with a diagnosis"),
+    ("a free call (a diagnosis)", "a call (a diagnosis)"),
     ("does this diagnosis for free;", "does this diagnosis;"),
     ("its diagnosis is free and prices come after a written scope.", "prices come after a written scope."),
-    ("Free, once, no obligation.", "Fifteen minutes, once, no obligation."),
+    ("Free, once, no obligation.", "15 seconds, once, no obligation."),
     # soğuk okur (29 Eyl 20:0x) 8: "sonraki projelerde" ilk projenin farklı (ücretsiz) olduğunu ima ediyordu
     ("kapsamla ve, sonraki projelerde, hedef tutarsa ödenen primle hesaplanır.", "kapsamla ve hedef tutarsa ödenen primle hesaplanır."),
     ("based on scope and, for later projects, a bonus paid only if the target is hit.", "based on scope and a bonus paid only if the target is hit."),
     # açıklama boyu 150-160 (TBhS34km; test/baslik-uzunlugu): sıfat çıkınca kısalan dört açıklama anlamlı sözle tamamlanır
     ("Recla's client installer is still being built; prices come after a written scope.",
      "Recla's client installer is still being built; its prices come after a written scope and a short call."),
-    ("Müşteri kaçağı teşhisi bunu on beş dakikada arar; Recla'da sonucu henüz sıfır.",
-     "Müşteri kaçağı teşhisi bunu on beş dakikada arar; Recla'da müşteri sonucu henüz sıfır."),
+    ("Müşteri kaçağı teşhisi bunu arar; Recla'da sonucu henüz sıfır.",
+     "Müşteri kaçağı teşhisi bunu arar; Recla'da müşteri sonucu henüz sıfır."),
     ("müşteri kaçağını teşhis eder, tek projeyi kurar.", "müşteri kaçağını görüşmede teşhis eder, tek projeyi kurar."),
     ("Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar. Fiyat kapsamdan sonra verilir; GEO'yu müşteriye kuran robot henüz hazır değil.",
-     "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu müşteri sitesine kuran robot henüz hazır değil."),
+     "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhisten sonraki görüşmede verilir. GEO'yu müşteri sitesine kuran robot henüz hazır değil."),
 ]
 
 # Kalmaması gereken çekirdek sözler (Recla'nın teklifi olarak ücretsiz). Tablonun kaçırdığı biçimi de yakalasın diye geniş;
@@ -174,11 +174,11 @@ YASAK = ("bir kez ücretsiz", "ilk vaka projesi ücretsiz", "İlk vaka projesi �
          "free diagnosis", "free fifteen", "free project", "Free, once", "Price: 0", "diagnosis for free", "really free",
          "free first case", "first case is separate from the Starter and free")
 
-# KARAR A (şef a0fe6e37, 3 Eki 22:51, eylem-defteri/20261003.jsonl; TEK-TAM-SONUC §3): "'ücretsiz' yalnız 15 dk teşhis görüşmesi,
+# KARAR A (şef a0fe6e37, 3 Eki 22:51, eylem-defteri/20261003.jsonl; TEK-TAM-SONUC §3): "'ücretsiz' yalnız 15 dk teşhis,
 # yalnız index + llms.txt; öteki her yerde 29 Eyl-1 Eki 'ücretsiz 0' testleri sürer". #130 A3 ilk ekran sözü (kur_landing.py:50) llms.txt
-# başlığına da basılır. İzin dosya + birebir kalıp: yalnız llms.txt'te, yalnız "on beş dakikalık" + "ücretsiz teşhis" birlikteliği
-# sayımdan düşer; teşhis dışı "ücretsiz" (ör. "ücretsiz proje"), on beş dakikasız "ücretsiz teşhis" ve cevap sayfalarındaki aynı söz KALIR.
-IZINLI = {"llms.txt": ("on beş dakikalık ücretsiz teşhis",)}
+# başlığına da basılır. İzin dosya + birebir kalıp: yalnız llms.txt'te, yalnız "15 saniyelik" + "ücretsiz teşhis" birlikteliği
+# sayımdan düşer; teşhis dışı "ücretsiz" (ör. "ücretsiz proje"), 15 saniyesız "ücretsiz teşhis" ve cevap sayfalarındaki aynı söz KALIR.
+IZINLI = {"llms.txt": ("Ücretsiz teşhis",)}
 
 def hedefler(kok=KOK):
     """Üreticisi basamayan dosyalar + onların kaynağı (dogruluk_metin ile aynı küme). robots*.html ve robots/** bu şeridin değil."""
@@ -230,8 +230,8 @@ def sina():
                "Müşteri sonucu yok. İlk vaka çalışması ücretsizdir; karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi.",
                "Ad, telefon, işletme adı. Ücretsiz, bir kez, yükümlülük yok.",
                "Price: Diagnosis: zero. The first case is free, once for one firm. The price of any later work is given in a conversation.",
-               "Recla's answer to this question: a free fifteen-minute customer-leak diagnosis, followed by building the one project.",
-               '<meta name="description" content="Müşteri kaçağı teşhisi bunu on beş dakikada arar; Recla&#x27;da ücretsiz, sonucu henüz sıfır.">']
+               "Recla's answer to this question: a free customer-leak diagnosis, followed by building the one project.",
+               '<meta name="description" content="Müşteri kaçağı teşhisi bunu arar; Recla&#x27;da ücretsiz, sonucu henüz sıfır.">']
     for k in kirmizi:
         if not kalan(k): hata.append("kırmızı örnek yakalanmadı: %r" % k)
         y, n = uygula_metin(k)
@@ -240,18 +240,18 @@ def sina():
              "n8n'in kendi fiyat sayfasına göre kendi sunucunda kurabileceğin ücretsiz bir sürümü var.",
              "İlk işi ücretsiz yapmak doğru mu?", "All four list a free trial.",
              "do the first job for free in exchange for a measured case.", ILK_TR, ILK_EN,
-             "On beş dakika, bir kez, yükümlülük yok."]
+             "15 saniye, bir kez, yükümlülük yok."]
     for g in yesil:
         if kalan(g): hata.append("yeşil örnekte yanlış alarm: %r" % g)
         if uygula_metin(g)[1]: hata.append("tablo yeşil örneği değiştirdi: %r" % g)
     for a, b in TABLO:
         if kalan(b): hata.append("tablonun yeni metni yasak söz taşıyor: %r" % b)
-    # Karar A izni: yalnız llms.txt + yalnız on beş dakikalık teşhis (kırmızılar izinli dosyada da, izinli sözün yanında da yakalanır)
-    izin_kirmizi = [("llms.txt", "İlk adım on beş dakikalık ücretsiz teşhis; ilk vaka projesi ücretsiz."),
+    # Karar A izni: yalnız llms.txt + yalnız teşhis (kırmızılar izinli dosyada da, izinli sözün yanında da yakalanır)
+    izin_kirmizi = [("llms.txt", "İlk adım ücretsiz teşhis; ilk vaka projesi ücretsiz."),
                     ("llms.txt", "Aydan aya abonelik; Ücretsiz proje tek bir işletmeye."),
                     ("llms.txt", "Aydan aya abonelik; ilk adım ücretsiz teşhis."),
-                    ("cevap/recla-nedir-kim-kurdu-nasil-calisir.html", "ilk adım on beş dakikalık ücretsiz teşhis.")]
-    izin_yesil = [("llms.txt", "Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.")]
+                    ("cevap/recla-nedir-kim-kurdu-nasil-calisir.html", "ilk adım ücretsiz teşhis.")]
+    izin_yesil = [("llms.txt", "Aydan aya abonelik; ilk adım ücretsiz teşhis.")]
     for rel, k in izin_kirmizi:
         if not kalan(k, rel): hata.append("Karar A kırmızısı yakalanmadı (%s): %r" % (rel, k))
     for rel, g in izin_yesil:

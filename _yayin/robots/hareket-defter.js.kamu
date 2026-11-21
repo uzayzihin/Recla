@@ -1,4 +1,4 @@
-/* recla-kaynak: 13e1d9d0a93b007661b98175fb0a418f9fc2037092e7d091872c51c2fb976d35 */
+/* recla-kaynak: 432db8dccd25b09061e592be05d7719919a5a949a43445d5b37603271e668373 */
 /* Hareket defteri (0103) · /robots ve /robots/hareket · derlemesiz canlı okuma: /robots/hareket-defter.json (vercel rewrite → anon
    okuyucu robot_hareket_defter_oku). Kaynak izi kz21957ced · kareler-ocr.jsonl:7568 "Log everything - every action auditable".
    Sahte canlılık yok: "Canlı" yalnız toplayıcının son turu (nabız) ≤ 15 dk ise yazar; yaş SUNUCU saatiyle ölçülür (istemci saati
@@ -17,8 +17,8 @@
     d: { okunan: ["okundu", "read"], yapilan: ["yapıldı", "done"], uretilen: ["üretildi", "produced"],
          reddedilen: ["reddedildi", "refused"], sonucsuz: ["sonucu gelmedi", "no result"], gelen: ["gelen mesaj", "incoming message"] },
     dsinif: { okunan: "s-notr", yapilan: "s-iyi", uretilen: "s-iyi", reddedilen: "s-kotu", sonucsuz: "s-orta", gelen: "s-notr" },
-    k: { ust: ["lider robot", "lead robot"], alt_ajan: ["asistan robot", "assistant robot"], is_akisi: ["iş akışı robotu", "workflow robot"],
-         masaustu: ["masaüstü robotu", "desktop robot"] },
+    k: { ust: ["lider probot", "lead probot"], alt_ajan: ["asistan probot", "assistant probot"], is_akisi: ["iş akışı probotu", "workflow probot"],
+         masaustu: ["masaüstü probotu", "desktop probot"] },
     s: { komut: ["komut", "command"], okuma: ["okuma", "read"], yazma: ["yazma", "write"], arama: ["arama", "search"],
          alt_ajan: ["asistan açtı", "opened an assistant"], tarayici: ["tarayıcı", "browser"], rapor: ["rapor", "report"], diger: ["araç", "tool"] },
     r: { izin: ["izin reddi", "permission refused"], cikis: ["çıkış kodu ≠ 0", "exit code ≠ 0"], zaman: ["zaman aşımı", "timeout"],
@@ -114,11 +114,11 @@
             + sayi(h.dokum) + "</td><td>" + sayi(h.defter) + "</td></tr>";
         }).join("") + '</tbody></table><p class="hk-alt">' + s([
           "Hesap = bu bilgisayarda çalışan yapay zekâ hesabı (numara: önce bu kullanıcının hesapları, sonra öteki kullanıcılarınki; "
-          + "e-posta yazılmaz). Hesabı ölçülemedi = uygulamada oturum kaydı olmayan döküm (ekransız robot koşusu ya da silinmiş eski "
+          + "e-posta yazılmaz). Hesabı ölçülemedi = uygulamada oturum kaydı olmayan döküm (ekransız probot koşusu ya da silinmiş eski "
           + "oturum olabilir; ayrımı ölçülmedi); hangi hesapta koştuğu tahmin edilmez. Öteki Mac = aynı bilgisayardaki öteki kullanıcılar: yalnız sayı, "
           + "açıklama yayımlanmaz. Jeton = modelin işlediği metin birimi, önbellekten yeniden okunan dahil (toplamın çoğu önbellek).",
           "Account = an AI account running on this computer (this user's accounts first, then the other users'; no email shown). "
-          + "Account not measured = a run log the app has no record of (a robot run without a screen or an old deleted "
+          + "Account not measured = a run log the app has no record of (a probot run without a screen or an old deleted "
           + "run; not measured which); its account is not guessed. Other Mac = the other users on the same computer: counts only, no "
           + "descriptions published. Model text units include text re-read from cache (most of the total is cache)."]) + "</p>";
     }

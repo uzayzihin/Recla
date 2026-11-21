@@ -553,8 +553,8 @@ P.append('<section class="bolum" id="organized"><div class="robot-bas"><h2 class
   # duruyordu (main c668632 sayıyı artırdı, satırı eklemedi). Cümleler ölçülmüş olgudan: gerçek Cal.com randevusu yazıldı ve iptal
   # edildi (01-DURUM 23 Eyl 05:3x · skill test.sh). /robotla-konus PR #44'te, birleşmedi; telefonla arama Faz B: ikisi "henüz açık değil".
   sistem("Sesli teşhis asistanı", "Voice diagnosis assistant",
-         "Teşhis görüşmesini sesli bir asistan ayarlar: Türkçe konuşur, ilk cümlede yapay zekâ olduğunu ve görüşmenin kaydedildiğini söyler, takvimdeki boş saatlerden on beş dakikalık görüşmeyi yazar, özetini bırakır. Gerçek bir randevu yazıp iptal etme sınaması geçti. Telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
-         "A voice assistant sets up the diagnosis call: it speaks Turkish, says in its first sentence that it is an AI and that the call is recorded, books the fifteen-minute call from the calendar’s open slots and leaves a summary. A test that wrote a real booking and cancelled it passed. Phone calling and the talk button on the site are not open yet.",
+         "Görüşmeyi sesli bir asistan ayarlar: Türkçe konuşur, ilk cümlede yapay zekâ olduğunu ve görüşmenin kaydedildiğini söyler, takvimdeki boş saatlerden görüşmeyi yazar, özetini bırakır. Gerçek bir randevu yazıp iptal etme sınaması geçti. Telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
+         "A voice assistant sets up the call: it speaks Turkish, says in its first sentence that it is an AI and that the call is recorded, books the call from the calendar’s open slots and leaves a summary. A test that wrote a real booking and cancelled it passed. Phone calling and the talk button on the site are not open yet.",
          "satis/skills/sesli-ajan", ("qfuuvKcC", "rIteXPSs", "a0GjG6td")) +
   sistem("Görev fişi", "Task brief",
          "Sana verilen söz baştan yazılıdır. Tek bir sonuç, bir de işin hangi ölçüte göre kabul edileceği.",
@@ -791,7 +791,7 @@ P.append('<section class="bolum sss"><h2 class="gozetim">' + m.s("Sık sorulanla
 
 # CTA
 P.append('<section class="son">'
-  '<a class="pill" href="/#teshis-formu">' + m.s("On beş dakikalık teşhis", "The fifteen-minute diagnosis") + "</a>"
+  '<a class="pill" href="/#teshis-formu">' + m.s("Teşhis", "The diagnosis") + "</a>"
   '<p class="altyazi">' + m.s(
      "Ad, telefon ve işletme adı yeter. Teşhisi yukarıdaki robotlar hazırlar, görüşmeyi insan yapar. Beş dakika içinde dönülür.",
      "Your name, phone and business name are enough. The robots above prepare the diagnosis; a human runs the call. You are called back within five minutes.") + " " + k("qfuuvKcC", "UXM1QkBn") + "</p></section>")
@@ -864,12 +864,12 @@ def jsonld():
     # D6: hizmeti PCS Yazılım verir (provider), Recla markasıyla (brand, kurum düğümünün içindeki #marka). serviceType
     # görünür metne dayanır: "Pazarlama teşhisi" sitenin görünür metninde yok; "müşteri kaçağı teşhisi" / ve /randevu'da var.
     hizmet = {"@context": "https://schema.org", "@type": "Service",
-              "name": "On beş dakikalık alıcı kaçağı teşhisi",
+              "name": "Alıcı kaçağı teşhisi",
               "serviceType": "Alıcı kaçağı teşhisi", "provider": {"@id": "https://recla.app/#kurum"},
               "brand": {"@id": "https://recla.app/#marka"},
               "areaServed": "TR", "url": "https://recla.app/#teshis-formu",
               # Kullanıcı 29 Eyl 19:1x "ucretsiz yok artik" (hafıza ucretsiz-ilk-is-yok; #120 ile aynı dil): fiyat/ücretsiz iddiası yok.
-              "offers": {"@type": "Offer", "description": "On beş dakika, tek görüşme; kurulum ayrı fiyatlanır."}}
+              "offers": {"@type": "Offer", "description": "15 saniye, tek görüşme; kurulum ayrı fiyatlanır."}}
     return "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + "</script>\n"
                    for x in (org, sayfa, sss, hizmet))
 

@@ -1,4 +1,4 @@
-/* recla-kaynak: e2484e4f7bda1275e989c3ac4c99900c6ea149757ae2a701b29324f29d5eb87c */
+/* recla-kaynak: 70eec6ecb3503bf043dd9f597a8152e963aa4bfe048f04f2228b5351309dafc6 */
 (function () {
   "use strict";
   //   kendi canlı şeridi). Tek istek paylaşılır: yoldaki ya da 15 sn içinde bitmiş cevap her okuyucuya kopyasıyla verilir. Yalnız bu yolun GET'i;
@@ -41,15 +41,15 @@
       veriYok: "kayıt okunamadı", cevrimdisi: "çevrimdışı · son okuma ", dk: " dk önce", sa: " sa önce", gun: " gün önce", g7: " gerçek kayıt · 7 gün", insanKapi: " insan onayı kapıda",
       bekliyor: " bekliyor", tekrar: "▶ tekrar", nehir: "AKIŞ NEHRİ · son ", satir: " satır", kaynak: "KAYNAK İZİ", kimlik: " kaynak izi kimliği", dis: " dış bağlantı",
       buCevap: "BU SAYFA", kart: "kart: ", turAday: "aday", turOrtak: "iş ortağı", turKendi: "kendi işi", kartYok: "iş ortağı kartı yok", akisYok: "bu iş ortağı için canlı akış yok", izler: " iz", cizildi: " çizildi",
-      sahipSatir: " satır bu iş ortağının (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı robot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
-      sinaps: "Recla Beyni: çalışan robot = ışık · onay kapısı = çizgi", robotYok: "bu robotun son 30 satırda kaydı yok", robotSon: "son satır ", nokta: "1 nokta = 1 kayıt"},
+      sahipSatir: " satır bu iş ortağının (son 30 içinde)", sonHareket: "son hareket ", envanter: "envanter ", adli: " adlı probot", calisan: " çalışıyor", sistem: " sistem", arac: " araç",
+      sinaps: "Recla Beyni: çalışan probot = ışık · onay kapısı = çizgi", robotYok: "bu probotun son 30 satırda kaydı yok", robotSon: "son satır ", nokta: "1 nokta = 1 kayıt"},
     en: {baslik: "RECLA BRAIN", kapi: "APPROVAL GATE", kapiAlt: "nothing leaves without your yes", girdi: "INPUT", cikti: "OUTPUT", odul: "MONEY\u00a0IN\u00a0· ",
       bosta: "idle", yeni: "new movement", okunuyor: "reading data…", canli: "last write ", durduSon: "last record ",
       veriYok: "records unavailable", cevrimdisi: "offline · last read ", dk: " min ago", sa: " h ago", gun: " days ago", g7: " real records · 7 days", insanKapi: " human approvals at the gate",
       bekliyor: " waiting", tekrar: "▶ replay", nehir: "FLOW RIVER · last ", satir: " rows", kaynak: "SOURCE TRACE", kimlik: " source-trace ids", dis: " outside links",
       buCevap: "THIS PAGE", kart: "card: ", turAday: "prospect", turOrtak: "partner", turKendi: "own business", kartYok: "no partner card", akisYok: "no live feed for this partner", izler: " traces", cizildi: " drawn",
-      sahipSatir: " rows are this partner's (of the last 30)", sonHareket: "last movement ", envanter: "inventory ", adli: " named robots", calisan: " running", sistem: " systems", arac: " tools",
-      sinaps: "Recla Brain: running robot = light · approval gate = line", robotYok: "no row for this robot in the last 30", robotSon: "last row ", nokta: "1 dot = 1 record"}
+      sahipSatir: " rows are this partner's (of the last 30)", sonHareket: "last movement ", envanter: "inventory ", adli: " named probots", calisan: " running", sistem: " systems", arac: " tools",
+      sinaps: "Recla Brain: running probot = light · approval gate = line", robotYok: "no row for this probot in the last 30", robotSon: "last row ", nokta: "1 dot = 1 record"}
   };
   function dil() { return (kok.lang || "tr").slice(0, 2) === "en" ? "en" : "tr"; }
   function T() { return S[dil()]; }
@@ -237,7 +237,7 @@
     this.kumelerCiz(v && v.sayac && v.sayac.robot, secili); this.kapiCiz(); this.ciktiCiz(odul && odul.satir > 0, odul ? odul.satir : null);
     if (!v) this.yazi(t.okunuyor === this.durumYazi ? t.okunuyor : "", this.L.W / 2, this.L.H / 2, {h: "center", p: 13});
   };
-  Bant.prototype.ciz_robots = function () { this.ciz_genel(dil() === "en" ? "robot clusters" : "robot kümeleri"); };
+  Bant.prototype.ciz_robots = function () { this.ciz_genel(dil() === "en" ? "probot clusters" : "probot kümeleri"); };
   Bant.prototype.ciz_robot = function () { this.ciz_genel(ad(this.id), this.id); };
   Bant.prototype.ciz_app = function () {
     if (!this.L.ince) return this.ciz_genel(location.pathname.indexOf("/pb") === 0 ? "PB" : "/app");

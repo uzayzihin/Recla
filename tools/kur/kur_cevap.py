@@ -697,7 +697,7 @@ def sozluk_js(d):
 # İkiz sayfa öbür dili ikiz adreste sunar; EN sözlüğü cevap-ikiz-en.json'da olan TR ikiz ise EN'yi aynı sayfada da taşır
 # (sitenin ortak TR · EN düğmesi sayfanın kendi data-dil düğmesine basar). Kapı: anahtarlar TR ile birebir, her anahtarda
 # bağlantılar TR ile aynı sırada, boş değer yok, "customer"/"müşteri" yok, ücretsiz iş sözü yok (yalnız teşhis ücretsiz).
-CTA_ESKI = re.compile(r"Ücretsiz, bir kez|Free, once|Get the fifteen-minute customer-leak diagnosis")   # varsayılan düğmeli sayfada kalmamalı
+CTA_ESKI = re.compile(r"Ücretsiz, bir kez|Free, once|Get the customer-leak diagnosis")   # varsayılan düğmeli sayfada kalmamalı
 UCRETSIZ_IS = re.compile(r"Ücretsiz, bir kez|Free, once|ilk vaka çalışması ücretsiz|first case study is free|ilk proje ücretsiz|"
                          r"first project is free|free project|ücretsiz proje", re.I)
 EN_YASAK = re.compile(r"customer|müşteri", re.I)
@@ -814,7 +814,7 @@ def ikiz_en_sina():
         ("eksik EN anahtarı", m(lambda x: x[F].pop("c7")), None),
         ("sayfada olmayan anahtar", m(lambda x: x[Y].__setitem__("c999", "Not on the page.")), None),
         ("bağlantı TR'den farklı", m(lambda x: x[Y].__setitem__("c12", x[Y]["c12"].replace('href="/robots/organizasyon/log"', 'href="/robots"'))), None),
-        ("EN'de customer", m(lambda x: x[Y].__setitem__("c45", "Get the fifteen-minute customer-leak diagnosis")), None),
+        ("EN'de customer", m(lambda x: x[Y].__setitem__("c45", "Get the customer-leak diagnosis")), None),
         ("EN'de ücretsiz iş", m(lambda x: x[F].__setitem__("c37", "Name, phone, business name. Free, once, no obligation.")), None),
         ("sözlükte basılı olmayan sayfa", m(lambda x: x.__setitem__("cevap/yok-boyle.html", {})), None),
         ("sayfada başka ücretsiz iş sözü", None, sayfa_boz(Y, "<h2>", "<h2>İlk proje ücretsiz. ")),

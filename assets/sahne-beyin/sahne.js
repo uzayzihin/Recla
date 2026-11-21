@@ -33,21 +33,21 @@
     tr: {
       baslik: "Recla Beyni", yukleniyor: "kayıtlar okunuyor…", canli: "canlı · son yazım ", durdu: "akış durdu · son yazım ",
       okunamadi: "kayıt okunamadı", dk: " dk önce", sa: " sa önce", gun: " gün önce", az: "az önce",
-      alt: "hareket · son 7 gün", bag: function (r, b) { return r + " robot · " + b + " bağlantı"; }, alt2: "Her nokta bir kayıt, her ışık yeni bir satır. Satır yoksa hiçbir şey kıpırdamaz.",
+      alt: "hareket · son 7 gün", bag: function (r, b) { return r + " probot · " + b + " bağlantı"; }, alt2: "Her nokta bir kayıt, her ışık yeni bir satır. Satır yoksa hiçbir şey kıpırdamaz.",
       altK: function (k) { return "Her nokta " + k + " kayıt. Satır yoksa hiçbir şey kıpırdamaz."; },
       tekrar: function (s) { return "son 60 dakika · 12 sn'de · " + s; },
       tekrarBitti: "son 60 dakika oynadı · yeni dakika gelince gerçek zamanında yanar",
       tekrarAz: "hareket azaltma açık · son 60 dakika durağan gösteriliyor",
       tekrarYok: "son 60 dakikada satır yok · ışık yanmıyor",
       dugme: "▶ oynat",
-      son60: function (c, k) { return c + " olay · " + k + " robot şu an koşuyor"; },
+      son60: function (c, k) { return c + " olay · " + k + " probot şu an koşuyor"; },
       kapi: "Onay kapısı", kapiAlt: "sen onaylamadan gitmez", kapiSon: "son insan onayı ",
       para: "MONEY IN", paraYok: "gelir defterinde 0 satır · ödül ışığı yalnız gerçek ödemede yanar",
       paraVar: function (n) { return "gelir defterinde " + n + " kanıtlı satır · ödül ışığı yandı"; },
       paraOkunamadi: "gelir defteri okunamadı",
       kosu: function (n) { return n + " koşu kayıtlı"; }, sonKosu: "son koşu", sonHareket: "son hareket",
       kayitOlcum: "kayıt ölçümü ", kaynakIzi: "Kaynak İzi", kapat: "Kapat", liste: "Robotlar",
-      canliYok: "bu robotun canlı akışta satırı yok", dokun: "bir robota dokun: adı ve son hareketi",
+      canliYok: "bu probotun canlı akışta satırı yok", dokun: "bir probota dokun: adı ve son hareketi",
       nasil: "Nasıl okunur", cizici: "çizici ", nokta: " nokta",
       kaynak: "Veri kaynağı", yok: "WebGL2 ya da WebGPU yok · sahne çizilemedi; sayılar aşağıda.",
       durum: { basarili: "başarılı", gecti: "geçti", kaydedildi: "kaydedildi", bekliyor: "bekliyor", hata: "hata", kaldi: "kaldı", sapti: "saptı", eksik: "eksik", yarim: "yarım", bitti: "bitti", beklemede: "beklemede" }
@@ -55,21 +55,21 @@
     en: {
       baslik: "Recla Brain", yukleniyor: "reading records…", canli: "live · last write ", durdu: "feed stopped · last write ",
       okunamadi: "records unavailable", dk: " min ago", sa: " h ago", gun: " days ago", az: "just now",
-      alt: "moves · last 7 days", bag: function (r, b) { return r + " robots · " + b + " links"; }, alt2: "Every dot is a record, every light a new row. No row, nothing moves.",
+      alt: "moves · last 7 days", bag: function (r, b) { return r + " probots · " + b + " links"; }, alt2: "Every dot is a record, every light a new row. No row, nothing moves.",
       altK: function (k) { return "Every dot is " + k + " records. No row, nothing moves."; },
       tekrar: function (s) { return "last 60 minutes · in 12 s · " + s; },
       tekrarBitti: "last 60 minutes played · a new minute lights up in real time",
       tekrarAz: "reduced motion on · last 60 minutes shown still",
       tekrarYok: "no rows in the last 60 minutes · no light",
       dugme: "▶ replay",
-      son60: function (c, k) { return c + " events · " + k + " robots running now"; },
+      son60: function (c, k) { return c + " events · " + k + " probots running now"; },
       kapi: "Approval gate", kapiAlt: "nothing leaves without your yes", kapiSon: "last human approval ",
       para: "MONEY IN", paraYok: "0 rows in the revenue ledger · the reward light only fires on a real payment",
       paraVar: function (n) { return n + " proven rows in the revenue ledger · reward light on"; },
       paraOkunamadi: "revenue ledger unavailable",
       kosu: function (n) { return n + " recorded runs"; }, sonKosu: "last run", sonHareket: "last move",
       kayitOlcum: "record measured ", kaynakIzi: "Source Trail", kapat: "Close", liste: "Robots",
-      canliYok: "no row from this robot in the live feed", dokun: "tap a robot: its name and last move",
+      canliYok: "no row from this probot in the live feed", dokun: "tap a probot: its name and last move",
       nasil: "How to read it", cizici: "renderer ", nokta: " dots",
       kaynak: "Data source", yok: "No WebGL2 or WebGPU · the scene could not be drawn; numbers below.",
       durum: { basarili: "succeeded", gecti: "passed", kaydedildi: "recorded", bekliyor: "waiting", hata: "error", kaldi: "failed", sapti: "drifted", eksik: "incomplete", yarim: "unfinished", bitti: "done", beklemede: "on hold" }
@@ -315,8 +315,8 @@
     "vec3 s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+1e-4)*(1.6+2.4*hf(id+7u));" +
     "float d=hf(id*5u+11u)*.5;float k=clamp((uPrm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);" +
     "vec4 c=uM*vec4(mix(s,aP,k),1.);gl_Position=c;int li=int(max(aL,0.));vec4 L=uLob[li];" +
-    "float g=L.w;float cek=step(18.5,aL);float dis=step(24.5,aL);float sz=mix(mix(mix(1.7+g*1.0,5.0+uPrm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,mix(64.,10.,cek));" +
-    "vec3 col=mix(L.rgb,vec3(.204,.78,.349),robot);float a=mix(mix(.4+.22*g,1.,robot),.55+.45*g,cek);" +
+    "float g=L.w;float cek=step(18.5,aL);float dis=step(24.5,aL);float sz=mix(mix(mix(1.7+g*1.0,5.0+uPrm.w*3.0,probot),2.0+g*2.4,cek),3.2+g*5.0,dis)*uPrm.x/c.w;gl_PointSize=clamp(sz,1.,mix(64.,10.,cek));" +
+    "vec3 col=mix(L.rgb,vec3(.204,.78,.349),probot);float a=mix(mix(.4+.22*g,1.,probot),.55+.45*g,cek);" +
     "float sis=clamp(1.-(c.w-uPrm.z)*.45,.25,1.);vC=vec4(col*a*sis*(.6+.4*k),1.);}";
   var FS_NOKTA = "#version 300 es\nprecision mediump float;in vec4 vC;out vec4 o;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;if(r>1.)discard;o=vec4(vC.rgb*(1.-r)*(1.-r),1.);}";
   var VS_HAT = "#version 300 es\nprecision highp float;in vec4 aP;uniform mat4 uM;out float vA;void main(){gl_Position=uM*vec4(aP.xyz,1.);vA=aP.w;}";
@@ -404,9 +404,9 @@
     " let s=normalize(vec3(hf(id*3u)-.5,hf(id*3u+1u)-.5,hf(id*3u+2u)-.5)+vec3(1e-4))*(1.6+2.4*hf(id+7u));",
     " let d=hf(id*5u+11u)*.5;var k=clamp((u.prm.y-d)/.5,0.,1.);k=k*k*(3.-2.*k);",
     " var c=u.m*vec4(mix(s,a.xyz,k),1.);let L=u.lob[u32(max(a.w,0.))];let g=L.w;let cek=step(18.5,a.w);let dis=step(24.5,a.w);",
-    " let sz=clamp(mix(mix(mix(1.7+g*1.0,5.0+u.prm.w*3.0,robot),2.0+g*2.4,cek),3.2+g*5.0,dis)*u.prm.x/c.w,1.,mix(64.,10.,cek));",
+    " let sz=clamp(mix(mix(mix(1.7+g*1.0,5.0+u.prm.w*3.0,probot),2.0+g*2.4,cek),3.2+g*5.0,dis)*u.prm.x/c.w,1.,mix(64.,10.,cek));",
     " let q=kose(v);c=vec4(c.xy+q*sz/u.vp.xy*c.w,c.zw);",
-    " let col=mix(L.rgb,vec3(.204,.78,.349),robot);let al=mix(mix(.4+.22*g,1.,robot),.55+.45*g,cek);let sis=clamp(1.-(c.w-u.prm.z)*.45,.25,1.);",
+    " let col=mix(L.rgb,vec3(.204,.78,.349),probot);let al=mix(mix(.4+.22*g,1.,probot),.55+.45*g,cek);let sis=clamp(1.-(c.w-u.prm.z)*.45,.25,1.);",
     " var o:O;o.p=c;o.c=vec4(col*al*sis*(.6+.4*k),1.);o.q=q;return o;}",
     "@fragment fn fN(i:O)->@location(0) vec4<f32>{let r=dot(i.q,i.q);if(r>1.){discard;}return vec4(i.c.rgb*(1.-r)*(1.-r),1.);}",
     "@vertex fn vI(@builtin(vertex_index) v:u32,@location(0) a:vec4<f32>,@location(1) cc:vec4<f32>)->O{",

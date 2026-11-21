@@ -3,7 +3,7 @@ og:image · kur_cevap JSON-LD) hiç geçmedi → main'de 14/16 olan SEO kapısı
   og     og:image (+ boyut, twitter:card, og:type, og:url) yoksa ekler · görsel = sitenin tek kapağı /public/og-cover.png (main'deki aynı)
   ld     JSON-LD bloğu hiç yoksa: #kurum + #site düğümleri (sitedeki birebir) + WebPage (sayfanın kendi başlık · açıklama · kanonik · dil;
          dateModified = sitemap lastmod). Kişi (Person) düğümü EKLENMEZ (uydurma yazar yok).
-  yazar  DKS §O (12 Eki): /cevap/ sayfası görünür metinde «Yazan: Recla'nın cevap robotu» / «Written by Recla's answer robot» diyorsa
+  yazar  DKS §O (12 Eki): /cevap/ sayfası görünür metinde «Yazan: Recla'nın cevap probotu» / «Written by Recla's answer probot» diyorsa
          WebPage.author = #kurum (kurum, kişi değil; XJUqWH34 ASR:80). Beyan yoksa author yazılmaz, --denetle'de sayfa adıyla görünür.
   sss    FAQPage'de yalnız sorusu sayfada GÖRÜNEN girdi kalır; cevap birebir görünmüyorsa sayfanın kendi görünen cevabı yazılır (Google: işaretleme görünür içerik olmalı); JSON-LD 'alıcı',
          sayfa 'müşteri' diyorsa görünen biçim alınır (patronun müşterisi, 9 Eki kuralı). Ana sayfanın SSS'si /sss'e taşındığı için
@@ -79,7 +79,7 @@ def ld(h, loc, lm):
     return h[:i] + '<script type="application/ld+json" data-kaynak="ka22-seo">' + j + "</script>\n" + h[i:], 1
 
 
-YAZAR_ROBOT = re.compile(r"(?:Yazan|Written by)\s*:?\s*(?:Recla'nın cevap robotu|Recla's answer robot)")
+YAZAR_ROBOT = re.compile(r"(?:Yazan|Written by)\s*:?\s*(?:Recla'nın cevap probotu|Recla's answer probot)")
 
 
 def robot_yazar(h):

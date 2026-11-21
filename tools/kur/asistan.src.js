@@ -29,7 +29,7 @@
        "giris": "Sitede Recla kendini böyle anlatıyor:",
        "parcalar": [
          {"metin": "Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.", "alinti": true, "kaynak": {"ad": "Ana sayfa", "yol": "/#hero"}, "dosya": "index.html", "tur": "site"},
-         {"metin": "Sitesi olan ve alıcısı beklediği kadar gelmeyen işletmeler için. İlk adım on beş dakikalık ücretsiz alıcı kaçağı teşhisi.", "kaynak": {"ad": "Ana sayfa", "yol": "/#hero"}, "dosya": "index.html", "tur": "site"},
+         {"metin": "Sitesi olan ve alıcısı beklediği kadar gelmeyen işletmeler için. İlk adım ücretsiz alıcı kaçağı teşhisi.", "kaynak": {"ad": "Ana sayfa", "yol": "/#hero"}, "dosya": "index.html", "tur": "site"},
          {"metin": "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.", "kaynak": {"ad": "Ana sayfa · misyon", "yol": "/#misyon"}, "dosya": "index.html", "tur": "site"}],
        "baglar": [{"ad": "Teşhis formuna git", "yol": "/#teshis-formu"}],
        "sonraki": ["fiyat", "kimin", "kanit"]},
@@ -39,7 +39,7 @@
          "aylik": [
            {"metin": "Teşhis ücretsiz.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"},
            {"metin": "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"},
-           {"metin": "Başlangıç'ın ve aboneliğin kapsamı teşhis görüşmesinde birlikte yazılır.", "kaynak": {"ad": "Ana sayfa · nasıl başlanır", "yol": "/#teklif"}, "dosya": "index.html", "tur": "site"}],
+           {"metin": "Başlangıç'ın ve aboneliğin kapsamı teşhisten sonraki görüşmede birlikte yazılır.", "kaynak": {"ad": "Ana sayfa · nasıl başlanır", "yol": "/#teklif"}, "dosya": "index.html", "tur": "site"}],
          "gorusmede": [
            {"metin": "Teşhis ücretsiz.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"},
            {"metin": "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.", "kaynak": {"ad": "Ana sayfa · nasıl başlanır", "yol": "/#teklif"}, "dosya": "index.html", "tur": "site"}]},
@@ -47,7 +47,7 @@
       {"id": "sure", "soru": "Ne kadar sürer?",
        "anahtar": ["ne kadar sur", "sure", "kac gun", "kac dakika", "kac saat", "ne zaman bit", "uzun sur", "ne kadar zaman"],
        "parcalar": [
-         {"metin": "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"}],
+         {"metin": "Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"}],
        "sonraki": ["musaitlik", "fiyat", "garanti"]},
       {"id": "garanti", "soru": "Garanti veriyor musunuz?",
        "anahtar": ["garanti", "kesin sonuc", "sonuc soz", "sonuc garanti"],
@@ -110,7 +110,7 @@
        "anahtar": ["musait", "bos saat", "randevu", "ne zaman gorus", "gorusme saat", "yarin", "bugun", "takvim", "saat ver", "gorusebil", "bu hafta"],
        "parcalar": [
          {"metin": "Boş saatleri ben göremem; tahmin de etmem.", "kaynak": {"ad": "K1709"}, "tur": "kural", "kimlik": "Fg2iLiUL"},
-         {"metin": "On beş dakika. İşletmende alıcının nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir.", "kaynak": {"ad": "Saat seç sayfası", "yol": "/randevu"}, "dosya": "randevu.html", "tur": "site"}],
+         {"metin": "15 saniye. İşletmende alıcının nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir.", "kaynak": {"ad": "Saat seç sayfası", "yol": "/randevu"}, "dosya": "randevu.html", "tur": "site"}],
        "baglar": [{"ad": "Kendine bir saat seç", "yol": "/randevu"}],
        "sonraki": ["sure", "arama", "fiyat"]},
       {"id": "veri", "soru": "Yazdıklarım nereye gidiyor?",

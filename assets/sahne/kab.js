@@ -123,7 +123,7 @@
     kayit: ["# kayıt", "# records"], degisiklik: ["# değişiklik kaydı", "# change records"],
     kosu: ["# koşu", "# runs"], hukum: ["# hüküm", "# verdicts"], kalem: ["# kalem", "# items"],
     sistem: ["# sistem", "# systems"], sinif: ["# sınıf", "# classes"], gun: ["# gün", "# days"],
-    robot: ["# kalıcı robot", "# standing robots"], parca: ["# parça", "# parts"],
+    robot: ["# kalıcı probot", "# standing probots"], parca: ["# parça", "# parts"],
     gecti: ["# geçti", "# passed"], kaldi: ["# kaldı ya da saptı", "# failed or drifted"], eksik: ["# eksik", "# missing"],
     kurulu: ["# kurulu", "# built"], yapimda: ["# yapımda", "# in progress"],
     acik: ["● açık #", "● on #"], kapali: ["○ kapalı #", "○ off #"], bekler: ["◐ #", "◐ #"], olculmedi: ["ölçülmedi #", "not measured #"]

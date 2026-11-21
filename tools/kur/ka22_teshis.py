@@ -1,5 +1,5 @@
 """KA22 · DKS §AX + §AY-ek (13 Eki 2026): sitedeki teşhis CTA'ları /teshis opt-in formuna, düğme metni main'in onaylı A3'üne, formda web
-sitesi adresi. Yeni copy yazılmaz: düğme metni main'in onaylı metni ("On beş dakikalık ücretsiz teşhisi al", 29 Eyl kuralı, zincir-vaka
+sitesi adresi. Yeni copy yazılmaz: düğme metni main'in onaylı metni ("Ücretsiz teşhisi al", 29 Eyl kuralı, zincir-vaka
 testi), alan adı DKS §AY-ek AYe1'in birebir metni ("Web sitenizin adresi" + "Sitem yok"; aday, SM süreci onaylarsa değişir).
   1 · kök sayfalar: href="/app?teshis=1" → href="/teshis" (§AX1; /app'in "Google ile devam et" adımı gerçek oturum açmıyordu)
   2 · kök sayfalar + tembel sözlükler: "İşletme profilini aç, ücretsiz teşhisi başlat" → A3 (§AX3, §Y düzeltmesi); EN = A3'ün EN'i
@@ -17,8 +17,8 @@ ESKI_HEDEF, YENI_HEDEF = "/app?teshis=1", "/teshis"
 DUGME_ESKI = "İşletme profilini aç, ücretsiz teşhisi başlat"
 # Google işletme profili sayfasının istisnası (kur_magician_ek.DUGME_SAYFA, 9 Eki: "İşletme profilini aç" sayfa konusuyla karışıyordu): A3'te
 # karışma yok, "Üye ol" hesapsız akışla çelişir (denetçi #173 §AX) → aynı A3
-DUGME_ESKILER = [DUGME_ESKI, "Üye ol, ücretsiz teşhisi başlat", "On beş dakikalık ücretsiz teşhisi al"]   # son: §AX3'ün ilk uygulaması
-EN_ESKILER = ["Open business profile, start free diagnosis", "Sign up, start the free diagnosis", "Get the free fifteen-minute diagnosis"]
+DUGME_ESKILER = [DUGME_ESKI, "Üye ol, ücretsiz teşhisi başlat", "Ücretsiz teşhisi al"]   # son: §AX3'ün ilk uygulaması
+EN_ESKILER = ["Open business profile, start free diagnosis", "Sign up, start the free diagnosis", "Get the free diagnosis"]
 DUGME_TR, DUGME_EN = "Ücretsiz teşhisi başlat", "Start the free diagnosis"   # DKS §AX-düzeltme (13 Eki, şef e4f37a21): §AX3'ün A3 metni yanlıştı
 SITE_TR, SITE_EN = "Web sitenizin adresi", "Your website address"
 YOK_TR, YOK_EN = "Sitem yok", "I don't have a website"
