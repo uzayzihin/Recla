@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="tr" data-yetki="bekle">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Orkestra · Recla</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+
+<style>
+html:not([data-yetki="var"]) .uyg{display:none!important}
+.kapi{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:24px;text-align:center;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-yetki="yok"] .kapi{display:flex}
+html[data-yetki="giris"] .kapi-giris{display:flex}
+html[data-yetki="taze"] .kapi-taze{display:flex}
+.kapi-taze{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.taze-serit{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 16px 0;padding:8px 12px;border:1px solid var(--kotu);border-radius:10px;font-size:13px}
+.taze-serit[hidden]{display:none}
+.kapi-giris{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{color-scheme:light dark;--zemin:#fbfbfa;--panel:#fff;--cizgi:#e7e5e0;--metin:#1f1e1d;--soluk:#6b6966;--yumusak:#f2f1ee;--iyi:#2f8a4c;--kotu:#c2412d;--vurgu:#1f1e1d;--vurgu-yazi:#fff}
+@media (prefers-color-scheme:dark){:root{--zemin:#151515;--panel:#1e1e1e;--cizgi:#2e2e2c;--metin:#ecebe8;--soluk:#9b9893;--yumusak:#262625;--iyi:#5fbf7f;--kotu:#ec7a63;--vurgu:#ecebe8;--vurgu-yazi:#151515}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--metin);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--cizgi);background:var(--panel);border-radius:8px;padding:6px 10px}
+button.ana{background:var(--vurgu);color:var(--vurgu-yazi);border-color:var(--vurgu)}
+button:disabled{opacity:.5;cursor:default}
+a{color:inherit}
+.ust{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 16px;background:var(--zemin);border-bottom:1px solid var(--cizgi)}
+.ust h1{margin:0;font-size:17px;font-weight:650}
+.ust .bilgi{color:var(--soluk);font-size:12px}
+.ust .sag{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.izgara{display:grid;grid-template-columns:280px minmax(0,1fr) 300px;gap:12px;padding:12px 16px;max-width:1500px;margin:0 auto}
+@media (max-width:1100px){.izgara{grid-template-columns:240px minmax(0,1fr)}.sagp{grid-column:1/-1}}
+@media (max-width:720px){.izgara{grid-template-columns:minmax(0,1fr);padding:10px}}
+.kutu{background:var(--panel);border:1px solid var(--cizgi);border-radius:12px;padding:10px;min-width:0}
+.kutu h2{margin:0 0 6px;font-size:13px;font-weight:650}
+.bolum-bas{font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--soluk);padding:10px 6px 4px}
+.bolum-oncelik{color:var(--metin);font-size:12px}
+.satir{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:6px}
+.satir:hover,.satir[aria-current="true"]{background:var(--yumusak)}
+.isik{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--cizgi)}
+.isik.yesil{background:var(--iyi)}
+.satir .ad{font-weight:600;overflow-wrap:anywhere}
+.satir .alt{color:var(--soluk);font-size:12px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rozet{font-size:10px;border:1px solid var(--cizgi);border-radius:6px;padding:0 4px;color:var(--soluk);margin-left:4px}
+details>summary{cursor:pointer;list-style:none}
+.mesajlar{display:grid;gap:8px;max-height:60vh;overflow:auto;padding-right:4px}
+.mesaj{background:var(--yumusak);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;white-space:pre-wrap}
+.mesaj .bas{color:var(--soluk);font-size:12px;white-space:normal;margin-bottom:2px}
+.yaz{display:grid;gap:6px;margin-top:10px}
+.yaz textarea{width:100%;min-height:80px;resize:vertical;border:1px solid var(--cizgi);border-radius:10px;padding:8px;background:var(--zemin)}
+.yaz .alt{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.soluk{color:var(--soluk);font-size:12px}
+.liste{display:grid;gap:6px}
+.kart{background:var(--yumusak);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere}
+.kirmizi{position:relative;overflow:hidden;background:var(--kotu);color:#fff;border-color:var(--kotu);font-weight:650;user-select:none;-webkit-user-select:none;touch-action:none}
+.kirmizi::before{content:"";position:absolute;inset:0;width:0;background:rgba(0,0,0,.3)}
+.kirmizi.basili::before{width:100%;transition:width 3s linear}
+.kirmizi span{position:relative}
+.bildirim{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--vurgu);color:var(--vurgu-yazi);padding:8px 14px;border-radius:10px;max-width:90vw;z-index:20}
+.bildirim.hata{background:var(--kotu);color:#fff}
+.eski{color:var(--kotu)}
+</style>
+
+<script src="/assets/vendor/supabase-js-2.117.1.min.js" integrity="sha384-lF1GDBAA/UTI2e29Ntv2NVrfH5xGZ01NwTj5lMO+g++IQqHQ1agtQKxxJd8mmXgU"></script>
+<script src="/assets/app-recla-oturum.js"></script>
+</head>
+<body>
+<div class="kapi" role="alert"><p>Bu sayfa yalnız sahibine açıktır.</p></div>
+<div class="kapi-giris"><p>Google hesabınla gir.</p><button class="ana" id="girisDugme" type="button">Google ile gir</button></div>
+<div class="kapi-taze"><p>Oturum 3 saati geçti. Devam etmek için Google ile yeniden doğrula.</p><button class="ana" id="tazeDugme" type="button">Yeniden doğrula</button></div>
+
+<div class="uyg">
+  <header class="ust">
+    <div><h1>Orkestra</h1><div class="bilgi" id="tazelik">—</div></div>
+    <div class="sag">
+      <button class="kirmizi" id="kirmizi" type="button" title="3 saniye basılı tut: bütün orkestraları durdurur"><span>Durdur · 3 sn basılı tut</span></button>
+      <button id="devam" type="button" hidden>Devam ettir</button>
+      <span class="soluk" id="kim"></span>
+      <button id="cikis" type="button">Çıkış</button>
+    </div>
+  </header>
+  <div class="taze-serit" id="tazeSerit" role="status" hidden><span id="tazeYazi"></span><button class="ana" id="tazeDugme2" type="button">Yeniden doğrula</button></div>
+  <main class="izgara">
+    <nav class="kutu" aria-label="Orkestralar">
+      <input id="ara" type="search" placeholder="Ara" style="width:100%;border:1px solid var(--cizgi);border-radius:8px;padding:6px 8px;background:var(--zemin)">
+      <div id="liste"></div>
+    </nav>
+    <section class="kutu" aria-label="Sohbet">
+      <h2 id="secAd">Üst yönetici</h2>
+      <div class="soluk" id="secAlt"></div>
+      <div class="mesajlar" id="mesajlar"></div>
+      <form class="yaz" id="yazForm">
+        <textarea id="istem" maxlength="8000" placeholder="İstem yaz (görev kaydına yorum olarak gider)"></textarea>
+        <div class="alt">
+          <label class="soluk"><input type="checkbox" id="loop"> Loop olarak gönder</label>
+          <button class="ana" type="submit" id="gonder">Gönder</button>
+        </div>
+      </form>
+    </section>
+    <aside class="sagp" style="display:grid;gap:12px;align-content:start">
+      <div class="kutu"><h2>Bekleyen kararlar</h2><div class="liste" id="bekleyen"></div></div>
+      <div class="kutu"><h2>Ne yaptılar</h2><div class="liste" id="ozet"></div></div>
+      <div class="kutu"><h2>Son komutlar</h2><div class="liste" id="komutlar"></div></div>
+    </aside>
+  </main>
+</div>
+<div class="bildirim" id="bildirim" hidden></div>
+
+<script src="/assets/app-recla.js"></script>
+</body>
+</html>
