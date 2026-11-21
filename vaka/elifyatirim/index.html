@@ -217,8 +217,23 @@ html{container-type:inline-size}
 <h2>Haberler</h2>
 <p class="not30">En yenisi önde. Eskilere parmağınızla sola kaydırın. Her haberi ayrı onaylayabilir, ayrı sesli yorum bırakabilirsiniz.</p>
 <div class="hk-s" id="haberler" data-uc="https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/vaka-geri" data-vaka="elifyatirim">
+<article class="hk" data-kart="k20261121-2310" data-adim="1. Taslağın yayına alınması · 2. Yüz eğitimi ve kapak görselleri · 3. elifyatirim.com: e-posta, güvenli bağlantı, site · Pazartesi 23 Kasım">
+<div class="t">21 Kasım 2026 · 23:10 <span class="hk-yeni">EN YENİ</span></div>
+<div class="s"><i style="background:var(--ana)" aria-hidden="true">✓</i><div><b>Ne yaptık</b><span>Site taslağı kurumsal yapıya geçti (Hakkımızda, Yönetim, Faaliyet Alanları, Portföy, Medya). Kapak görselleri için Bekir Bey&#x27;in yüzü 27 fotoğrafla hazırlandı.</span></div></div>
+<div class="s"><i style="background:#2b5ea8" aria-hidden="true">!</i><div><b>Ne öğrendik</b><span>Sektörün büyük şirket siteleri kurumsal bölümlerle ve doğrulanmış bilgilerle güven veriyor. Elif&#x27;in sitesi de bu düzene geçti.</span></div></div>
+<div class="s"><i style="background:var(--bekle)" aria-hidden="true">→</i><div><b>Sırada · 3 adım</b><ol class="hk-sira"><li><b>1</b><span>Taslağın yayına alınması</span></li><li><b>2</b><span>Yüz eğitimi ve kapak görselleri</span></li><li><b>3</b><span>elifyatirim.com: e-posta, güvenli bağlantı, site · Pazartesi 23 Kasım</span></li></ol></div></div>
+<div class="geri">
+<button class="gd gd-onay g-onay" type="button"><span aria-hidden="true">✓</span> Onaylıyorum</button>
+<button class="gd gd-ses g-ses" type="button"><span aria-hidden="true">🎙</span> Sesli yorum bırak</button>
+<div class="onizle g-onizle" hidden><b>Kaydınız</b> <span class="g-sure"></span><audio class="g-dinle" controls></audio>
+<button class="gd gd-onay g-gonder" type="button">Gönder</button>
+<button class="gd gd-ikincil g-tekrar" type="button">Yeniden kaydet</button></div>
+<p class="gdurum g-durum" role="status" aria-live="polite"></p>
+<div class="yorumlar g-liste"></div>
+</div>
+</article>
 <article class="hk" data-kart="k20261121-1840" data-adim="1. Kapak görselleri: ÜST ÇATI KURULUYOR, ÇATALCA ARSA FİYATLARI, HAYALİ İLAN YOK · 2. elifyatirim.com: e-posta, güvenli bağlantı, site · Pazartesi 23 Kasım · 3. Site gerçek ilanla açılınca başlık ve fiyatlar yayında">
-<div class="t">21 Kasım 2026 · 18:40 <span class="hk-yeni">EN YENİ</span></div>
+<div class="t">21 Kasım 2026 · 18:40 </div>
 <div class="s"><i style="background:var(--ana)" aria-hidden="true">✓</i><div><b>Ne yaptık</b><span>Site başlığı seçildi: «Çatalca ve Silivri&#x27;de satılık arsa, fiyatıyla.» İlanlarda fiyat açık yazılacak. Kapak yazıları seçildi.</span></div></div>
 <div class="s"><i style="background:#2b5ea8" aria-hidden="true">!</i><div><b>Ne öğrendik</b><span>Taranan 5 lider firmadan 3&#x27;ü fiyatı açık yazıyor, gizleyen yok. Aramalarda «fiyat» 57 kez geçiyor, «yatırım» 14 kez.</span></div></div>
 <div class="s"><i style="background:var(--bekle)" aria-hidden="true">→</i><div><b>Sırada · 3 adım</b><ol class="hk-sira"><li><b>1</b><span>Kapak görselleri: ÜST ÇATI KURULUYOR, ÇATALCA ARSA FİYATLARI, HAYALİ İLAN YOK</span></li><li><b>2</b><span>elifyatirim.com: e-posta, güvenli bağlantı, site · Pazartesi 23 Kasım</span></li><li><b>3</b><span>Site gerçek ilanla açılınca başlık ve fiyatlar yayında</span></li></ol></div></div>
@@ -278,7 +293,7 @@ html{container-type:inline-size}
 </div>
 </article>
 </div>
-<div class="hk-a"><span id="hkN">1 / 3</span> · sola kaydırın: geçmiş haberler</div>
+<div class="hk-a"><span id="hkN">1 / 5</span> · sola kaydırın: geçmiş haberler</div>
 
 <h2>Bugün neredeyiz?</h2>
 <div class="taban">
@@ -344,6 +359,7 @@ Sözleşmeyi yapan: <b>Bekir Aydın</b> · ASKON Genel Başkan Vekili<br>
 (function(){
   var kok=document.getElementById('haberler'); if(!kok) return;
   var hs=kok.querySelectorAll('.hk'), n=document.getElementById('hkN');
+  n.textContent='1 / '+hs.length;
   kok.addEventListener('scroll',function(){var i=Math.round(kok.scrollLeft/(hs[0].offsetWidth+12));n.textContent=Math.min(i+1,hs.length)+' / '+hs.length},{passive:true});
   hs.forEach(function(h){h.querySelector('.geri').classList.add('acik')});
   var m=/(?:^|[#&])k=([A-Za-z0-9_-]{24,64})/.exec(location.hash||'');
