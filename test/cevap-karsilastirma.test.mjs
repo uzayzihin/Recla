@@ -33,7 +33,8 @@ export function sorunlar(h) {
   const kay = (h.match(/<section class="bolum" id="kaynaklar">[\s\S]*?<\/section>/) || [''])[0];
   for (const u of adres) if (!kay.includes(`href="${u}"`)) s.push(`${u} Kaynaklar'da yok`);
   const gorunur = duz(h.split('</head>')[1].replace(/<script[\s\S]*?<\/script>/g, ' '));
-  const fiyat = gorunur.match(/[$€₺]\s?\d|\d\s?(?:TL|TRY|USD)\b/);
+  // «gelir 0 TL» Recla'nın ölçülmüş geliri (zayıf yan cümlesi, koordinatör 21 Kas), fiyat değil
+  const fiyat = gorunur.replace(/gelir 0 TL/g, '').match(/[$€₺]\s?\d|\d\s?(?:TL|TRY|USD)\b/);
   if (fiyat) s.push(`görünür metinde fiyat: ${fiyat[0]}`);
   return s;
 }
@@ -46,6 +47,7 @@ test('#817 kırmızı: Recla tabloya girerse, bir sütun düşerse, fiyat yazıl
   assert.ok(sorunlar(HAM.replace('<th scope="col"><span data-i18n="c', '<th scope="col">Recla <span data-i18n="c')).some((x) => x.includes('Recla tabloda')));
   assert.ok(sorunlar(HAM.replace(/>Claude<\/span><\/th>/, '>X</span></th>')).some((x) => x.includes('Claude sütunu')));
   assert.ok(sorunlar(HAM.replace('Business: en az 2 kullanıcı', 'Business: $25')).some((x) => x.includes('fiyat')));
+  assert.ok(sorunlar(HAM.replace('Business: en az 2 kullanıcı', 'Business: 500 TL')).some((x) => x.includes('fiyat')));
   assert.ok(sorunlar(HAM.replace(/<li data-kova="degil" data-neden="yönlendirme"><a href="https:\/\/claude\.com\/pricing"[^]*?<\/li>/, '')).some((x) => x.includes('claude.com')));
 });
 
