@@ -189,20 +189,20 @@
         "Connecting to apps"
        ],
        [
-        "Eklentiler (Plugins) bütün paketlerde, ücretsiz paket dahil",
-        "Plugins on every plan, the free plan included"
+        "Eklentiler (Plugins) bireysel paketlerin hepsinde, ücretsiz paket dahil",
+        "Plugins on every individual plan, the free plan included"
        ],
        [
-        "Bağlayıcılar (Connectors) bütün paketlerde, ücretsiz paket dahil",
-        "Connectors on every plan, the free plan included"
+        "Bağlayıcılar (Connectors) bireysel paketlerin hepsinde, ücretsiz paket dahil",
+        "Connectors on every individual plan, the free plan included"
        ],
        [
-        "Ücretli paketlerde Gmail ve öteki Google uygulamalarının içinde",
-        "On paid plans, inside Gmail and other Google apps"
+        "Kişisel ücretli paketlerde Gmail ve öteki Google uygulamalarının içinde",
+        "On personal paid plans, inside Gmail and other Google apps"
        ],
        [
-        "Microsoft 365 aboneliğinde Word, Excel, PowerPoint ve Outlook masaüstü uygulamalarının içinde",
-        "With a Microsoft 365 subscription, inside the Word, Excel, PowerPoint and Outlook desktop apps"
+        "Uygun Microsoft 365 aboneliklerinde Word, Excel, PowerPoint ve Outlook masaüstü uygulamalarının içinde",
+        "With eligible Microsoft 365 subscriptions, inside the Word, Excel, PowerPoint and Outlook desktop apps"
        ]
       ],
       [
@@ -380,8 +380,8 @@
       "SJ9l98kf",
       "a0GjG6td"
      ],
-     "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü; bir sohbet asistanı satmıyor ve tablodaki dört asistandan birinin yerine geçmiyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Satış görüşmesini insan yapar; dışarı çıkan işte son onay insanındır.",
-     "en": "Recla (recla.app) is PCS Yazılım's AI product; it does not sell a chat assistant and does not replace any of the four assistants in the table. Recla works in three steps: first it diagnoses the leak, then it installs the system that closes the leak, then it follows up the customer who comes in. A person runs the sales conversation; the final approval on outgoing work is a person's."
+     "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü; tablodaki dört asistandan biri değil. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Satış görüşmesini insan yapar; dışarı çıkan işte son onay insanındır.",
+     "en": "Recla (recla.app) is PCS Yazılım's AI product; it is not one of the four assistants in the table. Recla works in three steps: first it diagnoses the leak, then it installs the system that closes the leak, then it follows up the customer who comes in. A person runs the sales conversation; the final approval on outgoing work is a person's."
     },
     {
      "tur": "p",
@@ -416,8 +416,8 @@
    ],
    "c": {
     "iz": [],
-    "tr": "Önce çalıştığın uygulamalara bak. Gemini'nin ücretli paketleri Gmail ve öteki Google uygulamalarının içinde çalışıyor; Copilot, Microsoft 365 aboneliğinde Word, Excel, PowerPoint ve Outlook'un içinde. ChatGPT eklentilerle, Claude bağlayıcılarla öteki uygulamalara bağlanıyor. Sonra kendi sorunla dene.",
-    "en": "First look at the apps you work in. Gemini's paid plans work inside Gmail and other Google apps; Copilot works inside Word, Excel, PowerPoint and Outlook with a Microsoft 365 subscription. ChatGPT connects to other apps with plugins, Claude with connectors. Then try them on your own question.",
+    "tr": "Önce çalıştığın uygulamalara bak. Gemini'nin kişisel ücretli paketleri Gmail ve öteki Google uygulamalarının içinde çalışıyor; Copilot, uygun Microsoft 365 aboneliklerinde Word, Excel, PowerPoint ve Outlook'un içinde. ChatGPT eklentilerle, Claude bağlayıcılarla öteki uygulamalara bağlanıyor. Sonra kendi sorunla dene.",
+    "en": "First look at the apps you work in. Gemini's personal paid plans work inside Gmail and other Google apps; Copilot works inside Word, Excel, PowerPoint and Outlook with eligible Microsoft 365 subscriptions. ChatGPT connects to other apps with plugins, Claude with connectors. Then try them on your own question.",
     "okundu": [
      "https://gemini.google/subscriptions/",
      "https://www.microsoft.com/en-us/microsoft-365-copilot/pricing/individuals",
