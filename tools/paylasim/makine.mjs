@@ -104,12 +104,27 @@ export function etkililik(satirlar, { viralEsigi = null } = {}) {
   }
   const paylasilan = satirlar.filter(s => s.paylasim)
   const olculen = paylasilan.filter(s => Array.isArray(s.olcum) && s.olcum.length)
-  const enIyi = Math.max(0, ...olculen.flatMap(s => s.olcum.map(o => o.izlenme || 0)))
+  const enIzlenme = s => Math.max(0, ...s.olcum.map(o => o.izlenme || 0))
+  const enIyi = Math.max(0, ...olculen.map(enIzlenme))
+  // Viral kuralı (#509 → Kaynak İzi kararı #750, geçici, güven düşük): ders sayı vermiyor; eşik = hesabın ölçülmüş
+  // paylaşımlarının ortalama izlenmesinin 10 katı. Her paylaşım, kendisi HARİÇ öteki ölçülmüş paylaşımların ortalamasıyla
+  // karşılaştırılır (çok izlenen paylaşım kendi eşiğini şişirmesin) ve en az 2 ölçülmüş paylaşım gerekir (ikisi YÖ).
+  // Açık eşik verilirse o geçer. Başarı ayrıca paraya bağlılık ister: SM Get Paid NOW «if you just got them a bunch of
+  // views on social media, I didn't approve that as a killer case study because it's not tied to money».
+  // Paraya bağlı = satırda para_bagli ya da gelir > 0.
+  const toplamIz = olculen.reduce((t, s) => t + enIzlenme(s), 0)
+  const ortalama = olculen.length >= 2 ? toplamIz / olculen.length : null
+  const esikOf = s => viralEsigi ?? (olculen.length >= 2 ? Math.round(10 * (toplamIz - enIzlenme(s)) / (olculen.length - 1)) : null)
+  const esik = viralEsigi ?? (ortalama !== null ? Math.round(10 * ortalama) : null)
+  const viraller = olculen.filter(s => esikOf(s) !== null && enIzlenme(s) >= esikOf(s))
+  const parali = viraller.filter(s => s.para_bagli || (+s.gelir || 0) > 0)
   return { motor: 'etkililik', kayit: '#513', hukumlu: hukumlu.length, paylasilabilir: iyi.length,
     paylasilabilir_orani: hukumlu.length ? +(iyi.length / hukumlu.length).toFixed(2) : null, kaliplar,
     paylasim: paylasilan.length, olculen_paylasim: olculen.length, en_yuksek_izlenme: olculen.length ? enIyi : null,
-    viral_esigi: viralEsigi, viral_mi: viralEsigi && olculen.length ? enIyi >= viralEsigi : null,
-    hukum: `${hukumlu.length} denetimli denemede ${iyi.length} paylaşılabilir; ${paylasilan.length} paylaşım; viral eşiği ${viralEsigi ?? 'belirsiz (#509)'}` }
+    viral_kurali: viralEsigi !== null ? 'açık eşik' : 'hesap ortalaması × 10 (#750, geçici)', ortalama_izlenme: ortalama,
+    viral_esigi: esik, viral_mi: esik !== null && olculen.length ? viraller.length > 0 : null,
+    viral_sayisi: viraller.length, basari_sayisi: parali.length, basari_mi: esik !== null && olculen.length ? parali.length > 0 : null,
+    hukum: `${hukumlu.length} denetimli denemede ${iyi.length} paylaşılabilir; ${paylasilan.length} paylaşım; viral eşiği ${esik ?? 'ölçüm yok (en az 2 ölçülmüş paylaşım gerekir; ortalama × 10, #750)'}; paraya bağlı viral ${parali.length}` }
 }
 
 // Makine koşusu: üç yerleşik motor aynı anda; sonuç günlüğe.

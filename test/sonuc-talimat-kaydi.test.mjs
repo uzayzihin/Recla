@@ -190,6 +190,26 @@ test('MK · etkililik: ilk geçen deneme sırası ve viral eşiği', () => {
   assert.equal(MK.etkililik(ss).viral_mi, null)
 })
 
+test('MK · etkililik: viral kuralı #750 (ortalama × 10) ve paraya bağlı başarı', () => {
+  const p = (n, iz, ek = {}) => v(n, `2026-11-19T1${n}:00:00Z`, 'paylasilabilir', 1, [], { paylasim: { platform: 'instagram' }, olcum: [{ izlenme: iz }], ...ek })
+  const ss = [p(1, 100), p(2, 100), p(3, 100), p(4, 10000)]
+  const r = MK.etkililik(ss)
+  assert.equal(r.ortalama_izlenme, 2575)
+  assert.equal(r.viral_esigi, 25750)
+  assert.equal(r.viral_mi, true)
+  assert.equal(r.basari_mi, false)
+  // p4: öteki üçün ortalaması 100 → eşik 1000; 10000 ≥ 1000 → viral (kendi izlenmesi ortalamaya katılmaz)
+  assert.equal(r.viral_sayisi, 1)
+  const r2 = MK.etkililik([p(1, 100), p(2, 100), p(3, 100), p(4, 100), p(5, 100), p(6, 100), p(7, 100), p(8, 100), p(9, 100000, { para_bagli: true })])
+  assert.equal(r2.viral_sayisi, 1)
+  assert.equal(r2.basari_sayisi, 1)
+  assert.equal(r2.basari_mi, true)
+  const r3 = MK.etkililik([p(1, 100), p(2, 100), p(3, 100), p(4, 100), p(5, 100), p(6, 100), p(7, 100), p(8, 100), p(9, 100000)])
+  assert.equal(r3.viral_mi, true)
+  assert.equal(r3.basari_mi, false)
+  assert.match(MK.etkililik([p(1, 50)]).hukum, /ölçüm yok/)
+})
+
 test('MK · koşu üç yerleşik motoru birlikte çalıştırır ve günlüğe üç satır yazar', async () => {
   const yol = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mk-')), 'g.jsonl')
   const r = await MK.kos('viral_video', [v(1, '2026-11-19T10:00:00Z', 'paylasilamaz', 10, [k('GY-3')])], { gunluk: yol })
