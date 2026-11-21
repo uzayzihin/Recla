@@ -49,3 +49,13 @@ test('«Onaylıyorum» ve «Sesli yorum bırak» her habere görünür (gizli de
   for (const b of [...onay, ...ses]) assert.doesNotMatch(b.match(/^<button[^>]*>/)[0], /\shidden\b/); // düğmenin kendisi gizli değil (içteki simge kabı aria-hidden)
   assert.ok(onay.every(b => /Onaylıyorum<\/button>$/.test(b)) && ses.every(b => /Sesli yorum bırak<\/button>$/.test(b)));
 });
+
+test('karşıtlık: açık temada ikincil yazı rengi gri zeminde 4.5:1 altına düşmez (#791, 21 Kas ölçümü)', () => {
+  // rgba(60,60,67,.6) #F2F2F7 üstünde 3.3:1 ölçüldü; #6C6C70 4.6:1. Koyu temadaki rgba(235,235,245,.6) yeterli.
+  for (const f of SAYFA) assert.doesNotMatch(oku(f), /--soluk:rgba\(60,60,67,\.6\)/, f);
+});
+
+test('çubuk: taslak logosunda harf de kutu gibi sınırlı (en büyük yazıda «E» kutudan taşmaz)', () => {
+  const s = oku(SAYFA[1]);
+  assert.match(s, /\.logo i\{width:min\([^}]*font-size:min\(/);
+});

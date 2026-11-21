@@ -12,7 +12,7 @@ on:
 
 concurrency:
   group: tarama-denetimi
-  cancel-in-progress: true
+  cancel-in-progress: false  # sıraya girer; iptal edilen koşunun değişiklikleri IndexNow'a gitmeden kaybolmaz
 
 jobs:
   tara:
@@ -20,11 +20,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Ağsız sınama
-        run: python3 tools/tarama/sina_tarama_denetci.py
+        run: |
+          python3 tools/tarama/sina_tarama_denetci.py
+          python3 tools/tarama/sina_indexnow.py
       - name: Vercel yayınını bekle
         if: github.event_name == 'push'
         run: sleep 180
@@ -36,6 +40,10 @@ jobs:
           cat tarama.md
           cat tarama.md >> "$GITHUB_STEP_SUMMARY"
           exit $rc
+      - name: IndexNow (değişen sayfalar · #795 madde 3)
+        if: github.event_name == 'push'
+        run: python3 tools/tarama/indexnow.py --once "${{ github.event.before }}" --sonra "${{ github.sha }}" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - uses: actions/upload-artifact@v4
         if: always()
         with:
