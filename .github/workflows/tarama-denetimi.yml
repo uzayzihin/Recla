@@ -10,6 +10,10 @@ on:
     - cron: '0 7 * * 1'   # pazartesi 10:00 TR
   workflow_dispatch: {}
 
+concurrency:
+  group: tarama-denetimi
+  cancel-in-progress: true
+
 jobs:
   tara:
     runs-on: ubuntu-latest
@@ -25,9 +29,13 @@ jobs:
         if: github.event_name == 'push'
         run: sleep 180
       - name: Canlı tarama
+        shell: bash
         run: |
-          python3 tools/tarama/tarama_denetci.py --taban https://recla.app --json tarama.json | tee tarama.md
+          rc=0
+          python3 tools/tarama/tarama_denetci.py --taban https://recla.app --json tarama.json > tarama.md 2>&1 || rc=$?
+          cat tarama.md
           cat tarama.md >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
       - uses: actions/upload-artifact@v4
         if: always()
         with:
