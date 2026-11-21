@@ -44,7 +44,7 @@ h2{font-size:33px;line-height:1.15;margin:0 0 8px}
 .bolge{display:flex;flex-wrap:wrap;gap:10px}
 .bolge span{border:2px solid var(--cizgi);border-radius:999px;padding:8px 16px;font-weight:700}
 .kurucu{border:2px solid var(--cizgi);border-radius:24px;padding:28px;display:flex;gap:22px;align-items:center}
-.kurucu .foto{flex:0 0 100px;height:100px;border-radius:50%;background:var(--krem);border:3px solid var(--kil);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--soluk);text-align:center}
+.kurucu .foto{flex:0 0 100px;width:100px;height:100px;border-radius:50%;border:3px solid var(--kil);object-fit:cover;display:block}
 .kurucu b{font-size:24px;display:block}.kurucu span{color:var(--kil);font-weight:700}
 footer{background:var(--koyu);color:#cfc6bd;font-size:15px;padding:36px 0 44px}
 footer b{color:#fff}
@@ -62,7 +62,7 @@ footer b{color:#fff}
 </head>
 <body>
 <div class="taslak">TASLAK 2 · elifyatirim.com için · <a href="/vaka/elifyatirim">vakaya dön</a></div>
-<header><div class="kap"><a class="logo" href="#">ELİF <span>YATIRIM</span></a><a class="ara" href="#iletisim">Görüşelim</a></div></header>
+<header><div class="kap"><a class="logo" href="#">ELİF <span>YATIRIM</span></a><a class="ara" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20ile%20g%C3%B6r%C3%BC%C5%9Fmek%20istiyorum.">Görüşelim</a></div></header>
 
 <div class="kahraman"><div class="kap">
 <h1>Arsanız <em>boş durmasın.</em></h1>
@@ -89,7 +89,7 @@ footer b{color:#fff}
 <section id="ortak" style="background:var(--krem)"><div class="kap ortak">
 <svg viewBox="0 0 440 300" fill="none"><rect x="40" y="150" width="360" height="120" rx="10" fill="#fff" stroke="#b4532a" stroke-width="3"/>
 <path d="M112 150v120M184 150v120M256 150v120M328 150v120" stroke="#e5ddd3" stroke-width="3"/>
-<text x="220" y="290" text-anchor="middle" font-size="16" fill="#5c5650" font-family="sans-serif" font-weight="700">TEK ARSA · HER ORTAK TAPUDA KENDİ PAYIYLA</text>
+<text x="220" y="290" text-anchor="middle" font-size="16" fill="#5c5650" font-family="sans-serif" font-weight="700">TEK ARSA · 5-10 ORTAK</text>
 <g fill="#b4532a"><circle cx="76" cy="70" r="20"/><circle cx="148" cy="70" r="20"/><circle cx="220" cy="70" r="20"/><circle cx="292" cy="70" r="20"/><circle cx="364" cy="70" r="20"/></g>
 <g stroke="#b4532a" stroke-width="3"><path d="M76 96v46M148 96v46M220 96v46M292 96v46M364 96v46"/></g></svg>
 <div>
@@ -97,7 +97,6 @@ footer b{color:#fff}
 <p class="alt">Tek başına arsa almak zor. 5-10 kişi birleşince kolay.</p>
 <ul>
 <li>Birkaç kişi tek arsayı birlikte alır.</li>
-<li>Her ortak tapuya kendi payıyla yazılır.</li>
 <li>Arsa kat karşılığı müteahhide verilir.</li>
 <li>Çıkan daireler paya göre bölüşülür.</li>
 </ul>
@@ -118,16 +117,17 @@ footer b{color:#fff}
 </div></section>
 
 <section style="padding-top:0"><div class="kap">
-<div class="kurucu"><div class="foto">fotoğraf<br>gelecek</div>
+<div class="kurucu"><img class="foto" src="/vaka/elifyatirim/img/bekir-aydin-portre.jpg" alt="Bekir Aydın">
 <div><b>Bekir Aydın</b><span>Kurucu · ASKON Genel Başkan Vekili</span><p style="margin:8px 0 0;color:var(--soluk)">2015'ten beri İstanbul'da konut işinde. Arsa sahibiyle yatırımcıyı aynı masaya getirir.</p></div></div>
 </div></section>
 
+<section style="padding-top:0"><div class="kap" style="text-align:center"><a href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20ile%20g%C3%B6r%C3%BC%C5%9Fmek%20istiyorum." style="display:inline-block;background:#25d366;color:#08341c;font-weight:800;font-size:21px;text-decoration:none;border-radius:16px;padding:18px 28px">WhatsApp'tan yazın · 0532 201 19 10</a></div></section>
 <footer id="iletisim"><div class="kap">
 <b>Elif Yatırım Gayrimenkul İnşaat Taahhüt ve Ticaret A.Ş.</b><br>
 Merkez Mah. Tuna Sk. No: 7-9 İç Kapı No: 1 · Gaziosmanpaşa / İstanbul<br>
 Vergi Dairesi: Gaziosmanpaşa<br>
 Taşınmaz Ticareti Yetki Belgesi No: (eklenecek)<br>
-Telefon · WhatsApp: (eklenecek)
+Telefon · WhatsApp: <a href="tel:+905322011910">0532 201 19 10</a>
 </div></footer>
 </body>
 </html>
