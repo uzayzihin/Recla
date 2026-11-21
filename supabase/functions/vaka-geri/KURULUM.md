@@ -3,7 +3,7 @@
 Anahtar sohbete, kayda ve depoya yazılmaz; yalnız müşteriye giden bağlantının `#k=` kısmında ve `~/.recla-kasa/vaka-<vaka>-anahtar.txt` (recla.app, 600) dosyasında durur. Veritabanında yalnız SHA-256 özeti (`vaka_anahtar`).
 
 Yol (bu Mac, recla.app kullanıcısı; Supabase CLI gerekmez): Management API + kasadaki `supabase-access-token.rtf` (kapsam: database/query + functions; secrets yazma YOK → özet sır yerine tabloda).
-1. **Göç:** `0118_vaka_geri_bildirim.sql` gövdesi → `POST https://api.supabase.com/v1/projects/<ref>/database/query` (idempotent).
+1. **Göç:** `0118_vaka_geri_bildirim.sql` gövdesi → `POST api.supabase.com/v1/projects/<ref>/database/query` (idempotent).
 2. **Dağıtım:** `POST …/v1/projects/<ref>/functions/deploy?slug=vaka-geri` multipart: metadata `{"entrypoint_path":"index.ts","import_map_path":"deno.json","name":"vaka-geri","verify_jwt":false}` + index.ts, kapi.ts, deno.json.
 3. **Anahtar:** `python3 -c 'import secrets;print(secrets.token_urlsafe(32),end="")' > ~/.recla-kasa/vaka-<vaka>-anahtar.txt` (ekrana basma) → `insert into vaka_anahtar (vaka, ozet) values ('<vaka>', '<sha256>') on conflict (vaka) do update set ozet=excluded.ozet`.
 4. **Bağlantı:** `https://recla.app/vaka/<vaka>#k=<anahtar>` yalnız müşteriye ve The Reader'a.

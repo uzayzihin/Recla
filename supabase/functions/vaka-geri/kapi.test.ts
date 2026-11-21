@@ -28,6 +28,6 @@ Deno.test("adım metni: kırpılır, denetim karakteri atılır, boş → null",
 
 Deno.test("köken: yalnız izinli liste", () => {
   ok(kokenIzinli("https://recla.app", ["https://recla.app"]), "recla.app reddedildi");
-  ok(!kokenIzinli("https://evil.example", ["https://recla.app"]), "yabancı köken geçti");
+  ok(!kokenIzinli("http://evil.example", ["https://recla.app"]), "yabancı köken geçti");
   ok(!kokenIzinli(null, ["https://recla.app"]), "kökensiz geçti");
 });

@@ -105,6 +105,26 @@ h2{font-size:28px;line-height:1.2;margin:44px 0 16px}
 .bk-l{list-style:none;margin:0;padding:0}
 .bk-l li{background:var(--kart);border:2px solid var(--cizgi);border-radius:14px;padding:12px 14px;margin:8px 0;font-size:18px;line-height:1.35}
 .bk-l b{display:block;font-size:15px;color:var(--ana)}
+.kay{background:var(--kart);border:2px solid var(--cizgi);border-radius:18px;margin:14px 0;overflow:hidden}
+.kay-u{padding:12px 14px 8px;font-size:18px;line-height:1.35}.kay-u b{display:block;font-size:15px;color:var(--ana)}
+.kay-s{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding:0 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.kay-s::-webkit-scrollbar{display:none}
+.kay-s img{flex:0 0 88%;width:88%;height:260px;object-fit:cover;border-radius:12px;scroll-snap-align:center;background:var(--yumusak)}
+.kay-a{padding:8px 14px 12px;font-size:15px;color:var(--soluk)}.kay-n{font-weight:800;color:var(--yazi)}
+.hk-s{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:4px 16px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.hk-s::-webkit-scrollbar{display:none}
+.hk{flex:0 0 90%;scroll-snap-align:center;background:var(--kart);border:2px solid var(--cizgi);border-radius:20px;padding:18px}
+.hk:first-child{border-color:var(--ana)}
+.hk .t{font-size:16px;font-weight:700;color:var(--soluk);margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hk-yeni,.hk-eski{font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;color:#fff}
+.hk-yeni{background:var(--ana)}.hk-eski{background:#8a857c}
+.hk .s{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
+.hk .s i{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:18px;color:#fff}
+.hk .s b{display:block;font-size:17px;color:var(--soluk)}.hk .s span{font-size:19px}
+.hk-sira{list-style:none;margin:6px 0 0;padding:0}
+.hk-sira li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:18px;line-height:1.35}
+.hk-sira li b{flex:0 0 28px;height:28px;border-radius:50%;background:var(--bekle-acik);color:var(--bekle);border:2px solid var(--bekle);display:flex;align-items:center;justify-content:center;font-size:15px}
+.hk-a{font-size:15px;color:var(--soluk);margin:4px 0 0}.hk-a span{font-weight:800;color:var(--yazi)}
 footer{margin:40px 0 48px;font-size:15px;color:var(--soluk);text-align:center}
 @media (max-width:380px){h1{font-size:33px}.dort{gap:10px}.is{font-size:18px}}
 </style>
@@ -116,74 +136,63 @@ footer{margin:40px 0 48px;font-size:15px;color:var(--soluk);text-align:center}
 <h1>Elif Yatırım</h1>
 <p class="durum"><i></i>İş başladı · 21 Kasım 2026</p>
 
-<h2>Kendi sesinizden</h2>
-<div class="kart soz">
-<b class="ses-bas">Elif Yatırım'ın amacı</b>
-<audio controls preload="none" src="/vaka/elifyatirim/ses/bekir-aydin-amac.m4a"></audio>
-<small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Bekir Aydın · ses kaydı · 11 saniye</small>
-<p class="yazi">Kayıttan yazıya (makine): amacı benim çevremdeki insanlara arsa veya dairelerine bu satış portalından alım satımlarını yapmak, tamam mı?</p>
+<h2>Haberler</h2>
+<p class="not30">En yenisi önde. Eskilere parmağınızla sola kaydırın. Her haberi ayrı onaylayabilir, ayrı sesli yorum bırakabilirsiniz.</p>
+<div class="hk-s" id="haberler" data-uc="https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/vaka-geri" data-vaka="elifyatirim">
+<article class="hk" data-kart="k20261121-1656" data-adim="1. Emlakçılara Elif adına yazmak · alan adı ve «gönder» onayı bekleniyor · 2. elifyatirim.com: e-posta, güvenli bağlantı, site · Pazartesi 23 Kasım · 3. Yapay zekâ ölçümünün 2. turu · 22 Kasım 11:05">
+<div class="t">21 Kasım 2026 · 16:56 <span class="hk-yeni">EN YENİ</span></div>
+<div class="s"><i style="background:var(--ana)">✓</i><div><b>Ne yaptık</b><span>Emlakçılar bulundu: 104 ofis. Lider firmalar tarandı: 5 firma. 399 arama önerisi toplandı.</span></div></div>
+<div class="s"><i style="background:#2b5ea8">!</i><div><b>Ne öğrendik</b><span>Arama önerilerinde almak isteyenler, arsa sahiplerinin 2 katı (yalnız arsada 1,6 katı). Reklam veren firmalar Instagram ve Facebook videosuyla WhatsApp&#x27;a çekip satıyor.</span></div></div>
+<div class="s"><i style="background:var(--bekle)">→</i><div><b>Sırada · 3 adım</b><ol class="hk-sira"><li><b>1</b><span>Emlakçılara Elif adına yazmak · alan adı ve «gönder» onayı bekleniyor</span></li><li><b>2</b><span>elifyatirim.com: e-posta, güvenli bağlantı, site · Pazartesi 23 Kasım</span></li><li><b>3</b><span>Yapay zekâ ölçümünün 2. turu · 22 Kasım 11:05</span></li></ol></div></div>
+<div class="geri">
+<button class="gd gd-onay g-onay" type="button">✓ Onaylıyorum</button>
+<button class="gd gd-ses g-ses" type="button">🎙 Sesli yorum bırak</button>
+<div class="onizle g-onizle" hidden><b>Kaydınız</b> <span class="g-sure"></span><audio class="g-dinle" controls></audio>
+<button class="gd gd-onay g-gonder" type="button">Gönder</button>
+<button class="gd gd-ikincil g-tekrar" type="button">Yeniden kaydet</button></div>
+<p class="gdurum g-durum" role="status" aria-live="polite"></p>
+<div class="yorumlar g-liste"></div>
 </div>
-<div class="kart soz">
-<b class="ses-bas">Ortak yatırım</b>
-<audio controls preload="none" src="/vaka/elifyatirim/ses/bekir-aydin-ortak.m4a"></audio>
-<small><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Bekir Aydın · ses kaydı · 19 saniye</small>
-<p class="yazi">Kayıttan yazıya (makine): artı herhangi bir araziye ortak beş on kişiyle almak, kat karşılığı bir müteahhide vermek. Ufak yatırımları ortak birleştirerek yatırıma dönüştürmek.</p>
+</article>
+<article class="hk" data-kart="k20261121-1609" data-adim="1. Emlakçı bulan robot · 2. Lider firma taraması · 3. Arama ölçümü">
+<div class="t">21 Kasım 2026 · 16:09 <span class="hk-eski">GEÇMİŞ</span></div>
+<div class="s"><i style="background:var(--ana)">✓</i><div><b>Ne yaptık</b><span>Karar sistemi 5 karar verdi. Taslak 1 seçildi.</span></div></div>
+<div class="s"><i style="background:#2b5ea8">!</i><div><b>Ne öğrendik</b><span>Önce emlakçılardan ilan toplanır. Site gerçek ilanla açılır. Reklam en sona kalır.</span></div></div>
+<div class="s"><i style="background:var(--bekle)">→</i><div><b>Sırada · 3 adım</b><ol class="hk-sira"><li><b>1</b><span>Emlakçı bulan robot</span></li><li><b>2</b><span>Lider firma taraması</span></li><li><b>3</b><span>Arama ölçümü</span></li></ol></div></div>
+<div class="geri">
+<button class="gd gd-onay g-onay" type="button">✓ Onaylıyorum</button>
+<button class="gd gd-ses g-ses" type="button">🎙 Sesli yorum bırak</button>
+<div class="onizle g-onizle" hidden><b>Kaydınız</b> <span class="g-sure"></span><audio class="g-dinle" controls></audio>
+<button class="gd gd-onay g-gonder" type="button">Gönder</button>
+<button class="gd gd-ikincil g-tekrar" type="button">Yeniden kaydet</button></div>
+<p class="gdurum g-durum" role="status" aria-live="polite"></p>
+<div class="yorumlar g-liste"></div>
 </div>
-
-<h2>Bekir Aydın</h2>
-<div class="kart kunye bk">
-<img src="/vaka/elifyatirim/img/bekir-aydin-askon.jpg" alt="Bekir Aydın, ASKON 13. Dönem 2. Yönetim Kurulu Çalıştayı kürsüsünde" class="bk-f">
-<b class="bk-ad">Bekir Aydın</b>
-<span class="bk-un">ASKON Genel Başkan Vekili</span>
-<span class="bk-kay">Kaynak: askon.org.tr yönetim kurulu sayfası</span>
+</article>
+<article class="hk" data-kart="k20261121-1546" data-adim="1. Sayfaların yayın onayı · 2. Lider firma taraması · 3. Seçilen taslak elifyatirim.com olacak">
+<div class="t">21 Kasım 2026 · 15:46 <span class="hk-eski">GEÇMİŞ</span></div>
+<div class="s"><i style="background:var(--ana)">✓</i><div><b>Ne yaptık</b><span>Vergi levhası ve 4 ses kaydınız işlendi. İki site taslağı hazırlandı.</span></div></div>
+<div class="s"><i style="background:#2b5ea8">!</i><div><b>Ne öğrendik</b><span>Amacınız: arsa ve daire alım satımı için pazar yeri, kat karşılığı, 5-10 kişiyle ortak yatırım.</span></div></div>
+<div class="s"><i style="background:var(--bekle)">→</i><div><b>Sırada · 3 adım</b><ol class="hk-sira"><li><b>1</b><span>Sayfaların yayın onayı</span></li><li><b>2</b><span>Lider firma taraması</span></li><li><b>3</b><span>Seçilen taslak elifyatirim.com olacak</span></li></ol></div></div>
+<div class="geri">
+<button class="gd gd-onay g-onay" type="button">✓ Onaylıyorum</button>
+<button class="gd gd-ses g-ses" type="button">🎙 Sesli yorum bırak</button>
+<div class="onizle g-onizle" hidden><b>Kaydınız</b> <span class="g-sure"></span><audio class="g-dinle" controls></audio>
+<button class="gd gd-onay g-gonder" type="button">Gönder</button>
+<button class="gd gd-ikincil g-tekrar" type="button">Yeniden kaydet</button></div>
+<p class="gdurum g-durum" role="status" aria-live="polite"></p>
+<div class="yorumlar g-liste"></div>
 </div>
-<p class="not30">ASKON (Anadolu Aslanları İş Adamları Derneği), askon.org.tr'deki kendi bilgisine göre:</p>
-<div class="taban ag">
-<div><div class="s">15 bin</div><div class="y">üye iş insanı</div></div>
-<div><div class="s">67</div><div class="y">Anadolu şehrinde şube</div></div>
-<div><div class="s">40</div><div class="y">ülkede temsilcilik</div></div>
-<div><div class="s">2016</div><div class="y">kamu yararına<br>dernek</div></div>
+</article>
 </div>
-<p class="not30">Elif Yatırım'ın alıcısı bu ağın içinde: İstanbul'dan yer almak isteyen Anadolu'daki üyeler.</p>
-<div class="kart"><img src="/vaka/elifyatirim/img/bekir-aydin-askon-yatirim-heyeti.jpg" alt="Bekir Aydın, ASKON Genel Merkezi'nde Özbekistan Fergana Valisi başkanlığındaki yatırım heyetini ağırlarken" class="bk-g">
-<small class="bk-kay">13 Kasım 2026 · ASKON Genel Merkezi · Özbekistan Fergana Valisi başkanlığındaki yatırım heyeti</small></div>
-<h3 class="bk-h3">Son üç ayda (kendi Instagram hesabından)</h3>
-<ul class="bk-l">
-<li><b>18 Kas</b>Çeyiz Vakfı Başkanı ve heyetini ağırladı</li>
-<li><b>13 Kas</b>ASKON Genel Merkezi'nde Özbekistan Fergana Valisi'nin yatırım heyeti: ortak yatırım fırsatları</li>
-<li><b>8 Kas</b>ASKON 13. Dönem 2. Yönetim Kurulu Çalıştayı'nda konuştu</li>
-<li><b>27 Eki</b>İstanbul Ticaret Odası seçimlerinde ASKON üyelerine destek</li>
-<li><b>4 Eki</b>60 ülkenin katıldığı uluslararası konferansta ASKON'u temsil etti</li>
-<li><b>25 Eyl</b>Milli İrade Platformu buluşmasında ASKON'u temsil etti</li>
-<li><b>23 Eyl</b>Samsun İkiztepe Sağlık Zirvesi için üniversite hastanesiyle görüştü</li>
-</ul>
-
-<h2>Son haber</h2>
-<div class="gun">
-<div class="t">21 Kasım 2026</div>
-<div class="s"><i style="background:var(--ana)">✓</i><div><b>Ne yaptık</b><span>İki taslaktan Taslak 1 seçildi. Arsa sahibi bölümü de içine kondu.</span></div></div>
-<div class="s"><i style="background:#2b5ea8">!</i><div><b>Ne öğrendik</b><span>Arsa alan, arsa sahibinden 2 kat fazla arıyor. Bölgede reklam veren firmalar Instagram videosuyla WhatsApp'a çekip satıyor.</span></div></div>
-<div class="s"><i style="background:var(--bekle)">→</i><div><b>Sırada</b><span>Önce bölge emlakçılarını bulup ilan toplayacağız. Gerçek ilanlar gelince elifyatirim.com açılacak.</span></div></div>
-<div class="geri" id="geri" data-uc="https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/vaka-geri" data-vaka="elifyatirim">
-<button class="gd gd-onay" id="gOnay" type="button">✓ Onaylıyorum</button>
-<button class="gd gd-ses" id="gSes" type="button">🎙 Sesli yorum bırak</button>
-<div class="onizle" id="gOnizle" hidden>
-<b>Kaydınız</b> <span id="gSure"></span>
-<audio id="gDinle" controls></audio>
-<button class="gd gd-onay" id="gGonder" type="button">Gönder</button>
-<button class="gd gd-ikincil" id="gTekrar" type="button">Yeniden kaydet</button>
-</div>
-<p class="gdurum" id="gDurum" role="status" aria-live="polite"></p>
-<div class="yorumlar" id="gListe"></div>
-</div>
-</div>
+<div class="hk-a"><span id="hkN">1 / 3</span> · sola kaydırın: geçmiş haberler</div>
 
 <h2>Bugün neredeyiz?</h2>
 <div class="taban">
 <div><div class="s">Boş</div><div class="y">elifyatirim.com<br>sayfası</div></div>
-<div><div class="s">0</div><div class="y">Google'da<br>Elif Yatırım</div></div>
+<div><div class="s">0</div><div class="y">Google'da Elif Yatırım<br>(kaba ölçüm)</div></div>
 <div><div class="s">Yok</div><div class="y">şirket<br>e-postası</div></div>
-<div><div class="s">0</div><div class="y">alıcı<br>listesi</div></div>
+<div><div class="s">0</div><div class="y">müşteri<br>listesi</div></div>
 </div>
 <p class="not30">21 Kasım'da ölçüldü. 30 gün sonra aynı şeyleri yeniden ölçüp yan yana koyacağız.</p>
 
@@ -191,15 +200,15 @@ footer{margin:40px 0 48px;font-size:15px;color:var(--soluk);text-align:center}
 <div class="mk">
 <div><i style="background:#1b5e3b"></i><span><b>Karar sistemi</b>5 karar verdi · 21 Kasım 16:07</span></div>
 <div><i style="background:#1b5e3b"></i><span><b>Onay ve sesli yorum</b>Kuruldu, canlıda sınandı</span></div>
-<div><i style="background:#1b5e3b"></i><span><b>Emlakçı bulan robot</b>104 emlak ofisi tarandı · 2 aday (şirket unvanı kendi sitesinde) · 21 Kasım 16:26</span></div>
-<div><i style="background:#1b5e3b"></i><span><b>Arama ölçüm makinesi</b>399 Google araması ölçüldü · 21 Kasım 16:34</span></div>
+<div><i style="background:#1b5e3b"></i><span><b>Emlakçı bulan robot</b>104 emlak ofisi listede · 2'si kanıtlandı, 102'si kanıtlanacak · 21 Kasım 16:57</span></div>
+<div><i style="background:#1b5e3b"></i><span><b>Arama ölçüm makinesi</b>399 arama önerisi toplandı (Google, DuckDuckGo) · 21 Kasım 16:34</span></div>
 <div><i style="background:#9a6400"></i><span><b>Yapay zekâ ölçümü</b>2 soruda Elif Yatırım 0/2 · kalan 11 soru 22 Kasım 11:05</span></div>
 <div><i style="background:#1b5e3b"></i><span><b>Lider firma taraması</b>5 lider firma bulundu · 21 Kasım 16:25</span></div>
-<div><i style="background:#9a6400"></i><span><b>Metin makinesi</b>Sırada, emlakçılar bulununca</span></div>
+<div><i style="background:#9a6400"></i><span><b>Metin makinesi</b>Sırada · alan adı ve «gönder» onayı bekleniyor</span></div>
 </div>
 <p class="not30">Yeşil: çalıştı, sonucu var. Sarı: sürüyor ya da sırada.</p>
 
-<!--GUNLUK--><h2>Yapılan her iş <span class="lg-say">36</span></h2><p class="not30">Her satır saatiyle yazıldı. «Kanıt»a basınca o işin kaydı açılır.</p><ul class="lg"><li><div class="lg-s"><b>16:34</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · arama makinesi</span><span class="lg-m">kiracı alanı kuruldu; ilk yeni kiracı elifyatirim</span><a href="/vaka/elifyatirim/kanit/kayit/632.html#c7063391228">Kanıt</a></div></li><li><div class="lg-s"><b>16:34</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · arama makinesi</span><span class="lg-m">Elif ilk hacim/anılma ölçümü + avatar + lider taraması</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063390911">Kanıt</a></div></li><li><div class="lg-s"><b>16:34</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">birleştir #298 alındı · 9 çelişki düzelince birleşecek</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063388222">Kanıt</a></div></li><li><div class="lg-s"><b>16:29</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">KART: Elif günlüğü her turda</span><a href="/vaka/elifyatirim/kanit/kayit/595.html#c7063312465">Kanıt</a></div></li><li><div class="lg-s"><b>16:29</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">her eylem denetlenebilir: vaka sayfasında saatli, kanıtlı günlük</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063312191">Kanıt</a></div></li><li><div class="lg-s"><b>16:27</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">Elif Yatırım zincire bağlandı (kaynak hazır, kapalı)</span><a href="/vaka/elifyatirim/kanit/kayit/595.html#c7063296204">Kanıt</a></div></li></ul><details class="lg-hepsi"><summary>Hepsini gör (36)</summary><ul class="lg"><li><div class="lg-s"><b>16:27</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">Elif vaka sayfası: The Reader&#x27;ın iki yayın kararı + bağımsız denetim bulguları (Elif oturumuna)</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063290214">Kanıt</a></div></li><li><div class="lg-s"><b>16:26</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · aday bulucu</span><span class="lg-m">m1 emlakçı · kiracı elifyatirim · 2 tacir kanıtlı aday</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063279787">Kanıt</a></div></li><li><div class="lg-s"><b>16:25</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · arama makinesi</span><span class="lg-m">lider taraması bitti (Elif)</span><a href="/vaka/elifyatirim/kanit/kayit/787.html#c7063258034">Kanıt</a></div></li><li><div class="lg-s"><b>16:21</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">yayın kartı güncellendi</span><a href="/vaka/elifyatirim/kanit/kayit/595.html#c7063213776">Kanıt</a></div></li><li><div class="lg-s"><b>16:21</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">DÜZELTME: yetki vardı · Supabase canlı · PR açıldı</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063213476">Kanıt</a></div></li><li><div class="lg-s"><b>16:16</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">Elif kartları kayda geçti (yayın + düğmeler)</span><a href="/vaka/elifyatirim/kanit/kayit/595.html#c7063156955">Kanıt</a></div></li><li><div class="lg-s"><b>16:16</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">Kart: lider taraması → keyword hattı</span><a href="/vaka/elifyatirim/kanit/kayit/787.html#c7063156770">Kanıt</a></div></li><li><div class="lg-s"><b>16:16</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">zincir denetimi: 5 kayıp kapatıldı</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063150434">Kanıt</a></div></li><li><div class="lg-s"><b>16:16</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#55524c">Recla · iş kaydı</span><span class="lg-m">kayıt açıldı: [Motor] Lider oyuncu taraması (SM Top Player) · kiracı elifyatirim · İstanbul arsa (Çatalca, Silivri, Bağcılar)</span><a href="/vaka/elifyatirim/kanit/kayit/787.html#govde">Kanıt</a></div></li><li><div class="lg-s"><b>16:15</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">KART: kiracı elifyatirim (zincir izi)</span><a href="/vaka/elifyatirim/kanit/kayit/632.html#c7063139396">Kanıt</a></div></li><li><div class="lg-s"><b>16:14</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">Onaylıyorum + sesli yorum düğmeleri (kod hazır, canlı değil)</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063126264">Kanıt</a></div></li><li><div class="lg-s"><b>16:09</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">#786 kararları 3 ve 4 uygulandı</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063070681">Kanıt</a></div></li><li><div class="lg-s"><b>16:08</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">Kart: m1 kiracı elifyatirim (emlakçı)</span><a href="/vaka/elifyatirim/kanit/kayit/757.html#c7063058276">Kanıt</a></div></li><li><div class="lg-s"><b>16:08</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">Elif kritik: #786 kararı dağıtıldı</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063058094">Kanıt</a></div></li><li><div class="lg-s"><b>16:08</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#6b3fa0">Recla · karar sistemi</span><span class="lg-m">kütük çapası: K786-1..5 (kiracı elifyatirim)</span><a href="/vaka/elifyatirim/kanit/kayit/770.html#c7063053062">Kanıt</a></div></li><li><div class="lg-s"><b>16:08</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">killer case ağırlığı: gün 0 + 30 günlük plan</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063049792">Kanıt</a></div></li><li><div class="lg-s"><b>16:07</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#6b3fa0">Recla · karar sistemi</span><span class="lg-m">Elif Yatırım beş kararı · kiracı elifyatirim</span><a href="/vaka/elifyatirim/kanit/kayit/786.html#c7063046835">Kanıt</a></div></li><li><div class="lg-s"><b>16:05</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">WhatsApp kapandı; güncelleme özeti vaka sayfasında</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063025926">Kanıt</a></div></li><li><div class="lg-s"><b>16:02</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">zincire ve loop&#x27;a alındı</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062980919">Kanıt</a></div></li><li><div class="lg-s"><b>16:01</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">ZİNCİR + loop isteği yöneticiye</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062978690">Kanıt</a></div></li><li><div class="lg-s"><b>15:59</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">yeni iş: güncellemede otomatik WhatsApp özeti</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062954657">Kanıt</a></div></li><li><div class="lg-s"><b>15:58</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">yönetici kartları 1-2 bitti</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062942782">Kanıt</a></div></li><li><div class="lg-s"><b>15:58</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#55524c">Recla · iş kaydı</span><span class="lg-m">kayıt açıldı: [Karar · Kaynak İzi] Elif Yatırım (M4): hangi makine, hangi sırayla · kiracı elifyatirim</span><a href="/vaka/elifyatirim/kanit/kayit/786.html#govde">Kanıt</a></div></li><li><div class="lg-s"><b>15:57</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">M4 Elif Yatırım</span><a href="/vaka/elifyatirim/kanit/kayit/748.html#c7062926620">Kanıt</a></div></li><li><div class="lg-s"><b>15:57</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">lead: Elif Yatırım kartları</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062926417">Kanıt</a></div></li><li><div class="lg-s"><b>15:56</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">liderlik yöneticiye devredildi</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062922873">Kanıt</a></div></li><li><div class="lg-s"><b>15:55</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">3 cevap işlendi</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062912225">Kanıt</a></div></li><li><div class="lg-s"><b>15:46</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">girdi işlendi, 3 sayfa hazır (yerel, yayın YOK)</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062794015">Kanıt</a></div></li><li><div class="lg-s"><b>15:37</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">yeni vaka açıldı: #785</span><a href="/vaka/elifyatirim/kanit/kayit/595.html#c7062694429">Kanıt</a></div></li><li><div class="lg-s"><b>15:37</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#55524c">Recla · iş kaydı</span><span class="lg-m">kayıt açıldı: [Vaka · Müşteri] Elif Yatırım · sözleşme imzalandı · recla.app/vaka/elifyatirim + taslak1/2 → elifyatirim.com</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#govde">Kanıt</a></div></li></ul></details><!--/GUNLUK-->
+<!--GUNLUK--><h2>Yapılan her iş <span class="lg-say">47</span></h2><p class="not30">Her satır saatiyle yazıldı. «Kanıt»a basınca o işin kaydı açılır.</p><ul class="lg"><li><div class="lg-s"><b>17:05</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">vaka sayfası amacına döndü</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063809361">Kanıt</a></div></li><li><div class="lg-s"><b>16:58</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">birleştirme sözü bu oturuma</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063727519">Kanıt</a></div></li><li><div class="lg-s"><b>16:57</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · aday bulucu</span><span class="lg-m">Elif 104 ofis listede · kanıtlandı 2 / kanıtlanacak 102</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063704571">Kanıt</a></div></li><li><div class="lg-s"><b>16:57</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · aday bulucu</span><span class="lg-m">kanıt etiket, engel değil · ortak kod kanit_isaret.py · Recla 98 / Elif 104</span><a href="/vaka/elifyatirim/kanit/kayit/757.html#c7063704320">Kanıt</a></div></li><li><div class="lg-s"><b>16:56</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">kaynak kaydı: Bekir Aydın dijital izi + ses kesitleri + bağımsız denetim 32 düzeltme</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063697859">Kanıt</a></div></li><li><div class="lg-s"><b>16:54</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">alan adı işleri ayrı kayıtta: #789</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063668135">Kanıt</a></div></li></ul><details class="lg-hepsi"><summary>Hepsini gör (47)</summary><ul class="lg"><li><div class="lg-s"><b>16:45</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">Kural her müşteri için, her zaman</span><a href="/vaka/elifyatirim/kanit/kayit/757.html#c7063554943">Kanıt</a></div></li><li><div class="lg-s"><b>16:40</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · aday bulucu</span><span class="lg-m">TESK sicil gazetesi taraması · esnaf 0, liste 2</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063478458">Kanıt</a></div></li><li><div class="lg-s"><b>16:38</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · aday bulucu</span><span class="lg-m">esnaf kanıtı · resmi kaynak ölçümü · sayı 0, liste 2</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063445886">Kanıt</a></div></li><li><div class="lg-s"><b>16:36</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">Hukuk kararı: esnaf kanıtı sayılır (m.6/3)</span><a href="/vaka/elifyatirim/kanit/kayit/757.html#c7063415780">Kanıt</a></div></li><li><div class="lg-s"><b>16:35</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">#298 CI kırmızı: 3 sınama</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063407613">Kanıt</a></div></li><li><div class="lg-s"><b>16:34</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · arama makinesi</span><span class="lg-m">kiracı alanı kuruldu; ilk yeni kiracı elifyatirim</span><a href="/vaka/elifyatirim/kanit/kayit/632.html#c7063391228">Kanıt</a></div></li><li><div class="lg-s"><b>16:34</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · arama makinesi</span><span class="lg-m">Elif ilk hacim/anılma ölçümü + avatar + lider taraması</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063390911">Kanıt</a></div></li><li><div class="lg-s"><b>16:34</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">birleştir #298 alındı · 9 çelişki düzelince birleşecek</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063388222">Kanıt</a></div></li><li><div class="lg-s"><b>16:29</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">KART: Elif günlüğü her turda</span><a href="/vaka/elifyatirim/kanit/kayit/595.html#c7063312465">Kanıt</a></div></li><li><div class="lg-s"><b>16:29</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">her eylem denetlenebilir: vaka sayfasında saatli, kanıtlı günlük</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063312191">Kanıt</a></div></li><li><div class="lg-s"><b>16:27</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">Elif Yatırım zincire bağlandı (kaynak hazır, kapalı)</span><a href="/vaka/elifyatirim/kanit/kayit/595.html#c7063296204">Kanıt</a></div></li><li><div class="lg-s"><b>16:27</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">Elif vaka sayfası: The Reader&#x27;ın iki yayın kararı + bağımsız denetim bulguları (Elif oturumuna)</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063290214">Kanıt</a></div></li><li><div class="lg-s"><b>16:26</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · aday bulucu</span><span class="lg-m">m1 emlakçı · kiracı elifyatirim · 2 tacir kanıtlı aday</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063279787">Kanıt</a></div></li><li><div class="lg-s"><b>16:25</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#9a6400">Recla · arama makinesi</span><span class="lg-m">lider taraması bitti (Elif)</span><a href="/vaka/elifyatirim/kanit/kayit/787.html#c7063258034">Kanıt</a></div></li><li><div class="lg-s"><b>16:21</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">yayın kartı güncellendi</span><a href="/vaka/elifyatirim/kanit/kayit/595.html#c7063213776">Kanıt</a></div></li><li><div class="lg-s"><b>16:21</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">DÜZELTME: yetki vardı · Supabase canlı · PR açıldı</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063213476">Kanıt</a></div></li><li><div class="lg-s"><b>16:16</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">Elif kartları kayda geçti (yayın + düğmeler)</span><a href="/vaka/elifyatirim/kanit/kayit/595.html#c7063156955">Kanıt</a></div></li><li><div class="lg-s"><b>16:16</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">Kart: lider taraması → keyword hattı</span><a href="/vaka/elifyatirim/kanit/kayit/787.html#c7063156770">Kanıt</a></div></li><li><div class="lg-s"><b>16:16</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">zincir denetimi: 5 kayıp kapatıldı</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063150434">Kanıt</a></div></li><li><div class="lg-s"><b>16:16</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#55524c">Recla · iş kaydı</span><span class="lg-m">kayıt açıldı: [Motor] Lider oyuncu taraması (SM Top Player) · kiracı elifyatirim · İstanbul arsa (Çatalca, Silivri, Bağcılar)</span><a href="/vaka/elifyatirim/kanit/kayit/787.html#govde">Kanıt</a></div></li><li><div class="lg-s"><b>16:15</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">KART: kiracı elifyatirim (zincir izi)</span><a href="/vaka/elifyatirim/kanit/kayit/632.html#c7063139396">Kanıt</a></div></li><li><div class="lg-s"><b>16:14</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">Onaylıyorum + sesli yorum düğmeleri (kod hazır, canlı değil)</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063126264">Kanıt</a></div></li><li><div class="lg-s"><b>16:09</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">#786 kararları 3 ve 4 uygulandı</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063070681">Kanıt</a></div></li><li><div class="lg-s"><b>16:08</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">Kart: m1 kiracı elifyatirim (emlakçı)</span><a href="/vaka/elifyatirim/kanit/kayit/757.html#c7063058276">Kanıt</a></div></li><li><div class="lg-s"><b>16:08</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">Elif kritik: #786 kararı dağıtıldı</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063058094">Kanıt</a></div></li><li><div class="lg-s"><b>16:08</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#6b3fa0">Recla · karar sistemi</span><span class="lg-m">kütük çapası: K786-1..5 (kiracı elifyatirim)</span><a href="/vaka/elifyatirim/kanit/kayit/770.html#c7063053062">Kanıt</a></div></li><li><div class="lg-s"><b>16:08</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">killer case ağırlığı: gün 0 + 30 günlük plan</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063049792">Kanıt</a></div></li><li><div class="lg-s"><b>16:07</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#6b3fa0">Recla · karar sistemi</span><span class="lg-m">Elif Yatırım beş kararı · kiracı elifyatirim</span><a href="/vaka/elifyatirim/kanit/kayit/786.html#c7063046835">Kanıt</a></div></li><li><div class="lg-s"><b>16:05</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">WhatsApp kapandı; güncelleme özeti vaka sayfasında</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7063025926">Kanıt</a></div></li><li><div class="lg-s"><b>16:02</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">zincire ve loop&#x27;a alındı</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062980919">Kanıt</a></div></li><li><div class="lg-s"><b>16:01</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">ZİNCİR + loop isteği yöneticiye</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062978690">Kanıt</a></div></li><li><div class="lg-s"><b>15:59</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">yeni iş: güncellemede otomatik WhatsApp özeti</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062954657">Kanıt</a></div></li><li><div class="lg-s"><b>15:58</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">yönetici kartları 1-2 bitti</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062942782">Kanıt</a></div></li><li><div class="lg-s"><b>15:58</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#55524c">Recla · iş kaydı</span><span class="lg-m">kayıt açıldı: [Karar · Kaynak İzi] Elif Yatırım (M4): hangi makine, hangi sırayla · kiracı elifyatirim</span><a href="/vaka/elifyatirim/kanit/kayit/786.html#govde">Kanıt</a></div></li><li><div class="lg-s"><b>15:57</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">M4 Elif Yatırım</span><a href="/vaka/elifyatirim/kanit/kayit/748.html#c7062926620">Kanıt</a></div></li><li><div class="lg-s"><b>15:57</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#2b5ea8">Recla · yönetici</span><span class="lg-m">lead: Elif Yatırım kartları</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062926417">Kanıt</a></div></li><li><div class="lg-s"><b>15:56</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">liderlik yöneticiye devredildi</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062922873">Kanıt</a></div></li><li><div class="lg-s"><b>15:55</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">3 cevap işlendi</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062912225">Kanıt</a></div></li><li><div class="lg-s"><b>15:46</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">girdi işlendi, 3 sayfa hazır (yerel, yayın YOK)</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#c7062794015">Kanıt</a></div></li><li><div class="lg-s"><b>15:37</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#1b5e3b">Recla · vaka ekibi</span><span class="lg-m">yeni vaka açıldı: #785</span><a href="/vaka/elifyatirim/kanit/kayit/595.html#c7062694429">Kanıt</a></div></li><li><div class="lg-s"><b>15:37</b><small>21.11</small></div><div class="lg-i"><span class="lg-k" style="background:#55524c">Recla · iş kaydı</span><span class="lg-m">kayıt açıldı: [Vaka · Müşteri] Elif Yatırım · sözleşme imzalandı · recla.app/vaka/elifyatirim + taslak1/2 → elifyatirim.com</span><a href="/vaka/elifyatirim/kanit/kayit/785.html#govde">Kanıt</a></div></li></ul></details><!--/GUNLUK-->
 
 <h2>Elif Yatırım 4 iş yapacak</h2>
 <div class="dort">
@@ -215,7 +224,7 @@ footer{margin:40px 0 48px;font-size:15px;color:var(--soluk);text-align:center}
 </ul>
 <div class="ok">▼</div>
 <ul class="akis">
-<li><svg viewBox="0 0 56 56" fill="none" stroke="#141414" stroke-width="3"><circle cx="24" cy="24" r="14"/><path d="m34 34 14 14"/></svg>Elif Yatırım iyi fırsatı seçer</li>
+<li><svg viewBox="0 0 56 56" fill="none" stroke="#141414" stroke-width="3"><circle cx="24" cy="24" r="14"/><path d="m34 34 14 14"/></svg>Elif Yatırım ilanı yayınlar</li>
 </ul>
 <div class="ok">▼</div>
 <ul class="akis">
@@ -223,36 +232,37 @@ footer{margin:40px 0 48px;font-size:15px;color:var(--soluk);text-align:center}
 </ul>
 <div class="ok">▼</div>
 <ul class="akis">
-<li><svg viewBox="0 0 56 56" fill="none" stroke="#141414" stroke-width="3"><circle cx="20" cy="20" r="8"/><circle cx="38" cy="22" r="7"/><path d="M6 46c0-9 6-14 14-14s14 5 14 14M34 34c8 0 16 4 16 12"/></svg>Anadolu'daki alıcı görür, sorar</li>
+<li><svg viewBox="0 0 56 56" fill="none" stroke="#141414" stroke-width="3"><circle cx="20" cy="20" r="8"/><circle cx="38" cy="22" r="7"/><path d="M6 46c0-9 6-14 14-14s14 5 14 14M34 34c8 0 16 4 16 12"/></svg>Anadolu'daki müşteri görür, sorar</li>
 </ul>
 <div class="ok">▼</div>
 <ul class="akis">
-<li><svg viewBox="0 0 56 56" fill="none" stroke="#1b5e3b" stroke-width="4"><circle cx="28" cy="28" r="22"/><path d="m18 29 7 7 13-15"/></svg>Satış · tapu</li>
+<li><svg viewBox="0 0 56 56" fill="none" stroke="#1b5e3b" stroke-width="4"><circle cx="28" cy="28" r="22"/><path d="m18 29 7 7 13-15"/></svg>Satış</li>
 </ul>
 
 <h2>Recla ne yaptı?</h2>
 <div class="sayac">
-<div class="y"><div class="s">6</div>bitti</div>
+<div class="y"><div class="s">7</div>bitti</div>
 <div class="b"><div class="s">3</div>sırada</div>
 </div>
 <div class="kart">
 <ul class="adim">
-<li><div class="im tm">✓</div><div><b>Sözleşme imzalandı</b><span>Recla'ya 21 Kasım'da bildirildi</span></div></li>
+<li><div class="im tm">✓</div><div><b>Sözleşme yapıldı</b><span>Recla'ya 21 Kasım'da bildirildi</span></div></li>
 <li><div class="im tm">✓</div><div><b>Vergi levhası alındı</b><span>Şirket bilgileri doğru yazıldı</span></div></li>
 <li><div class="im tm">✓</div><div><b>4 ses kaydınız dinlendi</b><span>Toplam 10 dakika</span></div></li>
 <li><div class="im tm">✓</div><div><b>Lider firmalar tarandı</b><span>5 lider bulundu · 21 Kasım 16:25</span></div></li>
-<li><div class="im tm">✓</div><div><b>2 site taslağı hazır</b><span>Aşağıda, birini seçin</span></div></li>
-<li><div class="im tm">✓</div><div><b>Taslak 1 seçildi</b><span>Fırsat Hattı · alıcı önce</span></div></li>
-<li><div class="im bk">1</div><div><b>Emlakçıları bulan robot</b><span>Çatalca, Silivri, Bağcılar · ilan için</span></div></li>
-<li><div class="im bk">2</div><div><b>elifyatirim.com açılacak</b><span>Gerçek ilanlar gelince</span></div></li>
-<li><div class="im bk">3</div><div><b>Google'da öne çıkma</b><span>«Çatalca arsa», «Silivri arsa» gibi aramalarda</span></div></li>
+<li><div class="im tm">✓</div><div><b>2 site taslağı hazırlandı</b><span>Aşağıda</span></div></li>
+<li><div class="im tm">✓</div><div><b>Taslak 1 seçildi</b><span>Fırsat Hattı · müşteri önce</span></div></li>
+<li><div class="im tm">✓</div><div><b>Emlakçılar bulundu</b><span>104 ofis · çoğu Çatalca, Silivri, Bağcılar</span></div></li>
+<li><div class="im bk">1</div><div><b>Emlakçılara Elif adına yazılacak</b><span>Alan adı ve «gönder» onayı bekleniyor</span></div></li>
+<li><div class="im bk">2</div><div><b>elifyatirim.com açılacak</b><span>Alan adına Pazartesi 23 Kasım'da erişilecek: e-posta, güvenli bağlantı, site</span></div></li>
+<li><div class="im bk">3</div><div><b>Google'da görünme</b><span>Search Console ve Google İşletme Profili</span></div></li>
 </ul>
 </div>
 
 <h2>İki taslak</h2>
 <a class="taslak" href="/vaka/elifyatirim/prototip1">
 <div class="on" style="background:linear-gradient(160deg,#0f3d26,#1b5e3b)"><div class="r">TASLAK 1 · SEÇİLDİ ✓ · ÖLÇÜMLE</div><div class="h">Fırsat Hattı</div></div>
-<div class="alt">Anadolu'dan İstanbul'a yer almak isteyene, seçilmiş fırsatlar. WhatsApp ile. Arsa sahibi bölümü de içinde. Neden: alıcı aramaları, arsa sahibi aramalarının 2 katı.<span class="dugme">Aç</span></div>
+<div class="alt">Anadolu'dan İstanbul'a yer almak isteyene, satıştaki fırsatlar. WhatsApp ile. Arsa sahibi bölümü de içinde. Neden: arama önerilerinde almak isteyenler, arsa sahiplerinin 2 katı (yalnız arsada 1,6 katı).<span class="dugme">Aç</span></div>
 </a>
 <a class="taslak" href="/vaka/elifyatirim/prototip2">
 <div class="on" style="background:linear-gradient(160deg,#2a2723,#7a3d1c)"><div class="r">TASLAK 2</div><div class="h">Arsanız boş durmasın</div></div>
@@ -270,22 +280,20 @@ footer{margin:40px 0 48px;font-size:15px;color:var(--soluk);text-align:center}
 İşe başlama: 26 Şubat 2015<br>
 İş yeri: Merkez Mah., Gaziosmanpaşa, İstanbul<br>
 Faaliyet: konut inşaatı<br>
-Sahibi: <b>Bekir Aydın</b> · ASKON Genel Başkan Vekili<br>
-<span class="bk-kay">Kaynak: vergi levhası (Gelir İdaresi) · askon.org.tr</span>
+Sözleşmeyi yapan: <b>Bekir Aydın</b> · ASKON Genel Başkan Vekili<br>
+<span class="bk-kay">Kaynak: vergi levhası (şirket bilgisi) · askon.org.tr (unvan) · Recla'ya bildirim (sözleşme)</span>
 </div>
 
 </main>
 <footer>Son güncelleme: 21 Kasım 2026 · Recla</footer>
 <script>
 (function(){
-  var kutu=document.getElementById('geri'); if(!kutu) return;
+  var kok=document.getElementById('haberler'); if(!kok) return;
+  var hs=kok.querySelectorAll('.hk'), n=document.getElementById('hkN');
+  kok.addEventListener('scroll',function(){var i=Math.round(kok.scrollLeft/(hs[0].offsetWidth+12));n.textContent=Math.min(i+1,hs.length)+' / '+hs.length},{passive:true});
   var m=/(?:^|[#&])k=([A-Za-z0-9_-]{24,64})/.exec(location.hash||''); if(!m) return;
-  var anahtar=m[1], uc=kutu.dataset.uc, vaka=kutu.dataset.vaka;
-  kutu.classList.add('acik');
-  var $=function(i){return document.getElementById(i)};
-  var durum=$('gDurum'), ss=document.querySelectorAll('.gun .s span'), sira=ss[ss.length-1];
-  var adim=sira?sira.textContent.trim():'';
-  function yaz(t,c){durum.textContent=t;durum.className='gdurum'+(c?' '+c:'')}
+  var anahtar=m[1], uc=kok.dataset.uc, vaka=kok.dataset.vaka;
+  hs.forEach(function(h){h.querySelector('.geri').classList.add('acik')});
   function saat(z){try{return new Date(z).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
   function istek(yol,govde,cok){
     return fetch(uc+yol,{method:'POST',body:cok?govde:JSON.stringify(govde),headers:cok?undefined:{'content-type':'application/json'}})
@@ -294,57 +302,60 @@ Sahibi: <b>Bekir Aydın</b> · ASKON Genel Başkan Vekili<br>
   function hataMetni(e){return e.kod===429?'Bugünlük sınır doldu, yarın tekrar deneyin.':e.kod===401?'Bu bağlantı geçerli değil.':'Gönderilemedi. İnternetinizi kontrol edip tekrar deneyin.'}
   function liste(){
     istek('/liste',{vaka:vaka,anahtar:anahtar}).then(function(j){
-      var l=$('gListe'); l.innerHTML='';
-      if(!j.kayitlar||!j.kayitlar.length) return;
-      var h=document.createElement('h3'); h.textContent='Bıraktıklarınız'; l.appendChild(h);
-      j.kayitlar.forEach(function(k){
-        var d=document.createElement('div'); d.className='yorum';
-        var b=document.createElement('b'); b.textContent=k.tur==='onay'?'✓ Onayladınız':'🎙 Sesli yorum'; d.appendChild(b);
-        var sm=document.createElement('small'); sm.textContent=saat(k.zaman)+(k.adim?' · '+k.adim:''); d.appendChild(sm);
-        if(k.url){var a=document.createElement('audio'); a.controls=true; a.src=k.url; d.appendChild(a)}
-        l.appendChild(d);
+      hs.forEach(function(h){
+        var l=h.querySelector('.g-liste'), on='['+h.dataset.kart+']'; l.innerHTML='';
+        var ks=(j.kayitlar||[]).filter(function(k){return (k.adim||'').indexOf(on)===0}); if(!ks.length) return;
+        var t=document.createElement('h3'); t.textContent='Bu habere bıraktıklarınız'; l.appendChild(t);
+        ks.forEach(function(k){
+          var d=document.createElement('div'); d.className='yorum';
+          var b=document.createElement('b'); b.textContent=k.tur==='onay'?'✓ Onayladınız':'🎙 Sesli yorum'; d.appendChild(b);
+          var sm=document.createElement('small'); sm.textContent=saat(k.zaman); d.appendChild(sm);
+          if(k.url){var a=document.createElement('audio'); a.controls=true; a.src=k.url; d.appendChild(a)}
+          l.appendChild(d);
+        });
       });
     }).catch(function(){});
   }
-  $('gOnay').onclick=function(){
-    var b=this; b.disabled=true; yaz('Gönderiliyor…');
-    istek('/onay',{vaka:vaka,anahtar:anahtar,adim:adim}).then(function(){yaz('✓ Onayınız Recla\'ya ulaştı.','iyi');liste()})
-      .catch(function(e){yaz(hataMetni(e),'kotu')}).then(function(){b.disabled=false});
-  };
-  var kayit=null, parcalar=[], blob=null, bas=0, sayac=null, tur='';
+  function tip(b){return (b.type.indexOf('mp4')>=0)?'mp4':(b.type.indexOf('ogg')>=0)?'ogg':'webm'}
   function sec(){var t=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'];for(var i=0;i<t.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t[i]))return t[i]}return ''}
-  function dur(){if(kayit&&kayit.state!=='inactive')kayit.stop()}
-  $('gSes').onclick=function(){
-    var b=this;
-    if(kayit&&kayit.state==='recording'){dur();return}
-    if(!navigator.mediaDevices||!window.MediaRecorder){yaz('Bu telefonda ses kaydı açılamadı.','kotu');return}
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(akis){
-      tur=sec(); parcalar=[]; blob=null; $('gOnizle').hidden=true;
-      kayit=tur?new MediaRecorder(akis,{mimeType:tur}):new MediaRecorder(akis);
-      kayit.ondataavailable=function(e){if(e.data&&e.data.size)parcalar.push(e.data)};
-      kayit.onstop=function(){
-        akis.getTracks().forEach(function(t){t.stop()}); clearInterval(sayac);
-        b.classList.remove('kayit'); b.textContent='🎙 Sesli yorum bırak';
-        blob=new Blob(parcalar,{type:(kayit.mimeType||tur||'audio/webm')});
-        var sn=Math.round((Date.now()-bas)/1000);
-        $('gDinle').src=URL.createObjectURL(blob); $('gSure').textContent='· '+sn+' saniye';
-        $('gOnizle').hidden=false; $('gOnizle').dataset.sn=sn; yaz('Dinleyin, sonra Gönder\'e basın.');
-      };
-      kayit.start(); bas=Date.now(); b.classList.add('kayit');
-      b.textContent='■ Kaydı bitir · 0 sn'; yaz('Kaydediliyor… konuşun.');
-      sayac=setInterval(function(){var sn=Math.round((Date.now()-bas)/1000);b.textContent='■ Kaydı bitir · '+sn+' sn';if(sn>=300)dur()},500);
-    }).catch(function(){yaz('Mikrofon izni verilmedi.','kotu')});
-  };
-  $('gTekrar').onclick=function(){$('gOnizle').hidden=true;blob=null;$('gSes').click()};
-  $('gGonder').onclick=function(){
-    if(!blob)return; var b=this; b.disabled=true; yaz('Gönderiliyor…');
-    var f=new FormData(); f.append('vaka',vaka); f.append('anahtar',anahtar); f.append('saniye',$('gOnizle').dataset.sn||'0'); f.append('adim',adim);
-    f.append('ses',blob,'yorum.'+((blob.type.indexOf('mp4')>=0)?'mp4':(blob.type.indexOf('ogg')>=0)?'ogg':'webm'));
-    istek('/ses',f,true).then(function(){yaz('✓ Sesli yorumunuz Recla\'ya ulaştı.','iyi');$('gOnizle').hidden=true;blob=null;liste()})
-      .catch(function(e){yaz(hataMetni(e),'kotu')}).then(function(){b.disabled=false});
-  };
+  var etkin=null;
+  hs.forEach(function(h){
+    var q=function(c){return h.querySelector(c)}, durum=q('.g-durum'), adim='['+h.dataset.kart+'] '+h.dataset.adim;
+    var yaz=function(t,c){durum.textContent=t;durum.className='gdurum g-durum'+(c?' '+c:'')};
+    var kayit=null,parcalar=[],blob=null,bas=0,sayac=null;
+    q('.g-onay').onclick=function(){var b=this;b.disabled=true;yaz('Gönderiliyor…');
+      istek('/onay',{vaka:vaka,anahtar:anahtar,adim:adim}).then(function(){yaz('✓ Onayınız Recla\'ya ulaştı.','iyi');liste()})
+        .catch(function(e){yaz(hataMetni(e),'kotu')}).then(function(){b.disabled=false})};
+    var sesB=q('.g-ses');
+    sesB.onclick=function(){
+      if(kayit&&kayit.state==='recording'){kayit.stop();return}
+      if(etkin&&etkin!==h){yaz('Önce öteki kaydı bitirin.','kotu');return}
+      if(!navigator.mediaDevices||!window.MediaRecorder){yaz('Bu telefonda ses kaydı açılamadı.','kotu');return}
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(akis){
+        var tur=sec(); parcalar=[]; blob=null; q('.g-onizle').hidden=true; etkin=h;
+        kayit=tur?new MediaRecorder(akis,{mimeType:tur}):new MediaRecorder(akis);
+        kayit.ondataavailable=function(e){if(e.data&&e.data.size)parcalar.push(e.data)};
+        kayit.onstop=function(){akis.getTracks().forEach(function(t){t.stop()});clearInterval(sayac);etkin=null;
+          sesB.classList.remove('kayit');sesB.textContent='🎙 Sesli yorum bırak';
+          blob=new Blob(parcalar,{type:(kayit.mimeType||tur||'audio/webm')});var sn=Math.round((Date.now()-bas)/1000);
+          q('.g-dinle').src=URL.createObjectURL(blob);q('.g-sure').textContent='· '+sn+' saniye';
+          q('.g-onizle').hidden=false;q('.g-onizle').dataset.sn=sn;yaz('Dinleyin, sonra Gönder\'e basın.')};
+        kayit.start();bas=Date.now();sesB.classList.add('kayit');sesB.textContent='■ Kaydı bitir · 0 sn';yaz('Kaydediliyor… konuşun.');
+        sayac=setInterval(function(){var sn=Math.round((Date.now()-bas)/1000);sesB.textContent='■ Kaydı bitir · '+sn+' sn';if(sn>=300)kayit.stop()},500);
+      }).catch(function(){yaz('Mikrofon izni verilmedi.','kotu')});
+    };
+    q('.g-tekrar').onclick=function(){q('.g-onizle').hidden=true;blob=null;sesB.click()};
+    q('.g-gonder').onclick=function(){if(!blob)return;var b=this;b.disabled=true;yaz('Gönderiliyor…');
+      var fd=new FormData();fd.append('vaka',vaka);fd.append('anahtar',anahtar);fd.append('saniye',q('.g-onizle').dataset.sn||'0');fd.append('adim',adim);fd.append('ses',blob,'yorum.'+tip(blob));
+      istek('/ses',fd,true).then(function(){yaz('✓ Sesli yorumunuz Recla\'ya ulaştı.','iyi');q('.g-onizle').hidden=true;blob=null;liste()})
+        .catch(function(e){yaz(hataMetni(e),'kotu')}).then(function(){b.disabled=false})};
+  });
   liste();
 })();
+</script>
+<script>
+document.querySelectorAll('.kay').forEach(function(k){var s=k.querySelector('.kay-s'),n=k.querySelector('.kay-n'),t=s.children.length;
+s.addEventListener('scroll',function(){var i=Math.round(s.scrollLeft/(s.children[0].offsetWidth+8));n.textContent=Math.min(i+1,t)+' / '+t},{passive:true})});
 </script>
 </body>
 </html>
