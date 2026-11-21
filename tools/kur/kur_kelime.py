@@ -461,7 +461,7 @@ def bas(secili=None):
 def sina():
     # DKS §AV (13 Eki): patronun müşterisi (A) artık "müşteri" kalır — eski "alıcı" beklentileri girdiyle aynı
     yesil = [
-        ("On beş dakikalık müşteri kaçağı teşhisini al", "On beş dakikalık müşteri kaçağı teşhisini al"),
+        ("Müşteri kaçağı teşhisini al", "Müşteri kaçağı teşhisini al"),
         ("Gelen müşteriyi takip eden robot", "Gelen müşteriyi takip eden robot"),
         ("İlk müşterimi nasıl bulurum?", "İlk iş ortağımı nasıl bulurum?"),
         ("Henüz ölçülmüş müşteri sonucu yok.", "Henüz ölçülmüş iş ortağı sonucu yok."),

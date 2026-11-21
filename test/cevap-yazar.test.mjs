@@ -16,7 +16,7 @@ export function yazarSorunu(h) {
     for (const n of (j['@graph'] || [j])) if (n['@type'] === 'WebPage') dugum.push(n);
   }
   const gorunur = h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  const robot = /(?:Yazan|Written by)\s*:?\s*(?:Recla'nın cevap robotu|Recla's answer robot)/.test(gorunur);
+  const robot = /(?:Yazan|Written by)\s*:?\s*(?:Recla'nın cevap probotu|Recla's answer probot)/.test(gorunur);
   if (!robot) return 'görünür robot yazar beyanı yok';
   if (dugum.length !== 1) return `WebPage ${dugum.length}`;
   const a = dugum[0].author;
@@ -44,10 +44,10 @@ test('üretici kırmızı/yeşil: ka22_seo.yazar robot beyanlı sayfaya #kurum y
   const py = `
 import sys, json; sys.path.insert(0, 'tools/kur'); import ka22_seo as S
 ld = '<script type="application/ld+json">' + json.dumps({"@graph": [{"@type": "WebPage", "@id": "x#sayfa"}]}) + '</script>'
-robot = '<html><head>' + ld + '</head><body><main><p>Yazan: Recla\\'nın cevap robotu, bir yapay zekâ.</p></main></body></html>'
+robot = '<html><head>' + ld + '</head><body><main><p>Yazan: Recla\\'nın cevap probotu, bir yapay zekâ.</p></main></body></html>'
 h, e, k = S.yazar(robot, 'cevap/x/index.html'); print(e == 1 and k == 0 and '"author":{"@id":"https://recla.app/#kurum"}' in h)
 print(S.yazar(h, 'cevap/x/index.html')[1:] == (0, 0))
-beyansiz = robot.replace("Yazan: Recla\\'nın cevap robotu, bir yapay zekâ.", 'Merhaba.')
+beyansiz = robot.replace("Yazan: Recla\\'nın cevap probotu, bir yapay zekâ.", 'Merhaba.')
 h2, e2, k2 = S.yazar(beyansiz, 'cevap/x/index.html'); print(h2 == beyansiz and e2 == 0 and k2 == 1)
 print(S.yazar(robot, 'vaka/x/index.html') == (robot, 0, 0))
 `;

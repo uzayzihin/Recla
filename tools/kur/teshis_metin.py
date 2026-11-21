@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Teşhis metni şeridi (29 Eyl 2026, fiş Bilinc/orkestra/fisler/uretilen/20260929-2141-te-his-metni-g-r-me-cretsiz-de.md ·
-SONUC Bilinc/orkestra/plan-anlik/20260929-TESHIS-METNI-SONUC.md): teşhis görüşmesinin ücret cümlesinin TEK KAYNAĞI.
+SONUC Bilinc/orkestra/plan-anlik/20260929-TESHIS-METNI-SONUC.md): teşhisin ücret cümlesinin TEK KAYNAĞI.
 
 Karar: kullanıcı 29 Eyl 19:11 "ucretsiz yok artik" (ücretsiz ilk iş kontenjanını 4 sitelik zincir doldurdu) + 21:24 (birebir)
 "ucretiz kotamizi interneti fetih etme zinciri kaptı.; derslerın talimatlari karar versin." Kaynak İzi hükmü (eylem defteri
@@ -33,8 +33,8 @@ import ka22_yol as K22   # KA22: eski ad → canlı dosya
 
 KOK = pathlib.Path(__file__).resolve().parents[2]
 
-TESHIS_TR = "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar."
-TESHIS_EN = "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started."
+TESHIS_TR = "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar."
+TESHIS_EN = "The diagnosis is free; charges begin when the Starter or the monthly subscription is started."
 # Görüşmeden sonra adaya yazılı bir şey gönderen, ölçülmüş akış sayısı (29 Eyl 21:5x: canlı n8n 15 aktif akış + DB READ ONLY).
 YAZILI_GONDERIM = 0
 # Cümlenin yanındaki kaynak izi çipi: kimlik sözlüğünde (kimlikler3.js) kayıtlı olanlar. RTwzCEFL kartsız, sözlükte yok (SONUC §6).

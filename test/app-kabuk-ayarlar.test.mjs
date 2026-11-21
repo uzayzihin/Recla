@@ -98,7 +98,7 @@ test('EH3 · plan kilidi eski channelRow tablosuyla: free planda WhatsApp kilitl
 });
 
 test('EH3 · metinler eski uygulamayla birebir: kanal durumu · bildirim metinleri; örnek kipte e-posta yer tutucu', () => {
-  const m = oku(AYAR), e = oku(ESKI).replace(/<\/?b>/g, '').replace(/\\'/g, "'");
+  const m = oku(AYAR), e = oku(ESKI).replace(/<\/?b>/g, '').replace(/\\'/g, "'").replace(/(?<!\p{L})([Rr])obot/gu, (_, r) => (r === 'R' ? 'P' : 'p') + 'robot');   // #779: arşivdeki eski ad yeni sözlükle okunur
   const w = {}; vm.runInNewContext(m, { window: w, document: {} });
   const A = w.RC_KABUK_AYAR;
   for (const [k, t] of Object.entries(A.BILDIRIM_YAZI)) assert.ok(e.includes(t), `bildirim metni eski uygulamada yok: ${k}`);

@@ -16,7 +16,7 @@
    "How much do a GEO service and an automation setup cost?"
   ],
   "baslik": "GEO hizmeti ve otomasyon kurulumu fiyatı ne kadar? · Recla",
-  "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhis görüşmesinde verilir. GEO'yu iş ortağı sitesine kuran robot henüz hazır değil.",
+  "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhisten sonra verilir. GEO'yu iş ortağı sitesine kuran robot henüz hazır değil.",
   "kisa": {
    "tur": "p",
    "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu iş ortağı sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
@@ -41,8 +41,8 @@
          "Teşhis",
          "Diagnosis"
         ],
-        "tr": "Alıcı kaçağı teşhisi: on beş dakikalık görüşme. Bir firma için bir kez; yükümlülük yok. Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
-        "en": "Customer-leak diagnosis: a fifteen-minute call. Once for one firm; no obligation. The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.",
+        "tr": "Alıcı kaçağı teşhisi. Bir firma için bir kez; yükümlülük yok. Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
+        "en": "Customer-leak diagnosis. Once for one firm; no obligation. The diagnosis is free; charges begin when the Starter or the monthly subscription is started.",
         "iz": [
          "y7Od6Ha0"
         ]
@@ -73,7 +73,7 @@
      },
      {
       "tur": "p",
-      "tr": "Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
+      "tr": "Hangisinin sana uyduğu teşhisten sonraki görüşmede birlikte seçilir.",
       "en": "Which one fits you is picked together in the diagnosis.",
       "iz": [
        "y7Od6Ha0"
@@ -235,8 +235,8 @@
      "Chatbot kurulum fiyatı ne kadar?",
      "How much does a chatbot setup cost?"
     ],
-    "tr": "Recla sohbet robotu kurulumunu ayrı bir hizmet olarak satmıyor. Teşhis görüşmesini ayarlaması için bir sesli asistanın dosyası kurulu ve gerçek bir randevu yazıp iptal etme sınaması geçti; telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
-    "en": "Recla doesn't sell chatbot setup as a separate service. The file of a voice assistant meant to book the diagnosis call is installed, and a test that wrote a real booking and cancelled it passed; phone calling and the talk button on the site are not open yet.",
+    "tr": "Recla sohbet robotu kurulumunu ayrı bir hizmet olarak satmıyor. Görüşmeyi ayarlaması için bir sesli asistanın dosyası kurulu ve gerçek bir randevu yazıp iptal etme sınaması geçti; telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
+    "en": "Recla doesn't sell chatbot setup as a separate service. The file of a voice assistant meant to book the diagnosis is installed, and a test that wrote a real booking and cancelled it passed; phone calling and the talk button on the site are not open yet.",
     "iz": [
      "XJUqWH34"
     ]
@@ -279,13 +279,13 @@
   "tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
   "Sıfırdan yeni bir proje tipi ayrı bir Başlangıç'tır.",
   "Ay-be-ay, yıllık kilit yok.",
-  "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
+  "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
   "İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
-  "Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
-  "Alıcı kaçağı teşhisi: on beş dakikalık görüşme.",
-  "Buyer-leak diagnosis: a fifteen-minute call.",
+  "Hangisinin sana uyduğu teşhisten sonraki görüşmede birlikte seçilir.",
+  "Alıcı kaçağı teşhisi.",
+  "Buyer-leak diagnosis: 15 seconds.",
   "Once for one firm; no obligation.",
-  "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started.",
+  "The diagnosis is free; charges begin when the Starter or the monthly subscription is started.",
   "A brand-new project type is a separate Starter.",
   "Abonelikte teşhis, kurulum ve aday bulma ay ay sürer.",
   "In the subscription, diagnosis, setup and customer finding continue month by month.",

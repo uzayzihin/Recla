@@ -65,9 +65,9 @@ _arsiv/old/
 _arsiv/
 # KİKS §EQ1 (19 Eki): eski /app kabuğu, eski uygulama (/app/uygulama), kardeş sayfalar, /pb ve /app yayından arşive (silme yok, git geçmişinde ve burada)
 # KAMU SÜZGECİ · otomatik (tools/kur/kamu_suzgec.py --uygula; elle düzenleme yok) · ham kaynak yayına gitmez, _yayin/ kopyası gider
-/_dil/4b0cc28551.js
-/_dil/5f9bae6793.js
-/_dil/846076354e.js
+/_dil/76d2931a0a.js
+/_dil/17d3213bb9.js
+/_dil/273688c8a3.js
 /assets/olcum.js
 /beyin/README.md
 /calisan/index.html

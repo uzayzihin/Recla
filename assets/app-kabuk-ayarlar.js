@@ -9,8 +9,8 @@
   function planIzin(plan, tur) { return (PLAN_SIRA[plan || 'free'] || 0) >= (PLAN_SIRA[KANAL_PLAN[tur] || 'free'] || 0); }
   function kanalDurum(c) { return !c || !c.durum || c.durum === 'disconnected' ? 'Bağlı değil' : c.durum === 'pending' ? 'Bekliyor' : c.aktif ? 'Bağlı, aktif' : 'Bağlı, kapalı'; }
   var BILDIRIM_YAZI = {
-    acik: 'Açık. Robot onay istediğinde bu cihaza bildirim gelir.',
-    kapali: 'Robot dışarıya bir şey göndermeden önce bu cihaza bildirim gelsin.',
+    acik: 'Açık. Probot onay istediğinde bu cihaza bildirim gelir.',
+    kapali: 'Probot dışarıya bir şey göndermeden önce bu cihaza bildirim gelsin.',
     reddedildi: 'İzin verilmedi. iPhone Ayarlar → Bildirimler → Recla\'dan açabilirsin.',
     izin_yok: 'İzin verilmedi. iPhone Ayarlar → Bildirimler → Recla\'dan açabilirsin.',
     desteklenmiyor: 'Bu tarayıcı bildirim desteklemiyor. iPhone\'da iOS 16.4 ya da üstü gerekir.',

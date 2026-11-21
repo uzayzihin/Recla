@@ -9,7 +9,7 @@
       "name": "Ne kadar tutar?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Teşhis görüşmesi ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Bu tutarın sizin işinizdeki karşılığını teşhiste kendi rakamlarınızla hesaplarız."
+        "text": "Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Bu tutarın sizin işinizdeki karşılığını teşhiste kendi rakamlarınızla hesaplarız."
       }
     },
     {
@@ -17,7 +17,7 @@
       "name": "Ne kadar sürer?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır."
+        "text": "Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır."
       }
     },
     {

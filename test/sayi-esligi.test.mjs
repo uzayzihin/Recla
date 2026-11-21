@@ -221,9 +221,9 @@ const katla = (x) => x.replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').r
 // notu sayı sözü değil), sözlük kaçışı çözülür.
 const duzMetin = (s) => katla(coz(s).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' '));
 // "1244 robot" · "1.244 robot" · "3 robotu" · "3-robot"; "6. Robot" (numaralı robotun adı) sayı değil.
-const RAKAM = /(?<![\p{L}\p{N}.,])(\d{1,3}(?:[.,]\d{3})+|\d+)[\s-]*robot/gu;
+const RAKAM = /(?<![\p{L}\p{N}.,])(\d{1,3}(?:[.,]\d{3})+|\d+)[\s-]*p?robot/gu;
 // "bir robot(un)" belirsizlik sıfatıdır, sayı değil; "on" (10) İngilizce edatla karışır: ikisi de listede yok.
-const YAZI = /(?<!\p{L})(iki|uc|dort|bes|alti|yedi|sekiz|dokuz|two|three|four|five|six|seven|eight|nine|ten)[\s-]+robot/gu;
+const YAZI = /(?<!\p{L})(iki|uc|dort|bes|alti|yedi|sekiz|dokuz|two|three|four|five|six|seven|eight|nine|ten)[\s-]+p?robot/gu;
 
 function robotSorun(metin, robot) {
   const d = duzMetin(metin), sorun = [];
@@ -288,12 +288,12 @@ test('kırmızı: envanter yeniden ölçülür (robot +1), sayfalar eski sayıda
   v.sayilar.robot += 1;
   const s = robotSayisi(TEMIZ, v);
   // K51: / robot sayısı basmaz; yatırımcı kanıt bölümü basar.
-  for (const f of ['yatirimci.html']) assert.ok(s.some((x) => x.startsWith(`${f}: "${ENV.sayilar.robot} robot`)), s.join('\n'));
+  for (const f of ['yatirimci.html']) assert.ok(s.some((x) => x.startsWith(`${f}: "${ENV.sayilar.robot} probot`)), s.join('\n'));
 });
 
 test('kırmızı: robot sayısı sayfadan düşerse (kalıp tutmazsa) kapı sessizce geçmez', () => {
   const R = ENV.sayilar.robot, d = kopya();
-  for (const f of ['yatirimci.html']) d[f] = d[f].replaceAll(`${R} robot`, 'robot').replaceAll(`<b data-sayac>${R}</b>`, '<b data-sayac></b>');
+  for (const f of ['yatirimci.html']) d[f] = d[f].replaceAll(`${R} probot`, 'probot').replaceAll(`<b data-sayac>${R}</b>`, '<b data-sayac></b>');
   const s = robotSayisi(d, ENV);
   for (const f of ['yatirimci.html']) assert.ok(s.some((x) => x.startsWith(`${f}: rakamlı robot sayısı 0`)), s.join('\n'));
 });

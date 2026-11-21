@@ -104,7 +104,7 @@ const katla = (s) => String(s ?? '').normalize('NFC').replace(/[ÇĞIİÖŞÜÂ�
   .normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function paketSorunlari(p) {
   const s = [];
-  if (!p || p.ad !== 'On beş dakika') s.push(`ad '${p && p.ad}' ≠ 'On beş dakika'`);
+  if (!p || p.ad !== 'Teşhis') s.push(`ad '${p && p.ad}' ≠ 'Teşhis'`);
   if (!p || katla(p.ucret + '.') !== katla(TESHIS_TR)) s.push('ucret teşhis cümlesi (teshis_metin.py) değil');
   const hepsi = katla([p && p.ad, p && p.ucret, p && p.sonrasi].join(' '));
   for (const g of ['ilk vaka', 'pilot', 'teyit', 'vaka izni']) if (hepsi.includes(g)) s.push(`ücretsiz iş gövdesi '${g}' var`);
@@ -122,7 +122,7 @@ test('isletme-tanisi: temiz yargı geçer, teşhis sunucu tablosundan kurulur', 
   const r = teshisKos(kod('isletme-tanisi.json', 'Doğrula + teşhisi kur'), K.teshis.temiz);
   assert.equal(r.ok, true, r.ayrinti);
   assert.equal(r.teshis.uyarilar.length, 2, 'api/isletme.js teshisMi() iki uyarı ister');
-  assert.equal(r.teshis.paket.ad, 'On beş dakika');
+  assert.equal(r.teshis.paket.ad, 'Teşhis');   // #779: teşhis süreli görüşme değil, anında teslim edilen iş
   assert.equal(r.teshis.paket.ucret + '.', TESHIS_TR, 'paket ücreti teşhis cümlesiyle birebir değil');
   assert.deepEqual(paketSorunlari(r.teshis.paket), []);
 });
@@ -143,8 +143,8 @@ test('isletme-tanisi: paket kapısı iki yönlü (yeşil: akıştaki teşhis gö
   t.diagnostic(`Pilot paketi sorun ${pilot.length}: ${pilot.join(' · ')}`);
   assert.ok(pilot.length >= 5, 'Pilot paketi kırmızı dönmeli: ad · cümle · ilk vaka · pilot · teyit · vaka izni');
   // katlama sınaması: büyük harf ve Türkçe harf farkı cümleyi kaçırmaz; tek harfi değişen cümle yakalanır
-  assert.deepEqual(paketSorunlari({ ad: 'On beş dakika', ucret: TESHIS_TR.slice(0, -1).toLocaleUpperCase('tr-TR'), sonrasi: 'x' }), []);
-  assert.equal(paketSorunlari({ ad: 'On beş dakika', ucret: TESHIS_TR.slice(0, -1).replace('Başlangıç ya da ', ''), sonrasi: 'x' }).length, 1,
+  assert.deepEqual(paketSorunlari({ ad: 'Teşhis', ucret: TESHIS_TR.slice(0, -1).toLocaleUpperCase('tr-TR'), sonrasi: 'x' }), []);
+  assert.equal(paketSorunlari({ ad: 'Teşhis', ucret: TESHIS_TR.slice(0, -1).replace('Başlangıç ya da ', ''), sonrasi: 'x' }).length, 1,
     'Başlangıç anılmayan cümle (Başlangıç ücretsiz okunur) yakalanmadı');
 });
 
