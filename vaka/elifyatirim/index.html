@@ -63,6 +63,21 @@ h2{font-size:28px;line-height:1.2;margin:44px 0 16px}
 .taban .s{font-size:40px;font-weight:800;color:var(--uyari);line-height:1}
 .taban .y{font-size:17px;font-weight:700;margin-top:6px}
 .not30{font-size:17px;color:var(--soluk);margin:10px 0 0}
+.geri{display:none;margin-top:14px}
+.geri.acik{display:block}
+.gd{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:18px;font-weight:800;font-size:21px;line-height:1.2;font-family:inherit;margin-top:10px;cursor:pointer}
+.gd-onay{background:var(--ana);color:#fff}
+.gd-ses{background:#141414;color:#fff}
+.gd-ses.kayit{background:var(--uyari)}
+.gd-ikincil{background:var(--kart);color:var(--yazi);border:2px solid var(--cizgi)}
+.gd:disabled{opacity:.55}
+.gdurum{font-size:18px;font-weight:700;text-align:center;margin:12px 0 0;min-height:1em}
+.gdurum.iyi{color:var(--ana)}.gdurum.kotu{color:var(--uyari)}
+.onizle{background:var(--yumusak,#f2efe7);border-radius:16px;padding:14px;margin-top:12px}
+.onizle audio,.yorum audio{width:100%;margin-top:6px}
+.yorumlar h3{font-size:22px;margin:22px 0 6px}
+.yorum{background:var(--kart);border:2px solid var(--cizgi);border-radius:16px;padding:14px;margin:10px 0;font-size:18px}
+.yorum small{display:block;color:var(--soluk);font-size:15px}
 footer{margin:40px 0 48px;font-size:15px;color:var(--soluk);text-align:center}
 @media (max-width:380px){h1{font-size:33px}.dort{gap:10px}.is{font-size:18px}}
 </style>
@@ -86,6 +101,18 @@ footer{margin:40px 0 48px;font-size:15px;color:var(--soluk);text-align:center}
 <div class="s"><i style="background:var(--ana)">✓</i><div><b>Ne yaptık</b><span>İki taslaktan Taslak 1 seçildi. Arsa sahibi bölümü de içine kondu.</span></div></div>
 <div class="s"><i style="background:#2b5ea8">!</i><div><b>Ne öğrendik</b><span>İlanı emlakçılar getirecek. Asıl iş alıcı bulmak.</span></div></div>
 <div class="s"><i style="background:var(--bekle)">→</i><div><b>Sırada</b><span>Önce bölge emlakçılarını bulup ilan toplayacağız. Gerçek ilanlar gelince elifyatirim.com açılacak.</span></div></div>
+<div class="geri" id="geri" data-uc="https://ksbxeauuxzcwsccfjgpc.supabase.co/functions/v1/vaka-geri" data-vaka="elifyatirim">
+<button class="gd gd-onay" id="gOnay" type="button">✓ Onaylıyorum</button>
+<button class="gd gd-ses" id="gSes" type="button">🎙 Sesli yorum bırak</button>
+<div class="onizle" id="gOnizle" hidden>
+<b>Kaydınız</b> <span id="gSure"></span>
+<audio id="gDinle" controls></audio>
+<button class="gd gd-onay" id="gGonder" type="button">Gönder</button>
+<button class="gd gd-ikincil" id="gTekrar" type="button">Yeniden kaydet</button>
+</div>
+<p class="gdurum" id="gDurum" role="status" aria-live="polite"></p>
+<div class="yorumlar" id="gListe"></div>
+</div>
 </div>
 
 <h2>Bugün neredeyiz?</h2>
@@ -170,5 +197,75 @@ Kurucu: <b>Bekir Aydın</b> · ASKON Genel Başkan Vekili
 
 </main>
 <footer>Son güncelleme: 21 Kasım 2026 · Recla</footer>
+<script>
+(function(){
+  var kutu=document.getElementById('geri'); if(!kutu) return;
+  var m=/(?:^|[#&])k=([A-Za-z0-9_-]{24,64})/.exec(location.hash||''); if(!m) return;
+  var anahtar=m[1], uc=kutu.dataset.uc, vaka=kutu.dataset.vaka;
+  kutu.classList.add('acik');
+  var $=function(i){return document.getElementById(i)};
+  var durum=$('gDurum'), ss=document.querySelectorAll('.gun .s span'), sira=ss[ss.length-1];
+  var adim=sira?sira.textContent.trim():'';
+  function yaz(t,c){durum.textContent=t;durum.className='gdurum'+(c?' '+c:'')}
+  function saat(z){try{return new Date(z).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+  function istek(yol,govde,cok){
+    return fetch(uc+yol,{method:'POST',body:cok?govde:JSON.stringify(govde),headers:cok?undefined:{'content-type':'application/json'}})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.hata||r.status);e.kod=r.status;throw e}return j})});
+  }
+  function hataMetni(e){return e.kod===429?'Bugünlük sınır doldu, yarın tekrar deneyin.':e.kod===401?'Bu bağlantı geçerli değil.':'Gönderilemedi. İnternetinizi kontrol edip tekrar deneyin.'}
+  function liste(){
+    istek('/liste',{vaka:vaka,anahtar:anahtar}).then(function(j){
+      var l=$('gListe'); l.innerHTML='';
+      if(!j.kayitlar||!j.kayitlar.length) return;
+      var h=document.createElement('h3'); h.textContent='Bıraktıklarınız'; l.appendChild(h);
+      j.kayitlar.forEach(function(k){
+        var d=document.createElement('div'); d.className='yorum';
+        var b=document.createElement('b'); b.textContent=k.tur==='onay'?'✓ Onayladınız':'🎙 Sesli yorum'; d.appendChild(b);
+        var sm=document.createElement('small'); sm.textContent=saat(k.zaman)+(k.adim?' · '+k.adim:''); d.appendChild(sm);
+        if(k.url){var a=document.createElement('audio'); a.controls=true; a.src=k.url; d.appendChild(a)}
+        l.appendChild(d);
+      });
+    }).catch(function(){});
+  }
+  $('gOnay').onclick=function(){
+    var b=this; b.disabled=true; yaz('Gönderiliyor…');
+    istek('/onay',{vaka:vaka,anahtar:anahtar,adim:adim}).then(function(){yaz('✓ Onayınız Recla\'ya ulaştı.','iyi');liste()})
+      .catch(function(e){yaz(hataMetni(e),'kotu')}).then(function(){b.disabled=false});
+  };
+  var kayit=null, parcalar=[], blob=null, bas=0, sayac=null, tur='';
+  function sec(){var t=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'];for(var i=0;i<t.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t[i]))return t[i]}return ''}
+  function dur(){if(kayit&&kayit.state!=='inactive')kayit.stop()}
+  $('gSes').onclick=function(){
+    var b=this;
+    if(kayit&&kayit.state==='recording'){dur();return}
+    if(!navigator.mediaDevices||!window.MediaRecorder){yaz('Bu telefonda ses kaydı açılamadı.','kotu');return}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(akis){
+      tur=sec(); parcalar=[]; blob=null; $('gOnizle').hidden=true;
+      kayit=tur?new MediaRecorder(akis,{mimeType:tur}):new MediaRecorder(akis);
+      kayit.ondataavailable=function(e){if(e.data&&e.data.size)parcalar.push(e.data)};
+      kayit.onstop=function(){
+        akis.getTracks().forEach(function(t){t.stop()}); clearInterval(sayac);
+        b.classList.remove('kayit'); b.textContent='🎙 Sesli yorum bırak';
+        blob=new Blob(parcalar,{type:(kayit.mimeType||tur||'audio/webm')});
+        var sn=Math.round((Date.now()-bas)/1000);
+        $('gDinle').src=URL.createObjectURL(blob); $('gSure').textContent='· '+sn+' saniye';
+        $('gOnizle').hidden=false; $('gOnizle').dataset.sn=sn; yaz('Dinleyin, sonra Gönder\'e basın.');
+      };
+      kayit.start(); bas=Date.now(); b.classList.add('kayit');
+      b.textContent='■ Kaydı bitir · 0 sn'; yaz('Kaydediliyor… konuşun.');
+      sayac=setInterval(function(){var sn=Math.round((Date.now()-bas)/1000);b.textContent='■ Kaydı bitir · '+sn+' sn';if(sn>=300)dur()},500);
+    }).catch(function(){yaz('Mikrofon izni verilmedi.','kotu')});
+  };
+  $('gTekrar').onclick=function(){$('gOnizle').hidden=true;blob=null;$('gSes').click()};
+  $('gGonder').onclick=function(){
+    if(!blob)return; var b=this; b.disabled=true; yaz('Gönderiliyor…');
+    var f=new FormData(); f.append('vaka',vaka); f.append('anahtar',anahtar); f.append('saniye',$('gOnizle').dataset.sn||'0'); f.append('adim',adim);
+    f.append('ses',blob,'yorum.'+((blob.type.indexOf('mp4')>=0)?'mp4':(blob.type.indexOf('ogg')>=0)?'ogg':'webm'));
+    istek('/ses',f,true).then(function(){yaz('✓ Sesli yorumunuz Recla\'ya ulaştı.','iyi');$('gOnizle').hidden=true;blob=null;liste()})
+      .catch(function(e){yaz(hataMetni(e),'kotu')}).then(function(){b.disabled=false});
+  };
+  liste();
+})();
+</script>
 </body>
 </html>
