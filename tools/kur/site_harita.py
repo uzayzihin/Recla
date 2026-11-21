@@ -14,8 +14,9 @@ sys.path.insert(0, str(KOK / "tools/kur"))
 SITE = "https://recla.app"
 HARIC_DIZIN = ("old/", "m/", "_arsiv/", "tools/", "test/", "supabase/", "docs/", "outputs/", "palet/", "pb/", "prototip/", "infra/",
                "geo/system-builder/", "p/", "n8n", "node_modules/")
-HARIC = {"vaka/oncesi-sonrasi/index.html": "taşımadan önce de canlı sitemap'te yoktu (hazır olmayan sayfa sitemap dışı, scUvUjUp R:44-45)"}
-EK = (("/unsubscribe", "unsubscribe.html"),)   # kanonik + noindex ölçüsüyle girer (eski SITEMAP_EK)
+HARIC = {"vaka/oncesi-sonrasi/index.html": "taşımadan önce de canlı sitemap'te yoktu (hazır olmayan sayfa sitemap dışı, scUvUjUp R:44-45)",
+         # recla-bilinc#738 (SEO-TEMEL SIRA 6) · scUvUjUp ASR:43 «And only mention here the pages you actually want to be discovered.»
+         "unsubscribe.html": "e-posta aboneliğinden çıkma sayfası; keşfedilmesi istenen sayfa değil (#738)"}
 
 
 def _kanonik(h):
@@ -55,6 +56,8 @@ def _tarih(rel, h):
 _TIME = re.compile(r'(Son güncelleme:\s*<time datetime=")(\d{4}-\d\d-\d\d)(">)([^<]*)(</time>)')
 _DUZ = re.compile(r"(Son güncelleme:\s*)(\d{1,2} \S+ \d{4})(?=[<\n\"])")
 _DM = re.compile(r'("dateModified"\s*:\s*")(\d{4}-\d\d-\d\d)(")')
+# recla-bilinc#798: yazının Open Graph değişiklik günü de bir tarih beyanıdır (JSON-LD dateModified ile birlikte yazılır, birlikte denetlenir).
+_OG_DM = re.compile(r'(<meta property="article:modified_time" content=")(\d{4}-\d\d-\d\d)(">)')
 # SWP #7 (13 Eki): EN sayfaların görünür tarihi de beyandır. Önce yalnız TR "Son güncelleme" sayılıyordu: 6 EN /cevap/ sayfasında
 #   "Last updated" ↔ dateModified ayrık kalıyor, kapı görmüyordu (kör yeşil).
 _TIME_EN = re.compile(r'(Last updated:\s*<time datetime=")(\d{4}-\d\d-\d\d)(">)([^<]*)(</time>)')
@@ -66,6 +69,7 @@ def beyanlar(h):
     """Sayfanın kendi tarih beyanları: [(alan, 'YYYY-MM-DD' | None)] — dateModified · <time datetime> · düz 'Son güncelleme: 5 Ekim 2026'."""
     import kur_ortak as O
     out = [("dateModified", m.group(2)) for m in _DM.finditer(h)]
+    out += [("article:modified_time", m.group(2)) for m in _OG_DM.finditer(h)]
     out += [("Son güncelleme", m.group(2)) for m in _TIME.finditer(h)]
     out += [("Last updated", m.group(2)) for m in _TIME_EN.finditer(h)]
     for m in _DUZ.finditer(h):
@@ -78,6 +82,7 @@ def tarih_yaz(h, gun):
     import datetime, kur_ortak as O
     g = datetime.date.fromisoformat(gun); uzun = O.tarih_uzun(g)
     h = _DM.sub(lambda m: m.group(1) + gun + m.group(3), h)
+    h = _OG_DM.sub(lambda m: m.group(1) + gun + m.group(3), h)
     h = _TIME.sub(lambda m: m.group(1) + gun + m.group(3) + uzun + m.group(5), h)
     h = _TIME_EN.sub(lambda m: m.group(1) + gun + m.group(3) + tarih_uzun_en(g) + m.group(5), h)
     return _DUZ.sub(lambda m: m.group(1) + uzun, h)

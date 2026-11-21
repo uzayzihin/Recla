@@ -138,8 +138,9 @@ _TARIH_SON = re.compile(r"(Son güncelleme: )(\d{1,2} (?:%s) \d{4})" % "|".join(
 # SWP #7 (13 Eki): maske görünür tarih SATIRININ tamamını (etiket + gün, TR ve EN) siler. Önce yalnız TR günü maskeleniyordu: EN
 #   "Last updated: October 5, 2026" anahtarda kalıyordu (EN sayfada tarih değişince içerik "değişti" sayılır) ve eksik tarih satırını
 #   eklemek "Son güncelleme:" etiketini anahtara katıp sayfayı yeni içerik gösteriyordu (sahte tazelik, scUvUjUp ASR:49).
-_TARIH_SATIR = re.compile(r"\s*(?:Son güncelleme|Last updated):\s*(?:\d{1,2} (?:%s) \d{4}|(?:%s) \d{1,2}, \d{4})"
-                          % ("|".join(_AY.values()), "|".join(_AY_EN.values())))
+# recla-bilinc#798: /cevap/ satırı «Yayın: <gün> · Son güncelleme: <gün>» (EN «Published: … · Last updated: …»); yayın günü de maskede.
+_GUN_DESEN = r"(?:\d{1,2} (?:%s) \d{4}|(?:%s) \d{1,2}, \d{4})" % ("|".join(_AY.values()), "|".join(_AY_EN.values()))
+_TARIH_SATIR = re.compile(r"\s*(?:(?:Yayın|Published):\s*%s\s*·\s*)?(?:Son güncelleme|Last updated):\s*%s" % (_GUN_DESEN, _GUN_DESEN))
 class TarihDurdu(SystemExit):
     """Sayfa tarihi ölçülemedi ya da bir sayfanın iki tarih beyanı ayrıştı. Sayfa BASILMAZ."""
 def tarih_maskele(metin):

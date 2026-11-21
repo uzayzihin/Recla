@@ -223,8 +223,8 @@ def sayfa_html(vakalar):
         '<meta property="og:locale:alternate" content="en_US">', "")
     doc = (bas + kafa(attr(title), attr(desc), V.VAKA_CSS + V.DIZIN_CSS + VO_CSS) + ld(sayfa=sayfa_d, ekstra=[iz_d])
            + "</head><body>" + JS_ISARET + '<main class="sayfa">' + ust(Metin()) + govde
-           + '<p class="imza">Recla · %s · <a href="/kvkk">KVKK</a> · <a href="/iletisim">İletişim</a><br>%s</p>'
-             % (KURUM["mail"], kunye())
+           + '<p class="imza">Recla · %s · <a class="tel" href="tel:%s">%s</a> · <a href="/kvkk">KVKK</a> · <a href="/iletisim">İletişim</a><br>%s</p>'
+             % (KURUM["mail"], KURUM["tel"].replace(" ", ""), KURUM["tel"], kunye())   # recla-bilinc#736: alt bilgide telefon (NAP)
            + "</main><script>\n" + kim_ekli()[0] + "\n</script>\n<script>\n" + HAREKET + "\n</script>\n</body></html>")
     return O.sayfa_ayikla(doc, str(CIKTI))[0]
 
