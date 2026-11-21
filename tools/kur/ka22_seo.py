@@ -400,8 +400,10 @@ def sozluk_tasi(ad, dosya):
         for yol in (".vercelignore", "vercel.json"):
             t = dosya.get(yol) or (KOK / yol).read_text(encoding="utf-8")
             if eski in t: dosya[yol] = t.replace(eski, yo)
-        anan = subprocess.run(["git", "-C", str(KOK), "grep", "-l", eski, "--", "*.html", "*.htm"], capture_output=True, text=True).stdout.split()
-        anan = [a for a in anan if not (yazi_mi(a) or (a.startswith("_yayin/cevap/") and a.endswith("/index.htm")))]
+        g = subprocess.run(["git", "-C", str(KOK), "grep", "-l", eski], capture_output=True, text=True)
+        if g.returncode not in (0, 1): raise SystemExit("ka22_seo: git grep %s okunamadı. BASILMADI" % eski)
+        kendi = {"_dil/%s.js" % eski, "_yayin/_dil/%s.js.kamu" % eski, ".vercelignore", "vercel.json"}
+        anan = [a for a in g.stdout.split() if a not in kendi and not (yazi_mi(a) or (a.startswith("_yayin/cevap/") and a.endswith("/index.htm")))]
         if not anan:
             dosya["_dil/%s.js" % eski] = None
             if (KOK / "_yayin/_dil" / ("%s.js.kamu" % eski)).exists(): dosya["_yayin/_dil/%s.js.kamu" % eski] = None
