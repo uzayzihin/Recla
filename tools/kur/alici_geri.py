@@ -90,7 +90,7 @@ def sozluk_ozet():
 
 def sina():
     hata = []
-    yesil = [("On beş dakikalık alıcı kaçağı teşhisini al", "On beş dakikalık müşteri kaçağı teşhisini al"),
+    yesil = [("Alıcı kaçağı teşhisini al", "Müşteri kaçağı teşhisini al"),
              ("İşletmende alıcının nereden kaçtığı", "İşletmende müşterinin nereden kaçtığı"),
              ("Gerçek bir alıcı yorumu değildir.", "Gerçek bir müşteri yorumu değildir."),
              ("Hangi dilimin alıcınızı temsil", "Hangi dilimin müşterinizi temsil"),

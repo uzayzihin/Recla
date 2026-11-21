@@ -40,7 +40,7 @@ KUR = pathlib.Path(__file__).resolve().parent
 ENVANTER = KUR / "envanter-son.json"
 VAKALAR = _OLCUM_KOK / "Bilinc" / "recla" / "vakalar"
 GEO_OZET = _OLCUM_KOK / "Robotlar" / "kurulum" / "kayit" / "20260924-0515-geo-recla-12sorgu" / "ozet.md"
-CTA_TR, CTA_EN = "On beş dakikalık müşteri kaçağı teşhisini al", "Get the fifteen-minute buyer-leak diagnosis"
+CTA_TR, CTA_EN = "Müşteri kaçağı teşhisini al", "Get the buyer-leak diagnosis"
 HEDEF = "#teshis-formu"
 # Ay adının bulunma eki (sayfada tek biçim: "24 Eylül'de").
 _AY_DE = {"Ocak": "ta", "Şubat": "ta", "Mart": "ta", "Nisan": "da", "Mayıs": "ta", "Haziran": "da", "Temmuz": "da",
@@ -447,8 +447,8 @@ def landing(takvim=""):
       '<p class="giris-cumle" data-giris="2">' + S("Adını yapay zekâ cevaplarına taşımak için eksik olanı ölçer, onayınla sırasıyla kurarım.",
                                "To get your name into AI answers, I measure what's missing and, with your approval, set it up in order.")
       + '</p>'
-      '<p class="alt" data-giris="3">' + S("Sitesi olan ve müşterisi beklediği kadar gelmeyen işletmeler için. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisi.",
-                                        "For businesses with a website whose customers aren't coming in as expected. The first step is a free fifteen-minute buyer-leak diagnosis.")
+      '<p class="alt" data-giris="3">' + S("Sitesi olan ve müşterisi beklediği kadar gelmeyen işletmeler için. İlk adım ücretsiz müşteri kaçağı teşhisi.",
+                                        "For businesses with a website whose customers aren't coming in as expected. The first step is a free buyer-leak diagnosis.")
       + '</p>'
       '<div class="eylem" data-giris="4">'   # E: çağrı ilk ekranda (aynı ekranda ikinci çağrı yok)
       + '<details class="pencere"><summary>' + S("Ölçümü gör →", "See the measurement →") + '</summary><div class="ic"><p>'
@@ -557,7 +557,7 @@ def landing(takvim=""):
       '<p class="duz">' + S("Bu adımları yapan robotların adları: run organized teşhis eder · run optimized kurar · run systemized kurulunca takip eder.",
                             "The robots doing these steps are named: run organized diagnoses · run optimized builds · run systemized follows up once built.") + '</p>'
       + sema(m)
-      + '<p class="duz">' + S("Neyi yöneteceğim, teşhis görüşmesinde birlikte seçilir.", "What I'll manage is picked together, in the diagnosis.") + '</p>'
+      + '<p class="duz">' + S("Neyi yöneteceğim, teşhisten sonraki görüşmede birlikte seçilir.", "What I'll manage is picked together, in the diagnosis.") + '</p>'
       '<p class="duz">' + S("%d sistem Recla'nın kendi içinde kurulu. Şemadaki sistem, kayıt ve koşu sayıları da Recla'nın kendi işinden; iş ortağı sonucu değil." % OLCUM["skill"],
                                 "%d systems running inside Recla itself. The system, log and run counts in the diagram are also from Recla's own work, not client results." % OLCUM["skill"]) + ' ' + k("XJUqWH34") + '</p>'
       + legend(m, ("Cümlelerin yanındaki küçük işaret o cümlenin kaynak izi: dayandığı yazılı talimatın kimliği.",
@@ -571,10 +571,10 @@ def landing(takvim=""):
     b.append('<section class="bolum" id="teklif"><h2 class="bas">' + S("Nasıl başlanır", "How it starts") + '</h2>'
       '<div class="kartlar">'
       '<div class="kart"><div class="no">' + S("adım 1 · ücretsiz", "step 1 · free") + '</div><h3>' + S("Müşteri Kaçağı Teşhisi", "Buyer-Leak Diagnosis") + '</h3><p>'
-      + S("Müşteri kaçağı teşhisi: on beş dakikalık görüşme. Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Ücretsiz; bir firma için bir kez; yükümlülük yok.",
-          "Buyer-leak diagnosis: a fifteen-minute call. In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. Free; once for one firm; no obligation.")
+      + S("Müşteri kaçağı teşhisi. Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır. Ücretsiz; bir firma için bir kez; yükümlülük yok.",
+          "Buyer-leak diagnosis. In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too. Free; once for one firm; no obligation.")
       + ' ' + k("Bodmxk4H") + '</p></div>'
-      '<p class="duz">' + S("Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde birlikte seçilir.",
+      '<p class="duz">' + S("Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhisten sonraki görüşmede birlikte seçilir.",
                             "After the diagnosis there are two paths: the Starter or the Monthly Subscription. Which one fits you is picked together in the diagnosis.") + ' ' + k("ahzoaYx8", "VD3XtFoP") + '</p>'
       '<div class="kart yol"><div class="no">' + S("başlangıç", "starter") + '</div><h3>' + S("Otuz Günlük İlk Proje", "Thirty-Day First Project") + '</h3>'
       '<p>' + S("Başlangıç: Otuz Günlük İlk Proje. Parayı getiren tek proje kurulur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam, ya da bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük. Hangisinin kurulacağı teşhiste önerilir. Dahil: tek projenin kurulumu, ölçümün kurulması, haftalık üç satırlık rapor, yayından sonra yedi gün düzeltme.",
@@ -593,7 +593,7 @@ def landing(takvim=""):
                             "Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.") + ' ' + k("vnigEOnG") + '</p>'
       '<p class="duz">' + S("İptal: e-postayla yazılı bildirim yeterlidir; abonelik dönem sonuna kadar aktif kalır.",
                             "Cancellation: a written notice by email is enough; the subscription stays active until the end of the period.") + '</p>'
-      '<p class="duz">' + S("Başlangıç'ın ve aboneliğin kapsamı teşhis görüşmesinde birlikte yazılır.", "The scope of the Starter and of the subscription is written together, in the diagnosis.") + '</p>'
+      '<p class="duz">' + S("Başlangıç'ın ve aboneliğin kapsamı teşhisten sonraki görüşmede birlikte yazılır.", "The scope of the Starter and of the subscription is written together, in the diagnosis.") + '</p>'
       '<div class="eylem" style="margin-top:16px">' + dugme() + '</div></section>')
 
     # 2.10a · İTİRAZ
@@ -618,8 +618,8 @@ def landing(takvim=""):
       + sss("Ne kadar tutar?", "How much does it cost?",
             SSS_TR[2], SSS_EN[2], ("01M1A5A5",))   # fiyat cümlesi: kur_anasayfa_e.SSS_TR notu (Strategic Marketing fiyat kuralı)
       + sss("Ne kadar sürer?", "How long does it take?",
-            "Teşhis on beş dakika. Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.",
-            "The diagnosis takes fifteen minutes. How long a three-engine first measurement takes for a client hasn't been measured yet; its scope is written in the diagnosis.")
+            "Üç motorlu ilk ölçümün bir iş ortağı için süresi henüz ölçülmedi; ölçmenin kapsamı teşhiste yazılır.",
+            "How long a three-engine first measurement takes for a client hasn't been measured yet; its scope is written in the diagnosis.")
       # v6 "Kaç müşteri ölçüldü? ‹1›" → ölçülene indi (sayının kaynağı yok; Sayı İddiası Kapısı 28 Eyl).
       + sss("Ölçülmüş bir iş ortağı örneği var mı?", "Is there a measured client example?",
             "Evet: adı gizli bir danışmanlık firması, taban %d/%d (%d %s %d); sonrası henüz ölçülmedi. İş ortağı sonucu henüz yok."
@@ -657,7 +657,7 @@ def landing(takvim=""):
       '<p class="kayit-bag"><a href="/hakkimizda">' + S("Hakkımızda →", "About →") + '</a></p></section>')
 
     # 2.12 · SON (form burada; bütün düğmeler buraya iner)
-    b.append('<section class="bolum son-v6" id="son"><h2 class="bas">' + S("Adın cevapta var mı? Öğrenmenin yolu on beş dakika.", "Is your name in the answer? Finding out takes fifteen minutes.") + '</h2>'
+    b.append('<section class="bolum son-v6" id="son"><h2 class="bas">' + S("Adın cevapta var mı? Öğrenmenin yolu ücretsiz teşhis.", "Is your name in the answer? The free diagnosis tells you.") + '</h2>'
       + teshis_formu(m, S, CTA_TR, CTA_EN, takvim)
       + '<p class="aciklama" style="margin-top:12px">' + S("Ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.", "Name, phone, business name. The diagnosis is free. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit. The Starter's price is given in the call, after the scope is written.") + '</p></section>')
 
@@ -697,7 +697,7 @@ def landing(takvim=""):
       + '<button type="button" class="kapat" data-kapat>' + S("Kapat", "Close") + '</button>'
       '<p>' + S("Recla'nın asistanı henüz kurulmadı. Kurulunca Recla hakkındaki sorularını onaylı sayfa metninden ve ölçülmüş olgulardan cevaplayacak; bilmediğini uydurmayacak.",
                 "Recla's assistant isn't built yet. Once it is, it will answer your questions about Recla from the approved page text and measured facts, and it won't make up what it doesn't know.") + '</p>'
-      '<p>' + S("Şimdilik sorunu teşhis görüşmesinde sorabilirsin.", "For now, you can ask your question in the diagnosis call.") + '</p>'
+      '<p>' + S("Şimdilik sorunu teşhisten sonraki görüşmede sorabilirsin.", "For now, you can ask your question in the call after the diagnosis.") + '</p>'
       '<a class="pill" href="%s">' % HEDEF + S("Müşteri kaçağı teşhisi formunu aç", "Open the buyer-leak diagnosis form") + '</a></div>')
     # R2: sohbet düğmesinin ölçüleri ve çıkış anı tek yerde (SOHBET); menüdeki giriş bağlantısı yeni anahtarlarla en sonda.
 

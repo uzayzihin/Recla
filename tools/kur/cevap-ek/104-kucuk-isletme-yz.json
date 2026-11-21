@@ -21,8 +21,8 @@
   "aciklama": "Küçük işletme yapay zekâya araçtan değil kaçaktan başlar: alıcının nerede kaybolduğunu bul, yalnız o tek işi kur, sonucu ölç. Esnaf ve klinikler için.",
   "kisa": {
    "tur": "p",
-   "tr": "Küçük işletme yapay zekâya araçtan değil, alıcının kaybolduğu yerden başlamalı: reklam tıklanıyor ama kimse aramıyor mu, arayana geç mi dönülüyor, harita aramasında mı görünmüyorsun? Kaçağı bul, yalnız o tek işi kur, sonra veriyi bekle ve ölç. Aynı anda birkaç araç kurarsan hangisinin işe yaradığını ayıramazsın. Recla'nın bu soruya karşılığı şu: on beş dakikalık alıcı kaçağı teşhisi, ardından parayı getiren tek projenin kurulumu.",
-   "en": "A small business should start with AI not from a tool but from the place where customers get lost: are your ads clicked but nobody calls, do you get back to callers too late, are you invisible in map search? Find the leak, build only that one thing, then wait for the data and measure. If you set up several tools at once, you can't tell which one worked. Recla's answer to this question: a fifteen-minute customer-leak diagnosis, followed by building the one project that brings in money.",
+   "tr": "Küçük işletme yapay zekâya araçtan değil, alıcının kaybolduğu yerden başlamalı: reklam tıklanıyor ama kimse aramıyor mu, arayana geç mi dönülüyor, harita aramasında mı görünmüyorsun? Kaçağı bul, yalnız o tek işi kur, sonra veriyi bekle ve ölç. Aynı anda birkaç araç kurarsan hangisinin işe yaradığını ayıramazsın. Recla'nın bu soruya karşılığı şu: Alıcı kaçağı teşhisi, ardından parayı getiren tek projenin kurulumu.",
+   "en": "A small business should start with AI not from a tool but from the place where customers get lost: are your ads clicked but nobody calls, do you get back to callers too late, are you invisible in map search? Find the leak, build only that one thing, then wait for the data and measure. If you set up several tools at once, you can't tell which one worked. Recla's answer to this question: a customer-leak diagnosis, followed by building the one project that brings in money.",
    "iz": [
     "y7Od6Ha0",
     "X6bW5BcZ"
@@ -143,8 +143,8 @@
      },
      {
       "tur": "p",
-      "tr": "Süre: teşhis on beş dakika; ilk proje otuz gün sürer ve kurulum, ölçümün kurulması ile haftalık rapor dâhildir. Reklamlı bir projede kârlılık otuz günde ölçülmüş olmaz: Recla'nın kendi uyarısına göre reklamın ilk üç ayı veri toplama dönemidir ve o dönem kârlı geçmez.",
-      "en": "Timing: the diagnosis takes fifteen minutes; the first project takes thirty days and includes setup, setting up measurement and weekly reports. In a project with ads, profitability isn't measured within thirty days: by Recla's own warning, the first three months of ads are a data-gathering period and won't be profitable.",
+      "tr": "Süre: ilk proje otuz gün sürer ve kurulum, ölçümün kurulması ile haftalık rapor dâhildir. Reklamlı bir projede kârlılık otuz günde ölçülmüş olmaz: Recla'nın kendi uyarısına göre reklamın ilk üç ayı veri toplama dönemidir ve o dönem kârlı geçmez.",
+      "en": "Timing: the first project takes thirty days and includes setup, setting up measurement and weekly reports. In a project with ads, profitability isn't measured within thirty days: by Recla's own warning, the first three months of ads are a data-gathering period and won't be profitable.",
       "iz": [
        "y4NFj4Nv"
       ]

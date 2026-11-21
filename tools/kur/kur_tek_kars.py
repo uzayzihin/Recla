@@ -102,7 +102,7 @@ def ppb_jetonlari():
     acik = re.search(r'html:root\[data-pp="ppb"\]\{([^}]*)\}', css).group(1)
     koyu = re.search(r'html:root\[data-pp="ppb"\]\[data-theme="dark"\]\{([^}]*)\}', css).group(1)
     al = lambda b, k: (re.search(r'--' + k + r':(#[0-9A-Fa-f]{6})', b) or [None, None])[1]
-    adlar = [('zemin', 'Zemin'), ('kart', 'Kart'), ('murekkep', 'Yazı'), ('soluk', 'İkincil yazı'), ('vurgu', 'Vurgu'), ('iyi', 'Olumlu'), ('pil', 'Robot pili')]
+    adlar = [('zemin', 'Zemin'), ('kart', 'Kart'), ('murekkep', 'Yazı'), ('soluk', 'İkincil yazı'), ('vurgu', 'Vurgu'), ('iyi', 'Olumlu'), ('pil', 'Probot pili')]
     return [(ad, al(acik, k), al(koyu, k)) for k, ad in adlar]
 
 

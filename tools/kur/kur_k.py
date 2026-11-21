@@ -33,7 +33,7 @@ def teshis_formu(m,S,cta_tr,cta_en,takvim=""):
       '<label class="kutu"><input type="checkbox" name="sitem_yok" value="1"><span>'+S("Sitem yok","I don't have a website")+'</span></label>'
       '<label for="t-ep">'+S("E-posta (isteğe bağlı)","Email (optional)")+'</label><input id="t-ep" name="eposta" type="email" autocomplete="email" inputmode="email" maxlength="120" enterkeyhint="send">'
       '<div class="bal" aria-hidden="true"><label for="t-web">Web</label><input id="t-web" name="web" type="text" tabindex="-1" autocomplete="off"></div>'
-      '<p class="aciklama kvkk">'+S("Ad, telefon ve işletme adın yalnız bu teşhis görüşmesi için işlenir; üçüncü kişiye satılmaz.","Your name, phone and business name are processed only for this diagnosis call; nothing is sold to third parties.")+' <a href="/kvkk">'+S("KVKK aydınlatma metni","Privacy notice (KVKK)")+'</a></p>'
+      '<p class="aciklama kvkk">'+S("Ad, telefon ve işletme adın yalnız bu teşhis için işlenir; üçüncü kişiye satılmaz.","Your name, phone and business name are processed only for this diagnosis; nothing is sold to third parties.")+' <a href="/kvkk">'+S("KVKK aydınlatma metni","Privacy notice (KVKK)")+'</a></p>'
       '<label class="kutu"><input type="checkbox" name="iys_eposta" value="1"><span>'+S("Teşhis dışında Recla'dan e-postayla haber almak istiyorum. İsteğe bağlı; her e-postada tek tıkla çıkış var.","I'd also like to hear from Recla by email. Optional; every email has a one-click unsubscribe.")+'</span></label>'
       '<button class="pill" type="submit" data-gonder>'+S(cta_tr,cta_en)+'</button>'
       '<div class="durum" data-durum role="status" aria-live="polite"></div>'
@@ -48,12 +48,12 @@ FORM_JS = r"""(function(){
     tr:{gonder:"Gönderiliyor…", eksik:"Üç alan gerekli: ad, telefon, işletme adı.", tel:"Telefon numarası eksik görünüyor; en az on rakam gerekir.", eposta:"E-posta adresi bu haliyle geçersiz.", kutu:"E-postayla haber almak için e-posta adresi gerekir; adres yoksa kutu boş sayılır.",
         hata:'Gönderilemedi. Bir daha dene ya da ara: <a class="tel" href="tel:+905352072606">0535 207 26 06</a>',
         o1:"Alındı, <b>{ad}</b>. <b>{is}</b> için teşhis sırasına girdin.", o2:"<b>{tel}</b> numarasından aranacaksın.",
-        o3a:'Şimdi konuşamıyorsan kendine saat seç: <a class="pill cerceve" href="{takvim}" target="_blank" rel="noopener">15 dakikalık teşhis saati seç</a>', o3b:"Şimdi konuşamıyorsan aramada söyle; saat birlikte seçilir.",
+        o3a:'Şimdi konuşamıyorsan kendine saat seç: <a class="pill cerceve" href="{takvim}" target="_blank" rel="noopener">Görüşme saati seç</a>', o3b:"Şimdi konuşamıyorsan aramada söyle; saat birlikte seçilir.",
         o4:"Aramadan önce {is} adına açık kaynaklardan bakılır; görüşmede ne bulunduğu konuşulur."},
     en:{gonder:"Sending…", eksik:"Three fields are required: name, phone, business name.", tel:"The phone number looks incomplete; at least ten digits are needed.", eposta:"That email address doesn't look valid.", kutu:"To hear from Recla by email, an email address is needed; without one the box counts as unticked.",
         hata:'Couldn’t send. Try again or call: <a class="tel" href="tel:+905352072606">+90 535 207 26 06</a>',
         o1:"Received, <b>{ad}</b>. <b>{is}</b> is in the diagnosis queue.", o2:"You’ll get a call at <b>{tel}</b>.",
-        o3a:'Can’t talk right now? Pick a time: <a class="pill cerceve" href="{takvim}" target="_blank" rel="noopener">Choose a 15-minute diagnosis slot</a>', o3b:"Can’t talk right now? Say so on the call; a time is picked together.",
+        o3a:'Can’t talk right now? Pick a time: <a class="pill cerceve" href="{takvim}" target="_blank" rel="noopener">Choose a call slot</a>', o3b:"Can’t talk right now? Say so on the call; a time is picked together.",
         o4:"Before the call, {is} is looked up in public sources; what was found is discussed on the call."}
   };
   function dil(){ return document.documentElement.lang==="en"?"en":"tr"; }

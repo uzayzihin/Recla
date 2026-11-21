@@ -46,11 +46,11 @@ DUGME = ('<button type="button" class="rd-menu-d" aria-label="Menü" aria-expand
 MENU = ('<nav class="rd-menu" id="rd-menu" hidden aria-label="Menü" tabindex="-1" data-tr-aria-label="Menü" data-en-aria-label="Menu">'
         '<h2 data-tr="Recla" data-en="Recla">Recla</h2><ul class="lp-git"><li><a href="/teshis">Ücretsiz teşhisi başlat</a></li>'
         '<li><a href="/app" data-tr="Giriş" data-en="Sign in">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li>'
-        '<li><a href="/vaka">Vaka</a></li><li><a href="/robots" data-tr="Robotlar" data-en="Robots">Robotlar</a></li>'
+        '<li><a href="/vaka">Vaka</a></li><li><a href="/robots" data-tr="Probotlar" data-en="Probots">Probotlar</a></li>'
         '<li><a href="/hakkimizda" data-tr="Hakkımızda" data-en="About">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li>'
         '<li><a href="/iletisim" data-tr="İletişim" data-en="Contact">İletişim</a></li>'
         '<li><a href="/yatirimci" data-tr="Recla&#x27;ya yatırım" data-en="Invest Recla">Recla\'ya yatırım</a></li>'
-        '<li><a href="/geo" data-tr="GEO robotu" data-en="The GEO robot">GEO robotu</a></li></ul></nav>')
+        '<li><a href="/geo" data-tr="GEO probotu" data-en="The GEO probot">GEO probotu</a></li></ul></nav>')
 BLOK = UST + "\n" + DUGME + "\n" + MENU + "\n"
 MENU_PORTAL = re.sub(r'<li><a href="/vaka[^"]*">[^<]*</a></li>', "", MENU).replace('id="rd-menu" hidden', 'id="rd-menu" data-yerel hidden')
 BLOK_PORTAL = UST + "\n" + DUGME + "\n" + MENU_PORTAL + "\n"
@@ -143,8 +143,8 @@ MENU_SIMGE = ('<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke
               '<path d="M2 5h14M2 9h14M2 13h14"/></svg>')
 # ana sayfa menü panelinin bağlantı listesi (index.html #lp-panel .lp-git); panelin tamamı boşta ana sayfadan gelir (recla-dil.js)
 MENU_BAG = (("/teshis", "Ücretsiz teşhisi başlat"), ("/app", "Giriş"), ("/vaka/zincir", "Vakayı gör"), ("/vaka", "Vaka"),
-            ("/robots", "Robotlar"), ("/hakkimizda", "Hakkımızda"), ("/misyon", "Misyon"), ("/iletisim", "İletişim"),
-            ("/yatirimci", "Recla'ya yatırım"), ("/geo", "GEO robotu"))
+            ("/robots", "Probotlar"), ("/hakkimizda", "Hakkımızda"), ("/misyon", "Misyon"), ("/iletisim", "İletişim"),
+            ("/yatirimci", "Recla'ya yatırım"), ("/geo", "GEO probotu"))
 
 
 # krem okuma kalıbı (satış robotu: portal · müşteri sayfası · mentor) üzerinde sözleşmenin ölçüleri: iç kenar = --rd-kenar

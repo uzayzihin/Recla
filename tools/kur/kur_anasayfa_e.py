@@ -18,7 +18,7 @@ K = pathlib.Path(__file__).resolve().parents[2]
 H1_TR, H1_EN = "Adın yapay zekâ cevaplarında var mı?", "Is your name in AI answers?"
 NE_TR = "Forma inersin: ad, telefon, işletme adı. Bir kez aranırsın. Ücretsiz, yükümlülük yok."
 NE_EN = "You go to a form: name, phone, business name. You get one call. Free, no obligation."
-CTA_ANAHTAR, CTA_TR = "k13", "On beş dakikalık alıcı kaçağı teşhisini al"
+CTA_ANAHTAR, CTA_TR = "k13", "Alıcı kaçağı teşhisini al"
 
 CSS = ("\n.ilk-ekran{max-width:680px;margin:20px auto 0;text-align:center}\n"
        ".ilk-ekran h1{max-width:none;margin:0 auto}\n"
@@ -53,11 +53,11 @@ VAKA_P = re.compile(r'<p><span data-i18n="(k\d+)">İlk vaka Başlangıç\'tan ay
 FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı."
 FIYAT_EN = "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit."
 BAS_TR, BAS_EN = "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.", "The Starter's price is given in the call, after the scope is written."
-TESHIS_TR = "Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. "
-TESHIS_EN = "The diagnosis call is free; charges begin when the Starter or the monthly subscription is started. "
+TESHIS_TR = "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. "
+TESHIS_EN = "The diagnosis is free; charges begin when the Starter or the monthly subscription is started. "
 SSS_TR = ("Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
           "Teşhis ücretsiz. Aylık abonelik ayda 5.000 $. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-          # tek tam (şef kararı A, 3 Eki 22:5x): "ücretsiz" yalnız teşhis görüşmesi cümlesinde (tools/kur/teshis_metin.py TESHIS_TR)
+          # tek tam (şef kararı A, 3 Eki 22:5x): "ücretsiz" yalnız teşhis cümlesinde (tools/kur/teshis_metin.py TESHIS_TR)
           TESHIS_TR + BAS_TR)
 SSS_EN = ("The diagnosis is free. The first case is free, once for one firm. The price of the Starter and of the subscription is given in the call, after the scope is written.",
           "The diagnosis is free. The monthly subscription is $5,000 a month. The Starter's price is given in the call, after the scope is written.",

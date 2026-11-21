@@ -1,7 +1,7 @@
 {
   "name": "Recla",
   "short_name": "Recla",
-  "description": "Küçük işletme sahibinin elindeki satış robotu.",
+  "description": "Küçük işletme sahibinin elindeki satış probotu.",
   "lang": "tr",
   "start_url": "/app",
   "scope": "/",

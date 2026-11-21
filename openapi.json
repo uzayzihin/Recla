@@ -14,7 +14,7 @@
   "/robots/canli.json": {
    "get": {
     "operationId": "recla_robot_canli",
-    "summary": "Read today's live counters of Recla's robots (runs, checks, rejections). Read-only, public, no personal data.",
+    "summary": "Read today's live counters of Recla's probots (runs, checks, rejections). Read-only, public, no personal data.",
     "responses": {
      "200": {
       "description": "JSON",
@@ -32,7 +32,7 @@
   "/robots/hareket.json": {
    "get": {
     "operationId": "recla_robot_hareket",
-    "summary": "Read the latest public robot movement records (what ran, which robot, result). Read-only, public, no personal data.",
+    "summary": "Read the latest public probot movement records (what ran, which probot, result). Read-only, public, no personal data.",
     "responses": {
      "200": {
       "description": "JSON",
@@ -50,7 +50,7 @@
   "/robots/sayac.json": {
    "get": {
     "operationId": "recla_robot_sayac",
-    "summary": "Read cumulative call counts by role (chief, human, robot). Read-only, public, no personal data.",
+    "summary": "Read cumulative call counts by role (chief, human, probot). Read-only, public, no personal data.",
     "responses": {
      "200": {
       "description": "JSON",

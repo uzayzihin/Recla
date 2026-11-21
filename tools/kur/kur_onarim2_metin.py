@@ -12,10 +12,10 @@ import kur_anasayfa_e as ke
 # KAPI (test/teshis-metni · zincir-vaka · cevap-sayfalari kamusal · zincir_metin --say): kamusal sayfada Recla teklifi "ücretsiz" 0.
 #   METIN E5 metni bu kapıyla çelişiyor → cevap sayfalarında ve /geo'da METIN metninden YALNIZ "ücretsiz" sözcüğü düşer, düğme
 #   E5'in kendi dar biçimi «Teşhis al». Ana sayfa (izinli bağlam, k13) değişmez. Çelişki SONUC'ta şefe.
-C9_TR = 'İşletmen alıcı kaybediyorsa <a href="/#teshis-formu">on beş dakikalık teşhis</a> var.'
+C9_TR = 'İşletmen alıcı kaybediyorsa <a href="/#teshis-formu">Teşhis</a> var.'
 A37_TR = "Recla.app içindeki asistan soruları yazılı cevaplar. Yapay zekâ hizmeti bugün Google Gemini'nin ücretsiz kotası (ayrıntısı Gizlilik'te)."
 K12 = ('Recla, işletmene gelen talebin nerede kaybolduğunu bulur, kapatır ve her talebe geri döner. '
-       'Aydan aya abonelik; ilk adım on beş dakikalık ücretsiz teşhis.')
+       'Aydan aya abonelik; ilk adım ücretsiz teşhis.')
 
 
 def yamalar():
@@ -56,7 +56,7 @@ def yamalar():
            '<h1 data-giris="1">Yapay zekâ cevaplarında adın geçiyor mu? Önce ölçeriz.</h1>'),
           ('A31', 'geo/index.html', '<p class="alt" data-giris="2">İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır. ',
            '<p class="alt" data-giris="2">Recla, işletmenin hizmetini soran soruları yapay zekâ asistanlarına sorar; cevapta adının geçip '
-           'geçmediğini ve sitenin kaynak olarak gösterilip gösterilmediğini ayrı ayrı sayar. Bu ölçüm on beş dakikalık teşhisin bir parçasıdır. '),
+           'geçmediğini ve sitenin kaynak olarak gösterilip gösterilmediğini ayrı ayrı sayar. Bu ölçüm teşhisin bir parçasıdır. '),
           ('A31', 'geo/index.html', '<p class="vk-durum" data-giris="3"><span class="rozetli" role="note">inşa ediliyor</span></p>',
            '<p class="vk-durum" data-giris="3" style="margin-top:16px"><a class="pill" href="/#teshis-formu">Teşhis al</a></p>'),
           ('A31', 'geo/index.html', '<p class="vk-durum"><span class="rozetli" role="note">inşa ediliyor</span></p>', ''),
@@ -93,9 +93,9 @@ def yamalar():
     # C11 · METIN §6.2 E5 + kod: "görünürlük teşhisi" bağı tanım sayfasına değil forma; ad tek ürün tek sonuç
     for f in ('cevap/llms-txt-nasil-olusturulur-schema-ve-sss-ile-teknik-geo.html', 'cevap/chatgpt-claude-gemini-perplexity-de-nasil-gorunurum.html'):
         Y += [('C11', f, 'hizmet <a href="/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki">görünürlük teşhisi</a>.',
-               'hizmet <a href="/#teshis-formu">on beş dakikalık teşhis</a>. Teşhiste adının yapay zekâ cevaplarında geçip geçmediği de ölçülür.'),
+               'hizmet <a href="/#teshis-formu">Teşhis</a>. Teşhiste adının yapay zekâ cevaplarında geçip geçmediği de ölçülür.'),
               ('C11', f, 'hizmet <a href=\\"/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki\\">görünürlük teşhisi<\\/a>.',
-               'hizmet <a href=\\"/#teshis-formu\\">on beş dakikalık teşhis<\\/a>. Teşhiste adının yapay zekâ cevaplarında geçip geçmediği de ölçülür.')]
+               'hizmet <a href=\\"/#teshis-formu\\">Teşhis<\\/a>. Teşhiste adının yapay zekâ cevaplarında geçip geçmediği de ölçülür.')]
     # S6 (03-ANAYASA "her yerde her yeri gezebilmeliyim") · K11 sonrası /p/sigma-center'ın tek bağı #basvur'du: Recla'ya dönüş yolu 0.
     #   Öteki iş ortağı sayfalarının alt bilgisindeki biçim (zincir/pcssoft · zincir/cryptohighway: düz «recla.app» bağı); yeni cümle 0.
     Y += [('S6', 'p/sigma-center/index.html', 'Osmangazi, Bursa</p><p><span data-i18n="k44">',
@@ -130,8 +130,8 @@ def coklu():
     # C11 EN eşi: yalnız bağ hedefi (metin EN eşlemede yok → ████)
     R += [('C11', ['cevap/*.html'], re.escape('is <a href=\\"/cevap/geo-nedir-generative-engine-optimization-ve-aeo-farki\\">the visibility diagnosis'),
            'is <a href=\\"/#teshis-formu\\">the visibility diagnosis')]
-    # C10 · METIN §6.2 E5: aynı form, tek ad «On beş dakikalık ücretsiz teşhisi al»
-    for eski in ('Yapay zekâ görünürlüğü teşhisini iste', 'On beş dakikalık alıcı kaçağı teşhisini al'):
+    # C10 · METIN §6.2 E5: aynı form, tek ad «Ücretsiz teşhisi al»
+    for eski in ('Yapay zekâ görünürlüğü teşhisini iste', 'alıcı kaçağı teşhisini al'):
         R += [('C10', ['cevap/*.html', 'cevaplar.html'], re.escape(eski), 'Teşhis al')]
     # C9 · METIN §6.3 (WWP nereye gitsin · NÖ): Recla'nın yapmadığı işi soran sayfada satış düğmesi yok, sayfa cevapla biter;
     #   okurun işi kısmen Recla'nınsa (GEO hizmeti fiyatı · ajans) tek cümle. EN sayfa (C5 kararı: İngilizce iletişim) değişmez.

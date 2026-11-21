@@ -36,7 +36,7 @@
     };
     // ONARIM 1 · S6/S15 tek menü: her sayfada aynı satırlar, aynı sıra (05:49: en üstte recla.app/app girişi, altında GEO Robot) · TR · EN her menüde.
     // Yeni satırlar (Kadro · Recla Beyni · Vakalar) sayfaların kendi başlıkları; gezinme için eklendi ("her yerde her yeri gezebilmeliyim", 16:47).
-    var MENU = [["/app", "Giriş", "Sign in", "recla.app/app", "giris"], ["/geo", "GEO robotu", "The GEO robot"], ["/robots/hareket", "Robot hareketleri", "Robot activity"],
+    var MENU = [["/app", "Giriş", "Sign in", "recla.app/app", "giris"], ["/geo", "GEO probotu", "The GEO probot"], ["/robots/hareket", "Probot hareketleri", "Probot activity"],
       ["/robots", "Kadro", "Team"], ["/beyin", "Recla Beyni", "Recla Brain"], ["/vaka", "Vakalar", "Cases"],
       ["/hakkimizda", "Hakkımızda", "About"], ["/iletisim", "İletişim", "Contact"], ["/yatirimci", "Recla'ya yatırım", "Invest Recla", null, "silik"]];
     var UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>';
@@ -63,7 +63,7 @@
       if (p && h.contains(p) && h.querySelector("[data-menu]")) { h.classList.add("ust"); menuDuzelt(p); return true; }
       // ONARIM 2 · K59a (29 Eyl ders kararı "logo yanı tek satır Recla · satış robotu", her sayfa): ortak çubuğun alt satırı sayfa adı değil,
       //   her sayfada aynı tanım. Sayfa adı zaten h1'de; logo yanına basılınca 375'te yuvarlak düğmelerin altına giriyordu (/randevu, /p/pusula-klima).
-      var altHtml = '<span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span>';
+      var altHtml = '<span class="pb2-t" data-tr="satış probotu" data-en="sales probot">satış probotu</span>';
       var mb = h.querySelector("a.marka-bag");
       if (!mb || h.classList.contains("rc-legal__top")) {
         // TUR 4 (şef 6 Eki): /developers ve /unsubscribe ortak katmanı yalnız money in + sağ menü için aldı; sayfanın kendi bağ satırı
@@ -277,7 +277,7 @@
       if (bu && !bu.querySelector(".bb-uclu")) {
         var s = bol;
         // KA22 (8452d3e2 çapa eşlemesi kaynakta): /robots#sistemler → /robots/sistemler · #araclar → /robots/araclar
-        bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="robotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="robotlar" data-en="robots">robotlar</span></a><a href="/robots/sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots/araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');
+        bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="probotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="probotlar" data-en="probots">probotlar</span></a><a href="/robots/sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots/araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');
         // ONARIM 2 · S5: ilk iki ekranda çalışan sistem ve araçlar GERÇEK ADIYLA (yalnız sayı değil); adlar /robots'tan basım anında okunur
         //   (kur_pb_v2_site.adlar: durumu "açık/kullanıldı" olan ilk 3 sistem · farklı sağlayıcıdan ilk 3 araç), her ad /robots'ta kendi satırına gider
         if (ADLAR && ADLAR.sistem && ADLAR.sistem.length) {
@@ -383,7 +383,7 @@
       var v = d.querySelector("footer,.alt-bilgi,.dip,.pb2-dip");
       if (v) { altEk(v.querySelector(".pb2-dip-ic,nav,.dip-ic") || v); return; }
       var f = d.createElement("footer"); f.className = "pb2-dip";
-      f.innerHTML = '<div class="pb2-dip-ic"><a href="/"><span class="pb2-t" data-tr="Ana sayfa" data-en="Home">Ana sayfa</span></a><a href="/robots"><span class="pb2-t" data-tr="Kadro" data-en="Team">Kadro</span></a><a href="/vaka"><span class="pb2-t" data-tr="Vakalar" data-en="Cases">Vakalar</span></a><a href="/hakkimizda"><span class="pb2-t" data-tr="Hakkımızda" data-en="About">Hakkımızda</span></a><a href="/iletisim"><span class="pb2-t" data-tr="İletişim" data-en="Contact">İletişim</span></a><a href="/gizlilik"><span class="pb2-t" data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a><a href="/kvkk">KVKK</a><a href="/kosullar"><span class="pb2-t" data-tr="Koşullar" data-en="Terms">Koşullar</span></a></div><p class="pb2-dip-imza">Recla · <span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span></p>';
+      f.innerHTML = '<div class="pb2-dip-ic"><a href="/"><span class="pb2-t" data-tr="Ana sayfa" data-en="Home">Ana sayfa</span></a><a href="/robots"><span class="pb2-t" data-tr="Kadro" data-en="Team">Kadro</span></a><a href="/vaka"><span class="pb2-t" data-tr="Vakalar" data-en="Cases">Vakalar</span></a><a href="/hakkimizda"><span class="pb2-t" data-tr="Hakkımızda" data-en="About">Hakkımızda</span></a><a href="/iletisim"><span class="pb2-t" data-tr="İletişim" data-en="Contact">İletişim</span></a><a href="/gizlilik"><span class="pb2-t" data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a><a href="/kvkk">KVKK</a><a href="/kosullar"><span class="pb2-t" data-tr="Koşullar" data-en="Terms">Koşullar</span></a></div><p class="pb2-dip-imza">Recla · <span class="pb2-t" data-tr="satış probotu" data-en="sales probot">satış probotu</span></p>';
       d.body.appendChild(f);
       altEk(f.querySelector(".pb2-dip-ic"));
     }

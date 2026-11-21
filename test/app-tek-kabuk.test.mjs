@@ -127,8 +127,8 @@ test('EQ5-1 · istisna yalnız app/recla/index.html: yanındaki dosya ve alt yol
 //   · robots/hareket/gun/*.json: geçmiş hareket günlüğü (log everything; kayıt değiştirilmez)
 export const RK_IZINLI = {
   'robots/kadro/index.html': 'rol metni · karar bekliyor',
-  '_dil/02b06f8b2c.js': '/robots/sss sözlüğü (kadro metni)', '_dil/df661f6982.js': '/robots sözlüğü', '_dil/bc01060e6d.js': '/robots/kadro sözlüğü',
-  '_dil/126313a1f7.js': '/robots/araclar sözlüğü', '_dil/b8dc78e767.js': '/robots/sistemler sözlüğü', '_dil/1efdeb1356.js': '/robots/kayitlar sözlüğü',
+  '_dil/ce93675c24.js': '/robots/sss sözlüğü (kadro metni)', '_dil/f6c465d7f2.js': '/robots sözlüğü', '_dil/2340e70973.js': '/robots/kadro sözlüğü',
+  '_dil/33c709d97b.js': '/robots/araclar sözlüğü', '_dil/7c748189f7.js': '/robots/sistemler sözlüğü', '_dil/ebb48cfebf.js': '/robots/kayitlar sözlüğü',
   'robots/hareket/gun/20260927.json': 'günlük',
   // main #206 (/robots kamu süzgeci, EK 46): araclar-listesi ve 20260928 günlüğü artık süzülmüş kopyadan yayında (ham .vercelignore'da);
   // old/robots* #206 ile _arsiv/old'a taşındı (listeden çıktı); kaynak izi sayfası · KİKS §FD (The Reader'ın kendi kavramı, ona ait anlatılır)
@@ -310,7 +310,7 @@ export function esIz(h, js) {
   if (/Prospect/.test(g(h) + g(js))) s.push('ES2 «Prospect» görünür');
   if (/[Üü]cretsiz|ÜCRETSİZ/.test(g(h) + g(js))) s.push('ES3 girişsizde «ücretsiz»');
   if (/data-git", "teshis"\);\s*b\.innerHTML = '<span class="a-son-simge">/.test(js) || /a-son-alt">On beş dakikalık/.test(js)) s.push('ES3 Aktif İşler teşhis satırı');
-  if (!/<span data-secili-robot>Müşteri bulma robotu<\/span>/.test(h)) s.push('ES2 alt çubuk «Müşteri bulma robotu» yok');
+  if (!/<span data-secili-robot>Müşteri bulma probotu<\/span>/.test(h)) s.push('ES2 alt çubuk «Müşteri bulma probotu» yok');
   const yuva = [['B1', /<p class="a-son-bos" data-aktif-bos>([^<]*)</], ['B1', /<p class="a-kapi-not a-cekmece-bos">([^<]*)</], ['B1', /<p class="a-kapi-not a-panel-bos">([^<]*)</]];
   for (const [b, rx] of yuva) if ((h.match(rx) || [])[1] !== BOS[b]) s.push(`${b} yuvası: ${(h.match(rx) || [])[1]}`);
   for (const [ekran, b] of [['raporlar', 'B3'], ['onay', 'B5'], ['musteriler', 'B6'], ['baglantilar', 'B7']]) {
@@ -334,7 +334,7 @@ test('§ES · çekmecede «Müşteriler» («İş ortağı» 0) · «Müşteri b
   assert.ok(oku(CLAUDE).includes(`var PROJE_BOS = '${BOS.B2}'`), 'girişli boş Projeler (B2)');
   // kırmızı: §ES öncesi hâller tek tek RET
   assert.deepEqual(esIz(h.replace('<span class="a-satir-ad">Müşteriler</span>', '<span class="a-satir-ad">İş ortağı</span>'), js), ['ES1 çekmecede «İş ortağı»', 'B9-X «İş ortağı» ad']);
-  assert.ok(esIz(h.replaceAll('Müşteri bulma robotu', 'Prospect robotu'), js).includes('ES2 «Prospect» görünür'));
+  assert.ok(esIz(h.replaceAll('Müşteri bulma probotu', 'Prospect probotu'), js).includes('ES2 «Prospect» görünür'));
   assert.ok(esIz(h.replace('>Teşhisi başlat<', '>Ücretsiz teşhisi başlat<'), js).includes('ES3 girişsizde «ücretsiz»'));
   assert.ok(esIz(h.replace(BOS.B3, 'Girişten sonra bu ekran kendi verinle dolar.'), js).some((x) => x.startsWith('B3')));
   assert.ok(esIz(h.replaceAll('İşletme kaydı', 'İş ortağı'), js).includes('B9-X «İş ortağı» ad'));
@@ -604,6 +604,8 @@ test('EK 43 · §FG1 altı değer EN\'de 0 · karşılık olmayan 144 alan düş
   const tur = Object.values(EN_KARAR); assert.equal(tur.filter((x) => /^E/.test(x)).length, 144, 'soğuk okur kararı'); assert.equal(tur.filter((x) => x === 'K1').length, 13, 'kamu süzgeci eşleşmesi (EK 46)'); assert.ok(FG1.every((r) => EN_KARAR[r + '.ad'] && EN_KARAR[r + '.kart.baslik']), 'FG1 kararda');
   assert.equal(rapor.kalem.length, rapor.en_kipte_tr); assert.equal(enTrSay(y), rapor.en_kipte_tr);
   let r7; try { r7 = JSON.parse(execSync(`git -C "${KOK}" show 390968d2:assets/app-hizmet.json`, { maxBuffer: 1 << 26 }).toString()); } catch { gecmisYok(t); return; }
+  // #779 sözlük (probot · teşhis süresiz): r7'nin TR katmanı aynı araçtan (tools/kur/sozluk_kapi.py) geçirilir, sonra karşılaştırılır
+  const r7Sozluk = JSON.parse(execSync(`python3 -I -c "import sys,pathlib; sys.path.insert(0,'tools/kur'); import sozluk_kapi as sk; t=sys.stdin.read().replace('Teşhis görüşmesini yürütür','Görüşmeyi yürütür'); sys.stdout.write(sk.uygula(pathlib.Path('assets/app-hizmet.json'), t)[0])"`, { cwd: KOK, input: JSON.stringify(r7), maxBuffer: 1 << 26 }).toString());
   const deger = FG1.map((r) => r7.robot_kartlari[r].ad_en);
   assert.ok(deger.every(Boolean), 'r7 değerleri okunamadı');
   const metin = oku('assets/app-hizmet.json').toLowerCase();
@@ -620,5 +622,5 @@ test('EK 43 · §FG1 altı değer EN\'de 0 · karşılık olmayan 144 alan düş
   // TR katmanı r7 ile birebir (yalnız İngilizce alanlar değişti)
   // (EK 46: hizmetin boş kaynak_izi nesnesi kalktı; karşılaştırma dışı)
   const tr = (x) => Array.isArray(x) ? x.map(tr) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([k]) => !(k === 'en' || k === 'kart_en' || k.endsWith('_en') || k === 'kaynak_izi')).map(([k, v]) => [k, tr(v)])) : x;
-  assert.deepEqual(tr(y), tr(r7));
+  assert.deepEqual(tr(y), tr(r7Sozluk));
 });

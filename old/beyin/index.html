@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Recla Beyni</title>
-<meta name="description" content="Recla robotlarının son 7 gündeki gerçek hareketleri: her nokta bir kayıt, her ışık yeni bir satır. Satır yoksa hiçbir şey kıpırdamaz.">
+<meta name="description" content="Recla probotlarının son 7 gündeki gerçek hareketleri: her nokta bir kayıt, her ışık yeni bir satır. Satır yoksa hiçbir şey kıpırdamaz.">
 <meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
@@ -175,7 +175,7 @@ var IK = {
 "/beyin": '<circle cx="7" cy="8" r="1.6"/><circle cx="16.5" cy="7" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="6.5" cy="17" r="1.6"/><circle cx="17.5" cy="16.5" r="1.6"/><path d="M8.3 9.2l2.4 2.6M15.3 8.3l-2.2 3.4M10.7 14l-2.9 2M13.4 13.8l2.8 1.9"/>',
 "/vaka": '<path d="M5 4.5h10l4 4v11H5z"/><path d="M14.5 4.5v4.5H19M8.5 13h7M8.5 16.5h5"/>'
 };
-var MENU = [["/app", "Giriş", "Sign in", "recla.app/app", "giris"], ["/geo", "GEO robotu", "The GEO robot"], ["/robots/hareket", "Robot hareketleri", "Robot activity"],
+var MENU = [["/app", "Giriş", "Sign in", "recla.app/app", "giris"], ["/geo", "GEO probotu", "The GEO probot"], ["/robots/hareket", "Probot hareketleri", "Probot activity"],
 ["/robots", "Kadro", "Team"], ["/beyin", "Recla Beyni", "Recla Brain"], ["/vaka", "Vakalar", "Cases"],
 ["/hakkimizda", "Hakkımızda", "About"], ["/iletisim", "İletişim", "Contact"], ["/yatirimci", "Recla'ya yatırım", "Invest Recla", null, "silik"]];
 var UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>';
@@ -198,7 +198,7 @@ h = d.createElement("header"); yeni = 1;
 if (h.__pb2c) return true; h.__pb2c = 1;
 var p = d.getElementById("menu-panel");
 if (p && h.contains(p) && h.querySelector("[data-menu]")) { h.classList.add("ust"); menuDuzelt(p); return true; }
-var altHtml = '<span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span>';
+var altHtml = '<span class="pb2-t" data-tr="satış probotu" data-en="sales probot">satış probotu</span>';
 var mb = h.querySelector("a.marka-bag");
 if (!mb || h.classList.contains("rc-legal__top")) {
 var eskiNav = (y === "/developers" || y === "/unsubscribe") ? h.querySelector("nav.rc-legal__nav") : null;
@@ -365,7 +365,7 @@ bol.parentNode.insertBefore(gb, bol.nextSibling);
 }
 if (bu && !bu.querySelector(".bb-uclu")) {
 var s = bol;
-bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="robotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="robotlar" data-en="robots">robotlar</span></a><a href="/robots#sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots#araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');
+bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="probotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="probotlar" data-en="probots">probotlar</span></a><a href="/robots#sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots#araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');
 if (ADLAR && ADLAR.sistem && ADLAR.sistem.length) {
 var an = d.createElement("nav"); an.className = "pb2-adlar"; an.setAttribute("aria-label", "Çalışan sistemler ve araçlar");
 function grup(ad, en, l, hep, hepEn, onek) {
@@ -454,7 +454,7 @@ if (y === "/yatirimci" || !d.body) return;
 var v = d.querySelector("footer,.alt-bilgi,.dip,.pb2-dip");
 if (v) { altEk(v.querySelector(".pb2-dip-ic,nav,.dip-ic") || v); return; }
 var f = d.createElement("footer"); f.className = "pb2-dip";
-f.innerHTML = '<div class="pb2-dip-ic"><a href="/"><span class="pb2-t" data-tr="Ana sayfa" data-en="Home">Ana sayfa</span></a><a href="/robots"><span class="pb2-t" data-tr="Kadro" data-en="Team">Kadro</span></a><a href="/vaka"><span class="pb2-t" data-tr="Vakalar" data-en="Cases">Vakalar</span></a><a href="/hakkimizda"><span class="pb2-t" data-tr="Hakkımızda" data-en="About">Hakkımızda</span></a><a href="/iletisim"><span class="pb2-t" data-tr="İletişim" data-en="Contact">İletişim</span></a><a href="/gizlilik"><span class="pb2-t" data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a><a href="/kvkk">KVKK</a><a href="/kosullar"><span class="pb2-t" data-tr="Koşullar" data-en="Terms">Koşullar</span></a></div><p class="pb2-dip-imza">Recla · <span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span></p>';
+f.innerHTML = '<div class="pb2-dip-ic"><a href="/"><span class="pb2-t" data-tr="Ana sayfa" data-en="Home">Ana sayfa</span></a><a href="/robots"><span class="pb2-t" data-tr="Kadro" data-en="Team">Kadro</span></a><a href="/vaka"><span class="pb2-t" data-tr="Vakalar" data-en="Cases">Vakalar</span></a><a href="/hakkimizda"><span class="pb2-t" data-tr="Hakkımızda" data-en="About">Hakkımızda</span></a><a href="/iletisim"><span class="pb2-t" data-tr="İletişim" data-en="Contact">İletişim</span></a><a href="/gizlilik"><span class="pb2-t" data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a><a href="/kvkk">KVKK</a><a href="/kosullar"><span class="pb2-t" data-tr="Koşullar" data-en="Terms">Koşullar</span></a></div><p class="pb2-dip-imza">Recla · <span class="pb2-t" data-tr="satış probotu" data-en="sales probot">satış probotu</span></p>';
 d.body.appendChild(f);
 altEk(f.querySelector(".pb2-dip-ic"));
 }
@@ -532,13 +532,13 @@ window.__pb2Hedef = hedefler;
 
   <section class="giris dar">
     <h1 data-tr="Recla Beyni. Her ışık gerçek bir kayıt." data-en="Recla Beyni (Recla Brain). Every light is a real record.">Recla Beyni. Her ışık gerçek bir kayıt.</h1>
-    <p data-tr="Kafanın içindeki her nokta, Recla&#x27;nın robotlarının son 7 günde yaptığı bir işin kaydı; insanın onayları noktada değil, kapıda sayılır. Yeni satır geldiğinde o robotun kümesi yanar. Satır gelmezse hiçbir şey kıpırdamaz." data-en="Every dot inside the head is the record of a job Recla&#x27;s robots did in the last 7 days; human approvals are counted at the gate, not as dots. When a new row arrives, that robot&#x27;s cluster lights up. If no row arrives, nothing moves.">Kafanın içindeki her nokta, Recla'nın robotlarının son 7 günde yaptığı bir işin kaydı; insanın onayları noktada değil, kapıda sayılır. Yeni satır geldiğinde o robotun kümesi yanar. Satır gelmezse hiçbir şey kıpırdamaz.</p>
+    <p data-tr="Kafanın içindeki her nokta, Recla&#x27;nın probotlarının son 7 günde yaptığı bir işin kaydı; insanın onayları noktada değil, kapıda sayılır. Yeni satır geldiğinde o probotun kümesi yanar. Satır gelmezse hiçbir şey kıpırdamaz." data-en="Every dot inside the head is the record of a job Recla&#x27;s probots did in the last 7 days; human approvals are counted at the gate, not as dots. When a new row arrives, that probot&#x27;s cluster lights up. If no row arrives, nothing moves.">Kafanın içindeki her nokta, Recla'nın probotlarının son 7 günde yaptığı bir işin kaydı; insanın onayları noktada değil, kapıda sayılır. Yeni satır geldiğinde o probotun kümesi yanar. Satır gelmezse hiçbir şey kıpırdamaz.</p>
     <p><span data-tr="Dışarıya giden her şey bir kapıdan geçer:" data-en="Everything that goes out passes through a gate:">Dışarıya giden her şey bir kapıdan geçer:</span> <b data-tr="sen onaylamadan gitmez" data-en="nothing leaves without your approval">sen onaylamadan gitmez</b><span data-tr=". Ödül ışığı yalnız hesaba para girdiğinde yanar. Bugüne kadar yanmadı." data-en=". The reward light turns on only when money enters the account. It has not turned on so far.">. Ödül ışığı yalnız hesaba para girdiğinde yanar. Bugüne kadar yanmadı.</span></p>
     <div class="durum" data-b="durum" role="status" aria-live="polite"><span class="nokta" aria-hidden="true"></span><span data-b="durum-yazi" data-tr="veri okunuyor…" data-en="reading data…">veri okunuyor…</span></div>
   </section>
 
-  <section class="sahne" aria-label="Recla beyni: robot kümeleri, onay kapısı ve ödül yolu" data-tr-aria-label="Recla beyni: robot kümeleri, onay kapısı ve ödül yolu" data-en-aria-label="Recla Beyni (Recla Brain): robot clusters, approval gate and reward path">
-    <canvas data-b="tuval" role="img" aria-label="Robot kümeleri ve son hareketler. Aynı bilgi aşağıdaki tabloda yazılı." data-tr-aria-label="Robot kümeleri ve son hareketler. Aynı bilgi aşağıdaki tabloda yazılı." data-en-aria-label="Robot clusters and latest activity. The same information is written in the table below."></canvas>
+  <section class="sahne" aria-label="Recla beyni: probot kümeleri, onay kapısı ve ödül yolu" data-tr-aria-label="Recla beyni: probot kümeleri, onay kapısı ve ödül yolu" data-en-aria-label="Recla Beyni (Recla Brain): probot clusters, approval gate and reward path">
+    <canvas data-b="tuval" role="img" aria-label="Probot kümeleri ve son hareketler. Aynı bilgi aşağıdaki tabloda yazılı." data-tr-aria-label="Probot kümeleri ve son hareketler. Aynı bilgi aşağıdaki tabloda yazılı." data-en-aria-label="Probot clusters and latest activity. The same information is written in the table below."></canvas>
     <div class="sahne-alt">
       <span class="simdi" data-b="simdi" aria-live="polite"></span>
       <button class="dugme" data-b="oynat" type="button" data-tr="▶ son 30 kaydı tekrar oynat" data-en="▶ replay the last 30 records">▶ son 30 kaydı tekrar oynat</button>
@@ -546,8 +546,8 @@ window.__pb2Hedef = hedefler;
   </section>
 
   <section class="bolum" aria-labelledby="h-kume">
-    <h2 id="h-kume" data-tr="Kümeler: son 7 günde robot başına kayıt" data-en="Clusters: records per robot in the last 7 days">Kümeler: son 7 günde robot başına kayıt</h2>
-    <p class="dar" style="color:var(--soluk)" data-tr="Nokta sayısı = kayıt sayısı. Uydurulmuş nokta yok; 0 olan robot da yazılır." data-en="Number of dots = number of records. No made-up dots; a robot with 0 is listed too.">Nokta sayısı = kayıt sayısı. Uydurulmuş nokta yok; 0 olan robot da yazılır.</p>
+    <h2 id="h-kume" data-tr="Kümeler: son 7 günde probot başına kayıt" data-en="Clusters: records per probot in the last 7 days">Kümeler: son 7 günde probot başına kayıt</h2>
+    <p class="dar" style="color:var(--soluk)" data-tr="Nokta sayısı = kayıt sayısı. Uydurulmuş nokta yok; 0 olan probot da yazılır." data-en="Number of dots = number of records. No made-up dots; a probot with 0 is listed too.">Nokta sayısı = kayıt sayısı. Uydurulmuş nokta yok; 0 olan probot da yazılır.</p>
     <div class="lejant" data-b="lejant"></div>
   </section>
 
@@ -555,23 +555,23 @@ window.__pb2Hedef = hedefler;
     <h2 id="h-dongu" data-tr="Döngü: girdi → beyin → kapı → çıktı → ödül" data-en="Loop: input → brain → gate → output → reward">Döngü: girdi → beyin → kapı → çıktı → ödül</h2>
     <div class="dongu">
       <div class="adim"><div class="no" data-tr="1 · GİRDİ" data-en="1 · INPUT">1 · GİRDİ</div><h3 data-tr="Gelen" data-en="Incoming">Gelen</h3><div class="sayi" data-b="n-gelen">—</div><p data-tr="Bugün dışarıdan gelen hareket: mesaj, istek, zamanlayıcı tetiği." data-en="Activity that came in from outside today: messages, requests, scheduler triggers.">Bugün dışarıdan gelen hareket: mesaj, istek, zamanlayıcı tetiği.</p></div>
-      <div class="adim"><div class="no" data-tr="2 · BEYİN" data-en="2 · BRAIN">2 · BEYİN</div><h3 data-tr="Okunan · denenen · yapılan" data-en="Read · tried · done">Okunan · denenen · yapılan</h3><div class="sayi" data-b="n-beyin">—</div><p data-tr="Bugün robotların okuduğu, denediği ve başardığı adımlar." data-en="Steps the robots read, tried and completed today.">Bugün robotların okuduğu, denediği ve başardığı adımlar.</p></div>
+      <div class="adim"><div class="no" data-tr="2 · BEYİN" data-en="2 · BRAIN">2 · BEYİN</div><h3 data-tr="Okunan · denenen · yapılan" data-en="Read · tried · done">Okunan · denenen · yapılan</h3><div class="sayi" data-b="n-beyin">—</div><p data-tr="Bugün probotların okuduğu, denediği ve başardığı adımlar." data-en="Steps the probots read, tried and completed today.">Bugün probotların okuduğu, denediği ve başardığı adımlar.</p></div>
       <div class="adim kapi"><div class="no" data-tr="3 · KAPI" data-en="3 · GATE">3 · KAPI</div><h3 data-tr="Sen onaylamadan gitmez" data-en="Nothing leaves without your approval">Sen onaylamadan gitmez</h3><div class="sayi" data-b="n-kapi">—</div><p data-tr="Son 7 günde insanın birleştirdiği değişiklik · onay bekleyen sonuç." data-en="Changes a human merged in the last 7 days · results awaiting approval.">Son 7 günde insanın birleştirdiği değişiklik · onay bekleyen sonuç.</p></div>
       <div class="adim"><div class="no" data-tr="4 · ÇIKTI" data-en="4 · OUTPUT">4 · ÇIKTI</div><h3 data-tr="Yayınlanan" data-en="Published">Yayınlanan</h3><div class="sayi" data-b="n-cikti">—</div><p data-tr="Bugün dışarının gördüğü değişiklik." data-en="Changes the outside world saw today.">Bugün dışarının gördüğü değişiklik.</p></div>
-      <div class="adim odul"><div class="no" data-tr="5 · ÖDÜL · MONEY IN" data-en="5 · REWARD · MONEY IN">5 · ÖDÜL · MONEY IN</div><h3 data-tr="Para girişi" data-en="Money in">Para girişi</h3><div class="sayi" data-b="n-odul">—</div><p data-b="odul-not" data-tr="Gelir defterindeki kanıtlı satır. Robotun ağzındaki kod MONEY IN&#x27;in kaynak izi." data-en="A row with proof in the income ledger. The code in the robot&#x27;s mouth is the Source Trace of MONEY IN.">Gelir defterindeki kanıtlı satır. Robotun ağzındaki kod MONEY IN'in kaynak izi.</p></div>
+      <div class="adim odul"><div class="no" data-tr="5 · ÖDÜL · MONEY IN" data-en="5 · REWARD · MONEY IN">5 · ÖDÜL · MONEY IN</div><h3 data-tr="Para girişi" data-en="Money in">Para girişi</h3><div class="sayi" data-b="n-odul">—</div><p data-b="odul-not" data-tr="Gelir defterindeki kanıtlı satır. Probotun ağzındaki kod MONEY IN&#x27;in kaynak izi." data-en="A row with proof in the income ledger. The code in the probot&#x27;s mouth is the Source Trace of MONEY IN.">Gelir defterindeki kanıtlı satır. Probotun ağzındaki kod MONEY IN'in kaynak izi.</p></div>
     </div>
   </section>
 
   <section class="bolum" aria-labelledby="h-deneme">
     <h2 id="h-deneme" data-tr="Deneme modu varsayılan" data-en="Trial mode is the default">Deneme modu varsayılan</h2>
     <div class="iki">
-      <div class="kutu"><div class="cip" data-tr="deneme" data-en="trial">deneme</div><div class="sayi" data-b="n-deneme">—</div><p data-tr="Son 7 günde deneme koşusu. Yeni ya da değişen robot önce burada koşar. Deneme satırı gerçek iş sayılmaz ve beyinde yanmaz." data-en="Trial runs in the last 7 days. A new or changed robot runs here first. A trial row does not count as real work and does not light up in the brain.">Son 7 günde deneme koşusu. Yeni ya da değişen robot önce burada koşar. Deneme satırı gerçek iş sayılmaz ve beyinde yanmaz.</p></div>
+      <div class="kutu"><div class="cip" data-tr="deneme" data-en="trial">deneme</div><div class="sayi" data-b="n-deneme">—</div><p data-tr="Son 7 günde deneme koşusu. Yeni ya da değişen probot önce burada koşar. Deneme satırı gerçek iş sayılmaz ve beyinde yanmaz." data-en="Trial runs in the last 7 days. A new or changed probot runs here first. A trial row does not count as real work and does not light up in the brain.">Son 7 günde deneme koşusu. Yeni ya da değişen probot önce burada koşar. Deneme satırı gerçek iş sayılmaz ve beyinde yanmaz.</p></div>
       <div class="kutu"><div class="cip" data-tr="gerçek iş" data-en="real work">gerçek iş</div><div class="sayi" data-b="n-gercek">—</div><p data-tr="Son 7 günde gerçek iş kaydı. Beyindeki noktaların tamamı buradan gelir." data-en="Real work records in the last 7 days. All the dots in the brain come from here.">Son 7 günde gerçek iş kaydı. Beyindeki noktaların tamamı buradan gelir.</p></div>
     </div>
   </section>
 
   <section class="bolum dar" aria-labelledby="h-kafes">
-    <h2 id="h-kafes" data-tr="Kafes: robotların yapamadığı" data-en="The cage: what the robots cannot do">Kafes: robotların yapamadığı</h2>
+    <h2 id="h-kafes" data-tr="Kafes: probotların yapamadığı" data-en="The cage: what the probots cannot do">Kafes: probotların yapamadığı</h2>
     <ul class="kafes">
       <li data-tr="Yayın, e-posta, ödeme, hesap açma: açık “evet” olmadan yok." data-en="Publishing, email, payment, opening accounts: none without a clear “yes”.">Yayın, e-posta, ödeme, hesap açma: açık “evet” olmadan yok.</li>
       <li data-tr="Ana sürüme birleştirme: yalnız o değişiklik için insanın açık sözüyle." data-en="Merging into the main version: only with a human&#x27;s explicit word for that specific change.">Ana sürüme birleştirme: yalnız o değişiklik için insanın açık sözüyle.</li>
@@ -585,7 +585,7 @@ window.__pb2Hedef = hedefler;
     <h2 id="h-kayit" data-tr="Her hareket kayıtlı: son 30 satır" data-en="Every action is recorded: the last 30 rows">Her hareket kayıtlı: son 30 satır</h2>
     <div class="tablo-kap">
       <table>
-        <thead><tr><th data-tr="Zaman" data-en="Time">Zaman</th><th data-tr="Robot" data-en="Robot">Robot</th><th data-tr="Ne oldu" data-en="What happened">Ne oldu</th><th data-tr="Sonuç" data-en="Result">Sonuç</th><th data-tr="Kapı" data-en="Gate">Kapı</th></tr></thead>
+        <thead><tr><th data-tr="Zaman" data-en="Time">Zaman</th><th data-tr="Probot" data-en="Probot">Probot</th><th data-tr="Ne oldu" data-en="What happened">Ne oldu</th><th data-tr="Sonuç" data-en="Result">Sonuç</th><th data-tr="Kapı" data-en="Gate">Kapı</th></tr></thead>
         <tbody data-b="kayit"><tr><td colspan="5" data-tr="veri okunuyor…" data-en="reading data…">veri okunuyor…</td></tr></tbody>
       </table>
     </div>
@@ -595,10 +595,10 @@ window.__pb2Hedef = hedefler;
   <section class="bolum dar" aria-labelledby="h-sinir">
     <h2 id="h-sinir" data-tr="Bu sayfanın göstermediği" data-en="What this page does not show">Bu sayfanın göstermediği</h2>
     <ul class="sinir">
-      <li><b data-tr="Robotların para kazandırdığı gösterilmedi." data-en="It has not been shown that the robots made money.">Robotların para kazandırdığı gösterilmedi.</b> <span data-tr="Ödül ışığı bugüne kadar 0 kez yandı." data-en="The reward light has turned on 0 times so far.">Ödül ışığı bugüne kadar 0 kez yandı.</span></li>
-      <li><b data-tr="Bu bir sinir ağı değil." data-en="This is not a neural network.">Bu bir sinir ağı değil.</b> <span data-tr="“Beyin” bir benzetme: noktalar kayıt, kümeler robot. Karar veren tek bir ağ yok." data-en="“Brain” is a metaphor: dots are records, clusters are robots. There is no single network making decisions.">“Beyin” bir benzetme: noktalar kayıt, kümeler robot. Karar veren tek bir ağ yok.</span></li>
-      <li><b data-tr="İş ortağı robotları burada yok." data-en="Partner robots are not here.">İş ortağı robotları burada yok.</b> <span data-tr="Burada yalnız Recla&#x27;nın kendi robotları var; iş ortağı kaydı yalnız o iş ortağının portalında." data-en="Only Recla&#x27;s own robots are here; a partner&#x27;s records live only in that partner&#x27;s portal.">Burada yalnız Recla'nın kendi robotları var; iş ortağı kaydı yalnız o iş ortağının portalında.</span></li>
-      <li><b data-tr="İnsanın verdiği onaylar ayrı bir kayıtta tutulur; bu akışa taşınmıyor." data-en="For robot merges at the gate, the human&#x27;s word is in the action log; it is not carried into this feed.">İnsanın verdiği onaylar ayrı bir kayıtta tutulur; bu akışa taşınmıyor.</b> <span data-tr="Satırda denetçi onayı var; insanın &quot;birleştir #N&quot; sözü ayrı onay kaydında." data-en="The row carries the reviewer&#x27;s approval; the human&#x27;s &quot;birleştir #N&quot; (merge #N) word is in the approval field of the action log.">Satırda denetçi onayı var; insanın "birleştir #N" sözü ayrı onay kaydında.</span></li>
+      <li><b data-tr="Probotların para kazandırdığı gösterilmedi." data-en="It has not been shown that the probots made money.">Probotların para kazandırdığı gösterilmedi.</b> <span data-tr="Ödül ışığı bugüne kadar 0 kez yandı." data-en="The reward light has turned on 0 times so far.">Ödül ışığı bugüne kadar 0 kez yandı.</span></li>
+      <li><b data-tr="Bu bir sinir ağı değil." data-en="This is not a neural network.">Bu bir sinir ağı değil.</b> <span data-tr="“Beyin” bir benzetme: noktalar kayıt, kümeler probot. Karar veren tek bir ağ yok." data-en="“Brain” is a metaphor: dots are records, clusters are probots. There is no single network making decisions.">“Beyin” bir benzetme: noktalar kayıt, kümeler probot. Karar veren tek bir ağ yok.</span></li>
+      <li><b data-tr="İş ortağı probotları burada yok." data-en="Partner probots are not here.">İş ortağı probotları burada yok.</b> <span data-tr="Burada yalnız Recla&#x27;nın kendi probotları var; iş ortağı kaydı yalnız o iş ortağının portalında." data-en="Only Recla&#x27;s own probots are here; a partner&#x27;s records live only in that partner&#x27;s portal.">Burada yalnız Recla'nın kendi probotları var; iş ortağı kaydı yalnız o iş ortağının portalında.</span></li>
+      <li><b data-tr="İnsanın verdiği onaylar ayrı bir kayıtta tutulur; bu akışa taşınmıyor." data-en="For probot merges at the gate, the human&#x27;s word is in the action log; it is not carried into this feed.">İnsanın verdiği onaylar ayrı bir kayıtta tutulur; bu akışa taşınmıyor.</b> <span data-tr="Satırda denetçi onayı var; insanın &quot;birleştir #N&quot; sözü ayrı onay kaydında." data-en="The row carries the reviewer&#x27;s approval; the human&#x27;s &quot;birleştir #N&quot; (merge #N) word is in the approval field of the action log.">Satırda denetçi onayı var; insanın "birleştir #N" sözü ayrı onay kaydında.</span></li>
       <li><b data-tr="Tekrar oynatma hızlandırılmıştır." data-en="Replay is sped up.">Tekrar oynatma hızlandırılmıştır.</b> <span data-tr="Işıklar gerçek satırlardan gelir ama saat ölçeği sıkıştırılır; canlı satır geldiğinde gerçek zamanında yanar." data-en="The lights come from real rows but the time scale is compressed; when a live row arrives it lights up in real time.">Işıklar gerçek satırlardan gelir ama saat ölçeği sıkıştırılır; canlı satır geldiğinde gerçek zamanında yanar.</span></li>
     </ul>
   </section>

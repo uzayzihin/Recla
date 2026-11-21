@@ -130,7 +130,7 @@ test('kalem portresi (feyz Autoglyphs): çizim yazısız (fillText/strokeText 0)
 test('kırmızı: vitrine kimlik, durum etiketi, iç kart bölümü girerse ya da VAR süzgeci kalkarsa vitrin kuralı durur', () => {
   const [H, K] = vitrinVeri();
   const d = oku('robots/index.html');
-  const h1 = '<span data-i18n="k1">Recla’yı Recla’nın robotları inşa ediyor.</span>';
+  const h1 = '<span data-i18n="k1">Recla’yı Recla’nın probotları inşa ediyor.</span>';
   assert.ok(d.includes(h1));
   assert.notDeepEqual(vitrinSorun(d.replace(h1, h1 + ' R001'), H, K), []);
   assert.notDeepEqual(vitrinSorun(d.replace(h1, h1 + ' YARIM'), H, K), []);

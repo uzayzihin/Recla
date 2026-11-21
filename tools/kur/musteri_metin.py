@@ -329,7 +329,7 @@ def sina():
     hata = []
     # O (Recla'nın iş ortağı) çevrilir; A (patronun müşterisi) "müşteri" KALIR (KA23 h1).
     kirmizi = [("Recla'nın henüz müşteri sonucu yok.", "Recla'nın henüz iş ortağı sonucu yok."),
-               ("Müşteri kaçağı teşhisi: on beş dakikalık görüşme.", "Müşteri kaçağı teşhisi: on beş dakikalık görüşme."),
+               ("Müşteri kaçağı teşhisi.", "Müşteri kaçağı teşhisi."),
                ("arayan müşteriyi karşılayan sayfa", "arayan müşteriyi karşılayan sayfa"),
                ("Recla bugüne kadar hiçbir müşteriye sonuç üretmedi.", "Recla bugüne kadar hiçbir iş ortağına sonuç üretmedi."),
                ("Henüz müşterisi ve müşteri sonucu yok.", "Henüz iş ortağı ve iş ortağı sonucu yok."),

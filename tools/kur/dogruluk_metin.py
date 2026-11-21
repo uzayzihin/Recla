@@ -96,7 +96,7 @@ def sina():
         y, n = uygula_metin(k)
         if n == 0 or kalan(y): hata.append("tablo kırmızı örneği düzeltmedi: %r → %r" % (k, y))
     yesil = ["Teşhis ücretsiz. İlk vaka bir firma için bir kez ücretsiz.", "Başlangıç: Otuz Günlük İlk Proje.",
-             "The first case is free, once for one firm.", "On beş dakikalık müşteri kaçağı teşhisi."]
+             "The first case is free, once for one firm.", "Müşteri kaçağı teşhisi."]
     for g in yesil:
         if kalan(g): hata.append("yeşil örnekte yanlış alarm: %r" % g)
         if uygula_metin(g)[1]: hata.append("tablo yeşil örneği değiştirdi: %r" % g)

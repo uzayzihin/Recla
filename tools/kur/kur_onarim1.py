@@ -184,7 +184,7 @@ def coklu():
            '<svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="#C85A3A"')]   # yerine düz metin (geri başvuru yok)
     # K11 (fabrika 4 Eki · A138 VD3XtFoP): iş ortağı sayfasında Recla eylemi kalkar, metin yeniden yazılmaz (kabuk: kur_birlestirici.ORTAK_KABUKSUZ)
     ORTAK = ['zincir/pcssoft/index.html', 'zincir/pcssoft/marka/index.html', 'zincir/cryptohighway/mentor/index.html']
-    R += [('K11', ORTAK, r'\s*<a class="pill ana" href="/#teshis-formu"><span data-i18n="z2">On beş dakikalık alıcı kaçağı teşhisini al</span></a>', ''),
+    R += [('K11', ORTAK, r'\s*<a class="pill ana" href="/#teshis-formu"><span data-i18n="z2">Alıcı kaçağı teşhisini al</span></a>', ''),
           ('K11', ORTAK, r'<div class="cagri"><a class="pill" href="/#teshis-formu"[^>]*>[^<]*</a><p class="cagri-not"[^>]*>[^<]*</p></div>', ''),
           ('K11', ORTAK, r'<p><a class="ikincil" href="/app#/adim/\d+"[^>]*>[^<]*</a></p>', ''),
           ('K11', ORTAK, r'(?s)<section class="bolum" aria-labelledby="cagriBaslik">(?:(?!</section>).)*?</section>', '')]
@@ -196,9 +196,9 @@ def coklu():
           ('C7', CEVAP, re.escape('Fiyat neden sitede rakamla yazmıyor?'), "Recla'nın aylık abonelik fiyatı ne kadar?"),
           ('C7', CEVAP, re.escape("Why isn't the price written as a number on the site?"), "How much is Recla's monthly subscription?"),
           ('C7', CEVAP, r'; kendi sitesinde bir tutar da yazmıyor\. ' + A + r'recla\.app ana sayfasında' + Z +
-           r' yazan model şu: ilk adım on beş dakikalık teşhis; fiyat, kapsam yazıldıktan sonra görüşmede verilir\.', '. ' + FT),
+           r' yazan model şu: ilk adım teşhis; fiyat, kapsam yazıldıktan sonra görüşmede verilir\.', '. ' + FT),
           ('C7', CEVAP, r'; its own site shows no amount\. The model written on ' + A + r'the recla\.app home page' + Z +
-           r' is: the first step is a fifteen-minute diagnosis; the price follows in the call, once the scope is written\.', '. ' + FE),
+           r' is: the first step is a diagnosis; the price follows in the call, once the scope is written\.', '. ' + FE),
           ('C7', CEVAP, re.escape('The site shows no price figures; how the price is given is below.'), FE),
           ('C7', CEVAP, re.escape('Sitede fiyat rakamı yok; fiyatın nasıl verildiği aşağıda.'), FT),
           ('C7', CEVAP, r'Sabit bir abonelik fiyatı sitede yazmıyor; fiyatın nasıl verildiği ' + A + r'fiyat sayfasında' + Z + r' yazılı\.', FT),
@@ -495,7 +495,7 @@ def cevap_en_dugme(sina):
     Sayfa içi EN sözlüğündeki aynı anahtar da yeni metne döner. Üretici: kur_cevap.son_bolum (EN dalı)."""
     from kur_ortak import KURUM
     yeni_metin = 'Contact us in English: %s' % KURUM['mail']
-    rx = re.compile(r'<a class="pill" href="/#teshis-formu"><span data-i18n="(c\d+)">(Get the fifteen-minute customer-leak diagnosis|'
+    rx = re.compile(r'<a class="pill" href="/#teshis-formu"><span data-i18n="(c\d+)">(Get the customer-leak diagnosis|'
                     r'Request the AI visibility diagnosis)</span></a><p class="aciklama" style="text-align:center"[^>]*>.*?</p>(?=</section>)', re.S)
     n = 0
     for p in sorted(K.glob('cevap/*.html')):

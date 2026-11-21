@@ -69,7 +69,7 @@ def developers():
           (a("/robots/canli.json"), "Robotların günlük sayımı ve şu anki durumu."),
           ('<a href="/robots/hareket">/robots/hareket</a>', "Aynı defter, insan için sayfa."))) + '\n'
       '<h2>Tek eylem</h2>\n'
-      '<p>Recla\'da bir eylem var: on beş dakikalık ücretsiz teşhis için form (ad, telefon, işletme adı), '
+      '<p>Recla\'da bir eylem var: Ücretsiz teşhis için form (ad, telefon, işletme adı), '
       '<a href="/#teshis-formu">recla.app/#teshis-formu</a>. Form bir işletme sahibi içindir; onun adına ajan doldurmaz.</p>\n'
       '<p>Programla çağrılan yazma ucu ve WebMCP araçları henüz kurulmadı. Kurulunca bu sayfada listelenir.</p>\n'
       '<h2>İletişim</h2>\n'
@@ -79,7 +79,7 @@ def developers():
       '<a href="/sitemap.xml">/sitemap.xml</a> and <a href="/robots.txt">/robots.txt</a>; a single structured-data block '
       '(Organization, Brand, WebSite; FAQPage and Service on the home page); read-only logs at '
       '<a href="/robots/hareket.json">/robots/hareket.json</a> and <a href="/robots/canli.json">/robots/canli.json</a>. '
-      'The one action is the free fifteen-minute diagnosis form. No write API or WebMCP tools are built yet.</p>')
+      'The one action is the free diagnosis form. No write API or WebMCP tools are built yet.</p>')
     return sayfa("/developers", DEV_TITLE, DEV_DESC, govde)
 
 UNS_TITLE = "E-posta listesinden çıkmak: tek tık, giriş yok · Recla"
