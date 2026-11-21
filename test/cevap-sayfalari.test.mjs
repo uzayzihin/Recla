@@ -170,7 +170,8 @@ test('her cevap sayfasına en az bir kardeş cevap sayfasından bağlantı gelir
       if (h in gelen && h !== f.slice(0, -5)) gelen[h] += 1;
     }
   }
-  assert.deepEqual(kurucuAyikla('KB9', Object.keys(gelen).filter((k) => gelen[k] === 0)), []);   // KA22 · DKS §AN3 (C3)
+  // KB9 (C3) kapandı, 21 Kas 2026 · recla-bilinc#797: üç sayfa ka22_seo «İlgili cevaplar» kümesiyle kardeşten bağ alıyor; muafiyet yok
+  assert.deepEqual(Object.keys(gelen).filter((k) => gelen[k] === 0), []);
 });
 
 test('kaynak izi çipleri sözlükte, dayanakta ve ham derste var', () => {

@@ -100,17 +100,6 @@ export const KURUCU_BEKLIYOR = [
   ]
  },
  {
-  "no": "KB9",
-  "test": "cevap-sayfalari · her cevap sayfasına kardeşten bağ",
-  "terim": "X'in yeni üç cevap sayfasına kardeş bağ cümlesi",
-  "copy": "C3",
-  "sorun": [
-   "instagram-reklam-verme",
-   "musteri-nasil-bulunur",
-   "musteri-takip-programi"
-  ]
- },
- {
   "no": "KB10",
   "test": "baslik-uzunlugu · başlık 50-60 · açıklama 150-160",
   "terim": "/kaynak-izi açıklaması 131 (beş robot günlüğü SWP K1 ile sitemap dışı, 13 Eki: listeden çıktı) · /sahne/fabrika başlık 34 · açıklama 105 (PR #178 (a), 13 Eki: ana sayfadan bağlı sayfa site haritasına girdi; yeni copy yazılmadı, metin kurucuda)",
