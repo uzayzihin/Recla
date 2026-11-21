@@ -64,7 +64,7 @@ h2{font-size:28px;line-height:1.2;margin:44px 0 16px}
 .taban .s{font-size:40px;font-weight:800;color:var(--uyari);line-height:1}
 .taban .y{font-size:17px;font-weight:700;margin-top:6px}
 .not30{font-size:17px;color:var(--soluk);margin:10px 0 0}
-.geri{display:none;margin-top:14px}
+.geri{display:block;margin-top:14px}
 .geri.acik{display:block}
 .gd{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:18px;font-weight:800;font-size:21px;line-height:1.2;font-family:inherit;margin-top:10px;cursor:pointer}
 .gd-onay{background:var(--ana);color:#fff}
@@ -319,9 +319,16 @@ Sözleşmeyi yapan: <b>Bekir Aydın</b> · ASKON Genel Başkan Vekili<br>
   var kok=document.getElementById('haberler'); if(!kok) return;
   var hs=kok.querySelectorAll('.hk'), n=document.getElementById('hkN');
   kok.addEventListener('scroll',function(){var i=Math.round(kok.scrollLeft/(hs[0].offsetWidth+12));n.textContent=Math.min(i+1,hs.length)+' / '+hs.length},{passive:true});
-  var m=/(?:^|[#&])k=([A-Za-z0-9_-]{24,64})/.exec(location.hash||''); if(!m) return;
-  var anahtar=m[1], uc=kok.dataset.uc, vaka=kok.dataset.vaka;
   hs.forEach(function(h){h.querySelector('.geri').classList.add('acik')});
+  var m=/(?:^|[#&])k=([A-Za-z0-9_-]{24,64})/.exec(location.hash||'');
+  if(!m){
+    hs.forEach(function(h){
+      var d=h.querySelector('.g-durum');
+      h.querySelectorAll('.g-onay,.g-ses').forEach(function(b){b.onclick=function(){d.textContent='Onay ve sesli yorum, size gönderilen özel bağlantıdan açılınca çalışır.';d.className='gdurum g-durum kotu'}});
+    });
+    return;
+  }
+  var anahtar=m[1], uc=kok.dataset.uc, vaka=kok.dataset.vaka;
   function saat(z){try{return new Date(z).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
   function istek(yol,govde,cok){
     return fetch(uc+yol,{method:'POST',body:cok?govde:JSON.stringify(govde),headers:cok?undefined:{'content-type':'application/json'}})
