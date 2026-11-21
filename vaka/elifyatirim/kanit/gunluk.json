@@ -1,0 +1,884 @@
+[
+ {
+  "an": "2026-11-21T15:37:14+03:00",
+  "tarih": "21.11.2026 15:37",
+  "kim": "kayıt",
+  "is": "kayıt açıldı: [Vaka · Müşteri] Elif Yatırım · sözleşme imzalandı · recla.app/vaka/elifyatirim + taslak1/2 → elifyatirim.com",
+  "kanit": [
+   {
+    "kayit": 785
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#govde"
+  ]
+ },
+ {
+  "an": "2026-11-21T15:37:15+03:00",
+  "tarih": "21.11.2026 15:37",
+  "kim": "Elif Yatırım vaka oturumu",
+  "is": "yeni vaka açıldı: #785",
+  "kanit": [
+   {
+    "kayit": 595,
+    "yorum": 7062694429
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/595.html#c7062694429"
+  ]
+ },
+ {
+  "an": "2026-11-21T15:46:06+03:00",
+  "tarih": "21.11.2026 15:46",
+  "kim": "Elif Yatırım vaka oturumu",
+  "is": "girdi işlendi, 3 sayfa hazır (yerel, yayın YOK)",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7062794015
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7062794015"
+  ]
+ },
+ {
+  "an": "2026-11-21T15:55:57+03:00",
+  "tarih": "21.11.2026 15:55",
+  "kim": "Elif Yatırım vaka oturumu",
+  "is": "3 cevap işlendi",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7062912225
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7062912225"
+  ]
+ },
+ {
+  "an": "2026-11-21T15:56:56+03:00",
+  "tarih": "21.11.2026 15:56",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "liderlik yöneticiye devredildi",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7062922873
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7062922873"
+  ]
+ },
+ {
+  "an": "2026-11-21T15:57:15+03:00",
+  "tarih": "21.11.2026 15:57",
+  "kim": "Yönetici orkestra",
+  "is": "lead: Elif Yatırım kartları",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7062926417
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7062926417"
+  ]
+ },
+ {
+  "an": "2026-11-21T15:57:16+03:00",
+  "tarih": "21.11.2026 15:57",
+  "kim": "Yönetici orkestra",
+  "is": "M4 Elif Yatırım",
+  "kanit": [
+   {
+    "kayit": 748,
+    "yorum": 7062926620
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/748.html#c7062926620"
+  ]
+ },
+ {
+  "an": "2026-11-21T15:58:30+03:00",
+  "tarih": "21.11.2026 15:58",
+  "kim": "kayıt",
+  "is": "kayıt açıldı: [Karar · Kaynak İzi] Elif Yatırım (M4): hangi makine, hangi sırayla · kiracı elifyatirim",
+  "kanit": [
+   {
+    "kayit": 786
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/786.html#govde"
+  ]
+ },
+ {
+  "an": "2026-11-21T15:58:43+03:00",
+  "tarih": "21.11.2026 15:58",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "yönetici kartları 1-2 bitti",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7062942782
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7062942782"
+  ]
+ },
+ {
+  "an": "2026-11-21T15:59:47+03:00",
+  "tarih": "21.11.2026 15:59",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "yeni iş: güncellemede otomatik WhatsApp özeti",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7062954657
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7062954657"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:01:52+03:00",
+  "tarih": "21.11.2026 16:01",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "ZİNCİR + loop isteği yöneticiye",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7062978690
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7062978690"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:02:03+03:00",
+  "tarih": "21.11.2026 16:02",
+  "kim": "Yönetici orkestra",
+  "is": "zincire ve loop'a alındı",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7062980919
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7062980919"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:05:57+03:00",
+  "tarih": "21.11.2026 16:05",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "WhatsApp kapandı; güncelleme özeti vaka sayfasında",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063025926
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063025926"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:07:48+03:00",
+  "tarih": "21.11.2026 16:07",
+  "kim": "K3-K8 alt oturumu (Kaynak İzi modüllü)",
+  "is": "Elif Yatırım beş kararı · kiracı elifyatirim",
+  "kanit": [
+   {
+    "kayit": 786,
+    "yorum": 7063046835
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/786.html#c7063046835"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:08:03+03:00",
+  "tarih": "21.11.2026 16:08",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "killer case ağırlığı: gün 0 + 30 günlük plan",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063049792
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063049792"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:08:20+03:00",
+  "tarih": "21.11.2026 16:08",
+  "kim": "K3-K8 alt oturumu",
+  "is": "kütük çapası: K786-1..5 (kiracı elifyatirim)",
+  "kanit": [
+   {
+    "kayit": 770,
+    "yorum": 7063053062
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/770.html#c7063053062"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:08:46+03:00",
+  "tarih": "21.11.2026 16:08",
+  "kim": "Yönetici orkestra",
+  "is": "Elif kritik: #786 kararı dağıtıldı",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063058094
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063058094"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:08:47+03:00",
+  "tarih": "21.11.2026 16:08",
+  "kim": "Yönetici orkestra",
+  "is": "Kart: m1 kiracı elifyatirim (emlakçı)",
+  "kanit": [
+   {
+    "kayit": 757,
+    "yorum": 7063058276
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/757.html#c7063058276"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:09:50+03:00",
+  "tarih": "21.11.2026 16:09",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "#786 kararları 3 ve 4 uygulandı",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063070681
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063070681"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:14:31+03:00",
+  "tarih": "21.11.2026 16:14",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "Onaylıyorum + sesli yorum düğmeleri (kod hazır, canlı değil)",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063126264
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063126264"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:15:30+03:00",
+  "tarih": "21.11.2026 16:15",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "KART: kiracı elifyatirim (zincir izi)",
+  "kanit": [
+   {
+    "kayit": 632,
+    "yorum": 7063139396
+   },
+   {
+    "kayit": 633,
+    "yorum": 7063139767
+   },
+   {
+    "kayit": 756,
+    "yorum": 7063140148
+   },
+   {
+    "kayit": 595,
+    "yorum": 7063140549
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/632.html#c7063139396",
+   "/vaka/elifyatirim/kanit/kayit/633.html#c7063139767",
+   "/vaka/elifyatirim/kanit/kayit/756.html#c7063140148",
+   "/vaka/elifyatirim/kanit/kayit/595.html#c7063140549"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:16:08+03:00",
+  "tarih": "21.11.2026 16:16",
+  "kim": "kayıt",
+  "is": "kayıt açıldı: [Motor] Lider oyuncu taraması (SM Top Player) · kiracı elifyatirim · İstanbul arsa (Çatalca, Silivri, Bağcılar)",
+  "kanit": [
+   {
+    "kayit": 787
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/787.html#govde"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:16:20+03:00",
+  "tarih": "21.11.2026 16:16",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "zincir denetimi: 5 kayıp kapatıldı",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063150434
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063150434"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:16:50+03:00",
+  "tarih": "21.11.2026 16:16",
+  "kim": "Yönetici orkestra",
+  "is": "Kart: lider taraması → keyword hattı",
+  "kanit": [
+   {
+    "kayit": 787,
+    "yorum": 7063156770
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/787.html#c7063156770"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:16:51+03:00",
+  "tarih": "21.11.2026 16:16",
+  "kim": "Yönetici orkestra",
+  "is": "Elif kartları kayda geçti (yayın + düğmeler)",
+  "kanit": [
+   {
+    "kayit": 595,
+    "yorum": 7063156955
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/595.html#c7063156955"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:21:27+03:00",
+  "tarih": "21.11.2026 16:21",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "DÜZELTME: yetki vardı · Supabase canlı · PR açıldı",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063213476
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063213476"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:21:29+03:00",
+  "tarih": "21.11.2026 16:21",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "yayın kartı güncellendi",
+  "kanit": [
+   {
+    "kayit": 595,
+    "yorum": 7063213776
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/595.html#c7063213776"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:25:06+03:00",
+  "tarih": "21.11.2026 16:25",
+  "kim": "#632/#633 yürütücüsü",
+  "is": "lider taraması bitti (Elif)",
+  "kanit": [
+   {
+    "kayit": 787,
+    "yorum": 7063258034
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/787.html#c7063258034"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:26:47+03:00",
+  "tarih": "21.11.2026 16:26",
+  "kim": "m1 Lead Finder yürütücüsü",
+  "is": "m1 emlakçı · kiracı elifyatirim · 2 tacir kanıtlı aday",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063279787
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063279787"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:27:31+03:00",
+  "tarih": "21.11.2026 16:27",
+  "kim": "Vaka oturumu",
+  "is": "Elif vaka sayfası: The Reader'ın iki yayın kararı + bağımsız denetim bulguları (Elif oturumuna)",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063290214
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063290214"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:27:56+03:00",
+  "tarih": "21.11.2026 16:27",
+  "kim": "Vaka oturumu",
+  "is": "Elif Yatırım zincire bağlandı (kaynak hazır, kapalı)",
+  "kanit": [
+   {
+    "kayit": 595,
+    "yorum": 7063296204
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/595.html#c7063296204"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:29:08+03:00",
+  "tarih": "21.11.2026 16:29",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "her eylem denetlenebilir: vaka sayfasında saatli, kanıtlı günlük",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063312191
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063312191"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:29:09+03:00",
+  "tarih": "21.11.2026 16:29",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "KART: Elif günlüğü her turda",
+  "kanit": [
+   {
+    "kayit": 595,
+    "yorum": 7063312465
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/595.html#c7063312465"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:34:09+03:00",
+  "tarih": "21.11.2026 16:34",
+  "kim": "Yönetici orkestra",
+  "is": "birleştir #298 alındı · 9 çelişki düzelince birleşecek",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063388222
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063388222"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:34:20+03:00",
+  "tarih": "21.11.2026 16:34",
+  "kim": "#632/#633 yürütücüsü",
+  "is": "Elif ilk hacim/anılma ölçümü + avatar + lider taraması",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063390911
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063390911"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:34:21+03:00",
+  "tarih": "21.11.2026 16:34",
+  "kim": "#632/#633 yürütücüsü",
+  "is": "kiracı alanı kuruldu; ilk yeni kiracı elifyatirim",
+  "kanit": [
+   {
+    "kayit": 632,
+    "yorum": 7063391228
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/632.html#c7063391228"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:35:29+03:00",
+  "tarih": "21.11.2026 16:35",
+  "kim": "Yönetici orkestra",
+  "is": "#298 CI kırmızı: 3 sınama",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063407613
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063407613"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:36:04+03:00",
+  "tarih": "21.11.2026 16:36",
+  "kim": "Yönetici orkestra",
+  "is": "Hukuk kararı: esnaf kanıtı sayılır (m.6/3)",
+  "kanit": [
+   {
+    "kayit": 757,
+    "yorum": 7063415780
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/757.html#c7063415780"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:38:13+03:00",
+  "tarih": "21.11.2026 16:38",
+  "kim": "m1 Lead Finder yürütücüsü",
+  "is": "esnaf kanıtı · resmi kaynak ölçümü · sayı 0, liste 2",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063445886
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063445886"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:40:22+03:00",
+  "tarih": "21.11.2026 16:40",
+  "kim": "m1 Lead Finder yürütücüsü",
+  "is": "TESK sicil gazetesi taraması · esnaf 0, liste 2",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063478458
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063478458"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:45:19+03:00",
+  "tarih": "21.11.2026 16:45",
+  "kim": "Yönetici orkestra",
+  "is": "Kural her müşteri için, her zaman",
+  "kanit": [
+   {
+    "kayit": 757,
+    "yorum": 7063554943
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/757.html#c7063554943"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:54:07+03:00",
+  "tarih": "21.11.2026 16:54",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "alan adı işleri ayrı kayıtta: #789",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063668135
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063668135"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:56:34+03:00",
+  "tarih": "21.11.2026 16:56",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "kaynak kaydı: Bekir Aydın dijital izi + ses kesitleri + bağımsız denetim 32 düzeltme",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063697859
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063697859"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:57:06+03:00",
+  "tarih": "21.11.2026 16:57",
+  "kim": "m1 Lead Finder yürütücüsü",
+  "is": "kanıt etiket, engel değil · ortak kod kanit_isaret.py · Recla 98 / Elif 104",
+  "kanit": [
+   {
+    "kayit": 757,
+    "yorum": 7063704320
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/757.html#c7063704320"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:57:08+03:00",
+  "tarih": "21.11.2026 16:57",
+  "kim": "m1 Lead Finder yürütücüsü",
+  "is": "Elif 104 ofis listede · kanıtlandı 2 / kanıtlanacak 102",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063704571
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063704571"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:58:57+03:00",
+  "tarih": "21.11.2026 16:58",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "birleştirme sözü bu oturuma",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063727519
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063727519"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:05:15+03:00",
+  "tarih": "21.11.2026 17:05",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "vaka sayfası amacına döndü",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063809361
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063809361"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:10:43+03:00",
+  "tarih": "21.11.2026 17:10",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "üçüncü bağımsız denetim: 0 çelişki · 5 kaynaksız kapatıldı",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063882634
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063882634"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:13:01+03:00",
+  "tarih": "21.11.2026 17:13",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "#298 ölçütü: iPhone dönüşümünü beklemez",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063913744
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063913744"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:20:33+03:00",
+  "tarih": "21.11.2026 17:20",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "ÖLÇÜM: #298 eski başla birleşmiş · onarım PR thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry#300",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7064009004
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7064009004"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:21:14+03:00",
+  "tarih": "21.11.2026 17:21",
+  "kim": "Yönetici orkestra",
+  "is": "#298 birleşme ölçümü + dal koruması eksiği",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7064017497
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7064017497"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:27:03+03:00",
+  "tarih": "21.11.2026 17:27",
+  "kim": "Yönetici orkestra",
+  "is": "The Reader: #298 kendisi · #300 ile onar",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7064094848
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7064094848"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:27:33+03:00",
+  "tarih": "21.11.2026 17:27",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "KAPI HAZIR #300, head cd20bb564",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7064101389
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7064101389"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:28:22+03:00",
+  "tarih": "21.11.2026 17:28",
+  "kim": "Vaka oturumu",
+  "is": "insan kapısı: main'i The Reader birleştirir",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7064111635
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7064111635"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:29:26+03:00",
+  "tarih": "21.11.2026 17:29",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "DURUM BİLDİRİMİ: #300 «thesecond1decidedIwasgoingtowinineveronceagaincomplainedaboutbeinghungry» iletisinden önce birleşti",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7064125940
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7064125940"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:29:53+03:00",
+  "tarih": "21.11.2026 17:29",
+  "kim": "Yönetici orkestra",
+  "is": "Hata benim: #300 sözsüz birleşti · karar The Reader",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7064131554
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7064131554"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:31:19+03:00",
+  "tarih": "21.11.2026 17:31",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "canlı kanıt (salt okur)",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7064150253
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7064150253"
+  ]
+ },
+ {
+  "an": "2026-11-21T17:34:46+03:00",
+  "tarih": "21.11.2026 17:34",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "Sahibinin kararı (kayıtta)",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7064193390
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7064193390"
+  ]
+ }
+]
