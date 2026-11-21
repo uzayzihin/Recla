@@ -50,6 +50,7 @@ Sonraki adım: https://recla.app/teshis#teshis-formu adresindeki formla teşhis.
 - [Instagram reklam verme: ücretler, taktikler ve reklamdan sonra gelen mesaj](https://recla.app/cevap/instagram-reklam-verme): Instagram reklam vermenin zor kısmı reklamdan sonra gelir: gelen mesaja saatler geçmeden dönmek. Ücret, taktik ve 'reklam verdim gözükmüyor' için kısa cevap.
 - [Müşteri nasıl bulunur ve nasıl çekilir: mağaza, lokanta, dükkan için](https://recla.app/cevap/musteri-nasil-bulunur): Müşteri nasıl bulunur: önce mevcut müşterinin seni nasıl aradığını öğren, o yolda görün, gelen talebi kaçırma. Mağaza, lokanta ve dükkan için dört adım.
 - [Müşteri takip programı: ücretsiz mi, hangisi ve önce neyi takip etmeli](https://recla.app/cevap/musteri-takip-programi): Müşteri takip programı seçmeden önce neyi takip edeceğini bil: gelen talep, dönüş, randevu, hatırlatma, tekrar gelme, yorum. CRM programı nedir, kısa cevap.
+- [En iyi yapay zekâ hangisi? ChatGPT, Claude, Gemini ve Copilot ölçütlerle yan yana](https://recla.app/cevap/en-iyi-yapay-zeka-hangisi): En iyi yapay zekâ uygulaması hangisi? ChatGPT, Claude, Gemini ve Copilot beş ölçütle, kendi sayfalarında yazanla yan yana; iş için kurulum ve Recla'nın sınırı.
 
 ## Kanıt
 

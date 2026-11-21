@@ -26,9 +26,9 @@ export function yazarSorunu(h) {
   return null;
 }
 
-test('/cevap/ 28/28: WebPage.author = #kurum, görünür robot yazar beyanı var, kişi yazar 0 (DKS §O)', () => {
+test('/cevap/ 29/29: WebPage.author = #kurum, görünür robot yazar beyanı var, kişi yazar 0 (DKS §O)', () => {
   const ss = readdirSync(path.join(KOK, 'cevap')).filter((d) => existsSync(path.join(KOK, 'cevap', d, 'index.html')));
-  assert.ok(ss.length >= 28, `cevap sayfası ${ss.length}`);
+  assert.ok(ss.length >= 29, `cevap sayfası ${ss.length}`);
   const sorun = ss.map((d) => [d, yazarSorunu(readFileSync(path.join(KOK, 'cevap', d, 'index.html'), 'utf8'))]).filter((x) => x[1]);
   assert.deepEqual(sorun, []);
 });
@@ -73,7 +73,7 @@ export function makaleSorunu(h) {
   return null;
 }
 
-test('/cevap/ 28/28: Article datePublished · dateModified · author (#735)', () => {
+test('/cevap/ 29/29: Article datePublished · dateModified · author (#735)', () => {
   const ss = readdirSync(path.join(KOK, 'cevap')).filter((d) => existsSync(path.join(KOK, 'cevap', d, 'index.html')));
   const sorun = ss.map((d) => [d, makaleSorunu(readFileSync(path.join(KOK, 'cevap', d, 'index.html'), 'utf8'))]).filter((x) => x[1]);
   assert.deepEqual(sorun, []);
@@ -83,7 +83,7 @@ test('/cevap/ 28/28: Article datePublished · dateModified · author (#735)', ()
 });
 
 // recla-bilinc#798 · WEO 331: og:type article + article:published_time/modified_time + görünür yayın günü, Article tarihleriyle birebir.
-test('/cevap/ 28/28: og:type article, article:*_time ve görünür «Yayın/Published» = Article tarihleri (#798)', () => {
+test('/cevap/ 29/29: og:type article, article:*_time ve görünür «Yayın/Published» = Article tarihleri (#798)', () => {
   const ss = readdirSync(path.join(KOK, 'cevap')).filter((d) => existsSync(path.join(KOK, 'cevap', d, 'index.html')));
   const sorun = [];
   for (const d of ss) {

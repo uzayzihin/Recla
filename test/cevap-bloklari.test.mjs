@@ -1,5 +1,5 @@
 // recla-bilinc#794 + #797 · WEO 329 [#21838] «Definition and summary blocks» · [#21824] «Source transparency» ·
-// [#21839] «Related-content linking». 28 /cevap/ yazısında: «Kısa cevap» etiketli cevap-önce paragrafı, metinde bağlantısı verilen
+// [#21839] «Related-content linking». 29 /cevap/ yazısında (28 + #817 en-iyi-yapay-zeka-hangisi): «Kısa cevap» etiketli cevap-önce paragrafı, metinde bağlantısı verilen
 // kaynakların «Kaynaklar» bölümü (uydurma yok: her girdi yazının metninde zaten bağlantılı) ve 3-5 «İlgili cevaplar» bağlantısı
 // (aynı küme önce; tercih edilen /cevap/<slug> biçimi; hedef var; kendisi ve hreflang ikizi yok). Üretici: tools/kur/ka22_seo.py
 // (yazilar); etiketler sayfanın tembel sözlüğünde TR + EN. Saf dosya okuması + stdlib python → CI'da da koşar.
@@ -59,8 +59,8 @@ export function sorunlar(d, h) {
   return s;
 }
 
-test('/cevap/ 28/28: özet bloğu · İlgili cevaplar 3-5 · Kaynaklar yalnız metindeki bağlantılardan (#794 #797)', () => {
-  assert.equal(YAZI.length, 28);
+test('/cevap/ 29/29: özet bloğu · İlgili cevaplar 3-5 · Kaynaklar yalnız metindeki bağlantılardan (#794 #797)', () => {
+  assert.equal(YAZI.length, 29);   // #817: 28 + en-iyi-yapay-zeka-hangisi
   const s = YAZI.flatMap((d) => sorunlar(d, oku(d)));
   assert.deepEqual(s, []);
   const kaynakli = YAZI.filter((d) => KAYNAK.test(oku(d)));
