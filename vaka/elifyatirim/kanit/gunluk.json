@@ -550,5 +550,110 @@
   "kanit_url": [
    "/vaka/elifyatirim/kanit/kayit/632.html#c7063391228"
   ]
+ },
+ {
+  "an": "2026-11-21T16:35:29+03:00",
+  "tarih": "21.11.2026 16:35",
+  "kim": "Yönetici orkestra",
+  "is": "#298 CI kırmızı: 3 sınama",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063407613
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063407613"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:36:04+03:00",
+  "tarih": "21.11.2026 16:36",
+  "kim": "Yönetici orkestra",
+  "is": "Hukuk kararı: esnaf kanıtı sayılır (m.6/3)",
+  "kanit": [
+   {
+    "kayit": 757,
+    "yorum": 7063415780
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/757.html#c7063415780"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:38:13+03:00",
+  "tarih": "21.11.2026 16:38",
+  "kim": "m1 Lead Finder yürütücüsü",
+  "is": "esnaf kanıtı · resmi kaynak ölçümü · sayı 0, liste 2",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063445886
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063445886"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:40:22+03:00",
+  "tarih": "21.11.2026 16:40",
+  "kim": "m1 Lead Finder yürütücüsü",
+  "is": "TESK sicil gazetesi taraması · esnaf 0, liste 2",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063478458
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063478458"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:45:19+03:00",
+  "tarih": "21.11.2026 16:45",
+  "kim": "Yönetici orkestra",
+  "is": "Kural her müşteri için, her zaman",
+  "kanit": [
+   {
+    "kayit": 757,
+    "yorum": 7063554943
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/757.html#c7063554943"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:54:07+03:00",
+  "tarih": "21.11.2026 16:54",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "alan adı işleri ayrı kayıtta: #789",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063668135
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063668135"
+  ]
+ },
+ {
+  "an": "2026-11-21T16:56:34+03:00",
+  "tarih": "21.11.2026 16:56",
+  "kim": "Elif Yatırım vaka oturumu (e20986)",
+  "is": "kaynak kaydı: Bekir Aydın dijital izi + ses kesitleri + bağımsız denetim 32 düzeltme",
+  "kanit": [
+   {
+    "kayit": 785,
+    "yorum": 7063697859
+   }
+  ],
+  "kanit_url": [
+   "/vaka/elifyatirim/kanit/kayit/785.html#c7063697859"
+  ]
  }
 ]
