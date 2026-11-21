@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex,nofollow">
 <title>Elif Yatırım · Kat karşılığı, ortak yatırım, kentsel dönüşüm · Taslak 2</title>
 <style>
@@ -58,6 +59,27 @@ footer b{color:#fff}
  .kurucu{flex-direction:column;text-align:center}
  .ara{font-size:15px;padding:9px 12px}
 }
+
+/* ── iPhone kabuğu (#788 tarifi · HIG: Typography, Color, Lists and tables, Materials, Layout, Accessibility, Dark Mode) ── */
+:root{color-scheme:light dark}
+html{-webkit-text-size-adjust:100%}
+body{font:-apple-system-body;font-family:-apple-system,system-ui,"SF Pro Text",sans-serif;-webkit-font-smoothing:antialiased;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:-apple-system,system-ui,"SF Pro Display",sans-serif;letter-spacing:-.02em}
+a,button,summary,[role=button]{min-height:44px}
+button,.gd,.dugme,.wa,.ara{touch-action:manipulation}
+img{max-width:100%}
+*{hyphens:manual}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+:root{--yazi:#000000;--soluk:rgba(60,60,67,.6);--cizgi:rgba(60,60,67,.29);--krem:#FFFFFF;--zemin-ios:#F2F2F7}
+@media (prefers-color-scheme:dark){:root{--yazi:#FFFFFF;--soluk:rgba(235,235,245,.6);--cizgi:rgba(84,84,88,.6);--krem:#1C1C1E;--zemin-ios:#000000;--kil:#FF8A50}}
+body{background:var(--zemin-ios);color:var(--yazi)}
+header{position:sticky;top:0;z-index:10;padding-top:env(safe-area-inset-top);background:rgba(249,249,249,.78);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid var(--cizgi)}
+@media (prefers-color-scheme:dark){header{background:rgba(22,22,24,.78)}.logo{color:#fff}}
+.kapi,.yol li,.donusum,.kurucu,.bolge span{border:0!important;border-radius:26px;background:var(--krem)}
+.kapi{color:var(--yazi);box-shadow:none}
+section[style*="var(--krem)"]{background:transparent!important}
+.ara{border-radius:14px;min-height:44px;display:inline-flex;align-items:center}
+.alt{color:var(--soluk)}
 </style>
 </head>
 <body>
