@@ -158,7 +158,41 @@ def makale(h, r, loc, lm):
         degisti = 1
         return m.group(1) + json.dumps(j, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + m.group(3)
     h2 = re.sub(r'(<script type="application/ld\+json"[^>]*>)(.*?)(</script>)', f, h, flags=re.S)
-    return h2, degisti
+    h3 = yazi_etiketleri(h2, loc)
+    return h3, int(degisti or h3 != h2)
+
+
+def _article(h):
+    for b in LD_RE.findall(h):
+        for n in (json.loads(b).get("@graph") or []):
+            if isinstance(n, dict) and n.get("@type") == "Article": return n
+    return None
+
+
+_GUNCEL = re.compile(r'<p class="r-guncel">(?:(?:Yayın|Published): <time datetime="\d{4}-\d\d-\d\d">[^<]*</time> · )?'
+                     r'((?:Son güncelleme|Last updated): <time datetime="\d{4}-\d\d-\d\d">[^<]*</time>)</p>')
+
+
+def yazi_etiketleri(h, loc):
+    """recla-bilinc#798 · [WEO 331 #21934] «Each article - same set plus article:published time / article:modified time» ·
+    [WEO 331 #21952] «Published February 1, 2026-Updated February 22, 2026». Article düğümünün iki günü (tek kaynak) →
+    og:type=article + article:published_time/modified_time + görünür «Yayın: … · Son güncelleme: …» satırı. Yayın tarihi
+    kur_ortak._TARIH_SATIR maskesinde: satırı yazmak içeriği "değiştirmez" (lastmod ilerlemez, Ç4)."""
+    a = _article(h)
+    if not a: return h
+    import datetime, kur_ortak as O
+    yp, ym = a["datePublished"], a["dateModified"]
+    h = h.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
+    h = re.sub(r'\n?<meta property="article:(?:published|modified)_time" content="[^"]*">', "", h)
+    ek = ('\n<meta property="article:published_time" content="%s">\n<meta property="article:modified_time" content="%s">' % (yp, ym))
+    i = h.find('<meta property="og:type" content="article">')
+    if i < 0: return h
+    j = i + len('<meta property="og:type" content="article">')
+    h = h[:j] + ek + h[j:]
+    en = bool(re.search(r'<html[^>]*\blang="en"', h)); g = datetime.date.fromisoformat(yp)
+    yayin = ('Published: <time datetime="%s">%s %d, %d</time> · ' % (yp, O._AY_EN[g.month], g.day, g.year) if en
+             else 'Yayın: <time datetime="%s">%s</time> · ' % (yp, O.tarih_uzun(g)))
+    return _GUNCEL.sub(lambda m: '<p class="r-guncel">' + yayin + m.group(1) + "</p>", h, count=1)
 
 
 def _metin(parca):

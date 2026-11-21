@@ -14,8 +14,9 @@ sys.path.insert(0, str(KOK / "tools/kur"))
 SITE = "https://recla.app"
 HARIC_DIZIN = ("old/", "m/", "_arsiv/", "tools/", "test/", "supabase/", "docs/", "outputs/", "palet/", "pb/", "prototip/", "infra/",
                "geo/system-builder/", "p/", "n8n", "node_modules/")
-HARIC = {"vaka/oncesi-sonrasi/index.html": "taşımadan önce de canlı sitemap'te yoktu (hazır olmayan sayfa sitemap dışı, scUvUjUp R:44-45)"}
-EK = (("/unsubscribe", "unsubscribe.html"),)   # kanonik + noindex ölçüsüyle girer (eski SITEMAP_EK)
+HARIC = {"vaka/oncesi-sonrasi/index.html": "taşımadan önce de canlı sitemap'te yoktu (hazır olmayan sayfa sitemap dışı, scUvUjUp R:44-45)",
+         # recla-bilinc#738 (SEO-TEMEL SIRA 6) · scUvUjUp ASR:43 «And only mention here the pages you actually want to be discovered.»
+         "unsubscribe.html": "e-posta aboneliğinden çıkma sayfası; keşfedilmesi istenen sayfa değil (#738)"}
 
 
 def _kanonik(h):

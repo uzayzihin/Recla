@@ -81,3 +81,20 @@ test('/cevap/ 28/28: Article datePublished · dateModified · author (#735)', ()
   assert.equal(makaleSorunu(h.replace(/,\{"@type":"Article"[^]*?"publisher":\{"@id":"[^"]+"\}\}/, '')), 'Article 0');
   assert.equal(makaleSorunu(h.replace(/"datePublished":"[^"]+"/, '"datePublished":"2099-01-01"')), 'datePublished > dateModified');
 });
+
+// recla-bilinc#798 · WEO 331: og:type article + article:published_time/modified_time + görünür yayın günü, Article tarihleriyle birebir.
+test('/cevap/ 28/28: og:type article, article:*_time ve görünür «Yayın/Published» = Article tarihleri (#798)', () => {
+  const ss = readdirSync(path.join(KOK, 'cevap')).filter((d) => existsSync(path.join(KOK, 'cevap', d, 'index.html')));
+  const sorun = [];
+  for (const d of ss) {
+    const h = readFileSync(path.join(KOK, 'cevap', d, 'index.html'), 'utf8');
+    let a = null;
+    for (const m of h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) for (const n of JSON.parse(m[1])['@graph'] || []) if (n['@type'] === 'Article') a = n;
+    if (!a) { sorun.push(`${d}: Article yok`); continue; }
+    if (!h.includes('<meta property="og:type" content="article">') || h.includes('<meta property="og:type" content="website">')) sorun.push(`${d}: og:type`);
+    if (!h.includes(`<meta property="article:published_time" content="${a.datePublished}">`)) sorun.push(`${d}: published_time`);
+    if (!h.includes(`<meta property="article:modified_time" content="${a.dateModified}">`)) sorun.push(`${d}: modified_time`);
+    if (!new RegExp(`<p class="r-guncel">(?:Yayın|Published): <time datetime="${a.datePublished}">[^<]+</time> · (?:Son güncelleme|Last updated): <time datetime="${a.dateModified}">`).test(h)) sorun.push(`${d}: görünür tarih`);
+  }
+  assert.deepEqual(sorun, []);
+});
