@@ -126,24 +126,35 @@ export function h1Sorun(h) {
   else if (!katla(title).includes('müşteri')) s.push(`title ile h1 ortak anahtar sözcük yok: ${title}`);
   return s;
 }
-// DKS §BL (13 Eki): görünür SSS ana sayfanın ikinci katmanında; FAQPage JSON-LD YALNIZ /sss'te (yineleme yok, scUvUjUp ASR:24/:59).
+// A5 (AI Automation, WEO Implementation Plan ASR:33): «create an FAQ section on the landing page with 10 relevant» · A6 «Add a visible
+// last updated date». The Reader 21 Kas (recla-bilinc#640): «AI Automation ve Strategic Marketing uzmanlarinin dediklerini yapacaksin».
+// DKS §BL'nin (13 Eki: SSS menüde, FAQPage yalnız /sss'te) yerine: 10 SSS ana sayfanın GÖVDESİNDE (<section id="sss">), FAQPage ana
+// sayfada 1 ve görünür soru/cevapla birebir; /sss'teki FAQPage kalır; soruların adı /sss ile aynı; görünür «Son güncelleme».
 const SSS = readFileSync(new URL('../sss/index.html', import.meta.url), 'utf8');
 const faqDugum = (h) => [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]))
   .flatMap((d) => d['@graph'] || [d]).filter((n) => n['@type'] === 'FAQPage');
+const duz = (x) => x.replace(/<code class="k"[^>]*>[\s\S]*?<\/code>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 export function faqSorun(h, sss = SSS) {
   const s = [];
-  if (faqDugum(h).length !== 0) s.push(`ana sayfada FAQPage ${faqDugum(h).length} (0 olmalı)`);
+  const fa = faqDugum(h);
+  if (fa.length !== 1) s.push(`ana sayfada FAQPage ${fa.length} (1 olmalı)`);
   const f = faqDugum(sss);
   if (f.length !== 1) return [...s, `/sss'te FAQPage ${f.length} (1 olmalı)`];
-  const panel = (h.match(/<nav id="lp-panel"[\s\S]*?<\/nav>/) || [''])[0];
-  const soru = [...panel.matchAll(/<details><summary>([^<]*)<\/summary>/g)].map((m) => m[1]);
-  const ad = f[0].mainEntity.map((q) => q.name).slice(0, soru.length);
-  if (soru.length !== 10) s.push(`menüde ${soru.length} details (10 olmalı)`);
-  ad.forEach((q, i) => { if (q !== soru[i]) s.push(`soru ${i + 1}: "${soru[i]}" /sss'te "${q}"`); });
-  if (!/<a href="\/sss"[^>]*>Bütün sorular →<\/a>/.test(panel)) s.push('menüde /sss "Bütün sorular" bağı yok');
+  const govde = (h.match(/<main[\s\S]*?<\/main>/) || [''])[0];
+  const bolum = (govde.match(/<section class="lp-sss" id="sss"[\s\S]*?<\/section>/) || [''])[0];
+  const cift = [...bolum.matchAll(/<details><summary>([^<]*)<\/summary><div class="cevap">([\s\S]*?)<\/div><\/details>/g)].map((m) => [m[1], duz(m[2])]);
+  if (cift.length !== 10) s.push(`ana sayfa gövdesinde ${cift.length} details (10 olmalı)`);
+  const ad = f[0].mainEntity.map((q) => q.name).slice(0, cift.length);
+  ad.forEach((q, i) => { if (q !== cift[i][0]) s.push(`soru ${i + 1}: "${cift[i][0]}" /sss'te "${q}"`); });
+  if (fa.length === 1) cift.forEach(([q, a], i) => {
+    const e = fa[0].mainEntity[i];
+    if (!e || e.name !== q || e.acceptedAnswer.text !== a) s.push(`FAQPage ${i + 1} görünür soru/cevapla aynı değil`);
+  });
+  if (!/<a href="\/sss"[^>]*>Bütün sorular →<\/a>/.test(bolum)) s.push('SSS bölümünde /sss "Bütün sorular" bağı yok');
+  if (!/Son güncelleme: <time datetime="\d{4}-\d\d-\d\d">/.test(bolum)) s.push('SSS bölümünde görünür son güncelleme yok');
   return s;
 }
-test('§BJ/§BL: h1 tek ve "müşteri" taşıyor · ana sayfada FAQPage 0, /sss sayfasında 1 · menü SSS = /sss soruları', () => {
+test('§BJ/A5: h1 tek ve "müşteri" taşıyor · ana sayfa gövdesinde 10 SSS + FAQPage 1 (görünürle birebir) · /sss sayfasında 1', () => {
   assert.deepEqual([...h1Sorun(ANA), ...faqSorun(ANA), ...bosBaslik(ANA)], []);
   assert.equal(faqSorun(ANA).length, 0);
 });
@@ -153,10 +164,12 @@ test('§BJ kırmızı örnekler: h1 eski hâli · ikinci h1 · eksik/fazla detai
   assert.deepEqual(h1Sorun(eski), ['h1 "müşteri" taşımıyor: Seni arayana senin yerine kim çıkıyor?']);
   assert.deepEqual(h1Sorun(ANA.replace('</main>', '<h1>Recla</h1></main>')), ['h1 sayısı 2']);
   assert.ok(h1Sorun(ANA.replace(/<title>[^<]*<\/title>/, '<title>Recla</title>'))[0].startsWith('title ile h1 ortak'));
-  assert.deepEqual(faqSorun(ANA.replace(/<details><summary>Ne kadar sürer\?<\/summary>[\s\S]*?<\/details>/, '')).slice(0, 1), ['menüde 9 details (10 olmalı)']);
-  assert.deepEqual(faqSorun(ANA.replace('</head>', '<script type="application/ld+json">{"@type":"FAQPage","mainEntity":[]}</script></head>')), ['ana sayfada FAQPage 1 (0 olmalı)']);
+  assert.deepEqual(faqSorun(ANA.replace(/<details><summary>Ne kadar sürer\?<\/summary>[\s\S]*?<\/details>/, '')).slice(0, 1), ['ana sayfa gövdesinde 9 details (10 olmalı)']);
+  assert.deepEqual(faqSorun(ANA.replace('</head>', '<script type="application/ld+json">{"@type":"FAQPage","mainEntity":[]}</script></head>')), ['ana sayfada FAQPage 2 (1 olmalı)']);
+  assert.ok(faqSorun(ANA.replace('Şifre yok. Kendi', 'Şifre gerekmez. Kendi')).some((x) => x.startsWith('FAQPage 6 görünür')));
+  assert.deepEqual(faqSorun(ANA.replace(/Son güncelleme: <time/, 'Güncel: <time')), ['SSS bölümünde görünür son güncelleme yok']);
   assert.deepEqual(faqSorun(ANA, SSS.replace(/"@type":\s*"FAQPage"/, '"@type":"WebPage"')), ["/sss'te FAQPage 0 (1 olmalı)"]);
-  assert.deepEqual(faqSorun(ANA.replace('>Bütün sorular →</a>', '>Hepsi</a>')), ['menüde /sss "Bütün sorular" bağı yok']);
-  assert.equal(faqSorun(ANA.replace('<summary>Garanti veriyor musunuz?</summary>', '<summary>Garanti var mı?</summary>')).length, 1);
+  assert.deepEqual(faqSorun(ANA.replace('>Bütün sorular →</a>', '>Hepsi</a>')), ['SSS bölümünde /sss "Bütün sorular" bağı yok']);
+  assert.equal(faqSorun(ANA.replace('<summary>Garanti veriyor musunuz?</summary>', '<summary>Garanti var mı?</summary>')).length, 2);
   assert.equal(bosBaslik(ANA.replace('<h3>Yasal</h3>', '<h3></h3>')).length, 1);
 });

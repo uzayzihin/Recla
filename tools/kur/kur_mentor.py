@@ -161,7 +161,7 @@ def bas_dosya(yol, baslik, aciklama, iz, govde, ids, stil):
            '<div><div class="marka">Recla</div><div class="alt">satış robotu</div></div></header>')
     izh = '<nav class="iz" aria-label="Sayfa yolu"><ol>' + "".join(
         ('<li aria-current="page">%s</li>' % E(ad)) if n == len(iz) - 1 else ('<li><a href="%s">%s</a></li>' % (y, E(ad))) for n, (ad, y) in enumerate(iz)) + "</ol></nav>"
-    imza = ('<p class="imza">Recla · hello@recla.app · <a href="/kvkk">KVKK</a> · <a href="/iletisim">İletişim</a><br>PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · '
+    imza = ('<p class="imza">Recla · hello@recla.app · <a class="tel" href="tel:+905352072606">+90 535 207 26 06</a> · <a href="/kvkk">KVKK</a> · <a href="/iletisim">İletişim</a><br>PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · '
             'Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001</p>')
     tam = (bas + proto_blok() + '</head><body><script>document.documentElement.className+=" js"</script><main class="sayfa">' + ust + izh + govde + imza
            + "</main><script>\n" + kim + "\n</script>\n</body></html>\n")

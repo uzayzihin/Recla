@@ -38,7 +38,7 @@ SITE_KOK = "https://recla.app"
 import kur_vaka
 VAKA_SLUG = dict(kur_vaka.SLUG)
 VAKA_DEPO = O.DEPO                                     # vaka sayfasının basılı olup olmadığı burada ölçülür (--sina geçici dizin koyar)
-IC_BAG = {"/", "/robots", "/kvkk", "/iletisim"} | {"/vaka/" + s for s in VAKA_SLUG.values()}
+IC_BAG = {"/", "/robots", "/kvkk", "/iletisim", "tel:+905352072606"} | {"/vaka/" + s for s in VAKA_SLUG.values()}
 # R4: ortak başlık ve alt bilginin yolları (kur_ortak.SITE_HARITA) iç bağlantıdır
 from kur_ortak import SITE_HARITA as _SH
 IC_BAG |= {y for y, *_ in _SH}
@@ -1157,7 +1157,7 @@ def sayfa(ad, v):
              # kaynak izi" basar, ipucu anlamını lejanttan alır. /, /yatirimci, /robots'taki kanıt bağlantıları buraya varır.
              + '<p class="duz">' + S(O.LEJANT_TR + " " + O.IZ_NASIL_TR, O.LEJANT_EN + " " + O.IZ_NASIL_EN) + " " + k("SJ9l98kf") + "</p>"
              + "</section>"
-             + '<p class="imza">Recla · hello@recla.app · <a href="/kvkk">KVKK</a> · <a href="/iletisim">'
+             + '<p class="imza">Recla · hello@recla.app · <a class="tel" href="tel:+905352072606">+90 535 207 26 06</a> · <a href="/kvkk">KVKK</a> · <a href="/iletisim">'
              + S("İletişim", "Contact") + "</a><br>" + O.kunye() + "</p>")
     sayfa_dugumu = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc,
                     "inLanguage": "tr", "isPartOf": {"@id": SITE_KOK + "/#site"}, "about": {"@id": SITE_KOK + "/#kurum"},
