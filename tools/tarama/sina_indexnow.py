@@ -10,4 +10,5 @@ harita = i.sitemap_adresleri("<urlset><url><loc>https://recla.app/</loc></url><u
 if i.secili(["sss/index.html", "gizli/index.html", "index.html"], harita) != ["https://recla.app/", "https://recla.app/sss"]: print("HATA seçim"); h += 1
 if "https://recla.app/gizli" in i.secili(["gizli/index.html"], harita): print("HATA sitemap dışı adres bildirildi"); h += 1
 if i.main(["--once", "0000000000000000000000000000000000000000", "--sonra", "HEAD"]) != 0: print("HATA ilk push"); h += 1
+if i.main(["--once", "deadbeef" * 5, "--sonra", "HEAD", "--kuru"]) != 0: print("HATA force-push sha'sı çöktü"); h += 1
 print("sınama:", "YEŞİL" if h == 0 else f"KIRMIZI {h}"); sys.exit(1 if h else 0)

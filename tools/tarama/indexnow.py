@@ -32,7 +32,13 @@ def main(argv=None):
     a = p.parse_args(argv)
     if set(a.once) == {"0"}:
         print("ilk push (önceki sha yok): bildirim yok"); return 0
-    degisen = subprocess.run(["git", "diff", "--name-only", a.once, a.sonra], capture_output=True, text=True, check=True).stdout.split()
+    r = subprocess.run(["git", "diff", "--name-only", a.once, a.sonra], capture_output=True, text=True)
+    if r.returncode != 0:  # force-push: önceki sha geçmişte yok → son commit'e düş
+        print(f"uyarı: {a.once[:8]} bulunamadı ({r.stderr.strip()[:80]}); {a.sonra}~1 ile karşılaştırılıyor")
+        r = subprocess.run(["git", "diff", "--name-only", a.sonra + "~1", a.sonra], capture_output=True, text=True)
+        if r.returncode != 0:
+            print("uyarı: fark alınamadı, bildirim yok"); return 0
+    degisen = r.stdout.split()
     harita = sitemap_adresleri(urllib.request.urlopen(urllib.request.Request(KOK + "/sitemap.xml", headers={"User-Agent": "Recla indexnow"}), timeout=20).read().decode())
     adresler = secili(degisen, harita)
     print(f"değişen dosya {len(degisen)} · bildirilecek adres {len(adresler)}")
