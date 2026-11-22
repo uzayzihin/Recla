@@ -22,3 +22,6 @@ Dayanak:
 - «SiLivri» gibi karışık harf çıkabiliyor; istemde «all capital letters with Turkish dotted İ» şart.
 - Tabelada İngilizce yazı çıkabiliyor; yasaklanıyor.
 - Belgeye ay-yıldız/amblem konabiliyor; yasaklanıyor, kalırsa yamayla kapatılır.
+
+## Ölçülen tuzak (22 Kas)
+- Higgsfield Unlimited aynı anda 1 üretim kabul eder; fazla tıklama sessizce düşer. Üretimler sırayla gönderilir, her gönderimden sonra «Processing» sayısı 0 olana dek beklenir.
