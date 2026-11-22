@@ -138,6 +138,7 @@ html{container-type:inline-size}
 .kay{border:0}.kay-n{display:block;text-align:center;font-weight:600}
 .nokta{display:flex;justify-content:center;gap:9px;margin:12px 0 4px}.nokta i{width:8px;height:8px;border-radius:50%;background:rgba(60,60,67,.3);transition:background .2s}.nokta i.on{background:var(--yazi)}
 @media (prefers-color-scheme:dark){.nokta i{background:rgba(235,235,245,.3)}.nokta i.on{background:var(--yazi)}}
+.surec{list-style:none;counter-reset:a;margin:18px 0 22px;padding:0;display:grid;gap:12px}.surec li{counter-increment:a;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;color:var(--soluk)}.surec li::before{content:counter(a);grid-row:span 2;display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:50%;background:var(--yesil2);color:#fff;font-weight:600}.surec b{display:block;color:var(--yazi)}
 </style>
 </head>
 <body>
@@ -145,14 +146,14 @@ html{container-type:inline-size}
 
 <header><div class="kap">
 <a class="logo" href="#"><i>E</i>ELİF YATIRIM</a>
-<nav class="menu" aria-label="Ana menü"><a href="#kurumsal">Kurumsal</a><a href="#faaliyet">Faaliyet Alanları</a><a href="#portfoy">Portföy</a><a href="#firsat-hatti">Fırsat Hattı</a><a href="#medya">Medya</a><a href="#iletisim">İletişim</a></nav>
+<nav class="menu" aria-label="Ana menü"><a href="#firsat-hatti">Fırsat Hattı</a><a href="#portfoy">Portföy</a><a href="#kurumsal">Kurumsal</a><a href="#faaliyet">Faaliyet Alanları</a><a href="#medya">Medya</a><a href="#iletisim">İletişim</a></nav>
 <a class="tel" href="tel:+905322011910">0532 201 19 10</a>
 </div></header>
 
 <div class="kahraman"><div class="kap">
-<div class="ust">Gayrimenkul · İnşaat · Yatırım</div>
-<h1>İstanbul'da gayrimenkul geliştirme ve yatırım.</h1>
-<p>2015 yılından bu yana arsa ve konut yatırımı, kat karşılığı proje geliştirme, ortaklı yatırım ve kentsel dönüşüm alanlarında faaliyet gösteriyoruz.</p>
+<div class="ust">Gayrimenkul · Yatırım · İstanbul</div>
+<h1>İstanbul'da arsa ve konut yatırımı, güvenilir bir çatı altında.</h1>
+<p>Anadolu'dan İstanbul'a yatırım yapan iş insanlarına, tapu, imar ve fiyat bilgisiyle sunulan taşınmazları WhatsApp üzerinden ilk elden iletiyoruz.</p>
 <a class="wa" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20F%C4%B1rsat%20Hatt%C4%B1na%20kat%C4%B1lmak%20istiyorum.">Fırsat Hattına Katılın</a>
 </div></div>
 
@@ -163,17 +164,8 @@ html{container-type:inline-size}
 <div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><b>Mahmutbey</b>Merkez ofis, İstanbul</div>
 </div></div>
 
-<section id="kurumsal"><div class="kap">
-<div class="etiket">Kurumsal</div>
-<h2>Hakkımızda</h2>
-<p class="govde">Elif Yatırım Gayrimenkul İnşaat Taahhüt ve Ticaret A.Ş., 2015 yılından bu yana İstanbul'da faaliyet gösteren bir gayrimenkul ve inşaat şirketidir. Arsa sahibini, yükleniciyi ve yatırımcıyı yazılı sözleşme esaslarıyla bir araya getiriyoruz.</p>
-<p class="govde">Portföyümüzdeki her taşınmazı tapu, imar ve gerçek fiyat bilgisiyle sunarız. Var olmayan bir taşınmazı ilana çıkarmayız; güvenin ve şeffaflığın işimizin temeli olduğuna inanırız.</p>
-<div class="degerler"><div><b>Vizyonumuz</b>İstanbul'da gayrimenkul alım satımında bilgisi doğrulanmış, güvenilir bir pazar yeri olmak.</div><div><b>Misyonumuz</b>Yatırımcıyı ve taşınmaz sahibini tapu, imar ve fiyat bilgisi açık taşınmazlarla, yazılı esaslarla buluşturmak.</div></div>
-<div class="degerler"><div><b>Şeffaflık</b>Tapu, imar ve fiyat bilgisi açık.</div><div><b>Yazılı esas</b>Her ortaklık sözleşmeyle kurulur.</div><div><b>Bölge odağı</b>Çatalca, Silivri ve Bağcılar.</div></div>
-</div></section>
-
 <section id="yonetim" class="koyu"><div class="kap">
-<div class="etiket">Yönetim</div>
+<div class="etiket">Kurucumuz</div>
 <div class="kurucu">
 <img class="foto" src="/vaka/elifyatirim/img/bekir-aydin-resmi.jpg" alt="Bekir Aydın">
 <div><b>Bekir Aydın</b><span>ASKON Genel Başkan Vekili · AYDIN Group Yönetim Kurulu Başkanı</span>
@@ -186,6 +178,57 @@ html{container-type:inline-size}
 <p class="ag-k">Kaynak: askon.org.tr</p>
 </div></section>
 
+<section id="firsat-hatti"><div class="kap">
+<div class="emlakci gorselli">
+<img src="/vaka/elifyatirim/img/anlatim/firsat-hatti.jpg" alt="" loading="lazy" width="900" height="508">
+<div>
+<div class="etiket">Fırsat Hattı</div>
+<h2>Yeni portföy, size ilk ulaşsın.</h2>
+<p class="alt">Elif Yatırım Fırsat Hattı, portföye giren her taşınmazı tapu, imar ve fiyat bilgisiyle kayıtlı yatırımcılarımıza WhatsApp üzerinden duyurur. Kararı siz verirsiniz.</p>
+<ol class="surec"><li><b>Katılın</b>WhatsApp'tan tek bir mesaj yeterlidir.</li><li><b>Fırsatlar size gelsin</b>Portföye giren her taşınmaz tapu, imar ve fiyat bilgisiyle iletilir.</li><li><b>Yerinde görün</b>Beğendiğiniz taşınmazı yerinde ya da görüntülü görüşmeyle inceleyin.</li></ol>
+<a class="wa" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20F%C4%B1rsat%20Hatt%C4%B1na%20kat%C4%B1lmak%20istiyorum.">Fırsat Hattına Katılın</a>
+</div>
+</div>
+</div></section>
+
+<section id="portfoy"><div class="kap">
+<div class="etiket">Portföy</div>
+<h2>Çatalca ve Silivri'de satılık arsalar, fiyatıyla.</h2>
+<p class="alt">Portföy, tapu ve imar bilgileri doğrulandıkça bu bölümde ve Fırsat Hattı'nda yayımlanır. Aşağıdaki kartlar görünüm örneğidir.</p>
+<div class="izgara">
+<div class="ilan"><span class="ornek">ÖRNEK</span><div class="g">fotoğraf</div><div class="i"><div class="yer">Çatalca</div><div class="bas">Yatırımlık arsa</div><div class="ozl"><span>Fiyat: — TL</span><span>— m²</span><span>Tapu: —</span><span>İmar: —</span></div></div></div>
+<div class="ilan"><span class="ornek">ÖRNEK</span><div class="g">fotoğraf</div><div class="i"><div class="yer">Silivri</div><div class="bas">Villa imarlı parsel</div><div class="ozl"><span>Fiyat: — TL</span><span>— m²</span><span>Tapu: —</span><span>İmar: —</span></div></div></div>
+<div class="ilan"><span class="ornek">ÖRNEK</span><div class="g">fotoğraf</div><div class="i"><div class="yer">Bağcılar</div><div class="bas">Kat karşılığı arsa</div><div class="ozl"><span>Fiyat: — TL</span><span>— m²</span><span>Kat karşılığı</span></div></div></div>
+</div>
+</div></section>
+
+<section id="ortak-yatirim"><div class="kap">
+<div class="emlakci">
+<div class="etiket">Ortak Yatırım</div>
+<h2>Küçük sermayeyle ortak arsa yatırımı</h2>
+<p class="alt">5-10 yatırımcının bir araya gelerek arsa edinmesini ve kat karşılığı geliştirmesini, yazılı ortaklık esaslarıyla yapılandırırız.</p>
+<a class="wa" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20ortak%20yat%C4%B1r%C4%B1m%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum.">Ortak Yatırım Hakkında Bilgi Alın</a>
+</div>
+</div></section>
+
+<section id="ortaklik"><div class="kap">
+<div class="emlakci">
+<div class="etiket">Çözüm Ortaklığı</div>
+<h2>Arsa sahipleri ve bölge emlakçıları için</h2>
+<p class="alt">Arsanızı kat karşılığı değerlendirmek ya da portföyünüzü daha geniş bir yatırımcı ağına sunmak için bize yazın. Bölge gayrimenkul danışmanlarının portföylerini, yazılı ortaklık esaslarıyla yatırımcılarımıza sunuyoruz.</p>
+<a class="wa" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20portf%C3%B6y%20ortakl%C4%B1%C4%9F%C4%B1%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum.">Ortaklık Başvurusu</a>
+</div>
+</div></section>
+
+<section id="kurumsal"><div class="kap">
+<div class="etiket">Kurumsal</div>
+<h2>Hakkımızda</h2>
+<p class="govde">Elif Yatırım Gayrimenkul İnşaat Taahhüt ve Ticaret A.Ş., 2015 yılından bu yana İstanbul'da faaliyet gösteren bir gayrimenkul ve inşaat şirketidir. Arsa sahibini, yükleniciyi ve yatırımcıyı yazılı sözleşme esaslarıyla bir araya getiriyoruz.</p>
+<p class="govde">Portföyümüzdeki her taşınmazı tapu, imar ve gerçek fiyat bilgisiyle sunarız. Var olmayan bir taşınmazı ilana çıkarmayız; güvenin ve şeffaflığın işimizin temeli olduğuna inanırız.</p>
+<div class="degerler"><div><b>Vizyonumuz</b>İstanbul'da gayrimenkul alım satımında bilgisi doğrulanmış, güvenilir bir pazar yeri olmak.</div><div><b>Misyonumuz</b>Yatırımcıyı ve taşınmaz sahibini tapu, imar ve fiyat bilgisi açık taşınmazlarla, yazılı esaslarla buluşturmak.</div></div>
+<div class="degerler"><div><b>Şeffaflık</b>Tapu, imar ve fiyat bilgisi açık.</div><div><b>Yazılı esas</b>Her ortaklık sözleşmeyle kurulur.</div><div><b>Bölge odağı</b>Çatalca, Silivri ve Bağcılar.</div></div>
+</div></section>
+
 <section id="faaliyet"><div class="kap">
 <div class="etiket">Faaliyet Alanları</div>
 <h2>Faaliyet gösterdiğimiz dört alan</h2>
@@ -194,38 +237,6 @@ html{container-type:inline-size}
 <div><img src="/vaka/elifyatirim/img/anlatim/insaat.jpg" alt="" loading="lazy" width="800" height="452"><p class="m"><b>Kat Karşılığı Proje Geliştirme</b>Arsa sahibini doğru yükleniciyle buluşturur, sözleşme ve teslim sürecini yönetiriz.</p></div>
 <div><img src="/vaka/elifyatirim/img/anlatim/ortaklik.jpg" alt="" loading="lazy" width="800" height="452"><p class="m"><b>Ortaklı Yatırım</b>Birden çok yatırımcının bir araya gelerek arsa edinmesini, yazılı ortaklık esaslarıyla yapılandırırız.</p></div>
 <div><img src="/vaka/elifyatirim/img/anlatim/donusum.jpg" alt="" loading="lazy" width="800" height="452"><p class="m"><b>Kentsel Dönüşüm</b>Riskli yapıların dönüşümünde hak sahipleri ile yüklenici arasındaki süreci planlarız.</p></div>
-</div>
-</div></section>
-
-<section id="portfoy"><div class="kap">
-<div class="etiket">Portföy</div>
-<h2>Çatalca ve Silivri'de satılık arsalar, fiyatıyla.</h2>
-<p class="alt">Güncel portföy, site yayına alındığında tapu, imar ve fiyat bilgisiyle bu bölümde yayımlanacaktır. Aşağıdaki kartlar görünüm örneğidir.</p>
-<div class="izgara">
-<div class="ilan"><span class="ornek">ÖRNEK</span><div class="g">fotoğraf</div><div class="i"><div class="yer">Çatalca</div><div class="bas">Yatırımlık arsa</div><div class="ozl"><span>Fiyat: — TL</span><span>— m²</span><span>Tapu: —</span><span>İmar: —</span></div></div></div>
-<div class="ilan"><span class="ornek">ÖRNEK</span><div class="g">fotoğraf</div><div class="i"><div class="yer">Silivri</div><div class="bas">Villa imarlı parsel</div><div class="ozl"><span>Fiyat: — TL</span><span>— m²</span><span>Tapu: —</span><span>İmar: —</span></div></div></div>
-<div class="ilan"><span class="ornek">ÖRNEK</span><div class="g">fotoğraf</div><div class="i"><div class="yer">Bağcılar</div><div class="bas">Kat karşılığı arsa</div><div class="ozl"><span>Fiyat: — TL</span><span>— m²</span><span>Kat karşılığı</span></div></div></div>
-</div>
-</div></section>
-
-<section id="firsat-hatti"><div class="kap">
-<div class="emlakci gorselli">
-<img src="/vaka/elifyatirim/img/anlatim/firsat-hatti.jpg" alt="" loading="lazy" width="900" height="508">
-<div>
-<div class="etiket">Fırsat Hattı</div>
-<h2>Yeni portföy, size ilk ulaşsın.</h2>
-<p class="alt">Elif Yatırım Fırsat Hattı, portföye giren her taşınmazı tapu, imar ve fiyat bilgisiyle kayıtlı yatırımcılarımıza WhatsApp üzerinden duyurur. Kararı siz verirsiniz.</p>
-<a class="wa" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20F%C4%B1rsat%20Hatt%C4%B1na%20kat%C4%B1lmak%20istiyorum.">Fırsat Hattına Katılın</a>
-</div>
-</div>
-</div></section>
-
-<section id="ortaklik"><div class="kap">
-<div class="emlakci">
-<div class="etiket">Çözüm Ortaklığı</div>
-<h2>Portföy ortaklığı</h2>
-<p class="alt">Bölge gayrimenkul danışmanlarının portföylerini, yazılı ortaklık esaslarıyla yatırımcılarımıza sunuyoruz.</p>
-<a class="wa" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20portf%C3%B6y%20ortakl%C4%B1%C4%9F%C4%B1%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum.">Ortaklık Başvurusu</a>
 </div>
 </div></section>
 
