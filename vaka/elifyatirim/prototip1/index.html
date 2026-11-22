@@ -139,6 +139,13 @@ html{container-type:inline-size}
 .nokta{display:flex;justify-content:center;gap:9px;margin:12px 0 4px}.nokta i{width:8px;height:8px;border-radius:50%;background:rgba(60,60,67,.3);transition:background .2s}.nokta i.on{background:var(--yazi)}
 @media (prefers-color-scheme:dark){.nokta i{background:rgba(235,235,245,.3)}.nokta i.on{background:var(--yazi)}}
 .surec{list-style:none;counter-reset:a;margin:18px 0 22px;padding:0;display:grid;gap:12px}.surec li{counter-increment:a;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;color:var(--soluk)}.surec li::before{content:counter(a);grid-row:span 2;display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:50%;background:var(--yesil2);color:#fff;font-weight:600}.surec b{display:block;color:var(--yazi)}
+.wa,.kahraman .wa,.emlakci .wa,.yapiskan .wa{background:#1565C0;color:#fff}
+.wa.ikincil,.emlakci .wa.ikincil{background:rgba(118,118,128,.12);color:#1565C0}
+@media (prefers-color-scheme:dark){.wa,.kahraman .wa,.emlakci .wa,.yapiskan .wa{background:#1565C0;color:#fff}.wa.ikincil,.emlakci .wa.ikincil{background:rgba(118,118,128,.24);color:#64B5F6}}
+.kahraman .guven{font-size:calc(15rem/17);color:#dce9f8;margin:12px 0 0}
+.kurucu-mini{display:flex;align-items:center;gap:12px;margin-top:22px;color:#dce9f8;font-size:calc(15rem/17);line-height:1.3}.kurucu-mini img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.7)}.kurucu-mini b{display:block;color:#fff}
+.karsi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:14px;margin-top:18px}.karsi div{background:var(--kart-ios);border-radius:22px;padding:20px;color:var(--soluk)}.karsi b{display:block;color:var(--yazi);margin-bottom:6px;font-size:max(19px,min(calc(19rem/17),1.2rem))}.karsi .biz{box-shadow:inset 0 0 0 2px #1565C0}
+@media (prefers-color-scheme:dark){.karsi .biz{box-shadow:inset 0 0 0 2px #64B5F6}}
 </style>
 </head>
 <body>
@@ -155,6 +162,8 @@ html{container-type:inline-size}
 <h1>İstanbul'da arsa ve konut yatırımı, güvenilir bir çatı altında.</h1>
 <p>Anadolu'dan İstanbul'a yatırım yapan iş insanlarına, tapu, imar ve fiyat bilgisiyle sunulan taşınmazları WhatsApp üzerinden ilk elden iletiyoruz.</p>
 <a class="wa" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20F%C4%B1rsat%20Hatt%C4%B1na%20kat%C4%B1lmak%20istiyorum.">Fırsat Hattına Katılın</a>
+<p class="guven">Katılmak için tek bir WhatsApp mesajı yeterlidir; dilediğiniz an ayrılabilirsiniz.</p>
+<div class="kurucu-mini"><img src="/vaka/elifyatirim/img/bekir-aydin-resmi.jpg" alt="" width="44" height="44"><span><b>Bekir Aydın</b>Kurucu · ASKON Genel Başkan Vekili</span></div>
 </div></div>
 
 <div class="sayilar"><div class="kap">
@@ -176,6 +185,12 @@ html{container-type:inline-size}
 <div><b>15 bin</b>ASKON üye iş insanı</div><div><b>67</b>Anadolu kentinde şube, temsilcilik, ofis</div>
 <div><b>40</b>ülkede şube, temsilcilik, ofis</div><div><b>2016</b>kamu yararına dernek statüsü</div></div>
 <p class="ag-k">Kaynak: askon.org.tr</p>
+</div></section>
+
+<section id="neden"><div class="kap">
+<div class="etiket">Neden Elif Yatırım</div>
+<h2>Uzaktan yatırımda belirsizliği kaldırıyoruz.</h2>
+<div class="karsi"><div><b>İlan sitelerinde</b>Tapu ve imar durumu belirsiz, fiyatı gerçeği yansıtmayan ilanlar uzaktan karar vermeyi zorlaştırır.</div><div class="biz"><b>Elif Yatırım'da</b>Portföydeki her taşınmaz tapu, imar ve gerçek fiyat bilgisiyle sunulur. Var olmayan bir taşınmaz ilana çıkmaz.</div></div>
 </div></section>
 
 <section id="firsat-hatti"><div class="kap">
@@ -207,7 +222,7 @@ html{container-type:inline-size}
 <div class="etiket">Ortak Yatırım</div>
 <h2>Küçük sermayeyle ortak arsa yatırımı</h2>
 <p class="alt">5-10 yatırımcının bir araya gelerek arsa edinmesini ve kat karşılığı geliştirmesini, yazılı ortaklık esaslarıyla yapılandırırız.</p>
-<a class="wa" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20ortak%20yat%C4%B1r%C4%B1m%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum.">Ortak Yatırım Hakkında Bilgi Alın</a>
+<a class="wa ikincil" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20ortak%20yat%C4%B1r%C4%B1m%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum.">Ortak Yatırım Hakkında Bilgi Alın</a>
 </div>
 </div></section>
 
@@ -216,7 +231,7 @@ html{container-type:inline-size}
 <div class="etiket">Çözüm Ortaklığı</div>
 <h2>Arsa sahipleri ve bölge emlakçıları için</h2>
 <p class="alt">Arsanızı kat karşılığı değerlendirmek ya da portföyünüzü daha geniş bir yatırımcı ağına sunmak için bize yazın. Bölge gayrimenkul danışmanlarının portföylerini, yazılı ortaklık esaslarıyla yatırımcılarımıza sunuyoruz.</p>
-<a class="wa" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20portf%C3%B6y%20ortakl%C4%B1%C4%9F%C4%B1%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum.">Ortaklık Başvurusu</a>
+<a class="wa ikincil" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20portf%C3%B6y%20ortakl%C4%B1%C4%9F%C4%B1%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum.">Ortaklık Başvurusu</a>
 </div>
 </div></section>
 
