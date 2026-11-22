@@ -32,7 +32,6 @@ govde = f'''<body>
 <p>{e('hero-alt')}</p>
 {cta('hero-cta')}
 <p class="guven">{e('hero-kaygi')}</p>
-<div class="kurucu-mini"><img src="/vaka/elifyatirim/img/bekir-aydin-resmi.jpg" alt="" width="44" height="44"><p class="ad">{e('kurucu-ad')}</p><p>{e('kurucu-unvan')}</p></div>
 </div></div>
 
 <div class="sayilar"><div class="kap">
