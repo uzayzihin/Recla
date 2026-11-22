@@ -6,6 +6,8 @@ import json, re, sys, html
 J, P = sys.argv[1], sys.argv[2]
 d = json.load(open(J, encoding='utf-8'))
 b = {x['kimlik']: x for x in d['bolumler']}
+ONAY_BEKLER = {k for k, x in b.items() if 'onay' in (x.get('yayin_kosulu') or '').lower()}
+e_ = lambda k: '' if k in ONAY_BEKLER else html.escape(b[k]['metin'], quote=False)
 e = lambda k: html.escape(b[k]['metin'], quote=False)
 og = lambda k: [html.escape(o, quote=False) for o in b[k]['ogeler']]
 s = open(P, encoding='utf-8').read()
@@ -41,8 +43,7 @@ govde = f'''<body>
 <div class="kurucu">
 <img class="foto" src="/vaka/elifyatirim/img/bekir-aydin-resmi.jpg" alt="{e('kurucu-ad')}">
 <div><p class="kad"><b>{e('kurucu-ad')}</b></p><p class="kunvan"><span>{e('kurucu-unvan')}</span></p>
-<h3>{e('ilke-baslik')}</h3>
-<p>{e('ilke')}</p></div>
+''' + ('' if 'ilke' in ONAY_BEKLER else f"<h3>{e('ilke-baslik')}</h3>\n<p>{e('ilke')}</p>") + f'''</div>
 </div>
 </div></section>
 
@@ -68,7 +69,7 @@ govde = f'''<body>
 <section id="ortak-yatirim"><div class="kap">
 <div class="emlakci">
 <h2>{e('ortak-baslik')}</h2>
-<p class="alt">{e('ortak-paragraf')}</p>
+''' + ('' if 'ortak-paragraf' in ONAY_BEKLER else f'<p class="alt">{e("ortak-paragraf")}</p>') + f'''
 {cta('ortak-cta')}
 </div>
 </div></section>
@@ -113,4 +114,4 @@ s = re.sub(r'<meta name="description"[^>]*>\n?', '', s)
 s = s.replace('</title>', f'</title>\n<meta name="description" content="{html.escape(b["meta-aciklama"]["metin"])}">', 1)
 s = s.replace('</style>', '.sayilar .seridi{grid-column:1/-1;text-align:center;margin:0;padding:18px 8px;font-weight:600;color:var(--yazi)}.kurucu-mini{display:grid!important;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center}.kurucu-mini img{grid-row:span 2}.kurucu-mini p{margin:0}.kurucu .kad,.kurucu .kunvan{margin:0}.kurucu-mini .ad{color:#fff;font-weight:700}\n</style>', 1) if '.sayilar .seridi' not in s else s
 open(P, 'w', encoding='utf-8').write(s)
-print('kuruldu', len(d['bolumler']), 'bölüm')
+print('kuruldu', len(d['bolumler']), 'bölüm · onay bekleyen yayında değil:', sorted(ONAY_BEKLER))
