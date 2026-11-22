@@ -4,6 +4,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    { "source": "/ios/privacy", "destination": "/ios/gizlilik#en", "permanent": false },
+    { "source": "/ios/support", "destination": "/ios/destek#en", "permanent": false },
     { "source": "/app/index.html", "destination": "/app", "permanent": false },
     { "source": "/old/robots", "destination": "/robots", "permanent": true },
     { "source": "/old/robots/:yol*", "destination": "/robots/:yol*", "permanent": true },
