@@ -6,6 +6,8 @@ import json, re, sys, html
 J, P = sys.argv[1], sys.argv[2]
 d = json.load(open(J, encoding='utf-8'))
 b = {x['kimlik']: x for x in d['bolumler']}
+ONAY_BEKLER = {k for k, x in b.items() if any(t in (x.get('yayin_kosulu') or '').lower() for t in ('onay', 'teyit', 'yayında yok', 'bekir bey'))}
+e_ = lambda k: '' if k in ONAY_BEKLER else html.escape(b[k]['metin'], quote=False)
 e = lambda k: html.escape(b[k]['metin'], quote=False)
 og = lambda k: [html.escape(o, quote=False) for o in b[k]['ogeler']]
 s = open(P, encoding='utf-8').read()
@@ -30,19 +32,17 @@ govde = f'''<body>
 <p>{e('hero-alt')}</p>
 {cta('hero-cta')}
 <p class="guven">{e('hero-kaygi')}</p>
-<div class="kurucu-mini"><img src="/vaka/elifyatirim/img/bekir-aydin-resmi.jpg" alt="" width="44" height="44"><p class="ad">{e('kurucu-ad')}</p><p>{e('kurucu-unvan')}</p></div>
 </div></div>
 
 <div class="sayilar"><div class="kap">
 <p class="seridi">{e('guven-seridi')}</p>
 </div></div>
 
-<section id="yonetim" class="koyu"><div class="kap">
+''' + ('' if 'yol-baslik' not in b else f'<section id="yol"><div class="kap">\n<h2>{e("yol-baslik")}</h2>\n<p class="govde">{e("yol-paragraf")}</p>\n<p class="seridi-yol">{e("yol-kunye")}</p>\n</div></section>\n\n') + f'''<section id="yonetim" class="koyu"><div class="kap">
 <div class="kurucu">
 <img class="foto" src="/vaka/elifyatirim/img/bekir-aydin-resmi.jpg" alt="{e('kurucu-ad')}">
-<div><p class="kad"><b>{e('kurucu-ad')}</b></p><p class="kunvan"><span>{e('kurucu-unvan')}</span></p>
-<h3>{e('ilke-baslik')}</h3>
-<p>{e('ilke')}</p></div>
+<div><p class="kad"><b>{e('kurucu-ad')}</b></p>''' + ('' if 'kurucu-unvan' in ONAY_BEKLER else f'<p class="kunvan"><span>{e("kurucu-unvan")}</span></p>') + f'''''' + (f"\n<p class=\"kpar\">{e('kurucu-paragraf')}</p>" if 'kurucu-paragraf' in b and 'kurucu-paragraf' not in ONAY_BEKLER else '') + (f"\n<p class=\"kpar\">{e('kurucu-gecmis')}</p>" if 'kurucu-gecmis' in b and 'kurucu-gecmis' not in ONAY_BEKLER else '') + f'''
+''' + ('' if 'ilke' in ONAY_BEKLER else f"<h3>{e('ilke-baslik')}</h3>\n<p>{e('ilke')}</p>") + f'''</div>
 </div>
 </div></section>
 
@@ -62,13 +62,13 @@ govde = f'''<body>
 <div class="etiket">Portföy</div>
 <h2>{e('portfoy-baslik')}</h2>
 <p class="alt">{e('portfoy-not')}</p>
-<div class="izgara"><div class="ilan"><span class="ornek">ÖRNEK</span><div class="g">fotoğraf</div><div class="i"><div class="bas">{e('portfoy-ilanlar')}</div></div></div></div>
+''' + ('' if 'portfoy-ilanlar' in ONAY_BEKLER else f'<div class="izgara"><div class="ilan"><span class="ornek">ÖRNEK</span><div class="g">fotoğraf</div><div class="i"><div class="bas">{e("portfoy-ilanlar")}</div></div></div></div>') + f'''
 </div></section>
 
 <section id="ortak-yatirim"><div class="kap">
 <div class="emlakci">
 <h2>{e('ortak-baslik')}</h2>
-<p class="alt">{e('ortak-paragraf')}</p>
+''' + ('' if 'ortak-paragraf' in ONAY_BEKLER else f'<p class="alt">{e("ortak-paragraf")}</p>') + f'''
 {cta('ortak-cta')}
 </div>
 </div></section>
@@ -92,7 +92,7 @@ govde = f'''<body>
 <div class="faaliyet">''' + ''.join(f'<div><img src="{I}{f}.jpg" alt="" loading="lazy" width="800" height="452"></div>' for f in ('arsa','insaat','donusum','ortaklik')) + f'''</div>
 </div></section>
 
-<section id="medya"><div class="kap">
+''' + ('' if ('projeler-liste' not in b or 'projeler-liste' in ONAY_BEKLER) else f'<section id="projeler"><div class="kap">\n<h2>{e("projeler-baslik")}</h2>\n<p class="govde">{e("projeler-liste")}</p>\n</div></section>\n\n') + f'''<section id="medya"><div class="kap">
 <h2>{e('medya-baslik')}</h2>
 {kay}
 </div></section>
@@ -111,6 +111,6 @@ s = s[:bas] + govde + s[son:]
 s = re.sub(r'<title>.*?</title>', f'<title>{e("meta-baslik")}</title>', s, 1)
 s = re.sub(r'<meta name="description"[^>]*>\n?', '', s)
 s = s.replace('</title>', f'</title>\n<meta name="description" content="{html.escape(b["meta-aciklama"]["metin"])}">', 1)
-s = s.replace('</style>', '.sayilar .seridi{grid-column:1/-1;text-align:center;margin:0;padding:18px 8px;font-weight:600;color:var(--yazi)}.kurucu-mini{display:grid!important;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center}.kurucu-mini img{grid-row:span 2}.kurucu-mini p{margin:0}.kurucu .kad,.kurucu .kunvan{margin:0}.kurucu-mini .ad{color:#fff;font-weight:700}\n</style>', 1) if '.sayilar .seridi' not in s else s
+s = s.replace('</style>', '.sayilar .seridi{grid-column:1/-1;text-align:center;margin:0;padding:18px 8px;font-weight:600;color:var(--yazi)}.kurucu-mini{display:grid!important;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center}.kurucu-mini img{grid-row:span 2}.kurucu-mini p{margin:0}.kurucu .kad,.kurucu .kunvan{margin:0}.kurucu .kpar{margin:12px 0 0}.seridi-yol{font-weight:600;color:var(--yazi)}.kurucu-mini .ad{color:#fff;font-weight:700}\n</style>', 1) if '.sayilar .seridi' not in s else s
 open(P, 'w', encoding='utf-8').write(s)
-print('kuruldu', len(d['bolumler']), 'bölüm')
+print('kuruldu', len(d['bolumler']), 'bölüm · onay bekleyen yayında değil:', sorted(ONAY_BEKLER))
