@@ -113,12 +113,12 @@ body{overflow-wrap:anywhere}
 .adimlar div::before{width:calc(46rem/17);height:calc(46rem/17)}
 .yol .n{width:calc(38rem/17);height:calc(38rem/17)}
 html{container-type:inline-size}
-@container (max-width:12em){.kurucu{grid-template-columns:1fr}}
+@container (max-width:12em){.kurucu{grid-template-columns:1fr}html .sayilar .kap{grid-template-columns:1fr}}
 .logo{font-size:min(calc(22rem/17),22px)}.logo i{width:min(calc(38rem/17),38px);height:min(calc(38rem/17),38px);font-size:min(calc(22rem/17),22px)}
 .yapiskan .wa{font-size:min(calc(21rem/17),28px)}
 .menu{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:calc(15rem/17);font-weight:600}.menu a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;color:var(--yazi)}
 .etiket{font-size:calc(13rem/17);font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--yesil2);margin:0 0 10px}.etiket.ust-bosluk{margin-top:28px}.etiket.acik{color:#9cc6f0}
-.sayilar{background:var(--kart-ios);border-bottom:.5px solid var(--cizgi)}.sayilar .kap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:0}.sayilar div{padding:22px 12px;text-align:center;font-size:calc(14rem/17);color:var(--soluk)}.sayilar b{display:block;font-size:max(24px,min(calc(24rem/17),1.3rem));color:var(--yazi);margin-bottom:4px}
+.sayilar{background:var(--kart-ios);border-bottom:.5px solid var(--cizgi)}.sayilar .kap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:0}.sayilar div{padding:22px 12px;text-align:center;font-size:calc(14rem/17);color:var(--soluk)}.sayilar b{display:block;font-size:max(24px,min(calc(24rem/17),1.13rem));color:var(--yazi);margin-bottom:4px}
 .govde{font-size:max(19px,min(calc(19rem/17),1.13rem));max-width:780px;margin:0 0 14px}
 .degerler,.faaliyet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:14px;margin-top:18px}.degerler div,.faaliyet div{background:var(--kart-ios);border-radius:22px;padding:20px;color:var(--soluk)}.degerler b,.faaliyet b{display:block;color:var(--yazi);font-size:max(19px,min(calc(19rem/17),1.2rem));margin-bottom:6px}.faaliyet div{border-top:3px solid var(--yesil2)}
 .koyu{background:transparent}section,footer{scroll-margin-top:90px}
@@ -126,13 +126,18 @@ html{container-type:inline-size}
 @media (max-width:700px){.menu{display:none}}
 @media (prefers-color-scheme:dark){.etiket{color:#64B5F6}}
 .kahraman{background:linear-gradient(100deg,rgba(6,26,51,.95) 0%,rgba(10,58,107,.84) 48%,rgba(10,58,107,.3) 100%),url(/vaka/elifyatirim/img/anlatim/kahraman.jpg) center/cover #0A3A6B;padding:72px 0 80px}
-@media (max-width:700px){.kahraman{background:linear-gradient(180deg,rgba(6,26,51,.2) 0%,rgba(6,26,51,.88) 42%,#061A33 100%),url(/vaka/elifyatirim/img/anlatim/kahraman-dar.jpg) 68% top/auto 260px no-repeat #061A33;padding-top:190px}}
+@media (max-width:700px){.kahraman{background:linear-gradient(180deg,rgba(6,26,51,.2) 0,rgba(6,26,51,.88) 269px,#061A33 640px),url(/vaka/elifyatirim/img/anlatim/kahraman-dar.jpg) 68% top/auto 260px no-repeat #061A33;padding-top:190px}}
 .sayilar svg{display:block;width:30px;height:30px;margin:0 auto 8px;color:var(--yesil2)}
 .faaliyet div{padding:0;overflow:hidden}.faaliyet img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.faaliyet .m{margin:0;padding:18px 20px 22px}
 .emlakci.gorselli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center}.emlakci.gorselli>img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:18px;order:2}
 @media (max-width:700px){.emlakci.gorselli{grid-template-columns:minmax(0,1fr);gap:18px}.emlakci.gorselli>img{order:0}}
 @media (prefers-color-scheme:dark){.sayilar svg{color:#64B5F6}}
 @media (max-width:700px){.sayilar .kap{grid-template-columns:repeat(2,minmax(0,1fr))}.sayilar div{padding:18px 8px}}
+.wa{font-weight:600;font-size:1rem;line-height:1.25;letter-spacing:-.01em;min-height:50px;border-radius:999px;padding:14px 24px}
+.yapiskan .wa{font-size:1rem;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.kay{border:0}.kay-n{display:block;text-align:center;font-weight:600}
+.nokta{display:flex;justify-content:center;gap:9px;margin:12px 0 4px}.nokta i{width:8px;height:8px;border-radius:50%;background:rgba(60,60,67,.3);transition:background .2s}.nokta i.on{background:var(--yazi)}
+@media (prefers-color-scheme:dark){.nokta i{background:rgba(235,235,245,.3)}.nokta i.on{background:var(--yazi)}}
 </style>
 </head>
 <body>
@@ -243,7 +248,8 @@ Telefon: <a href="tel:+905322011910">0532 201 19 10</a>
 <div class="yapiskan"><a class="wa" href="https://wa.me/905322011910?text=Merhaba%2C%20Elif%20Yat%C4%B1r%C4%B1m%20F%C4%B1rsat%20Hatt%C4%B1na%20kat%C4%B1lmak%20istiyorum.">Fırsat Hattına Katılın</a></div>
 <script>
 document.querySelectorAll('.kay').forEach(function(k){var s=k.querySelector('.kay-s'),n=k.querySelector('.kay-n'),t=s.children.length;
-s.addEventListener('scroll',function(){var i=Math.round(s.scrollLeft/(s.children[0].offsetWidth+8));n.textContent=Math.min(i+1,t)+' / '+t},{passive:true})});
+var d=document.createElement('div');d.className='nokta';d.setAttribute('aria-hidden','true');var ds=[];for(var j=0;j<t;j++){var e=document.createElement('i');if(!j)e.className='on';d.appendChild(e);ds.push(e)}n.parentNode.insertBefore(d,n);
+s.addEventListener('scroll',function(){var i=Math.min(Math.round(s.scrollLeft/(s.children[0].offsetWidth+8)),t-1);n.textContent=(i+1)+' / '+t;ds.forEach(function(e,j){e.className=j===i?'on':''})},{passive:true})});
 </script>
 </body>
 </html>

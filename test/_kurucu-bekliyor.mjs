@@ -12,12 +12,12 @@ export const KURUCU_BEKLIYOR = [
   "terim": "\"lider robot\" · \"Recla Move\" — B52 (kur_kelime IC_TERIM) tablosunda YOK; eşleme X'in ayrı UNVAN katmanında (kur_kelime.py:91, şef 2 Eki ad kararı), §AI kapsamı \"yalnız B52\" olduğu için uygulanmadı. Ölçüm 12 Eki (denetçi B5): yayın dosyası main 7 · X fce2d5b9 21 (onaylı magician m/ sayfalarında da var) · dal 22 (X'in 20'si + main üreticisinden 2: robots/hareket-defter.js · supervise/working-robots.html); 43 = old/ arşivi dahil. Yeni içerik getirmedi. Karar: UNVAN katmanının uygulanması kurucuda",
   "copy": "T1 · T2",
   "sorun": [
-   "_dil/f6c465d7f2.js: Recla Move 2",
-   "_dil/2340e70973.js: Recla Move 2",
-   "_dil/33c709d97b.js: Recla Move 2",
-   "_dil/7c748189f7.js: Recla Move 2",
-   "_dil/ebb48cfebf.js: Recla Move 2",
-   "_dil/ce93675c24.js: Recla Move 2",
+   "_dil/884af56516.js: Recla Move 2",
+   "_dil/6d5c8c7fde.js: Recla Move 2",
+   "_dil/21d2c3e937.js: Recla Move 2",
+   "_dil/3f92160aa7.js: Recla Move 2",
+   "_dil/9791ffe1eb.js: Recla Move 2",
+   "_dil/56438a1737.js: Recla Move 2",
    "robots/sistemler/index.html: Recla Move 1"
   ]
  },

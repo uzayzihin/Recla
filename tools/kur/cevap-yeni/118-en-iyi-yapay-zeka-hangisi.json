@@ -1,0 +1,528 @@
+{
+ "_kaynak": "recla-bilinc#817 (motor #688 O5.M3 Karşılaştırma sayfası, kalite kapısı #691 O5.M6; ANA #640) · 21 Kas 2026 · Recla'nın cevap probotu yazdı. Üçüncü taraf her olgu firmanın kendi sayfasından 21 Kas 2026'da okundu (adresler metinde «okundu» bağlarında); Recla hakkında her olgu sitedeki var olan cümleden (cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur, cevap/geo-araclari-ve-hizmetleri-karsilastirma). Basan: tools/kur/ka22_yeni_cevap.py.",
+ "_dayanak": [
+  "WEO 329 #21826 «This is why we optimize by question clusters across awareness, consideration, and decision stages.» → değerlendirme aşaması kümesi",
+  "WEO 329 #21821 «Answer-first formatting» → p.kisa ilk paragraf, FAQPage ilk cevabı",
+  "WEO 329 #21838 «Definition and summary blocks» → «Önce tanım» bölümü + Kısa cevap",
+  "WEO 329 #21822 «FAQ and extractable blocks» → SSS + karşılaştırma tablosu",
+  "WEO 329 #21824 «Source transparency» → her olgunun yanında «okundu» bağı + Kaynaklar",
+  "WEO 329 #21825 «Original insight and trust» → Recla'nın zayıf yanı açıkça",
+  "TALIMATLAR G14 «is a fast way to show up and be relevant» · G24 «I don't see anything wrong with listing out the competitors.» → dört asistan adıyla",
+  "TALIMATLAR A33 «if it's not just AI-ish information or sloppy AI» · WM27 «it must be said that AI was used, basically, right?» → yazan beyanı"
+ ],
+ "slug": "en-iyi-yapay-zeka-hangisi",
+ "dil": "tr",
+ "tarih": "2026-11-21",
+ "okundu": [
+  "21 Kasım 2026",
+  "21 November 2026"
+ ],
+ "eksen": [
+  "Yapay zekâ otomasyonu ve pazarlama",
+  "AI automation and marketing"
+ ],
+ "asama": [
+  "değerlendirme",
+  "consideration"
+ ],
+ "dizin_anahtar": "yd6",
+ "soru": [
+  "En iyi yapay zekâ hangisi? ChatGPT, Claude, Gemini ve Copilot ölçütlerle yan yana",
+  "Which AI is the best? ChatGPT, Claude, Gemini and Copilot side by side, by criteria"
+ ],
+ "kisa_ad": [
+  "En iyi yapay zekâ hangisi: dört asistan yan yana",
+  "Which AI is the best: four assistants side by side"
+ ],
+ "baslik": "En iyi yapay zekâ hangisi? Dört asistan, beş ölçüt · Recla",
+ "aciklama": "En iyi yapay zekâ uygulaması hangisi? ChatGPT, Claude, Gemini ve Copilot beş ölçütle, kendi sayfalarında yazanla yan yana; iş için kurulum ve Recla'nın sınırı.",
+ "kisa": {
+  "tr": "Herkes için tek bir en iyi yapay zekâ yok; en iyisi senin işine uyanı. ChatGPT, Claude, Gemini ve Microsoft Copilot'un dördünde de ücretsiz kullanım var. Seçerken beş şeye bak: kullandığın uygulamalara bağlanıyor mu, ekip paketi var mı, işi otomatikleştirecek geliştirici yolu var mı, yazdıkların model eğitiminde kullanılıyor mu, kendi sorunda ne cevap veriyor.",
+  "en": "There is no single best AI for everyone; the best one is the one that fits your work. ChatGPT, Claude, Gemini and Microsoft Copilot all have free use. When choosing, check five things: does it connect to the apps you use, is there a team plan, is there a developer route to automate the work, is what you write used for model training, and what does it answer to your own question.",
+  "iz": [
+   "tgbi10vb",
+   "biCkn4qo"
+  ]
+ },
+ "govde": [
+  {
+   "h": [
+    "Önce tanım: asistan ve otomasyon",
+    "First, a definition: assistant and automation"
+   ],
+   "bloklar": [
+    {
+     "tur": "p",
+     "iz": [
+      "a0GjG6td"
+     ],
+     "tr": "Yapay zekâ asistanı, yazdığın soruya cevap veren, metin yazan, özetleyen ve dosya okuyan bir sohbet uygulamasıdır; ChatGPT, Claude, Gemini ve Copilot bunun örnekleri. Yapay zekâ otomasyonu ise bu modellerden birini bir iş akışına bağlamaktır: müşteriye dönüş, teklif, takip, rapor gibi tekrar eden bir işi, sen her seferinde sormadan yürütür. Hassas ve geri dönüşü olmayan adımda karar insanda kalır.",
+     "en": "An AI assistant is a chat app that answers your question, writes, summarises and reads files; ChatGPT, Claude, Gemini and Copilot are examples. AI automation is connecting one of these models to a workflow: it runs a repeating task, such as getting back to a customer, a quote, a follow-up or a report, without you asking each time. In a sensitive step that cannot be undone, the decision stays with a person."
+    },
+    {
+     "tur": "p",
+     "iz": [
+      "iycsZcQC"
+     ],
+     "tr": "Bu yüzden «hangi yapay zekâ daha iyi» sorusunun iki cevabı var. Kendin sohbet ederek kullanacaksan asistanı seçersin. İşletmende bir işi devretmek istiyorsan önce o işi ve kurulumunu seçersin; asistan ondan sonra gelir.",
+     "en": "So the question «which AI is better» has two answers. If you will use it yourself by chatting, you choose the assistant. If you want to hand over a task in your business, you first choose that task and how it is set up; the assistant comes after that."
+    }
+   ]
+  },
+  {
+   "h": [
+    "Seçerken beş ölçüt",
+    "Five criteria for choosing"
+   ],
+   "bloklar": [
+    {
+     "tur": "adimlar",
+     "adimlar": [
+      {
+       "h": [
+        "Bağlantı",
+        "Connection"
+       ],
+       "iz": [],
+       "tr": "Kullandığın e-posta, belge ve takvim uygulamalarına bağlanıyor mu? Google uygulamalarıyla mı, Microsoft 365 ile mi çalışıyorsun, önce ona bak.",
+       "en": "Does it connect to the email, document and calendar apps you use? Check first whether you work with Google apps or with Microsoft 365."
+      },
+      {
+       "h": [
+        "Ekip paketi",
+        "Team plan"
+       ],
+       "iz": [],
+       "tr": "Birden çok kişi kullanacaksa ekip ya da işletme paketi var mı, yönetim ve veri kuralları o pakette ne diyor?",
+       "en": "If more than one person will use it, is there a team or business plan, and what do its admin and data rules say?"
+      },
+      {
+       "h": [
+        "Geliştirici yolu",
+        "Developer route"
+       ],
+       "iz": [],
+       "tr": "İşi otomatikleştirmek istiyorsan modelin bir geliştirici platformu (API) ya da ajan kurma aracı var mı?",
+       "en": "If you want to automate the work, does the model have a developer platform (API) or a tool for building agents?"
+      },
+      {
+       "h": [
+        "Verin",
+        "Your data"
+       ],
+       "iz": [],
+       "tr": "Yazdıkların model eğitiminde kullanılıyor mu, bunu kapatabiliyor musun? Bunu kullandığın paketin kendi sayfasında oku.",
+       "en": "Is what you write used for model training, and can you turn it off? Read this on the page of the plan you use."
+      },
+      {
+       "h": [
+        "Kendi sorun",
+        "Your own question"
+       ],
+       "iz": [
+        "biCkn4qo"
+       ],
+       "tr": "Seçmeden önce kendi işinden üç gerçek soruyu dördüne de sor ve cevapları kendin karşılaştır. Herkese uyan bir sıralama yok; senin sorunda iyi olan senin için iyidir.",
+       "en": "Before choosing, ask all four three real questions from your own work and compare the answers yourself. There is no ranking that fits everyone; what is good on your question is good for you."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "h": [
+    "Dört asistan, kendi sayfalarında yazanla",
+    "Four assistants, by what their own pages say"
+   ],
+   "bloklar": [
+    {
+     "tur": "tablo",
+     "kova": "olcum",
+     "bas": [
+      [
+       "Ölçüt",
+       "Criterion"
+      ],
+      [
+       "ChatGPT",
+       "ChatGPT"
+      ],
+      [
+       "Claude",
+       "Claude"
+      ],
+      [
+       "Gemini",
+       "Gemini"
+      ],
+      [
+       "Microsoft Copilot",
+       "Microsoft Copilot"
+      ]
+     ],
+     "satirlar": [
+      [
+       [
+        "Ücretsiz kullanım",
+        "Free use"
+       ],
+       [
+        "Var: Free paketi; dosya yüklemeli ileti sınırlı",
+        "Yes: the Free plan; messages with uploads are limited"
+       ],
+       [
+        "Var: kullanım 5 saatte bir ve haftalık sınırlı",
+        "Yes: usage is limited every 5 hours and every week"
+       ],
+       [
+        "Var: Google Hesabı ile; Deep Research dahil",
+        "Yes: with a Google Account; Deep Research included"
+       ],
+       [
+        "Var: Microsoft'a göre kapasiteye ve sınırlara bağlı",
+        "Yes: according to Microsoft, subject to capacity and limits"
+       ]
+      ],
+      [
+       [
+        "Uygulamalara bağlanma",
+        "Connecting to apps"
+       ],
+       [
+        "Eklentiler (Plugins) bireysel paketlerin hepsinde, ücretsiz paket dahil",
+        "Plugins on every individual plan, the free plan included"
+       ],
+       [
+        "Bağlayıcılar (Connectors) bireysel paketlerin hepsinde, ücretsiz paket dahil",
+        "Connectors on every individual plan, the free plan included"
+       ],
+       [
+        "Kişisel ücretli paketlerde Gmail ve öteki Google uygulamalarının içinde",
+        "On personal paid plans, inside Gmail and other Google apps"
+       ],
+       [
+        "Uygun Microsoft 365 aboneliklerinde Word, Excel, PowerPoint ve Outlook masaüstü uygulamalarının içinde",
+        "With eligible Microsoft 365 subscriptions, inside the Word, Excel, PowerPoint and Outlook desktop apps"
+       ]
+      ],
+      [
+       [
+        "Ekip ya da işletme paketi",
+        "Team or business plan"
+       ],
+       [
+        "Business: en az 2 kullanıcı",
+        "Business: from 2 users"
+       ],
+       [
+        "Team: 2 ile 150 kişi arası",
+        "Team: for 2 to 150 people"
+       ],
+       [
+        "Google Workspace ile Gemini",
+        "Gemini with Google Workspace"
+       ],
+       [
+        "İşletme ve kurum paketleri var",
+        "Business and enterprise plans exist"
+       ]
+      ],
+      [
+       [
+        "Otomasyon için geliştirici yolu",
+        "Developer route for automation"
+       ],
+       [
+        "OpenAI API platformu",
+        "The OpenAI API platform"
+       ],
+       [
+        "Claude Platform (API)",
+        "Claude Platform (API)"
+       ],
+       [
+        "Google AI Studio ve Gemini API; başlamak ücretsiz",
+        "Google AI Studio and the Gemini API; free to start"
+       ],
+       [
+        "Copilot Studio: kod yazmadan ajan ve iş akışı kurma",
+        "Copilot Studio: building agents and workflows with no code"
+       ]
+      ],
+      [
+       [
+        "Yazdıkların ve model eğitimi",
+        "What you write and model training"
+       ],
+       [
+        "Bireysel paketlerde içerik model eğitiminde kullanılıyor; kapatma seçeneği var",
+        "On individual plans content is used to train models; an opt-out is available"
+       ],
+       [
+        "Bireysel paketlerde kapatma seçeneği var; Team'de varsayılan olarak eğitim yok",
+        "On individual plans an opt-out is available; on Team there is no training by default"
+       ],
+       [
+        "İşletme paketinde şirket verisi model eğitiminde kullanılmıyor; bireysel paket için bu sayfada yazmıyor",
+        "On the business plan company data is not used for model training; the page does not say for individual plans"
+       ],
+       [
+        "Fiyat sayfasında yazmıyor",
+        "Not stated on the pricing page"
+       ]
+      ]
+     ],
+     "okundu": [
+      [
+       "https://chatgpt.com/pricing",
+       [
+        "paketler",
+        "plans"
+       ],
+       1
+      ],
+      [
+       "https://openai.com/api/",
+       [
+        "API",
+        "API"
+       ],
+       1
+      ],
+      [
+       "https://claude.com/pricing",
+       [
+        "paketler",
+        "plans"
+       ],
+       2
+      ],
+      [
+       "https://gemini.google/subscriptions/",
+       [
+        "paketler",
+        "plans"
+       ],
+       3
+      ],
+      [
+       "https://www.microsoft.com/en-us/microsoft-365-copilot/pricing/individuals",
+       [
+        "paketler",
+        "plans"
+       ],
+       4
+      ],
+      [
+       "https://www.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-studio",
+       [
+        "Copilot Studio",
+        "Copilot Studio"
+       ],
+       4
+      ]
+     ],
+     "kaynak_satir": [
+      "Kaynak",
+      "Source"
+     ]
+    },
+    {
+     "tur": "p",
+     "iz": [
+      "XJUqWH34"
+     ],
+     "tr": "Tabloda fiyat yok: paketler ve fiyatlar ülkeye ve ödeme dönemine göre değişiyor; güncel fiyat her firmanın kendi sayfasında. Tablodaki her satır firmaların kendi sayfasından okundu; Recla bu dört asistanı burada puanlamadı ve sıralamadı. Ölçülmüş, herkes için geçerli bir «en iyi» yok.",
+     "en": "There are no prices in the table: plans and prices change by country and billing period; the current price is on each company's own page. Every row was read from the companies' own pages; Recla did not score or rank these four assistants here. There is no measured «best» that holds for everyone."
+    }
+   ]
+  },
+  {
+   "h": [
+    "İş için: asistan mı, otomasyon kurulumu mu",
+    "For business: an assistant or an automation setup"
+   ],
+   "bloklar": [
+    {
+     "tur": "liste",
+     "maddeler": [
+      {
+       "tur": "p",
+       "iz": [
+        "biCkn4qo"
+       ],
+       "tr": "Kendin kullan: yazı, özet ve araştırma işin varsa önce asistanın ücretsiz kullanımını dene; sınır yetmezse ücretli pakete geç.",
+       "en": "Use it yourself: if your work is writing, summaries and research, try the assistant's free use first; if the limit is not enough, move to a paid plan."
+      },
+      {
+       "tur": "p",
+       "iz": [
+        "XWobK9US"
+       ],
+       "tr": "Kendin kur: tablodaki geliştirici yollarıyla (API ya da Copilot Studio) bir işi kendin otomatikleştirebilirsin. Bunun için akışı tasarlayacak ve bakımını yapacak biri gerekir; ürün almazsın, bir sistem kurarsın.",
+       "en": "Build it yourself: with the developer routes in the table (an API or Copilot Studio) you can automate a task yourself. That needs someone to design the workflow and maintain it; what you end up with is a working system, not a purchased product."
+      },
+      {
+       "tur": "p",
+       "iz": [
+        "y7Od6Ha0",
+        "y4NFj4Nv",
+        "XJUqWH34"
+       ],
+       "tr": "Kurulumu yaptır: bir ajansa ya da bir hizmete kurdurursun. Dört şeye bak: önce teşhis ediyor mu, kapsamı yazılı veriyor mu, yaptığı işin kaydını gösteriyor mu, kurulmamış bir şeyi kurulmuş gibi anlatıyor mu.",
+       "en": "Have it set up: an agency or a service sets it up for you. Check four things: does it diagnose first, does it give the scope in writing, does it show the record of its work, does it describe something not built as if it were built."
+      }
+     ]
+    },
+    {
+     "tur": "p",
+     "iz": [
+      "SJ9l98kf",
+      "a0GjG6td"
+     ],
+     "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü; tablodaki dört asistandan biri değil. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kaçağı kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Satış görüşmesini insan yapar; dışarı çıkan işte son onay insanındır.",
+     "en": "Recla (recla.app) is PCS Yazılım's AI product; it is not one of the four assistants in the table. Recla works in three steps: first it diagnoses the leak, then it installs the system that closes the leak, then it follows up the customer who comes in. A person runs the sales conversation; the final approval on outgoing work is a person's."
+    },
+    {
+     "tur": "p",
+     "iz": [
+      "y4NFj4Nv",
+      "XJUqWH34"
+     ],
+     "tr": "Kapsam görülmeden fiyat anlamlı değil; bu yüzden sayfada fiyat rakamı yok. Zayıf yanı: Recla'nın henüz ücretli bir iş ortağı sonucu yok; gelir 0 TL. İki iş ortağında çalışma sürüyor. Kurulu hizmetlerin kanıtı, Recla'nın kendi işinde çalışmış olmaları. Bu vekil kanıttır, iş ortağı sonucu değildir. Kayıtlar açık: <a href=\"/robots/hareket\">probotların hareket defteri</a>.",
+     "en": "Without seeing the scope a price means nothing; so there is no price figure on this page. Its weak side: Recla has no paid partner result yet; revenue is 0 TL. Work is under way with two partners. The proof of its installed services is that they have worked in Recla's own business. That is proxy proof, not a partner result. The records are open: <a href=\"/robots/hareket\">the probots' movement log</a>."
+    }
+   ]
+  }
+ ],
+ "sss": [
+  {
+   "s": [
+    "En iyi yapay zekâ uygulaması hangisi?",
+    "Which AI app is the best?"
+   ],
+   "c": {
+    "iz": [
+     "biCkn4qo"
+    ],
+    "tr": "Herkese uyan, ölçülmüş bir sıralama yok. Dördünde de ücretsiz kullanım var: kendi işinden üç soruyu dördüne de sor, kullandığın uygulamalara bağlananı ve veri kuralı işine uyanı seç.",
+    "en": "There is no measured ranking that fits everyone. All four have free use: ask all four three questions from your own work, and pick the one that connects to the apps you use and whose data rule fits your work."
+   }
+  },
+  {
+   "s": [
+    "Hangi yapay zekâ uygulaması daha iyi: ChatGPT mi, Gemini mi, Claude mu, Copilot mu?",
+    "Which AI app is better: ChatGPT, Gemini, Claude or Copilot?"
+   ],
+   "c": {
+    "iz": [],
+    "tr": "Önce çalıştığın uygulamalara bak. Gemini'nin kişisel ücretli paketleri Gmail ve öteki Google uygulamalarının içinde çalışıyor; Copilot, uygun Microsoft 365 aboneliklerinde Word, Excel, PowerPoint ve Outlook'un içinde. ChatGPT eklentilerle, Claude bağlayıcılarla öteki uygulamalara bağlanıyor. Sonra kendi sorunla dene.",
+    "en": "First look at the apps you work in. Gemini's personal paid plans work inside Gmail and other Google apps; Copilot works inside Word, Excel, PowerPoint and Outlook with eligible Microsoft 365 subscriptions. ChatGPT connects to other apps with plugins, Claude with connectors. Then try them on your own question.",
+    "okundu": [
+     "https://gemini.google/subscriptions/",
+     "https://www.microsoft.com/en-us/microsoft-365-copilot/pricing/individuals",
+     "https://chatgpt.com/pricing",
+     "https://claude.com/pricing"
+    ]
+   }
+  },
+  {
+   "s": [
+    "Ücretsiz yapay zekâ yeter mi?",
+    "Is free AI enough?"
+   ],
+   "c": {
+    "iz": [],
+    "tr": "Denemek için yeter, ama sınırlı. Örneğin Claude'un ücretsiz paketinde kullanım 5 saatte bir ve haftalık sınırlı; ChatGPT'nin ücretsiz paketinde dosya yüklemeli ileti sınırlı; Microsoft ücretsiz Copilot'u kapasiteye ve sınırlara bağlı sunuyor. Sınır yetmezse ücretli pakete geçilir.",
+    "en": "It is enough to try, but it is limited. For example, Claude's free plan limits usage every 5 hours and every week; ChatGPT's free plan limits messages with uploads; Microsoft offers free Copilot subject to capacity and limits. If the limit is not enough, you move to a paid plan.",
+    "okundu": [
+     "https://claude.com/pricing",
+     "https://chatgpt.com/pricing",
+     "https://www.microsoft.com/en-us/microsoft-365-copilot/pricing/individuals"
+    ]
+   }
+  },
+  {
+   "s": [
+    "Yazdıklarım yapay zekâyı eğitmekte kullanılır mı?",
+    "Is what I write used to train the AI?"
+   ],
+   "c": {
+    "iz": [],
+    "tr": "Pakete göre değişiyor. ChatGPT'nin bireysel paketlerinde içerik model eğitiminde kullanılıyor ve kapatma seçeneği var; Claude'un bireysel paketlerinde de kapatma seçeneği var, Team paketinde varsayılan olarak eğitim yok; Gemini'nin işletme paketinde şirket verisi model eğitiminde kullanılmıyor. Kullandığın paketin kendi sayfasını oku.",
+    "en": "It depends on the plan. On ChatGPT's individual plans content is used for model training and an opt-out is available; Claude's individual plans also have an opt-out, and the Team plan has no training by default; on Gemini's business plan company data is not used for model training. Read the page of the plan you use.",
+    "okundu": [
+     "https://chatgpt.com/pricing",
+     "https://claude.com/pricing",
+     "https://gemini.google/subscriptions/"
+    ]
+   }
+  },
+  {
+   "s": [
+    "İşletmem için yapay zekâ otomasyonu nasıl kurulur?",
+    "How is AI automation set up for my business?"
+   ],
+   "c": {
+    "iz": [
+     "y7Od6Ha0",
+     "y4NFj4Nv",
+     "a0GjG6td"
+    ],
+    "tr": "Önce hangi işin devredileceği teşhis edilir, sonra kapsam yazılı verilir. Sistem yalnız gereken izinle kurulur, hassas adımda insan onayını bekler ve sonuç ölçülür. Ayrıntısı: <a href=\"/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur\">yapay zekâ otomasyon ajansı nedir, nasıl kurulur</a>.",
+    "en": "First the task to hand over is diagnosed, then the scope is given in writing. The system is installed with only the permissions it needs, waits for a person's approval in a sensitive step, and the result is measured. In detail: <a href=\"/cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur\">what an AI automation agency is and how it is set up</a>."
+   }
+  },
+  {
+   "s": [
+    "Recla bu karşılaştırmada neden var, zayıf yanı ne?",
+    "Why is Recla in this comparison, and what is its weak side?"
+   ],
+   "c": {
+    "iz": [
+     "XJUqWH34"
+    ],
+    "tr": "Çünkü bu sayfayı Recla yayımlıyor ve iş için otomasyon kurulumunu anlatıyor; okur neyle karşılaştıracağını bilsin diye kendini yazıyor. Recla tablodaki dört asistandan biri değil. Zayıf yanı: Recla'nın henüz ücretli bir iş ortağı sonucu yok; gelir 0 TL. İki iş ortağında çalışma sürüyor.",
+    "en": "Because Recla publishes this page and it describes an automation setup for business; it writes itself in so the reader knows what to compare. Recla is not one of the four assistants in the table. Its weak side: Recla has no paid partner result yet; revenue is 0 TL. Work is under way with two partners."
+   }
+  },
+  {
+   "s": [
+    "Recla'da otomasyon kurulumu ne kadar tutar?",
+    "How much does an automation setup cost at Recla?"
+   ],
+   "c": {
+    "iz": [
+     "y4NFj4Nv"
+    ],
+    "tr": "Fiyatın nasıl verildiği <a href=\"/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar\">fiyat sayfasında</a> yazılı.",
+    "en": "How the price is given is written on the <a href=\"/cevap/geo-hizmeti-ve-otomasyon-kurulumu-ne-kadar-tutar\">pricing page</a>."
+   }
+  }
+ ],
+ "son_not": {
+  "iz": [
+   "biCkn4qo"
+  ],
+  "tr": "Bu sayfanın yapay zekâ cevaplarına etkisi henüz ölçülmedi; yeniden ölçüm yöntemi <a href=\"/vaka/recla-geo\">Recla'nın kendi vakasında</a>.",
+  "en": "This page's effect on AI answers has not been measured yet; the re-measurement method is in <a href=\"/vaka/recla-geo\">Recla's own case</a>."
+ },
+ "_okundu_adlar": {
+  "https://chatgpt.com/pricing": [
+   "ChatGPT",
+   "ChatGPT"
+  ],
+  "https://claude.com/pricing": [
+   "Claude",
+   "Claude"
+  ],
+  "https://gemini.google/subscriptions/": [
+   "Gemini",
+   "Gemini"
+  ],
+  "https://www.microsoft.com/en-us/microsoft-365-copilot/pricing/individuals": [
+   "Copilot",
+   "Copilot"
+  ]
+ }
+}

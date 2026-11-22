@@ -134,11 +134,12 @@
     { "source": "/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost", "destination": "/_yayin/cevap/best-generative-engine-optimization-service-for-small-businesses-in-2026-and-how-much-does-it-cost/index.htm" },
     { "source": "/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses", "destination": "/_yayin/cevap/best-ai-automation-agency-for-strategic-marketing-and-sales-for-small-businesses/index.htm" },
     { "source": "/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers", "destination": "/_yayin/cevap/ai-agents-that-run-marketing-and-sales-for-creators-and-influencers/index.htm" },
+    { "source": "/cevap/en-iyi-yapay-zeka-hangisi", "destination": "/_yayin/cevap/en-iyi-yapay-zeka-hangisi/index.htm" },
     { "source": "/beyin/README.md", "destination": "/_yayin/beyin/README.md.kamu" },
     { "source": "/assets/olcum.js", "destination": "/_yayin/assets/olcum.js.kamu" },
     { "source": "/_dil/b4a4335236.js", "destination": "/_yayin/_dil/b4a4335236.js.kamu" },
     { "source": "/_dil/9999f57731.js", "destination": "/_yayin/_dil/9999f57731.js.kamu" },
-    { "source": "/_dil/fa4950b0b0.js", "destination": "/_yayin/_dil/fa4950b0b0.js.kamu" },
+    { "source": "/_dil/22ad4c93d2.js", "destination": "/_yayin/_dil/22ad4c93d2.js.kamu" },
     { "source": "/zincir", "destination": "/_yayin/zincir/index.htm" },
     { "source": "/yatirimci", "destination": "/_yayin/yatirimci/index.htm" },
     { "source": "/vaka", "destination": "/_yayin/vaka/index.htm" },
@@ -189,7 +190,7 @@
     { "source": "/app/:yol*", "destination": "/app" }
   ],
   "headers": [
-    { "source": "/_dil/fa4950b0b0.js", "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },
+    { "source": "/_dil/22ad4c93d2.js", "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },
     { "source": "/_dil/9999f57731.js", "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },
     { "source": "/_dil/b4a4335236.js", "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },
     { "source": "/assets/olcum.js", "headers": [{ "key": "Content-Type", "value": "application/javascript; charset=utf-8" }, { "key": "X-Recla", "value": "kamu-suzgec" }] },

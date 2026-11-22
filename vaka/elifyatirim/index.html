@@ -169,6 +169,16 @@ html{container-type:inline-size}
 @container (max-width:12em){.akis li{flex-direction:column;align-items:flex-start}.uyari{flex-direction:column}.mk div{flex-wrap:wrap}.hk{flex-basis:96%;padding:14px 10px}.gd{padding:14px 8px}}
 .ust{font-size:min(calc(16rem/17),16px)}.ust b{font-size:min(calc(18rem/17),18px)}
 .durum i{flex-shrink:0}
+.hk .s .hk-sira li b{display:flex;align-items:center;justify-content:center;font-size:calc(15rem/17);line-height:1;color:var(--bekle);font-variant-numeric:tabular-nums}
+.gd .sim{display:inline-flex}.gd .sim svg{width:1.1em;height:1.1em}
+.gdurum:empty{display:none}.gdurum.bilgi{color:var(--soluk);font-weight:500}
+.gd{font-weight:600;font-size:1rem;line-height:1.25;letter-spacing:-.01em;min-height:50px;border-radius:999px;padding:14px 20px}
+.gd-ses{background:rgba(118,118,128,.12);color:var(--ana)}.gd-ses.kayit{background:var(--uyari);color:#fff}
+@media (prefers-color-scheme:dark){.gd-ses{background:rgba(118,118,128,.24);color:var(--ana)}.gd-ses.kayit{color:#fff}}
+.hk{border:0}
+.hk-nokta{display:flex;justify-content:center;gap:9px;margin:12px 0 4px}.hk-nokta i{width:8px;height:8px;border-radius:50%;background:rgba(60,60,67,.3);transition:background .2s}.hk-nokta i.on{background:var(--yazi)}
+@media (prefers-color-scheme:dark){.hk-nokta i{background:rgba(235,235,245,.3)}.hk-nokta i.on{background:var(--yazi)}}
+.hk-a{text-align:center}
 </style>
 </head>
 <body>
@@ -224,7 +234,7 @@ html{container-type:inline-size}
 <div class="s"><i style="background:var(--bekle)" aria-hidden="true">→</i><div><b>Sırada · 3 adım</b><ol class="hk-sira"><li><b>1</b><span>Taslağın yayına alınması</span></li><li><b>2</b><span>Yüz eğitimi ve kapak görselleri</span></li><li><b>3</b><span>elifyatirim.com: e-posta, güvenli bağlantı, site · Pazartesi 23 Kasım</span></li></ol></div></div>
 <div class="geri">
 <button class="gd gd-onay g-onay" type="button"><span aria-hidden="true">✓</span> Onaylıyorum</button>
-<button class="gd gd-ses g-ses" type="button"><span aria-hidden="true">🎙</span> Sesli yorum bırak</button>
+<button class="gd gd-ses g-ses" type="button"><span class="sim" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span> Sesli yorum bırak</button>
 <div class="onizle g-onizle" hidden><b>Kaydınız</b> <span class="g-sure"></span><audio class="g-dinle" controls></audio>
 <button class="gd gd-onay g-gonder" type="button">Gönder</button>
 <button class="gd gd-ikincil g-tekrar" type="button">Yeniden kaydet</button></div>
@@ -239,7 +249,7 @@ html{container-type:inline-size}
 <div class="s"><i style="background:var(--bekle)" aria-hidden="true">→</i><div><b>Sırada · 3 adım</b><ol class="hk-sira"><li><b>1</b><span>Kapak görselleri: ÜST ÇATI KURULUYOR, ÇATALCA ARSA FİYATLARI, HAYALİ İLAN YOK</span></li><li><b>2</b><span>elifyatirim.com: e-posta, güvenli bağlantı, site · Pazartesi 23 Kasım</span></li><li><b>3</b><span>Site gerçek ilanla açılınca başlık ve fiyatlar yayında</span></li></ol></div></div>
 <div class="geri">
 <button class="gd gd-onay g-onay" type="button"><span aria-hidden="true">✓</span> Onaylıyorum</button>
-<button class="gd gd-ses g-ses" type="button"><span aria-hidden="true">🎙</span> Sesli yorum bırak</button>
+<button class="gd gd-ses g-ses" type="button"><span class="sim" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span> Sesli yorum bırak</button>
 <div class="onizle g-onizle" hidden><b>Kaydınız</b> <span class="g-sure"></span><audio class="g-dinle" controls></audio>
 <button class="gd gd-onay g-gonder" type="button">Gönder</button>
 <button class="gd gd-ikincil g-tekrar" type="button">Yeniden kaydet</button></div>
@@ -254,7 +264,7 @@ html{container-type:inline-size}
 <div class="s"><i style="background:var(--bekle)" aria-hidden="true">→</i><div><b>Sırada · 3 adım</b><ol class="hk-sira"><li><b>1</b><span>Emlakçılara Elif adına yazmak · alan adı ve «gönder» onayı bekleniyor</span></li><li><b>2</b><span>elifyatirim.com: e-posta, güvenli bağlantı, site · Pazartesi 23 Kasım</span></li><li><b>3</b><span>Yapay zekâ ölçümünün 2. turu · 22 Kasım 11:05</span></li></ol></div></div>
 <div class="geri">
 <button class="gd gd-onay g-onay" type="button"><span aria-hidden="true">✓</span> Onaylıyorum</button>
-<button class="gd gd-ses g-ses" type="button"><span aria-hidden="true">🎙</span> Sesli yorum bırak</button>
+<button class="gd gd-ses g-ses" type="button"><span class="sim" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span> Sesli yorum bırak</button>
 <div class="onizle g-onizle" hidden><b>Kaydınız</b> <span class="g-sure"></span><audio class="g-dinle" controls></audio>
 <button class="gd gd-onay g-gonder" type="button">Gönder</button>
 <button class="gd gd-ikincil g-tekrar" type="button">Yeniden kaydet</button></div>
@@ -269,7 +279,7 @@ html{container-type:inline-size}
 <div class="s"><i style="background:var(--bekle)" aria-hidden="true">→</i><div><b>Sırada · 3 adım</b><ol class="hk-sira"><li><b>1</b><span>Emlakçı bulan probot</span></li><li><b>2</b><span>Lider firma taraması</span></li><li><b>3</b><span>Arama ölçümü</span></li></ol></div></div>
 <div class="geri">
 <button class="gd gd-onay g-onay" type="button"><span aria-hidden="true">✓</span> Onaylıyorum</button>
-<button class="gd gd-ses g-ses" type="button"><span aria-hidden="true">🎙</span> Sesli yorum bırak</button>
+<button class="gd gd-ses g-ses" type="button"><span class="sim" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span> Sesli yorum bırak</button>
 <div class="onizle g-onizle" hidden><b>Kaydınız</b> <span class="g-sure"></span><audio class="g-dinle" controls></audio>
 <button class="gd gd-onay g-gonder" type="button">Gönder</button>
 <button class="gd gd-ikincil g-tekrar" type="button">Yeniden kaydet</button></div>
@@ -284,7 +294,7 @@ html{container-type:inline-size}
 <div class="s"><i style="background:var(--bekle)" aria-hidden="true">→</i><div><b>Sırada · 3 adım</b><ol class="hk-sira"><li><b>1</b><span>Sayfaların yayın onayı</span></li><li><b>2</b><span>Lider firma taraması</span></li><li><b>3</b><span>Seçilen taslak elifyatirim.com olacak</span></li></ol></div></div>
 <div class="geri">
 <button class="gd gd-onay g-onay" type="button"><span aria-hidden="true">✓</span> Onaylıyorum</button>
-<button class="gd gd-ses g-ses" type="button"><span aria-hidden="true">🎙</span> Sesli yorum bırak</button>
+<button class="gd gd-ses g-ses" type="button"><span class="sim" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span> Sesli yorum bırak</button>
 <div class="onizle g-onizle" hidden><b>Kaydınız</b> <span class="g-sure"></span><audio class="g-dinle" controls></audio>
 <button class="gd gd-onay g-gonder" type="button">Gönder</button>
 <button class="gd gd-ikincil g-tekrar" type="button">Yeniden kaydet</button></div>
@@ -293,6 +303,7 @@ html{container-type:inline-size}
 </div>
 </article>
 </div>
+<div class="hk-nokta" id="hkD" aria-hidden="true"></div>
 <div class="hk-a"><span id="hkN">1 / 5</span> · sola kaydırın: geçmiş haberler</div>
 
 <h2>Bugün neredeyiz?</h2>
@@ -359,14 +370,15 @@ Sözleşmeyi yapan: <b>Bekir Aydın</b> · ASKON Genel Başkan Vekili<br>
 (function(){
   var kok=document.getElementById('haberler'); if(!kok) return;
   var hs=kok.querySelectorAll('.hk'), n=document.getElementById('hkN');
+  var dk=document.getElementById('hkD'),ds=[];hs.forEach(function(_,j){var e=document.createElement('i');if(!j)e.className='on';dk.appendChild(e);ds.push(e)});
   n.textContent='1 / '+hs.length;
-  kok.addEventListener('scroll',function(){var i=Math.round(kok.scrollLeft/(hs[0].offsetWidth+12));n.textContent=Math.min(i+1,hs.length)+' / '+hs.length},{passive:true});
+  kok.addEventListener('scroll',function(){var i=Math.min(Math.round(kok.scrollLeft/(hs[0].offsetWidth+12)),hs.length-1);n.textContent=(i+1)+' / '+hs.length;ds.forEach(function(e,j){e.className=j===i?'on':''})},{passive:true});
   hs.forEach(function(h){h.querySelector('.geri').classList.add('acik')});
   var m=/(?:^|[#&])k=([A-Za-z0-9_-]{24,64})/.exec(location.hash||'');
   if(!m){
     hs.forEach(function(h){
       var d=h.querySelector('.g-durum');
-      h.querySelectorAll('.g-onay,.g-ses').forEach(function(b){b.onclick=function(){d.textContent='Onay ve sesli yorum, size gönderilen özel bağlantıdan açılınca çalışır.';d.className='gdurum g-durum kotu'}});
+      h.querySelectorAll('.g-onay,.g-ses').forEach(function(b){b.onclick=function(){d.textContent='Onay ve sesli yorum, size gönderilen özel bağlantıdan açılınca çalışır.';d.className='gdurum g-durum bilgi'}});
     });
     return;
   }
@@ -385,7 +397,7 @@ Sözleşmeyi yapan: <b>Bekir Aydın</b> · ASKON Genel Başkan Vekili<br>
         var t=document.createElement('h3'); t.textContent='Bu habere bıraktıklarınız'; l.appendChild(t);
         ks.forEach(function(k){
           var d=document.createElement('div'); d.className='yorum';
-          var b=document.createElement('b'); b.innerHTML=k.tur==='onay'?'<span aria-hidden="true">✓</span> Onayladınız':'<span aria-hidden="true">🎙</span> Sesli yorum'; d.appendChild(b);
+          var b=document.createElement('b'); b.innerHTML=k.tur==='onay'?'<span aria-hidden="true">✓</span> Onayladınız':'<span class="sim" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span> Sesli yorum'; d.appendChild(b);
           var sm=document.createElement('small'); sm.textContent=saat(k.zaman); d.appendChild(sm);
           if(k.url){var a=document.createElement('audio'); a.controls=true; a.src=k.url; d.appendChild(a)}
           l.appendChild(d);
@@ -413,7 +425,7 @@ Sözleşmeyi yapan: <b>Bekir Aydın</b> · ASKON Genel Başkan Vekili<br>
         kayit=tur?new MediaRecorder(akis,{mimeType:tur}):new MediaRecorder(akis);
         kayit.ondataavailable=function(e){if(e.data&&e.data.size)parcalar.push(e.data)};
         kayit.onstop=function(){akis.getTracks().forEach(function(t){t.stop()});clearInterval(sayac);etkin=null;
-          sesB.classList.remove('kayit');sesB.innerHTML='<span aria-hidden="true">🎙</span> Sesli yorum bırak';
+          sesB.classList.remove('kayit');sesB.innerHTML='<span class="sim" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span> Sesli yorum bırak';
           blob=new Blob(parcalar,{type:(kayit.mimeType||tur||'audio/webm')});var sn=Math.round((Date.now()-bas)/1000);
           q('.g-dinle').src=URL.createObjectURL(blob);q('.g-sure').textContent='· '+sn+' saniye';
           q('.g-onizle').hidden=false;q('.g-onizle').dataset.sn=sn;yaz('Dinleyin, sonra Gönder\'e basın.')};

@@ -331,7 +331,7 @@ def sina():
     kirmizi = [("Recla'nın henüz müşteri sonucu yok.", "Recla'nın henüz iş ortağı sonucu yok."),
                ("Müşteri kaçağı teşhisi.", "Müşteri kaçağı teşhisi."),
                ("arayan müşteriyi karşılayan sayfa", "arayan müşteriyi karşılayan sayfa"),
-               ("Recla bugüne kadar hiçbir müşteriye sonuç üretmedi.", "Recla bugüne kadar hiçbir iş ortağına sonuç üretmedi."),
+               ("Recla bugüne kadar hiçbir müşteriye teklif vermedi.", "Recla bugüne kadar hiçbir iş ortağına teklif vermedi."),   # #817: eski sonuç cümlesi sitede kalktı, örnek aynı kural
                ("Henüz müşterisi ve müşteri sonucu yok.", "Henüz iş ortağı ve iş ortağı sonucu yok."),
                ('content="Recla&#x27;nın müşterisi de değil"', 'content="Recla&#x27;nın iş ortağı da değil"'),
                ("müşteri portalı", "iş ortağı portalı"),

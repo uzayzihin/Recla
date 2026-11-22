@@ -84,7 +84,7 @@ test('23 cevap sayfası (12 hedef + 11 ek) + dizin + vaka: site haritasında ve 
   assert.equal(HEDEF.length, 12, 'hedef cevap sayfası 12 olmalı');
   for (const f of ESKI_CEVAP) assert.ok(CEVAP.includes(f), `${f}: eski cevap sayfası canlıda yok`);
   assert.equal(ESKI_CEVAP.length, 23, 'eski cevap sayfası 23');
-  assert.equal(EK.length, CEVAP.length - 12, 'ek cevap = toplam − 12 hedef');   // KA22: 23 eski + 5 yeni (magician) = 28
+  assert.equal(EK.length, CEVAP.length - 12, 'ek cevap = toplam − 12 hedef');   // KA22: 23 eski + 5 yeni (magician) = 28 · #817 ka22_yeni_cevap: 29
   for (const s of SAYFALAR) {
     assert.ok(HARITA[s.url], `${s.url} site haritasında yok`);
     assert.ok(LLMS.includes(`](${s.url})`), `${s.url} llms.txt'de yok`);
