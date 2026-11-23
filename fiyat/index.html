@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiyat · Recla</title>
+<meta name="description" content="Sabit sistem bedeli (ölçülen maliyet × 3), aylık döngü aboneliği ve Recla’nın sağladığı satışın kârının %10-20’si. Ölçülmeyen rakam yazılmaz.">
+<link rel="canonical" href="https://recla.app/fiyat">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--zemin:#F9F9F7;--kart:#FFFFFF;--cip:#EDEDEC;--cizgi:#E6E6E6;--murekkep:#0B0B0B;--soluk:#5B564F;--vurgu-metin:#A03F24;--bekle:#8A5A00;--cta:#0B0B0B;--cta-yazi:#FFFFFF;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--zemin:#151515;--kart:#20201F;--cip:#262626;--cizgi:#363635;--murekkep:#F0EFEC;--soluk:#A9A69C;--vurgu-metin:#F0A188;--bekle:#E8B45A;--cta:#F0EFEC;--cta-yazi:#151515;color-scheme:dark}}
+:root[data-theme="dark"]{--zemin:#151515;--kart:#20201F;--cip:#262626;--cizgi:#363635;--murekkep:#F0EFEC;--soluk:#A9A69C;--vurgu-metin:#F0A188;--bekle:#E8B45A;--cta:#F0EFEC;--cta-yazi:#151515;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--zemin);color:var(--murekkep);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+header.ust{max-width:880px;margin:0 auto;padding:16px;display:flex;align-items:center;justify-content:space-between}
+header.ust a{color:inherit;text-decoration:none;font-weight:700;font-size:18px}
+main{max-width:880px;margin:0 auto;padding:0 16px 56px}
+h1{font-size:clamp(28px,7vw,38px);line-height:1.15;letter-spacing:-.02em;margin:16px 0 10px}
+h2{font-size:clamp(20px,4.4vw,24px);line-height:1.25;margin:36px 0 8px}
+p.giris{color:var(--soluk);max-width:60ch}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:16px 18px;margin:12px 0}
+.kart h3{margin:0 0 6px;font-size:18px}
+.kart p{margin:6px 0}
+.olcmedi{font-family:ui-monospace,"SF Mono",Menlo,monospace;color:var(--bekle);white-space:nowrap}
+ul{padding-left:20px}li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--cizgi);vertical-align:top}
+th{color:var(--soluk);font-weight:600}
+.hap{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--cta);color:var(--cta-yazi);font-weight:600;text-decoration:none;margin-top:8px}
+.not{font-size:14.5px;color:var(--soluk)}
+footer{max-width:880px;margin:0 auto;padding:24px 16px 40px;font-size:14px;color:var(--soluk);border-top:1px solid var(--cizgi)}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header class="ust"><a href="/">Recla</a><a href="/teshis" style="font-size:15px;font-weight:600">Teşhis</a></header>
+<main>
+<h1>Fiyat: üç parça, hepsi ölçüme bağlı</h1>
+<p class="giris">Recla'nın ücreti, kurduğu sistemin gerçek maliyetinden ve size getirdiği satıştan çıkar. Henüz ölçülmemiş her rakam <span class="olcmedi">████</span> olarak duruyor; tahmin yazılmaz.</p>
+
+<h2>1 · Sabit sistem bedeli (bir kez)</h2>
+<div class="kart">
+<h3>Sistemin ölçülen maliyeti × 3</h3>
+<p>Sizin için kurulan sistemin harcadığı ölçülür; bedel bu maliyetin üç katıdır ve bir kez alınır.</p>
+<p>Tutar: <span class="olcmedi">████</span> <span class="not">(bir döngünün maliyeti henüz ölçülmedi; ölçüm bitince bu satır rakamla dolar)</span></p>
+</div>
+
+<h2>2 · Aylık döngü aboneliği</h2>
+<div class="kart">
+<h3>Kurulu sistemi kullanma hakkı</h3>
+<p>Abonelik, kurulu sistemin bir tam döngüsünü (dikkat çekmeden para girişine) ayda kaç kez çalıştıracağınızı belirler. Aynı anda birden çok döngü açılabilir.</p>
+<table>
+<tr><th>Kademe</th><th>Aylık döngü</th><th>Aylık tutar</th></tr>
+<tr><td>Basic</td><td><span class="olcmedi">████</span></td><td><span class="olcmedi">████</span></td></tr>
+<tr><td>Pro</td><td><span class="olcmedi">████</span></td><td><span class="olcmedi">████</span></td></tr>
+<tr><td>Business</td><td><span class="olcmedi">████</span></td><td><span class="olcmedi">████</span></td></tr>
+</table>
+<p class="not">Kademe sayıları bir döngünün süresi ölçülünce yazılır; bugün ölçülmüş süre yok.</p>
+</div>
+
+<h2>3 · Hizmet bedeli: getirdiğimiz satışın kârından pay</h2>
+<div class="kart">
+<h3>Recla'nın sağladığı satışın kârının %10-20'si</h3>
+<p>Oran bu aralıkta sizinle birlikte belirlenir. Yalnız Recla'nın sağladığı ve iziyle tespit edilen satış sayılır.</p>
+<p>Ay sonunda kâr payı ödenmezse abonelik ve döngü hakları iptal edilir; bu madde sözleşmede yazılıdır.</p>
+</div>
+
+<h2>Sıradaki adım</h2>
+<p>Önce teşhis: işinizde neyin ölçüleceğini birlikte belirleriz. Teklifin tamamı <a href="/teklif">teklif sayfasında</a>.</p>
+<a class="hap" href="/teshis">Teşhise başla</a>
+
+</main>
+<footer>PCS Yazılım Organizasyon Ltd. Şti. · Recla · <a href="/fiyat">Fiyat</a> · <a href="/teklif">Teklif</a> · <a href="/kosullar">Koşullar</a> · <a href="/kvkk">KVKK</a></footer>
+</body>
+</html>

@@ -112,7 +112,7 @@ KAYITLI_SKILL = len(skill_envanteri())   # türetilir; elle sayı yok
 # kartın 8 satırlık üst bölümündeki alıntı satırı (4 Eki ölçüm: 3, sabitle aynı). "İçerikli kart" bundan türetilir.
 KAYITLI_KALDIRILMIS = _disk_sayim.kaldirilmis_kart(KARTLAR, KART_BITMIS)
 # Hizmet şemasının üç hattının (ROL) kadro robotları: satış · kurulum · müşteri bulma. organizasyon ve site ÜST ROL (plan v9.1 §5).
-# Bu küme ROBOT SAYISI DEĞİLDİR (26 Eyl, kadro-tam-sayim): / ve /yatirimci bundan "3 robot" basıyordu; robot sayısı artık
+# Bu küme ROBOT SAYISI DEĞİLDİR (26 Eyl, kadro-tam-sayim): / ve /yatirimci bundan "3 probot" basıyordu; robot sayısı artık
 # kadro_sayimi()'nden (kadro envanteri; organizasyon ve site orada adlı robot olarak sayılır). KADRO yalnız ROL ve küme kapısı için.
 KADRO = ("satis", "kurulum", "musteri-bulma")
 
@@ -138,8 +138,9 @@ _TARIH_SON = re.compile(r"(Son güncelleme: )(\d{1,2} (?:%s) \d{4})" % "|".join(
 # SWP #7 (13 Eki): maske görünür tarih SATIRININ tamamını (etiket + gün, TR ve EN) siler. Önce yalnız TR günü maskeleniyordu: EN
 #   "Last updated: October 5, 2026" anahtarda kalıyordu (EN sayfada tarih değişince içerik "değişti" sayılır) ve eksik tarih satırını
 #   eklemek "Son güncelleme:" etiketini anahtara katıp sayfayı yeni içerik gösteriyordu (sahte tazelik, scUvUjUp ASR:49).
-_TARIH_SATIR = re.compile(r"\s*(?:Son güncelleme|Last updated):\s*(?:\d{1,2} (?:%s) \d{4}|(?:%s) \d{1,2}, \d{4})"
-                          % ("|".join(_AY.values()), "|".join(_AY_EN.values())))
+# recla-bilinc#798: /cevap/ satırı «Yayın: <gün> · Son güncelleme: <gün>» (EN «Published: … · Last updated: …»); yayın günü de maskede.
+_GUN_DESEN = r"(?:\d{1,2} (?:%s) \d{4}|(?:%s) \d{1,2}, \d{4})" % ("|".join(_AY.values()), "|".join(_AY_EN.values()))
+_TARIH_SATIR = re.compile(r"\s*(?:(?:Yayın|Published):\s*%s\s*·\s*)?(?:Son güncelleme|Last updated):\s*%s" % (_GUN_DESEN, _GUN_DESEN))
 class TarihDurdu(SystemExit):
     """Sayfa tarihi ölçülemedi ya da bir sayfanın iki tarih beyanı ayrıştı. Sayfa BASILMAZ."""
 def tarih_maskele(metin):
@@ -336,7 +337,7 @@ def olcum():
 OLCUM = olcum()
 
 # --- ROBOT SAYISI · TEK KAYNAK: kadro envanteri (26 Eyl, kadro-tam-sayim) ------------------------------------------------
-# Kullanıcı (25 Eyl, birebir): "robot sayisini yanlis soyluyon sirf benim bildigim 15 tane robot var sen siteye 3 yazmissin".
+# Kullanıcı (25 Eyl, birebir): "probot sayisini yanlis soyluyon sirf benim bildigim 15 tane probot var sen siteye 3 yazmissin".
 # /robots robotu kadro envanterinden sayıyor (tools/kur/envanter-son.json · sayilar.robot; organizasyon ve site adlı robot).
 # / ve /yatirimci aynı sayıyı buradan alır: kur_kadro.oku() envanteri kapısından geçirir, geçmezse KadroDurdu, sayfa BASILMAZ.
 # İçe aktarılırken okunmaz (kur_vaka ve kur_cerceve envanter istemez); ilk çağrıda okunur ve saklanır. Envanterin anı kesitin
@@ -440,7 +441,7 @@ ROL = (("organized", ("satis", "organizasyon"), "satis"),
 class KatDurdu(SystemExit):
     """Şemanın canlı katı ölçümle tutmuyor. Sayfa BASILMAZ."""
 
-# Şemanın üç düğümü ADIMDIR, robot değil. 26 Eyl (kadro-tam-sayim): / ve /yatirimci "üç robot sırayla çalışır" diyordu, "üç" ROL'ün
+# Şemanın üç düğümü ADIMDIR, robot değil. 26 Eyl (kadro-tam-sayim): / ve /yatirimci "üç probot sırayla çalışır" diyordu, "üç" ROL'ün
 # uzunluğuydu; #78 düğümlere "hizmet hattı" dedi. K51 (ders kararı 27 Eyl, şef 16:0x: Bilinc/orkestra/plan-anlik/20260927-ders-
 # kararlari-9.md): müşteri akışı "üç adım" diye, sonuç adıyla anlatılır; "hizmet hattı" dördüncü terimdi, "üç adım"a indi (tek kavram,
 # tek kelime). Robot sayısı müşteri sayfasında basılmaz (kadro_sayimi() yalnız /robots ve /yatirimci kanıt bölümü). Dayanak:
@@ -495,7 +496,7 @@ def sema(m):
     orta = lambda i: UST[i] + H[i] // 2
     def kutu(i, robot=False):
         return ('<rect x="%d" y="%d" width="%d" height="%d" rx="14" class="dugum%s"/>'
-                % (KUTU_X, UST[i], KUTU_G, H[i], " robot" if robot else ""))
+                % (KUTU_X, UST[i], KUTU_G, H[i], " probot" if robot else ""))
     def yazi(i, tr_ad, en_ad, tr_not, en_not):
         return ('<text x="%d" y="%d" class="ad" data-i18n="%s">%s</text>'
                 '<text x="%d" y="%d" class="not" data-i18n="%s">%s</text>'
@@ -579,8 +580,8 @@ def kosu_seridi(m, bolum=True):
           "%d drifted · %d incomplete · the latest six are below" % (d["drifted"], d["incomplete"]))
       + '</span></div><ul class="kosu-liste">' + ilk + kalan + '</ul>'
       + '<p class="aciklama">' + S(
-        "Bu satırlar Recla'nın kendi denetçisinin hükümleri; işi yapan robot değil, ayrı bir denetçi yazdı. Geçmeyenler de burada duruyor. İş ortağı sonucu hâlâ sıfır, bu kayıtlar vekil kanıttır.",
-        "These lines are the verdicts of Recla's own auditor; a separate auditor wrote them, not the robot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
+        "Bu satırlar Recla'nın kendi denetçisinin hükümleri; işi yapan probot değil, ayrı bir denetçi yazdı. Geçmeyenler de burada duruyor. İş ortağı sonucu hâlâ sıfır, bu kayıtlar vekil kanıttır.",
+        "These lines are the verdicts of Recla's own auditor; a separate auditor wrote them, not the probot that did the work. The ones that did not pass are here too. Client results are still zero; these records are proxy evidence.")
       + " " + k("ormd8kWA", "XJUqWH34", "UlyZHxIs") + "</p>"
       # b5 · şerit yapım günlüğüne bağlanır: görünen 6 satır kapatılmamış boşluk, kalanı tık (fsOHWDD4)
       + kayit_bag(m, "organizasyon") + "</div>")
@@ -616,7 +617,9 @@ class KutuDurdu(SystemExit):
 ORNEK_PAKET_NOTR = (("ücretsiz, yalnız ilk vaka için; karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi",
                      "örnek · teşhis ücretsiz; iş aylık abonelikle"),
                     ("Sonrası ücretli; fiyat kapsam yazıldıktan sonra görüşmede verilir.",
-                     "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."))
+                     "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."),
+                    # #779 sözlük (The Reader 21 Kas): teşhis «on beş dakika» değil, teşhis görüşme değil
+                    ('"ad": "On beş dakika"', '"ad": "Teşhis"'), ("Teşhis görüşmesi ücretsizdir", "Teşhis ücretsizdir"))
 ORNEK_TABLO_TAZE = (("eşik dersin kendi vakasında", "eşik kaynağın kendi vakasında"),
                     ("eşik dersin vakasında", "eşik kaynağın vakasında"))
 def _tablo_tazele(metin):
@@ -654,8 +657,8 @@ def isletme_kutusu(m, yem=("", "")):
     return ('<div class="canli" data-isletme-kutusu data-ornek="' + ornek + '">'
       '<div class="baslik"><i></i> ' + S("İşletmeni yaz", "Type your business") + "</div>"
       '<p class="duz">' + S(
-        "İşletmenin adını ve şehrini yaz. On beş saniyede alıcının nerede olduğunu, hangi projeyle başlanacağını ve satırların kaynak izini gör.",
-        "Type your business name and city. In fifteen seconds, see where your customer is, which project to start with, and the Source Trail beside the lines.")
+        "İşletmenin adını ve şehrini yaz. Alıcının nerede olduğunu, hangi projeyle başlanacağını ve satırların kaynak izini gör.",
+        "Type your business name and city. See where your customer is, which project to start with, and the Source Trail beside the lines.")
       + " " + k("X6bW5BcZ", "dwFJ4cP7", "O77lZXzD") + "</p>"
       '<div class="form" style="margin-top:12px">'
       '<label for="k-isletme">' + S("İşletme", "Business") + '</label>'
@@ -727,7 +730,7 @@ def rozet(m,tr,en,olcum=False):
 # K59a (29 Eyl, ders kararı Bilinc/orkestra/plan-anlik/20260929-K59-ISIM-METINLERI-KARAR.md:42): logo yanı ne sattığını söyler,
 # unvan değil. fpFlApB7 HL:202-205 "what we do for them as soon as possible." · WBR:165-173 ad + tanım. Kullanıcı 29 Eyl 02:43:
 # iç unvanlar "Müşteri sayfasından çıksın". Her üretici bu sabiti basar (kur_r · kur_robotla · kur_insider · kur_cerceve · landing).
-LOGO_ALT = "satış robotu"
+LOGO_ALT = "satış probotu"
 def dil_ui(): return ''   # R4: TR/EN her sayfada menünün içinde (dil_ui_min, ust()); sağ üstte sabit anahtar yok
 # /yatirimci DOKUNULMAZ (kullanıcı 28 Eyl 05:4x "simdiki yatirimci sayfasi siyah oyle kalsin"; fiş 20260928-0740): main'deki
 # başlık ve dil anahtarı birebir. kur_y bunları çağırır; sayfa main ile aynı kalır (kuyruk alt=False, menu_js=False).
@@ -740,8 +743,8 @@ def ust_eski(m): return '<header class="ust giris">'+ISARET+'<div><div class="ma
 # anahtar numarası kaymaz. Müşteri portalları (/supervise · /timeturk · /<işletme>) haritada yok: noindex, bilerek bağlantısız.
 SITE_HARITA = (   # (yol, TR, EN, grup) · grup: menu · site · sirket · yasal
     ("/app", "Giriş", "Sign in", "menu"),
-    ("/geo", "GEO robotu", "The GEO robot", "menu"),
-    ("/robots/hareket", "Robot hareketleri", "Robot activity", "menu"),
+    ("/geo", "GEO probotu", "The GEO probot", "menu"),
+    ("/robots/hareket", "Probot hareketleri", "Probot activity", "menu"),
     ("/hakkimizda", "Hakkımızda", "About", "menu"),
     ("/iletisim", "İletişim", "Contact", "menu"),
     ("/", "Ana sayfa", "Home", "site"),
@@ -805,9 +808,9 @@ ALT_CSS = """
 # Kullanıcı 27 Eyl 23:4x "/app'e mi gidecek?" diye sordu; K57 ders kararı (plan-anlik/20260927-ders-kararlari-12.md, 28 Eyl):
 # hedef /robots/hareket, değişmez; /app menü hedefi olmaz (ayrı sessiz "Giriş" bağlantısı /app yeniden inşa edilince).
 RUN_KEYBOARD_HEDEF = "/robots/hareket"
-MENU = (("/geo", "GEO robotu", "THE GEO ROBOT", None),
-        (RUN_KEYBOARD_HEDEF, "Robot hareketleri", "ROBOT ACTIVITY",  # şef kararı 2 Eki: The Run Keyboard adı yalnız /app/runkeyboard
-         ("Robotların hareketleri saatiyle açık kayıtta.", "The robots' moves, with their times, in the open log.")),
+MENU = (("/geo", "GEO probotu", "THE GEO PROBOT", None),
+        (RUN_KEYBOARD_HEDEF, "Probot hareketleri", "PROBOT ACTIVITY",  # şef kararı 2 Eki: The Run Keyboard adı yalnız /app/runkeyboard
+         ("Probotların hareketleri saatiyle açık kayıtta.", "The probots' moves, with their times, in the open log.")),
         ("/hakkimizda", "Hakkımızda", "ABOUT", None),
         ("/iletisim", "İletişim", "CONTACT", None))
 MENU_SILIK = ("/yatirimci", "Recla'ya yatırım", "INVEST RECLA")
@@ -1054,7 +1057,7 @@ def _jsonyaz(veri):
 # 25 Eyl (GEO Teknik robotu · D6): her değer sitede GÖRÜNEN bir cümleye dayanır (XJUqWH34:15 "I don't recommend any of you
 # pretend that something is implemented when it isn't."). "Pazarlama teşhisi ve dijital pazarlama kurulumu" çıktı: bu ifade
 # sitenin görünür metninde yok, yalnız JSON-LD'nin kendisindeydi (ölçüldü: /, /robots gövdesinde "pazarlama" 0).
-#   Müşteri kaçağı teşhisi ................. / "On beş dakikalık müşteri kaçağı teşhisini al"
+#   Müşteri kaçağı teşhisi ................. / "Müşteri kaçağı teşhisini al"
 #   Tek proje kurulumu ..................... / "Parayı getiren tek proje kurulur" (landing v6 2.9 Başlangıç; 27 Eyl)
 #   Müşteri bulma .......................... / "Abonelikte teşhis, kurulum ve müşteri bulma ay ay sürer." (v6 2.9)
 #   Lead makinesi .......................... /robots "Lead makinesi · kurulu · Nişini ve şehrini söylersin, işletmeler ve karar
@@ -1064,19 +1067,19 @@ def _jsonyaz(veri):
 #                                            aramalarında anılıp anılmadığını ölçer" (skill: kurulum/skills/geo; satır kurulu
 #                                            olduğu için girdi). "Yapay zekâya kaynak olmak" satırı inşa ediliyor: GİRMEZ.
 # KA22 · DKS §AK1 (12 Eki): değer değer, magician sayfada GÖRÜNEN onaylı terim: / "Müşteri Kaçağı Teşhisi" · / "Otuz Günlük İlk Proje" ·
-# /robots/kadro "Müşteri bulma robotu kurulu" · /robots/sistemler "Lead makinesi kurulu …" · "Yapay zekâ görünürlüğü teşhisi kurulu …"
+# /robots/kadro "Müşteri bulma probotu kurulu" · /robots/sistemler "Lead makinesi kurulu …" · "Yapay zekâ görünürlüğü teşhisi kurulu …"
 # (test/kurum-jsonld.test.mjs KAYNAK; araç tools/kur/ka22_kurum.py). Görünür karşılığı olmayan değer girmez.
 KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Otuz günlük ilk proje", "Müşteri bulma",
                "Lead makinesi: karar verici listesi", "Yapay zekâ görünürlüğü teşhisi"]
 # Aşama 1 (3 Eki): ana sayfa "müşteri" demiyor (hafıza musteri-kelimesi-yok; COPY-SM 02-TASLAKLAR.md:10-11 "alıcı"); ana sayfanın
-# kurum düğümü kendi görünür adlarını taşır. Kaynak cümleler (ana sayfa): "Alıcı kaçağı teşhisi: on beş dakikalık görüşme." ·
+# kurum düğümü kendi görünür adlarını taşır. Kaynak cümleler (ana sayfa): "Alıcı kaçağı teşhisi." ·
 # "Abonelikte teşhis, kurulum ve alıcı bulma ay ay sürer." Öteki sayfalar KNOWS_ABOUT'u basmayı sürdürür (adları orada görünür).
 KNOWS_ABOUT_ANA = list(KNOWS_ABOUT)   # §AK1: ana sayfa da aynı görünür terimler
 # D6 · PCS Yazılım ↔ Recla (kullanıcı 25 Eyl: şirket PCS Yazılım Organizasyon Limited Şirketi; Recla onun ürünü ve markası).
 # Kurum düğümü (#kurum) ŞİRKETİ anlatır: tüzel ad, posta adresi, VKN, kuruluş, kurucu, şirket hesabı. Recla bir Brand düğümüdür
 # (#marka): ad, web adresi, logo, marka hesabı. Brand kurum düğümünün İÇİNDE durur, böylece #kurum'u basan her üretici (bas.py ·
 # kur_r · kur_log · kur_vaka · kur_hareket · kur_cerceve) markayı da taşır; hizmet düğümü markaya @id ile bağlanır.
-# Kaynak cümleler (görünür metin): /hakkimizda "Recla, … bir SaaS ürünüdür" · "Recla bir satış robotu. PCS Yazılım geliştirir." ·
+# Kaynak cümleler (görünür metin): /hakkimizda "Recla, … bir SaaS ürünüdür" · "Recla bir satış probotu. PCS Yazılım geliştirir." ·
 # "Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır." (29 Eyl K59c: "Recla = ürün" listesi ve isim hikâyesi kalktı)
 # · /iletisim "Şirket bilgileri PCS Yazılım Organizasyon Limited Şirketi … Web: recla.app"; meta açıklaması "Recla'yı PCS
 # Yazılım kurdu."
@@ -1105,7 +1108,11 @@ def ld_kurum(knows=None):
       "sameAs":SOSYAL_KURUM,
       "address":{"@type":"PostalAddress","name":KASE["yer"],"streetAddress":KURUM["sokak"],"addressLocality":KURUM["ilce"],
         "addressRegion":KURUM["il"],"postalCode":KURUM["posta"],"addressCountry":KURUM["ulke"]},
-      "taxID":KASE["vkn"],"foundingDate":KASE["kurulus"],
+      "taxID":KASE["vkn"],
+      # MERSİS (21 Kas, recla-bilinc#640 hafta 1 · MIMARI §5 gün 5-7 «Organization legalName/adres/MERSİS resmî künyeden»):
+      # kaşedeki numara, kase() VKN ile sınar; varlık tanınması (NEDEN-1/3) için makine okur tekil kimlik.
+      "identifier":{"@type":"PropertyValue","propertyID":"MERSİS","value":KASE["mersis"]},"alternateName":KURUM["ad"],
+      "foundingDate":KASE["kurulus"],
       "founder":{"@type":"Person","name":KASE["kurucu"],"alumniOf":{"@type":"CollegeOrUniversity","name":uni,
         "department":{"@type":"Organization","name":bolum}}},
       "brand":ld_marka(),
@@ -1124,9 +1131,9 @@ def ld_hizmet():
     return {"@type":"Service","@id":"https://recla.app/#hizmet","name":"Alıcı kaçağı teşhisi ve tek proje kurulumu",
       "serviceType":"Alıcı kaçağı teşhisi","provider":{"@id":"https://recla.app/#kurum"},"brand":{"@id":MARKA_ID},
       "areaServed":{"@type":"Country","name":"Türkiye"},"availableLanguage":["tr","en"],
-      "description":"On beş dakikalık teşhisle işletmenin alıcı kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.",
+      "description":"Teşhisle işletmenin alıcı kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.",
       "offers":[
-        {"@type":"Offer","name":"Teşhis","description":"On beş dakikalık görüşme, yükümlülük yok."},
+        {"@type":"Offer","name":"Teşhis","description":"Teşhis, yükümlülük yok."},
         {"@type":"Offer","name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."},
         {"@type":"Offer","name":"Profesyonel","description":"Aylık abonelik, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."}]}
 def ld_site():
@@ -1418,8 +1425,8 @@ def ipucu_kapisi(doc, ad="sayfa"):
     return 0
 # ——— K51 tek anlam kapısı (ders kararı 27 Eyl) ——————————————————————————————————————————————————————————————————
 # Kapı TEK: tools/kur/k51.py (yan etkisiz; ipucu.py deseni). Müşteri sayfasında (index · cevap/* · yatırımcı üstü ve kanıt dışı ·
-# hakkimizda · llms.txt) robot sayısı, "hizmet hattı", "ajan", niteleyicisiz "üç robot", "Recla'yı kuran robot" basılmaz; yatırımcı
-# kanıt bölümünde "N robot" yalnız kadro + sayım kuralı + koşuyla. Türkçe: ipucu.katla (rcTrKatla karşılığı), \b yok, gövde araması.
+# hakkimizda · llms.txt) robot sayısı, "hizmet hattı", "ajan", niteleyicisiz "üç probot", "Recla'yı kuran probot" basılmaz; yatırımcı
+# kanıt bölümünde "N probot" yalnız kadro + sayım kuralı + koşuyla. Türkçe: ipucu.katla (rcTrKatla karşılığı), \b yok, gövde araması.
 # Çağıran: bas.py (index, yatırımcı) · kur_cerceve.py (hakkimizda). Geçmezse K51Durdu: sayfa BASILMAZ, yazılan dosya 0.
 import k51 as _k51
 class K51Durdu(SystemExit):
@@ -1474,10 +1481,10 @@ def karne_bolumu(m):
                         for h, x in zip(harf, v))
         satirlar += ('<div class="karne-satir"><div class="karne-ad">%s %s</div><div>%s</div></div>'
                      % (b0["ad_kisa"], k(b0["ders"]), cubuk))
-    return ('<section class="bolum karne-bolum"><h2 class="bas">' + S("Satış robotu bir görüşmeyi nasıl puanlıyor?", "How does the sales robot score a call?") + "</h2>"
-      '<p class="duz">' + S("Görüşmeyi insan yapar; robot önce hazırlar, bitince %s blokta puanlar. Aşağıdaki %s görüşmenin %s kurgusal sınama notudur; gerçek görüşme karnesi henüz sıfır."
+    return ('<section class="bolum karne-bolum"><h2 class="bas">' + S("Satış probotu bir görüşmeyi nasıl puanlıyor?", "How does the sales probot score a call?") + "</h2>"
+      '<p class="duz">' + S("Görüşmeyi insan yapar; probot önce hazırlar, bitince %s blokta puanlar. Aşağıdaki %s görüşmenin %s kurgusal sınama notudur; gerçek görüşme karnesi henüz sıfır."
                             % (sayi_yazi(len(bloklar)), sayi_yazi(len(v)), "hepsi" if kurgusal == len(v) else "%s tanesi" % sayi_yazi(kurgusal)),
-                            "A person makes the call; the robot prepares it first and, when it ends, scores it in %s blocks. %s calls below are fictional test notes; real call scorecards: still zero."
+                            "A person makes the call; the probot prepares it first and, when it ends, scores it in %s blocks. %s calls below are fictional test notes; real call scorecards: still zero."
                             % (sayi_yazi(len(bloklar), True), ("All %s" % sayi_yazi(len(v), True)) if kurgusal == len(v) else ("%s of the %s" % (sayi_yazi(kurgusal, True).capitalize(), sayi_yazi(len(v), True)))))
       + " " + k("RPM72U4M", "LG9ItYRy", "VD3XtFoP") + " " + rozet(m, "kurgusal", "fictional") + "</p>"
       '<div class="karne acil"><div class="karne-lejant">' + lejant + "</div>" + satirlar + "</div>"
@@ -1579,16 +1586,16 @@ def sayfa_ayikla(doc, ad="sayfa"):
 
 # Y2 (öz-denetim 2. tur): şema düğümü rolün BÜTÜN dizinlerinin koşusunu sayar ve /robots#<rol>'e iner; o bölüm
 # aynı toplamı dökümüyle göstermeli, yoksa ziyaretçi "28" diyen düğümden "4" diyen bölüme düşer.
-KAYIT_AD = {"satis": ("satış robotu", "sales robot", False), "organizasyon": ("Lider robot · denetçi", "Lead robot · auditor", True),
-            "kurulum": ("kurulum robotu", "setup robot", False), "site": ("Recla · site", "Recla · site", True),
-            "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot", False)}
+KAYIT_AD = {"satis": ("satış probotu", "sales probot", False), "organizasyon": ("Lider probot · denetçi", "Lead probot · auditor", True),
+            "kurulum": ("kurulum probotu", "setup probot", False), "site": ("Recla · site", "Recla · site", True),
+            "musteri-bulma": ("müşteri bulma probotu", "customer-finding probot", False)}
 # Kayıt sayfasının BAŞLIĞI da tek kaynakta (öz-denetim 4. tur Y7/C1): günlük h1'i, /robots ve / bağlantıları buradan.
 KAYIT_BASLIK = {
   "organizasyon":  ("Denetçinin kaydı", "The auditor's record"),
   "site":          ("Sitenin yapım kaydı", "The site's build record"),
-  "satis":         ("Satış robotunun kaydı", "The sales robot's record"),
-  "kurulum":       ("Kurulum robotunun kaydı", "The setup robot's record"),
-  "musteri-bulma": ("Müşteri bulma robotunun kaydı", "The customer-finding robot's record"),
+  "satis":         ("Satış probotunun kaydı", "The sales probot's record"),
+  "kurulum":       ("Kurulum probotunun kaydı", "The setup probot's record"),
+  "musteri-bulma": ("Müşteri bulma probotunun kaydı", "The customer-finding probot's record"),
 }
 # Robot kümesi: diskteki KIMLIK.md dizinleri. Aşağıdaki sözlükler bu kümeyle karşılaştırılır (öz-denetim 5. tur K5).
 def robot_kumesi():
@@ -1646,13 +1653,13 @@ def kume_kapisi(kaynak, **kumeler):
     disk = robot_kumesi()
     sapan = {ad: sorted(set(v) ^ disk) for ad, v in kumeler.items() if set(v) != disk}
     if sapan:
-        raise KumeDurdu("%s: robot kümesi diskteki KIMLIK.md kümesiyle %s tutmuyor, fark: %s. BASILMADI"
+        raise KumeDurdu("%s: probot kümesi diskteki KIMLIK.md kümesiyle %s tutmuyor, fark: %s. BASILMADI"
                         % (kaynak, sorted(disk), sapan))
     return disk
 _rol_dizin = [d for _r, ds, _k in ROL for d in ds]
 kume_kapisi("kur_ortak", KAYIT_AD=KAYIT_AD, KAYIT_BASLIK=KAYIT_BASLIK, ROL=_rol_dizin)
 if len(_rol_dizin) != len(set(_rol_dizin)) or {k_ for _r, _d, k_ in ROL} != set(KADRO):
-    raise KumeDurdu("kur_ortak: ROL'de bir robot iki rolde ya da rolün kadro robotu KADRO'yla tutmuyor: %r. BASILMADI" % (ROL,))
+    raise KumeDurdu("kur_ortak: ROL'de bir probot iki rolde ya da rolün kadro probotu KADRO'yla tutmuyor: %r. BASILMADI" % (ROL,))
 def rol_kosu_satiri(m, rol):
     """/robots#<rol> dökümü. Her günlük kayit_bag() ile AYNI metinle anılır (8. tur c2 · 6. tur Y1); rolün toplamının birimi
     toplam_birimi()'nden (karışıksa "kayıt"), şema düğümü de aynı fonksiyonu kullanır (10. tur c3)."""

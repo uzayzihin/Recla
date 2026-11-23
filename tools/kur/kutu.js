@@ -24,6 +24,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function ders(k) { return k ? ' <code class="k">' + esc(k) + "</code>" : ""; }
   function satir(baslik, govde, k) {
+    if (!govde) return "";   // #779: kaynağı yayında görünmeyen örnek satırı basılmaz
     return '<div class="rc-satir"><span>' + esc(baslik) + "</span><p>" + esc(govde) + ders(k) + "</p></div>";
   }
   function bar(g, azHareket) {

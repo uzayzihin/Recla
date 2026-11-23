@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var F = window.RC_FOCUS, e = F.e;
-  var KALDIR_NOT = 'Kaldırdığında bize haber verirsin; senin siten için profili durdururuz ve robotlar o işi almaz. Siteye daha önce eklenen değişiklikler sende kalır.';
+  var KALDIR_NOT = 'Kaldırdığında bize haber verirsin; senin siten için profili durdururuz ve probotlar o işi almaz. Siteye daha önce eklenen değişiklikler sende kalır.';
   var TUR = {
     gsc: { ad: 'Google site paneli (Search Console)', adim: ['Search Console\'u aç ve siteni seç', 'Sol altta Ayarlar › Kullanıcılar ve izinler', 'Recla kullanıcısının yanındaki ⋮ › Erişimi kaldır'] },
     bing: { ad: 'Bing site paneli (Bing Webmaster)', adim: ['Bing Webmaster\'ı kendi hesabınla aç', 'Ayarlar › Kullanıcı yönetimi', 'Recla kullanıcısını sil'] },
@@ -28,7 +28,7 @@
     var ray = document.querySelector('[data-ray-siteler]'), yer = document.querySelector('[data-erisim-liste]');
     ray.innerHTML = liste.map(function (p, i) { return '<a class="adim" href="#s' + (i + 1) + '"><span>◎</span>' + e(p.alan_adi) + '</a>'; }).join('');
     if (!liste.length) {
-      yer.innerHTML = '<p class="f-bolum">Henüz site yok</p><a class="f-site f-site-yeni" href="' + F.adres('/bagla', null) + '"><span class="f-site-ad">+ Site ekle</span><span class="f-site-alt">alan adını yaz, robot siteni okusun</span></a>';
+      yer.innerHTML = '<p class="f-bolum">Henüz site yok</p><a class="f-site f-site-yeni" href="' + F.adres('/bagla', null) + '"><span class="f-site-ad">+ Site ekle</span><span class="f-site-alt">alan adını yaz, probot siteni okusun</span></a>';
       return;
     }
     yer.innerHTML = liste.map(function (p, i) {

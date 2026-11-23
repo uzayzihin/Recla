@@ -12,35 +12,13 @@ export const KURUCU_BEKLIYOR = [
   "terim": "\"lider robot\" · \"Recla Move\" — B52 (kur_kelime IC_TERIM) tablosunda YOK; eşleme X'in ayrı UNVAN katmanında (kur_kelime.py:91, şef 2 Eki ad kararı), §AI kapsamı \"yalnız B52\" olduğu için uygulanmadı. Ölçüm 12 Eki (denetçi B5): yayın dosyası main 7 · X fce2d5b9 21 (onaylı magician m/ sayfalarında da var) · dal 22 (X'in 20'si + main üreticisinden 2: robots/hareket-defter.js · supervise/working-robots.html); 43 = old/ arşivi dahil. Yeni içerik getirmedi. Karar: UNVAN katmanının uygulanması kurucuda",
   "copy": "T1 · T2",
   "sorun": [
-   "_dil/df661f6982.js: Recla Move 2",
-   "_dil/df661f6982.js: lider robot 28",
-   "_dil/31a29d838a.js: lider robot 6",
-   "_dil/bc01060e6d.js: Recla Move 2",
-   "_dil/bc01060e6d.js: lider robot 28",
-   "_dil/126313a1f7.js: Recla Move 2",
-   "_dil/126313a1f7.js: lider robot 28",
-   "_dil/61ecb0c19b.js: lider robot 2",
-   "_dil/b8dc78e767.js: Recla Move 2",
-   "_dil/b8dc78e767.js: lider robot 28",
-   "_dil/0dd58ba491.js: lider robot 2",
-   "_dil/1efdeb1356.js: Recla Move 2",
-   "_dil/1efdeb1356.js: lider robot 28",
-   "_dil/02b06f8b2c.js: Recla Move 2",
-   "_dil/02b06f8b2c.js: lider robot 26",
-   "api/supervise-panel.js: lider robot 35",
-   "robots/araclar-listesi/index.html: lider robot 3",
-   "robots/araclar/index.html: lider robot 5",
-   "robots/hareket-defter.js: lider robot 2",
-   "robots/hareket/index.html: lider robot 10",
-   "robots/index.html: lider robot 7",
-   "robots/kadro/index.html: lider robot 13",
-   "robots/kayitlar/index.html: lider robot 4",
-   "robots/organizasyon/log/index.html: lider robot 3",
-   "robots/sistemler/index.html: Recla Move 1",
-   "robots/sistemler/index.html: lider robot 7",
-   "robots/sss/index.html: lider robot 4",
-   "supervise/working-robots.html: lider robot 1",
-   "vaka/recla-geo/index.html: lider robot 1"
+   "_dil/884af56516.js: Recla Move 2",
+   "_dil/6d5c8c7fde.js: Recla Move 2",
+   "_dil/21d2c3e937.js: Recla Move 2",
+   "_dil/3f92160aa7.js: Recla Move 2",
+   "_dil/9791ffe1eb.js: Recla Move 2",
+   "_dil/56438a1737.js: Recla Move 2",
+   "robots/sistemler/index.html: Recla Move 1"
   ]
  },
  {
@@ -119,17 +97,6 @@ export const KURUCU_BEKLIYOR = [
    "ana sayfa → /cevaplar",
    "ana sayfa → /vaka/recla-geo",
    "/robots → /vaka/recla-geo"
-  ]
- },
- {
-  "no": "KB9",
-  "test": "cevap-sayfalari · her cevap sayfasına kardeşten bağ",
-  "terim": "X'in yeni üç cevap sayfasına kardeş bağ cümlesi",
-  "copy": "C3",
-  "sorun": [
-   "instagram-reklam-verme",
-   "musteri-nasil-bulunur",
-   "musteri-takip-programi"
   ]
  },
  {

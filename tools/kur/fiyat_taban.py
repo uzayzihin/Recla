@@ -54,7 +54,7 @@ def sina():
     ornek = [("kârın %10-20'si. Ölçülen", "kârın %10-20'si. Ölçülen"),
              ("profit we bring to your business. A 10%", "profit we bring to your business. A 10%"),
              ("business. Plus", "business. Plus"),
-             ("Teşhis on beş dakika; GEO", "Teşhis on beş dakika; GEO"),
+             ("GEO", "GEO"),
              ('<p>', '<p>'),
              ("kârın %10-20'si, ölçülen", "kârın %10-20'si, ölçülen"),
              ("0–5.000 müşteri bandında İYS", "0–5.000 müşteri bandında İYS")]

@@ -53,7 +53,7 @@ DESC_UST, TITLE_UST = 160, 60   # E2: arama sonucu ve bağlantı önizlemesi 160
 ROBOT_AD = {
     "organizasyon": ("denetçi", "auditor"), "site": ("Recla · site", "Recla · site"),
     "satis": ("satış robotu", "sales robot"), "kurulum": ("kurulum robotu", "setup robot"),
-    "musteri-bulma": ("müşteri bulma robotu", "customer-finding robot"), "birlestirme": ("birleştirme robotu", "merge robot"),
+    "musteri-bulma": ("müşteri bulma probotu", "customer-finding probot"), "birlestirme": ("birleştirme robotu", "merge robot"),
     "yayin": ("yayın bekçisi", "release watcher"), "akis": ("otomasyon akışı", "automation flow"),
     "insan": ("insan onayı", "human approval"), "sef": ("Recla · lider robot", "Recla · lead robot"),
 }
@@ -1088,12 +1088,12 @@ def defter_html(kip="tam"):
     ozet = kip == "ozet"
     bas = _hd("h2 class=\"gozetim\"", "Her hareket, tek tek", "Every action, one by one")
     aciklama = _hd("p class=\"duz\"",
-                   "Robotların yaptığı her araç çağrısı ve robota gelen her mesaj bu defterde bir satırdır; okunan, yapılan, üretilen ve "
-                   "reddedilen ayrı yazılır. Satırlar robotların kendi çalışma dökümlerinden kendiliğinden toplanır, elle seçilmez: bu "
+                   "Probotların yaptığı her araç çağrısı ve probota gelen her mesaj bu defterde bir satırdır; okunan, yapılan, üretilen ve "
+                   "reddedilen ayrı yazılır. Satırlar probotların kendi çalışma dökümlerinden kendiliğinden toplanır, elle seçilmez: bu "
                    "bilgisayardaki bütün hesaplar ve kullanıcılar dahil. Dökümde görülen her hareketin defterde olup olmadığı hesap hesap, "
                    "gün gün sayılır; fark kayıptır ve burada yazar.",
-                   "Every tool call the robots make and every message that reaches them is one row in this ledger; read, done, produced "
-                   "and refused are written separately. Rows are collected automatically from the robots' own run logs, nothing is "
+                   "Every tool call the probots make and every message that reaches them is one row in this ledger; read, done, produced "
+                   "and refused are written separately. Rows are collected automatically from the probots' own run logs, nothing is "
                    "picked by hand: every account and user on this computer is included. Whether every action seen in the logs is in "
                    "the ledger is counted account by account, day by day; the difference is loss and it is written here.")
     durum = _hd("p class=\"hk-durum\" data-hd-durum",
@@ -1101,10 +1101,10 @@ def defter_html(kip="tam"):
                 "When the live ledger connects, this line shows how many minutes ago it was last written and the difference "
                 "between the logs and the ledger.")
     gizlilik = _hd("span",
-                   "Satırda saat, robotun türü, adımın türü, sonucu ve süzgeçten geçen kısa açıklama yazar. Komut, dosya yolu, dosya "
+                   "Satırda saat, probotun türü, adımın türü, sonucu ve süzgeçten geçen kısa açıklama yazar. Komut, dosya yolu, dosya "
                    "içeriği, çıktı, kişi ve iş ortağı adı, e-posta, telefon ve iç kimlik basılmaz; açıklamasında bunlardan biri geçen "
                    "satır silinmez, ayrıntısı gizli diye sayılır.",
-                   "Each row shows the time, the kind of robot, the kind of step, its result and a short description that passed the "
+                   "Each row shows the time, the kind of probot, the kind of step, its result and a short description that passed the "
                    "filter. Commands, file paths, file contents, output, names of people and partners, emails, phone numbers and "
                    "internal ids are not printed; a row whose description holds one of them is not deleted, it is counted as detail "
                    "hidden.")
@@ -1685,7 +1685,7 @@ def sayfa(v, sinif=_SINIF_CANLI, hh=None):
              + " " + k("GsM5Mjkk") + "</p>"
              + '<p class="duz">' + S(O.LEJANT_TR + " " + O.IZ_NASIL_TR, O.LEJANT_EN + " " + O.IZ_NASIL_EN) + " " + k("SJ9l98kf") + "</p>"
              + "</section></section>"
-             + '<p class="imza">Recla · hello@recla.app · <a href="/kvkk">KVKK</a> · <a href="/iletisim">' + S("İletişim", "Contact")
+             + '<p class="imza">Recla · hello@recla.app · <a class="tel" href="tel:+905352072606">+90 535 207 26 06</a> · <a href="/kvkk">KVKK</a> · <a href="/iletisim">' + S("İletişim", "Contact")
              + "</a><br>" + O.kunye() + "</p>")
     sayfa_dugumu = {"@type": "WebPage", "@id": url + "#sayfa", "url": url, "name": title, "description": desc,
                     "inLanguage": "tr", "isPartOf": {"@id": "https://recla.app/#site"}, "about": {"@id": "https://recla.app/#kurum"},

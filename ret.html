@@ -170,7 +170,7 @@ var IK = {
 "/beyin": '<circle cx="7" cy="8" r="1.6"/><circle cx="16.5" cy="7" r="1.6"/><circle cx="12" cy="13" r="1.6"/><circle cx="6.5" cy="17" r="1.6"/><circle cx="17.5" cy="16.5" r="1.6"/><path d="M8.3 9.2l2.4 2.6M15.3 8.3l-2.2 3.4M10.7 14l-2.9 2M13.4 13.8l2.8 1.9"/>',
 "/vaka": '<path d="M5 4.5h10l4 4v11H5z"/><path d="M14.5 4.5v4.5H19M8.5 13h7M8.5 16.5h5"/>'
 };
-var MENU = [["/app", "Giriş", "Sign in", "recla.app/app", "giris"], ["/geo", "GEO robotu", "The GEO robot"], ["/robots/hareket", "Robot hareketleri", "Robot activity"],
+var MENU = [["/app", "Giriş", "Sign in", "recla.app/app", "giris"], ["/geo", "GEO probotu", "The GEO probot"], ["/robots/hareket", "Probot hareketleri", "Probot activity"],
 ["/robots", "Kadro", "Team"], ["/beyin", "Recla Beyni", "Recla Brain"], ["/vaka", "Vakalar", "Cases"],
 ["/hakkimizda", "Hakkımızda", "About"], ["/iletisim", "İletişim", "Contact"], ["/yatirimci", "Recla'ya yatırım", "Invest Recla", null, "silik"]];
 var UCGEN = '<svg viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg>';
@@ -193,7 +193,7 @@ h = d.createElement("header"); yeni = 1;
 if (h.__pb2c) return true; h.__pb2c = 1;
 var p = d.getElementById("menu-panel");
 if (p && h.contains(p) && h.querySelector("[data-menu]")) { h.classList.add("ust"); menuDuzelt(p); return true; }
-var altHtml = '<span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span>';
+var altHtml = '<span class="pb2-t" data-tr="satış probotu" data-en="sales probot">satış probotu</span>';
 var mb = h.querySelector("a.marka-bag");
 if (!mb || h.classList.contains("rc-legal__top")) {
 var eskiNav = (y === "/developers" || y === "/unsubscribe") ? h.querySelector("nav.rc-legal__nav") : null;
@@ -360,7 +360,7 @@ bol.parentNode.insertBefore(gb, bol.nextSibling);
 }
 if (bu && !bu.querySelector(".bb-uclu")) {
 var s = bol;
-bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="robotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="robotlar" data-en="robots">robotlar</span></a><a href="/robots/sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots/araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');
+bu.insertAdjacentHTML("beforeend", '<' + 'nav class="bb-uclu" aria-label="probotlar · sistemler · araçlar"><a href="/robots/hareket"><span class="pb2-t" data-tr="probotlar" data-en="probots">probotlar</span></a><a href="/robots/sistemler"><span class="pb2-t" data-tr="sistemler" data-en="systems">sistemler</span></a><a href="/robots/araclar"><span class="pb2-t" data-tr="araçlar" data-en="tools">araçlar</span></a></' + 'nav>');
 if (ADLAR && ADLAR.sistem && ADLAR.sistem.length) {
 var an = d.createElement("nav"); an.className = "pb2-adlar"; an.setAttribute("aria-label", "Çalışan sistemler ve araçlar");
 function grup(ad, en, l, hep, hepEn, onek) {
@@ -449,7 +449,7 @@ if (y === "/yatirimci" || !d.body) return;
 var v = d.querySelector("footer,.alt-bilgi,.dip,.pb2-dip");
 if (v) { altEk(v.querySelector(".pb2-dip-ic,nav,.dip-ic") || v); return; }
 var f = d.createElement("footer"); f.className = "pb2-dip";
-f.innerHTML = '<div class="pb2-dip-ic"><a href="/"><span class="pb2-t" data-tr="Ana sayfa" data-en="Home">Ana sayfa</span></a><a href="/robots"><span class="pb2-t" data-tr="Kadro" data-en="Team">Kadro</span></a><a href="/vaka"><span class="pb2-t" data-tr="Vakalar" data-en="Cases">Vakalar</span></a><a href="/hakkimizda"><span class="pb2-t" data-tr="Hakkımızda" data-en="About">Hakkımızda</span></a><a href="/iletisim"><span class="pb2-t" data-tr="İletişim" data-en="Contact">İletişim</span></a><a href="/gizlilik"><span class="pb2-t" data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a><a href="/kvkk">KVKK</a><a href="/kosullar"><span class="pb2-t" data-tr="Koşullar" data-en="Terms">Koşullar</span></a></div><p class="pb2-dip-imza">Recla · <span class="pb2-t" data-tr="satış robotu" data-en="sales robot">satış robotu</span></p>';
+f.innerHTML = '<div class="pb2-dip-ic"><a href="/"><span class="pb2-t" data-tr="Ana sayfa" data-en="Home">Ana sayfa</span></a><a href="/robots"><span class="pb2-t" data-tr="Kadro" data-en="Team">Kadro</span></a><a href="/vaka"><span class="pb2-t" data-tr="Vakalar" data-en="Cases">Vakalar</span></a><a href="/hakkimizda"><span class="pb2-t" data-tr="Hakkımızda" data-en="About">Hakkımızda</span></a><a href="/iletisim"><span class="pb2-t" data-tr="İletişim" data-en="Contact">İletişim</span></a><a href="/gizlilik"><span class="pb2-t" data-tr="Gizlilik" data-en="Privacy">Gizlilik</span></a><a href="/kvkk">KVKK</a><a href="/kosullar"><span class="pb2-t" data-tr="Koşullar" data-en="Terms">Koşullar</span></a></div><p class="pb2-dip-imza">Recla · <span class="pb2-t" data-tr="satış probotu" data-en="sales probot">satış probotu</span></p>';
 d.body.appendChild(f);
 altEk(f.querySelector(".pb2-dip-ic"));
 }
@@ -519,8 +519,8 @@ window.__pb2Hedef = hedefler;
 <body>
 <header class="rd-ust"><a class="rd-logo" href="/" aria-label="Recla" data-tr-aria-label="Recla" data-en-aria-label="Recla"><img src="/icon.svg" alt="" width="28" height="28"></a></header>
 <button type="button" class="rd-menu-d" aria-label="Menü" aria-expanded="false" aria-controls="rd-menu" data-tr-aria-label="Menü" data-en-aria-label="Menu"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 5h14M2 9h14M2 13h14"/></svg></button>
-<nav class="rd-menu" id="rd-menu" hidden aria-label="Menü" tabindex="-1" data-tr-aria-label="Menü" data-en-aria-label="Menu"><h2 data-tr="Recla" data-en="Recla">Recla</h2><ul class="lp-git"><li><a href="/teshis">Ücretsiz teşhisi başlat</a></li><li><a href="/app" data-tr="Giriş" data-en="Sign in">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots" data-tr="Robotlar" data-en="Robots">Robotlar</a></li><li><a href="/hakkimizda" data-tr="Hakkımızda" data-en="About">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim" data-tr="İletişim" data-en="Contact">İletişim</a></li><li><a href="/yatirimci" data-tr="Recla&#x27;ya yatırım" data-en="Invest Recla">Recla'ya yatırım</a></li><li><a href="/geo" data-tr="GEO robotu" data-en="The GEO robot">GEO robotu</a></li></ul></nav>
-<header class="rc-legal__top"><a class="rc-legal__brand" href="/" aria-label="Recla · ana sayfa"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span class="rc-legal__brand-text"><b>Recla</b><small>satış robotu</small></span></a></header>
+<nav class="rd-menu" id="rd-menu" hidden aria-label="Menü" tabindex="-1" data-tr-aria-label="Menü" data-en-aria-label="Menu"><h2 data-tr="Recla" data-en="Recla">Recla</h2><ul class="lp-git"><li><a href="/teshis">Ücretsiz teşhisi başlat</a></li><li><a href="/app" data-tr="Giriş" data-en="Sign in">Giriş</a></li><li><a href="/vaka/zincir">Vakayı gör</a></li><li><a href="/vaka">Vaka</a></li><li><a href="/robots" data-tr="Probotlar" data-en="Probots">Probotlar</a></li><li><a href="/hakkimizda" data-tr="Hakkımızda" data-en="About">Hakkımızda</a></li><li><a href="/misyon">Misyon</a></li><li><a href="/iletisim" data-tr="İletişim" data-en="Contact">İletişim</a></li><li><a href="/yatirimci" data-tr="Recla&#x27;ya yatırım" data-en="Invest Recla">Recla'ya yatırım</a></li><li><a href="/geo" data-tr="GEO probotu" data-en="The GEO probot">GEO probotu</a></li></ul></nav>
+<header class="rc-legal__top"><a class="rc-legal__brand" href="/" aria-label="Recla · ana sayfa"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span class="rc-legal__brand-text"><b>Recla</b><small>satış probotu</small></span></a></header>
 <main class="kart" id="kart">
   <p class="yukleniyor" id="ilk">Yükleniyor…</p>
 </main>
@@ -669,6 +669,6 @@ window.__RECLA_SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ
   }, yuklenemedi);
 })();
 </script>
-<footer class="rc-legal__foot"><div class="rc-legal__foot-brand"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span>Recla<small>PCS YAZILIM ORGANİZASYON LTD. ŞTİ.</small></span></div><div class="rc-legal__foot-links"><a href="/">Ana sayfa</a><a href="/robots">Robotlar</a><a href="/vaka">Vakalar</a><a href="/cevaplar">Cevaplar</a><a href="/yatirimci">Recla'ya yatırım</a><a href="/kosullar">Koşullar ve iade</a><a href="/gizlilik">Gizlilik</a><a href="/kvkk">KVKK</a><a href="/app">Giriş</a><a href="/geo">GEO robotu</a><a href="/robots/hareket">Robot hareketleri</a><a href="/hakkimizda">Hakkımızda</a><a href="/iletisim">İletişim</a></div><div class="rc-legal__foot-copy"><span data-tr="Recla, " data-en="Recla is a product of ">Recla, </span><a href="https://pcssoft.org/" rel="noopener">PCS Yazılım</a><span data-tr="&#x27;ın ürünü" data-en=" ">'ın ürünü</span> · © 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 · <a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>
+<footer class="rc-legal__foot"><div class="rc-legal__foot-brand"><svg class="rc-mark" viewBox="0 0 5 4" aria-hidden="true"><polygon points="2,1 2,4 5,4" fill="currentColor"/></svg><span>Recla<small>PCS YAZILIM ORGANİZASYON LTD. ŞTİ.</small></span></div><div class="rc-legal__foot-links"><a href="/">Ana sayfa</a><a href="/robots">Probotlar</a><a href="/vaka">Vakalar</a><a href="/cevaplar">Cevaplar</a><a href="/yatirimci">Recla'ya yatırım</a><a href="/kosullar">Koşullar ve iade</a><a href="/gizlilik">Gizlilik</a><a href="/kvkk">KVKK</a><a href="/app">Giriş</a><a href="/geo">GEO probotu</a><a href="/robots/hareket">Probot hareketleri</a><a href="/hakkimizda">Hakkımızda</a><a href="/iletisim">İletişim</a></div><div class="rc-legal__foot-copy"><span data-tr="Recla, " data-en="Recla is a product of ">Recla, </span><a href="https://pcssoft.org/" rel="noopener">PCS Yazılım</a><span data-tr="&#x27;ın ürünü" data-en=" ">'ın ürünü</span> · © 2026 PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001 · <a href="mailto:hello@recla.app">hello@recla.app</a></div></footer>
 <script src="/assets/recla-dil.js" defer></script></body>
 </html>

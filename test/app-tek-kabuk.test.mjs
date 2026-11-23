@@ -3,7 +3,7 @@
 // Ölçülenler:
 //   EO5-1 · /app = claude.ai anatomili kabuk: çekmecede Sistemler · Projeler · Raporlar, son sohbetlerin yerinde Aktif İşler; "müşteri" dili
 //   EO5-2 · girişsiz kabukta kurucu verisi ve görünür kimlik 0 (ad · iş ortağı · iç kimlik · kaynak kimliği · e-posta)
-//   EQ5-1 · ikinci /app yüzeyi yok: app/ altında yayına giden dosya yalnız kabuk + kurulu sistem sayfaları (Focus · İçerik); m/app · pb
+//   EQ5-1 · (tek istisna app/recla/index.html, #606, APP_ISTISNA) ikinci /app yüzeyi yok: app/ altında yayına giden dosya yalnız kabuk + kurulu sistem sayfaları (Focus · İçerik); m/app · pb
 //           yok; eski adresler kalıcı yönlendirmede (rota benzetimi test/app-yayin-rota); depoda yayına giden bağlarda eski adres 0.
 //           İçerik (app/sistem/icerik): her kullanıcıya kendi işletmesi için açık kurulu sistem sayfası (19 Kas: yönetici rolü değil); The Reader 18 Kas 2026: «Olum recla sitesinin
 //           erişimi varsa sitenin altına sosyal medya içerik yönetimi diye koysana». Başka app/sistem/* sayfası yine ikinci yüzey sayılır.
@@ -75,10 +75,13 @@ test('EO5-2 · girişsiz kabukta kurucu verisi · iş ortağı adı · iç/kayna
 const ESKI_YOL = /(?:\b(?:href|src|action|content)\s*=\s*|"(?:url|href|start_url)"\s*:\s*)["'](?:https:\/\/recla\.app)?\/(?:m\/app|app\/(?:uygulama|runkeyboard|moduller|hesaplar|mentor|ekip)|pb)(?=["'#?/])/;
 // yayına giden metin dosyaları (.vercelignore'un düşürdükleri dışı); yönlendirme kaynağı ve yayın listesi araçları sayılmaz
 const YAYIN_DISI = /^(?:_arsiv\/|tools\/|test\/|docs\/|Bilinc\/|design_handoff|outputs\/|node_modules\/|\.github\/|supabase\/|n8n)|^vercel\.json$|\.md$/;
+// Açık, gerekçeli istisna (tek dosya): The Reader 20 Kas 2026 23:4x, birebir: «Recla app slash app'ın yanına bir slash daha koy … oraya recla yaz … Recla app slash recla»
+// (kayıt uzayzihin/recla-bilinc#606, uzak orkestra paneli). Yalnız bu dosya; başka hiçbir yeni /app dosyasına izin yok.
+export const APP_ISTISNA = ['app/recla/index.html'];
 export function ikinciYuzey(dosyalar, okuF = oku) {
   const s = [];
   for (const f of dosyalar) {
-    if (/^app\//.test(f) && f !== 'app/index.html' && !/^app\/sistem\/(?:focus|icerik)\//.test(f)) s.push(`ikinci /app dosyası: ${f}`);
+    if (/^app\//.test(f) && f !== 'app/index.html' && !APP_ISTISNA.includes(f) && !/^app\/sistem\/(?:focus|icerik)\//.test(f)) s.push(`ikinci /app dosyası: ${f}`);
     if (/^(m\/app|pb)\//.test(f)) s.push(`ikinci /app dosyası: ${f}`);
   }
   for (const f of dosyalar) {
@@ -109,6 +112,13 @@ test('EQ5-1 · ikinci /app yüzeyi yok: app/ altında yalnız kabuk + kurulu sis
     ['ikinci /app dosyası: app/uygulama/index.html', 'ikinci /app dosyası: app/sistem/baska/index.html', 'ikinci /app dosyası: app/sistem/iceriksiz/index.html', 'ikinci /app dosyası: m/app/index.html', 'robots/a.html: eski /app bağı 1', 'b.html: eski /app bağı 1', 'c.html: eski /app bağı 1']);
 });
 
+test('EQ5-1 · istisna yalnız app/recla/index.html: yanındaki dosya ve alt yol hâlâ ikinci yüzey', () => {
+  assert.deepEqual(APP_ISTISNA, ['app/recla/index.html']);
+  assert.deepEqual(ikinciYuzey(['app/recla/index.html'], () => null), []);
+  assert.deepEqual(ikinciYuzey(['app/recla/baska.html', 'app/recla/x/index.html', 'app/reclam/index.html', 'app/panel/index.html'], () => null),
+    ['ikinci /app dosyası: app/recla/baska.html', 'ikinci /app dosyası: app/recla/x/index.html', 'ikinci /app dosyası: app/reclam/index.html', 'ikinci /app dosyası: app/panel/index.html']);
+});
+
 // ── EQ5-2 ── (denetçi #220 ✗1, 20 Eki: old/ ve _dil önizlemede 200 döner → kapsam = .vercelignore'un düşürmediği HER izlenen dosya)
 // Kalan içerik (menü/bağ değil) yalnız açık dosya listesiyle, her biri gerekçeli; liste boşaldıkça kırmızı "liste bayat" uyarır.
 //   · /robots/kadro rol metni "The Reader · The Run Keyboard" + sözlükleri ve /robots/araclar-listesi görev adları: robots üreticilerinin
@@ -117,8 +127,8 @@ test('EQ5-1 · ikinci /app yüzeyi yok: app/ altında yalnız kabuk + kurulu sis
 //   · robots/hareket/gun/*.json: geçmiş hareket günlüğü (log everything; kayıt değiştirilmez)
 export const RK_IZINLI = {
   'robots/kadro/index.html': 'rol metni · karar bekliyor',
-  '_dil/02b06f8b2c.js': '/robots/sss sözlüğü (kadro metni)', '_dil/df661f6982.js': '/robots sözlüğü', '_dil/bc01060e6d.js': '/robots/kadro sözlüğü',
-  '_dil/126313a1f7.js': '/robots/araclar sözlüğü', '_dil/b8dc78e767.js': '/robots/sistemler sözlüğü', '_dil/1efdeb1356.js': '/robots/kayitlar sözlüğü',
+  '_dil/56438a1737.js': '/robots/sss sözlüğü (kadro metni)', '_dil/884af56516.js': '/robots sözlüğü', '_dil/6d5c8c7fde.js': '/robots/kadro sözlüğü',
+  '_dil/21d2c3e937.js': '/robots/araclar sözlüğü', '_dil/3f92160aa7.js': '/robots/sistemler sözlüğü', '_dil/9791ffe1eb.js': '/robots/kayitlar sözlüğü',
   'robots/hareket/gun/20260927.json': 'günlük',
   // main #206 (/robots kamu süzgeci, EK 46): araclar-listesi ve 20260928 günlüğü artık süzülmüş kopyadan yayında (ham .vercelignore'da);
   // old/robots* #206 ile _arsiv/old'a taşındı (listeden çıktı); kaynak izi sayfası · KİKS §FD (The Reader'ın kendi kavramı, ona ait anlatılır)
@@ -300,7 +310,7 @@ export function esIz(h, js) {
   if (/Prospect/.test(g(h) + g(js))) s.push('ES2 «Prospect» görünür');
   if (/[Üü]cretsiz|ÜCRETSİZ/.test(g(h) + g(js))) s.push('ES3 girişsizde «ücretsiz»');
   if (/data-git", "teshis"\);\s*b\.innerHTML = '<span class="a-son-simge">/.test(js) || /a-son-alt">On beş dakikalık/.test(js)) s.push('ES3 Aktif İşler teşhis satırı');
-  if (!/<span data-secili-robot>Müşteri bulma robotu<\/span>/.test(h)) s.push('ES2 alt çubuk «Müşteri bulma robotu» yok');
+  if (!/<span data-secili-robot>Müşteri bulma probotu<\/span>/.test(h)) s.push('ES2 alt çubuk «Müşteri bulma probotu» yok');
   const yuva = [['B1', /<p class="a-son-bos" data-aktif-bos>([^<]*)</], ['B1', /<p class="a-kapi-not a-cekmece-bos">([^<]*)</], ['B1', /<p class="a-kapi-not a-panel-bos">([^<]*)</]];
   for (const [b, rx] of yuva) if ((h.match(rx) || [])[1] !== BOS[b]) s.push(`${b} yuvası: ${(h.match(rx) || [])[1]}`);
   for (const [ekran, b] of [['raporlar', 'B3'], ['onay', 'B5'], ['musteriler', 'B6'], ['baglantilar', 'B7']]) {
@@ -324,7 +334,7 @@ test('§ES · çekmecede «Müşteriler» («İş ortağı» 0) · «Müşteri b
   assert.ok(oku(CLAUDE).includes(`var PROJE_BOS = '${BOS.B2}'`), 'girişli boş Projeler (B2)');
   // kırmızı: §ES öncesi hâller tek tek RET
   assert.deepEqual(esIz(h.replace('<span class="a-satir-ad">Müşteriler</span>', '<span class="a-satir-ad">İş ortağı</span>'), js), ['ES1 çekmecede «İş ortağı»', 'B9-X «İş ortağı» ad']);
-  assert.ok(esIz(h.replaceAll('Müşteri bulma robotu', 'Prospect robotu'), js).includes('ES2 «Prospect» görünür'));
+  assert.ok(esIz(h.replaceAll('Müşteri bulma probotu', 'Prospect probotu'), js).includes('ES2 «Prospect» görünür'));
   assert.ok(esIz(h.replace('>Teşhisi başlat<', '>Ücretsiz teşhisi başlat<'), js).includes('ES3 girişsizde «ücretsiz»'));
   assert.ok(esIz(h.replace(BOS.B3, 'Girişten sonra bu ekran kendi verinle dolar.'), js).some((x) => x.startsWith('B3')));
   assert.ok(esIz(h.replaceAll('İşletme kaydı', 'İş ortağı'), js).includes('B9-X «İş ortağı» ad'));
@@ -594,6 +604,8 @@ test('EK 43 · §FG1 altı değer EN\'de 0 · karşılık olmayan 144 alan düş
   const tur = Object.values(EN_KARAR); assert.equal(tur.filter((x) => /^E/.test(x)).length, 144, 'soğuk okur kararı'); assert.equal(tur.filter((x) => x === 'K1').length, 13, 'kamu süzgeci eşleşmesi (EK 46)'); assert.ok(FG1.every((r) => EN_KARAR[r + '.ad'] && EN_KARAR[r + '.kart.baslik']), 'FG1 kararda');
   assert.equal(rapor.kalem.length, rapor.en_kipte_tr); assert.equal(enTrSay(y), rapor.en_kipte_tr);
   let r7; try { r7 = JSON.parse(execSync(`git -C "${KOK}" show 390968d2:assets/app-hizmet.json`, { maxBuffer: 1 << 26 }).toString()); } catch { gecmisYok(t); return; }
+  // #779 sözlük (probot · teşhis süresiz): r7'nin TR katmanı aynı araçtan (tools/kur/sozluk_kapi.py) geçirilir, sonra karşılaştırılır
+  const r7Sozluk = JSON.parse(execSync(`python3 -I -c "import sys,pathlib; sys.path.insert(0,'tools/kur'); import sozluk_kapi as sk; t=sys.stdin.read().replace('Teşhis görüşmesini yürütür','Görüşmeyi yürütür'); sys.stdout.write(sk.uygula(pathlib.Path('assets/app-hizmet.json'), t)[0])"`, { cwd: KOK, input: JSON.stringify(r7), maxBuffer: 1 << 26 }).toString());
   const deger = FG1.map((r) => r7.robot_kartlari[r].ad_en);
   assert.ok(deger.every(Boolean), 'r7 değerleri okunamadı');
   const metin = oku('assets/app-hizmet.json').toLowerCase();
@@ -610,5 +622,5 @@ test('EK 43 · §FG1 altı değer EN\'de 0 · karşılık olmayan 144 alan düş
   // TR katmanı r7 ile birebir (yalnız İngilizce alanlar değişti)
   // (EK 46: hizmetin boş kaynak_izi nesnesi kalktı; karşılaştırma dışı)
   const tr = (x) => Array.isArray(x) ? x.map(tr) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([k]) => !(k === 'en' || k === 'kart_en' || k.endsWith('_en') || k === 'kaynak_izi')).map(([k, v]) => [k, tr(v)])) : x;
-  assert.deepEqual(tr(y), tr(r7));
+  assert.deepEqual(tr(y), tr(r7Sozluk));
 });

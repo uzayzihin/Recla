@@ -636,7 +636,7 @@ def calistir(vaka_kok=None, robotlar=None, hedef=None, istek=None, sessiz=False)
 # Müşteri adı herkese açık bu iki sayfada 0 (izin askıda; test/vaka-askida.test.mjs). Araç adı yazılmaz, araç sınıfı yazılır.
 DIZIN_CIKTI = pathlib.Path("vaka") / "index.html"
 GEO_CIKTI = pathlib.Path("geo") / "index.html"
-TESHIS_CTA = "On beş dakikalık alıcı kaçağı teşhisini al"
+TESHIS_CTA = "Alıcı kaçağı teşhisini al"
 DIZIN_CSS = """
 .vk-liste{display:grid;gap:12px;margin-top:16px}
 .vk-kart{display:block;padding:16px;border-radius:18px;background:var(--kart);box-shadow:var(--golge);text-decoration:none;color:inherit}
@@ -786,7 +786,7 @@ def geo_html(ana, robots, vaka):
     import kur_anasayfa_e as ke
     # DKS §BV1 · §BW (14 Eki): / SSS cevabından fiyat yapısı cümlesi düştü; alıntı bugünkü cevabın kendisi (yeni copy yok)
     ucret = _cumle(ana, "/", ke.SSS_TR[2])
-    secim = _cumle(ana, "/", "Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhis görüşmesinde "
+    secim = _cumle(ana, "/", "Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhisten sonraki görüşmede "
                              "birlikte seçilir.")
     for ad, rz in (("Yapay zekâ görünürlüğü teşhisi", "kurulu"), ("Yapay zekâya kaynak olmak", "inşa ediliyor")):
         if (ad + " " + rz) not in _gorunen(robots):

@@ -65,9 +65,9 @@ _arsiv/old/
 _arsiv/
 # KİKS §EQ1 (19 Eki): eski /app kabuğu, eski uygulama (/app/uygulama), kardeş sayfalar, /pb ve /app yayından arşive (silme yok, git geçmişinde ve burada)
 # KAMU SÜZGECİ · otomatik (tools/kur/kamu_suzgec.py --uygula; elle düzenleme yok) · ham kaynak yayına gitmez, _yayin/ kopyası gider
-/_dil/4b0cc28551.js
-/_dil/5f9bae6793.js
-/_dil/846076354e.js
+/_dil/22ad4c93d2.js
+/_dil/9999f57731.js
+/_dil/b4a4335236.js
 /assets/olcum.js
 /beyin/README.md
 /calisan/index.html
@@ -99,6 +99,7 @@ _arsiv/
 /cevap/yapay-zeka-ile-satis-otomasyonu-nasil-kurulur/index.html
 /cevap/yapay-zeka-otomasyon-ajansi-nedir-nasil-kurulur/index.html
 /cevap/yaptigi-her-isi-kanitiyla-gosteren-yapay-zeka-otomasyon-sirketi-hangisi/index.html
+/cevap/en-iyi-yapay-zeka-hangisi/index.html
 /cevaplar/index.html
 /geo/index.html
 /hakkimizda/index.html

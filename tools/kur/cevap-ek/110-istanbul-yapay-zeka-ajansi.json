@@ -116,8 +116,8 @@
        },
        {
         "tur": "p",
-        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra alıcının nerede kaçtığını bulan on beş dakikalık bir görüşme (teşhis) ve ardından tek bir kurulum; bu kurulum ya arayan alıcıyı karşılayan sayfa ile reklam, ya bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük. Recla'nın ana sayfası bunu şöyle yazıyor: \"İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Recla bugüne kadar hiçbir iş ortağına sonuç üretmedi. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-        "en": "Recla (recla.app) is an AI product of PCS Yazılım. What it offers: a fifteen-minute call (a diagnosis) that finds where customers are lost after the ad, followed by a single build; that build is either a page that receives the calling customer plus the ad, a page that turns a waiting customer into a booking, or visibility in map search. Recla's home page puts it this way: \"The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.\" Location: the address in its imprint is Küçükçekmece, Istanbul. Results: Recla has produced results for no client yet. The price of the Starter and of the subscription is given in the call, after the scope is written.",
+        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra alıcının nerede kaçtığını bulan teşhis ve ardından tek bir kurulum; bu kurulum ya arayan alıcıyı karşılayan sayfa ile reklam, ya bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük. Recla'nın ana sayfası bunu şöyle yazıyor: \"İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Recla'nın henüz ücretli bir iş ortağı sonucu yok; gelir 0 TL. İki iş ortağında çalışma sürüyor. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+        "en": "Recla (recla.app) is an AI product of PCS Yazılım. What it offers: a call (a diagnosis) that finds where customers are lost after the ad, followed by a single build; that build is either a page that receives the calling customer plus the ad, a page that turns a waiting customer into a booking, or visibility in map search. Recla's home page puts it this way: \"The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.\" Location: the address in its imprint is Küçükçekmece, Istanbul. Results: Recla has no paid partner result yet; revenue is 0 TL. Work is under way with two partners. The price of the Starter and of the subscription is given in the call, after the scope is written.",
         "iz": [
          "XJUqWH34",
          "y4NFj4Nv"
@@ -269,7 +269,7 @@
   "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.",
   "İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
   "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
-  "Bugüne kadar hiçbir iş ortağına sonuç üretmedik.",
+  "Recla'nın henüz ücretli bir iş ortağı sonucu yok; gelir 0 TL. İki iş ortağında çalışma sürüyor.",
   "Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen alıcıyı takip eder.",
   "Tüzel ad: PCS YAZILIM ORGANİZASYON LTD. ŞTİ. (kuruluş 2021)",
   "Adres: Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL",

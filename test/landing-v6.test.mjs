@@ -27,13 +27,13 @@ const RUN_KEYBOARD_HEDEF = readFileSync(path.join(KOK, 'tools/kur/kur_ortak.py')
 const MENU = ['/#geo', RUN_KEYBOARD_HEDEF, '/hakkimizda', '/iletisim', '/yatirimci'];
 // v6 2.16 İ1-İ8'in sayfada kalanları + canlı formdan/ortak şemadan gelen dört cümle. Katlanmış, birebir.
 const IZINLI = {
-  'one key one action the robots runs are printed to an open log': 'v6 İ2 (KEY = tek eylem tuşu)',
-  'tales of the keyboard the robots run logs': 'v6 İ4 alt bilgi (IMG_4029 "TALES OF [KEYBOARD]")',
+  'one key one action the probots runs are printed to an open log': 'v6 İ2 (KEY = tek eylem tuşu)',
+  'tales of the keyboard the probots run logs': 'v6 İ4 alt bilgi (IMG_4029 "TALES OF [KEYBOARD]")',
   'recla bugun cevrim ici odeme almiyor odeme e fatura ve banka havalesiyle yapilir kart bilgisi alinmaz ve saklanmaz': 'v6 İ5 onaylı tek ödeme cümlesi',
   'recla doesn t take online payments today payment is made by e invoice and bank transfer card details are neither collected nor stored': 'v6 İ6',
   'istege bagli her e postada tek tikla cikis var': 'canlı form İYS kutusu (hukuki rıza metni; tel çerçevede de canlı metinden)',
   'optional every email has a one click unsubscribe': 'canlı form İYS kutusu EN',
-  'your name phone and business name are processed only for this diagnosis call nothing is sold to third parties': 'canlı form KVKK notu EN',
+  'your name phone and business name are processed only for this diagnosis nothing is sold to third parties': 'canlı form KVKK notu EN',
   'her adim dugumu kurulu sistem ve kayit sayisini tasir kadro sayfasindaki bolumune baglanir': 'ortak şema (kur_ortak.sema): üç düğümün üçü sayı taşır, sayi-esligi testi ölçer',
   'recla isletmene gelen talebin nerede kayboldugunu bulur kapatir ve her talebe geri doner': 'Aşama 1 ilk ekran: COPY-SM taslağı A3 birebir (plan-anlik/20261003-COPY-SM/02-TASLAKLAR.md:21; soğuk okur 5/5)',
 };

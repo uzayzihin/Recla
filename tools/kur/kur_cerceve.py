@@ -23,7 +23,7 @@ from kur_ortak import KASE, kunye, ld_kurum, kunye_kapisi, KunyeDurdu, sayi_ayri
 # Sayfa tarihi TEK kaynaktan (öz-denetim 7. tur engel 1-2): sitemap lastmod · "Son güncelleme" · dateModified.
 from kur_ortak import sayfa_tarihi, tarih_yaz, tarih_beyanlari, tarih_uzun, TarihDurdu
 import kur_ortak as _ko
-# Teşhis görüşmesinin ücret cümlesi TEK KAYNAK (teshis_metin.py; 29 Eyl 21:40 Kaynak İzi hükmü, kullanıcı 21:24).
+# Teşhisnin ücret cümlesi TEK KAYNAK (teshis_metin.py; 29 Eyl 21:40 Kaynak İzi hükmü, kullanıcı 21:24).
 from teshis_metin import TESHIS_TR, DERS as TESHIS_DERS
 
 # Varsayılan hedef: DEPO KÖKÜ (tools/kur/../..). Başka yere basmak için RECLA_HEDEF.
@@ -249,9 +249,9 @@ def iz_ekle(dosya="hakkimizda.html"):
 # Satır 1 ihlali: logo olarak "Rc" ikonu (icon.svg) kullanıyordu; "Rc" yalnız favicon/ikon olmalı.
 # D9 (25 Eyl, GEO Teknik robotu): başlık 58, açıklama 157 karakter (TBhS34km 50-60 · 150-160); ikisi de sayfanın kendi
 # cümleleri (önceki meta açıklaması + giriş paragrafı + h1). randevu.html'in <title>, meta, og ve WebPage düğümü bu ikisiyle aynı.
-RANDEVU_BASLIK = "On beş dakikalık müşteri kaçağı teşhisi · saat seç · Recla"
-RANDEVU_ACIKLAMA = ("On beş dakika. İşletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. "
-                    "Teşhis ücretsiz, yükümlülük yok. Kendine bir saat seç.")
+RANDEVU_BASLIK = "Teşhisten sonra görüşme · kendine saat seç · Recla"
+RANDEVU_ACIKLAMA = ("Teşhisten sonra isteyene görüşme: işletmende müşterinin nereden kaçtığı ve parayı getiren tek proje konuşulur. "
+                    "Bir kez, yükümlülük yok. Kendine bir saat seç.")
 def randevu_yama():
     p = K22.yol(HEDEF, "randevu.html")
     if not p.exists(): return "dosya yok"
@@ -523,7 +523,7 @@ def hak_govde():
       'edildi. Kabul, proje başvurusunun resmî hakem onayıyla geldi. Ofis orada ve müşteri yüz yüze de kabul edilir. Şirketin öteki işleri '
       '<a href="https://pcssoft.org">pcssoft.org</a>\'da. ' + cip("O77lZXzD") + '</p>\n\n'
       '  <h2>Ne satıyor</h2>\n'
-      '  <p>İlk adım on beş dakikalık müşteri kaçağı teşhisi: işletmende müşterinin nereden kaçtığı konuşulur ve parayı getiren tek '
+      '  <p>İlk adım müşteri kaçağı teşhisi: işletmende müşterinin nereden kaçtığı ölçülür ve parayı getiren tek '
       'proje önerilir. Teşhisten sonra iki yol var: Başlangıç\'ta otuz günde parayı getiren tek proje kurulur; Aylık Abonelik\'te seçilen '
       'işler kurulur ve kurulunca çalışmayı sürdürür. Ayrıntısı <a href="/#teklif">ana sayfada</a>. ' + cip("uhgWRc4g") + '</p>\n'
       '  <p>' + TESHIS_TR + ' Başlangıç\'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. ' + cip("Bodmxk4H", *TESHIS_DERS) + '</p>\n'
@@ -556,7 +556,7 @@ def hak_govde():
       # yalnız ölçülen dört hesap yazılır.
       '  <p>Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır. Hesapların bugünkü durumu: veritabanı şirketin hesabında; '
       'sitenin kodu (GitHub), sitenin yayını ve uygulamanın yapay zekâ hizmeti (Google Gemini) kurucunun kişisel hesaplarında.</p>\n\n'
-      '  <p><a href="/#teshis-formu">On beş dakikalık müşteri kaçağı teşhisini al</a></p>\n\n')
+      '  <p><a href="/#teshis-formu">Müşteri kaçağı teşhisini al</a></p>\n\n')
 _HAK_GOVDE_RE = re.compile(r'(<h1[^>]*>Hakkımızda</h1>\n  )<p class="rc-legal__sub">.*?(?=  <h2[^>]*>İletişim</h2>)', re.S)  # tek tam: EN katmanlı başlık (data-tr) da
 def hakkimizda_govde():
     p = K22.yol(HEDEF, "hakkimizda.html")
@@ -577,13 +577,13 @@ def hakkimizda_govde():
 # HUKUK-DOGRULAMA-26eyl.md §4.2), burada yazılmaz. Sayfa elle yazılmış; düzeltme burada tutulur ki yeniden basımda kaybolmasın.
 # Zincir vaka (29 Eyl 19:11, kullanıcı "ucretsiz yok artik"): §1'deki "ücretsiz" teşhis sıfatı ve "İlk vaka, bir firma için bir kez
 # ücretsizdir." maddesi kalktı (#117'de 19:08-birleşme arası canlıydı; hukukçu notu SONUC 20260929-ZINCIR-VAKA-SONUC.md). §2-§12 dokunulmadı.
-KOS_1 = ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi\'nin ürünüdür. İlk adım on beş dakikalık müşteri kaçağı teşhisidir: '
-  'işletmenizde müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Teşhisten sonra iki yol vardır: Başlangıç '
-  '(otuz günlük ilk proje) ya da Aylık Abonelik. Kapsam ve fiyat, teşhis görüşmesinde '
+KOS_1 = ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi\'nin ürünüdür. İlk adım müşteri kaçağı teşhisidir: '
+  'işletmenizde müşterinin nereden kaçtığı ölçülür ve parayı getiren tek proje önerilir. Teşhisten sonra iki yol vardır: Başlangıç '
+  '(otuz günlük ilk proje) ya da Aylık Abonelik. Kapsam ve fiyat, teşhisten sonraki görüşmede '
   'yazılı olarak belirlenir. İşi Recla\'nın yazılım robotları yapar; dışarı giden her metin onayınızdan sonra gider.</p>\n')
-KOS_117 = ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi\'nin ürünüdür. İlk adım on beş dakikalık ücretsiz müşteri kaçağı teşhisidir: '
-  'işletmenizde müşterinin nereden kaçtığı konuşulur ve parayı getiren tek proje önerilir. Teşhisten sonra iki yol vardır: Başlangıç '
-  '(otuz günlük ilk proje) ya da Aylık Abonelik. İlk vaka, bir firma için bir kez ücretsizdir. Kapsam ve fiyat, teşhis görüşmesinde '
+KOS_117 = ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi\'nin ürünüdür. İlk adım ücretsiz müşteri kaçağı teşhisidir: '
+  'işletmenizde müşterinin nereden kaçtığı ölçülür ve parayı getiren tek proje önerilir. Teşhisten sonra iki yol vardır: Başlangıç '
+  '(otuz günlük ilk proje) ya da Aylık Abonelik. İlk vaka, bir firma için bir kez ücretsizdir. Kapsam ve fiyat, teşhisten sonraki görüşmede '
   'yazılı olarak belirlenir. İşi Recla\'nın yazılım robotları yapar; dışarı giden her metin onayınızdan sonra gider.</p>\n')
 KOS_DEGIS = [
  ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi tarafından sunulan bir SaaS satış otomasyonu hizmetidir. Hizmetin içinde ürünle aynı adı taşıyan Recla robotu (Anthropic Claude tabanlı AI asistan) çalışır. Recla.app aracılığıyla:</p>\n'
@@ -865,8 +865,8 @@ def sitemap_lastmod():
 # /app üye paneli, noindex KALIR → sitemap'ten çıkar. vercel.json okunamazsa DURUR ("başlık yok = index" sayılmaz).
 # Aşama 1 (3 Eki): /developers (1.18, 01M2JG0G AA-C.md:395 tek iniş noktası) ve /unsubscribe (1.23, eYc0AuQE AA-B.md:875);
 # üreticisi tools/kur/kur_kucuk.py, satırı sitemap'e buradan girer (canonical + noindex ölçüsüyle).
-SITEMAP_EK = (("/app", "app/index.html", "weekly", "0.8"), ("/developers", "developers/index.html", "monthly", "0.5"),
-              ("/unsubscribe", "unsubscribe.html", "yearly", "0.2"))
+# recla-bilinc#738: /unsubscribe sitemap'ten çıktı (keşfedilmesi istenen sayfa değil; site_harita.HARIC ile aynı).
+SITEMAP_EK = (("/app", "app/index.html", "weekly", "0.8"), ("/developers", "developers/index.html", "monthly", "0.5"))
 def _robots_meta(metin):
     return [c for m in re.findall(r"<meta\b[^>]*>", metin, re.I) if re.search(r"""name=["']robots["']""", m, re.I)
             for c in re.findall(r"""content=["']([^"']*)["']""", m, re.I)]

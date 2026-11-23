@@ -1,0 +1,23 @@
+{
+ "saat": "2026-09-27T21:59:39",
+ "url": "https://www.perplexity.ai/search/3e42f825-aeb6-4e1a-9e92-f16872976577",
+ "metin": "Beefalo Döner & Burger, Keçiören (Ovacık Mah.) Ankara. migros.com",
+ "kaynaklar": [
+  "https://migros.com.tr/yemek/beefalo-doner-burger-kecioren-ovacik-mah-st-35ef2",
+  "https://cumhuriyet.com.tr/haber/doner-burgere-karsi-1489271",
+  "https://ekonomist.com.tr/makale/burger-sektorunde-gurme-donemi-234",
+  "https://yemek.com/ankara-burgercileri/",
+  "https://10haber.net/yazarlar/ertugrul-ozkok/burger-donerden-almanyanin-intikamini-kadikoyde-mi-aldi-673163/",
+  "https://tripadvisor.com.tr/Restaurants-g298656-zfd10907-Ankara-Hamburger.html",
+  "https://menuburada.com/chef-doner-burger-inonu-istanbul/",
+  "https://doner.haus/",
+  "https://donerxmax.com.tr/anasayfa",
+  "https://market.amasyaeturunleri.com.tr/tarif/doner-burger-tarifi-iki-lezzetin-efsane-bulusmasi/"
+ ],
+ "not": "Bekirzade sitesi 'Dönerden Burgere konsepti ile sektörde bir ilki' diyor; motor bilmiyor",
+ "sorgu": "dönerden burger yapan restoran",
+ "motor": "perplexity",
+ "q": "q09",
+ "bekirzade_metinde": false,
+ "bekirzade_kaynakta": false
+}

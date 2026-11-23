@@ -40,7 +40,7 @@ dk:" dk önce", sa:" sa önce", gun:" gün önce", tekrar:"son 30 kayıt ", tekr
 az:"hareket azaltma açık · son 30 satır durağan gösteriliyor", durduDugme:"son 30 kayıt düğmeyle oynatılabilir",
 dugme:"▶ son 30 kaydı oynat", kapiInsan:"insan", kapiRobot:"denetçi · insan sözü eylem defterinde; bu akışa taşınmıyor", kapiIc:"içeride",
 satirYok:"satır yok", veriAlinmadi:"████ veri alınamadı: /robots/hareket.json cevap vermedi",
-odulYok:"████ ödül kaynağı okunamadı.", odulSifir:function(z){ return "Gelir defterinde kanıtlı satır yok (ölçüm "+z+"). Robotun ağzındaki kod MONEY IN'in kaynak izi."; },
+odulYok:"████ ödül kaynağı okunamadı.", odulSifir:function(z){ return "Gelir defterinde kanıtlı satır yok (ölçüm "+z+"). Probotun ağzındaki kod MONEY IN'in kaynak izi."; },
 sonuc:{basarili:"başarılı",gecti:"geçti",kaydedildi:"kaydedildi",bekliyor:"bekliyor",hata:"hata",kaldi:"kaldı",sapti:"saptı",eksik:"eksik",yarim:"yarım"}},
 en: {insan:"Human", insanKapi:"Human (gate)", girdi:"INPUT", kapi:"APPROVAL GATE", kapiAlt:"nothing leaves without your yes", cikti:"OUTPUT",
 odul:"REWARD · MONEY IN · ", durdu:"last record ", veriYok:"records unavailable", baslik:"RECLA BRAIN",
@@ -50,7 +50,7 @@ dk:" min ago", sa:" h ago", gun:" days ago", tekrar:"last 30 records ", tekrarBi
 az:"reduced motion on · last 30 rows shown still", durduDugme:"the last 30 rows can be replayed with the button",
 dugme:"▶ play the last 30 records", kapiInsan:"human", kapiRobot:"auditor · human word is in the action ledger; not carried into this feed", kapiIc:"inside",
 satirYok:"no rows", veriAlinmadi:"████ no data: /robots/hareket.json did not answer",
-odulYok:"████ reward source unreadable.", odulSifir:function(z){ return "No evidenced row in the income ledger (measured "+z+"). The code in the robot's mouth is MONEY IN's source trace."; },
+odulYok:"████ reward source unreadable.", odulSifir:function(z){ return "No evidenced row in the income ledger (measured "+z+"). The code in the probot's mouth is MONEY IN's source trace."; },
 sonuc:{basarili:"success",gecti:"passed",kaydedildi:"recorded",bekliyor:"waiting",hata:"error",kaldi:"failed",sapti:"drifted",eksik:"incomplete",yarim:"partial"}}
 };
 function dil(){ return (document.documentElement.lang || "tr").slice(0,2) === "en" ? "en" : "tr"; }

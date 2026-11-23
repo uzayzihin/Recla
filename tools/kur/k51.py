@@ -58,7 +58,7 @@ GENEL = (
     ("one … one … one", re.compile(r"(?<![a-z0-9])one\s+(?:diagnoses|builds|follows|does|handles)[^.!?;]{0,90}?,\s*one\s[^.!?;]{2,90}?,\s*one\s")),
 )
 # Rakamlı robot sayısı: "832 robot" · "1.244 robot" · "3 robotu" · "832-robot". "6. Robot" (numaralı robotun adı) sayı değil.
-RAKAM = ("rakamlı robot sayısı", re.compile(r"(?<![a-z0-9.,])(\d{1,3}(?:[.,]\d{3})+|\d+)[\s-]*robot"))
+RAKAM = ("rakamlı robot sayısı", re.compile(r"(?<![a-z0-9.,])(\d{1,3}(?:[.,]\d{3})+|\d+)[\s-]*p?robot"))
 # "ajan" gövdesi: ajanı · ajanlar · ajana. "ajans" (Ajanslardan yandım) ve "ajanda" (gündem) ayrı sözcük.
 AJAN = ("ajan", re.compile(r"(?<![a-z0-9])ajan(?!s|da)"))
 # "Recla'yı … kurdu/kuruyor/kuran": cümlede özne PCS Yazılım olmalı. "kurulu/kurulum" kur- gövdesinde değil (nesne sistem).

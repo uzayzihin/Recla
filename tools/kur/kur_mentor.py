@@ -28,7 +28,7 @@ import tek_dil
 from ipucu import IZ_NASIL_TR   # çipli sayfanın açıklama cümlesi (ipucu kapısı, kural 4): elle yazılmaz
 ALAN = "Strategic Marketing"   # Mentor'un 12 adımı Strategic Marketing başvuru metninden (KAYNAK-ESLEME D1); çip okunur adla (GİZLİLİK)
 CAGRI_HREF = "/#teshis-formu"
-CAGRI_METIN = "On beş dakikalık alıcı kaçağı teşhisini al"          # index.html k13 · vaka sayfaları ile aynı metin (madde 3: aynı forma)
+CAGRI_METIN = "Alıcı kaçağı teşhisini al"          # index.html k13 · vaka sayfaları ile aynı metin (madde 3: aynı forma)
 CAGRI_NOT = "Basınca ana sayfadaki kısa form açılır: ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."   # madde 4 (K180 · K957)
 YASAK = [
     (re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])[Dd]ers"), "ders (S15: Kaynak İzi)"),
@@ -161,7 +161,7 @@ def bas_dosya(yol, baslik, aciklama, iz, govde, ids, stil):
            '<div><div class="marka">Recla</div><div class="alt">satış robotu</div></div></header>')
     izh = '<nav class="iz" aria-label="Sayfa yolu"><ol>' + "".join(
         ('<li aria-current="page">%s</li>' % E(ad)) if n == len(iz) - 1 else ('<li><a href="%s">%s</a></li>' % (y, E(ad))) for n, (ad, y) in enumerate(iz)) + "</ol></nav>"
-    imza = ('<p class="imza">Recla · hello@recla.app · <a href="/kvkk">KVKK</a> · <a href="/iletisim">İletişim</a><br>PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · '
+    imza = ('<p class="imza">Recla · hello@recla.app · <a class="tel" href="tel:+905352072606">+90 535 207 26 06</a> · <a href="/kvkk">KVKK</a> · <a href="/iletisim">İletişim</a><br>PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · '
             'Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001</p>')
     tam = (bas + proto_blok() + '</head><body><script>document.documentElement.className+=" js"</script><main class="sayfa">' + ust + izh + govde + imza
            + "</main><script>\n" + kim + "\n</script>\n</body></html>\n")
@@ -336,7 +336,7 @@ def mentor_sayfa(v, dur_tab, basim):
     g.append('<section class="bolum" aria-labelledby="ilkBaslik"><h2 id="ilkBaslik">İlk adım</h2><div class="ilk"><b>Kendin başlamak istersen</b>'
              '<p>1. adımla başla: işini kimin için yaptığını tek cümleyle yaz.</p>'
              '<a class="ikincil" href="#adim-1">1. adımı aç</a></div>'
-             '<div class="ilk"><b>Birlikte başlamak istersen</b><p>Teşhis görüşmesi iste; görüşmede işinin bu yolun hangi adımında durduğunu ve sıradakini yazılı alırsın.</p>'
+             '<div class="ilk"><b>Birlikte başlamak istersen</b><p>Teşhis iste; görüşmede işinin bu yolun hangi adımında durduğunu ve sıradakini yazılı alırsın.</p>'
              '<a class="ikincil" href="#cagriBaslik">Görüşmeye git</a></div></section>')
     g.append('<section class="bolum" aria-labelledby="sisBaslik" id="sistemler"><h2 id="sisBaslik">Bu yolu yürüten sistemler</h2>'
              '<p>Durumlar <a href="/robots">robotlar sayfasından</a> okunur; robotlar sayfasının ölçüm anı: %s. Robotlar sayfasında satırı olmayan sistem «henüz tanımlanmadı» görünür.</p>'
@@ -374,7 +374,7 @@ def mentor_sayfa(v, dur_tab, basim):
              % (E(", ".join(z["siteler"])), E(", ".join(z["halkalar"]).lower()), z["toplam"], z["tam"], z["kismen"], z["yok"], E(tarih(z["saat"]))))
     g.append('<section class="bolum" aria-labelledby="neBaslik"><h2 id="neBaslik">Mentor ne değildir</h2><ul class="duz">'
              '<li>Satılan bir kurs değil. Recla aylık abonelikle çalışır; adımların senin işinde yürütülmesi aboneliğin içindedir.</li>'
-             '<li>Ücretsiz olan: teşhis görüşmesi ve bu sayfa.</li>'
+             '<li>Ücretsiz olan: teşhis ve bu sayfa.</li>'
              '<li>Dışarı giden her mesaj (davet, taslak, karşılaştırma) senin onayınla gider.</li></ul></section>')
     g.append('<section class="bolum" aria-labelledby="sozBaslik"><h2 id="sozBaslik">Bu sayfadaki adlar</h2><dl class="sozluk">'
              '<div><dt>Uygulamada</dt><dd>recla.app/app\'te select system\'den Strategic Marketing seçilince bu 12 adım tuş olur. Tuşa basınca iş Aktif İşler\'e, '
@@ -385,7 +385,7 @@ def mentor_sayfa(v, dur_tab, basim):
              '<div><dt>Kaynak İzi</dt><dd>Adımın altındaki kısa kod, adımın dayandığı kayıtlı kaynağın kimliği. %s</dd></div>'
              '<div><dt>Recla Beyni</dt><dd>Sayfanın üstündeki şerit: Recla\'nın robotlarını ve sistemlerini durumuyla gösterir.</dd></div></dl></section>' % E(IZ_NASIL_TR))
     g.append('<section class="bolum" aria-labelledby="cagriBaslik">' + cagri("Yolun hangi adımında olduğunu birlikte bulalım",
-             "Teşhis görüşmesinde işinin nereden alıcı kaçırdığına birlikte bakarız.").replace("<h2>", '<h2 id="cagriBaslik">', 1) + "</section>")
+             "Teşhisnde işinin nereden alıcı kaçırdığına birlikte bakarız.").replace("<h2>", '<h2 id="cagriBaslik">', 1) + "</section>")
     g.append(gezin([("Ana sayfa", "/"), ("Uygulama", "/app"), ("Robotlar", "/robots"), ("Zincir", "/zincir"),
                     ("CryptoHighway yolun neresinde", "/zincir/cryptohighway/mentor"), ("CryptoHighway sitesi", "/zincir/cryptohighway"),
                     ("Vakalar", "/vaka")]))   # KİKS §EQ: tek /app, kamuda The Run Keyboard bağı yok

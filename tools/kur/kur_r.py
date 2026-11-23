@@ -451,7 +451,7 @@ def ek_satirlar(grup_adi):
     """Yerleşim satırlarını o bölümün sonuna basar; sistem() her satırı SISTEMLER'e kaydeder (kapılar sayar)."""
     return "".join(sistem(*s) for s in EK_SATIRLAR[grup_adi])
 # 13. kurulu satır (F5, `site/skills/isletme-tanisi/SKILL.md` 22 Eyl 16:17'de yazıldı); kurulu satırlar listede önce gelir.
-KURULU_ISLETME = ["“İşletmeni yaz” canlı teşhisi", "“Type your business” live diagnosis", "İşletmenin adı ve şehrinden on beş saniyede kaynak izli bir teşhis çıkar: alıcın nerede, üç gösterge, ilk proje, on beş saniyelik teklif, ilk paket. Sayıları ve kaynak izlerini model değil sunucu basar; üç kurgusal işletmede canlıda ölçüldü. Kutusu yatırımcı sayfasında.", "From your business name and city, a diagnosis with a Source Trail comes out in fifteen seconds: where your customer is, three gauges, the first project, the fifteen-second offer, the first package. The numbers and Source Trails are printed by the server, not the model; measured live on three fictional businesses. Its box is on the investor page.", "site/skills/isletme-tanisi"] + [["X6bW5BcZ", "y7Od6Ha0", "O77lZXzD", "SJ9l98kf"]]
+KURULU_ISLETME = ["“İşletmeni yaz” canlı teşhisi", "“Type your business” live diagnosis", "İşletmenin adı ve şehrinden kaynak izli bir teşhis çıkar: alıcın nerede, üç gösterge, ilk proje, on beş saniyelik teklif, ilk paket. Sayıları ve kaynak izlerini model değil sunucu basar; üç kurgusal işletmede canlıda ölçüldü. Kutusu yatırımcı sayfasında.", "From your business name and city, a diagnosis with a Source Trail comes out: where your customer is, three gauges, the first project, the fifteen-second offer, the first package. The numbers and Source Trails are printed by the server, not the model; measured live on three fictional businesses. Its box is on the investor page.", "site/skills/isletme-tanisi"] + [["X6bW5BcZ", "y7Od6Ha0", "O77lZXzD", "SJ9l98kf"]]
 
 # ————— içerik —————
 P = []
@@ -553,8 +553,8 @@ P.append('<section class="bolum" id="organized"><div class="robot-bas"><h2 class
   # duruyordu (main c668632 sayıyı artırdı, satırı eklemedi). Cümleler ölçülmüş olgudan: gerçek Cal.com randevusu yazıldı ve iptal
   # edildi (01-DURUM 23 Eyl 05:3x · skill test.sh). /robotla-konus PR #44'te, birleşmedi; telefonla arama Faz B: ikisi "henüz açık değil".
   sistem("Sesli teşhis asistanı", "Voice diagnosis assistant",
-         "Teşhis görüşmesini sesli bir asistan ayarlar: Türkçe konuşur, ilk cümlede yapay zekâ olduğunu ve görüşmenin kaydedildiğini söyler, takvimdeki boş saatlerden on beş dakikalık görüşmeyi yazar, özetini bırakır. Gerçek bir randevu yazıp iptal etme sınaması geçti. Telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
-         "A voice assistant sets up the diagnosis call: it speaks Turkish, says in its first sentence that it is an AI and that the call is recorded, books the fifteen-minute call from the calendar’s open slots and leaves a summary. A test that wrote a real booking and cancelled it passed. Phone calling and the talk button on the site are not open yet.",
+         "Görüşmeyi sesli bir asistan ayarlar: Türkçe konuşur, ilk cümlede yapay zekâ olduğunu ve görüşmenin kaydedildiğini söyler, takvimdeki boş saatlerden görüşmeyi yazar, özetini bırakır. Gerçek bir randevu yazıp iptal etme sınaması geçti. Telefonla arama ve sitedeki konuşma düğmesi henüz açık değil.",
+         "A voice assistant sets up the call: it speaks Turkish, says in its first sentence that it is an AI and that the call is recorded, books the call from the calendar’s open slots and leaves a summary. A test that wrote a real booking and cancelled it passed. Phone calling and the talk button on the site are not open yet.",
          "satis/skills/sesli-ajan", ("qfuuvKcC", "rIteXPSs", "a0GjG6td")) +
   sistem("Görev fişi", "Task brief",
          "Sana verilen söz baştan yazılıdır. Tek bir sonuç, bir de işin hangi ölçüte göre kabul edileceği.",
@@ -747,8 +747,8 @@ _KD.rozet_kapisi(_KADRO_HTML, m.en)
 # dürüstlük
 P.append('<section class="bolum"><h2 class="gozetim">' + m.s("Söylemediğimiz şey yok", "Nothing left unsaid") + "</h2>"
   '<div class="durustluk">'
-  "<p>" + m.s("Bugüne kadar hiçbir iş ortağına sonuç üretmedik. Kurulu @@KURULU-YAZI-TR@@ hizmetin kanıtı, Recla’nın kendi işinde çalışmış olmaları; bu bir vekil kanıttır, iş ortağı sonucu değildir.",
-              "We have produced results for no client yet. The proof for the @@KURULU-YAZI-EN@@ installed services is that they ran on Recla’s own work; that is a proxy, not a client result.") + "</p>"
+  "<p>" + m.s("Recla’nın henüz ücretli bir iş ortağı sonucu yok; gelir 0 TL. İki iş ortağında çalışma sürüyor. Kurulu @@KURULU-YAZI-TR@@ hizmetin kanıtı, Recla’nın kendi işinde çalışmış olmaları; bu bir vekil kanıttır, iş ortağı sonucu değildir.",
+              "Recla has no paid partner result yet; revenue is 0 TL. Work is under way with two partners. The proof for the @@KURULU-YAZI-EN@@ installed services is that they ran on Recla’s own work; that is a proxy, not a client result.") + "</p>"
   "<p>" + m.s("Recla acemi değil, erken. Aradaki farkı sayfanın kendisi gösteriyor: yukarıdaki her hizmet satırının yanında kaynak izi duruyor, her sayı diskten ve kayıttan sayıldı.",
               "Recla is not a beginner, it is early. The page itself shows the difference: every service row above carries its Source Trail, and every number was counted from disk and records.") + "</p>"
   "</div>" + k("UlyZHxIs", "XJUqWH34") +
@@ -791,7 +791,7 @@ P.append('<section class="bolum sss"><h2 class="gozetim">' + m.s("Sık sorulanla
 
 # CTA
 P.append('<section class="son">'
-  '<a class="pill" href="/#teshis-formu">' + m.s("On beş dakikalık teşhis", "The fifteen-minute diagnosis") + "</a>"
+  '<a class="pill" href="/#teshis-formu">' + m.s("Teşhis", "The diagnosis") + "</a>"
   '<p class="altyazi">' + m.s(
      "Ad, telefon ve işletme adı yeter. Teşhisi yukarıdaki robotlar hazırlar, görüşmeyi insan yapar. Beş dakika içinde dönülür.",
      "Your name, phone and business name are enough. The robots above prepare the diagnosis; a human runs the call. You are called back within five minutes.") + " " + k("qfuuvKcC", "UXM1QkBn") + "</p></section>")
@@ -864,12 +864,12 @@ def jsonld():
     # D6: hizmeti PCS Yazılım verir (provider), Recla markasıyla (brand, kurum düğümünün içindeki #marka). serviceType
     # görünür metne dayanır: "Pazarlama teşhisi" sitenin görünür metninde yok; "müşteri kaçağı teşhisi" / ve /randevu'da var.
     hizmet = {"@context": "https://schema.org", "@type": "Service",
-              "name": "On beş dakikalık alıcı kaçağı teşhisi",
+              "name": "Alıcı kaçağı teşhisi",
               "serviceType": "Alıcı kaçağı teşhisi", "provider": {"@id": "https://recla.app/#kurum"},
               "brand": {"@id": "https://recla.app/#marka"},
               "areaServed": "TR", "url": "https://recla.app/#teshis-formu",
               # Kullanıcı 29 Eyl 19:1x "ucretsiz yok artik" (hafıza ucretsiz-ilk-is-yok; #120 ile aynı dil): fiyat/ücretsiz iddiası yok.
-              "offers": {"@type": "Offer", "description": "On beş dakika, tek görüşme; kurulum ayrı fiyatlanır."}}
+              "offers": {"@type": "Offer", "description": "15 saniye, tek görüşme; kurulum ayrı fiyatlanır."}}
     return "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + "</script>\n"
                    for x in (org, sayfa, sss, hizmet))
 

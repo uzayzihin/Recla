@@ -39,7 +39,7 @@ def oturum_oneksiz(metin):
     return OTURUM_BASLIGI.sub(lambda m: OTURUM_ONEK[m.group(1)], metin).strip()
 
 
-LOGO_ALT = "satış robotu"   # kur_ortak.LOGO_ALT ile aynı (sina denetler)
+LOGO_ALT = "satış probotu"   # kur_ortak.LOGO_ALT ile aynı (sina denetler)
 ESKI_ALT = "Strategic Marketing · The First Systemized"
 
 # cevap-ek/108 "Recla ne demek?" (K59c): önceki ve yeni cevap. Yeni metin kaynaktaki JSON'dan okunur (tek kaynak).
@@ -112,8 +112,8 @@ def sina():
     bekle("hukuk üst satırı kampüs adı sayılır", say('<small>Strategic Marketing · Recla</small>') == 1)
     bekle("ders/kampüs adı metinde serbest", say('<p>Strategic Marketing kampüsünün dersi</p>') == 0)
     bekle("vaka/recla-geo cümlesi", say(donustur("assigned by the conductor Recla, the lead robot that hands out the work.")) == 0)
-    bekle("logo altyazısı", donustur('<div class="alt">%s</div>' % ESKI_ALT) == '<div class="alt">satış robotu</div>')
-    bekle("landing altyazısı", donustur('<div class="alt">The First Systemized</div>') == '<div class="alt">satış robotu</div>')
+    bekle("logo altyazısı", donustur('<div class="alt">%s</div>' % ESKI_ALT) == '<div class="alt">satış probotu</div>')
+    bekle("landing altyazısı", donustur('<div class="alt">The First Systemized</div>') == '<div class="alt">satış probotu</div>')
     tr, en = _sss_yeni()
     bekle("SSS TR (düz)", donustur(_SSS_ESKI_TR) == tr and say(tr) == 0)
     bekle("SSS TR (JSON kaçışlı)", donustur(json.dumps(_SSS_ESKI_TR, ensure_ascii=False)) == json.dumps(tr, ensure_ascii=False))

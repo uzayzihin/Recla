@@ -26,7 +26,7 @@ const alindi = s(b.alindi, 40) || new Date().toISOString();
 const raw = { kaynak: 'teshis_formu', form: { ad, telefon: tel, isletme, eposta: eposta || null, iys_eposta, dil,
   ulke: s(b.ulke, 8) || null, kaynak_url: s(b.kaynak, 300) || null, alindi } };
 // Anında e-posta metni (KARAR §b4 kalıbı, birebir). Alt bilgi (m.8/2 + ret) mail-outbound ekler; burada yazılmaz.
-const konu = dil === 'en' ? isletme + ': your diagnosis call' : isletme + ' için teşhis saatin';
+const konu = dil === 'en' ? isletme + ': your diagnosis' : isletme + ' için teşhis saatin';
 const govde = dil === 'en'
   ? [ad + ', your diagnosis request has been received.',
      'You will get a call at ' + telGoster + ' within five minutes. ' + (TAKVIM ? 'Not a good time? Pick your own slot: ' + TAKVIM : 'Not a good time? Say so on the call; we will pick a time together.'),
