@@ -176,6 +176,10 @@ echo "▸ PCS MONEY IN sınaması (0101: abonelik · ödeme ayrı tablo; patron 
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/pcs_abonelik_odeme_sinama.py" "$DB" | tail -70
 ab_kod=${PIPESTATUS[0]}
 
+echo "▸ ek motor ödeme tekrarı sınaması (0119: A→B→A «zaten» · kapalı motor eski bildirimle açılmaz · atama sonrası «zaten» · bir ödeme iki işletme açmaz · defter ekle-yalnız · eşzamanlı aynı bildirim; yalıtılmış DB + ROLLBACK)"
+PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/motor_odeme_tekrar_sinama.py" "$DB" | tail -40
+mo_kod=${PIPESTATUS[0]}
+
 echo "▸ recla-geo köprü sınaması (0105: kiracı yalnız kendi sitesi · onaysız 6/9 RET · koşucu RPC yalnız service_role · çift iş 0; yalıtılmış DB + ROLLBACK)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/geo_kopru_sinama.py" "$DB" | tail -45
 gk_kod=${PIPESTATUS[0]}
@@ -201,11 +205,11 @@ $PSQL -d "$DB" -tAc "
   union all select '  fonksiyon: '||count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public';"
 
 echo
-if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$wk_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$po_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "$tk_kod" -eq 0 ] && [ "$ab_kod" -eq 0 ] && [ "$gk_kod" -eq 0 ] && [ "$gg_kod" -eq 0 ] && [ "$ge_kod" -eq 0 ] && [ "$ai_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
+if [ "$hata_sayisi" -eq 0 ] && [ "$n8n_kod" -eq 0 ] && [ "$tb_kod" -eq 0 ] && [ "$el_kod" -eq 0 ] && [ "$wk_kod" -eq 0 ] && [ "$rh_kod" -eq 0 ] && [ "$oy_kod" -eq 0 ] && [ "$po_kod" -eq 0 ] && [ "$uy_kod" -eq 0 ] && [ "$rz_kod" -eq 0 ] && [ "$tk_kod" -eq 0 ] && [ "$ab_kod" -eq 0 ] && [ "$mo_kod" -eq 0 ] && [ "$gk_kod" -eq 0 ] && [ "$gg_kod" -eq 0 ] && [ "$ge_kod" -eq 0 ] && [ "$ai_kod" -eq 0 ] && [ "${kirmizi:-99}" -eq 0 ] && [ "$motor_kod" -eq 0 ]; then
   echo "════ TÜM YIĞIN YEŞİL ════  (motor dahil: $MOTOR_SAY parça · $MOTOR_KAPI kapı)"
   exit 0
 else
-  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · teslim bekçisi: $tb_kod · enrich-lead: $el_kod · webhook kimlik: $wk_kod · robot hareketi: $rh_kod · onay sistemi: $oy_kod · parti onayı: $po_kod · işletme üyeliği: $uy_kod · kullanım rızası: $rz_kod · teşhis kill switch: $tk_kod · PCS MONEY IN: $ab_kod · ai harcama: $ai_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
+  echo "════ KIRIK ════  migration: $hata_sayisi · n8n: $n8n_kod · teslim bekçisi: $tb_kod · enrich-lead: $el_kod · webhook kimlik: $wk_kod · robot hareketi: $rh_kod · onay sistemi: $oy_kod · parti onayı: $po_kod · işletme üyeliği: $uy_kod · kullanım rızası: $rz_kod · teşhis kill switch: $tk_kod · PCS MONEY IN: $ab_kod · motor ödeme: $mo_kod · ai harcama: $ai_kod · kırmızı test: ${kirmizi:-?} · motor: $motor_kod"
   echo "log: $LOG"
   exit 1
 fi
