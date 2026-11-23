@@ -1,5 +1,5 @@
 /* /app kabuğu · kurulum listesi: eski kabuğun «Kurulum listesi» sayfası yeni kabukta Ayarlar › Kurulum listesi penceresinde.
-   Adımlar kayıttan hesaplanır, elle işaretlenmez (hepsi otomatik): işletme kaydı (ne · kime · nerede dolu) · mesaj gidecek ilk liste
+   Adımlar kayıttan hesaplanır, elle işaretlenmez (hepsi otomatik): işletme kaydı (web sitesi adresi kayıtlı ya da eski kayıtta ne · kime · nerede dolu) · mesaj gidecek ilk liste
    (en az bir müşteri) · ilk taslağı onayla (onaylanmış en az bir karar). İlk adımın altında üç satır:
    yol satırı (Kaynak İzi çipiyle) · nişan satırı · ipucu. Nişan satırı çipsizdir, çünkü işletmeye özel karardır; çıktı varsa hüküm kalıbının
    iki yuvası çıktıyla dolar, çıktı yokken yol satırı yönü zaten söylediği için çizilmez, yol satırı boşsa durum satırı çizilir.
@@ -25,7 +25,7 @@
   function liste(v) {
     var o = v && v.owner, gercek = !!o;
     return [
-      { id: 'u1', ad: 'İşletme kaydı', tamam: gercek && !!(o.ozet && o.tur && o.sehir), bilgi: YOL, nisan: nisanSatiri(v && v.nisan, YOL), ipucu: IPUCU },
+      { id: 'u1', ad: 'İşletme kaydı', tamam: gercek && !!(o.site || (o.ozet && o.tur && o.sehir)), bilgi: YOL, nisan: nisanSatiri(v && v.nisan, YOL), ipucu: IPUCU },
       { id: 'u2', ad: 'Mesaj gidecek ilk liste', tamam: gercek && (v.musteri || []).length > 0 },
       { id: 'u5', ad: 'İlk taslağı onayla', tamam: gercek && (v.ciktilar || []).some(function (c) { return c[2] === 'tik'; }) }
     ];

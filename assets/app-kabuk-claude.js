@@ -99,7 +99,7 @@
     if (ornek) a = A.ornekAyar('Örnek İşletme'); if (!a) return;
     var sec = { ornek: ornek, giris: O.girisAc, K: K, sonra: function (y) { if (v) { v.ayar = y; ayarCiz(v); } } };
     var ik = d.querySelector('[data-ayar-isletme]'); if (ik) A.Isletme(ik, a, sec);
-    var i = a.isletme || {}, eksik = d.querySelector('[data-isletme-eksik]'); if (eksik) eksik.hidden = !ornek && !!(i.ad && i.icp && i.sehir);
+    var i = a.isletme || {}, eksik = d.querySelector('[data-isletme-eksik]'); if (eksik) eksik.hidden = !ornek && !!(i.site || (i.ad && i.icp && i.sehir));
     var he = d.querySelector('[data-hesap-eposta]'), ho = d.querySelector('[data-hesap-ornek]');
     if (ho) ho.hidden = !ornek; if (he && !ornek && v.oturum && v.oturum.eposta) he.textContent = v.oturum.eposta;
     if (ornek) return;

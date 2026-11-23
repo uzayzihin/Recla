@@ -129,7 +129,7 @@
   var SISTEM = null;
   function isletmeAyikla(o) {
     var m = o.meta || {};
-    return { ad: o.business_name || '', icp: o.icp || '', sehir: o.city || '', wa: o.whatsapp_phone || o.wa_phone || '', plan: o.plan || '', mailKanal: m.mail_channel || '' };
+    return { ad: o.business_name || '', icp: o.icp || '', sehir: o.city || '', wa: o.whatsapp_phone || o.wa_phone || '', plan: o.plan || '', mailKanal: m.mail_channel || '', site: m.website || '' };
   }
   function ayarOku(sahip) {
     return Promise.all([
