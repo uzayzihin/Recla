@@ -257,6 +257,10 @@
     {
       "imza": "www.googleapis.com",
       "neden": "yalnız n8n-workflows/s-speed-monitor.json (A294, PASİF): PageSpeed Insights API'ye yalnız iş ortağının kimlik kartındaki herkese açık sayfa adresleri gider (sorgu dizesi ve google.* süzülür, en çok 5); kişisel veri gitmez · akış aktif değil (kullanıcı 'evet'i) · AÇIK · bu satır KVKK kaydıdır (işleyen değil beyanı), ağ izni DEĞİL: izin Robotlar/motor/dis_istek_izinli.json hatlar.S (KİKS §DR)"
+    },
+    {
+      "imza": "www.instagram.com",
+      "neden": "yalnız /api/tani (recla-bilinc#552): ziyaretçinin yazdığı @kullanıcı adını hesap adresine çeviren metin; platforma istek gönderilmez (robotla girilmez, #351 madde 6), kişisel veri gitmez"
     }
   ]
 }

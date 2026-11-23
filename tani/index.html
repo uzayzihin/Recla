@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#04060c">
+<title>İşletmeni tanıyalım · Recla</title>
+<meta name="description" content="Web siteni yaz: Recla siteni okur, sosyal hesaplarını bulur, sana teyit ettirir, kaynaklı strateji ve video önerileri çıkarır.">
+<link rel="canonical" href="https://recla.app/tani">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--zemin:#04060c;--kart:#0b0f1a;--kart2:#0e1220;--yazi:#f2f4f8;--soluk:rgba(226,232,244,.66);--cok-soluk:rgba(226,232,244,.42);--cizgi:rgba(150,170,210,.18);--yesil:#30d158;--altin:#ffc53d;--kirmizi:#ff6b5e;--mavi:#5c9eff;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--yazi);font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.kap{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 64px)}
+.ust{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.ust a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--soluk);font-size:14px}
+.etiket{margin:28px 0 6px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soluk)}
+h1{margin:0;font-size:clamp(34px,8vw,56px);line-height:1.04;letter-spacing:-.02em;font-weight:700}
+.alt{margin:10px 0 0;font-size:16px;line-height:1.45;color:var(--soluk);max-width:560px}
+form.giris{display:flex;gap:8px;margin:22px 0 0;flex-wrap:wrap}
+.alan{flex:1 1 260px;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font:16px var(--font);outline:none}
+.alan:focus{border-color:var(--mavi)}
+.dugme{min-height:52px;padding:0 20px;border-radius:14px;border:1px solid var(--yazi);background:var(--yazi);color:var(--zemin);font:600 16px var(--font);cursor:pointer}
+.dugme.ikincil{background:transparent;color:var(--yazi);border-color:var(--cizgi)}
+.dugme.kucuk{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px}
+.dugme:disabled{opacity:.5;cursor:default}
+.dugme:focus-visible,.alan:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
+@supports (corner-shape:squircle){.dugme,.alan{border-radius:22px;corner-shape:squircle}}
+.not{margin:10px 0 0;font-size:13px;color:var(--cok-soluk);line-height:1.45}
+section.bolum{margin:28px 0 0;padding:18px;border:1px solid var(--cizgi);border-radius:18px;background:var(--kart)}
+section.bolum[hidden]{display:none}
+.bolum h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.bolum .aciklama{margin:0 0 14px;color:var(--soluk);font-size:14px;line-height:1.45}
+.gunluk{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.45}
+.gunluk li{display:grid;grid-template-columns:14px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--cizgi);animation:gir .25s ease both}
+.gunluk li:first-child{border-top:0}
+.gunluk .n{width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--cok-soluk)}
+.gunluk .tamam .n{background:var(--yesil)} .gunluk .uyari .n{background:var(--altin)} .gunluk .hata .n{background:var(--kirmizi)} .gunluk .calisiyor .n{background:var(--mavi);animation:nabiz 1s infinite}
+.gunluk small{display:block;color:var(--cok-soluk);font-family:var(--mono);font-size:11px}
+@keyframes gir{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes nabiz{50%{opacity:.3}}
+.hesap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--cizgi);flex-wrap:wrap}
+.hesap:first-of-type{border-top:0}
+.hesap b{display:block;font-size:15px}
+.hesap span{font-size:13px;color:var(--soluk);word-break:break-all}
+.secim{display:flex;gap:6px}
+.secim button[aria-pressed="true"]{background:var(--yazi);color:var(--zemin);border-color:var(--yazi)}
+textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-family:var(--font)}
+.nedenler{margin:0 0 12px;padding-left:18px;color:var(--soluk);font-size:14px;line-height:1.5}
+.tablo{width:100%;border-collapse:collapse;font-size:14px}
+.tablo td{padding:9px 0;border-top:1px solid var(--cizgi);vertical-align:top}
+.tablo td:first-child{padding-right:12px;width:46%}
+.durum-b{color:var(--altin)} .durum-a{color:var(--yesil)} .durum-o{color:var(--cok-soluk)}
+.adim{padding:12px 0;border-top:1px solid var(--cizgi)} .adim:first-of-type{border-top:0}
+.adim h3{margin:0 0 4px;font-size:16px} .adim p{margin:0;color:var(--soluk);font-size:14px;line-height:1.5}
+.kaynaklar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kaynak{font:12px var(--mono);padding:3px 8px;border-radius:8px;border:1px solid var(--cizgi);background:transparent;color:var(--soluk);cursor:pointer}
+.kaynak[aria-expanded="true"]{color:var(--yazi);border-color:var(--mavi)}
+.kaynak-acik{margin-top:8px;padding:10px 12px;border-left:2px solid var(--mavi);background:var(--kart2);font-size:13px;line-height:1.5;color:var(--soluk)}
+.kaynak-acik q{color:var(--yazi);font-style:italic}
+.kaynak-acik code{font-family:var(--mono);font-size:11px;word-break:break-all}
+.izgara{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.kutu{padding:14px;border:1px solid var(--cizgi);border-radius:14px;background:var(--kart2)}
+.kutu h3{margin:0 0 6px;font-size:15px} .kutu p{margin:0 0 6px;font-size:13px;color:var(--soluk);line-height:1.45}
+.kutu ol{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--soluk);line-height:1.5}
+.cip{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--cizgi);color:var(--soluk);margin:0 4px 4px 0}
+.zincir{font-size:12px;color:var(--cok-soluk);line-height:1.6;margin:10px 0 0}
+.teklif{padding:14px 0;border-top:1px solid var(--cizgi)} .teklif:first-of-type{border-top:0}
+.teklif.ana{padding:16px;border:1px solid var(--yazi);border-radius:16px;margin-bottom:8px}
+.teklif h3{margin:0 0 4px;font-size:16px} .teklif p{margin:0 0 10px;color:var(--soluk);font-size:14px;line-height:1.5}
+.teklif ol{margin:0 0 12px;padding-left:18px;color:var(--soluk);font-size:13px;line-height:1.6}
+.oran{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--cizgi);font-size:13px}
+.oran:first-of-type{border-top:0}
+.cubuk{grid-column:1/-1;height:6px;border-radius:3px;background:var(--cizgi);position:relative;overflow:hidden}
+.cubuk i{position:absolute;top:0;bottom:0;background:var(--mavi);opacity:.35}
+.cubuk b{position:absolute;top:0;bottom:0;width:2px;background:var(--yazi)}
+.sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px}
+.sayilar div{padding:12px;border:1px solid var(--cizgi);border-radius:12px}
+.sayilar b{display:block;font-size:24px} .sayilar span{font-size:12px;color:var(--soluk)}
+.geri{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tesekkur{color:var(--yesil);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="kap">
+  <div class="ust"><a href="/" aria-label="Recla ana sayfa"><img src="/icon.svg" alt="" width="28" height="28">Recla</a></div>
+
+  <p class="etiket">İşletmeni tanıyalım</p>
+  <h1>Web siteni yaz.<br>Gerisini Recla bulur.</h1>
+  <p class="alt">Siteni okuruz, sosyal hesaplarını buluruz, sana «bu mu?» diye sorarız. Sonra kaynaklı strateji, video önerileri ve pazarlama yolları çıkarırız.</p>
+  <form class="giris" id="giris" novalidate>
+    <label for="site" class="etiket" style="position:absolute;left:-9999px">Web siten</label>
+    <input class="alan" id="site" name="site" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="ornek.com" required>
+    <button class="dugme" type="submit" id="basla">Tanı</button>
+  </form>
+  <p class="not">Sitende yalnız herkese açık sayfaları okuruz; robots.txt'e uyarız. Sosyal platformlara otomatik araçla girmeyiz. Sitesi olmayan işletme Instagram adresini yazabilir.</p>
+
+  <section class="bolum" id="b-gunluk" hidden aria-live="polite">
+    <h2>Çalışıyor</h2>
+    <p class="aciklama">Motor adım adım ilerliyor; her satır yaptığı işi ve bulduğunu söylüyor.</p>
+    <ol class="gunluk" id="gunluk"></ol>
+  </section>
+
+  <section class="bolum" id="b-teyit" hidden>
+    <h2>Bu hesaplar senin mi?</h2>
+    <p class="aciklama">Sitende bulduklarımız. Yanlış olanı «Hayır» ile çıkar.</p>
+    <div id="hesaplar"></div>
+    <div class="geri" style="margin-top:14px"><button class="dugme" type="button" id="teyit-tamam">Devam et</button><button class="dugme ikincil" type="button" id="teyit-eksik">Eksik hesabım var</button></div>
+  </section>
+
+  <section class="bolum" id="b-link" hidden>
+    <h2 id="link-baslik">Hesaplarını bulamadık</h2>
+    <p class="aciklama" id="link-aciklama">Neden bulamadığımızı ölçtük. Hesaplarının adresini yazarsan bağlarız ve sitende neyin eksik olduğunu gösteririz.</p>
+    <ul class="nedenler" id="nedenler"></ul>
+    <label class="etiket" for="linkler" style="display:block;margin:0 0 12px">Hesap adreslerin (her satıra bir tane)</label>
+    <textarea class="alan" id="linkler" placeholder="instagram.com/isletmen&#10;@isletmen&#10;youtube.com/@isletmen" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="geri" style="margin-top:10px"><button class="dugme" type="button" id="link-gonder">Hesapları ekle</button><button class="dugme ikincil" type="button" id="link-gec">Hesabım yok, devam et</button></div>
+    <div id="link-sonuc"></div>
+  </section>
+
+  <section class="bolum" id="b-teshis" hidden>
+    <h2>Yedi soru</h2>
+    <p class="aciklama">Kaynak kuralı: yedi soruyu sor, her boşluğu işaretle, en değerli sızıntıyı bul. Siteden okunmayan yerler «ölçülemedi» diye yazılır, tahmin edilmez.</p>
+    <table class="tablo" id="yedi"></table>
+  </section>
+
+  <section class="bolum" id="b-strateji" hidden>
+    <h2>Strateji</h2>
+    <p class="aciklama">Sırayla. Her adımın dayandığı kaynak kuralını görmek için kimliğine dokun.</p>
+    <div id="strateji"></div>
+  </section>
+
+  <section class="bolum" id="b-video" hidden>
+    <h2>Video önerileri</h2>
+    <p class="aciklama">Recla'nın Viral Video Makinesi bu videoları senin hesabın için üretebilir.</p>
+    <div class="izgara" id="videolar"></div>
+    <p class="zincir" id="zincir"></p>
+  </section>
+
+  <section class="bolum" id="b-bagla" hidden>
+    <h2>Sosyal içeriklerini bağla</h2>
+    <p class="aciklama">Hesabını resmî yolla bağladığında Recla gönderilerini okur, videoları takvime koyar ve sonuçları ölçer. Şifren bize gelmez.</p>
+    <div id="bagla"></div>
+  </section>
+
+  <section class="bolum" id="b-pazar" hidden>
+    <h2>Pazarlama yolları</h2>
+    <p class="aciklama">Bilgi sistemindeki kaynak kurallarından seçildi. Fiyat ve kapsam görüşmede yazılır.</p>
+    <div id="teklifler"></div>
+  </section>
+
+  <section class="bolum" id="b-geri" hidden>
+    <h2>Uyguladın mı?</h2>
+    <p class="aciklama">Motor her denemeden öğrenir: hangi önerinin uygulandığını ve işe yarayıp yaramadığını sayar, iyi gidenleri daha sık önerir.</p>
+    <div id="geri"></div>
+  </section>
+
+</div>
+
+<script src="/assets/app-oturum.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (ad, ozellik, cocuklar) {
+    var e = document.createElement(ad);
+    if (ozellik) Object.keys(ozellik).forEach(function (k) { if (k === 'text') e.textContent = ozellik[k]; else if (k === 'class') e.className = ozellik[k]; else e.setAttribute(k, ozellik[k]); });
+    (cocuklar || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  };
+  var bekle = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var durum = { tarama: null, hesaplar: [], sonuc: null };
+  var KAYIT = 'recla-tani-son';
+  function sakla(v) { try { localStorage.setItem(KAYIT, JSON.stringify(v)); } catch (e) {} }
+  function oku() { try { return JSON.parse(localStorage.getItem(KAYIT) || 'null'); } catch (e) { return null; } }
+
+  function uye() { try { return window.RC_OTURUM && window.RC_OTURUM.oku(); } catch (e) { return null; } }
+  function motor(govde) {
+    var b = { 'content-type': 'application/json' };
+    var o = (govde.adim === 'strateji' || govde.adim === 'sonuc') && uye();
+    if (o && o.token) b.authorization = 'Bearer ' + o.token;
+    return fetch('/api/tani', { method: 'POST', headers: b, body: JSON.stringify(govde) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, reason: 'HTTP ' + r.status }; }); })
+      .catch(function () { return { ok: false, reason: 'ağ' }; });
+  }
+
+  var HATA = { adres_gecersiz: 'Bu bir web sitesi adresine benzemiyor. Örnek: ornek.com', rate: 'Çok sık denendi. Birkaç dakika sonra yeniden dene.', rate_ip: 'Bugünkü deneme hakkın doldu. Yarın yeniden dene.', rate_alan: 'Bu site bugün birkaç kez okundu. Yarın yeniden dene.', rate_toplam: 'Motor bugünkü okuma sınırına ulaştı. Yarın yeniden dene.', kapali: 'Motor şu an kapalı. Biraz sonra yeniden dene.', rate_uye: 'Bugünkü strateji hakkın doldu. Yarın yeniden dene.', uye: 'Strateji, video ve pazarlama önerileri Recla üyeliğiyle açılır.', motor: 'Motor bu adımda takıldı. Yeniden dene.', 'ağ': 'Bağlantı kurulamadı.' };
+
+  function satir(adim, durumAd, metin) {
+    var li = el('li', { class: durumAd }, [el('i', { class: 'n', 'aria-hidden': 'true' }), el('div', null, [metin, el('small', { text: adim })])]);
+    $('gunluk').appendChild(li);
+    return li;
+  }
+  function calisiyor(metin) { return satir('motor', 'calisiyor', metin); }
+  function gunlukYaz(liste) {
+    var p = Promise.resolve();
+    (liste || []).forEach(function (g) { p = p.then(function () { satir(g.adim, g.durum, g.metin); return bekle(140); }); });
+    return p;
+  }
+
+  function kaynakCipleri(kaynaklar) {
+    var kap = el('div', { class: 'kaynaklar' });
+    var acik = el('div');
+    (kaynaklar || []).filter(Boolean).forEach(function (k) {
+      var b = el('button', { type: 'button', class: 'kaynak', 'aria-expanded': 'false', text: k.id });
+      b.addEventListener('click', function () {
+        var ac = b.getAttribute('aria-expanded') !== 'true';
+        Array.prototype.forEach.call(kap.querySelectorAll('.kaynak'), function (x) { x.setAttribute('aria-expanded', 'false'); });
+        acik.textContent = '';
+        if (!ac) return;
+        b.setAttribute('aria-expanded', 'true');
+        acik.appendChild(el('div', { class: 'kaynak-acik' }, [
+          el('div', { text: k.soru }), el('div', { text: 'Kural: ' + k.kural }),
+          el('div', null, ['Kaynak sözü: ', el('q', { text: k.alinti })]),
+          el('code', { text: 'kaynak ' + k.ders + ' · satır ' + k.satir })
+        ]));
+      });
+      kap.appendChild(b);
+    });
+    var sar = el('div'); sar.appendChild(kap); sar.appendChild(acik);
+    return sar;
+  }
+
+  // ------------------------------------------------ 1. oku
+  $('giris').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var site = $('site').value.trim();
+    if (!site) { $('site').focus(); return; }
+    basla(site);
+  });
+
+  function sifirla() {
+    ['b-teyit', 'b-link', 'b-teshis', 'b-strateji', 'b-video', 'b-bagla', 'b-pazar', 'b-geri'].forEach(function (id) { $(id).hidden = true; });
+    $('gunluk').textContent = ''; $('hesaplar').textContent = ''; $('link-sonuc').textContent = ''; $('nedenler').textContent = '';
+    durum = { tarama: null, hesaplar: [], sonuc: null };
+  }
+
+  function basla(site) {
+    sifirla();
+    $('basla').disabled = true;
+    $('b-gunluk').hidden = false;
+    try { history.replaceState(null, '', '/tani?site=' + encodeURIComponent(site)); } catch (e) {}
+    var c = calisiyor('Siten okunuyor: ana sayfa, robots.txt, iletişim ve hakkımızda sayfaları…');
+    motor({ adim: 'oku', site: site }).then(function (v) {
+      c.remove();
+      $('basla').disabled = false;
+      if (!v.ok) { satir('oku', 'hata', HATA[v.reason] || ('Okunamadı (' + v.reason + ')')); return; }
+      durum.tarama = v.tarama;
+      return gunlukYaz(v.gunluk).then(teyitGoster);
+    });
+  }
+
+  // ------------------------------------------------ 2. teyit
+  function teyitGoster() {
+    var t = durum.tarama;
+    var sosyal = (t.adaylar || []).filter(function (a) { return a.sosyal; });
+    if (!sosyal.length) { linkIste(t.nedenler || []); return; }
+    $('b-teyit').hidden = false;
+    sosyal.forEach(function (a) {
+      a.teyit = true;
+      var evet = el('button', { type: 'button', class: 'dugme kucuk ikincil', 'aria-pressed': 'true', text: 'Evet' });
+      var hayir = el('button', { type: 'button', class: 'dugme kucuk ikincil', 'aria-pressed': 'false', text: 'Hayır' });
+      evet.addEventListener('click', function () { a.teyit = true; evet.setAttribute('aria-pressed', 'true'); hayir.setAttribute('aria-pressed', 'false'); });
+      hayir.addEventListener('click', function () { a.teyit = false; evet.setAttribute('aria-pressed', 'false'); hayir.setAttribute('aria-pressed', 'true'); });
+      $('hesaplar').appendChild(el('div', { class: 'hesap' }, [
+        el('div', null, [el('b', { text: a.ad + ' · ' + a.tutamac }), el('span', { text: a.adres + ' · ' + a.kaynak + ', ' + a.sayfa })]),
+        el('div', { class: 'secim', role: 'group', 'aria-label': a.ad + ' hesabı senin mi?' }, [evet, hayir])
+      ]));
+    });
+    $('b-teyit').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('teyit-tamam').addEventListener('click', function () {
+    durum.hesaplar = (durum.tarama.adaylar || []).filter(function (a) { return a.sosyal && a.teyit; });
+    satir('teyit', 'tamam', durum.hesaplar.length + ' hesap teyit edildi.');
+    $('b-teyit').hidden = true;
+    if (!durum.hesaplar.length) { linkIste(['bulduğumuz hesapların hiçbiri senin değilmiş']); return; }
+    strateji();
+  });
+  $('teyit-eksik').addEventListener('click', function () {
+    durum.hesaplar = (durum.tarama.adaylar || []).filter(function (a) { return a.sosyal && a.teyit; });
+    $('b-teyit').hidden = true;
+    linkIste([], true);
+  });
+
+  // ------------------------------------------------ 3. link iste
+  function linkIste(nedenler, eksik) {
+    $('b-link').hidden = false;
+    $('link-baslik').textContent = eksik ? 'Eksik hesaplarını ekle' : 'Hesaplarını bulamadık';
+    $('nedenler').textContent = '';
+    (nedenler || []).forEach(function (n) { $('nedenler').appendChild(el('li', { text: n })); });
+    satir('link', 'uyari', eksik ? 'Eksik hesap adresleri isteniyor.' : 'Sosyal hesap bulunamadı; adresleri isteniyor. Neden: ' + ((nedenler || [])[0] || 'ölçülemedi'));
+    $('b-link').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('linkler').focus();
+  }
+  $('link-gonder').addEventListener('click', function () {
+    var liste = $('linkler').value.split(/[\n,]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!liste.length) { $('linkler').focus(); return; }
+    var b = $('link-gonder'); b.disabled = true;
+    var c = calisiyor('Verdiğin adresler sitenle karşılaştırılıyor…');
+    motor({ adim: 'linkler', linkler: liste, tarama: durum.tarama }).then(function (v) {
+      c.remove(); b.disabled = false;
+      if (!v.ok) { satir('link', 'hata', HATA[v.reason] || v.reason); return; }
+      return gunlukYaz(v.gunluk).then(function () {
+        $('link-sonuc').textContent = '';
+        v.hesaplar.forEach(function (h) {
+          if (!h.gecerli) { $('link-sonuc').appendChild(el('div', { class: 'adim' }, [el('h3', { text: h.girdi }), el('p', { text: h.neden })])); return; }
+          if (!durum.hesaplar.some(function (x) { return x.adres === h.adres; })) durum.hesaplar.push(h);
+          var kutu = el('div', { class: 'adim' }, [
+            el('h3', { text: h.ad + ' · ' + h.tutamac + (h.sitede ? ' · sitende bağlantısı var' : ' · sitende bağlantısı yok') }),
+            el('p', { text: h.nedenler.length ? 'Neden bulamadık: ' + h.nedenler.join('; ') + '.' : 'Bu hesabı sitende de bulduk.' })
+          ]);
+          if (!h.sitede) {
+            var ol = el('ol', { class: 'nedenler', style: 'margin-top:8px' });
+            h.bulunmaliydi.forEach(function (x) { ol.appendChild(el('li', { text: x })); });
+            kutu.appendChild(el('p', { text: 'Neden bulmamız gerekirdi ve ne yapmalı:', style: 'margin-top:8px;color:var(--yazi)' }));
+            kutu.appendChild(ol);
+          }
+          kutu.appendChild(kaynakCipleri(h.kaynak));
+          $('link-sonuc').appendChild(kutu);
+        });
+        var devam = el('button', { type: 'button', class: 'dugme', style: 'margin-top:12px', text: 'Stratejiyi çıkar' });
+        devam.addEventListener('click', function () { devam.remove(); strateji(); });
+        $('link-sonuc').appendChild(devam);
+      });
+    });
+  });
+  $('link-gec').addEventListener('click', function () { satir('link', 'bilgi', 'Hesap verilmedi; strateji hesapsız çıkarılıyor.'); strateji(); });
+
+  // ------------------------------------------------ 4. strateji (yalnız üye)
+  function uyeKapisi() {
+    satir('strateji', 'bilgi', HATA.uye);
+    var giris = (window.RC_OTURUM && window.RC_OTURUM.GIRIS) || '/app#giris';
+    var a = el('a', { class: 'dugme', href: giris, text: 'Giriş yap ya da üye ol' });
+    a.style.display = 'inline-flex'; a.style.alignItems = 'center'; a.style.textDecoration = 'none'; a.style.marginTop = '10px';
+    $('gunluk').appendChild(el('li', { class: 'bilgi' }, [el('i', { class: 'n', 'aria-hidden': 'true' }), el('div', null, [a])]));
+  }
+  function strateji() {
+    if (!uye()) { uyeKapisi(); return; }
+    var c = calisiyor('Bulgular kaynak kurallarıyla birleştiriliyor: yedi soru, darboğaz, strateji, video, pazarlama…');
+    motor({ adim: 'strateji', tarama: durum.tarama, hesaplar: durum.hesaplar }).then(function (v) {
+      c.remove();
+      if (!v.ok && v.reason === 'uye') { uyeKapisi(); return; }
+      if (!v.ok) { satir('strateji', 'hata', HATA[v.reason] || v.reason); return; }
+      durum.sonuc = v;
+      return gunlukYaz(v.gunluk).then(function () { ciz(v); });
+    });
+  }
+
+  function ciz(v) {
+    var yedi = $('yedi'); yedi.textContent = '';
+    v.yedi.forEach(function (y) {
+      var sinif = y.bosluk === true ? 'durum-b' : y.bosluk === false ? 'durum-a' : 'durum-o';
+      var td2 = el('td', null, [el('span', { class: sinif, text: (y.bosluk === true ? 'Boşluk · ' : y.bosluk === false ? 'Açık · ' : '') + y.durum })]);
+      if (y.kaynak && y.kaynak.length) td2.appendChild(kaynakCipleri(y.kaynak));
+      yedi.appendChild(el('tr', null, [el('td', { text: y.soru }), td2]));
+    });
+    $('b-teshis').hidden = false;
+
+    var st = $('strateji'); st.textContent = '';
+    v.strateji.forEach(function (s) { st.appendChild(el('div', { class: 'adim' }, [el('h3', { text: s.adim + '. ' + s.baslik }), el('p', { text: s.metin }), kaynakCipleri(s.kaynak)])); });
+    $('b-strateji').hidden = false;
+
+    var vd = $('videolar'); vd.textContent = '';
+    v.videolar.forEach(function (x, i) {
+      var ol = el('ol'); x.akis.forEach(function (a) { ol.appendChild(el('li', { text: a })); });
+      vd.appendChild(el('div', { class: 'kutu' }, [
+        el('h3', { text: (i === 0 ? '★ ' : '') + x.ad }),
+        el('div', null, [el('span', { class: 'cip', text: x.platform }), el('span', { class: 'cip', text: x.sure }), el('span', { class: 'cip', text: x.oran })]),
+        el('p', { text: 'Açılış: ' + x.hook }), ol, kaynakCipleri(x.kaynak)
+      ]));
+    });
+    $('zincir').textContent = 'Üretim sırası: ' + v.motorlar.join(' → ') + '. Yayından önce son onay sende. Kaynak: ' + v.motorlarKaynak + '.';
+    $('b-video').hidden = false;
+
+    var bg = $('bagla'); bg.textContent = '';
+    if (!durum.hesaplar.length) bg.appendChild(el('p', { class: 'aciklama', text: 'Teyitli hesap yok. Hesap açtığında ya da eklediğinde buradan bağlanır.' }));
+    durum.hesaplar.forEach(function (h) {
+      bg.appendChild(el('div', { class: 'hesap' }, [
+        el('div', null, [el('b', { text: h.ad + ' · ' + h.tutamac }), el('span', { text: h.adres })]),
+        el('a', { class: 'dugme kucuk ikincil', style: 'display:inline-flex;align-items:center;text-decoration:none', href: '/app?bagla=' + encodeURIComponent(h.platform) + '&site=' + encodeURIComponent(durum.tarama.kimlik ? durum.tarama.kimlik.alan : ''), text: 'Bağla' })
+      ]));
+    });
+    $('b-bagla').hidden = false;
+
+    var tk = $('teklifler'); tk.textContent = '';
+    var siteAl = durum.tarama.kimlik ? durum.tarama.kimlik.alan : '';
+    v.secenekler.forEach(function (s) {
+      var kutu = el('div', { class: 'teklif' + (s.ana ? ' ana' : '') }, [el('h3', { text: s.baslik }), el('p', { text: s.metin })]);
+      if (s.adimlar) { var ol = el('ol'); s.adimlar.forEach(function (a) { ol.appendChild(el('li', { text: a })); }); kutu.appendChild(ol); }
+      kutu.appendChild(el('a', { class: 'dugme' + (s.ana ? '' : ' ikincil kucuk'), style: 'display:inline-flex;align-items:center;text-decoration:none', href: s.ana ? '/app?baslat=otomatik-pazarlama&site=' + encodeURIComponent(siteAl) : '/teshis?yol=' + encodeURIComponent(s.k) + '&site=' + encodeURIComponent(siteAl), 'data-teklif': s.k, text: s.ana ? 'Recla ile otomatik pazarla' : 'Bu yolu konuşalım' }));
+      kutu.appendChild(kaynakCipleri(s.kaynak));
+      tk.appendChild(kutu);
+    });
+    $('b-pazar').hidden = false;
+
+    geriBildirim(v.ogrenme);
+    sakla({ zaman: Date.now(), site: siteAl, ogrenme: v.ogrenme && { kosu_id: v.ogrenme.kosu_id, kollar: v.ogrenme.kollar } });
+    $('b-teshis').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ------------------------------------------------ 5. öğrenme: geri bildirim (toplu oranlar yalnız yöneticide)
+  var KOL_AD = { soru_cevap: 'Soru → cevap videosu', once_sonra: 'Önce / sonra videosu', sahip_konusur: 'Kameraya konuşan sahip', 'recla-otomatik': 'Recla ile otomatik pazarlama', meta: 'Meta reklamı', harita: 'Google Haritalar', google: 'Google arama reklamı', karsilama: 'Karşılama sayfası', soru: 'Soru ile açılış', sayi: 'Sayı ile açılış', kalip_kirici: 'Kalıp kıran açılış' };
+  function geriBildirim(o) {
+    var kap = $('geri'); kap.textContent = '';
+    if (!o || !o.kosu_id) { kap.appendChild(el('p', { class: 'aciklama', text: 'Öğrenme kaydı şu an kapalı (' + ((o && o.neden) || 'bilinmiyor') + '). Öneriler yine kurallarla verildi; sayı uydurulmadı.' })); $('b-geri').hidden = false; return; }
+    ['video_kalibi', 'ilk_teklif'].forEach(function (karar) {
+      var kol = o.kollar[karar];
+      var satirE = el('div', { class: 'hesap' }, [el('div', null, [el('b', { text: KOL_AD[kol] || kol }), el('span', { text: karar === 'video_kalibi' ? 'Önerilen ilk video' : 'İlk sıradaki pazarlama yolu' })])]);
+      var gr = el('div', { class: 'secim' });
+      [['Uyguladım, işe yaradı', true, true], ['Uyguladım, yaramadı', true, false], ['Uygulamadım', false, null]].forEach(function (s) {
+        var b = el('button', { type: 'button', class: 'dugme kucuk ikincil', text: s[0] });
+        b.addEventListener('click', function () {
+          Array.prototype.forEach.call(gr.querySelectorAll('button'), function (x) { x.disabled = true; });
+          motor({ adim: 'sonuc', kosu_id: o.kosu_id, karar: karar, uygulandi: s[1], basari: s[2] }).then(function (v) {
+            gr.textContent = '';
+            gr.appendChild(el('span', { class: 'tesekkur', text: v.ok ? 'Kaydedildi. Motor bunu sayıya kattı.' : 'Kaydedilemedi (' + (v.neden || v.reason) + ').' }));
+          });
+        });
+        gr.appendChild(b);
+      });
+      satirE.appendChild(gr);
+      kap.appendChild(satirE);
+    });
+    $('b-geri').hidden = false;
+  }
+
+
+  // ------------------------------------------------ açılış
+  var q = new URLSearchParams(location.search).get('site');
+  if (q) { $('site').value = q; basla(q); }
+  else { var son = oku(); if (son && son.site) $('site').placeholder = son.site; }
+})();
+</script>
+</body>
+</html>
