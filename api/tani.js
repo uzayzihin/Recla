@@ -365,7 +365,7 @@ async function adimOku(site, gunluk) {
   const u = gi.u;
   const sosyalGirdi = gi.sosyal;
   if (sosyalGirdi) {
-    gunluk('girdi', 'uyari', `Verilen adres bir web sitesi değil, ${sosyalGirdi.ad} hesabı. Platforma robotla girilmez; hesap teyit listesine alındı.`);
+    gunluk('girdi', 'uyari', `Verilen adres bir web sitesi değil, ${sosyalGirdi.ad} hesabı. Platforma otomatik araçla girilmez; hesap teyit listesine alındı.`);
     return { kok: null, girdiHesap: sosyalGirdi, sayfalar: [], adaylar: [Object.assign({ kaynak: 'girdi', sayfa: 'ziyaretçinin yazdığı adres' }, sosyalGirdi)], nedenler: ['web sitesi verilmedi'] };
   }
   const kok = u.origin;
@@ -435,7 +435,7 @@ async function adimOku(site, gunluk) {
     nedenler.push(`okunan ${sayfalar.length} sayfada ${disBag} dış bağlantı var, hiçbiri sosyal hesaba gitmiyor`);
     if (!sayfalar.some(s => s.jsonldSayisi)) nedenler.push('sayfada yapısal veri (JSON-LD) yok; işletmenin hesaplarını bildiren sameAs alanı da yok');
     else if (!sayfalar.some(s => s.sameAs.length)) nedenler.push('yapısal veri var ama sameAs alanı yok');
-    if (anaO.metinBoyu < 400 && anaO.betikSayisi > 5) nedenler.push(`ana sayfanın yazısı çok kısa (${anaO.metinBoyu} harf) ve ${anaO.betikSayisi} betik var: içerik tarayıcıda sonradan çiziliyor olabilir, arama motorları ve yapay zekâ robotları bağlantıları göremeyebilir`);
+    if (anaO.metinBoyu < 400 && anaO.betikSayisi > 5) nedenler.push(`ana sayfanın yazısı çok kısa (${anaO.metinBoyu} harf) ve ${anaO.betikSayisi} betik var: içerik tarayıcıda sonradan çiziliyor olabilir, arama motorları ve yapay zekâ tarayıcıları bağlantıları göremeyebilir`);
     if (!icAdaylar.length) nedenler.push('iletişim ya da hakkımızda sayfası bulunamadı');
   }
 
@@ -532,7 +532,7 @@ async function adimStrateji(taramaHam, hesaplarHam, gunluk) {
     { soru: 'Trafik: insanlar işletmeyi nereden duyuyor?', durum: platformlar.length ? `${platformlar.length} sosyal hesap teyitli` : 'sosyal hesap teyitli değil', bosluk: platformlar.length === 0, kaynak: [kural('T0194'), kural('T0452')].filter(Boolean) },
     { soru: 'Talep yakalama: ilgilenen kişi nasıl iletişime geçiyor?', durum: talepKanali ? [iz.form && 'form', iz.randevu && 'randevu', iz.whatsapp && 'WhatsApp', kim.tel && kim.tel.length && 'telefon', kim.eposta && kim.eposta.length && 'e-posta'].filter(Boolean).join(' · ') : 'okunan sayfalarda form, randevu, WhatsApp, telefon ya da e-posta görülmedi', bosluk: !talepKanali, kaynak: [kural('T0015')].filter(Boolean) },
     { soru: 'Talep yönetimi, müşteri deneyimi, işletim', durum: 'ölçülemedi: siteden okunmaz, sahibin sözü gerekir', bosluk: null, kaynak: [] },
-    { soru: 'Satış: ilgilenen kişi nasıl ödeyen müşteriye dönüşüyor?', durum: kim.aciklama ? 'sitede vaat cümlesi var; metin denetimi teşhis görüşmesinde' : 'sitede açıklama (meta description) yok', bosluk: !kim.aciklama, kaynak: [kural('T0254')].filter(Boolean) },
+    { soru: 'Satış: ilgilenen kişi nasıl ödeyen müşteriye dönüşüyor?', durum: kim.aciklama ? 'sitede vaat cümlesi var; metin denetimi görüşmede' : 'sitede açıklama (meta description) yok', bosluk: !kim.aciklama, kaynak: [kural('T0254')].filter(Boolean) },
     { soru: 'Bilgi: işletme kendi sayılarını biliyor mu?', durum: iz.analitik ? 'sitede analitik izi var; sayıların okunduğu ölçülemedi' : 'analitik izi görülmedi (bu, sayıların bilinmediğini söylemez)', bosluk: null, kaynak: [kural('T0007')].filter(Boolean) },
   ];
   const adaylar = yedi.filter(y => y.bosluk === true);

@@ -2,8 +2,8 @@
 // =============================================================================
 // /api/tani kalkanı · uzayzihin/recla-bilinc#591 (5 açık) ve #596 (karar katmanı istemciye açılmaz).
 //
-// Kaynak İzi dayanakları (AA = AI Automation; K = Masters/ai-automation/Live-Captions&Screens/AI Automation/
-// (06) 5. Previous AI Awareness Cycles; ham dosya 00-ALTYAZI-yerel.vtt):
+// Kaynak İzi dayanakları (AA = AI Automation kampüsü, «(06) 5. Previous AI Awareness Cycles» bölümü; ham dosya
+// 00-ALTYAZI-yerel.vtt, satır numarası o dosyada):
 //  1 kalıcı hız sınırı · ████ birebir ders sözü bulunamadı (AA'da "rate limit" geçen her satır sağlayıcı
 //    kotası; ölçüm: grep -rniE 'rate.?limit|brute.?force' AA .vtt). Dolaylı: AA · Build An AI Security Alert
 //    System That Never Sleeps [01M61H114TQB72Z7T5QE70Y6DC] :1330 «But I hit it over 40 times today. So

@@ -67,7 +67,7 @@ drop function if exists tani_kosu_yaz(text,text,jsonb,int);
 drop function if exists tani_sonuc_yaz(uuid,text,boolean,boolean,jsonb);
 
 create or replace function tani_kosu_yaz(p_alan text, p_ilk text, p_kollar jsonb, p_sosyal int, p_zaman bigint, p_imza text)
-returns uuid language plpgsql security definer set search_path = public, pg_catalog as $$
+returns uuid language plpgsql security definer set search_path = pg_catalog, public as $$
 declare v_id uuid;
 begin
   if not tani_imza_dogru('kosu|' || lower(p_alan) || '|' || p_ilk, p_zaman, p_imza) then raise exception 'imza'; end if;
@@ -79,7 +79,7 @@ end $$;
 
 -- Sonuç yaz: ziyaretçi kendi koşusunun sonucunu bildirir. Kol, o koşuda gösterilen kolla aynı olmalı.
 create or replace function tani_sonuc_yaz(p_kosu uuid, p_karar text, p_uygulandi boolean, p_basari boolean, p_metrik jsonb, p_zaman bigint, p_imza text)
-returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
+returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare v_kol text;
 begin
   if not tani_imza_dogru('sonuc|' || p_kosu::text || '|' || p_karar, p_zaman, p_imza) then return jsonb_build_object('ok', false, 'neden', 'imza'); end if;
@@ -93,7 +93,7 @@ end $$;
 
 -- Sayım: karar → kol → {gosterim, uygulama, basari}. Ölçüm kaynağı varsa ziyaretçi beyanının önüne geçer.
 create or replace function tani_sayim_oku()
-returns jsonb language sql stable security definer set search_path = public, pg_catalog as $$
+returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
   -- Bir alan adı, bir karar, bir gün: en çok bir gösterim ve bir sonuç oyu. Ölçüm (olcum) beyanın önüne geçer.
   with g as (
     select karar, kol, count(*) as gosterim from (
@@ -130,7 +130,7 @@ $$;
 
 -- Genel tablo: koşu sayısı, alan sayısı, darboğaz dağılımı, sonuç sayısı, kol sayımı.
 create or replace function tani_istatistik_oku()
-returns jsonb language sql stable security definer set search_path = public, pg_catalog as $$
+returns jsonb language sql stable security definer set search_path = pg_catalog, public as $$
   select jsonb_build_object(
     'kosu', (select count(*) from tani_kosu),
     'alan', (select count(distinct alan) from tani_kosu),
@@ -156,7 +156,7 @@ revoke all on function tani_istatistik_oku() from anon, authenticated;
 grant execute on function tani_sayim_oku() to service_role;
 grant execute on function tani_istatistik_oku() to service_role;
 create or replace function tani_istatistik_oku_imzali(p_zaman bigint, p_imza text)
-returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $$
+returns jsonb language plpgsql stable security definer set search_path = pg_catalog, public as $$
 begin
   if not tani_imza_dogru('istatistik', p_zaman, p_imza) then return null; end if;
   return tani_istatistik_oku();
@@ -167,7 +167,7 @@ grant execute on function tani_istatistik_oku_imzali(bigint,text) to anon, authe
 -- Ölçüm yazımı (tek kayıt, #498 ile birleşik): içerik hattının Deney motoru, bir tanıma koşusunun önerdiği videoyu
 -- üretip paylaşınca ölçülen sayıyı buraya yazar (kaynak='olcum'; ör. kaydirma_orani T0463, izlenme_24s). Yalnız service_role.
 create or replace function tani_olcum_yaz(p_kosu uuid, p_karar text, p_basari boolean, p_metrik jsonb, p_deney text)
-returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
+returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare v_kol text;
 begin
   select kollar->>p_karar into v_kol from tani_kosu where id = p_kosu;
@@ -215,7 +215,7 @@ revoke all on table tani_kosu, tani_sonuc, tani_ayar, tani_sayac, tani_onbellek 
 -- Hak al: canlı okuma öncesi tek çağrı. Sıra: imza → durdurma → IP günlük → önbellek (varsa canlı okuma yok,
 -- alan ve toplam sayılmaz) → alan günlük → günlük tavan. Eşzamanlı çağrılar tek kilitte sıralanır.
 create or replace function tani_hak_al(p_ip text, p_alan text, p_anahtar text, p_zaman bigint, p_imza text)
-returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
+returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare
   a tani_ayar%rowtype;
   v_gun date := (now() at time zone 'utc')::date;
@@ -253,7 +253,7 @@ end $$;
 
 -- Önbellek yaz: yalnız sunucunun canlı okuduğu tarama (imzasız tarama alanlarıyla), en çok ~300 KB.
 create or replace function tani_onbellek_yaz(p_anahtar text, p_tarama jsonb, p_zaman bigint, p_imza text)
-returns boolean language plpgsql security definer set search_path = public, pg_catalog as $$
+returns boolean language plpgsql security definer set search_path = pg_catalog, public as $$
 begin
   if not tani_imza_dogru('onbellek|' || coalesce(p_anahtar,''), p_zaman, p_imza) then return false; end if;
   if p_anahtar is null or length(p_anahtar) > 600 or p_tarama is null or pg_column_size(p_tarama) > 300000 then return false; end if;
@@ -264,7 +264,7 @@ end $$;
 
 -- Üye hakkı: karar yolu (strateji, sonuç) için üye özeti başına günlük sınır; acil durdurma burada da geçerli.
 create or replace function tani_uye_hak_al(p_uye text, p_zaman bigint, p_imza text)
-returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
+returns jsonb language plpgsql security definer set search_path = pg_catalog, public as $$
 declare a tani_ayar%rowtype; v_gun date := (now() at time zone 'utc')::date; v_n int;
 begin
   if not tani_imza_dogru('uye|' || coalesce(p_uye,''), p_zaman, p_imza) then return jsonb_build_object('ok', false, 'neden', 'imza'); end if;

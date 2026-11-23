@@ -99,7 +99,7 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
     <input class="alan" id="site" name="site" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="ornek.com" required>
     <button class="dugme" type="submit" id="basla">Tanı</button>
   </form>
-  <p class="not">Sitende yalnız herkese açık sayfaları okuruz; robots.txt'e uyarız. Sosyal platformlara robotla girmeyiz. Sitesi olmayan işletme Instagram adresini yazabilir.</p>
+  <p class="not">Sitende yalnız herkese açık sayfaları okuruz; robots.txt'e uyarız. Sosyal platformlara otomatik araçla girmeyiz. Sitesi olmayan işletme Instagram adresini yazabilir.</p>
 
   <section class="bolum" id="b-gunluk" hidden aria-live="polite">
     <h2>Çalışıyor</h2>
@@ -180,7 +180,7 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
   function sakla(v) { try { localStorage.setItem(KAYIT, JSON.stringify(v)); } catch (e) {} }
   function oku() { try { return JSON.parse(localStorage.getItem(KAYIT) || 'null'); } catch (e) { return null; } }
 
-  // Karar yolu (strateji, sonuç) yalnız Recla üyesine (#596): oturum jetonu varsa gönderilir.
+  // Karar yolu (strateji, sonuç) yalnız Recla üyesine: oturum jetonu varsa gönderilir.
   function uye() { try { return window.RC_OTURUM && window.RC_OTURUM.oku(); } catch (e) { return null; } }
   function motor(govde) {
     var b = { 'content-type': 'application/json' };
@@ -333,7 +333,7 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
   });
   $('link-gec').addEventListener('click', function () { satir('link', 'bilgi', 'Hesap verilmedi; strateji hesapsız çıkarılıyor.'); strateji(); });
 
-  // ------------------------------------------------ 4. strateji (yalnız üye; #596)
+  // ------------------------------------------------ 4. strateji (yalnız üye)
   function uyeKapisi() {
     satir('strateji', 'bilgi', HATA.uye);
     var giris = (window.RC_OTURUM && window.RC_OTURUM.GIRIS) || '/app#giris';
@@ -405,7 +405,7 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
     $('b-teshis').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // ------------------------------------------------ 5. öğrenme: geri bildirim (toplu oranlar yalnız yöneticide, #591)
+  // ------------------------------------------------ 5. öğrenme: geri bildirim (toplu oranlar yalnız yöneticide)
   var KOL_AD = { soru_cevap: 'Soru → cevap videosu', once_sonra: 'Önce / sonra videosu', sahip_konusur: 'Kameraya konuşan sahip', 'recla-otomatik': 'Recla ile otomatik pazarlama', meta: 'Meta reklamı', harita: 'Google Haritalar', google: 'Google arama reklamı', karsilama: 'Karşılama sayfası', soru: 'Soru ile açılış', sayi: 'Sayı ile açılış', kalip_kirici: 'Kalıp kıran açılış' };
   function geriBildirim(o) {
     var kap = $('geri'); kap.textContent = '';
