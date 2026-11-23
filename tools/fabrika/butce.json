@@ -1,0 +1,10 @@
+{
+  "_not": "G2 bütçe tavanları (recla-bilinc #652 K-SİS-11 · #766). null = ████ ölçülmedi → kapı GEÇ demez (çıkış 4). Dış $ tavanı 0: The Reader «Para çıkışı yok, önce MONEY IN». Jeton tavanı ölçme yolu: beaver maliyet.py --dokum ile son 7 günün loop başı jetonu. Rakamı değiştirmek The Reader'ın sözüyle olur (para kapısı).",
+  "kiracilar": {
+    "recla": {
+      "donem_usd_tavan": 0,
+      "loop_usd_tavan": 0,
+      "loop_jeton_tavan": null
+    }
+  }
+}
