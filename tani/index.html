@@ -180,7 +180,6 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
   function sakla(v) { try { localStorage.setItem(KAYIT, JSON.stringify(v)); } catch (e) {} }
   function oku() { try { return JSON.parse(localStorage.getItem(KAYIT) || 'null'); } catch (e) { return null; } }
 
-  // Karar yolu (strateji, sonuç) yalnız Recla üyesine: oturum jetonu varsa gönderilir.
   function uye() { try { return window.RC_OTURUM && window.RC_OTURUM.oku(); } catch (e) { return null; } }
   function motor(govde) {
     var b = { 'content-type': 'application/json' };
