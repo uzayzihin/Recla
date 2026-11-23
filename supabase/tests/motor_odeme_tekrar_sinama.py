@@ -3,7 +3,7 @@
 
 Yalıtılmış veritabanı (<DB>_motor_odeme): shim → Supabase varsayılan yetkileri (göçün revoke'ları ancak böyle sınanır)
 → 0111 taklitleri (bucket sınır sütunları, Vault) → TÜM göçler (sort -V) → motor_odeme_tekrar_sinama.sql (tek işlem, ROLLBACK) → eşzamanlılık sınaması (iki bağlantı,
-aynı işlem kimliği: ikincisi «zaten», defterde tek satır). Çıkış 0 = 29/29 + 1/1 yeşil.
+aynı işlem kimliği: ikincisi «zaten», defterde tek satır). Çıkış 0 = 32/32 + 1/1 yeşil.
 Kalıp: teshis_kill_switch_sinama.py. Kullanım: motor_odeme_tekrar_sinama.py [DB]
 """
 import os, re, shlex, subprocess, sys, time
@@ -88,7 +88,7 @@ def main():
                 print("  ❌ sınama durdu: " + satir.strip()[:300])
     sql_ok = r.returncode == 0 and "0119 ✅ motor ödeme tekrarı sınaması" in r.stderr
     esz_ok, detay = eszamanli()
-    print("  %s 30 · eşzamanlı iki aynı bildirim: biri açar, öteki bekleyip «zaten» döner (%s)" % ("✅" if esz_ok else "❌", detay))
+    print("  %s 33 · eşzamanlı iki aynı bildirim: biri açar, öteki bekleyip «zaten» döner (%s)" % ("✅" if esz_ok else "❌", detay))
     psql(["-c", "drop database if exists %s;" % DB], db="postgres")
     return 0 if sql_ok and esz_ok else 1
 

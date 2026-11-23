@@ -26,8 +26,16 @@
 --   Defter ekle-yalnız: güncelleme, silme ve truncate tetikleyiciyle reddedilir; sahibi silinen işletme defteri tutar (restrict).
 -- Eski çağrı: 4 bağımsız değişkenli isletme_motoru_satin_alindi(uuid, text, timestamptz, text) korunur, kanal 'belirtilmedi'
 --   ile yeni uca iletir (imza ve yetki aynı kalır). Yeni bağlantı 5 bağımsız değişkenli ucu kullanır.
--- Geriye dönük: isletme_motorlari'nda kalan odeme_ref'ler deftere 'belirtilmedi' kanalıyla taşınır. Atamayla silinmiş eski
---   ref'ler geri getirilemez (veride yok).
+-- Geriye dönük: isletme_motorlari'nda kalan odeme_ref'ler deftere 'belirtilmedi' kanalıyla taşınır. SINIR (denetçi 0119 Ö1/Ö3):
+--   0111 yalnız SON ref'i tuttuğu için, 0119'dan önce yenilenmiş (A → B) ya da atamayla silinmiş eski ref'ler geri getirilemez
+--   (motor.satin_alindi olayı da ref taşımıyor); o eski bildirimler 0119'dan sonra bir kez daha işlenebilir. Uygulamadan önce
+--   canlıda ölç: isletme_motorlari'nda kaynak = 'satin_alma' satır sayısı ve events'te motor.satin_alindi sayısı (işletme başına > 1
+--   ise açık sürer). 0111'de aynı ref iki işletmede olabilirdi: taşımada biri kalır, ötekinin tekrarı «zaten» yerine reddedilir.
+-- Mağaza kimliği: App Store'dan her yenilemenin kendi `transactionId`'si verilir (`originalTransactionId` DEĞİL: o bütün
+--   yenilemelerde aynıdır, ikinci yenileme «zaten» olur). Google Play'den `orderId` (yenilemede ..0, ..1 ekiyle değişir).
+-- Sahip silme (denetçi 0119 Ö2): owner_id `on delete restrict` (0101 odemeler ile aynı; ödeme kaydı saklanır). Satın almış
+--   işletmenin auth kullanıcısı silinemez; KVKK silme isteği gelirse ayrı göç ve The Reader kararı gerekir.
+-- Boşluk: baştaki/sondaki her türlü boşluk kırpılır; denetim karakteri (satır sonu, sekme …) içeren kimlik reddedilir.
 -- Uygulama: begin; \i 0119_motor_odeme_tekrar.sql; commit;   (yeniden koşulabilir)
 -- Geri alma: drop function isletme_motoru_satin_alindi(uuid, text, timestamptz, text, text); 0111'in 4 bağımsız değişkenli
 --   gövdesi yeniden uygulanır; drop table isletme_motoru_odemeleri; drop function isletme_motoru_odemeleri_degismez();
@@ -40,7 +48,8 @@ create table if not exists isletme_motoru_odemeleri (
   owner_id       uuid not null references owners (id) on delete restrict,
   motor          text not null check (motor in ('icerik')),
   kanal          text not null check (kanal in ('app_store', 'google_play', 'havale', 'belirtilmedi')),
-  islem_kimligi  text not null check (char_length(islem_kimligi) between 1 and 120 and islem_kimligi = btrim(islem_kimligi)),
+  islem_kimligi  text not null check (char_length(islem_kimligi) between 1 and 120 and islem_kimligi !~ '[[:cntrl:]]'
+                                      and islem_kimligi !~ '^[[:space:]]' and islem_kimligi !~ '[[:space:]]$'),
   bitis          timestamptz,                    -- satın alınan süre sonu (geriye dönük taşınan eski satırda boş olabilir)
   islendi_at     timestamptz not null default now(),
   constraint isletme_motoru_odemeleri_islem_essiz unique (islem_kimligi)
@@ -69,9 +78,10 @@ create trigger isletme_motoru_odemeleri_truncate_trg before truncate on isletme_
 
 -- ── 2 · Geriye dönük: motor satırlarında kalan ödeme izleri deftere ─────────
 insert into isletme_motoru_odemeleri (owner_id, motor, kanal, islem_kimligi, bitis, islendi_at)
-select m.owner_id, m.motor, 'belirtilmedi', btrim(m.odeme_ref), m.bitis, m.guncellendi_at
+select m.owner_id, m.motor, 'belirtilmedi', x.k, m.bitis, m.guncellendi_at
   from isletme_motorlari m
- where m.odeme_ref is not null and char_length(btrim(m.odeme_ref)) between 1 and 120
+  cross join lateral (select regexp_replace(m.odeme_ref, '^[[:space:]]+|[[:space:]]+$', '', 'g') as k) x
+ where m.odeme_ref is not null and char_length(x.k) between 1 and 120 and x.k !~ '[[:cntrl:]]'
 on conflict (islem_kimligi) do nothing;
 
 -- ── 3 · Satın alma ucu (yalnız sunucu: ödeme/mağaza bildirimi) ──────────────
@@ -82,16 +92,18 @@ security definer
 set search_path = public, pg_catalog
 as $$
 declare
-  v_islem text := btrim(coalesce(p_islem_kimligi, ''));
+  v_islem text := regexp_replace(coalesce(p_islem_kimligi, ''), '^[[:space:]]+|[[:space:]]+$', '', 'g');
   v_yeni  uuid;
   v_var   isletme_motoru_odemeleri%rowtype;
 begin
+  if p_owner_id is null then raise exception 'motor: işletme gerekir' using errcode = 'invalid_parameter_value'; end if;
   if p_motor is null or p_motor not in ('icerik') then raise exception 'motor: tür icerik' using errcode = 'invalid_parameter_value'; end if;
   if p_kanal is null or p_kanal not in ('app_store', 'google_play', 'havale', 'belirtilmedi') then
     raise exception 'motor: kanal app_store|google_play|havale' using errcode = 'invalid_parameter_value';
   end if;
   if v_islem = '' then raise exception 'motor: ödeme kaydı gerekir' using errcode = 'invalid_parameter_value'; end if;
   if char_length(v_islem) > 120 then raise exception 'motor: işlem kimliği 120 karakteri aşıyor' using errcode = 'invalid_parameter_value'; end if;
+  if v_islem ~ '[[:cntrl:]]' then raise exception 'motor: işlem kimliğinde denetim karakteri' using errcode = 'invalid_parameter_value'; end if;
 
   -- Tekrar: bu işlem kimliği daha önce işlendiyse hiçbir şey değişmez (r5 Ö2: yalnız son ref değil, bütün defter).
   select * into v_var from isletme_motoru_odemeleri o where o.islem_kimligi = v_islem;

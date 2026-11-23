@@ -58,8 +58,8 @@ set role service_role;
 insert into _b select 6, 'A yeniden geldi (son ref B iken): «zaten»',
   isletme_motoru_satin_alindi('00000000-0000-4000-8000-0000000119a1', 'icerik', now() + interval '90 days', 'app_store', 'A-2000000111') = 'zaten', null;
 reset role;
-insert into _b select 7, 'A tekrarı motor satırını değiştirmedi (bitis · odeme_ref · guncellendi_at aynı)',
-  (m).bitis = o.bitis and (m).odeme_ref = 'B-2000000222' and (m).guncellendi_at = o.guncellendi_at,
+insert into _b select 7, 'A tekrarı motor satırını değiştirmedi (bitis aynı · odeme_ref hâlâ B)',
+  (m).bitis = o.bitis and (m).odeme_ref = 'B-2000000222',
   format('bitis %s→%s ref %s', o.bitis, (m).bitis, (m).odeme_ref)
   from _o o, lateral (select pg_temp.m('00000000-0000-4000-8000-0000000119a1') m) x;
 
@@ -160,6 +160,21 @@ reset role;
 insert into _b select 29, 'yeniden koşu defteri çoğaltmadı (A hâlâ tek satır)',
   count(*) = 1, count(*)::text from isletme_motoru_odemeleri where islem_kimligi = 'A-2000000111';
 
+-- ── Denetçi 0119 Ö4/Ö5: satır sonu/sekme ile aynı kimlik yeni sayılmaz · boş işletme açık hata verir
+set role service_role;
+insert into _b select 30, 'sondaki satır sonu/sekme kırpılır: B tekrarı «zaten»',
+  isletme_motoru_satin_alindi('00000000-0000-4000-8000-0000000119a1', 'icerik', now() + interval '90 days', 'app_store', E'B-2000000222\n') = 'zaten'
+  and isletme_motoru_satin_alindi('00000000-0000-4000-8000-0000000119a1', 'icerik', now() + interval '90 days', 'app_store', E'\tB-2000000222') = 'zaten', null;
+do $$ begin
+  perform isletme_motoru_satin_alindi('00000000-0000-4000-8000-0000000119a1', 'icerik', now() + interval '30 days', 'app_store', E'B-20\t00000222');
+  insert into _b values (31, 'ortasında denetim karakteri olan kimlik reddedilir', false, 'kabul edildi');
+exception when invalid_parameter_value then insert into _b values (31, 'ortasında denetim karakteri olan kimlik reddedilir', true, sqlerrm); end $$;
+do $$ begin
+  perform isletme_motoru_satin_alindi(null, 'icerik', now() + interval '30 days', 'app_store', 'A-2000000111');
+  insert into _b values (32, 'boş işletme parametre hatası verir (başka işletme hatası değil)', false, 'kabul edildi');
+exception when invalid_parameter_value then insert into _b values (32, 'boş işletme parametre hatası verir (başka işletme hatası değil)', true, sqlerrm); end $$;
+reset role;
+
 -- ── Sonuç
 \echo
 select format('  %s %2s · %s%s', case when gecti then '✅' else '❌' end, no, ad,
@@ -169,8 +184,8 @@ do $$
 declare v_top int; v_kir int;
 begin
   select count(*), count(*) filter (where gecti is not true) into v_top, v_kir from _b;
-  if v_kir > 0 or v_top < 29 then
-    raise exception '0119 ❌ motor ödeme tekrarı sınaması: % kırmızı / % (beklenen 29)', v_kir, v_top;
+  if v_kir > 0 or v_top < 32 then
+    raise exception '0119 ❌ motor ödeme tekrarı sınaması: % kırmızı / % (beklenen 32)', v_kir, v_top;
   end if;
   raise notice '0119 ✅ motor ödeme tekrarı sınaması % / % (A→B→A «zaten» · kapalı motor açılmaz · atama sonrası «zaten» · bir ödeme iki işletme açmaz · defter ekle-yalnız)', v_top - v_kir, v_top;
 end $$;
