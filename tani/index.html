@@ -161,13 +161,9 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
     <div id="geri"></div>
   </section>
 
-  <section class="bolum" id="b-istatistik" hidden>
-    <h2>Motorun öğrendikleri</h2>
-    <p class="aciklama" id="ist-aciklama">Bütün tanımalardan gelen sayılar. Başarı oranı yalnız uygulanan önerilerden hesaplanır; çizgi %90 güven aralığıdır.</p>
-    <div id="istatistik"></div>
-  </section>
 </div>
 
+<script src="/assets/app-oturum.js"></script>
 <script>
 (function () {
   'use strict';
@@ -184,13 +180,18 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
   function sakla(v) { try { localStorage.setItem(KAYIT, JSON.stringify(v)); } catch (e) {} }
   function oku() { try { return JSON.parse(localStorage.getItem(KAYIT) || 'null'); } catch (e) { return null; } }
 
+  // Karar yolu (strateji, sonuç) yalnız Recla üyesine (#596): oturum jetonu varsa gönderilir.
+  function uye() { try { return window.RC_OTURUM && window.RC_OTURUM.oku(); } catch (e) { return null; } }
   function motor(govde) {
-    return fetch('/api/tani', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(govde) })
+    var b = { 'content-type': 'application/json' };
+    var o = (govde.adim === 'strateji' || govde.adim === 'sonuc') && uye();
+    if (o && o.token) b.authorization = 'Bearer ' + o.token;
+    return fetch('/api/tani', { method: 'POST', headers: b, body: JSON.stringify(govde) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, reason: 'HTTP ' + r.status }; }); })
       .catch(function () { return { ok: false, reason: 'ağ' }; });
   }
 
-  var HATA = { adres_gecersiz: 'Bu bir web sitesi adresine benzemiyor. Örnek: ornek.com', rate: 'Çok sık denendi. Birkaç dakika sonra yeniden dene.', motor: 'Motor bu adımda takıldı. Yeniden dene.', 'ağ': 'Bağlantı kurulamadı.' };
+  var HATA = { adres_gecersiz: 'Bu bir web sitesi adresine benzemiyor. Örnek: ornek.com', rate: 'Çok sık denendi. Birkaç dakika sonra yeniden dene.', rate_ip: 'Bugünkü deneme hakkın doldu. Yarın yeniden dene.', rate_alan: 'Bu site bugün birkaç kez okundu. Yarın yeniden dene.', rate_toplam: 'Motor bugünkü okuma sınırına ulaştı. Yarın yeniden dene.', kapali: 'Motor şu an kapalı. Biraz sonra yeniden dene.', rate_uye: 'Bugünkü strateji hakkın doldu. Yarın yeniden dene.', uye: 'Strateji, video ve pazarlama önerileri Recla üyeliğiyle açılır.', motor: 'Motor bu adımda takıldı. Yeniden dene.', 'ağ': 'Bağlantı kurulamadı.' };
 
   function satir(adim, durumAd, metin) {
     var li = el('li', { class: durumAd }, [el('i', { class: 'n', 'aria-hidden': 'true' }), el('div', null, [metin, el('small', { text: adim })])]);
@@ -332,11 +333,20 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
   });
   $('link-gec').addEventListener('click', function () { satir('link', 'bilgi', 'Hesap verilmedi; strateji hesapsız çıkarılıyor.'); strateji(); });
 
-  // ------------------------------------------------ 4. strateji
+  // ------------------------------------------------ 4. strateji (yalnız üye; #596)
+  function uyeKapisi() {
+    satir('strateji', 'bilgi', HATA.uye);
+    var giris = (window.RC_OTURUM && window.RC_OTURUM.GIRIS) || '/app#giris';
+    var a = el('a', { class: 'dugme', href: giris, text: 'Giriş yap ya da üye ol' });
+    a.style.display = 'inline-flex'; a.style.alignItems = 'center'; a.style.textDecoration = 'none'; a.style.marginTop = '10px';
+    $('gunluk').appendChild(el('li', { class: 'bilgi' }, [el('i', { class: 'n', 'aria-hidden': 'true' }), el('div', null, [a])]));
+  }
   function strateji() {
+    if (!uye()) { uyeKapisi(); return; }
     var c = calisiyor('Bulgular kaynak kurallarıyla birleştiriliyor: yedi soru, darboğaz, strateji, video, pazarlama…');
     motor({ adim: 'strateji', tarama: durum.tarama, hesaplar: durum.hesaplar }).then(function (v) {
       c.remove();
+      if (!v.ok && v.reason === 'uye') { uyeKapisi(); return; }
       if (!v.ok) { satir('strateji', 'hata', HATA[v.reason] || v.reason); return; }
       durum.sonuc = v;
       return gunlukYaz(v.gunluk).then(function () { ciz(v); });
@@ -392,11 +402,10 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
 
     geriBildirim(v.ogrenme);
     sakla({ zaman: Date.now(), site: siteAl, ogrenme: v.ogrenme && { kosu_id: v.ogrenme.kosu_id, kollar: v.ogrenme.kollar } });
-    istatistik();
     $('b-teshis').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // ------------------------------------------------ 5. öğrenme: geri bildirim ve istatistik
+  // ------------------------------------------------ 5. öğrenme: geri bildirim (toplu oranlar yalnız yöneticide, #591)
   var KOL_AD = { soru_cevap: 'Soru → cevap videosu', once_sonra: 'Önce / sonra videosu', sahip_konusur: 'Kameraya konuşan sahip', 'recla-otomatik': 'Recla ile otomatik pazarlama', meta: 'Meta reklamı', harita: 'Google Haritalar', google: 'Google arama reklamı', karsilama: 'Karşılama sayfası', soru: 'Soru ile açılış', sayi: 'Sayı ile açılış', kalip_kirici: 'Kalıp kıran açılış' };
   function geriBildirim(o) {
     var kap = $('geri'); kap.textContent = '';
@@ -412,7 +421,6 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
           motor({ adim: 'sonuc', kosu_id: o.kosu_id, karar: karar, uygulandi: s[1], basari: s[2] }).then(function (v) {
             gr.textContent = '';
             gr.appendChild(el('span', { class: 'tesekkur', text: v.ok ? 'Kaydedildi. Motor bunu sayıya kattı.' : 'Kaydedilemedi (' + (v.neden || v.reason) + ').' }));
-            if (v.ok) istatistik();
           });
         });
         gr.appendChild(b);
@@ -423,33 +431,6 @@ textarea.alan{width:100%;min-height:96px;padding:12px 16px;resize:vertical;font-
     $('b-geri').hidden = false;
   }
 
-  function yuzde(x) { return x === null || x === undefined ? '—' : Math.round(x * 100) + '%'; }
-  function istatistik() {
-    motor({ adim: 'istatistik' }).then(function (v) {
-      var kap = $('istatistik'); kap.textContent = '';
-      $('b-istatistik').hidden = false;
-      if (!v.ok || !v.acik) { kap.appendChild(el('p', { class: 'aciklama', text: 'Kayıt okunamadı (' + ((v && (v.neden || v.reason)) || 'bilinmiyor') + '). Sayı gösterilmez.' })); return; }
-      var g = v.genel || {};
-      kap.appendChild(el('div', { class: 'sayilar' }, [
-        el('div', null, [el('b', { text: String(g.kosu || 0) }), el('span', { text: 'tanıma' })]),
-        el('div', null, [el('b', { text: String(g.alan || 0) }), el('span', { text: 'farklı site' })]),
-        el('div', null, [el('b', { text: String(g.uygulandi || 0) }), el('span', { text: 'uygulanan öneri' })]),
-        el('div', null, [el('b', { text: g.uygulandi ? yuzde(g.basari / g.uygulandi) : '—' }), el('span', { text: 'işe yarama oranı' })])
-      ]));
-      Object.keys(v.kararlar).forEach(function (karar) {
-        var k = v.kararlar[karar];
-        kap.appendChild(el('h3', { text: k.soru, style: 'margin:16px 0 4px;font-size:15px' }));
-        k.kollar.forEach(function (x) {
-          var cubuk = el('div', { class: 'cubuk' }, [el('i', { style: 'left:' + (x.guven90[0] * 100) + '%;right:' + (100 - x.guven90[1] * 100) + '%' }), el('b', { style: 'left:calc(' + (x.ortalama * 100) + '% - 1px)' })]);
-          kap.appendChild(el('div', { class: 'oran' }, [
-            el('span', { text: (KOL_AD[x.kol] || x.kol) + (x.kol === k.taban ? ' (taban)' : '') }),
-            el('span', { text: x.gosterim + ' gösterim · ' + x.uygulama + ' uygulama · başarı ' + yuzde(x.basari_orani) + ' · en iyi olma ' + yuzde(x.en_iyi_olasiligi) }),
-            cubuk
-          ]));
-        });
-      });
-    });
-  }
 
   // ------------------------------------------------ açılış
   var q = new URLSearchParams(location.search).get('site');

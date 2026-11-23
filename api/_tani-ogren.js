@@ -16,7 +16,7 @@
 //     20 Kas 2026, birebir: «olur. bu zaten uzman talimati.»): yalnız «araştır» diyen bir ders kuralının
 //     altında Kaynak İzi PAZAR satırı olarak durur (tools/tani/pazar_ekle.mjs).
 //
-// Kalıcı kayıt Supabase RPC'leriyle (göç 0117_tani_ogrenme.sql). Göç canlıda yoksa ya da ağ yoksa
+// Kalıcı kayıt Supabase RPC'leriyle (göç 0119_tani_ogrenme.sql). Göç canlıda yoksa ya da ağ yoksa
 // katman "kapalı" der ve motor öncelik (prior) değerleriyle sürer: sayı uydurulmaz.
 // =============================================================================
 
@@ -27,7 +27,7 @@ const KAPALI = process.env.TANI_OGRENME === '0';
 const imzaAnahtari = () => process.env.TANI_IMZA_ANAHTARI || '';
 const crypto = require('node:crypto');
 
-// Yazma RPC'leri imza ister (göç 0117 tani_imza_dogru): HMAC-SHA256(metin|zaman), 5 dk pencere.
+// Yazma RPC'leri imza ister (göç 0119 tani_imza_dogru): HMAC-SHA256(metin|zaman), 5 dk pencere.
 function imzala(metin) {
   const zaman = Math.floor(Date.now() / 1000);
   return { p_zaman: zaman, p_imza: crypto.createHmac('sha256', imzaAnahtari()).update(metin + '|' + zaman).digest('hex') };
@@ -189,20 +189,24 @@ function kollariSec(sayimTum, tarih = new Date()) {
 }
 
 // ---------------------------------------------------------------- kalıcı kayıt (Supabase RPC)
-async function rpc(ad, govde) {
-  if (KAPALI) return { ok: false, neden: 'TANI_OGRENME=0' };
+// zorunlu: güvenlik kalkanının çağrıları (#591) öğrenme anahtarı (TANI_OGRENME=0) kapalıyken de koşar.
+async function rpc(ad, govde, { zorunlu = false } = {}) {
+  if (KAPALI && !zorunlu) return { ok: false, neden: 'TANI_OGRENME=0' };
   const ac = new AbortController(); const z = setTimeout(() => ac.abort(), 4000);
   try {
     const r = await fetch(`${SUPA_URL}/rest/v1/rpc/${ad}`, { method: 'POST', signal: ac.signal, headers: { apikey: SUPA_ANON, authorization: 'Bearer ' + SUPA_ANON, 'content-type': 'application/json' }, body: JSON.stringify(govde) });
     const t = await r.text();
-    if (!r.ok) return { ok: false, neden: r.status === 404 ? 'göç 0117 canlıda yok' : 'HTTP ' + r.status };
+    if (!r.ok) return { ok: false, neden: r.status === 404 ? 'göç 0119 canlıda yok' : 'HTTP ' + r.status };
     return { ok: true, veri: t ? JSON.parse(t) : null };
   } catch (e) { return { ok: false, neden: e.name === 'AbortError' ? 'zaman aşımı' : 'ağ hatası' }; } finally { clearTimeout(z); }
 }
 
 async function sayimOku() {
-  const r = await rpc('tani_istatistik_oku', {});
+  // #591 madde 5: istatistik RPC'si anon'a kapalı; motor imzalı sarmalayıcıyı çağırır (imzasız → null).
+  if (!imzaAnahtari()) return { acik: false, neden: 'TANI_IMZA_ANAHTARI ortamda yok', sayim: {} };
+  const r = await rpc('tani_istatistik_oku_imzali', imzala('istatistik'));
   if (!r.ok) return { acik: false, neden: r.neden, sayim: {} };
+  if (!r.veri) return { acik: false, neden: 'imza reddedildi', sayim: {} };
   return { acik: true, sayim: (r.veri && r.veri.sayim) || {} };
 }
 
@@ -216,4 +220,4 @@ async function sayimOkuOnbellekli() {
 }
 function onbellekSil() { onbellek = null; }
 
-module.exports = { YONTEM, evre, kollariSec, karsilastir, kazanan, KARARLAR, wilson, kolIstatistik, thompsonSec, rpc, sayimOku: sayimOkuOnbellekli, kosuYaz, sonucYaz, onbellekSil, imzala, taramaImzala, taramaDogru };
+module.exports = { SUPA_URL, SUPA_ANON, YONTEM, evre, kollariSec, karsilastir, kazanan, KARARLAR, wilson, kolIstatistik, thompsonSec, rpc, sayimOku: sayimOkuOnbellekli, kosuYaz, sonucYaz, onbellekSil, imzala, taramaImzala, taramaDogru };

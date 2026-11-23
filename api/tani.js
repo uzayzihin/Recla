@@ -31,6 +31,7 @@ const http = require('node:http');
 const https = require('node:https');
 const BILGI = require('./_tani-bilgi.json');
 const OGREN = require('./_tani-ogren.js');
+const KALKAN = require('./_tani-kalkan.js'); // #591 kalıcı sınır, önbellek, tavan, durdurma, üye kapısı
 
 const AJAN = 'ReclaTaniBot/1.0 (+https://recla.app/tani)';
 const ZAMAN_ASIMI_MS = 7000;
@@ -40,6 +41,7 @@ const IC_SAYFA_SINIRI = 4;
 const ADIM_BUTCE_MS = 22000; // oku adımının toplam süresi (vercel.json maxDuration 30 sn)
 const HIZ_PENCERESI_MS = 10 * 60 * 1000;
 const HIZ_ESIGI = 40; // 10 dakikada IP başına adım (bir tanıma ≈ 3-4 adım)
+// Bellek sayacı yalnız ani sele karşı ilk süzgeç; asıl sınır kalıcı (KALKAN.hakAl, tani_sayac; #591 madde 1).
 const hizSayaci = new Map();
 
 // ---------------------------------------------------------------- platformlar
@@ -143,7 +145,9 @@ function tekIstek(u, kabul, sinir, kalanMs) {
 }
 
 // Bitiş zamanı (son) bütün adımın ortak bütçesidir; aşan istek yapılmaz.
-async function getir(adres, { kabul = 'text/html,application/xhtml+xml', sinir = EN_BUYUK_SAYFA, son = Date.now() + ZAMAN_ASIMI_MS, koken = null } = {}) {
+// ayniAlan: yönlendirme yalnız aynı kayıtlı alan adı içinde izlenir (#591 madde 3: motor yönlendirici üzerinden
+// başka bir hedefe istek atan araca dönüşmesin).
+async function getir(adres, { kabul = 'text/html,application/xhtml+xml', sinir = EN_BUYUK_SAYFA, son = Date.now() + ZAMAN_ASIMI_MS, koken = null, ayniAlan = null } = {}) {
   let u = new URL(adres);
   const zincir = [];
   for (let i = 0; i <= 3; i++) {
@@ -157,6 +161,7 @@ async function getir(adres, { kabul = 'text/html,application/xhtml+xml', sinir =
       zincir.push(u.href + ' → ' + r.kod);
       try { u = new URL(r.konum, u); } catch { return { ok: false, neden: 'bozuk yönlendirme', adres: u.href, zincir }; }
       if (koken && u.origin !== koken) return { ok: false, neden: 'başka siteye yönlendirdi (' + u.hostname + '), okunmadı', adres: u.href, zincir };
+      if (ayniAlan && KALKAN.kayitliAlan(u.hostname) !== ayniAlan) return { ok: false, neden: 'başka siteye yönlendirdi (' + u.hostname + '); o adresi yazarak yeniden dene', adres: u.href, zincir };
       continue;
     }
     return { ok: r.kod >= 200 && r.kod < 300, kod: r.kod, tur: r.tur, metin: r.metin, adres: u.href, zincir, ms: r.ms };
@@ -326,7 +331,7 @@ function jokerEslesir(desen, yol) {
 }
 
 async function robotsGetir(koken, son) {
-  const rb = await getir(koken + '/robots.txt', { kabul: 'text/plain', sinir: 256 * 1024, son });
+  const rb = await getir(koken + '/robots.txt', { kabul: 'text/plain', sinir: 256 * 1024, son, ayniAlan: KALKAN.kayitliAlan(new URL(koken).hostname) });
   if (rb.kod >= 500) return { metin: null, durum: `HTTP ${rb.kod}` };
   if (rb.ok && /text\/plain/i.test(rb.tur)) return { metin: rb.metin, durum: 'ok' };
   return { metin: '', durum: rb.kod ? 'HTTP ' + rb.kod : rb.neden };
@@ -343,14 +348,22 @@ function kaynak(k) {
 }
 
 // ---------------------------------------------------------------- adım 1: oku
-async function adimOku(site, gunluk) {
-  const son = Date.now() + ADIM_BUTCE_MS;
-  let girdi = String(site || '').trim();
+// Girdi çözümü: uç (kalkan) ile adimOku aynı adresi görsün diye tek yerde.
+function girdiAdres(site) {
+  let girdi = String(site || '').trim().slice(0, 2000);
   if (!/^https?:\/\//i.test(girdi)) girdi = 'https://' + girdi;
   let u;
   try { u = new URL(girdi); } catch { return { hata: 'adres_gecersiz' }; }
   if (!/\./.test(u.hostname)) return { hata: 'adres_gecersiz' };
-  const sosyalGirdi = platformBul(u.href);
+  return { u, sosyal: platformBul(u.href) };
+}
+
+async function adimOku(site, gunluk) {
+  const son = Date.now() + ADIM_BUTCE_MS;
+  const gi = girdiAdres(site);
+  if (gi.hata) return { hata: gi.hata };
+  const u = gi.u;
+  const sosyalGirdi = gi.sosyal;
   if (sosyalGirdi) {
     gunluk('girdi', 'uyari', `Verilen adres bir web sitesi değil, ${sosyalGirdi.ad} hesabı. Platforma robotla girilmez; hesap teyit listesine alındı.`);
     return { kok: null, girdiHesap: sosyalGirdi, sayfalar: [], adaylar: [Object.assign({ kaynak: 'girdi', sayfa: 'ziyaretçinin yazdığı adres' }, sosyalGirdi)], nedenler: ['web sitesi verilmedi'] };
@@ -365,7 +378,7 @@ async function adimOku(site, gunluk) {
     return { kok, sayfalar: [], adaylar: [], nedenler: ['robots.txt izin vermedi'], robotsEngel: true };
   }
 
-  const ana = await getir(u.href, { son });
+  const ana = await getir(u.href, { son, ayniAlan: KALKAN.kayitliAlan(u.hostname) });
   if (!ana.ok || !/html/i.test(ana.tur)) {
     gunluk('ana', 'hata', `Ana sayfa okunamadı: ${ana.kod ? 'HTTP ' + ana.kod : ana.neden}`);
     return { kok, sayfalar: [], adaylar: [], nedenler: ['ana sayfa okunamadı: ' + (ana.kod ? 'HTTP ' + ana.kod : ana.neden)], erisim: false };
@@ -498,7 +511,8 @@ function adimLinkler(linkler, taramaHam, gunluk) {
       'Sayfanın yapısal verisine (JSON-LD Organization) "sameAs": ["' + p.adres + '"] ekle; Google ve yapay zekâ cevapları işletmeyi hesaplarına bu alanla bağlar.',
       'Hesabın bio bağlantısı aynı siteye dönmeli; iki yön de aynı adı ve aynı telefonu taşımalı.',
     ];
-    sonuc.push({ girdi: ham, gecerli: true, ...p, sitede, yapisal, nedenler, bulunmaliydi, kaynak: [kural('T0133')].filter(Boolean) });
+    // Kaynak İzi kuralı herkese açık adımda istemciye inmez (#596); kurallı çıktı yalnız üye yolunda (strateji).
+    sonuc.push({ girdi: ham, gecerli: true, ...p, sitede, yapisal, nedenler, bulunmaliydi });
     gunluk('link', sitede ? 'tamam' : 'uyari', `${p.ad} ${p.tutamac}: ${sitede ? 'sitede bağlantısı var' : 'sitede bağlantısı yok, bu yüzden bulunamadı'}`);
   }
   return { hesaplar: sonuc };
@@ -561,7 +575,7 @@ async function adimStrateji(taramaHam, hesaplarHam, gunluk) {
   ];
 
 
-  // Öğrenme: kollar Thompson örneklemesiyle seçilir, koşu kaydedilir (göç 0117).
+  // Öğrenme: kollar Thompson örneklemesiyle seçilir, koşu kaydedilir (göç 0119).
   const okunan = await OGREN.sayimOku();
   // Kol seçimi derslerden: tek değişken (T0071), sıra kanca → kalıp → teklif (T0385), test/ölçek dönüşümlü (T0749).
   const secim = OGREN.kollariSec(okunan.sayim || {});
@@ -574,7 +588,6 @@ async function adimStrateji(taramaHam, hesaplarHam, gunluk) {
   const hookBicim = { soru: videolar[0].hook, sayi: `«${ad}: tek bir sayıyla anlatayım.»`, kalip_kirici: '«Herkes bunu yanlış yapıyor; işte doğrusu.»' };
   if (hookBicim[kollar.hook_bicimi]) videolar[0].hook = hookBicim[kollar.hook_bicimi];
   videolar[0].kaynak = [...videolar[0].kaynak, kural('T0463')].filter(Boolean);
-  const istatistik = Object.fromEntries(Object.entries(OGREN.KARARLAR).map(([karar, t]) => [karar, { soru: t.soru, taban: t.taban, secilen: kollar[karar], kollar: OGREN.kolIstatistik(Object.fromEntries(t.kollar.map(k => [k, (okunan.sayim[karar] || {})[k] || { gosterim: 0, uygulama: 0, basari: 0 }]))) }]));
   let kosuId = null, kayitNeden = okunan.neden || null;
   if (kayitNeden) console.warn('[tani] öğrenme kaydı kapalı:', kayitNeden);
   if (okunan.acik && tarama.kimlik.alan && OGREN.taramaDogru(tarama.kimlik.alan, tarama.imzaZaman, tarama.imza)) {
@@ -585,11 +598,12 @@ async function adimStrateji(taramaHam, hesaplarHam, gunluk) {
     ? `Deney kaydı açıldı: ${secim.evre === 'test' ? 'test haftası, denenen tek değişken «' + secim.denenen + '» → «' + kollar[secim.denenen] + '»' : 'ölçek haftası, kanıtlı kazananlar'} (T0071 · T0385 · T0749)`
     : 'Öğrenme kaydı henüz açılmadı; öneriler öncelik değerleriyle verildi, sayı uydurulmadı.');
 
-  return { yedi, ilk, strateji, videolar, motorlar, motorlarKaynak, secenekler, bilgi: BILGI.meta, ogrenme: { acik: !!kosuId, neden: kosuId ? null : 'öğrenme kaydı henüz açılmadı', kosu_id: kosuId, kollar, evre: secim.evre, denenen: secim.denenen, yontem: OGREN.YONTEM, istatistik } };
+  // Toplu oranlar (istatistik) ve öğrenme yöntemi yanıtta yok (#591 madde 5): yalnız yönetici okur (service_role).
+  return { yedi, ilk, strateji, videolar, motorlar, motorlarKaynak, secenekler, bilgi: BILGI.meta, ogrenme: { acik: !!kosuId, neden: kosuId ? null : 'öğrenme kaydı henüz açılmadı', kosu_id: kosuId, kollar, evre: secim.evre, denenen: secim.denenen } };
 }
 
 // ---------------------------------------------------------------- uç
-function ipAl(req) { return String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim(); }
+const ipAl = KALKAN.ipAl;
 function hizAsildi(ip) {
   const simdi = Date.now();
   const k = hizSayaci.get(ip) || [];
@@ -608,25 +622,62 @@ async function govdeOku(req) {
   return JSON.parse(Buffer.concat(parcalar).toString('utf8') || '{}');
 }
 
+// Köken denetimi: Origin başlığı zorunlu ve izinli listede. Bu yalnız tarayıcı kolaylığıdır, güvenlik sınırı
+// DEĞİLDİR (betik başlığı uydurur; #591 madde 2). Asıl koruma: kalıcı sınır + tavan (KALKAN.hakAl) ve karar
+// yolunun üye kapısı (KALKAN.uyeDogrula).
+const KOKEN_IZINLI = /^https:\/\/(recla\.app|www\.recla\.app|[a-z0-9-]+-uzayzihin\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const HAK_RET = {
+  kapali: [503, 'kapali'], durdu: [503, 'kapali'],
+  ip: [429, 'rate_ip'], alan: [429, 'rate_alan'], toplam: [429, 'rate_toplam'],
+};
+
 module.exports = async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   res.setHeader('x-robots-tag', 'noindex');
   if (req.method !== 'POST') { res.setHeader('allow', 'POST'); return res.status(405).json({ ok: false, reason: 'method' }); }
   if (!/application\/json/i.test(req.headers['content-type'] || '')) return res.status(415).json({ ok: false, reason: 'content_type' });
   const koken = req.headers.origin;
-  if (koken && !/^https:\/\/(recla\.app|www\.recla\.app|[a-z0-9-]+-uzayzihin\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(koken)) return res.status(403).json({ ok: false, reason: 'origin' });
+  if (!koken || !KOKEN_IZINLI.test(koken)) return res.status(403).json({ ok: false, reason: 'origin' });
   if (hizAsildi(ipAl(req))) return res.status(429).json({ ok: false, reason: 'rate' });
   let g;
   try { g = await govdeOku(req); } catch (e) { return res.status(e.kod || 400).json({ ok: false, reason: 'body' }); }
+  if (!g || typeof g !== 'object') return res.status(400).json({ ok: false, reason: 'body' });
   const gunlukSatir = [];
   const gunluk = (adim, durum, metin) => gunlukSatir.push({ adim, durum, metin, zaman: new Date().toISOString() });
   try {
     if (g.adim === 'oku') {
+      const gi = girdiAdres(g.site);
+      if (gi.hata) return res.status(400).json({ ok: false, reason: gi.hata });
+      if (!gi.sosyal) {
+        // #591 madde 1, 3, 4: canlı okumadan önce kalıcı hak (IP, hedef alan, günlük tavan, durdurma) + 24 sa önbellek.
+        const hak = await KALKAN.hakAl(ipAl(req), gi.u);
+        if (!hak.ok) {
+          if (hak.iz) console.warn('[tani] kalkan kapalı:', hak.iz);
+          const [kod, neden] = HAK_RET[hak.neden] || HAK_RET.kapali;
+          return res.status(kod).json({ ok: false, reason: neden });
+        }
+        if (hak.onbellek) {
+          gunluk('onbellek', 'bilgi', 'Bu adres son 24 saatte okundu; kayıtlı sonuç gösteriliyor, siteye yeniden istek atılmadı.');
+          const t = hak.onbellek;
+          return res.status(200).json({ ok: true, gunluk: gunlukSatir, tarama: { ...t, ...OGREN.taramaImzala(t.kimlik && t.kimlik.alan) } });
+        }
+      }
       const sonuc = await adimOku(g.site, gunluk);
       if (sonuc.hata) return res.status(400).json({ ok: false, reason: sonuc.hata });
+      if (!gi.sosyal && sonuc.kok && Array.isArray(sonuc.sayfalar) && sonuc.sayfalar.length) {
+        const w = await KALKAN.onbellekYaz(gi.u, sonuc).catch(e => ({ ok: false, neden: e && e.message }));
+        if (!w.ok && KALKAN.yayinda()) console.warn('[tani] önbellek yazılamadı:', w.neden);
+      }
       return res.status(200).json({ ok: true, gunluk: gunlukSatir, tarama: sonuc });
     }
     if (g.adim === 'linkler') return res.status(200).json({ ok: true, gunluk: gunlukSatir, ...adimLinkler(g.linkler, g.tarama, gunluk) });
+    if (g.adim === 'strateji' || g.adim === 'sonuc') {
+      // #596: Kaynak İzi kararı (strateji, video, pazarlama, öğrenme sonucu) yalnız Recla üyesine; ziyaretçiye olgu.
+      const uye = await KALKAN.uyeDogrula(req);
+      if (!uye.ok) return res.status(uye.ag ? 503 : 401).json({ ok: false, reason: uye.ag ? 'kapali' : 'uye' });
+      const uh = await KALKAN.uyeHakAl(uye.uid);
+      if (!uh.ok) return res.status(uh.neden === 'uye' ? 429 : 503).json({ ok: false, reason: uh.neden === 'uye' ? 'rate_uye' : 'kapali' });
+    }
     if (g.adim === 'strateji') return res.status(200).json({ ok: true, gunluk: gunlukSatir, ...(await adimStrateji(g.tarama, g.hesaplar, gunluk)) });
     if (g.adim === 'sonuc') {
       if (!/^[0-9a-f-]{36}$/.test(String(g.kosu_id || '')) || !OGREN.KARARLAR[g.karar] || typeof g.uygulandi !== 'boolean') return res.status(400).json({ ok: false, reason: 'validation' });
@@ -637,17 +688,11 @@ module.exports = async function handler(req, res) {
       if (!tamam) console.warn('[tani] sonuç yazılamadı:', w.neden || (w.veri && w.veri.neden));
       return res.status(tamam ? 200 : 503).json({ ok: !!tamam, reason: tamam ? undefined : 'kayit', neden: tamam ? undefined : 'kayıt alınamadı', sonuc: tamam ? { kol: w.veri.kol } : undefined });
     }
-    if (g.adim === 'istatistik') {
-      const w = await OGREN.rpc('tani_istatistik_oku', {});
-      if (!w.ok) { console.warn('[tani] istatistik okunamadı:', w.neden); return res.status(200).json({ ok: true, acik: false, neden: 'öğrenme kaydı henüz açılmadı' }); }
-      const v = w.veri || {};
-      const kararlar = Object.fromEntries(Object.entries(OGREN.KARARLAR).map(([karar, t]) => [karar, { soru: t.soru, taban: t.taban, kollar: OGREN.kolIstatistik(Object.fromEntries(t.kollar.map(k => [k, ((v.sayim || {})[karar] || {})[k] || { gosterim: 0, uygulama: 0, basari: 0 }]))) }]));
-      return res.status(200).json({ ok: true, acik: true, genel: { kosu: v.kosu, alan: v.alan, son7: v.son7, ilk: v.ilk, sonuc: v.sonuc, uygulandi: v.uygulandi, basari: v.basari }, kararlar });
-    }
+    // #591 madde 5: «istatistik» adımı yok; toplu oranlar yalnız yöneticiye (service_role).
     return res.status(400).json({ ok: false, reason: 'adim' });
   } catch (e) {
     console.error('[tani]', g && g.adim, e && e.message);
     return res.status(502).json({ ok: false, reason: 'motor', gunluk: gunlukSatir });
   }
 };
-module.exports._ic = { platformBul, sayfaOku, robotsIzin, adimLinkler, adimStrateji, ozelIp, kural, OGREN };
+module.exports._ic = { girdiAdres, platformBul, sayfaOku, robotsIzin, adimLinkler, adimStrateji, ozelIp, kural, OGREN };

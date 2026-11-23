@@ -2,6 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
 process.env.TANI_OGRENME = '0';
 const require = createRequire(import.meta.url);
 const tani = require('../api/tani.js');
@@ -61,7 +63,7 @@ test('linkler: sitede bağlantısı olmayan hesap için ölçülmüş neden ve y
   assert.match(r.hesaplar[0].nedenler.join(' '), /okunan 2 sayfada bu hesaba giden bağlantı yok/);
   assert.match(r.hesaplar[0].nedenler.join(' '), /sameAs/);
   assert.equal(r.hesaplar[0].bulunmaliydi.length, 3);
-  assert.ok(r.hesaplar[0].kaynak.length >= 1);
+  assert.equal(r.hesaplar[0].kaynak, undefined, '#596: Kaynak İzi kuralı herkese açık adımda istemciye inmez');
   assert.equal(r.hesaplar[1].gecerli, false);
 });
 
@@ -136,12 +138,12 @@ test('öğrenme yöntemi derslerden: her kaynak kimliği doğrulanmış katalogd
 });
 
 test('uç: yöntem, içerik türü ve bilinmeyen adım reddedilir', async () => {
-  const cagir = (req) => new Promise(r => { const res = { setHeader() {}, status(c) { this.c = c; return this; }, json(o) { r({ c: this.c, o }); } }; tani(Object.assign({ headers: { 'content-type': 'application/json' }, socket: {} }, req), res); });
+  const cagir = (req) => new Promise(r => { const res = { setHeader() {}, status(c) { this.c = c; return this; }, json(o) { r({ c: this.c, o }); } }; tani(Object.assign({ headers: { 'content-type': 'application/json', origin: 'https://recla.app' }, socket: {} }, req), res); });
   assert.equal((await cagir({ method: 'GET' })).c, 405);
   assert.equal((await cagir({ method: 'POST', headers: { 'content-type': 'text/plain' } })).c, 415);
   assert.equal((await cagir({ method: 'POST', body: { adim: 'yok' } })).c, 400);
   assert.equal((await cagir({ method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://kotu.example' }, body: { adim: 'oku' } })).c, 403);
-  assert.equal((await cagir({ method: 'POST', body: { adim: 'sonuc', kosu_id: 'x', karar: 'video_kalibi', uygulandi: true } })).c, 400);
+  assert.equal((await cagir({ method: 'POST', body: { adim: 'sonuc', kosu_id: 'x', karar: 'video_kalibi', uygulandi: true } })).c, 401, '#596: sonuç yalnız üyeyle');
   assert.equal((await cagir({ method: 'POST', body: { adim: 'oku', site: 'http://127.0.0.1/' } })).o.tarama.erisim, false, 'yerel adres okunmaz');
 });
 
@@ -271,7 +273,7 @@ test('#590: bilgi adayı yan yolu yok (araç yedekte, tablo, RPC alanı, ek kol,
   const oku = p => readFileSync(new URL(p, kok), 'utf8');
   assert.equal(existsSync(new URL('tools/tani/bilgi_aday.mjs', kok)), false);
   assert.ok(readdirSync(new URL('tools/tani/', kok)).some(f => /^bilgi_aday\.mjs\.onceki-\d{8}-\d{4}$/.test(f)), 'silinmedi, yedeklendi');
-  const goc = oku('supabase/migrations/0117_tani_ogrenme.sql');
+  const goc = oku('supabase/migrations/0119_tani_ogrenme.sql');
   assert.doesNotMatch(goc, /create table[^;]*tani_bilgi_aday|from tani_bilgi_aday|'adaylar'/);
   assert.equal(OGREN.adayHukmu, undefined);
   assert.equal(OGREN.thompsonSec.length, 2, 'ek kol parametresi yok');
@@ -348,3 +350,149 @@ test('denetim 20 Kas: rakip ölçümsüzken kural yok; iki kazanandan oranı yü
   const sayim = { soru: { olcum_uygulama: 60, olcum_basari: 10, olcum_gun: 9 }, sayi: { olcum_uygulama: 60, olcum_basari: 40, olcum_gun: 9 }, kalip_kirici: { olcum_uygulama: 60, olcum_basari: 55, olcum_gun: 9 } };
   assert.equal(OGREN.kazanan('hook_bicimi', sayim), 'kalip_kirici');
 });
+
+
+// ---------------------------------------------------------------- #591 · herkese açık uçta kalıcı kalkan
+{
+  const KALKAN = require('../api/_tani-kalkan.js');
+  const cagir = (req) => new Promise(r => { const res = { setHeader() {}, status(c) { this.c = c; return this; }, json(o) { r({ c: this.c, o }); } }; tani(Object.assign({ headers: { 'content-type': 'application/json', origin: 'https://recla.app', 'x-real-ip': '203.0.113.7' }, socket: {} }, req), res); });
+  // fetch sahtesi: Supabase RPC ve auth çağrılarını yakalar; başka adrese giden her istek kaydedilir.
+  const sahte = (yanit) => {
+    const giden = [];
+    const eski = globalThis.fetch;
+    globalThis.fetch = async (url, o = {}) => { giden.push({ url: String(url), govde: o.body ? JSON.parse(o.body) : null, basliklar: o.headers || {} }); const v = yanit(String(url), o); return { ok: v.c >= 200 && v.c < 300, status: v.c, text: async () => JSON.stringify(v.j), json: async () => v.j }; };
+    return { giden, geri() { globalThis.fetch = eski; } };
+  };
+  const ortam = (o) => { const eski = {}; for (const k of Object.keys(o)) { eski[k] = process.env[k]; if (o[k] === undefined) delete process.env[k]; else process.env[k] = o[k]; } return () => { for (const k of Object.keys(eski)) { if (eski[k] === undefined) delete process.env[k]; else process.env[k] = eski[k]; } }; };
+  const ANAHTAR = 'a'.repeat(40);
+
+  test('#591: kayıtlı alan adı (alt alan adı çeşitlemesi sınırı aşamaz)', () => {
+    assert.equal(KALKAN.kayitliAlan('www.ornek.com'), 'ornek.com');
+    assert.equal(KALKAN.kayitliAlan('a.b.c.ornek.com'), 'ornek.com');
+    assert.equal(KALKAN.kayitliAlan('magaza.ornek.com.tr'), 'ornek.com.tr');
+    assert.equal(KALKAN.kayitliAlan('x.ornek.co.uk'), 'ornek.co.uk');
+    assert.equal(KALKAN.kayitliAlan('ORNEK.IO.'), 'ornek.io');
+    assert.equal(KALKAN.onbellekAnahtari(new URL('https://www.Ornek.com./hakkimizda/?q=1#x')), 'https://ornek.com/hakkimizda');
+    assert.notEqual(KALKAN.onbellekAnahtari(new URL('http://ornek.com/')), KALKAN.onbellekAnahtari(new URL('https://ornek.com/')));
+    // denetim 23 Kas: barındırma sonekleri ve IP adresi
+    assert.equal(KALKAN.kayitliAlan('musteri-a.vercel.app'), 'musteri-a.vercel.app');
+    assert.equal(KALKAN.kayitliAlan('x.musteri-b.github.io'), 'musteri-b.github.io');
+    assert.equal(KALKAN.kayitliAlan('1.2.216.34'), '1.2.216.34');
+    assert.equal(KALKAN.kayitliAlan('ornek.com..'), 'ornek.com');
+  });
+
+  test('#591 madde 1 (denetim): IPv6 sayacı /64 önekine yazılır; IPv4 olduğu gibi', () => {
+    assert.equal(KALKAN.ipAnahtari('2001:db8:1:2:aaaa::1'), '2001:db8:1:2::/64');
+    assert.equal(KALKAN.ipAnahtari('2001:db8:1:2:ffff:ffff:ffff:ffff'), '2001:db8:1:2::/64');
+    assert.equal(KALKAN.ipAnahtari('2001:db8::1'), '2001:db8:0:0::/64');
+    assert.equal(KALKAN.ipAnahtari('::ffff:203.0.113.7'), '203.0.113.7');
+    assert.equal(KALKAN.ipAnahtari('203.0.113.7'), '203.0.113.7');
+    assert.equal(KALKAN.ipOzet('2001:db8:1:2::5'), KALKAN.ipOzet('2001:db8:1:2:9::9'));
+  });
+
+  test('#591 (denetim): Vercel\'de ortam adı ne olursa olsun varsayılan kapalı', () => {
+    const geri = ortam({ VERCEL: '1', VERCEL_ENV: 'ozel', TANI_YEREL: '1' });
+    try { assert.equal(KALKAN.yayinda(), true); } finally { geri(); }
+    const geri2 = ortam({ VERCEL: undefined, VERCEL_ENV: undefined });
+    try { assert.equal(KALKAN.yayinda(), false); } finally { geri2(); }
+  });
+
+  test('#591 madde 2: Origin başlığı yoksa ret (tarayıcı kolaylığı; güvenlik sınırı değil)', async () => {
+    const r = await new Promise(ok => { const res = { setHeader() {}, status(c) { this.c = c; return this; }, json(o) { ok({ c: this.c, o }); } }; tani({ method: 'POST', headers: { 'content-type': 'application/json' }, socket: {}, body: { adim: 'linkler', linkler: [] } }, res); });
+    assert.equal(r.c, 403);
+  });
+
+  test('#591 madde 5: istatistik adımı yok; strateji yanıtında toplu oran ve yöntem yok', async () => {
+    assert.equal((await cagir({ method: 'POST', body: { adim: 'istatistik' } })).o.reason, 'adim');
+    const v = await adimStrateji({ kimlik: { alan: 'ornek.com', ad: 'Örnek' }, iz: {} }, [], () => {});
+    assert.equal(v.ogrenme.istatistik, undefined);
+    assert.equal(v.ogrenme.yontem, undefined);
+    const src = readFileSync(new URL('../tani/index.html', import.meta.url), 'utf8');
+    assert.doesNotMatch(src, /adim: 'istatistik'|b-istatistik/, 'sayfa istatistik istemez');
+  });
+
+  test('#596: strateji ve sonuç üye jetonu ister; jeton Supabase auth ile doğrulanır', async () => {
+    assert.equal((await cagir({ method: 'POST', body: { adim: 'strateji', tarama: {} } })).o.reason, 'uye');
+    let f = sahte(u => /auth\/v1\/user/.test(u) ? { c: 401, j: {} } : { c: 500, j: {} });
+    try { assert.equal((await cagir({ method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://recla.app', authorization: 'Bearer a.b.c' }, body: { adim: 'strateji', tarama: {} } })).c, 401); } finally { f.geri(); }
+    for (const j of [{ id: 'u-1', email_confirmed_at: '2026-11-01', is_anonymous: true }, { id: 'u-1', email_confirmed_at: null }]) {
+      f = sahte(u => /auth\/v1\/user/.test(u) ? { c: 200, j } : { c: 404, j: {} });
+      try { assert.equal((await cagir({ method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://recla.app', authorization: 'Bearer a.b.c' }, body: { adim: 'strateji', tarama: {} } })).o.reason, 'uye', 'anonim ya da onaysız üye değil'); } finally { f.geri(); }
+    }
+    f = sahte(u => /auth\/v1\/user/.test(u) ? { c: 200, j: { id: 'u-1', email_confirmed_at: '2026-11-01T00:00:00Z' } } : { c: 404, j: {} });
+    try {
+      const r = await cagir({ method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://recla.app', authorization: 'Bearer a.b.c' }, body: { adim: 'strateji', tarama: { kimlik: { alan: 'ornek.com' }, iz: {} }, hesaplar: [] } });
+      assert.equal(r.c, 200); assert.ok(Array.isArray(r.o.strateji));
+      assert.equal(f.giden[0].basliklar.authorization, 'Bearer a.b.c');
+    } finally { f.geri(); }
+  });
+
+  test('#591 madde 1/4: yayında imza anahtarı yoksa canlı okuma kapalı (açık değil), siteye istek yok', async () => {
+    const geri = ortam({ VERCEL_ENV: 'production', TANI_IMZA_ANAHTARI: undefined });
+    const f = sahte(() => ({ c: 500, j: {} }));
+    try {
+      const r = await cagir({ method: 'POST', body: { adim: 'oku', site: 'ornek.com' } });
+      assert.equal(r.c, 503); assert.equal(r.o.reason, 'kapali'); assert.equal(f.giden.length, 0);
+    } finally { f.geri(); geri(); }
+  });
+
+  test('#591 madde 1/3/4: kalıcı hak reddi 429/503 olur; kayıt erişilemezse yayında kapalı', async () => {
+    const geri = ortam({ VERCEL_ENV: 'production', TANI_IMZA_ANAHTARI: ANAHTAR });
+    try {
+      for (const [neden, kod, reason] of [['ip', 429, 'rate_ip'], ['alan', 429, 'rate_alan'], ['toplam', 429, 'rate_toplam'], ['durdu', 503, 'kapali'], ['imza', 503, 'kapali']]) {
+        const f = sahte(() => ({ c: 200, j: { ok: false, neden } }));
+        try {
+          const r = await cagir({ method: 'POST', body: { adim: 'oku', site: 'https://magaza.ornek.com.tr/hakkimizda?x=1' } });
+          assert.equal(r.c, kod, neden); assert.equal(r.o.reason, reason);
+          assert.equal(f.giden.length, 1); assert.match(f.giden[0].url, /\/rest\/v1\/rpc\/tani_hak_al$/);
+          const g = f.giden[0].govde;
+          assert.equal(g.p_alan, 'ornek.com.tr'); assert.equal(g.p_anahtar, 'https://magaza.ornek.com.tr/hakkimizda');
+          assert.match(g.p_ip, /^[0-9a-f]{64}$/); assert.ok(!JSON.stringify(g).includes('203.0.113.7'), 'ham IP gitmez');
+          const beklenen = createHmac('sha256', ANAHTAR).update(`hak|${g.p_ip}|${g.p_alan}|${g.p_anahtar}|${g.p_zaman}`).digest('hex');
+          assert.equal(g.p_imza, beklenen, 'SQL tani_imza_dogru ile aynı biçim');
+        } finally { f.geri(); }
+      }
+      const f = sahte(() => ({ c: 503, j: {} }));
+      try { assert.equal((await cagir({ method: 'POST', body: { adim: 'oku', site: 'ornek.com' } })).c, 503); } finally { f.geri(); }
+    } finally { geri(); }
+  });
+
+  test('#591 (denetim): üye başına kalıcı strateji sınırı ve durdurma', async () => {
+    const geri = ortam({ VERCEL_ENV: 'production', TANI_IMZA_ANAHTARI: ANAHTAR });
+    try {
+      for (const [neden, kod, reason] of [['uye', 429, 'rate_uye'], ['durdu', 503, 'kapali']]) {
+        const f = sahte(u => /auth\/v1\/user/.test(u) ? { c: 200, j: { id: 'u-1', email_confirmed_at: '2026-11-01' } } : { c: 200, j: { ok: false, neden } });
+        try {
+          const r = await cagir({ method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://recla.app', authorization: 'Bearer a.b.c' }, body: { adim: 'strateji', tarama: {} } });
+          assert.equal(r.c, kod); assert.equal(r.o.reason, reason);
+          const g = f.giden[1].govde; assert.match(f.giden[1].url, /tani_uye_hak_al$/); assert.match(g.p_uye, /^[0-9a-f]{64}$/);
+          assert.equal(g.p_imza, createHmac('sha256', ANAHTAR).update(`uye|${g.p_uye}|${g.p_zaman}`).digest('hex'));
+        } finally { f.geri(); }
+      }
+    } finally { geri(); }
+  });
+
+  test('#591 madde 3: 24 sa önbellekte varsa siteye istek atılmaz; tarama yeniden imzalanır', async () => {
+    const geri = ortam({ VERCEL_ENV: 'production', TANI_IMZA_ANAHTARI: ANAHTAR });
+    const kayit = { kok: 'https://ornek.com', kimlik: { alan: 'ornek.com', ad: 'Örnek' }, iz: {}, adaylar: [], nedenler: [], sayfalar: [{ adres: 'https://ornek.com/' }] };
+    const f = sahte(() => ({ c: 200, j: { ok: true, onbellek: kayit } }));
+    try {
+      const r = await cagir({ method: 'POST', body: { adim: 'oku', site: 'ornek.com' } });
+      assert.equal(r.c, 200); assert.equal(f.giden.length, 1, 'yalnız hak çağrısı');
+      assert.equal(r.o.tarama.kimlik.alan, 'ornek.com'); assert.equal(r.o.gunluk[0].adim, 'onbellek');
+      assert.ok(OGREN.taramaDogru('ornek.com', r.o.tarama.imzaZaman, r.o.tarama.imza));
+    } finally { f.geri(); geri(); }
+  });
+
+  test('#591: göç: sayaç, önbellek, tavan, durdurma; istatistik anon\'a kapalı; tablolar kapalı', () => {
+    const goc = readFileSync(new URL('../supabase/migrations/0119_tani_ogrenme.sql', import.meta.url), 'utf8');
+    assert.doesNotMatch(goc, /grant execute on function tani_(sayim|istatistik)_oku\(\) to anon/);
+    assert.match(goc, /revoke all on function tani_istatistik_oku\(\) from anon, authenticated;/);
+    assert.match(goc, /create table if not exists tani_sayac/);
+    assert.match(goc, /create table if not exists tani_onbellek/);
+    assert.match(goc, /add column if not exists durdur boolean/);
+    assert.match(goc, /add column if not exists gunluk_tavan/);
+    assert.match(goc, /revoke all on table tani_kosu, tani_sonuc, tani_ayar, tani_sayac, tani_onbellek from anon, authenticated;/);
+    assert.match(goc, /tani_imza_dogru\('hak\|'/);
+  });
+}

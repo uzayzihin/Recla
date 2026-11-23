@@ -1,5 +1,5 @@
 -- ============================================================================
--- 0117 · Tanıma motorunun öğrenme ve yönetim kaydı (uzayzihin/recla-bilinc#552, Mustafa hattı)
+-- 0119 · Tanıma motorunun öğrenme ve yönetim kaydı (uzayzihin/recla-bilinc#552, Mustafa hattı)
 -- ============================================================================
 -- Mustafa (iş ortağı), 19 Kas 2026, birebir: «ve bu sistem sürekli kendinide geliştirsin yeni internet bilgielri
 -- doğruoluğa göre öğrensin denenen sistemleri başarı oranları ve dir çok oran ve istatistikle tutsun ve sğrekli
@@ -49,7 +49,7 @@ create table if not exists tani_ayar (
 alter table tani_ayar enable row level security;
 
 create or replace function tani_imza_dogru(p_metin text, p_zaman bigint, p_imza text)
-returns boolean language plpgsql stable security definer set search_path = public, extensions, pg_catalog as $$
+returns boolean language plpgsql stable security definer set search_path = pg_catalog, extensions, public as $$
 declare v_anahtar text;
 begin
   select imza_anahtari into v_anahtar from tani_ayar where tek;
@@ -57,7 +57,7 @@ begin
   if abs(extract(epoch from now())::bigint - p_zaman) > 300 then return false; end if;
   return encode(hmac(p_metin || '|' || p_zaman::text, v_anahtar, 'sha256'), 'hex') = lower(p_imza);
 end $$;
-revoke all on function tani_imza_dogru(text,bigint,text) from public;
+revoke all on function tani_imza_dogru(text,bigint,text) from public, anon, authenticated;
 
 alter table tani_kosu enable row level security;
 alter table tani_sonuc enable row level security;
@@ -149,8 +149,20 @@ revoke all on function tani_sayim_oku() from public;
 revoke all on function tani_istatistik_oku() from public;
 grant execute on function tani_kosu_yaz(text,text,jsonb,int,bigint,text) to anon, authenticated;
 grant execute on function tani_sonuc_yaz(uuid,text,boolean,boolean,jsonb,bigint,text) to anon, authenticated;
-grant execute on function tani_sayim_oku() to anon, authenticated;
-grant execute on function tani_istatistik_oku() to anon, authenticated;
+-- #591 madde 5: toplu oranlar herkese açık değil. Okuma RPC'leri anon/authenticated'a kapalı (yalnız service_role,
+-- yönetici). Motorun kendi sayım okuması aşağıdaki imzalı sarmalayıcıdan (sunucu imzası olmadan boş döner).
+revoke all on function tani_sayim_oku() from anon, authenticated;
+revoke all on function tani_istatistik_oku() from anon, authenticated;
+grant execute on function tani_sayim_oku() to service_role;
+grant execute on function tani_istatistik_oku() to service_role;
+create or replace function tani_istatistik_oku_imzali(p_zaman bigint, p_imza text)
+returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $$
+begin
+  if not tani_imza_dogru('istatistik', p_zaman, p_imza) then return null; end if;
+  return tani_istatistik_oku();
+end $$;
+revoke all on function tani_istatistik_oku_imzali(bigint,text) from public;
+grant execute on function tani_istatistik_oku_imzali(bigint,text) to anon, authenticated;
 
 -- Ölçüm yazımı (tek kayıt, #498 ile birleşik): içerik hattının Deney motoru, bir tanıma koşusunun önerdiği videoyu
 -- üretip paylaşınca ölçülen sayıyı buraya yazar (kaynak='olcum'; ör. kaydirma_orani T0463, izlenme_24s). Yalnız service_role.
@@ -167,3 +179,106 @@ begin
 end $$;
 revoke all on function tani_olcum_yaz(uuid,text,boolean,jsonb,text) from public, anon, authenticated;
 grant execute on function tani_olcum_yaz(uuid,text,boolean,jsonb,text) to service_role;
+
+-- ============================================================================
+-- #591 · herkese açık uçta kalıcı kalkan (uzayzihin/recla-bilinc#591, #596)
+-- ============================================================================
+-- 1 kalıcı hız sınırı: sayaç örnek belleğinde değil burada (IP özeti başına günlük).
+-- 3 başkasının sitesine istek: hedef alan adı (kayıtlı alan) başına günlük canlı okuma sınırı + 24 sa önbellek.
+-- 4 maliyet: günün toplam canlı okuma tavanı + acil durdurma anahtarı (tani_ayar.durdur).
+-- IP ham yazılmaz: sunucu HMAC özeti (64 hex) gelir. Çağrı sunucu imzası ister (anon anahtar halka açık).
+-- Sınır değerleri tani_ayar'da; sayılar [yazarın], tavanı The Reader yazar (#557).
+alter table tani_ayar add column if not exists durdur boolean not null default false;
+alter table tani_ayar add column if not exists gunluk_tavan int not null default 300 check (gunluk_tavan between 0 and 100000);
+alter table tani_ayar add column if not exists ip_gunluk int not null default 10 check (ip_gunluk between 0 and 10000);
+alter table tani_ayar add column if not exists alan_gunluk int not null default 3 check (alan_gunluk between 0 and 1000);
+alter table tani_ayar add column if not exists uye_gunluk int not null default 20 check (uye_gunluk between 0 and 10000);
+
+create table if not exists tani_sayac (
+  anahtar text not null check (length(anahtar) <= 300),
+  gun     date not null,
+  sayi    int  not null default 0,
+  primary key (anahtar, gun)
+);
+alter table tani_sayac enable row level security;
+
+create table if not exists tani_onbellek (
+  anahtar    text primary key check (length(anahtar) <= 600),
+  tarama     jsonb not null,
+  created_at timestamptz not null default now()
+);
+alter table tani_onbellek enable row level security;
+
+-- Tablolara doğrudan yol yok (RLS politikasız + izin geri alınır); yalnız aşağıdaki imzalı RPC'ler.
+revoke all on table tani_kosu, tani_sonuc, tani_ayar, tani_sayac, tani_onbellek from anon, authenticated;
+
+-- Hak al: canlı okuma öncesi tek çağrı. Sıra: imza → durdurma → IP günlük → önbellek (varsa canlı okuma yok,
+-- alan ve toplam sayılmaz) → alan günlük → günlük tavan. Eşzamanlı çağrılar tek kilitte sıralanır.
+create or replace function tani_hak_al(p_ip text, p_alan text, p_anahtar text, p_zaman bigint, p_imza text)
+returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
+declare
+  a tani_ayar%rowtype;
+  v_gun date := (now() at time zone 'utc')::date;
+  v_t jsonb; v_ip int; v_alan int; v_top int;
+begin
+  if not tani_imza_dogru('hak|' || coalesce(p_ip,'') || '|' || coalesce(p_alan,'') || '|' || coalesce(p_anahtar,''), p_zaman, p_imza) then
+    return jsonb_build_object('ok', false, 'neden', 'imza');
+  end if;
+  if p_ip !~ '^[0-9a-f]{64}$' or p_alan !~ '^[a-z0-9][a-z0-9.-]{0,252}$' or p_anahtar is null or length(p_anahtar) > 600 then
+    return jsonb_build_object('ok', false, 'neden', 'girdi');
+  end if;
+  select * into a from tani_ayar where tek;
+  if not found or a.durdur then return jsonb_build_object('ok', false, 'neden', 'durdu'); end if;
+  perform pg_advisory_xact_lock(hashtext('tani_hak_al'));
+  select coalesce(sum(sayi) filter (where anahtar = 'ip:' || p_ip), 0),
+         coalesce(sum(sayi) filter (where anahtar = 'alan:' || p_alan), 0),
+         coalesce(sum(sayi) filter (where anahtar = 'toplam'), 0)
+    into v_ip, v_alan, v_top
+    from tani_sayac where gun = v_gun and anahtar in ('ip:' || p_ip, 'alan:' || p_alan, 'toplam');
+  if v_ip >= a.ip_gunluk then return jsonb_build_object('ok', false, 'neden', 'ip'); end if;
+  insert into tani_sayac (anahtar, gun, sayi) values ('ip:' || p_ip, v_gun, 1)
+    on conflict (anahtar, gun) do update set sayi = tani_sayac.sayi + 1;
+  select tarama into v_t from tani_onbellek where anahtar = p_anahtar and created_at > now() - interval '24 hours';
+  if v_t is not null then return jsonb_build_object('ok', true, 'onbellek', v_t); end if;
+  if v_alan >= a.alan_gunluk then return jsonb_build_object('ok', false, 'neden', 'alan'); end if;
+  if v_top >= a.gunluk_tavan then return jsonb_build_object('ok', false, 'neden', 'toplam'); end if;
+  insert into tani_sayac (anahtar, gun, sayi) values ('alan:' || p_alan, v_gun, 1), ('toplam', v_gun, 1)
+    on conflict (anahtar, gun) do update set sayi = tani_sayac.sayi + 1;
+  if random() < 0.02 then
+    delete from tani_sayac where gun < v_gun - 7;
+    delete from tani_onbellek where created_at < now() - interval '2 days';
+  end if;
+  return jsonb_build_object('ok', true, 'onbellek', null);
+end $$;
+
+-- Önbellek yaz: yalnız sunucunun canlı okuduğu tarama (imzasız tarama alanlarıyla), en çok ~300 KB.
+create or replace function tani_onbellek_yaz(p_anahtar text, p_tarama jsonb, p_zaman bigint, p_imza text)
+returns boolean language plpgsql security definer set search_path = public, pg_catalog as $$
+begin
+  if not tani_imza_dogru('onbellek|' || coalesce(p_anahtar,''), p_zaman, p_imza) then return false; end if;
+  if p_anahtar is null or length(p_anahtar) > 600 or p_tarama is null or pg_column_size(p_tarama) > 300000 then return false; end if;
+  insert into tani_onbellek (anahtar, tarama) values (p_anahtar, p_tarama)
+    on conflict (anahtar) do update set tarama = excluded.tarama, created_at = now();
+  return true;
+end $$;
+
+-- Üye hakkı: karar yolu (strateji, sonuç) için üye özeti başına günlük sınır; acil durdurma burada da geçerli.
+create or replace function tani_uye_hak_al(p_uye text, p_zaman bigint, p_imza text)
+returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $$
+declare a tani_ayar%rowtype; v_gun date := (now() at time zone 'utc')::date; v_n int;
+begin
+  if not tani_imza_dogru('uye|' || coalesce(p_uye,''), p_zaman, p_imza) then return jsonb_build_object('ok', false, 'neden', 'imza'); end if;
+  if p_uye !~ '^[0-9a-f]{64}$' then return jsonb_build_object('ok', false, 'neden', 'girdi'); end if;
+  select * into a from tani_ayar where tek;
+  if not found or a.durdur then return jsonb_build_object('ok', false, 'neden', 'durdu'); end if;
+  insert into tani_sayac (anahtar, gun, sayi) values ('uye:' || p_uye, v_gun, 1)
+    on conflict (anahtar, gun) do update set sayi = tani_sayac.sayi + 1 returning sayi into v_n;
+  if v_n > a.uye_gunluk then return jsonb_build_object('ok', false, 'neden', 'uye'); end if;
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function tani_uye_hak_al(text,bigint,text) from public;
+grant execute on function tani_uye_hak_al(text,bigint,text) to anon, authenticated;
+revoke all on function tani_hak_al(text,text,text,bigint,text) from public;
+revoke all on function tani_onbellek_yaz(text,jsonb,bigint,text) from public;
+grant execute on function tani_hak_al(text,text,text,bigint,text) to anon, authenticated;
+grant execute on function tani_onbellek_yaz(text,jsonb,bigint,text) to anon, authenticated;
