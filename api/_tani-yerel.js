@@ -124,7 +124,7 @@ async function yerelKos(alan, aliciSonuc, son, o) {
   return {
     ...temel, durum: 'OLCULDU', teyit: true, yer_id: bulunan.id, acik: isletme.acik,
     rakip_idler: rakipler.map(p => p.id), rakip_sayisi: olculdu ? rakipler.length : null,
-    yorumda_onde_rakip: olculdu ? rakipler.filter(p => (p.userRatingCount || 0) > isletme.yorum).length : null,
+    yorumda_onde_rakip: olculdu && Number.isFinite(bulunan.userRatingCount) ? rakipler.filter(p => (p.userRatingCount || 0) > isletme.yorum).length : null,
     rakip_sozu: turSozu, rakip_yaricap_m: RAKIP_YARICAP_M, rakip_neden: rakipNeden, olculme: new Date().toISOString(),
   };
 }

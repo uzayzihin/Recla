@@ -15,7 +15,7 @@ const SIR_G = 'SIR-DEGER-gem-fedcba9876543210';
 const HTML = `<html lang="tr"><head><title>Kadıköy Kuaför Salonu | Saç Tasarım</title><meta name="description" content="Kadıköy'de kuaför ve tasarım hizmeti. İstanbul Moda."></head>
 <body><h1>Kuaförümüz</h1><h2>Tasarım ve bakım</h2><p>Kadıköy Moda'da kuaför. Üsküdar şubemiz de açık. İstanbul</p><script>var kuafor=1</script></body></html>`;
 
-const ORTAM = ['VERCEL', 'VERCEL_ENV', 'TANI_YEREL', 'TANI_IMZA_ANAHTARI', 'PAGESPEED_API_KEY', 'GEMINI_API_KEY', 'OLCUM_TAVAN', 'YEREL_TAVAN', 'GOOGLE_PLACES_API_KEY', 'TANI_DERIN_KUTUK', 'TANI_DERIN_DB'];
+const ORTAM = ['VERCEL', 'VERCEL_ENV', 'TANI_YEREL', 'TANI_IMZA_ANAHTARI', 'PAGESPEED_API_KEY', 'GEMINI_API_KEY', 'OLCUM_TAVAN', 'YEREL_TAVAN', 'GOOGLE_PLACES_API_KEY', 'YOUTUBE_API_KEY', 'TANI_DERIN_KUTUK', 'TANI_DERIN_DB'];
 let cagri;
 function sahteAg({ psi = 200, oneri = 200, skor = 0.71, fetchTime = '2026-11-30T05:00:00.000Z' } = {}) {
   cagri = [];
@@ -34,6 +34,8 @@ function sahteAg({ psi = 200, oneri = 200, skor = 0.71, fetchTime = '2026-11-30T
       const q = new URL(u).searchParams.get('q');
       return new Response(JSON.stringify([q, [q, q + ' fiyatları', q + ' nedir', 'en iyi ' + q + ' kadıköy', q + ' yorumları']]), { headers: { 'content-type': 'text/javascript; charset=utf-8' } });
     }
+    if (u.includes('googleapis.com/youtube/v3/channels')) return Response.json({ items: [{ id: 'UC' + 'a'.repeat(22), snippet: { title: 'Örnek', publishedAt: '2020-01-01T00:00:00Z' }, statistics: { subscriberCount: '10', videoCount: '3', viewCount: '99' }, contentDetails: { relatedPlaylists: { uploads: 'UU' + 'a'.repeat(22) } } }] });
+    if (u.includes('googleapis.com/youtube/v3/playlistItems')) return Response.json({ items: [{ contentDetails: { videoPublishedAt: '2020-02-01T00:00:00Z' } }] });
     if (u.includes('generativelanguage')) return Response.json({ candidates: [{ content: { parts: [{ text: 'Öneriler: Ornek Kuaför, Re-cla değil.' }] } }], usageMetadata: { promptTokenCount: 9, candidatesTokenCount: 300, thoughtsTokenCount: 700 } });
     throw new Error('beklenmeyen istek ' + u);
   };
@@ -123,7 +125,7 @@ test('girdi: sosyal hesap, özel ağ, bozuk teşhis reddedilir', async () => {
   assert.equal(cagri.length, 0);
 });
 
-test('yerel uçtan uca: dört kol, kütük satırı, GET aynı sonucu verir, sır hiçbir yerde yok', async () => {
+test('yerel uçtan uca: beş kol, kütük satırı, GET aynı sonucu verir, sır hiçbir yerde yok', async () => {
   const d = mkdtempSync(join(tmpdir(), 'derin-'));
   Object.assign(process.env, { TANI_YEREL: '1', PAGESPEED_API_KEY: SIR, TANI_DERIN_KUTUK: join(d, 'kutuk.jsonl') });
   const r = await cagir(istek('POST', { body: { site: 'ornek.com', teshis: { kimlik: 'Örnek' } } }));
@@ -139,7 +141,7 @@ test('yerel uçtan uca: dört kol, kütük satırı, GET aynı sonucu verir, sı
   assert.equal(g.govde.hiz.degerler[0], 71);
   assert.ok(existsSync(process.env.TANI_DERIN_KUTUK));
   const satir = readFileSync(process.env.TANI_DERIN_KUTUK, 'utf8').trim().split('\n').map(JSON.parse);
-  assert.deepEqual(satir.map(s => s.olay), ['basladi', 'kol', 'kol', 'kol', 'kol', 'bitti']);
+  assert.deepEqual(satir.map(s => s.olay), ['basladi', 'kol', 'kol', 'kol', 'kol', 'kol', 'bitti']);
   const hepsi = JSON.stringify(r.govde) + JSON.stringify(g.govde) + readFileSync(process.env.TANI_DERIN_KUTUK, 'utf8');
   for (const t of [SIR, SIR.slice(-12), Buffer.from(SIR).toString('base64'), encodeURIComponent(SIR)]) assert.ok(!hepsi.includes(t), 'sır ya da türevi sızdı');
   assert.ok(!/203\.0\.113\.7/.test(hepsi), 'ham IP yazılmaz');
@@ -334,4 +336,50 @@ test('derin ölçüm: ajans sitesinde "alfa reklam yorumlar" rakip_adlari\'na gi
   assert.ok(!r.alici_niyetli.some(x => x.oneri === 'alfa reklam yorumlar'));
   assert.ok(r.alici_niyetli.some(x => x.oneri === 'reklam ajansı fiyatları'));
   assert.deepEqual(r.marka_tohum, ['recla yorum', 'recla fiyat']);
+});
+
+test('youtube kolu: huni.js derinOzet biçimi (izler: platform, adres, tutamac) uçtan uca kanal bulur', async () => {
+  Object.assign(process.env, { TANI_YEREL: '1', YOUTUBE_API_KEY: SIR });
+  const huni = readFileSync(new URL('../teshis/huni.js', import.meta.url), 'utf8');
+  assert.ok(/o\.izler = yt/.test(huni) && /platform === "youtube"/.test(huni));
+  const r = await cagir(istek('POST', { body: { site: 'ornek.com', teshis: { kok: 'ornek.com', kimlik: { ad: 'Örnek' }, bulgular: [], izler: [{ platform: 'youtube', adres: '', tutamac: '@ornek' }] } } }));
+  assert.equal(r.govde.youtube.durum, 'OLCULDU');
+});
+test('youtube kolu: izde YouTube yoksa YOK, anahtar yoksa KAPALI (istek 0), anahtarla 2 istek ve kayıtta sır yok', async () => {
+  Object.assign(process.env, { TANI_YEREL: '1' });
+  let r = await cagir(istek('POST', { body: { site: 'ornek.com', teshis: { izler: [{ platform: 'instagram', adres: 'https://www.instagram.com/x' }] } } }));
+  assert.equal(r.govde.youtube.durum, 'YOK');
+  r = await cagir(istek('POST', { body: { site: 'ornek.com', teshis: { izler: [{ platform: 'youtube', adres: 'https://www.youtube.com/@ornek' }] } } }));
+  assert.equal(r.govde.youtube.neden, 'anahtar_yok');
+  assert.ok(!cagri.some(c => String(c[1]).includes('youtube/v3')));
+  process.env.YOUTUBE_API_KEY = SIR;
+  r = await cagir(istek('POST', { body: { site: 'ornek.com', teshis: { izler: [{ platform: 'youtube', adres: 'https://www.youtube.com/@ornek' }] } } }));
+  assert.equal(r.govde.youtube.durum, 'OLCULDU'); assert.equal(r.govde.youtube.kanal.abone, 10);
+  assert.equal(cagri.filter(c => String(c[1]).includes('youtube/v3')).length, 2);
+  assert.ok(!JSON.stringify([r.govde, [...yerel.values()]]).includes(SIR));
+});
+test('youtube kolu DB kipinde: kol RPC ile yazılır (göç 0122); göç canlıda yokken RPC girdi derse kol düşer, yanıt ve öteki kollar bozulmaz', async () => {
+  const OGREN = require('../api/_tani-ogren.js');
+  const eski = OGREN.rpc; const yazilan = [];
+  const uyar = console.warn; const uyarilar = []; console.warn = (...a) => uyarilar.push(a.join(' '));
+  try {
+    Object.assign(process.env, { TANI_IMZA_ANAHTARI: 'k'.repeat(40), YOUTUBE_API_KEY: SIR });
+    const teshis = { izler: [{ platform: 'youtube', adres: 'https://www.youtube.com/@ornek' }] };
+    // 1) göç 0122 uygulanmış: youtube kolu yazılır, imza kola bağlı
+    OGREN.rpc = async (ad, g) => { yazilan.push([ad, g.p_kol]); return { ok: true, veri: { ok: true } }; };
+    let r = await derin._ic.calis('00000000-0000-4000-8000-000000000001', 'ornek.com', 'https://ornek.com/', teshis);
+    assert.equal(r.youtube.durum, 'OLCULDU');
+    assert.ok(yazilan.some(([ad, k]) => ad === 'tani_derin_yaz' && k === 'youtube'));
+    // 2) göç yok (eski tani_derin_yaz 'youtube' kolunu girdi diye reddeder) ya da RPC hata verir: yanıt bozulmaz
+    for (const yanit of [{ ok: true, veri: { ok: false, neden: 'girdi' } }, { ok: false, neden: 'HTTP 400' }]) {
+      yazilan.length = 0; uyarilar.length = 0;
+      OGREN.rpc = async (ad, g) => { yazilan.push([ad, g.p_kol]); return g.p_kol === 'youtube' ? yanit : { ok: true, veri: { ok: true } }; };
+      r = await derin._ic.calis('00000000-0000-4000-8000-000000000002', 'ornek.com', 'https://ornek.com/', teshis);
+      assert.equal(r.youtube.durum, 'OLCULDU');
+      assert.ok(r.hiz && r.alici && ['bitti', 'hata'].includes(r.durum));
+      assert.ok(yazilan.some(([, k]) => k === 'durum'), 'durum yazımı kol hatasından sonra da sürer');
+      assert.ok(uyarilar.some(u => u.includes('youtube')));
+      assert.ok(!uyarilar.join(' ').includes(SIR));
+    }
+  } finally { OGREN.rpc = eski; console.warn = uyar; }
 });

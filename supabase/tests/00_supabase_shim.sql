@@ -63,7 +63,8 @@ grant usage on schema auth   to anon, authenticated, service_role;
 
 -- storage.objects — bazı migration'lar buna dokunuyor olabilir
 create table if not exists storage.buckets (
-  id text primary key, name text, public boolean default false
+  id text primary key, name text, public boolean default false,
+  file_size_limit bigint, allowed_mime_types text[]   -- 0111 (icerik kovası) bu iki sütunu yazar
 );
 create table if not exists storage.objects (
   id uuid primary key default gen_random_uuid(),
@@ -95,3 +96,20 @@ begin
   select string_to_array(storage.filename(name), '.') into _parts;
   return _parts[array_length(_parts,1)];
 end $$;
+
+-- vault — Supabase Vault taklidi (0111 icerik_baglanti: vault.create_secret/update_secret + vault.decrypted_secrets).
+-- Gerçek Vault şifreler; burada düz metin tutulur, yalnız şema ve işlev imzası aynıdır. Üretime GİTMEZ.
+create schema if not exists vault;
+create table if not exists vault.secrets (
+  id uuid primary key default gen_random_uuid(), name text, description text default '',
+  secret text not null, created_at timestamptz default now(), updated_at timestamptz default now()
+);
+create or replace view vault.decrypted_secrets as
+  select id, name, description, secret, secret as decrypted_secret, created_at, updated_at from vault.secrets;
+create or replace function vault.create_secret(new_secret text, new_name text default null, new_description text default '')
+returns uuid language sql as $$
+  insert into vault.secrets (secret, name, description) values (new_secret, new_name, new_description) returning id $$;
+create or replace function vault.update_secret(secret_id uuid, new_secret text default null, new_name text default null, new_description text default null)
+returns void language sql as $$
+  update vault.secrets set secret = coalesce(new_secret, secret), name = coalesce(new_name, name),
+         description = coalesce(new_description, description), updated_at = now() where id = secret_id $$;
