@@ -1,0 +1,25 @@
+{
+  "satin-al/index.html": {
+    "Hesap sahibi": "Account holder",
+    "Banka": "Bank",
+    "Para birimi": "Currency",
+    "Unvan": "Company title",
+    "Vergi dairesi": "Tax office",
+    "Vergi no": "Tax no.",
+    "Aylık ödeme günü": "Monthly payment day",
+    "İptal nasıl": "How to cancel",
+    "Tutar: ████": "Amount: ████",
+    "Oran %10 ile %20 arasında teklif görüşmesinde kararlaşır. Kesin tutar ancak o zaman, sizin rakamlarınızla yazılabilir; bu yüzden burada yazılı değil.": "The rate is agreed between 10% and 20% in the offer call. The exact amount can only be written then, with your numbers; that is why it is not written here.",
+    "Hesap ve vergi bilgileri faturayla birlikte yazılı gelir. Bu sayfada henüz yazılı değiller (████); havaleyi yalnız faturada yazan hesaba gönderin.": "Account and tax details come in writing with the invoice. They are not written on this page yet (████); send the transfer only to the account written on the invoice.",
+    "IBAN": "IBAN",
+    "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Önce teşhis.": "The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business. Plus a 10% performance share of the measured new profit. Diagnosis first.",
+    "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.": "The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business. Plus a 10% performance share of the measured new profit.",
+    "Bu tutarın sizin işinizdeki karşılığını teşhisten sonraki görüşmede kendi rakamlarınızla hesaplarız.": "In the call after the diagnosis we work out, with your own numbers, what this amount means for your business.",
+    "Tutarın neden yazılmadığı Recla'nın eklemesi": "Why the amount is not written is Recla's addition",
+    "[Yetkili 30 Kas komisyon] Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; kesin oran görüşmede belirlenir. Önce teşhis.": "1.5–6% commission on the sales Recla brings in; the exact rate is set in the call. Diagnosis first.",
+    "[Yetkili 30 Kas komisyon] Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; kesin oran görüşmede belirlenir.": "1.5–6% commission on the sales Recla brings in; the exact rate is set in the call.",
+    "[Yetkili 30 Kas komisyon] Bu oranın sizin işinizdeki karşılığını teşhisten sonraki görüşmede kendi rakamlarınızla hesaplarız.": "In the call after the diagnosis we work out, with your own numbers, what this rate means for your business.",
+    "[Yetkili 30 Kas komisyon] Kesin oran teklif görüşmesinde, sizin rakamlarınızla ve seçenekli olarak yazılır.": "The exact rate is written in the offer call, with your numbers and with options."
+  },
+  "_not": "Yetkili 30 Kas: kalan alanlar ve eski kâr dili /satin-al sayfasından kalktı (#833); taşındı, silinmedi."
+}
