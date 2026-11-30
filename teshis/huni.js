@@ -266,6 +266,9 @@
     var ad = str(v.kimlik && v.kimlik.ad), kodlar = function (a) { return (Array.isArray(a) ? a : []).map(function (x) { return x && typeof x.kod === "string" ? x.kod : ""; }).filter(Boolean).slice(0, 40); };
     var o = { kok: String(v.kok || "").slice(0, 200), kimlik: { ad: ad.slice(0, 120) }, bulgular: kodlar(v.bulgular) };
     if (v.tek_sey && typeof v.tek_sey.kod === "string") o.tek_sey = { kod: v.tek_sey.kod.slice(0, 80) };
+    /* YouTube kolu (iş 18): yalnız herkese açık youtube izleri (platform, adres, tutamac); sunucu kanalı bunlardan çıkarır */
+    var yt = (Array.isArray(v.izler) ? v.izler : []).filter(function (z) { return z && z.platform === "youtube"; }).slice(0, 5).map(function (z) { return { platform: "youtube", adres: str(z.adres).slice(0, 300), tutamac: str(z.tutamac).slice(0, 120) }; });
+    if (yt.length) o.izler = yt;
     return o;
   }
   function derinBaslat(v) {

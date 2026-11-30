@@ -59,6 +59,11 @@ for f in $(ls "$REPO"/supabase/migrations/*.sql | sort -V); do
   calistir "$f" || exit 1
 done
 
+# Shim'deki vault taklidi yalnız 0111'in yüklenebilmesi içindi (vault.decrypted_secrets'a bakan sql işlevi). Teslim bekçisi ve
+# webhook sınamaları «Vault YOK» durumunu sınar ve kendi vault.decrypted_secrets tablosunu kurar: taklit göçlerden sonra kalkar.
+# (İşlev gövdeleri nesne bağımlılığı sayılmaz; 0111'in işlevleri kalır.)
+psql $PGHOST_ARG -q -d "$DB" -c "drop schema if exists vault cascade;" >/dev/null 2>&1
+
 echo
 # ── MOTOR YÜKLEME — testin parçası, opsiyon değil ────────────────────────────
 # 2026-08-02: bu adım YOKTU. Sonuç: yığın "yeşil" diyordu ama skill_chunks BOŞTU.
@@ -185,6 +190,18 @@ gg_kod=${PIPESTATUS[0]}
 echo "▸ 0106 erişim durumu sınaması (patron/koşucu erişim yazımı · geo_is_al erişimleri döndürür · ters göç pg_dump fark 0; PG_DUMP ortamdan)"
 PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/geo_erisim_sinama.py" "$DB" | tail -12
 ge_kod=${PIPESTATUS[0]}
+
+echo
+echo "▸ tanı derin ölçüm sınamaları (0120 hız/alıcı/anılma · 0121 yerel kol · 0122 YouTube kolu + 30 gün temizliği; her biri tek işlem + ROLLBACK, son satır 'sinama ✅ n/n')"
+td_kod=0
+for td in tani_derin_sinama tani_derin_yerel_sinama tani_derin_youtube_sinama; do
+  printf '  %-46s ' "$td"
+  td_cikti=$($PSQL -d "$DB" -f "$BURASI/$td.sql" 2>&1); td_rc=$?
+  td_son=$(printf '%s\n' "$td_cikti" | grep -o "NOTICE:  ${td}[^[:cntrl:]]*" | tail -1)
+  if [ "$td_rc" -eq 0 ] && [ -n "$td_son" ]; then echo "${td_son#NOTICE:  }"
+  else echo "❌"; td_kod=1; printf '%s\n' "$td_cikti" | grep -E 'ERROR|HINT|CONTEXT|❌' | head -6 | sed 's/^/     /'; fi
+done
+[ "$td_kod" -eq 0 ] || hata_sayisi=$((hata_sayisi+1))
 
 echo
 echo "▸ uyum ve motor davranış testleri"
