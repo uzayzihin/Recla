@@ -162,15 +162,24 @@ function dogrula(govde, secenek) {
   const lead = !!(secenek && secenek.lead);
   const g = govde && typeof govde === 'object' ? govde : {};
   const hatalar = {};
-  const isletme = metin(g.isletme, EN_UZUN_ALAN);
-  const sehir = metin(g.sehir, 80);
+  let isletme = metin(g.isletme, EN_UZUN_ALAN);
+  let sehir = metin(g.sehir, 80);
   const site = metin(g.site, 200);
+
+  const siteGecerli = !!site && /^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(site.replace(/^https?:\/\//i, ''));
+  // Huni (833) önce siteyi okur: ad boş dönebilir, şehir bilinmeyebilir. Geçerli site varken
+  // ad boşsa alan adı (www. sız) ad olur; şehir boşsa 'Türkiye' gider (n8n Kapı ikisini de ister,
+  // gövde biçimi değişmez). Site yoksa eski kural aynen: ad ve şehir zorunlu.
+  if (siteGecerli) {
+    if (!isletme) {
+      isletme = site.replace(/^https?:\/\//i, '').split(/[\/?#:]/)[0].replace(/^www\./i, '').toLowerCase().slice(0, EN_UZUN_ALAN);
+    }
+    if (!sehir) sehir = 'Türkiye';
+  }
 
   if (isletme.length < 2 || !/[\p{L}\p{N}]/u.test(isletme)) hatalar.isletme = 'İşletmenin adını yaz.';
   if (sehir.length < 2 || !/[\p{L}\p{N}]/u.test(sehir)) hatalar.sehir = 'Şehri yaz.';
-  if (site && !/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(site.replace(/^https?:\/\//i, ''))) {
-    hatalar.site = 'Site adresi tanınmadı.';
-  }
+  if (site && !siteGecerli) hatalar.site = 'Site adresi tanınmadı.';
   if (!lead) return { ok: Object.keys(hatalar).length === 0, hatalar, veri: { isletme, sehir, site } };
 
   const ad = metin(g.ad, 80);

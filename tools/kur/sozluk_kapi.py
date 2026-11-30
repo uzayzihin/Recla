@@ -19,7 +19,7 @@ DISARI = ("_arsiv/", "docs/", "tools/", "test/", "supabase/", "n8n/", "n8n-workf
           "wa-worker/", "palet/", "pb/", "geo/system-builder/", "node_modules/", ".github/", ".git/")
 UZANTI = (".html", ".htm", ".txt", ".js", ".json", ".webmanifest", ".xml")
 
-ANINDA_TESHIS = False   # gerekçe: teshis_cevir üstündeki not
+ANINDA_TESHIS = True    # 30 Kas 2026 · recla-bilinc#833: anında teşhis bu dalla canlıya çıkar (api/tani-site.js, /teshis tek alan, ölçülen 0,2-1,7 sn); Yetkili «15 saniyelik huniden gecerken» · önceki False gerekçesi: teshis_cevir üstündeki not
 HARF = "A-Za-z0-9_çğıöşüÇĞİÖŞÜâîû"
 # robot + Türkçe/İngilizce ek. robotik/robotic/robotics ayrı sözcük; /robots yolu, robots.txt, robot-sınıf adı dokunulmaz.
 ROBOT = re.compile(r"(?<!name=\")(?<!name=\\\")(?<![%s/\-.#'’])(ROBOT(?=[A-ZÇĞİÖŞÜ]*(?![a-zçğıöşü]))|Robot|robot)(?!ik|ic|o(?![a-zçğıöşü]))([a-zçğıöşü]*|(?<=T)[A-ZÇĞİÖŞÜ]*)(?![%s\-/=]|\.[A-Za-z]|:[^\s])" % (HARF, HARF))
@@ -246,6 +246,9 @@ def uygula(p, t):
     return "".join(son), n
 
 
+SURE_ORNEK = re.compile(r"(?i)fifteen seconds|beş saniye")
+
+
 def sina():
     """Kırmızı: yasaklı biçim yakalanır. Yeşil: doğru biçim ve korunan kod (adres, sınıf, kod anahtarı, aralık sözü) geçer."""
     P = pathlib.Path("x.html")
@@ -258,6 +261,10 @@ def sina():
              "<p>15 dakikada bir yazılır</p>", "<p>Every fifteen minutes it collects</p>", "<p>Next step: collects again in fifteen minutes</p>", "<p>robotik süreç</p>",
              "<p>Probotların (Pre Organized Bot) işi</p>", '<a href="/robots.txt">robots.txt</a>',
              "<p>14. günden sonra 15 dakikalık karar görüşmesi</p>", '<script>var b = "<meta name=\\"robots\\" content=\\"noindex\\">";</script>', "<p>15 dakikalık incelemeyi seçin</p>", "<p>15 dakikalık bir görüşme uygun mu?</p>", '<style>p{font-family:"Segoe UI",Roboto,Arial}</style><p>x</p>', "<h2>On beş saniyelik teklif</h2>", "<p>the fifteen-second offer, the first package</p>"]
+    if ANINDA_TESHIS:   # anında teşhis canlıyken «15 saniye» süre sözü serbesttir: iki süre örneği kırmızıdan yeşile geçer (#833)
+        sure = [k for k in kirmizi if SURE_ORNEK.search(k)]
+        kirmizi = [k for k in kirmizi if k not in sure]
+        yesil = yesil + sure
     hata = [k for k in kirmizi if not list(bulgular(P, k))] + [y for y in yesil if list(bulgular(P, y))]
     for y in yesil:
         if uygula(P, y)[0] != y and "Probot" not in y:

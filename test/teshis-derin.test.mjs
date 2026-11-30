@@ -1,0 +1,189 @@
+// /teshis huni sonucundaki «Derin ölçüm» bölümü (30 Kas 2026, iş #833): site girdisinde arkada POST /api/tani-derin, 202'de GET ?is= yoklaması.
+// Ağ yok: huni betiği (teshis/huni.js) sahte DOM ve sahte fetch ile koşar. Ana akış (15 sn, birincil düğme) derin ölçümü hiç beklemez.
+//   1 · 200 hemen: ölçülenler basılır (tek ölçüm / 8 arama sınırı / kapalı anılma yazılmaz); düz biçim {is,durum,hiz,alici,anilma} de aynı
+//   2 · 202 → GET yoklaması: bekleme satırı, sonra sonuç; 3 koşuda ortanca
+//   3 · 503 / 4xx / 5xx / ağ hatası / ok:false / durum hata → bölüm sessizce kalkar, ziyaretçiye hata yok, ana sonuç yerinde
+//   4 · platform girdisinde (Instagram) ve düz adda /api/tani-derin çağrısı 0
+//   5 · XSS: sonuçtaki <script> metni düz basılır, öğe üretilmez
+//   6 · süre dolması: 36 yoklamadan sonra bölüm kalkar
+//   7 · sekme gizliyken yoklama durur, görünür olunca sürer
+//   8 · derin uç yanıt vermezken ana sonuç ve birincil düğme yerinde
+//   node --test test/teshis-derin.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import path from 'node:path';
+
+const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const BETIK = readFileSync(path.join(KOK, 'teshis/huni.js'), 'utf8');
+
+const TANI_OK = { status: 200, body: { ok: true, kimlik: { ad: 'Gül Diş' }, site: { kok: 'ornek.com', son_adres: 'https://ornek.com/' }, izler: [],
+  bulgular: [{ kod: 'telefon', agirlik: 'yuksek', baslik: 'Seni arayacak numara görünmüyor', aciklama: 'a', kanit: 'k' }, { kod: 'harita', agirlik: 'orta', baslik: 'Harita kaydı yok' }],
+  tek_sey: { kod: 'telefon', baslik: 'Seni arayacak numara görünmüyor', neden: 'x' }, adimlar: [] } };
+const IS = '11111111-2222-4333-8444-555555555555';
+const ARAMALAR = ['kuaför fiyatları', 'en iyi kuaför kadıköy', 'kuaför yakınımda', 'kuaför yorumları', 'kuaför şikayet', 'kuaför ajansı', 'kuaför firma', 'kuaför teklif', 'kuaför paket', 'kuaför sipariş'];
+const hiz1 = { kaynak: 'PageSpeed Insights · mobil', kosular: [], bagimsiz_kosu: 1, degerler: [71], ortanca: null, aralik: [71, 71] };
+const SONUC = { hiz: hiz1, alici: { durum: 'OLCULDU', istek: 12, alici_niyetli: ARAMALAR.map((oneri, i) => ({ oneri, tohum_sayisi: 10 - i })) }, anilma: { durum: 'KAPALI', neden: 'para_kapisi' } };
+
+function fabrika(kayit) {
+  const reg = {};
+  const mk = (etiket) => {
+    const e = { etiket, children: [], attrs: {}, dinle: {}, className: '', _t: '', _id: '', hidden: false, style: {}, value: '', disabled: false, tabIndex: 0 };
+    kayit.etiketler.push(etiket);
+    Object.defineProperty(e, 'textContent', { get() { return e._t + e.children.map((c) => c.textContent).join(''); }, set(v) { e._t = String(v); e.children = []; } });
+    Object.defineProperty(e, 'id', { get() { return e._id; }, set(v) { e._id = String(v); reg[e._id] = e; } });
+    Object.defineProperty(e, 'firstChild', { get() { return e.children[0] || null; } });
+    Object.defineProperty(e, 'lastChild', { get() { return e.children[e.children.length - 1] || null; } });
+    Object.assign(e, { appendChild(c) { e.children.push(c); return c; }, setAttribute(k, v) { e.attrs[k] = String(v); }, getAttribute(k) { return e.attrs[k] ?? null; },
+      addEventListener(t, fn) { (e.dinle[t] = e.dinle[t] || []).push(fn); }, focus() {}, querySelector: () => mk('x') });
+    return e;
+  };
+  return { reg, mk };
+}
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+async function kadar(kosul, ms = 3000) { const t0 = Date.now(); while (!kosul()) { if (Date.now() - t0 > ms) throw new Error('beklenen durum gelmedi'); await bekle(5); } }
+
+// derin: (url, opsiyon, sira) => { status, body } | Promise | throw ; tani: tani-site yanıtı
+async function kostur({ aralik = 1, girdi = 'ornek.com', tani = TANI_OK, derin = () => ({ status: 200, body: { ok: true, is: IS, sonuc: SONUC } }), gizli = false } = {}) {
+  const kayit = { etiketler: [] }, { reg, mk } = fabrika(kayit);
+  for (const i of ['hn-gir', 'hn-izle', 'hn-sonuc', 'hn-form', 'hn-site', 'hn-hata', 'hn-izle-bas', 'hn-sn', 'hn-dolgu', 'hn-adimlar']) reg[i] = mk('x');
+  reg['hn-hata'].hidden = true; reg['hn-izle'].hidden = true; reg['hn-sonuc'].hidden = true; reg['hn-site'].value = girdi;
+  const istekler = [], dok = { hidden: gizli, dinle: {} };
+  Object.assign(dok, { getElementById: (i) => reg[i] || null, createElement: mk, readyState: 'complete', documentElement: { lang: 'tr' },
+    addEventListener(t, fn) { (dok.dinle[t] = dok.dinle[t] || []).push(fn); } });
+  const zamanlayici = (fn, ms, ...a) => { const t = setTimeout(fn, ms === 5000 ? aralik : ms, ...a); if (t.unref) t.unref(); return t; };   // 5 sn yoklama aralığı → 1 ms; zamanlayıcılar süreci tutmaz
+  const pencere = {
+    document: dok, location: { href: 'https://recla.app/teshis', pathname: '/teshis', search: '', origin: 'https://recla.app' },
+    history: { replaceState() {} }, performance: { now: () => Date.now() },
+    setTimeout: zamanlayici, clearTimeout, setInterval, clearInterval, AbortController, URLSearchParams, JSON, Promise, Error, String, Math, Array, Object, RegExp, encodeURIComponent, isFinite,
+  };
+  pencere.window = pencere; pencere.matchMedia = () => ({ matches: true });
+  let derinSira = 0;
+  pencere.fetch = (u, o = {}) => {
+    const url = String(u), govde = o.body ? JSON.parse(o.body) : null;
+    istekler.push({ u: url, yontem: o.method || 'GET', govde });
+    const iptal = new Promise((_, red) => { if (o.signal) o.signal.addEventListener('abort', () => red(Object.assign(new Error('iptal'), { name: 'AbortError' }))); });
+    iptal.catch(() => {});
+    let y;
+    if (url === '/api/tani-site') y = tani;
+    else if (url.startsWith('/api/tani-derin')) { try { y = derin(url, o, derinSira++); } catch (e) { return Promise.reject(e); } }
+    else y = { status: 200, body: { ok: false } };
+    return Promise.race([Promise.resolve(y).then((r) => ({ ok: r.status < 300, status: r.status, json: () => (r.bozuk ? Promise.reject(new Error('json')) : Promise.resolve(r.body)) })), iptal]);
+  };
+  vm.runInNewContext(BETIK, pencere);
+  for (const fn of reg['hn-form'].dinle.submit || []) fn({ preventDefault() {} });
+  await kadar(() => !reg['hn-sonuc'].hidden || !reg['hn-hata'].hidden);
+  const derinler = () => istekler.filter((i) => i.u.startsWith('/api/tani-derin'));
+  return { reg, istekler, derinler, kayit, dok, yer: () => (reg['hn-derin-yer'] ? reg['hn-derin-yer'].textContent : ''), sonuc: () => reg['hn-sonuc'].textContent,
+    gorunur: (g) => { dok.hidden = !g; for (const fn of dok.dinle.visibilitychange || []) fn({}); } };
+}
+
+test('1 · 200 {is, sonuc}: hemen basılır; tek ölçüm yazılır, 8 aramayla sınırlı, kapalı anılma hiçbir şey yazmaz', async () => {
+  const k = await kostur();
+  await kadar(() => /Mobil hız puanı/.test(k.yer()));
+  const d = k.derinler();
+  assert.equal(d.length, 1); assert.equal(d[0].yontem, 'POST');
+  assert.equal(d[0].govde.site, 'https://ornek.com/');
+  assert.deepEqual(d[0].govde.teshis, { kok: 'ornek.com', kimlik: { ad: 'Gül Diş' }, bulgular: ['telefon', 'harita'], tek_sey: { kod: 'telefon' } });
+  const t = k.yer();
+  assert.match(t, /Derin ölçüm/); assert.match(t, /71 \/ 100 \(tek ölçüm\)/);
+  assert.match(t, /Müşterinin Google'da yazdığı aramalar/);
+  for (const a of ARAMALAR.slice(0, 8)) assert.ok(t.includes(a), a);
+  for (const a of ARAMALAR.slice(8)) assert.ok(!t.includes(a), 'sekizden fazla arama basıldı: ' + a);
+  assert.ok(!/anıl/.test(t), 'kapalı anılma kolu bir şey yazdı'); assert.ok(!/sürüyor/.test(t));
+  assert.equal(k.derinler().length, 1, 'yoklama yok');
+  assert.ok(k.sonuc().indexOf('Dijital izlerin') < k.sonuc().indexOf('Derin ölçüm'), 'bölüm dijital izlerin altında değil');
+});
+
+test('1b · api\'nin düz biçimi {is, durum:"bitti", hiz, alici, anilma} de basılır; anılma ölçüldüyse yazılır; ölçülmemiş kol yazılmaz', async () => {
+  const k = await kostur({ derin: () => ({ status: 200, body: { ok: true, is: IS, durum: 'bitti', hiz: { degerler: [], bagimsiz_kosu: 0, ortanca: null },
+    alici: { durum: 'OLCULEMEDI', neden: 'x' }, anilma: { durum: 'OLCULDU', anilan: 1, gecerli: 3 } } }) });
+  await kadar(() => /anıldı/.test(k.yer()));
+  assert.match(k.yer(), /3 sorudan 1 tanesinde işletmen anıldı/);
+  assert.ok(!/Mobil hız/.test(k.yer()) && !/aramalar/.test(k.yer()));
+});
+
+test('2 · 202 → GET ?is= yoklaması: bekleme satırı görünür, sonra sonuç; 3 koşuda ortanca', async () => {
+  const hiz3 = { degerler: [60, 70, 90], bagimsiz_kosu: 3, ortanca: 70 };
+  const k = await kostur({ aralik: 60, derin: (url, o, n) => {
+    if (n === 0) return { status: 202, body: { ok: true, is: IS, durum: 'basladi' } };
+    if (n < 3) return { status: 200, body: { ok: true, id: IS, durum: 'basladi', hiz: null } };
+    return { status: 200, body: { ok: true, id: IS, durum: 'bitti', hiz: hiz3, alici: SONUC.alici, anilma: SONUC.anilma } };
+  } });
+  assert.match(k.yer(), /Derin ölçüm sürüyor: mobil hız ve müşterinin Google'da yazdığı aramalar/);
+  await kadar(() => /Mobil hız puanı/.test(k.yer()));
+  assert.match(k.yer(), /70 \/ 100 \(3 koşunun ortancası\)/); assert.ok(!/sürüyor/.test(k.yer()));
+  const d = k.derinler();
+  assert.deepEqual(d.map((x) => x.yontem), ['POST', 'GET', 'GET', 'GET']);
+  assert.ok(d.slice(1).every((x) => x.u === '/api/tani-derin?is=' + IS));
+});
+
+test('3 · 503 kapali / 4xx / 5xx / ağ hatası / ok:false / durum hata → bölüm sessizce kalkar, hata görünmez, ana sonuç yerinde', async () => {
+  const durumlar = [
+    () => ({ status: 503, body: { ok: false, reason: 'kapali' } }), () => ({ status: 400, body: { ok: false, reason: 'adres' } }), () => ({ status: 429, body: { ok: false } }),
+    () => ({ status: 502, body: { ok: false, reason: 'motor' } }), () => { throw new TypeError('ağ'); }, () => ({ status: 200, body: { ok: false } }),
+    () => ({ status: 200, body: { ok: true, is: IS, durum: 'hata' } }), () => ({ status: 200, bozuk: true }),
+    (u, o, n) => (n === 0 ? { status: 202, body: { ok: true, is: IS } } : { status: 404, body: { ok: false, reason: 'yok' } }),
+    (u, o, n) => (n === 0 ? { status: 202, body: { ok: true, is: IS } } : { status: 503, body: { ok: false, reason: 'kapali' } }),
+  ];
+  for (const [i, derin] of durumlar.entries()) {
+    const k = await kostur({ derin });
+    await kadar(() => k.derinler().length >= 1);
+    await bekle(40);
+    assert.equal(k.yer(), '', 'durum ' + i + ': bölüm kalkmadı: ' + k.yer());
+    assert.ok(!/Derin ölçüm/.test(k.sonuc()), 'durum ' + i);
+    assert.equal(k.reg['hn-hata'].hidden, true, 'durum ' + i + ': hata görünür');
+    assert.deepEqual(['gir', 'izle', 'sonuc'].filter((e) => !k.reg['hn-' + e].hidden), ['sonuc']);
+    assert.match(k.sonuc(), /Bunu Recla düzeltsin/); assert.match(k.sonuc(), /Seni arayacak numara görünmüyor/);
+  }
+});
+
+test('4 · platform girdisinde ve düz adda /api/tani-derin çağrısı yok', async () => {
+  const sos = await kostur({ girdi: 'https://instagram.com/gul.dis', tani: { status: 200, body: { ...TANI_OK.body, site: { kok: '', son_adres: '' } } } });
+  await bekle(60);
+  assert.equal(sos.derinler().length, 0, 'Instagram girdisinde derin ölçüm çağrıldı'); assert.ok(!/Derin ölçüm/.test(sos.sonuc()));
+  const ad = await kostur({ girdi: 'Gül Diş Kliniği' }).catch(() => null);   // düz ad: yapay zekâ teşhisi, sahte uç ok:false → giriş ekranı
+  if (ad) assert.equal(ad.derinler().length, 0);
+  const site = await kostur({ girdi: 'ornek.com' });
+  await kadar(() => site.derinler().length === 1);
+});
+
+test('5 · XSS: sonuçtaki <script> ve etiket metni düz yazı basılır, öğe üretilmez', async () => {
+  const kotu = '<script>alert(1)</script> fiyat <img src=x onerror=alert(2)>';
+  const k = await kostur({ derin: () => ({ status: 200, body: { ok: true, is: IS, sonuc: { hiz: hiz1, alici: { durum: 'OLCULDU', alici_niyetli: [{ oneri: kotu, tohum_sayisi: 3 }] }, anilma: null } } }) });
+  await kadar(() => /alert\(1\)/.test(k.yer()));
+  assert.ok(k.yer().includes(kotu), 'metin birebir basılmadı');
+  assert.ok(!k.kayit.etiketler.some((t) => /^(script|img|iframe)$/i.test(t)), 'öğe üretildi: ' + k.kayit.etiketler.filter((t) => /script|img|iframe/i.test(t)));
+  assert.ok(!/innerHTML|insertAdjacentHTML|document\.write/.test(BETIK), 'huni betiği HTML enjekte ediyor');
+});
+
+test('6 · süre dolması: 36 yoklamadan sonra bölüm sessizce kalkar, yoklama durur', async () => {
+  const k = await kostur({ derin: (u, o, n) => (n === 0 ? { status: 202, body: { ok: true, is: IS } } : { status: 200, body: { ok: true, durum: 'basladi' } }) });
+  assert.match(k.yer(), /sürüyor/);
+  await kadar(() => k.yer() === '', 5000);
+  await bekle(30);
+  assert.equal(k.derinler().filter((x) => x.yontem === 'GET').length, 36, '3 dakika = 36 yoklama (5 sn arayla)');
+  assert.equal(k.reg['hn-hata'].hidden, true); assert.ok(!/Derin ölçüm/.test(k.sonuc()));
+});
+
+test('7 · sekme gizliyken yoklama durur, görünür olunca sürer', async () => {
+  const k = await kostur({ gizli: true, derin: (u, o, n) => (n === 0 ? { status: 202, body: { ok: true, is: IS } } : { status: 200, body: { ok: true, durum: 'bitti', ...SONUC } }) });
+  await bekle(80);
+  assert.equal(k.derinler().filter((x) => x.yontem === 'GET').length, 0, 'gizli sekmede yoklandı');
+  assert.match(k.yer(), /sürüyor/);
+  k.gorunur(true);
+  await kadar(() => /Mobil hız puanı/.test(k.yer()));
+  assert.equal(k.derinler().filter((x) => x.yontem === 'GET').length, 1);
+});
+
+test('8 · derin uç yanıt vermese de ana sonuç ve birincil düğme hemen yerinde; bekleme tek satır', async () => {
+  const k = await kostur({ derin: () => new Promise(() => {}) });
+  assert.deepEqual(['gir', 'izle', 'sonuc'].filter((e) => !k.reg['hn-' + e].hidden), ['sonuc']);
+  assert.match(k.sonuc(), /Bunu Recla düzeltsin/);
+  const s = k.sonuc();
+  assert.ok(s.indexOf('Bunu Recla düzeltsin') < s.indexOf('Nereden kaçıyor') && s.indexOf('Bunu Recla düzeltsin') < s.indexOf('Derin ölçüm'), 'birincil düğme itildi');
+  assert.match(k.yer(), /Derin ölçüm sürüyor: mobil hız ve müşterinin Google'da yazdığı aramalar/);
+  assert.ok(!/alıcı/i.test(k.yer()));
+});

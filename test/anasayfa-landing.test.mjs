@@ -37,7 +37,10 @@ export function landingSorun(h) {
   if (!/href="\/kvkk#cerezler" data-olcum-tercih/.test(h)) s.push('çerez tercihi bağı yok');
   if (!/<script src="\/assets\/sahne-beyin\/sahne\.js" defer><\/script>/.test(h)) s.push('sahne.js yok');
   if (!/id="sb-durum"[^>]*href="\/sahne\/fabrika"/.test(h)) s.push('canlı çip /sahne/fabrika değil');
-  if (!/<a class="lp-cta" href="\/teshis"/.test(h)) s.push('ana çağrı /teshis değil');
+  // ana çağrı: /teshis'e giden tek alanlı form; etiketli adres alanı + gönderen düğme (a11y: görünür etiket yoksa aria-label şart)
+  const hform = (h.match(/<form class="[^"]*\blp-hform\b[^"]*"[^>]*>[\s\S]*?<\/form>/) || [''])[0];
+  if (!/\saction="\/teshis"/.test(hform) || !/<button class="lp-cta" type="submit"/.test(hform)) s.push('ana çağrı /teshis değil');
+  else if (!/<input[^>]*\bname="site"[^>]*\baria-label="[^"]+"[^>]*\brequired\b|<input[^>]*\baria-label="[^"]+"[^>]*\bname="site"[^>]*\brequired\b/.test(hform)) s.push('ana çağrı adres alanı etiketsiz ya da zorunlu değil');
   for (const m of h.matchAll(/href="(\/[^"]*)"/g)) if (!yolVar(m[1])) s.push(`iç bağ karşılıksız: ${m[1]}`);
   return s;
 }
@@ -93,6 +96,8 @@ test('kırmızı örnekler: noindex · /prototip bağı · aday betiği · ölç
     [ANA.replace(' data-olcum-tercih', ''), 'çerez tercihi bağı yok'],
     [ANA.replace('href="https://recla.app/">', 'href="https://recla.app/prototip/landing-kose/">'), 'kanonik'],
     [ANA.replace('href="/vaka">', 'href="/olmayan-sayfa">'), 'iç bağ karşılıksız: /olmayan-sayfa'],
+    [ANA.replace('action="/teshis"', 'action="/baska"'), 'ana çağrı /teshis değil'],
+    [ANA.replace(' aria-label="Web sitenin adresi"', ''), 'ana çağrı adres alanı etiketsiz'],
   ];
   for (const [h, bek] of kirmizi) assert.ok(landingSorun(h).some((x) => x.startsWith(bek)), `${bek} yakalanmadı: ${landingSorun(h).join(' | ')}`);
 });
