@@ -20,6 +20,7 @@ export const KURUCU_BEKLIYOR = [
    "_dil/9791ffe1eb.js: Recla Move 2",
    "_dil/56438a1737.js: Recla Move 2",
    "_dil/dfc84db15d.js: Recla Move 2",
+   "_dil/826a7023c7.js: Recla Move 2",
    "robots/sistemler/index.html: Recla Move 1"
   ]
  },
