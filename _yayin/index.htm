@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr" data-sablon="beyin">
-<head><meta name="recla-kaynak" content="43a808e8aca36e6faf760603a79222bb5aaee3a8926d18c92f4d693be9b42fe3">
+<head><meta name="recla-kaynak" content="da8b875525517f512b493f0b32101c5a67e1215697e577ded5c988ddc02df68c">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="index,follow">
@@ -201,6 +201,14 @@ body.lp-menu-acik{overflow:hidden}
 /* deneme: tuş köşesi iPhone kasası gibi (sürekli eğri; desteklemeyen tarayıcıda 14 px yuvarlak) */
 .lp-cta{border-radius:14px}
 @supports (corner-shape:squircle){.lp-cta{border-radius:22px;corner-shape:squircle}}
+/* hero tek alanlı huni: 390 px alt alta, 992 px üstü yan yana */
+.lp-hform{display:flex;flex-direction:column;gap:10px;margin:0 0 8px}
+.lp-hgiris{width:100%;min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--cizgi);background:rgba(10,14,26,.55);color:var(--yazi);font:400 16px var(--font);box-sizing:border-box}
+.lp-hform,.lp-hgiris{pointer-events:auto}
+.lp-hgiris::placeholder{color:var(--soluk)}
+.lp-hgiris:focus-visible{outline:2px solid var(--mavi);outline-offset:2px}
+.lp-hform .lp-cta{width:100%;justify-content:center;cursor:pointer;box-sizing:border-box}
+@media (min-width:992px){.lp-hform{flex-direction:row;align-items:stretch}.lp-hgiris{flex:1;min-width:0}.lp-hform .lp-cta{width:auto}}
 </style>
 </head>
 <body>
@@ -225,7 +233,11 @@ body.lp-menu-acik{overflow:hidden}
     </div>
     <div class="sb-alt-blok">
       <div>
-        <div class="sb-tekrar-s"><div class="sb-tekrar lp-yerler">Bir kez, yükümlülük yok</div><a class="lp-cta" href="/teshis" data-olay-yer="hero">Ücretsiz teşhisi başlat</a></div>
+        <form class="lp-hform" action="/teshis" method="get" data-olay-yer="hero">
+          <input class="lp-hgiris" name="site" type="text" inputmode="url" autocomplete="url" placeholder="siteniz.com" aria-label="Web sitenin adresi" required>
+          <button class="lp-cta" type="submit" data-olay="teshis_tik" data-olay-gorunce="teshis_gorundu">Teşhisi başlat</button>
+        </form>
+        <div class="sb-tekrar lp-yerler">15 saniye · yalnız web siten</div>
         <div class="lp-tut"><div id="sb-tekrar-y"></div><button type="button" id="sb-tekrar-d" hidden></button></div>
         <div class="sb-cubuk"><div id="sb-tekrar-c"></div></div>
       </div>
