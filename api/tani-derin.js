@@ -58,9 +58,10 @@ const PSI_UC = process.env.PSI_UC || 'https://www.googleapis.com/pagespeedonline
 const ONERI_UC = 'https://suggestqueries.google.com/complete/search';
 // #836 model kıyası (30 Kas; plan-anlik/20261130-GOOGLE-KREDI/KIYAS.md, kör puanlama): aramasız her model (3.1 Flash-Lite,
 // 3.5 Flash-Lite, 3.8 Flash) işletmeyi 0/16 doğru tanıdı, 10-11/16 uydurdu; 3.5 Flash-Lite + Google araması 11/16 doğru, 1/16
-// uydurma. Belirleyici model değil arama: kol aramalı. Maliyet soru başı ≈ 0,0022 $ token + ≈ 1,9 arama sorgusu (Gemini 3+
-// ayda 5.000 ücretsiz, sonra 14 $/1000); OLCUM_TAVAN=20 → ayda ≈ 3.400 sorgu, kota içinde.
-const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+// uydurma. Belirleyici model değil arama: kol aramalı. Tur 3 (Yetkili «önce 3.1 + arama ölç»): 3.1 Flash-Lite + arama 10/16 doğru,
+// 0 uydurma (iki kör puanlayıcı 32/32 aynı), 3.5 + arama 10/16, 1-2 uydurma; 3.1 soru başı 0,0013 $ (3.5: 0,0022 $).
+// Ayda ≈ 2,3 $ token + ≈ 2,1 arama sorgusu/soru (Gemini 3+ ayda 5.000 ücretsiz, sonra 14 $/1000); OLCUM_TAVAN=20 → ≈ 3.900 sorgu.
+const GEMINI_MODEL = 'gemini-3.1-flash-lite';
 const AJAN = 'ReclaOlcum/1.0 (+https://recla.app)';
 const BUTCE_MS = 55000;          // vercel.json maxDuration 60
 const PSI_MS = 50000;
