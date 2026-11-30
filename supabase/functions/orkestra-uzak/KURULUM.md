@@ -60,7 +60,7 @@ grep -n '"npm:@supabase/supabase-js@2.117.1"' deno.lock   # sürüm doğru mu
 deno check index.ts
 ```
 
-Üretilen `deno.lock` gözden geçirilip depoya işlenir; sonra `./dagit.sh`: kilit yoksa ya da `deno.json` sürümleriyle uyuşmuyorsa çıkış 1, varsa `deno cache --lock=deno.lock --frozen index.ts` ve ardından `supabase functions deploy orkestra-uzak --no-verify-jwt`. Sürüm yükseltmede deno.json, vendor dosyası ve
+Üretilen `deno.lock` gözden geçirilip depoya işlenir; sonra `./dagit.sh`: kilit yoksa ya da `deno.json` sürümleriyle uyuşmuyorsa çıkış 1, varsa `deno cache --lock=deno.lock --frozen index.ts` ve ardından `supabase functions deploy orkestra-uzak --no-verify-jwt --workdir <depo kökü>` (kökü betik kendisi bulur). Sürüm yükseltmede deno.json, vendor dosyası ve
 kilit birlikte değişir.
 
 ## 3 · Göç
