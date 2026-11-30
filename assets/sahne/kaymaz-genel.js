@@ -117,7 +117,7 @@
     if (son) { son.classList.add("kzg-ozet-acar"); son.setAttribute("role", "button"); son.tabIndex = 0; son.addEventListener("click", function () { ac(-1); }); son.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ac(-1); } }); } }
   var alt = el("div", "kzg-alt"), serit = el("nav", "kzg-serit"); serit.setAttribute("aria-label", "Bölümler");
   bolumler.forEach(function (b, i) { var c = el("button", "kzg-cip", b.h2.textContent.replace(/\s+/g, " ").trim()); c.type = "button"; c.addEventListener("click", function () { ac(i); }); serit.appendChild(c); });
-  /* recla-bilinc#834 · Yetkili 30 Kas prototip onayı («Onaylıyorum»): sayfanın iç bağları (.kayit-bag a) şeritte görünür, gerçek <a> çip olarak (bölüm çipleri katman açar, bunlar sayfaya gider) */
+  /* sayfanın iç bağları (.kayit-bag a) şeritte görünür, gerçek <a> düğme olarak (bölüm düğmeleri katman açar, bunlar sayfaya gider) */
   var bagSay = 0;
   [].slice.call(main.querySelectorAll(".kayit-bag a[href^='/']")).forEach(function (a) { var b = el("a", "kzg-cip kzg-bag", a.textContent.replace(/\s+/g, " ").trim() + " →"); b.href = a.getAttribute("href"); serit.appendChild(b); bagSay++; });
   if (bolumler.length || bagSay) alt.appendChild(serit);
