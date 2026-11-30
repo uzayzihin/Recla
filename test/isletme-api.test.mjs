@@ -323,7 +323,7 @@ test('kırmızı: log süzgeci (gizle) çıkarılırsa test e-postayı yakalar',
 // ── 9 · kaynak metin: eski "200/gün" yorumu gitti (tasarım §0) ────────────────
 test('yeşil: başlık yorumu n8n tavanıyla aynı (Haiku 1000 · 3/IP · Gemini 20/IP), "200/gün" kalmadı', () => {
   assert.ok(!/200\s*\/\s*gün|200 toplam/.test(KAYNAK), 'eski 200/gün yorumu');
-  assert.ok(/Haiku 1000\/gün toplam · IP başına Haiku 3 \+ ücretsiz Gemini 20/.test(KAYNAK));
+  assert.ok(/Haiku 1000\/gün toplam · IP başına Haiku 3 \+ ücretli Gemini 20/.test(KAYNAK));
   const akis = JSON.parse(fs.readFileSync(path.join(KOK, 'n8n-workflows', 'isletme-tanisi.json'), 'utf8'));
   const kapi = akis.nodes.find((n) => n.name.startsWith('Kapı')).parameters.jsCode;
   assert.match(kapi, /const GUNLUK_TOPLAM = 1000;/, 'n8n Haiku tavanı 1000 (değişirse bu yorum da değişmeli)');

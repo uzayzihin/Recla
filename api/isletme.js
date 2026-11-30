@@ -29,15 +29,15 @@
 //   502 upstream    diğer her şey (n8n 5xx/4xx, tanınmayan sebep)
 // Ayrıntı YALNIZ sunucu logunda (console.*); loga ad ve e-posta ASLA basılmaz (gizle()).
 //
-// Zincirin ikinci yarısı: n8n akışı `n8n-workflows/isletme-tanisi.json` (16 düğüm, K47
-// sürümü; üretici iç karar dosyasındaki taslak uret.py). Günlük
-// sert tavan (K44; 30 Kas: Haiku 1000/gün toplam · IP başına Haiku 3 + ücretsiz Gemini 20) İKİ katmanda:
+// Zincirin ikinci yarısı: n8n akışı `n8n-workflows/isletme-tanisi.json` (21 düğüm, 30 Kas kademe sürümü:
+// Haiku → Haiku 2. deneme → ücretli Gemini; canlı KMYp83'ün sırsız aynası). Günlük
+// sert tavan (K44; 30 Kas: Haiku 1000/gün toplam · IP başına Haiku 3 + ücretli Gemini 20 (Google 100 $ kredisi)) İKİ katmanda:
 //   1. bu dosya (27 Eyl, güvenlik fişi B): `K44_TAVAN` tek sabit; aşan istek n8n'e (dolayısıyla
 //      modele) HİÇ gitmez. Sayaç Vercel örneği başına bellekte: soğuk başlangıçta sıfırlanır,
 //      birden çok örnek açıksa toplam örnek sayısı kadar gevşer. Yani iç katmandır, tek başına
 //      kesin değildir; bunu olduğundan büyük gösteren sayaç ya da metin yok.
 //   2. n8n akışının kalıcı sayacı ("Kapı" düğümü `GUNLUK_TOPLAM`/`GUNLUK_IP`/`GUNLUK_IP_YEDEK`/`GUNLUK_TOPLAM_YEDEK`): dış katman.
-//      Haiku hakkı (IP 3) ya da Haiku toplamı (1000) dolunca n8n reddetmez, ücretsiz Gemini'ye yönlendirir;
+//      Haiku hakkı (IP 3) ya da Haiku toplamı (1000) dolunca n8n reddetmez, ücretli Gemini'ye (Google kredisi) yönlendirir;
 //      Gemini hakkı da (IP 20, toplam 40) dolunca rate_ip. Bu dosya o kapıyı GEÇMEZ: yalnız taşkın koruması.
 // Ani sel sınırı (2 dk'da 6) ayrıca durur: doğrulamadan önce, ucuz bellek koruması.
 // Ziyaretçi her 429'da sayfanın dürüst yedeğini görür (tools/kur/kutu.js `yogun`:
