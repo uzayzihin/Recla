@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const B = process.env.TEK_URL.replace(/\/$/, ''), OUT = process.argv[2];
 const L = [...new Set(JSON.parse(readFileSync(process.argv[3], 'utf8')).sayfa.map(r => r.yol).concat(['/randevu', '/hakkimizda', '/geo', '/mentor', '/yatirimci', '/zincir/cryptohighway/mentor']))].sort();
 const ESKI = /(?:aylık|ayda)\s+5\.000\s*\$/gi;
-const B56 = ["Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si.", 'Ölçülen yeni kârdan %10 performans payı.'];
+const B56 = ["Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır;", 'abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir.'];   // Yetkili 30 Kas: aylık sabit abonelik + komisyon
 const n = s => s.replace(/[’']/g, "'").replace(/\s+/g, ' ');
 const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 1280, height: 800 } });
 const sonuc = { taban: B, b56: B56.join(' '), sayfa: [] };

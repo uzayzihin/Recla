@@ -6,6 +6,7 @@
 //     GET  /durum            → son anlık görüntü + son 20 komutun durumu
 //     POST /komut            → { uc, govde, nonce }  202 { id }   (izinli uçlar, 120 sn ömür, dakikada 30)
 //     GET  /komut?id=<uuid>  → komutun durumu ve sonucu
+//     POST /onay             → { kart, eylem }  201 { jeton, son_gecerlilik }  (5 dk, tek kullanım; uc "onay" ile tüketilir)
 //   Mac ajanı (Bearer <ajan anahtarı>):
 //     POST /ajan/durum       → { anlik }
 //     POST /ajan/komutlar    → bekleyen komutları alır (HMAC imzalı)
@@ -110,6 +111,29 @@ const depo: Depo = {
     });
     if (error) at(error);
     return data === true;
+  },
+  async onayEkle(o) {
+    const { error } = await admin.from("orkestra_onay").insert({ ...o, durum: "bekliyor" });
+    return !error;
+  },
+  async onayTuket(owner, ozet, kart, simdiIso) {
+    // Tek UPDATE … RETURNING (kullanildi boşken): aynı jeton iki kez geçemez.
+    const { data, error } = await admin.from("orkestra_onay").update({ durum: "kullanildi", kullanildi: simdiIso })
+      .eq("owner_id", owner).eq("ozet", ozet).eq("kart", kart).eq("durum", "bekliyor").gt("son_gecerlilik", simdiIso).select("id");
+    if (error) at(error);
+    if ((data ?? []).length === 1) return "tamam";
+    const { data: o, error: e2 } = await admin.from("orkestra_onay").select("durum")
+      .eq("owner_id", owner).eq("ozet", ozet).eq("kart", kart).maybeSingle();
+    if (e2) at(e2);
+    if (!o) return "yok";
+    if (o.durum === "kullanildi") return "kullanildi";
+    await admin.from("orkestra_onay").update({ durum: "suresi_gecti" }).eq("owner_id", owner).eq("ozet", ozet).eq("durum", "bekliyor");
+    return "suresi_gecti";
+  },
+  async onayGeriAl(owner, ozet, kart, kullanildiIso) {
+    const { error } = await admin.from("orkestra_onay").update({ durum: "bekliyor", kullanildi: null })
+      .eq("owner_id", owner).eq("ozet", ozet).eq("kart", kart).eq("durum", "kullanildi").eq("kullanildi", kullanildiIso);
+    if (error) at(error);
   },
 };
 

@@ -8,6 +8,7 @@
   if (!E.gir || !E.izle || !E.sonuc || !FORM || !GIRDI) return;
 
   var BUTCE_MS = 15000, TANI_MS = 12000;
+  var AI_ISTEK_MS = 27500;   // 30 Kas · Yetkili «25 saniye beklesin»: site yolunda sonuç ekranı 15 sn sözü içinde açıktır; yapay zekâ bölümü arkadan, İSTEĞİN BAŞINDAN en çok 27,5 sn beklenir (sunucunun en kötü yolu 26 sn + ağ payı; kör denetim ölçümü). Düz ad yolu sonucu yapay zekâya bağlı olduğundan 15 sn (BUTCE_MS) kalır; çubuk yalnız BUTCE_MS.
   var DERIN_ARALIK_MS = 5000, DERIN_EN_COK = 36, DERIN_POST_MS = 65000, DERIN_GET_MS = 15000, DERIN_ARAMA = 8;   // 36 yoklama x 5 sn = en çok 3 dakika
   var ADIMLAR = ["Siteni açıyorum", "Dijital izlerini topluyorum", "Google ve yapay zekâ seni nasıl okuyor, bakıyorum", "İlk düzeltilecek tek şeyi seçiyorum"];
   var HATA = {
@@ -142,7 +143,7 @@
       var goster = function () { if (iptal()) return; sonucGoster(veri, null, gecen()); if (!sosyal && veri.son_adres) derinBaslat(veri); };
       if (AZ_HAREKET) goster(); else setTimeout(goster, 600);
       var isl = str(kimlik.ad) || (sosyal ? "" : veri.kok);   // sosyal bağlantıda ad yoksa çağrı yapılmaz; instagram.com işletme adı olmaz
-      if (isl) isletmeIste(isl, kimlik.sehir || "Türkiye", veri.son_adres, gecen, function (t) { return !iptal() && t; }).then(function (t) { if (t && !iptal()) aiBolumuYaz(t); });
+      if (isl) isletmeIste(isl, kimlik.sehir || "Türkiye", veri.son_adres, gecen, function (t) { return !iptal() && t; }, true).then(function (t) { if (t && !iptal()) aiBolumuYaz(t); });
     }, function () {
       clearTimeout(zam); if (iptal()) return;
       gireDon(zaman ? HATA.genel : HATA.ag);
@@ -151,8 +152,8 @@
   function gireDon(mesaj) { sayacDurdur(); derinIptal(); ekran("gir"); hataGoster(mesaj); GIRDI.focus(); }
 
   /* arka plan: yapay zekâ teşhisi. Başarısızlık ziyaretçiye hiç gösterilmez; null döner. */
-  function isletmeIste(ad, sehir, site, gecen, sureOlsun) {
-    var kalan = BUTCE_MS - gecen();
+  function isletmeIste(ad, sehir, site, gecen, sureOlsun, arkaPlan) {
+    var kalan = arkaPlan ? AI_ISTEK_MS : BUTCE_MS - gecen();   // arka plan: sonuç zaten ekranda, süre istek başından
     if (kalan < 1500) return Promise.resolve(null);
     var c = new AbortController(); isletmeCtrl = c;
     var zam = setTimeout(function () { c.abort(); }, kalan);
@@ -274,8 +275,10 @@
   function derinBaslat(v) {
     derinIptal();
     var d = derin = { ctrl: new AbortController(), t: null, z: null, say: 0, is: "", durum: "bekle", veri: null, beklemede: false };
+    var oz = derinOzet(v);
+    d.hmBagYok = oz.bulgular.indexOf("google_harita") >= 0 || !!(oz.tek_sey && oz.tek_sey.kod === "google_harita");   // teşhis «siteden Haritalar kaydına bağlantı yok» dedi
     derinCiz();
-    derinIste(d, "/api/tani-derin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: v.son_adres, teshis: derinOzet(v) }) }, DERIN_POST_MS)
+    derinIste(d, "/api/tani-derin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: v.son_adres, teshis: oz }) }, DERIN_POST_MS)
       .then(function (r) { derinYanit(d, r); }, function () { derinKaldir(d); });
   }
   /* 200 {is, sonuc} (ya da düz {is, durum:"bitti", hiz, alici, anilma}) → bas · 202 / durum "basladi" → yokla · başka her şey → kaldır */
@@ -348,7 +351,46 @@
       else if (rs != null && rs > 0 && ro === 0) ym = "Haritalar'da kaydın var. Yakınındaki ilk " + rs + " rakibin hiçbiri senden çok yorum almamış.";
       else if (rs != null && rs > 0 && ro != null && ro <= rs) ym = "Haritalar'da kaydın var. Yakınındaki ilk " + rs + " rakipten " + ro + " tanesi senden çok yorum almış.";
       else ym = "Haritalar'da kaydın var ve siteye bağlı.";
+      if (ye.teyit && derin && derin.hmBagYok) ym = "Haritalar'da kaydın var, ama siten bu kayda bağlantı vermiyor." + (rs != null && rs > 0 && ro != null && ro <= rs ? ym.replace("Haritalar'da kaydın var.", "") : "");   // teşhisin «Haritalar izi yok» bulgusuyla çelişmesin (#836)
       yb.appendChild(el("p", "hn-sade", ym)); k.appendChild(yb); n++;
+    }
+    /* Google yorumları (iş 17): işletmenin en çok 3 gerçek yorumu, olduğu gibi (türetme yok; Google içerik politikası). Atıf, yazar adı ve Google Maps
+       bağlantısı zorunlu: atıf ya da bağlantısız yorum çizilmez. Yalnız createElement/textContent; href yalnız https + Google alanı. */
+    var gy = ye && ye.google_yorumlari && typeof ye.google_yorumlari === "object" ? ye.google_yorumlari : null;
+    function gBag(u) { if (typeof u !== "string" || u.length > 600) return ""; var m = /^https:\/\/((?:[a-z0-9-]+\.)*(?:google\.com|goo\.gl))(?:[\/?#]|$)/i.exec(u); return m && !/^https:\/\/[^\/]*@/.test(u) ? u : ""; }
+    function gOnce(t) {
+      var ms = Date.parse(t || ""); if (isNaN(ms)) return ""; var g = Math.max(0, Math.floor((Date.now() - ms) / 86400000));
+      if (g < 1) return "bugün"; if (g < 30) return g + " gün önce"; if (g < 365) return Math.floor(g / 30) + " ay önce"; return Math.floor(g / 365) + " yıl önce";
+    }
+    function gResim(u) { if (typeof u !== "string" || u.length > 600) return ""; var m = /^https:\/\/((?:[a-z0-9-]+\.)*(?:googleusercontent\.com|google\.com|ggpht\.com|gstatic\.com))(?:[\/?#]|$)/i.exec(u); return m && !/^https:\/\/[^\/]*@/.test(u) ? u : ""; }
+    function gBagli(m, h, s) { var a = el("a", s || "", m); a.href = h; a.target = "_blank"; a.rel = "noopener nofollow"; return a; }
+    if (gy && gy.atif === "Google yorumlarından" && Array.isArray(gy.yorumlar)) {
+      var kartlar = [];
+      gy.yorumlar.forEach(function (x) {
+        if (kartlar.length >= 3 || !x || typeof x !== "object") return;
+        var mt = typeof x.metin === "string" ? x.metin.trim() : "", yh = gBag(x.harita), yz = typeof x.yazar === "string" ? x.yazar.trim() : "";
+        if (!mt || mt.length > 400 || !yh || !yz || yz.length > 80) return;
+        kartlar.push({ mt: mt, yh: yh, yz: yz, yu: gBag(x.yazar_uri), yf: gResim(x.yazar_foto), pu: derinSayi(x.puan), tr: x.kisaltildi === true, cv: x.cevrildi === true, tg: gOnce(x.tarih) });
+      });
+      if (kartlar.length) {
+        var gb = el("div", "hn-derin-sat-blok"); gb.appendChild(el("p", "hn-etiket", "Google yorumları"));
+        var at = el("p", "hn-sade hn-iz-not"); at.appendChild(el("strong", "", "Google Maps")); at.appendChild(el("span", "", " · Google yorumlarından")); gb.appendChild(at);
+        gb.appendChild(el("p", "hn-sade hn-iz-not", "Google'ın alaka sırasıyla verdiği yorumlardan metni olan ilk 3'ü."));
+        kartlar.forEach(function (c) {
+          var kt = el("blockquote", "hn-derin-yorum");
+          if (c.pu != null && c.pu >= 1 && c.pu <= 5) { var yl = el("p", "hn-sade", "★".repeat(c.pu) + "☆".repeat(5 - c.pu) + " (" + c.pu + " / 5)"); yl.setAttribute("aria-label", "5 yıldızdan " + c.pu); kt.appendChild(yl); }
+          kt.appendChild(el("p", "hn-sade", c.mt + (c.tr ? "…" : "")));
+          if (c.tr) { var dv = el("p", "hn-sade"); dv.appendChild(gBagli("…devamı Google'da", c.yh)); kt.appendChild(dv); }
+          if (c.cv) kt.appendChild(el("p", "hn-sade hn-iz-not", "Google tarafından çevrildi"));
+          var al2 = el("p", "hn-sade hn-iz-not hn-derin-yazar");
+          if (c.yf) { var im = el("img", "hn-derin-avatar"); im.src = c.yf; im.alt = c.yz; im.width = 28; im.height = 28; im.referrerPolicy = "no-referrer"; im.setAttribute("referrerpolicy", "no-referrer"); im.loading = "lazy"; al2.appendChild(im); }
+          al2.appendChild(c.yu ? gBagli(c.yz, c.yu) : el("span", "", c.yz));
+          if (c.tg) al2.appendChild(el("span", "", " · " + c.tg));
+          al2.appendChild(el("span", "", " · ")); al2.appendChild(gBagli("Google Maps'te gör", c.yh));
+          kt.appendChild(al2); gb.appendChild(kt);
+        });
+        k.appendChild(gb); n++;
+      }
     }
     /* baslik kolu (iş 10, ders kuralı T0982): kendi başlığının sınıfı + rakip başlıklarının çoğunluğu (pazar aşaması). Sözcük kuralıyla kaba okuma;
        ölçülmeyen yazılmaz, null 0 sayılmaz. Rakip adı/adresi API'den zaten gelmez; yalnız textContent. */

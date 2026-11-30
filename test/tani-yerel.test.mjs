@@ -14,12 +14,13 @@ const R = (n, yorum, location = { latitude: 41.01, longitude: 29.01 }) => ({ id:
 const UZAK = { latitude: 41.2, longitude: 29.0 }; // ≈ 22 km kuzey
 
 let cagri, hak;
-function o({ ilk = [BASKA, BEN], rakip = [BEN, R(1, 900), R(2, 50), R(3, 300), R(4, 10)], kod = 200, kayit = true, hakSonuc = { ok: true, veri: true } } = {}) {
+function o({ ilk = [BASKA, BEN], rakip = [BEN, R(1, 900), R(2, 50), R(3, 300), R(4, 10)], kod = 200, kayit = true, hakSonuc = { ok: true, veri: true }, yorumlar = [], yorumKod = 200 } = {}) {
   cagri = []; hak = [];
   return {
     kayitliAlan, kayitAcik: () => kayit,
     hakAl: async t => (hak.push(t), hakSonuc),
     zamanli: async (url, sec) => {
+      if (sec.method === 'GET') { cagri.push({ url, sec, g: null }); return yorumKod !== 200 ? new Response('{"error":"' + SIR + '"}', { status: yorumKod }) : Response.json({ reviews: yorumlar }); }
       const g = JSON.parse(sec.body); cagri.push({ url, sec, g });
       if (kod !== 200) return new Response('{"error":"' + SIR + '"}', { status: kod });
       return Response.json({ places: cagri.length === 1 ? ilk : rakip });
@@ -50,12 +51,12 @@ test('anahtar yoksa, kayıt kapalıysa ya da günlük tavan dolduysa ücretli is
 test('adla bulur, site alanıyla teyit eder, ilk 3 rakibi kendisi hariç sıralar (2 istek, 1 hak); kayıtta Places içeriği yok', async () => {
   ac();
   const v = await yerelKos('bekirzade.com', AL, SON(), o());
-  assert.equal(v.durum, 'OLCULDU'); assert.equal(v.teyit, true); assert.equal(v.istek, 2);
+  assert.equal(v.durum, 'OLCULDU'); assert.equal(v.teyit, true); assert.equal(v.istek, 3); // adla ara + rakip + yorumlar
   assert.deepEqual(hak, [15]);
   assert.equal(v.yer_id, 'p1');
   assert.deepEqual(v.rakip_idler, ['r1', 'r2', 'r3']); assert.equal(v.rakip_sayisi, 3);
   assert.equal(v.yorumda_onde_rakip, 2); // 900 ve 300 > 120
-  const { _gecici_siteler: _s, _gecici_adlar: _a, ...kayitDis } = v; // bellek alanları çağıranda ayıklanır
+  const { _gecici_siteler: _s, _gecici_adlar: _a, _gecici_yorumlar: _p, ...kayitDis } = v; // bellek alanları çağıranda ayıklanır
   const j = JSON.stringify(kayitDis);
   for (const icerik of ['Bekirzade', 'Rakip 1', 'Fatih', '4.6', 'maps.google.com']) assert.ok(!j.includes(icerik), 'Places içeriği kayda girmez: ' + icerik);
   assert.equal(cagri[0].g.textQuery, 'bekirzade istanbul');
@@ -97,7 +98,7 @@ test('rakip araması düşerse sayılar null (ölçülmedi), 0 yazılmaz', async
   const x = o(); const z = x.zamanli; let n = 0;
   x.zamanli = async (u, sec) => (++n === 2 ? new Response('', { status: 500 }) : z(u, sec));
   const v = await yerelKos('bekirzade.com', AL, SON(), x);
-  assert.equal(v.teyit, true); assert.equal(v.rakip_neden, 'HTTP 500');
+  assert.equal(v.teyit, true); assert.equal(v.rakip_neden, 'HTTP 500'); // 2. istek düştü, yorum isteği yine gider
   assert.equal(v.rakip_sayisi, null); assert.equal(v.yorumda_onde_rakip, null);
 });
 test('işletmenin yorum sayısı gelmezse yorumda önde rakip null (0 ile ölçülmedi karışmaz); rakip sayısı yine ölçülür', async () => {
@@ -115,6 +116,6 @@ test('rakip site adresleri yalnız _gecici_siteler alanında (bellek; çağıran
   ac();
   const v = await yerelKos('bekirzade.com', AL, SON(), o());
   assert.deepEqual(v._gecici_siteler, ['https://rakip1.com/', 'https://rakip2.com/', 'https://rakip3.com/']); assert.deepEqual(v._gecici_adlar, ['Rakip 1', 'Rakip 2', 'Rakip 3']);
-  const { _gecici_siteler, _gecici_adlar, ...kayit } = v;
+  const { _gecici_siteler, _gecici_adlar, _gecici_yorumlar, ...kayit } = v;
   assert.ok(!JSON.stringify(kayit).includes('rakip1.com'), 'adres ayıklanınca kayıtta kalmaz');
 });

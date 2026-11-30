@@ -62,6 +62,19 @@ details>summary{cursor:pointer;list-style:none}
 .bildirim{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--vurgu);color:var(--vurgu-yazi);padding:8px 14px;border-radius:10px;max-width:90vw;z-index:20}
 .bildirim.hata{background:var(--kotu);color:#fff}
 .eski{color:var(--kotu)}
+.serit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:12px;padding:12px 16px 0;max-width:1500px;margin:0 auto}
+.serit .nabiz-k{grid-column:1/-1}
+@media (max-width:1100px){.serit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:720px){.serit{grid-template-columns:minmax(0,1fr);padding:10px 10px 0}}
+.olc{color:var(--soluk);font-weight:600}.neden{display:block;color:var(--soluk);font-size:12px;font-weight:400}
+.motor{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;background:var(--yumusak);border-radius:8px;margin-top:4px;font-size:13px}
+.motor span:last-child{text-align:right}
+.bar{height:10px;border-radius:6px;background:var(--yumusak);margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--iyi)}
+.deger{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.nabiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
+.nabiz .hesap{background:var(--yumusak);border-radius:10px;padding:8px;font-size:12px;min-width:0}
+.hesap b{font-size:13px}.hesap .kota{height:6px;border-radius:4px;background:var(--cizgi);margin:6px 0 4px;overflow:hidden}.hesap .kota i{display:block;height:100%;background:var(--iyi)}
+.hesap .kota.sari i{background:#b7791f}.hesap .kota.kirmizi i{background:var(--kotu)}
 </style>
 
 <script src="/assets/vendor/supabase-js-2.117.1.min.js" integrity="sha384-lF1GDBAA/UTI2e29Ntv2NVrfH5xGZ01NwTj5lMO+g++IQqHQ1agtQKxxJd8mmXgU"></script>
@@ -83,6 +96,12 @@ details>summary{cursor:pointer;list-style:none}
     </div>
   </header>
   <div class="taze-serit" id="tazeSerit" role="status" hidden><span id="tazeYazi"></span><button class="ana" id="tazeDugme2" type="button">Yeniden doğrula</button></div>
+  <section class="serit" aria-label="Üst şerit">
+    <div class="kutu"><h2>Yapay zekâ arama kartı</h2><div class="soluk">recla.app yapay zekâ aramalarında anılıyor mu?</div><div id="aramaK"></div></div>
+    <div class="kutu"><h2>MONEY IN · bu ay</h2><div id="moneyK"></div></div>
+    <div class="kutu"><h2>Tek darboğaz</h2><div id="darbogazK"></div></div>
+    <div class="kutu nabiz-k"><h2>Abonelik nabzı</h2><div class="nabiz" id="nabizK"></div><div class="soluk" id="rollerK" style="margin-top:6px"></div></div>
+  </section>
   <main class="izgara">
     <nav class="kutu" aria-label="Orkestralar">
       <input id="ara" type="search" placeholder="Ara" style="width:100%;border:1px solid var(--cizgi);border-radius:8px;padding:6px 8px;background:var(--zemin)">

@@ -1135,7 +1135,7 @@ def ld_hizmet():
       "offers":[
         {"@type":"Offer","name":"Teşhis","description":"Teşhis, yükümlülük yok."},
         {"@type":"Offer","name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."},
-        {"@type":"Offer","name":"Profesyonel","description":"Aylık abonelik, ay-be-ay; fiyat ölçülen ek kârdan hesaplanır. Reklam bütçesi hariç."}]}
+        {"@type":"Offer","name":"Profesyonel","description":"Aylık sabit abonelik, ay-be-ay; üstüne Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon. Reklam bütçesi hariç."}]}
 def ld_site():
     # Site adı Recla (marka), yayıncısı şirket (#kurum). kur_cerceve de statik sayfalara bu düğümü ekler: sayfa düğümleri
     # "isPartOf": #site diyordu ama o sayfalarda WebSite düğümü yoktu (25 Eyl, test/kurum-jsonld.test.mjs yakaladı).

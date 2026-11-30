@@ -46,14 +46,14 @@ const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 async function kadar(kosul, ms = 3000) { const t0 = Date.now(); while (!kosul()) { if (Date.now() - t0 > ms) throw new Error('beklenen durum gelmedi'); await bekle(5); } }
 
 // derin: (url, opsiyon, sira) => { status, body } | Promise | throw ; tani: tani-site yanıtı
-async function kostur({ aralik = 1, girdi = 'ornek.com', tani = TANI_OK, derin = () => ({ status: 200, body: { ok: true, is: IS, sonuc: SONUC } }), gizli = false } = {}) {
+async function kostur({ aralik = 1, girdi = 'ornek.com', tani = TANI_OK, derin = () => ({ status: 200, body: { ok: true, is: IS, sonuc: SONUC } }), gizli = false, isletme = null, sureler = null } = {}) {
   const kayit = { etiketler: [] }, { reg, mk } = fabrika(kayit);
   for (const i of ['hn-gir', 'hn-izle', 'hn-sonuc', 'hn-form', 'hn-site', 'hn-hata', 'hn-izle-bas', 'hn-sn', 'hn-dolgu', 'hn-adimlar']) reg[i] = mk('x');
   reg['hn-hata'].hidden = true; reg['hn-izle'].hidden = true; reg['hn-sonuc'].hidden = true; reg['hn-site'].value = girdi;
   const istekler = [], dok = { hidden: gizli, dinle: {} };
   Object.assign(dok, { getElementById: (i) => reg[i] || null, createElement: mk, readyState: 'complete', documentElement: { lang: 'tr' },
     addEventListener(t, fn) { (dok.dinle[t] = dok.dinle[t] || []).push(fn); } });
-  const zamanlayici = (fn, ms, ...a) => { const t = setTimeout(fn, ms === 5000 ? aralik : ms, ...a); if (t.unref) t.unref(); return t; };   // 5 sn yoklama aralığı → 1 ms; zamanlayıcılar süreci tutmaz
+  const zamanlayici = (fn, ms, ...a) => { if (sureler) sureler.push(ms); const t = setTimeout(fn, ms === 5000 ? aralik : ms, ...a); if (t.unref) t.unref(); return t; };   // 5 sn yoklama aralığı → 1 ms; zamanlayıcılar süreci tutmaz
   const pencere = {
     document: dok, location: { href: 'https://recla.app/teshis', pathname: '/teshis', search: '', origin: 'https://recla.app' },
     history: { replaceState() {} }, performance: { now: () => Date.now() },
@@ -69,6 +69,7 @@ async function kostur({ aralik = 1, girdi = 'ornek.com', tani = TANI_OK, derin =
     let y;
     if (url === '/api/tani-site') y = tani;
     else if (url.startsWith('/api/tani-derin')) { try { y = derin(url, o, derinSira++); } catch (e) { return Promise.reject(e); } }
+    else if (url === '/api/isletme' && isletme) y = isletme();
     else y = { status: 200, body: { ok: false } };
     return Promise.race([Promise.resolve(y).then((r) => ({ ok: r.status < 300, status: r.status, json: () => (r.bozuk ? Promise.reject(new Error('json')) : Promise.resolve(r.body)) })), iptal]);
   };
@@ -119,6 +120,18 @@ test('1c · yerel ve youtube kolları: teyit / rakip / hiçbiri / gizli abone / 
   t = await tek(null, { durum: 'OLCULDU', kanal: { abone: null, video: null, son_yukleme: 'bozuk' } }); assert.ok(!/YouTube kanalı/.test(t), 'boş kanal yazıldı');
   t = await tek(null, { durum: 'OLCULDU', kanal: { abone: '', video: 2, son_yukleme: null } }); assert.ok(!/abone/.test(t)); assert.match(t, /2 video/);
   t = await tek(null, { durum: 'OLCULDU', kanal: null }); assert.ok(!/YouTube/.test(t));
+});
+
+test('1c2 · Haritalar çelişkisi (#836): teyit + teşhis google_harita → «siten bu kayda bağlantı vermiyor»; yoksa ya da teyit yok → eski cümle', async () => {
+  const YR = (teyit) => ({ durum: 'OLCULDU', teyit, rakip_sayisi: 3, yorumda_onde_rakip: 2 });
+  const tek = async (tani, yerel) => { const k = await kostur({ tani, derin: () => ({ status: 200, body: { ok: true, is: IS, durum: 'bitti', hiz: null, alici: null, anilma: null, yerel } }) }); try { await kadar(() => /Derin ölçüm/.test(k.yer()) && !/sürüyor/.test(k.yer()), 400); } catch (e) {} return k.yer(); };
+  const HM = { ...TANI_OK, body: { ...TANI_OK.body, bulgular: [{ kod: 'google_harita', agirlik: 'yuksek', baslik: 'Sitende Google Haritalar izi yok' }], tek_sey: { kod: 'google_harita', baslik: 'Sitende Google Haritalar izi yok', neden: 'x' } } };
+  let t = await tek(HM, YR(true));
+  assert.match(t, /Haritalar'da kaydın var, ama siten bu kayda bağlantı vermiyor\. Yakınındaki ilk 3 rakipten 2 tanesi senden çok yorum almış/);
+  t = await tek(HM, { durum: 'OLCULDU', teyit: true, rakip_sayisi: 0, yorumda_onde_rakip: 0 });
+  assert.match(t, /ama siten bu kayda bağlantı vermiyor/); assert.ok(!/ve siteye bağlı/.test(t));
+  t = await tek(TANI_OK, YR(true)); assert.ok(!/siten bu kayda/.test(t)); assert.match(t, /Haritalar'da kaydın var\. Yakınındaki ilk 3 rakipten 2/);
+  t = await tek(HM, YR(false)); assert.ok(!/siten bu kayda/.test(t)); assert.match(t, /adınla aranınca sitene bağlı bir kayıt çıkmadı/);
 });
 
 test('1d · baslik kolu (T0982): kendi sınıfı + pazar aşaması düz Türkçe; ölçülmeyen yazılmaz, null 0 sayılmaz; textContent', async () => {
@@ -229,3 +242,56 @@ test('8 · derin uç yanıt vermese de ana sonuç ve birincil düğme hemen yeri
   assert.match(k.yer(), /Derin ölçüm sürüyor: mobil hız ve müşterinin Google'da yazdığı aramalar/);
   assert.ok(!/alıcı/i.test(k.yer()));
 });
+
+test('1e · Google yorumları (iş 17): atıf yoksa bölüm yok; en çok 3 kart; <script> düz yazı; javascript: bağlantısı kartı düşürür; bağlantılar güvenli', async () => {
+  const G = 'https://www.google.com/maps/contrib/1/reviews', M = 'https://www.google.com/maps/reviews/data=1';
+  const yk = (i, ek = {}) => ({ metin: 'Yorum ' + i, kisaltildi: false, cevrildi: false, puan: 5, tarih: new Date(Date.now() - 70 * 86400000).toISOString(), yazar: 'Yazar ' + i, yazar_uri: G, yazar_foto: 'https://lh3.googleusercontent.com/a/x=s64', harita: M, ...ek });
+  const yer = async (gy) => { const k = await kostur({ derin: () => ({ status: 200, body: { ok: true, is: IS, durum: 'bitti', hiz: null, alici: null, anilma: null, yerel: { durum: 'OLCULDU', teyit: true, google_yorumlari: gy } } }) });
+    try { await kadar(() => /Derin ölçüm/.test(k.yer()) && !/sürüyor/.test(k.yer()), 400); } catch (e) {} return k; };
+  const bagla = (d, o = []) => { if (d.etiket === 'a') o.push(d); (d.children || []).forEach(c => bagla(c, o)); return o; };
+  const kartlar = (d, o = []) => { if (d.etiket === 'blockquote') o.push(d); (d.children || []).forEach(c => kartlar(c, o)); return o; };
+  // atıf yok ya da yanlış → bölüm yok
+  assert.ok(!/Google yorumları/.test((await yer({ yorumlar: [yk(1)] })).yer()));
+  assert.ok(!/Google yorumları/.test((await yer({ atif: 'Başka', yorumlar: [yk(1)] })).yer()));
+  assert.ok(!/Google yorumları/.test((await yer({ atif: 'Google yorumlarından', yorumlar: [] })).yer()));
+  // 5 kart gelir, 3 çizilir; atıf en üstte; yıldız, yazar, tarih, bağlantılar
+  const k = await yer({ atif: 'Google yorumlarından', yorumlar: [1, 2, 3, 4, 5].map(i => yk(i)) });
+  const t = k.yer(); const kok = k.reg['hn-derin-yer'];
+  assert.match(t, /Google yorumları[\s\S]*Google yorumlarından/); assert.equal(kartlar(kok).length, 3); assert.ok(!/Yorum 4/.test(t));
+  assert.match(t, /★★★★★/); assert.match(t, /Yazar 1/); assert.match(t, /2 ay önce/); assert.match(t, /Google Maps'te gör/);
+  for (const a of bagla(kok)) { assert.equal(a.target, '_blank'); assert.equal(a.rel, 'noopener nofollow'); assert.match(a.href, /^https:\/\/www\.google\.com\//); }
+  assert.equal(bagla(kok).filter(a => a.href === G).length, 3); assert.equal(bagla(kok).filter(a => a.href === M).length, 3);
+  // kırpılmış yorumda «…devamı Google'da» bağlantısı, çevrilmişte not
+  const kk = await yer({ atif: 'Google yorumlarından', yorumlar: [yk(1, { kisaltildi: true, cevrildi: true })] });
+  assert.match(kk.yer(), /Yorum 1…/); assert.match(kk.yer(), /…devamı Google'da/); assert.match(kk.yer(), /Google tarafından çevrildi/);
+  // XSS: script düz yazı, öğe üretilmez; javascript: bağlantılı kart çizilmez; yazar bağlantısı kötüyse yazar düz yazı
+  const x = await yer({ atif: 'Google yorumlarından', yorumlar: [yk(1, { metin: '<script>alert(1)</script>', yazar: '<b>x</b>' }), yk(2, { harita: 'javascript:alert(1)' }), yk(3, { yazar_uri: 'javascript:alert(1)' }), yk(4, { harita: 'https://evil.example/' })] });
+  assert.match(x.yer(), /<script>alert\(1\)<\/script>/); assert.ok(!x.kayit.etiketler.includes('script') && !x.kayit.etiketler.includes('b'));
+  assert.ok(!/Yorum 2|Yorum 4/.test(x.yer()), 'güvensiz bağlantılı kart çizildi'); assert.match(x.yer(), /Yorum 3/);
+  assert.ok(!bagla(x.reg['hn-derin-yer']).some(a => /javascript:|evil/.test(a.href)));
+  assert.match(t, /Google Maps/); assert.match(t, /alaka sırasıyla verdiği yorumlardan metni olan ilk 3/);
+  const imgler = (d, o = []) => { if (d.etiket === 'img') o.push(d); (d.children || []).forEach(c => imgler(c, o)); return o; };
+  const im = imgler(kok); assert.equal(im.length, 3); for (const i of im) { assert.match(i.src, /^https:\/\/lh3\.googleusercontent\.com\//); assert.equal(i.referrerPolicy, 'no-referrer'); assert.ok(i.alt.startsWith('Yazar ')); assert.ok(i.width >= 24 && i.width <= 32); }
+  const kt = await yer({ atif: 'Google yorumlarından', yorumlar: [yk(1, { yazar_foto: 'https://evil.example/a.png' }), yk(2, { yazar_foto: 'javascript:1' })] });
+  assert.equal(imgler(kt.reg['hn-derin-yer']).length, 0); assert.match(kt.yer(), /Yorum 1/);
+  // yasak sözler arayüz metninde yok
+  assert.ok(!/robot|şef|istersen|dilersen|yapayım mı|düşünülmeli/i.test(k.yer()));
+});
+
+test('9 · site yolunda yapay zekâ bölümü (/api/isletme) istek başından 27,5 sn beklenir; sonuç ekranı beklemez, 15 sn çubuğu ayrı (Yetkili 30 Kas «25 saniye beklesin»)', async () => {
+  const sureler = [];
+  const k = await kostur({ sureler, isletme: () => new Promise(() => {}) });   // cevap hiç gelmez
+  assert.equal(k.reg['hn-sonuc'].hidden, false, 'sonuç ekranı yapay zekâyı beklemeden açılmalı');
+  await kadar(() => k.istekler.some((i) => i.u === '/api/isletme'));
+  const kesme = sureler.filter((ms) => ms > 15000 && ms < 30000);   // 65000 derin ölçüm POST zamanlayıcısı, ayrı
+  assert.ok(kesme.includes(27500), 'isletme kesme süresi istek başından 27,5 sn olmalı: ' + JSON.stringify(sureler));
+  assert.ok(/var BUTCE_MS = 15000/.test(BETIK) && /gecen \/ BUTCE_MS/.test(BETIK), 'çubuk hâlâ 15 sn');
+});
+
+test('9b · düz ad yolunda (site değil) yapay zekâ 15 sn sözü içinde kesilir; 27,5 sn bekleme yalnız site yolunda', async () => {
+  const sureler = [];
+  const k = await kostur({ girdi: 'Gül Diş Kliniği', sureler, isletme: () => new Promise(() => {}) }).catch(() => null);
+  const kesme = sureler.filter((ms) => ms > 1000 && ms < 30000 && ms !== 12000);
+  assert.ok(kesme.length >= 1 && kesme.every((ms) => ms <= 15000), 'düz ad yolunda bekleme ≤15 sn olmalı: ' + JSON.stringify(sureler));
+});
+

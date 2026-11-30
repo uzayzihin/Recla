@@ -23,22 +23,24 @@ for (const yol of ['fiyat', 'teklif']) {
 
   test(`/${yol}: fiyat modeli #637 ile aynı, eski çapa yok, uzun tire yok`, () => {
     const g = gorunur(oku(`${yol}/index.html`));
-    assert.match(g, /maliyet(i)? × 3/);
-    assert.match(g, /%10-20/);
-    assert.ok(g.includes('████'), 'ölçülmeyen rakam ████ olmalı');
+    // Yetkili 30 Kas (#833): «Kurulum bedeli kalksın». Fiyat iki parça: aylık sabit abonelik + getirdiği satışlardan komisyon; «maliyet × 3» / sabit sistem bedeli kalktı
+    assert.doesNotMatch(g, /maliyet(i)? × 3|sistem bedeli|bir kez alınan|kurulum bedeli|Basic|Business/i);
+    assert.match(g, /aylık sabit abonelik/i);
+    assert.match(g, /%1,5 ile %6 arası komisyon/);   // Yetkili 30 Kas (#833): aylık sabit abonelik + getirdiği satışlardan komisyon; eski «kârın %10-20'si» kalktı
+    assert.doesNotMatch(g, /%10-20|kârının|kâr payı/);
+    if (yol === 'teklif') assert.ok(g.includes('████'), 'ölçülmeyen rakam ████ olmalı (Takvim)');   // /fiyat'ta ████ kalmadı: tutar ve oran görüşmede, seçenekli
     assert.doesNotMatch(g, /5\.000 \$|5000 \$|\$ ?5\.?000/);
     assert.doesNotMatch(g, /[—–]/);
     assert.doesNotMatch(g, /ücretsiz pilot|indirim|son fırsat|garantili|kesin sonuç/i);
   });
 }
 
-test('/fiyat: üç kademe var, her birinin döngü ve tutarı ölçülene dek ████', () => {
+test('/fiyat: iki parça (abonelik + komisyon), kademe tablosu ve ████ yok, komisyon iptal maddesi duruyor', () => {
+  // Yetkili 30 Kas (#833): «Kurulum bedeli kalksın»; boş Basic/Pro/Business tablosu «abonelik tutarı ve kesin oran görüşmede, seçenekli» cümlesine sadeleşti
   const h = oku('fiyat/index.html');
-  for (const k of ['Basic', 'Pro', 'Business']) {
-    const satir = h.match(new RegExp(`<tr><td>${k}</td>(.*?)</tr>`));
-    assert.ok(satir, `${k} satırı yok`);
-    assert.equal((satir[1].match(/████/g) || []).length, 2, `${k}: döngü ve tutar ████ olmalı`);
-  }
+  assert.doesNotMatch(h, /<table|████/);
+  assert.match(gorunur(h), /Abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir/);
+  assert.match(gorunur(h), /Fiyat: iki parça/);
   assert.match(gorunur(h), /ödenmezse abonelik ve döngü hakları iptal/);
 });
 
