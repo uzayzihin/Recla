@@ -9,7 +9,7 @@
 // Ne ölçer: işletmenin kendi sitesinin ve yerel koldaki en çok 3 rakip sitesinin ANA SAYFASINDAN <title>, ilk <h1>, meta
 // açıklama okunur; her başlık deterministik sözcük kuralıyla 'duz' | 'abartili' | 'mekanizma' sınıflanır. Pazar aşaması =
 // rakip başlıklarının çoğunluğu (1 düz iddia · 2 abartılı iddia · 3 yeni mekanizma); eşitlikte ileri aşama; rakip yoksa
-// OLCULEMEDI (neden 'rakip_yok'). KABA OKUMADIR: anlam çözümlemesi yok, yalnız sözcük kuralı (yontem: 'sozcuk_kurali').
+// OLCULEMEDI (neden 'rakip_yok'; yerel kol rakip sayısını ölçmediyse rakip sayısı null ve neden 'yerel_olculmedi'). KABA OKUMADIR: anlam çözümlemesi yok, yalnız sözcük kuralı (yontem: 'sozcuk_kurali').
 //
 // Ağ: yeni ağ katmanı YOK. Okuma api/tani.js getir'i ile (SSRF kalkanı: özel IP, yönlendirme yalnız aynı alanda, 1,5 MB boyut
 // sınırı, süre bütçesi) yapılır; o.getir olarak enjekte edilir. robots.txt rakip sitede de uygulanır.
@@ -162,31 +162,29 @@ function baslikCikar(html) {
   return { baslik: ilkBlok(t, k, 'title'), h1: ilkBlok(t, k, 'h1'), aciklama };
 }
 
-// Marka ayıklama (yanlış pozitif: «Lider Lojistik», «Formula 1» marka adıdır, iddia değil). Marka: işletme için alan adındaki söz,
+// Marka ayıklama (yanlış pozitif: «Lider Lojistik», «Formula 1» marka adıdır, iddia değil). Başlığın TAMAMI markaysa sınıf null, neden 'yalniz_marka' (ölçülemedi; sahte 'düz' denmez). Marka: işletme için alan adındaki söz,
 // rakip için Places displayName (YALNIZ BELLEK; kayda/yanıta girmez) + alan adındaki söz. İki taraf aynı katlamadan geçer.
 const AYIRAC = /\s[|\-–—·:]\s|[|·–—]/;
 function markaSozu(adres, kayitliAlan) {
   try { return katla(String(kayitliAlan(new URL(adres).hostname) || '').split('.')[0]).replace(/[^a-z0-9]/g, ''); } catch (e) { return ''; }
 }
-// Ardışık sözcük dizisi birleşince marka sözüne eşitse o dizi atılır ('lider lojistik' ↔ 'liderlojistik').
-function markaAt(parca, markalar) {
-  let jet = katla(parca).split(' ').filter(Boolean);
+// Marka: ayraçla ayrılmış her parçanın BAŞINDAKİ ardışık sözcükler katlanıp birleşince markaya eşitse yalnız o baştaki sözcükler atılır;
+// parçanın geri kalanı sınıflanır («Lider Lojistik Nakliyat» → «nakliyat»). Parça marka sözüyle başlamıyorsa hiçbir sözcük elenmez
+// («Harika | En harika pasta», alan harika.com → ikinci parça «en» ile başlar, abartı kalır).
+function bastanAt(parca, markalar) {
+  const jet = katla(parca).split(' ').filter(Boolean);
   for (const m of markalar) {
-    if (!m || m.length < 4) continue;
-    for (let s = 0; s < jet.length; s++) {
-      let acc = '';
-      for (let e = s; e < jet.length && acc.length < m.length; e++) {
-        acc += jet[e].replace(/[^a-z0-9]/g, '');
-        if (acc === m) { jet = [...jet.slice(0, s), ...jet.slice(e + 1)]; s = -1; break; }
-      }
+    let acc = '';
+    for (let e = 0; e < jet.length && acc.length < m.length; e++) {
+      acc += jet[e].replace(/[^a-z0-9]/g, '');
+      if (acc === m) return jet.slice(e + 1).join(' ');
     }
   }
   return jet.join(' ');
 }
-// metin: <başlık . h1> ayrı ayrı gelir; her biri marka parçasından temizlenip birleşir.
 function markasiz(metin, markalar) {
   const ms = markalar.map(m => katla(m).replace(/[^a-z0-9]/g, '')).filter(m => m.length >= 4);
-  return String(metin || '').split(AYIRAC).map(p => markaAt(p, ms)).filter(Boolean).join(' . ');
+  return String(metin || '').split(AYIRAC).map(p => bastanAt(p, ms)).filter(Boolean).join(' . ');
 }
 
 // Sınıflanan metin: başlık + h1; ikisi de boşsa meta açıklama. (Açıklama başlık değildir, yalnız yedektir.)
@@ -208,7 +206,8 @@ async function siteOku(adres, son, o, adlar) {
   if (!s || !s.ok) return { ok: false, neden: 'okunamadi' };
   if (s.tur && !/html/i.test(s.tur)) return { ok: false, neden: 'html_degil' };
   const b = baslikCikar(s.metin);
-  return { ok: true, ...b, sinif: sinifla(sinifMetni(b, [markaSozu(adres, o.kayitliAlan), ...(adlar || [])])) };
+  const metin = sinifMetni(b, [markaSozu(adres, o.kayitliAlan), ...(adlar || [])]);
+  return { ok: true, ...b, sinif: sinifla(metin), yalnizMarka: !metin && !!(b.baslik || b.h1 || b.aciklama) };
 }
 
 // Rakip site adresleri (Places websiteUri; yalnız bellekte): geçerli http/https, işletmenin kendi alanı değil, alan başına tek.
@@ -246,9 +245,10 @@ async function baslikKos(site, rakipSiteleri, son, o, rakipAdlari, yerelOlculdu 
   const isletme = ben.ok
     ? { okundu: true, baslik: ben.baslik, h1: ben.h1, aciklama: ben.aciklama, sinif: ben.sinif }
     : { okundu: false, neden: ben.neden, sinif: null };
+  if (ben.ok && ben.sinif == null) isletme.neden = ben.yalnizMarka ? 'yalniz_marka' : 'baslik_bos';
   const olculdu = isletme.sinif != null || asama.durum === 'OLCULDU';
   return {
-    ...temel, durum: olculdu ? 'OLCULDU' : 'OLCULEMEDI', neden: olculdu ? null : (ben.ok ? 'baslik_bos' : ben.neden),
+    ...temel, durum: olculdu ? 'OLCULDU' : 'OLCULEMEDI', neden: olculdu ? null : (ben.ok ? (ben.yalnizMarka ? 'yalniz_marka' : 'baslik_bos') : ben.neden),
     isletme,
     rakip_sayisi: yerelOlculdu ? rakipler.length : null, rakip_okunan: yerelOlculdu ? siniflar.filter(Boolean).length : null,
     rakip_siniflari: siniflar.filter(Boolean), // okunamayan rakip listeye girmez; yalnız sınıf, ad ve adres yok

@@ -147,3 +147,26 @@ test('site başına tek bitiş: robots ve ana sayfa aynı son değerini alır', 
   await baslikKos('https://ben.com/', [], Date.now() + 60000, ag);
   assert.ok(sonlar[0][1] <= sonlar[1][1] && sonlar[1][1] - Date.now() <= 6100);
 });
+
+test('marka yalnız ayraçla ayrılmış ve markaya eşit parçadan atılır; parça içindeki sözcük elenmez', async () => {
+  const ilk = async (alan, t, h1 = '') => (await baslikKos('https://' + alan + '/', [], SON(), o({ [alan]: sayfa(t, h1) }))).isletme;
+  assert.equal((await ilk('harika.com', 'Harika | En harika pasta')).sinif, 'abartili');
+  assert.equal((await ilk('harika.com', 'Harika | Butik pasta')).sinif, 'duz');
+  assert.equal((await ilk('liderlojistik.com', 'Lider Lojistik Nakliyat')).sinif, 'duz'); // baştaki marka sözcükleri atılır, kalan sınıflanır
+  assert.equal((await ilk('liderlojistik.com', 'Lider Lojistik | Türkiyenin lider firması')).sinif, 'abartili');
+  assert.equal((await ilk('oncuteknoloji.com.tr', 'Öncü Teknoloji Ltd')).sinif, 'duz');
+  assert.equal((await ilk('liderlojistik.com', 'Nakliyatın lideri Lider Lojistik')).sinif, 'abartili'); // marka sondaysa sözcük elenmez
+  assert.equal((await ilk('harikapastane.com', 'Harika Pastane - Pasta')).sinif, 'duz');
+  assert.equal((await ilk('harikapastane.com', 'Harika Pastane')).neden, 'yalniz_marka');
+});
+
+test('başlığın tamamı markaysa: sınıf null, neden yalniz_marka (sahte düz yok; baslik_bos ile karışmaz); rakipte sayılmaz', async () => {
+  const v = await baslikKos('https://liderlojistik.com/', ['https://rakipx.com/', 'https://rakipy.com/'], SON(),
+    o({ 'liderlojistik.com': sayfa('Lider Lojistik', 'Lider Lojistik'), 'rakipx.com': sayfa('Rakip X'), 'rakipy.com': sayfa('Rakip Y | %50') }), ['Rakip X', 'Rakip Y']);
+  assert.equal(v.isletme.okundu, true); assert.equal(v.isletme.sinif, null); assert.equal(v.isletme.neden, 'yalniz_marka');
+  assert.deepEqual(v.rakip_siniflari, ['abartili']); assert.equal(v.rakip_okunan, 1); // 'Rakip X' yalnız marka: sınıfsız
+  const w = await baslikKos('https://bos.com/', [], SON(), o({ 'bos.com': '<html><body>x</body></html>' }));
+  assert.equal(w.durum, 'OLCULEMEDI'); assert.equal(w.neden, 'baslik_bos'); assert.equal(w.isletme.neden, 'baslik_bos');
+  const m = await baslikKos('https://liderlojistik.com/', [], SON(), o({ 'liderlojistik.com': sayfa('Lider Lojistik') }));
+  assert.equal(m.durum, 'OLCULEMEDI'); assert.equal(m.neden, 'rakip_yok'.replace('rakip_yok', 'yalniz_marka'));
+});
