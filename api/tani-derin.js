@@ -56,7 +56,7 @@ const BASLIK = require('./_tani-baslik.js'); // iş 10 · başlık taraması, pa
 
 const PSI_UC = process.env.PSI_UC || 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
 const ONERI_UC = 'https://suggestqueries.google.com/complete/search';
-const GEMINI_MODEL = 'gemini-3.8-flash'; // olcum_kosusu.py:15 ile aynı
+const GEMINI_MODEL = 'gemini-3.5-flash-lite'; // #836: en ucuz model (çıktı 2,50 $/1M, 1 Oca artışı yok); yalnız «ad geçiyor mu» bakılır
 const AJAN = 'ReclaOlcum/1.0 (+https://recla.app)';
 const BUTCE_MS = 55000;          // vercel.json maxDuration 60
 const PSI_MS = 50000;
