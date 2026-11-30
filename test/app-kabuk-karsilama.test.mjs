@@ -73,6 +73,10 @@ test('adres: yalnız alan adı biçimi geçer; şema yoksa https:// eklenir; ser
   assert.equal(Y.adres('xn--e1afmkfd.xn--p1ai'), 'https://xn--e1afmkfd.xn--p1ai');
   assert.equal(Y.adres('firmam.com\u200b'), 'https://firmam.com');
   for (const t of ['', 'temizlik hizmeti', 'kuaför', 'a.b', 'http://x', 'mail@x.com', 'localhost']) assert.equal(Y.adres(t), '', t);
+  // recla-bilinc#829: etiket yalnız harf/rakam/tire (noktalama, alt çizgi, uçta tire yok) · en çok 2048 karakter · Unicode harf geçer
+  assert.equal(Y.adres('kuaför.com.tr'), 'https://kuaför.com.tr');
+  assert.equal(Y.adres('my-site.co'), 'https://my-site.co');
+  for (const t of ['-firma.com', 'firma-.com', 'fi_rm.com', 'fi!rm.com', 'fi\u3002rm.com', 'a..com', 'a'.repeat(2045) + '.com']) assert.equal(Y.adres(t), '', t);
 });
 
 // ── sanal ortam: gerçek karşılama modülü ──

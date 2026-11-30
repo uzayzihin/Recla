@@ -33,6 +33,8 @@ export function kurulumIz({ h, m, c }) {
   // elle işaretleme yok: adım tıklanmaz, hepsi otomatik
   if (/addEventListener|onclick|<button/.test(k)) s.push('kurulum adımı elle işaretlenebilir');
   if (/(?<!\p{L})lead|Lead/u.test(m.replace(/\/\*[\s\S]*?\*\//g, ''))) s.push('görünür metinde "lead" (§EC)');
+  // tek alan (recla-bilinc#829 · #441 «adres dışında zorunlu alan 0»): eksik işletme bandı adres kayıtlıysa kalkar
+  if (!/eksik\.hidden = !ornek && !!\(i\.site \|\| \(i\.ad && i\.icp && i\.sehir\)\);/.test(fn(c, 'ayarCiz'))) s.push('eksik işletme bandı adresle kalkmıyor (tek alan)');
   return s;
 }
 const dosyalar = () => ({ h: oku(KABUK), m: oku(KUR), c: oku(CLAUDE) });
@@ -55,6 +57,7 @@ test('kırmızı: betik yok · satır yok · pencere yok · açılışa bağlı 
     { m: t.m.replace("return yol ? '' : NISAN.durum;", 'return NISAN.durum;') },
     { m: t.m.replace("li.setAttribute('data-adim', x.id);", "li.setAttribute('data-adim', x.id); li.addEventListener('click', function () { x.tamam = !x.tamam; });") },
     { m: t.m.replace("'Mesaj gidecek ilk liste'", "'İlk lead listesi'") },
+    { c: t.c.replace('!!(i.site || (i.ad && i.icp && i.sehir))', '!!(i.ad && i.icp && i.sehir)') },
   ];
   for (const [i, d] of R.entries()) {
     const b = { ...t, ...d };
@@ -107,6 +110,9 @@ test('liste: girişsiz → hepsi açık · eksik kayıt → ilk adım açık · 
   assert.equal(eksik[0].tamam, false); assert.equal(say(eksik), 0);
   const tam = U.liste({ owner: { ozet: 'temizlik', tur: 'kuaförler', sehir: 'Kadıköy' }, musteri: [{ ad: 'x' }], ciktilar: [['a', 'onaylandı', 'tik']] });
   assert.equal(say(tam), 3);
+  // tek alan (recla-bilinc#829): yalnız web sitesi adresi kayıtlı yeni kişi → işletme kaydı adımı tamam
+  assert.equal(U.liste({ owner: { ozet: '', tur: '', sehir: '', site: 'https://firmam.com' }, musteri: [], ciktilar: [] })[0].tamam, true);
+  assert.equal(U.liste({ owner: { ozet: '', tur: '', sehir: '', site: '' }, musteri: [], ciktilar: [] })[0].tamam, false);
   // kırmızı: yalnız reddedilmiş karar ilk taslak onayı sayılmaz
   assert.equal(U.liste({ owner: { ozet: 'a', tur: 'b', sehir: 'c' }, musteri: [], ciktilar: [['a', 'reddedildi', 'x']] })[2].tamam, false);
 });

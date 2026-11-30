@@ -7,9 +7,11 @@
   var d = document;
   var KARSILAMA = 'Merhaba, ben Recla. Web sitenin adresini yaz, oradan başlayalım.';
   var ALAN = ['site', 'Web sitenin adresi', 'Örn: firmam.com'];
-  /* adres: boşluksuz, en az bir nokta ve uzantı; şema yazılmadıysa https:// eklenir */
-  var ADRES = /^(https?:\/\/)?[^\s\/.?#@]+(\.[^\s\/.?#@]+)*\.([a-z\u00c0-\uffff]{2,}|xn--[a-z0-9-]+)(:\d+)?([\/?#]\S*)?$/i;
-  function adres(t) { t = String(t || '').replace(/[\u200b-\u200d\u2060\ufeff]/g, '').trim(); if (!ADRES.test(t)) return ''; return /^https?:\/\//i.test(t) ? t : 'https://' + t; }
+  /* adres: boşluksuz, en az bir nokta ve uzantı; etiket yalnız harf, rakam ve tire (tireyle başlamaz, bitmez; Unicode harf sınıfı, noktalama değil); en çok 2048 karakter;
+     şema yazılmadıysa https:// eklenir */
+  var ADRES = /^(https?:\/\/)?[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?(\.[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?)*\.([\p{L}\p{M}]{2,}|xn--[a-z0-9-]+)(:\d+)?([\/?#]\S*)?$/iu;
+  var ADRES_UST = 2048;
+  function adres(t) { t = String(t || '').replace(/[\u200b-\u200d\u2060\ufeff]/g, '').trim(); if (t.length > ADRES_UST || !ADRES.test(t)) return ''; return /^https?:\/\//i.test(t) ? t : 'https://' + t; }
   var ISARET = 'recla.karsilama.';
   function el(t, c, m) { var e = d.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; }
   function oku(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -25,7 +27,7 @@
   function komut(a) { return 'Web sitem: ' + adres(a.site) + '. Siteme bak, ne sattığımı ve kime sattığımı çıkar; sonra bu işi alabilecek 20 yeni müşteri ara.'; }
   function gecerli(a) { return !!adres(a.site); }
 
-  /* kap: sohbet mesaj alanı · sec: { K, uid, bitti(komutMetni) } */
+  /* kap: sohbet mesaj alanı · sec: { K, uid, bitti(komutMetni), teshis?(kap, site, devam) } */
   function Karsilama(kap, v, sec) {
     var o = v.owner || {}, a = { site: o.site || '' };
     kap.textContent = '';
@@ -45,7 +47,8 @@
       e.preventDefault(); e.stopImmediatePropagation(); if (!gecerli(a) || cta.disabled) return;
       cta.disabled = true;
       var k = { site: adres(a.site) };
-      sec.K.karsilamaKaydet(k).then(function () { yaz(ISARET + sec.uid, '1'); kap.textContent = ''; sec.bitti(komut(k)); },
+      sec.K.karsilamaKaydet(k).then(function () { yaz(ISARET + sec.uid, '1'); kap.textContent = '';
+          if (sec.teshis) sec.teshis(kap, k.site, function () { sec.bitti(komut(k)); }); else sec.bitti(komut(k)); },
         function (h) { cta.disabled = false; durum.textContent = 'Kaydedilemedi: ' + (h && h.message || h); });
     }, true);
     denetle();

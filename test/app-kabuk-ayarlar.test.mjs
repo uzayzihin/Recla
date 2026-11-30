@@ -22,7 +22,7 @@ export function ayarIz({ h, m, c, veri, eski }) {
   if (/\/app\/uygulama/.test(h + m + c)) s.push('eski uygulamaya geçiş');
   // gizli değer: kanal okumasında credentials yok; işletme satırı ayıklanır; jeton günlüğe 0; ekran modülü gizli alana dokunmaz
   if (/channels\?select=[^'"]*credentials/.test(veri)) s.push('kanal okumasında credentials istendi');
-  if (!/return \{ ad: o\.business_name \|\| '', icp: o\.icp \|\| '', sehir: o\.city \|\| '', wa: o\.whatsapp_phone \|\| o\.wa_phone \|\| '', plan: o\.plan \|\| '', mailKanal: m\.mail_channel \|\| '' \};/.test(fn(veri, 'isletmeAyikla'))) s.push('işletme satırı ayıklanmadan ekrana gidiyor');
+  if (!/return \{ ad: o\.business_name \|\| '', icp: o\.icp \|\| '', sehir: o\.city \|\| '', wa: o\.whatsapp_phone \|\| o\.wa_phone \|\| '', plan: o\.plan \|\| '', mailKanal: m\.mail_channel \|\| '', site: m\.website \|\| '' \};/.test(fn(veri, 'isletmeAyikla'))) s.push('işletme satırı ayıklanmadan ekrana gidiyor');
   if (/(?:console\.\w+|log)\([^)]*(?:provider_token|provider_refresh_token|credentials|\bcr\b|api_key|access_token)/.test(veri)) s.push('gizli değer günlüğe yazılıyor');
   if (/provider_token|credentials|api_key|access_token|refresh_token/.test(m)) s.push('ayarlar ekranında gizli alan');
   // örnek kip: her eylem girişi açar; bildirim durumu okunmaz; girişli çizim örnek kayıt kullanmaz
@@ -51,7 +51,7 @@ test('EH5 kırmızı: credentials okuma · günlüğe jeton · ekranda anahtar �
   const R = [
     { veri: t.veri.replace('channels?select=type,status,active,identifier&owner_id', 'channels?select=type,status,active,identifier,credentials&owner_id') },
     { veri: t.veri.replace("var y = { status: 'connected'", "console.warn('[kabuk] bağla', cr); var y = { status: 'connected'") },
-    { veri: t.veri.replace("plan: o.plan || '', mailKanal: m.mail_channel || '' };", "plan: o.plan || '', mailKanal: m.mail_channel || '', meta: m };") },
+    { veri: t.veri.replace("plan: o.plan || '', mailKanal: m.mail_channel || '', site: m.website || '' };", "plan: o.plan || '', mailKanal: m.mail_channel || '', site: m.website || '', meta: m };") },
     { m: t.m.replace("m.appendChild(el('span', 'a-ayar-et', kanalDurum(c)", "m.appendChild(el('span', 'a-ayar-et', (c && c.credentials && c.credentials.access_token) + kanalDurum(c)") },
     { m: t.m.replace("      if (a.ornek || sec.ornek) { sec.giris(); return; }\n      if (tur !== 'email')", "      if (tur !== 'email')") },
     { m: t.m.replace('if (!ornek && sec.K.bildirimDurum) sec.K.bildirimDurum()', 'if (sec.K.bildirimDurum) sec.K.bildirimDurum()') },
@@ -171,7 +171,7 @@ function ortam({ oturumsuz = false, donus = false, kanalVar = false, sistem = nu
     const y = o.method || 'GET'; istek.push({ url, yontem: y, govde: o.body ? JSON.parse(o.body) : null });
     const u = new URL(url), p = u.pathname;
     if (y !== 'GET') return Promise.resolve(cevap(null, y === 'POST' ? 201 : 204));
-    const meta = { active_system_id: sistem, user_resend: { api_key: GIZLI_ANAHTAR }, ...(damga ? { funnel: { gmail_bound_at: '2026-01-01T00:00:00Z' } } : {}) };
+    const meta = { active_system_id: sistem, website: 'https://ornek.test', user_resend: { api_key: GIZLI_ANAHTAR }, ...(damga ? { funnel: { gmail_bound_at: '2026-01-01T00:00:00Z' } } : {}) };
     if (p.endsWith('/owners') && u.search.includes('select=*')) return Promise.resolve(cevap([{ id: 'own-1', business_name: 'Örnek İşletme', icp: 'örnek', city: 'örnek', plan: 'free', meta }]));
     if (p.endsWith('/owners')) return Promise.resolve(cevap([{ id: 'own-1', business_name: 'Örnek İşletme', meta }]));
     if (p.endsWith('/channels') && u.search.includes('select=id')) return Promise.resolve(cevap(kanalVar ? [{ id: 'ch-1' }] : []));
@@ -197,7 +197,7 @@ const yazim = (l) => l.filter((x) => x.yontem !== 'GET').map((x) => [x.yontem, n
 test('EH3 yeşil (sahte sunucu): ayarlar yalnız ekran alanları; kayıt düzenleme → tek PATCH owners; kanal aç/kapa → tek PATCH channels', async () => {
   const { R, istek } = ortam();
   const k = await R.yukle();
-  assert.deepEqual(J(k.ayar), { isletme: { ad: 'Örnek İşletme', icp: 'örnek', sehir: 'örnek', wa: '', plan: 'free', mailKanal: '' }, kanal: { email: { durum: 'connected', aktif: true, kimlik: 'ornek@ornek.test' } }, bag: null });
+  assert.deepEqual(J(k.ayar), { isletme: { ad: 'Örnek İşletme', icp: 'örnek', sehir: 'örnek', wa: '', plan: 'free', mailKanal: '', site: 'https://ornek.test' }, kanal: { email: { durum: 'connected', aktif: true, kimlik: 'ornek@ornek.test' } }, bag: null });
   assert.ok(!JSON.stringify(k).includes(GIZLI_ANAHTAR), 'meta\'daki anahtar ekran verisine geçmemeli');
   assert.ok(istek.every((x) => !/credentials/.test(x.url)), 'okumada credentials istenmez');
   const once = istek.length;

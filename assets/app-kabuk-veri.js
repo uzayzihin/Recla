@@ -129,7 +129,7 @@
   var SISTEM = null;
   function isletmeAyikla(o) {
     var m = o.meta || {};
-    return { ad: o.business_name || '', icp: o.icp || '', sehir: o.city || '', wa: o.whatsapp_phone || o.wa_phone || '', plan: o.plan || '', mailKanal: m.mail_channel || '' };
+    return { ad: o.business_name || '', icp: o.icp || '', sehir: o.city || '', wa: o.whatsapp_phone || o.wa_phone || '', plan: o.plan || '', mailKanal: m.mail_channel || '', site: m.website || '' };
   }
   function ayarOku(sahip) {
     return Promise.all([
@@ -161,6 +161,14 @@
     if (alan.sehir != null) g.city = String(alan.sehir).trim();
     if (!Object.keys(g).length) return Promise.resolve(null);
     return O.iste('owners?id=eq.' + SAHIP, g, 'PATCH');
+  }
+  function teshisKaydet(oz) {
+    if (!SAHIP) return Promise.reject(new Error('oturum yok'));
+    if (!oz || typeof oz !== 'object' || !oz.zaman) return Promise.reject(new Error('boş'));
+    return O.iste('owners?select=meta&id=eq.' + SAHIP).then(function (r) {
+      var m = (r && r[0] && r[0].meta) || {}; m.site_teshis = oz;
+      return O.iste('owners?id=eq.' + SAHIP, { meta: m }, 'PATCH');
+    });
   }
   /* Kanal aç/kapa: eski uygulamanın persistChannelActive'i (bağlantı kalır, yalnız active) */
   function kanalAktif(tur, aktif) {
@@ -238,7 +246,7 @@
     var oturum = O && O.oku();
     if (!oturum) return Promise.resolve(null);
     var hatalar = [];
-    return O.iste('owners?select=id,business_name,city,icp,package_summary,brand_color,site:meta->>website&auth_user_id=eq.' + oturum.uid).then(function (r) {
+    return O.iste('owners?select=id,business_name,city,icp,package_summary,brand_color,site:meta->>website,teshis:meta->site_teshis&auth_user_id=eq.' + oturum.uid).then(function (r) {
       var o = r && r[0];
       if (!o && !yukle.acildi) { yukle.acildi = true; return isletmeAc(oturum).then(yukle, function (h) { log('işletme kaydı', h); return { oturum: oturum, owner: null, kisi: ilkAd(null, oturum), hatalar: hatalar.concat('isletme') }; }); }
       if (!o) return { oturum: oturum, owner: null, kisi: ilkAd(null, oturum), hatalar: hatalar };
@@ -269,7 +277,7 @@
           oturum: oturum, kisi: ilkAd(o, oturum), hatalar: hatalar, sonHareket: sonHareket,
           /* Gmail: gerçek uygulamanın e-posta kanalı (channels.type='email', status 'connected', active) */
           eposta: x[6].some(function (c) { return c.type === 'email' && c.status === 'connected' && c.active !== false; }),
-          owner: { id: o.id, ad: ad, harf: ad.charAt(0).toLocaleUpperCase('tr-TR'), renk: o.brand_color || '#20201F', tur: o.icp || '', ozet: o.package_summary || '', sehir: o.city || '', site: o.site || '' },
+          owner: { id: o.id, ad: ad, harf: ad.charAt(0).toLocaleUpperCase('tr-TR'), renk: o.brand_color || '#20201F', tur: o.icp || '', ozet: o.package_summary || '', sehir: o.city || '', site: o.site || '', teshis: o.teshis && typeof o.teshis === 'object' ? o.teshis : null },
           onay: onay, musteri: musteri, cevap: cevap, parti: x[7], ayar: x[8],
           sohbet: x[4].map(function (s) { return { id: s.id, ad: s.title || 'Sohbet', onizleme: '', saat: gun(s.updated_at), okunmamis: 0, gercek: true }; }),
           gun: { onay: bugunOnay, hedef: bugunOnay + onay.length, seri: 0, cevaplanan: cevap.filter(function (c) { return c.okundu; }).length, kazanilan: kazanilan,
@@ -374,5 +382,5 @@
   }
 
   window.RC_KABUK = { beyin: beyin, yukle: yukle, mesajlar: mesajlar, karar: karar, adayGuncelle: adayGuncelle, sohbet: sohbet, partiOku: function () { return SAHIP ? partiOku(SAHIP) : Promise.resolve([]); }, partiOnayla: partiOnayla, partiReddet: partiReddet, mesajDuzenle: mesajDuzenle,
-    ayarOku: function () { return SAHIP ? ayarOku(SAHIP) : Promise.resolve(null); }, isletmeKaydet: isletmeKaydet, karsilamaKaydet: karsilamaKaydet, kanalAktif: kanalAktif, gmailBagla: gmailBagla, bildirimDurum: bildirimDurum, bildirimAc: bildirimAc, LEAD_DURUM: LEAD_DURUM, DURUM_LEAD: DURUM_LEAD };
+    ayarOku: function () { return SAHIP ? ayarOku(SAHIP) : Promise.resolve(null); }, isletmeKaydet: isletmeKaydet, karsilamaKaydet: karsilamaKaydet, teshisKaydet: teshisKaydet, kanalAktif: kanalAktif, gmailBagla: gmailBagla, bildirimDurum: bildirimDurum, bildirimAc: bildirimAc, LEAD_DURUM: LEAD_DURUM, DURUM_LEAD: DURUM_LEAD };
 })();
