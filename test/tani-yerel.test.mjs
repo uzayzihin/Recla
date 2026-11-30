@@ -99,6 +99,12 @@ test('rakip araması düşerse sayılar null (ölçülmedi), 0 yazılmaz', async
   assert.equal(v.teyit, true); assert.equal(v.rakip_neden, 'HTTP 500');
   assert.equal(v.rakip_sayisi, null); assert.equal(v.yorumda_onde_rakip, null);
 });
+test('işletmenin yorum sayısı gelmezse yorumda önde rakip null (0 ile ölçülmedi karışmaz); rakip sayısı yine ölçülür', async () => {
+  ac();
+  const { userRatingCount, ...yorumsuz } = BEN;
+  const v = await yerelKos('bekirzade.com', AL, SON(), o({ ilk: [BASKA, yorumsuz], rakip: [yorumsuz, R(1, 900), R(2, 50), R(3, 300)] }));
+  assert.equal(v.teyit, true); assert.equal(v.rakip_sayisi, 3); assert.equal(v.yorumda_onde_rakip, null);
+});
 test('mesafe: haversine (İstanbul ≈ 22 km)', () => {
   const { km } = require('../api/_tani-yerel.js');
   const d = km(KONUM, UZAK); assert.ok(d > 21 && d < 23, String(d));

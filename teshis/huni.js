@@ -307,7 +307,7 @@
     if (d.t) { clearTimeout(d.t); d.t = null; }
     derinYokla(d);
   });
-  function derinSayi(n) { n = +n; return isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : null; }
+  function derinSayi(n) { if (typeof n !== "number") return null; return isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : null; }
   function derinCiz() {
     var yer = $("hn-derin-yer"), d = derin; if (!yer || !d) return;
     yer.textContent = "";
@@ -338,6 +338,31 @@
     if (an && an.durum === "OLCULDU" && +an.gecerli > 0 && +an.anilan >= 0 && +an.anilan <= +an.gecerli) {
       var y = el("div", "hn-derin-sat-blok"); y.appendChild(el("p", "hn-etiket", "Yapay zekâ cevabında anılma"));
       y.appendChild(el("p", "hn-sade", Math.floor(+an.gecerli) + " sorudan " + Math.floor(+an.anilan) + " tanesinde işletmen anıldı")); k.appendChild(y); n++;
+    }
+    /* yerel kol (iş 13-14): Haritalar kaydı teyidi + 5 km içindeki ilk rakipler; yalnız türetilmiş sayılar */
+    var ye = s.yerel;
+    if (ye && ye.durum === "OLCULDU" && typeof ye.teyit === "boolean") {
+      var yb = el("div", "hn-derin-sat-blok"), ym; yb.appendChild(el("p", "hn-etiket", "Google Haritalar"));
+      var rs = typeof ye.rakip_sayisi === "number" ? derinSayi(ye.rakip_sayisi) : null, ro = typeof ye.yorumda_onde_rakip === "number" ? derinSayi(ye.yorumda_onde_rakip) : null;   // null ölçülmedi demek, 0 değil
+      if (!ye.teyit) ym = "Haritalar'da adınla aranınca sitene bağlı bir kayıt çıkmadı. Kaydın yoksa ya da sitene bağlı değilse yakında arayan müşteri seni haritada bulamaz.";
+      else if (rs != null && rs > 0 && ro === 0) ym = "Haritalar'da kaydın var. Yakınındaki ilk " + rs + " rakibin hiçbiri senden çok yorum almamış.";
+      else if (rs != null && rs > 0 && ro != null && ro <= rs) ym = "Haritalar'da kaydın var. Yakınındaki ilk " + rs + " rakipten " + ro + " tanesi senden çok yorum almış.";
+      else ym = "Haritalar'da kaydın var ve siteye bağlı.";
+      yb.appendChild(el("p", "hn-sade", ym)); k.appendChild(yb); n++;
+    }
+    /* youtube kolu (iş 18): kanalın herkese açık sayıları */
+    var yt = s.youtube, kn = yt && yt.durum === "OLCULDU" && yt.kanal && typeof yt.kanal === "object" ? yt.kanal : null;
+    if (kn) {
+      var tb = el("div", "hn-derin-sat-blok"), par = [], ab = kn.abone, vd = +kn.video;
+      tb.appendChild(el("p", "hn-etiket", "YouTube kanalı"));
+      if (ab === "gizli") par.push("abone sayısı gizli"); else if (typeof ab === "number" && isFinite(ab) && ab >= 0) par.push(Math.floor(+ab).toLocaleString("tr-TR") + " abone");
+      if (typeof kn.video === "number" && isFinite(vd) && vd >= 0) par.push(Math.floor(vd).toLocaleString("tr-TR") + " video");
+      var su = Date.parse(kn.son_yukleme || ""); if (!isNaN(su)) { var g = Math.max(0, Math.floor((Date.now() - su) / 86400000)); par.push(g === 0 ? "son yükleme bugün" : "son yükleme " + g + " gün önce"); }
+      if (par.length) {
+        tb.appendChild(el("p", "hn-sade", par.join(" · ")));
+        (Array.isArray(yt.bulgular) ? yt.bulgular : []).slice(0, 2).forEach(function (b) { if (b && typeof b.metin === "string" && b.metin.length <= 200) tb.appendChild(el("p", "hn-sade hn-iz-not", b.metin)); });
+        k.appendChild(tb); n++;
+      }
     }
     if (!n) return derinKaldir(d);   // ölçülen bir şey yok: bölüm hiç görünmez
     yer.appendChild(k);

@@ -105,6 +105,22 @@ test('1b · api\'nin düz biçimi {is, durum:"bitti", hiz, alici, anilma} de bas
   assert.ok(!/Mobil hız/.test(k.yer()) && !/aramalar/.test(k.yer()));
 });
 
+test('1c · yerel ve youtube kolları: teyit / rakip / hiçbiri / gizli abone / eksik alanlar', async () => {
+  const tek = async (yerel, youtube) => { const k = await kostur({ derin: () => ({ status: 200, body: { ok: true, is: IS, durum: 'bitti', hiz: null, alici: null, anilma: null, yerel, youtube } }) }); try { await kadar(() => /Derin ölçüm/.test(k.yer()) && !/sürüyor/.test(k.yer()), 400); } catch (e) {} return k.yer(); };
+  let t = await tek({ durum: 'OLCULDU', teyit: false }, null);
+  assert.match(t, /adınla aranınca sitene bağlı bir kayıt çıkmadı/); assert.ok(!/görmüyor/.test(t));
+  t = await tek({ durum: 'OLCULDU', teyit: true, rakip_sayisi: 3, yorumda_onde_rakip: 2 }, null); assert.match(t, /ilk 3 rakipten 2 tanesi senden çok yorum almış/);
+  t = await tek({ durum: 'OLCULDU', teyit: true, rakip_sayisi: 3, yorumda_onde_rakip: 0 }, null); assert.match(t, /ilk 3 rakibin hiçbiri/);
+  t = await tek({ durum: 'OLCULDU', teyit: true, rakip_sayisi: 3, yorumda_onde_rakip: null }, null); assert.match(t, /kaydın var ve siteye bağlı/);
+  t = await tek({ durum: 'OLCULDU', teyit: true, rakip_sayisi: 0, yorumda_onde_rakip: 0 }, null); assert.match(t, /kaydın var ve siteye bağlı/);
+  t = await tek({ durum: 'KAPALI', neden: 'anahtar_yok' }, null); assert.ok(!/Derin ölçüm/.test(t));
+  t = await tek(null, { durum: 'OLCULDU', kanal: { abone: 'gizli', video: 4, son_yukleme: new Date().toISOString() }, bulgular: [{ metin: '<img src=x>' }] });
+  assert.match(t, /abone sayısı gizli · 4 video · son yükleme bugün/); assert.match(t, /<img src=x>/);
+  t = await tek(null, { durum: 'OLCULDU', kanal: { abone: null, video: null, son_yukleme: 'bozuk' } }); assert.ok(!/YouTube kanalı/.test(t), 'boş kanal yazıldı');
+  t = await tek(null, { durum: 'OLCULDU', kanal: { abone: '', video: 2, son_yukleme: null } }); assert.ok(!/abone/.test(t)); assert.match(t, /2 video/);
+  t = await tek(null, { durum: 'OLCULDU', kanal: null }); assert.ok(!/YouTube/.test(t));
+});
+
 test('2 · 202 → GET ?is= yoklaması: bekleme satırı görünür, sonra sonuç; 3 koşuda ortanca', async () => {
   const hiz3 = { degerler: [60, 70, 90], bagimsiz_kosu: 3, ortanca: 70 };
   const k = await kostur({ aralik: 60, derin: (url, o, n) => {
