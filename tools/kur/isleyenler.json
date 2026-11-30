@@ -255,8 +255,12 @@
       "neden": "yalnız claude-proxy; canlı dağıtım ölçülmedi · AÇIK"
     },
     {
+      "imza": "suggestqueries.google.com",
+      "neden": "yalnız api/tani-derin.js (#833; PR #380, canlıda göç 0120 yokken kapalı): Google arama önerisi; yalnız sabit hizmet sözlüğünden ve il adından kurulan tohum sözler gider (ör. «kuaför fiyat»), ziyaretçinin adresi, IP'si ve kişisel verisi gitmez · bu satır KVKK kaydıdır (işleyen değil beyanı), ağ izni DEĞİL"
+    },
+    {
       "imza": "www.googleapis.com",
-      "neden": "yalnız n8n-workflows/s-speed-monitor.json (A294, PASİF): PageSpeed Insights API'ye yalnız iş ortağının kimlik kartındaki herkese açık sayfa adresleri gider (sorgu dizesi ve google.* süzülür, en çok 5); kişisel veri gitmez · akış aktif değil (kullanıcı 'evet'i) · AÇIK · bu satır KVKK kaydıdır (işleyen değil beyanı), ağ izni DEĞİL: izin Robotlar/motor/dis_istek_izinli.json hatlar.S (KİKS §DR)"
+      "neden": "api/tani-derin.js (#833; PR #380, canlıda göç 0120 ve PAGESPEED_API_KEY yokken kapalı): ziyaretçinin yazdığı sitenin kök adresi PageSpeed Insights API'ye gider; kişisel veri gitmez · n8n-workflows/s-speed-monitor.json (A294, PASİF): PageSpeed Insights API'ye yalnız iş ortağının kimlik kartındaki herkese açık sayfa adresleri gider (sorgu dizesi ve google.* süzülür, en çok 5); kişisel veri gitmez · akış aktif değil (kullanıcı 'evet'i) · AÇIK · bu satır KVKK kaydıdır (işleyen değil beyanı), ağ izni DEĞİL: izin Robotlar/motor/dis_istek_izinli.json hatlar.S (KİKS §DR)"
     },
     {
       "imza": "www.instagram.com",

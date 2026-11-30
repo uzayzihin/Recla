@@ -695,4 +695,4 @@ module.exports = async function handler(req, res) {
     return res.status(502).json({ ok: false, reason: 'motor', gunluk: gunlukSatir });
   }
 };
-module.exports._ic = { girdiAdres, platformBul, sayfaOku, robotsIzin, adimLinkler, adimStrateji, ozelIp, kural, OGREN };
+module.exports._ic = { girdiAdres, platformBul, sayfaOku, robotsIzin, adimLinkler, adimStrateji, ozelIp, kural, OGREN, getir, adresEngeli, govdeOku }; // getir · adresEngeli · govdeOku: api/tani-derin.js (#833) aynı ağ kapısını kullanır

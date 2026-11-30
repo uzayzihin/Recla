@@ -1,0 +1,430 @@
+'use strict';
+// =============================================================================
+// /api/tani-derin — 15 saniyelik teşhisten SONRA arkada koşan derin ölçüm (Vercel serverless, aynı köken).
+// İş kaydı: uzayzihin/recla-bilinc#833 (Final Liste System, Search kanalı; plan sınıfı «ardından» ve «sonradan»).
+//
+// Üç kol, ziyaretçinin girdiği site için:
+//   hiz     PageSpeed Insights mobil, TEK koşu (ücretsiz anahtar). Ortanca yalnız 3 bağımsız koşuda yazılır
+//           (Robotlar/olcum/motor/isletme-analiz/MOTOR.md tuzak satırı «3'ten az bağımsız hız koşusu»; aynı
+//           fetchTime tek sayılır; koşular arası ≥ 70 sn, PSI önbelleği). Ek koşu: POST {adim:'hiz_ek', is}.
+//   alici   Google arama önerisi (ücretsiz): tohum kuralı, hizmet sözlüğü ve satın alma niyeti kuralı iş 16
+//           `is-16/oneri-kosusu/olc.py`'den BİREBİR taşındı (tohum = hizmet sözü × kalıp; öneri hacim değildir).
+//   anilma  Yapay zekâ cevabında anılma (ÜCRETLİ, Gemini). OLCUM_TAVAN para kapısının arkasında
+//           (olcum_motoru.py:23 ile aynı ad ve anlam: 0 = kapalı; kayıtlı karar: ilk ödeme gelene dek bekle).
+//           Kapı açıkken bile günlük sayaç DB'de (tani_derin_anilma_hak); DB yoksa kapalı.
+//
+// Akış: POST {site, teshis?} → imzalı hak + satır (göç 0120) → Vercel waitUntil varsa 202 {is} hemen döner, ölçüm
+// arkada sürer; yoksa ölçüm biter, 200 {is, sonuc}. İstemci sonradan GET /api/tani-derin?is=<uuid> ile okur.
+// Aynı alanın son 24 saatteki bitmiş ölçümü varsa yeni istek atılmaz, kayıtlı sonuç döner.
+//
+// Kapalıyken kapalı (_tani-kalkan.js ile aynı ilke): yayında imza anahtarı ya da göç 0120 yoksa 503 kapali; canlı
+// istek yapılmaz. Yerelde (TANI_YEREL=1, Vercel dışı) kayıt bellekte + TANI_DERIN_KUTUK dosyasına JSONL satırı.
+// Sır değerleri (PAGESPEED_API_KEY, GEMINI_API_KEY, TANI_IMZA_ANAHTARI) yalnız ortamdan, yalnız başlıkta; kayda,
+// yanıta ve günlüğe yazılmaz. Ham IP yazılmaz (HMAC özeti).
+// =============================================================================
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const TANI = require('./tani.js')._ic;
+const KALKAN = require('./_tani-kalkan.js');
+const OGREN = require('./_tani-ogren.js');
+
+const PSI_UC = process.env.PSI_UC || 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
+const ONERI_UC = 'https://suggestqueries.google.com/complete/search';
+const GEMINI_MODEL = 'gemini-3.8-flash'; // olcum_kosusu.py:15 ile aynı
+const AJAN = 'ReclaOlcum/1.0 (+https://recla.app)';
+const BUTCE_MS = 55000;          // vercel.json maxDuration 60
+const PSI_MS = 50000;
+const PSI_ARALIK_MS = 70000;      // MOTOR.md: aynı siteye koşular arası 70 sn
+const PSI_EN_COK = 3;
+const ONERI_SINIR = 12, ONERI_BEKLE_MS = 1500; // olc.py SINIR_SITE, BEKLE
+const ANILMA_SORU = 3;
+const ANILMA_EN_AZ_MS = 15000;   // anılma hakkı yalnız en az bu kadar süre kaldıysa alınır
+const KOKEN_IZINLI = /^https:\/\/(recla\.app|www\.recla\.app|[a-z0-9-]+-uzayzihin\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+// Sınamalar bağımlılıkları değiştirebilir (ağ yok).
+const D = {
+  getir: (...a) => TANI.getir(...a),
+  fetch: (...a) => globalThis.fetch(...a),
+  bekle: ms => new Promise(r => setTimeout(r, ms)),
+  waitUntil: () => { const b = globalThis[Symbol.for('@vercel/request-context')]; const c = b && b.get && b.get(); return c && typeof c.waitUntil === 'function' ? c.waitUntil.bind(c) : null; },
+};
+const yerel = new Map(); // yerel kip kaydı (yalnız Vercel dışı)
+const hiz10 = new Map();  // örnek belleğinde ilk süzgeç; asıl sınır DB'de
+
+const anahtarVar = () => !!process.env.TANI_IMZA_ANAHTARI;
+const kayitAcik = () => anahtarVar() && !(process.env.TANI_YEREL === '1' && !process.env.VERCEL && process.env.TANI_DERIN_DB !== '1');
+
+// ---------------------------------------------------------------- iş 16 kuralları (olc.py birebir taşıma)
+const TR_KALIP = ['{s}', '{s} fiyat', 'en iyi {s}', '{s} {yer}', '{s} nasıl seçilir', '{s} yakınımda', '{s} yorum', '{s} nasıl', '{s} ücretsiz', '{s} şirketi', '{s} önerileri', '{s} hizmeti'];
+const EN_KALIP = ['{s}', '{s} price', 'best {s}', '{s} {yer}', 'how to choose {s}', '{s} near me', '{s} review', 'how to {s}', '{s} free', '{s} app', '{s} alternative', '{s} for beginners'];
+const ALICI = /fiyat|ücret(?!siz)|kaç tl|en iyi|en ucuz|yakınımda|yakınında|nasıl seç|tavsiye|yorum|şikayet|firma|şirket|ajans|satın|sipariş|teklif|paket|bayilik|franchise|price|cost|best|cheap|near me|buy|review|\bvs\b|altern|hire|agency|company|top \d/i;
+const NEGATIF = /iş ilan|maaş|nedir|ne iş yapar|kurulur|kurmak|çalışmak|taban puan|sıralama|üniversite|oyun|oyna|efsane|kapat|engelle|isim önerileri|isimleri|slogan|game of|reddit|kya hai|tracker|chart|calculator|beat|history|prediction|mop|saç|bıçağı|nasıl yapılır|stage|araba|hisse|dili|casino|gamecube|ps5|pc|mac|ever|all time|friends/i;
+const alici = o => ALICI.test(o) && !NEGATIF.test(o);
+const low = s => String(s).replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+const ILLER = 'adana adıyaman afyonkarahisar ağrı amasya ankara antalya artvin aydın balıkesir bilecik bingöl bitlis bolu burdur bursa çanakkale çankırı çorum denizli diyarbakır edirne elazığ erzincan erzurum eskişehir gaziantep giresun gümüşhane hakkari hatay ısparta mersin istanbul izmir kars kastamonu kayseri kırklareli kırşehir kocaeli konya kütahya malatya manisa kahramanmaraş mardin muğla muş nevşehir niğde ordu rize sakarya samsun siirt sinop sivas tekirdağ tokat trabzon tunceli şanlıurfa uşak van yozgat zonguldak aksaray bayburt karaman kırıkkale batman şırnak bartın ardahan ığdır yalova karabük kilis osmaniye düzce'.split(' ');
+const IST = 'adalar arnavutköy ataşehir avcılar bağcılar bahçelievler bakırköy başakşehir bayrampaşa beşiktaş beykoz beylikdüzü beyoğlu büyükçekmece çatalca çekmeköy esenler esenyurt eyüpsultan fatih gaziosmanpaşa güngören kadıköy kağıthane kartal küçükçekmece maltepe pendik sancaktepe sarıyer silivri sultanbeyli sultangazi şile şişli tuzla ümraniye üsküdar zeytinburnu'.split(' ');
+const SOZLUK = {
+  tr: 'yazılım web uygulama mobil reklam pazarlama danışmanlık ajans seo döner burger restoran yemek lokanta franchise bayilik kafe eğitim kurs oyun kripto borsa emlak sigorta avukat klinik kuaför otel nakliyat temizlik inşaat mobilya giyim kargo muhasebe tasarım e-ticaret'.split(' '),
+  en: 'software app web game crypto trading simulator training course marketing ads advertising agency restaurant burger coaching bootcamp academy platform'.split(' '),
+};
+const AGIRLIK = [['title', 3], ['desc', 2], ['h1', 2], ['h23', 1], ['govde', 0.25]];
+const varlik = s => String(s).replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/&#x([0-9a-f]{1,6});/gi, (_, n) => String.fromCodePoint(Math.min(parseInt(n, 16), 0x10ffff))).replace(/&#(\d{1,7});/g, (_, n) => String.fromCodePoint(Math.min(+n, 0x10ffff)));
+const etiketsiz = s => varlik(String(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).trim();
+
+function alanlar(html) {
+  const t = String(html).replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ');
+  const g = re => [...t.matchAll(re)].map(m => varlik(m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).trim());
+  return {
+    title: g(/<title[^>]*>([\s\S]*?)<\/title>/gi), desc: g(/<meta[^>]+name="description"[^>]+content="([^"]*)"/gi),
+    h1: g(/<h1[^>]*>([\s\S]*?)<\/h1>/gi), h23: g(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi), govde: etiketsiz(t),
+  };
+}
+function hizmet(a, dil) {
+  const norm = x => low(x).replace(/ı/g, 'i');
+  const puan = new Map();
+  for (const [k, w] of AGIRLIK) {
+    const metin = k === 'govde' ? a.govde : a[k].join(' ');
+    const ws = low(metin).match(/[a-zçğıöşü-]+/g) || [];
+    for (const ad of SOZLUK[dil]) {
+      const n = ws.filter(x => norm(x).startsWith(norm(ad)) && x.length - ad.length <= 5).length;
+      if (n) puan.set(ad, (puan.get(ad) || 0) + n * w);
+    }
+  }
+  // Counter.most_common: eşitlikte ilk ekleneni öne alır (Python sıralaması kararlı) → aynı kararlılık.
+  const sirali = [...puan.entries()].sort((x, y) => y[1] - x[1]);
+  const ust = sirali.slice(0, 2).filter(([, n]) => n >= 1);
+  let ifade = ust.map(([x]) => x);
+  if (ust.length === 2 && ust[1][1] >= 2) ifade = [ust[1][0] + ' ' + ust[0][0], ...ifade];
+  return { ifade, puan: sirali.slice(0, 8) };
+}
+function yer(a) {
+  const g = low(a.govde);
+  const say = new Map();
+  const sayi = s => (g.match(new RegExp('(?<![\\p{L}\\p{N}_])' + s + '(?![\\p{L}\\p{N}_])', 'gu')) || []).length; // Python re \b (Unicode) karşılığı
+  for (const il of ILLER) say.set(il, (say.get(il) || 0) + sayi(il));
+  for (const ilce of IST) say.set('istanbul', say.get('istanbul') + sayi(ilce));
+  let il = ILLER[0], n = -1;
+  for (const [k, v] of say) if (v > n) { il = k; n = v; }
+  return n >= 2 ? il : null;
+}
+function tohumlar(html, dil) {
+  const a = alanlar(html);
+  const h = hizmet(a, dil); const y = yer(a);
+  const kal = (dil === 'tr' ? TR_KALIP : EN_KALIP).filter(k => y || !k.includes('{yer}'));
+  const per = Math.floor(ONERI_SINIR / Math.max(1, h.ifade.length));
+  const out = [];
+  for (const s of h.ifade) for (const k of kal.slice(0, per)) out.push(k.replace('{s}', s).replace('{yer}', y || ''));
+  return { hizmet: h.ifade, puan: h.puan, yer: y, tohum: out.slice(0, ONERI_SINIR) };
+}
+const dilBul = html => (/<html[^>]*\slang=["']?en/i.test(String(html).slice(0, 4000)) ? 'en' : 'tr');
+
+// ---------------------------------------------------------------- kollar
+async function zamanli(url, secenek, ms) {
+  const ac = new AbortController(); const z = setTimeout(() => ac.abort(), ms);
+  try { return await D.fetch(url, { ...secenek, signal: ac.signal }); } finally { clearTimeout(z); }
+}
+
+async function psiKos(site) {
+  const anahtar = (process.env.PAGESPEED_API_KEY || '').trim();
+  if (!anahtar) return { durum: 'ANAHTAR-YOK', skor: null };
+  const q = new URLSearchParams({ url: site, strategy: 'mobile', category: 'performance' });
+  let r;
+  try { r = await zamanli(PSI_UC + '?' + q, { headers: { 'user-agent': AJAN, 'x-goog-api-key': anahtar } }, PSI_MS); } catch (e) { return { durum: e.name === 'AbortError' ? 'ZAMAN-ASIMI' : 'AG-HATASI', skor: null }; }
+  if (!r.ok) return { durum: 'HTTP-' + r.status, skor: null }; // gövde yazılmaz (sır yansıması olmasın)
+  const v = await r.json().catch(() => null);
+  const lr = (v && v.lighthouseResult) || {};
+  const s = lr.categories && lr.categories.performance && lr.categories.performance.score;
+  const den = lr.audits || {};
+  const olcut = {};
+  for (const [ad, k] of [['FCP', 'first-contentful-paint'], ['LCP', 'largest-contentful-paint'], ['TBT', 'total-blocking-time'], ['CLS', 'cumulative-layout-shift'], ['SI', 'speed-index']]) {
+    olcut[ad] = den[k] ? den[k].displayValue || null : null;
+    olcut[ad + '_sayi'] = den[k] && Number.isFinite(den[k].numericValue) ? den[k].numericValue : null;
+  }
+  return {
+    durum: typeof s === 'number' ? 'OLCULDU' : 'SKORSUZ', skor: typeof s === 'number' ? Math.round(s * 100) : null, esik: 80, olcut,
+    son_adres: lr.finalDisplayedUrl || lr.finalUrl || null, lighthouse: lr.lighthouseVersion || null, zaman: lr.fetchTime || null,
+    hata: (lr.runtimeError && lr.runtimeError.code) || null, olculme: new Date().toISOString(),
+  };
+}
+// hiz_ozet.py ile aynı: bağımsız koşu = farklı fetchTime; < 3 koşuda ortanca yazılmaz, değerler yazılır.
+function hizOzet(kosular) {
+  const tekil = [];
+  for (const k of kosular) if (!(k.durum === 'OLCULDU' && tekil.some(x => x.durum === 'OLCULDU' && x.zaman === k.zaman))) tekil.push(k);
+  const sk = tekil.filter(k => k.durum === 'OLCULDU' && k.skor != null).map(k => k.skor);
+  const lcp = tekil.filter(k => k.durum === 'OLCULDU' && k.olcut && Number.isFinite(k.olcut.LCP_sayi)).map(k => k.olcut.LCP_sayi / 1000);
+  const ort = a => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  return {
+    kaynak: 'PageSpeed Insights · mobil', kosular, bagimsiz_kosu: sk.length, degerler: sk,
+    ortanca: sk.length >= 3 ? ort(sk) : null, lcp_ortanca_sn: lcp.length >= 3 ? Math.round(ort(lcp) * 10) / 10 : null,
+    aralik: sk.length ? [Math.min(...sk), Math.max(...sk)] : null,
+    not: sk.length >= 3 ? null : '3 bağımsız koşudan az: ortanca yazılmaz, değerler yazılır',
+  };
+}
+
+async function oneriKos(kok, son) {
+  const sayfa = await D.getir(kok, { son: Math.min(son, Date.now() + 8000), ayniAlan: KALKAN.kayitliAlan(new URL(kok).hostname) });
+  if (!sayfa.ok) return { durum: 'OLCULEMEDI', neden: 'site okunamadı: ' + (sayfa.neden || 'HTTP ' + sayfa.kod), istek: 0 };
+  // robots.txt: tani.js robotsGetir ile aynı kural (aynı ağ kapısı, yalnız düz metin sayılır).
+  const koken = new URL(sayfa.adres).origin;
+  const rb = await D.getir(koken + '/robots.txt', { kabul: 'text/plain', sinir: 256 * 1024, son: Math.min(son, Date.now() + 5000), ayniAlan: KALKAN.kayitliAlan(new URL(koken).hostname) }).catch(() => ({}));
+  const robots = rb.ok && /text\/plain/i.test(rb.tur || '') ? rb.metin : '';
+  if (robots && !TANI.robotsIzin(robots, new URL(sayfa.adres).pathname || '/')) return { durum: 'OLCULEMEDI', neden: 'robots.txt ana sayfayı kapatıyor', istek: 0 };
+  const dil = dilBul(sayfa.metin);
+  const p = tohumlar(sayfa.metin, dil);
+  const temel = { kaynak: 'Google arama önerisi', birim: 'arama önerisi sayısı (hacim değildir)', kural: 'iş 16 olc.py (tohum, hizmet sözlüğü, satın alma niyeti)', dil, hizmet: p.hizmet, yer: p.yer, tohum: p.tohum };
+  if (!p.tohum.length) return { ...temel, durum: 'OLCULEMEDI', neden: 'sitede hizmet sözlüğünden ad bulunamadı', istek: 0 };
+  const cevap = []; let istek = 0, dur = null;
+  for (const q of p.tohum) {
+    if (dur || Date.now() > son - 3000) break;
+    const prm = new URLSearchParams({ client: 'firefox', hl: dil, q });
+    if (dil === 'tr') prm.set('gl', 'tr');
+    istek++;
+    try {
+      const r = await zamanli(ONERI_UC + '?' + prm, { headers: { 'user-agent': AJAN } }, 8000);
+      if (!r.ok) { cevap.push({ tohum: q, durum: r.status, oneri: [] }); if (r.status === 403 || r.status === 429) dur = r.status + ' geldi, durduruldu'; }
+      else {
+        const tampon = Buffer.from(await r.arrayBuffer());
+        const cs = /charset=([\w-]+)/i.exec(r.headers.get('content-type') || '');
+        let metin; try { metin = new TextDecoder(cs ? cs[1] : 'utf-8').decode(tampon); } catch { metin = tampon.toString('utf8'); }
+        const j = JSON.parse(metin);
+        cevap.push({ tohum: q, durum: r.status, oneri: Array.isArray(j[1]) ? j[1].slice(0, 20).map(String) : [] });
+      }
+    } catch (e) { cevap.push({ tohum: q, durum: e.name === 'AbortError' ? 'ZAMAN' : 'HATA', oneri: [] }); }
+    if (!dur) await D.bekle(ONERI_BEKLE_MS);
+  }
+  // olc.py ozet(): tohum başına tekil (küçük harf) öneri; tohumun kendisi sayılmaz.
+  const say = new Map();
+  for (const r of cevap) for (const o of new Set(r.oneri.map(low))) if (low(r.tohum) !== o) say.set(o, (say.get(o) || 0) + 1);
+  const sirali = [...say.entries()].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+  return {
+    ...temel, durum: cevap.some(r => r.durum === 200) ? 'OLCULDU' : 'OLCULEMEDI', istek, dur,
+    tekil: say.size, alici_niyetli: sirali.filter(([o]) => alici(o)).map(([o, n]) => ({ oneri: o, tohum_sayisi: n })),
+    oneriler: sirali.slice(0, 60).map(([o, n]) => ({ oneri: o, tohum_sayisi: n, alici: alici(o) })),
+    olculme: new Date().toISOString(),
+  };
+}
+
+// Anılma: marka sözü (alanın ilk etiketi) harf ve aksan duyarsız; tireli/boşluklu yazım da sayılır (makine `anildi`).
+const katla = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[İIı]/g, 'i').toLowerCase();
+function anildi(metin, alan) {
+  const marka = katla(alan.split('.')[0]);
+  if (marka.length < 3) return false;
+  const m = katla(metin);
+  const gevsek = marka.split('').map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]?');
+  return m.includes(katla(alan)) || new RegExp('(?<![a-z0-9])' + gevsek + '(?![a-z0-9])').test(m);
+}
+async function anilmaKos(alan, aliciSonuc, son) {
+  const tavan = parseInt(process.env.OLCUM_TAVAN || '0', 10) || 0;
+  if (tavan <= 0) return { durum: 'KAPALI', neden: 'para_kapisi', kapı: 'OLCUM_TAVAN=0' };
+  const anahtar = (process.env.GEMINI_API_KEY || '').trim();
+  if (!anahtar) return { durum: 'KAPALI', neden: 'anahtar_yok' };
+  const sorular = ((aliciSonuc && aliciSonuc.alici_niyetli) || []).slice(0, ANILMA_SORU).map(x => x.oneri);
+  if (!sorular.length) return { durum: 'OLCULEMEDI', neden: 'soru yok (arama önerisinden satın alma niyetli söz çıkmadı)' };
+  if (son - Date.now() < ANILMA_EN_AZ_MS) return { durum: 'BEKLIYOR', neden: 'sure' }; // süre yetmezse hak harcanmaz
+  if (!kayitAcik()) return { durum: 'KAPALI', neden: 'kayit_yok' }; // sayaç DB'de değilse ücretli çağrı yok
+  const h = await OGREN.rpc('tani_derin_anilma_hak', { p_tavan: tavan, ...OGREN.imzala('derin_anilma|' + tavan) }, { zorunlu: true });
+  if (!h.ok || h.veri !== true) return { durum: 'BEKLIYOR', neden: h.ok ? 'gunluk_tavan_doldu' : 'kayit_yok' };
+  const sonuc = await Promise.all(sorular.map(async soru => {
+    const kalan = Math.max(3000, son - Date.now() - 1500);
+    try {
+      const r = await zamanli(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': anahtar },
+        body: JSON.stringify({ contents: [{ parts: [{ text: soru }] }] }),
+      }, Math.min(25000, kalan));
+      if (!r.ok) return { soru, http: r.status, anildi: null };
+      const j = await r.json().catch(() => ({}));
+      const metin = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+      return { soru, http: r.status, anildi: anildi(metin, alan), cevap_ozet: metin.slice(0, 1500), uzunluk: metin.length };
+    } catch (e) { return { soru, http: 0, anildi: null, hata: e.name === 'AbortError' ? 'zaman' : 'ag' }; }
+  }));
+  const gecerli = sonuc.filter(x => typeof x.anildi === 'boolean');
+  return { durum: gecerli.length ? 'OLCULDU' : 'OLCULEMEDI', model: GEMINI_MODEL, kol: 'aramasiz', kaynak_turu: 'C (arama önerisi)', sorular: sonuc, anilan: gecerli.filter(x => x.anildi).length, gecerli: gecerli.length, olculme: new Date().toISOString() };
+}
+
+// ---------------------------------------------------------------- kayıt
+function kutuk(satir) {
+  const yol = process.env.TANI_DERIN_KUTUK;
+  if (yol && !process.env.VERCEL) { try { fs.appendFileSync(yol, JSON.stringify(satir) + '\n'); } catch (e) { console.warn('[tani-derin] kütük yazılamadı:', e.code); } }
+  console.log('[tani-derin]', JSON.stringify({ is: satir.is, alan: satir.alan, olay: satir.olay, kol: satir.kol, durum: satir.durum, ozet: satir.ozet }));
+}
+async function yaz(id, kol, deger, durum) {
+  if (!kayitAcik()) { const r = yerel.get(id); if (r) { if (kol !== 'durum') r[kol] = deger; if (durum) r.durum = durum; r.guncelleme = new Date().toISOString(); } return { ok: !!r }; }
+  const w = await OGREN.rpc('tani_derin_yaz', { p_id: id, p_kol: kol, p_deger: kol === 'durum' ? null : deger, p_durum: durum || null, ...OGREN.imzala('derin_yaz|' + id + '|' + kol) }, { zorunlu: true });
+  if (!w.ok || !w.veri || !w.veri.ok) console.warn('[tani-derin] yazılamadı:', kol, w.neden || (w.veri && w.veri.neden));
+  return { ok: !!(w.ok && w.veri && w.veri.ok) };
+}
+async function oku(id) {
+  if (!kayitAcik()) return yerel.get(id) || null;
+  const r = await OGREN.rpc('tani_derin_oku', { p_id: id }, { zorunlu: true });
+  return r.ok ? r.veri || null : undefined; // undefined = kayıt kapalı
+}
+function ozet(kol, v) {
+  if (!v) return null;
+  if (kol === 'hiz') return { bagimsiz_kosu: v.bagimsiz_kosu, degerler: v.degerler, ortanca: v.ortanca, son: (v.kosular[v.kosular.length - 1] || {}).durum };
+  if (kol === 'alici') return { durum: v.durum, istek: v.istek, tekil: v.tekil, alici_niyetli: (v.alici_niyetli || []).length, hizmet: v.hizmet, dur: v.dur || null };
+  return { durum: v.durum, neden: v.neden, anilan: v.anilan, gecerli: v.gecerli };
+}
+
+async function calis(id, alan, site) {
+  const son = Date.now() + BUTCE_MS;
+  const kol = async (ad, f) => {
+    let v; try { v = await f(); } catch (e) { v = { durum: 'HATA', neden: 'motor' }; console.error('[tani-derin]', ad, e && e.message); }
+    await yaz(id, ad, v);
+    kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: 'kol', kol: ad, durum: v.durum || (v.kosular && 'OLCULDU'), ozet: ozet(ad, v) });
+    return v;
+  };
+  // hız ile (öneri → anılma) paralel: anılma PSI'yi beklemez (süre bütçesi).
+  const [hiz, [al, an]] = await Promise.all([
+    kol('hiz', async () => hizOzet([await psiKos(site)])),
+    kol('alici', () => oneriKos(site, son)).then(async al => [al, await kol('anilma', () => anilmaKos(alan, al, son))]),
+  ]);
+  // Hiçbir ücretsiz kol ölçemediyse 'hata': önbelleğe girmez, aynı adres yeniden denenebilir.
+  const durum = (hiz.bagimsiz_kosu > 0 || al.durum === 'OLCULDU') ? 'bitti' : 'hata';
+  await yaz(id, 'durum', null, durum);
+  kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: durum, durum, ozet: { hiz: ozet('hiz', hiz), alici: ozet('alici', al), anilma: ozet('anilma', an) } });
+  return { durum, hiz, alici: al, anilma: an };
+}
+
+// Ek hız koşusu: ortanca için 3 bağımsız koşuya dek (en çok 5 deneme), ≥ 70 sn arayla, yalnız bitmiş ölçümde.
+// Hak DB'de satır kilidiyle alınır (tani_derin_hiz_hak): eşzamanlı iki çağrıdan yalnız biri PSI'ye gider.
+function hizHakYerel(r) {
+  if (r.durum !== 'bitti') return { ok: false, neden: 'suruyor' };
+  const h = r.hiz || { kosular: [] };
+  if ((h.bagimsiz_kosu || 0) >= PSI_EN_COK || h.kosular.length >= 5) return { ok: false, neden: 'tamam' };
+  const sonAn = Math.max(Date.parse(r.hiz_ek_ani || 0) || 0, Date.parse(r.guncelleme || 0) || 0, ...h.kosular.map(k => Date.parse(k.olculme || 0) || 0));
+  const bekle = Math.ceil((PSI_ARALIK_MS - (Date.now() - sonAn)) / 1000);
+  if (bekle > 0) return { ok: false, neden: 'erken', bekle_sn: bekle };
+  r.hiz_ek_ani = new Date().toISOString();
+  return { ok: true };
+}
+async function hizEk(id) {
+  let hak;
+  if (kayitAcik()) {
+    const w = await OGREN.rpc('tani_derin_hiz_hak', { p_id: id, ...OGREN.imzala('derin_hiz|' + id) }, { zorunlu: true });
+    if (!w.ok || !w.veri) return [503, hataGovde('kapali')];
+    hak = w.veri;
+  } else {
+    const y = yerel.get(id);
+    hak = y ? hizHakYerel(y) : { ok: false, neden: 'yok' };
+  }
+  if (!hak.ok) {
+    const kod = { yok: 404, suruyor: 409, erken: 429, tamam: 200 }[hak.neden] || 503;
+    return [kod, kod === 200 ? { ok: true, is: id, ek: false } : hataGovde(hak.neden === 'imza' ? 'kapali' : hak.neden, hak.bekle_sn ? { bekle_sn: hak.bekle_sn } : null)];
+  }
+  const r = await oku(id);
+  if (!r) return [r === undefined ? 503 : 404, hataGovde(r === undefined ? 'kapali' : 'yok')];
+  const h = r.hiz || { kosular: [] };
+  const yeni = hizOzet([...h.kosular, await psiKos(r.site)]);
+  await yaz(id, 'hiz', yeni);
+  kutuk({ zaman: new Date().toISOString(), is: id, alan: r.alan, olay: 'hiz_ek', kol: 'hiz', durum: 'OLCULDU', ozet: ozet('hiz', yeni) });
+  return [200, { ok: true, is: id, hiz: yeni, ek: true }];
+}
+
+function hizAsildi(ip) {
+  const s = Date.now(); const L = (hiz10.get(ip) || []).filter(t => s - t < 600000);
+  L.push(s); hiz10.set(ip, L);
+  if (hiz10.size > 5000) hiz10.clear();
+  return L.length > 12;
+}
+function teshisTemiz(t) {
+  if (t == null) return null;
+  if (typeof t !== 'object' || Array.isArray(t)) return undefined;
+  const s = JSON.stringify(t);
+  return s.length <= 24000 ? JSON.parse(s) : undefined;
+}
+
+// Hata gövdesi /api/tani-site ile aynı: {ok:false, hata, mesaj}; reason geriye uyum için kalır.
+const MESAJ = {
+  is: 'Ölçüm kimliği tanınmadı.',
+  yok: 'Bu ölçüm bulunamadı.',
+  kapali: 'Derin ölçüm şu an kapalı. Kısa sonuç geçerli.',
+  method: 'Yalnız GET ve POST kabul edilir.',
+  origin: 'Bu istek bu siteden gelmedi.',
+  rate: 'Çok sık denedin. Birkaç dakika sonra tekrar dene.',
+  rate_ip: 'Bugünkü derin ölçüm hakkın doldu. Yarın tekrar dene.',
+  rate_alan: 'Bu site bugün yeterince ölçüldü. Yarın tekrar dene.',
+  rate_toplam: 'Bugünkü derin ölçüm sırası doldu. Yarın tekrar dene.',
+  body: 'İstek okunamadı.',
+  adim: 'İstenen adım tanınmadı.',
+  adres_gecersiz: 'Adres tanınmadı. Örnek: ornek.com',
+  sosyal: 'Sosyal medya hesabı değil, sitenin adresini yaz.',
+  adres: 'Bu adres herkese açık bir site değil.',
+  teshis: 'Teşhis özeti okunamadı.',
+  suruyor: 'Ölçüm sürüyor. Bitince tekrar dene.',
+  erken: 'Yeni hız koşusu için biraz bekle.',
+  motor: 'Ölçüm şu an yapılamadı. Biraz sonra tekrar dene.',
+};
+function hataGovde(reason, ek) {
+  return { ok: false, hata: reason, mesaj: MESAJ[reason] || MESAJ.motor, reason, ...(ek || {}) };
+}
+const red = (res, kod, reason, ek) => res.status(kod).json(hataGovde(reason, ek));
+
+module.exports = async function handler(req, res) {
+  res.setHeader('cache-control', 'no-store');
+  if (req.method === 'GET') {
+    const id = String((req.query && req.query.is) || new URL(req.url || '/', 'http://x').searchParams.get('is') || '').toLowerCase();
+    if (!UUID.test(id)) return red(res, 400, 'is');
+    const r = await oku(id);
+    if (r === undefined) return red(res, 503, 'kapali');
+    if (!r) return red(res, 404, 'yok');
+    return res.status(200).json({ ok: true, ...r });
+  }
+  if (req.method !== 'POST') { res.setHeader('allow', 'GET, POST'); return red(res, 405, 'method'); }
+  const koken = req.headers.origin;
+  if (!koken || !KOKEN_IZINLI.test(koken)) return red(res, 403, 'origin');
+  const ip = KALKAN.ipAl(req);
+  if (hizAsildi(KALKAN.ipAnahtari(ip))) return red(res, 429, 'rate');
+  let g;
+  try { g = await TANI.govdeOku(req); } catch (e) { return red(res, e.kod || 400, 'body'); }
+  if (!g || typeof g !== 'object') return red(res, 400, 'body');
+  try {
+    if (g.adim === 'hiz_ek') {
+      const id = String(g.is || '').toLowerCase();
+      if (!UUID.test(id)) return red(res, 400, 'is');
+      const [kod, govde] = await hizEk(id);
+      return res.status(kod).json(govde);
+    }
+    if (g.adim && g.adim !== 'baslat') return red(res, 400, 'adim');
+    const gi = TANI.girdiAdres(g.site);
+    if (gi.hata) return red(res, 400, gi.hata);
+    if (gi.sosyal) return red(res, 400, 'sosyal');
+    const engel = TANI.adresEngeli(gi.u);
+    if (engel) return red(res, 400, 'adres', { neden: engel });
+    const teshis = teshisTemiz(g.teshis);
+    if (teshis === undefined) return red(res, 400, 'teshis');
+    const site = gi.u.origin + '/';
+    const alan = KALKAN.kayitliAlan(gi.u.hostname);
+    let id;
+    if (kayitAcik()) {
+      const p_ip = KALKAN.ipOzet(ip);
+      const w = await OGREN.rpc('tani_derin_baslat', { p_alan: alan, p_site: site, p_ip, p_teshis: teshis, ...OGREN.imzala('derin|' + alan + '|' + p_ip) }, { zorunlu: true });
+      if (!w.ok || !w.veri) { console.warn('[tani-derin] başlatılamadı:', w.neden); return red(res, 503, 'kapali'); }
+      if (!w.veri.ok) {
+        const ret = { ip: [429, 'rate_ip'], alan: [429, 'rate_alan'], toplam: [429, 'rate_toplam'] }[w.veri.neden] || [503, 'kapali'];
+        return red(res, ret[0], ret[1]);
+      }
+      id = w.veri.id;
+      if (w.veri.onbellek) { const r = await oku(id); return res.status(200).json({ ok: true, is: id, onbellek: true, ...(r || {}) }); }
+    } else if (KALKAN.yayinda() || !(process.env.TANI_YEREL === '1' && !process.env.VERCEL)) {
+      return red(res, 503, 'kapali'); // yayında kayıt yoksa canlı istek yok
+    } else {
+      id = crypto.randomUUID();
+      yerel.set(id, { id, alan, site, durum: 'basladi', teshis, hiz: null, alici: null, anilma: null, created_at: new Date().toISOString() });
+    }
+    kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: 'basladi', durum: 'basladi', ozet: { site } });
+    const wu = D.waitUntil();
+    if (wu) {
+      wu(calis(id, alan, site).catch(e => { console.error('[tani-derin] arka', e && e.message); return yaz(id, 'durum', null, 'hata'); }));
+      return res.status(202).json({ ok: true, is: id, durum: 'basladi' });
+    }
+    const sonuc = await calis(id, alan, site);
+    return res.status(200).json({ ok: true, is: id, durum: 'bitti', ...sonuc });
+  } catch (e) {
+    console.error('[tani-derin]', e && e.message);
+    return red(res, 502, 'motor');
+  }
+};
+module.exports._ic = { D, hiz10, tohumlar, alanlar, hizmet, yer, alici, hizOzet, anildi, psiKos, oneriKos, anilmaKos, calis, yerel, kayitAcik };

@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["fra1"],
   "cleanUrls": true,
-  "functions": { "api/tani.js": { "maxDuration": 30 } },
+  "functions": { "api/tani.js": { "maxDuration": 30 }, "api/tani-derin.js": { "maxDuration": 60 } },
   "trailingSlash": false,
   "redirects": [
     { "source": "/ios/privacy", "destination": "/ios/gizlilik#en", "permanent": false },
