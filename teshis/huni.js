@@ -228,12 +228,11 @@
 
   function aiBolumuYaz(t) {
     var yer = $("hn-ai-yer"); if (!yer || yer.firstChild) return;
-    var sat = [], is = t.is_tipi && str(t.is_tipi.sektor), fa = t.farkindalik && str(t.farkindalik), so = t.sofistikasyon && str(t.sofistikasyon);
+    /* 30 Kas canlı bulgu: farkındalık/sofistikasyon (İngilizce iç terim) ve uyarilar (Recla'nın iç eleme notu: «bu müşteri … başlangıç müşterisi değildir») ziyaretçiye basılmaz; yalnız işletmeye dönük satırlar */
+    var sat = [], is = t.is_tipi && str(t.is_tipi.sektor);
     if (is) sat.push(["İşletme türü", is]);
-    if (fa || so) sat.push(["Seni nasıl görüyor", [fa, so].filter(Boolean).join(" · ")]);
-    if (t.proje && str(t.proje)) sat.push(["Önerilen ilk proje", [str(t.proje.ad), str(t.proje.neden)].filter(Boolean).join(". ") || str(t.proje)]);
+    if (t.proje && t.proje.oneri !== false && t.proje.no !== 0 && str(t.proje)) sat.push(["Önerilen ilk proje", [str(t.proje.ad), str(t.proje.neden)].filter(Boolean).join(". ") || str(t.proje)]);
     if (t.teklif_15sn && str(t.teklif_15sn)) sat.push(["15 saniyelik teklif", str(t.teklif_15sn)]);
-    (Array.isArray(t.uyarilar) ? t.uyarilar : []).forEach(function (u) { if (str(u)) sat.push(["Dikkat", str(u)]); });
     if (!sat.length) return;
     var s = bolum("Yapay zekâ teşhisi", "hn-ai");
     sat.forEach(function (r) { var d = el("div", "hn-ai-sat"); d.appendChild(el("p", "hn-etiket", r[0])); d.appendChild(el("p", "hn-sade", r[1])); s.appendChild(d); });
