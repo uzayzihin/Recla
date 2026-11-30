@@ -135,6 +135,11 @@ const depo: Depo = {
       .eq("owner_id", owner).eq("ozet", ozet).eq("kart", kart).eq("durum", "kullanildi").eq("kullanildi", kullanildiIso);
     if (error) at(error);
   },
+  async onaySupur(owner, simdiIso) {
+    const { error } = await admin.from("orkestra_onay").update({ durum: "suresi_gecti" })
+      .eq("owner_id", owner).eq("durum", "bekliyor").lte("son_gecerlilik", simdiIso);
+    if (error) at(error);
+  },
 };
 
 const bag: Bag = {
