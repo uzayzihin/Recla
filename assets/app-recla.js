@@ -129,6 +129,9 @@
     var el = $('#tazelik');
     el.textContent = yas == null ? 'Mac ajanından henüz durum gelmedi.' : 'Mac durumu ' + (yas < 60 ? yas + ' sn' : Math.round(yas / 60) + ' dk') + ' önce';
     el.className = 'bilgi' + (yas == null || yas > 60 ? ' eski' : '');
+    var u = $('#ajanUyari'), sessiz = yas == null || yas > 180;
+    u.hidden = !sessiz;
+    if (sessiz) u.textContent = (yas == null ? 'Mac ajanından hiç durum gelmedi.' : 'Mac ajanı ' + Math.round(yas / 60) + ' dakikadır sessiz.') + ' Ekrandaki değerler son gelen durumdur; bilgisayar kapalı ya da ajan durmuş olabilir. DURDUR ve onay komutları ajan dönene dek yürümez.';
   }
   var API = { komut: komut, cagir: cagir, bildir: bildir, esc: esc, saat: saat, yukle: function () { return yukle(); } };
   function ciz() { if (!D) return; if (window.RC_SAVAS) window.RC_SAVAS.ciz(D, API); listeCiz(); sohbetCiz(); yanCiz(); tazelikCiz(); }
