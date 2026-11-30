@@ -243,7 +243,7 @@ let selIp = 0;
 async function senaryo429(h) {
   ortam();
   // sel sınırı: aynı IP 2 dk'da 7. istek → bu dosyanın kendi 429'u.
-  // 27 Eyl (K44 bu katmanda): aynı IP'nin 4.-6. isteği günlük IP hakkına takılır, n8n'e yalnız 3 gider.
+  // 30 Kas (#836): bu katmanın IP tavanı 23 (Haiku 3 + Gemini 20); 7 istek hepsi n8n'e gider, 7. sel sınırına takılır.
   selIp += 1;
   const ip = { headers: { 'x-forwarded-for': '203.0.113.' + selIp } };
   let son = null;
@@ -252,15 +252,15 @@ async function senaryo429(h) {
   for (let i = 0; i < 7; i++) { son = await kos(h, ESKI, 'ok', ip); n8n += cagrilar.length; sebepler.push(son.js().reason || 'ok'); }
   assert.equal(son.statusCode, 429);
   assert.deepEqual(son.js(), { ok: false, reason: 'rate_sel' }, 'sel sınırı günlük haktan AYRI');
-  assert.deepEqual(sebepler, ['ok', 'ok', 'ok', 'rate_ip', 'rate_ip', 'rate_ip', 'rate_sel']);
-  assert.equal(n8n, 3, 'n8n\'e aynı IP\'den yalnız 3 istek gitti (K44 IP 3/gün)');
+  assert.deepEqual(sebepler, ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'rate_sel']);
+  assert.equal(n8n, 6, 'sel sınırına dek 6 istek n8n\'e gitti (günlük IP tavanı 23)');
   for (const [senaryo, beklenen] of [['rate_ip', 'rate_ip'], ['rate_total', 'rate_total'], ['rate_bilinmeyen', 'rate']]) {
     const r = await kos(h, ESKI, senaryo);
     assert.equal(r.statusCode, 429, senaryo);
     assert.deepEqual(r.js(), { ok: false, reason: beklenen }, senaryo);
   }
 }
-test('yeşil: 429 sebepleri ayrı — rate_sel (2 dk/6) · rate_ip (3/gün) · rate_total (50/gün) · tanınmayan → rate', () => senaryo429(gercek));
+test('yeşil: 429 sebepleri ayrı — rate_sel (2 dk/6) · rate_ip (23/gün) · rate_total (1100/gün) · tanınmayan → rate', () => senaryo429(gercek));
 test('kırmızı: eski hâl (her 429 tek `rate`, O20) testte yakalanır', async () => {
   const h1 = boz("reason: 'rate_sel'", "reason: 'rate'");
   await assert.rejects(() => senaryo429(h1));
@@ -321,15 +321,17 @@ test('kırmızı: log süzgeci (gizle) çıkarılırsa test e-postayı yakalar',
 });
 
 // ── 9 · kaynak metin: eski "200/gün" yorumu gitti (tasarım §0) ────────────────
-test('yeşil: başlık yorumu n8n tavanıyla aynı (50/gün · 3/IP), "200/gün" kalmadı', () => {
+test('yeşil: başlık yorumu n8n tavanıyla aynı (Haiku 1000 · 3/IP · Gemini 20/IP), "200/gün" kalmadı', () => {
   assert.ok(!/200\s*\/\s*gün|200 toplam/.test(KAYNAK), 'eski 200/gün yorumu');
-  assert.ok(/50\/gün toplam · IP başına 3\/gün/.test(KAYNAK));
+  assert.ok(/Haiku 1000\/gün toplam · IP başına Haiku 3 \+ ücretli Gemini 20/.test(KAYNAK));
   const akis = JSON.parse(fs.readFileSync(path.join(KOK, 'n8n-workflows', 'isletme-tanisi.json'), 'utf8'));
   const kapi = akis.nodes.find((n) => n.name.startsWith('Kapı')).parameters.jsCode;
-  assert.match(kapi, /const GUNLUK_TOPLAM = 50;/, 'n8n tavanı hâlâ 50 (değişirse bu yorum da değişmeli)');
+  assert.match(kapi, /const GUNLUK_TOPLAM = 1000;/, 'n8n Haiku tavanı 1000 (değişirse bu yorum da değişmeli)');
   assert.match(kapi, /const GUNLUK_IP = 3;/);
-  assert.match(kapi, /red\('rate_total', 429\)/, 'n8n sebep kodu adı api ile aynı');
-  assert.match(kapi, /red\('rate_ip', 429\)/);
+  assert.match(kapi, /const GUNLUK_IP_YEDEK = 20;/);
+  assert.match(kapi, /yol = 'gemini'/, 'Haiku hakkı dolunca reddetmez, Gemini\'ye yönlendirir');
+  assert.match(kapi, /S\.gemini < GUNLUK_TOPLAM_YEDEK/, 'Gemini toplamı da Kapıda sınırlı');
+  assert.match(kapi, /red\('rate_ip', 429\)/, 'Gemini hakkı da dolunca rate_ip');
 });
 
 // ── 10 · K44 günlük tavan bu katmanda (güvenlik fişi B, 27 Eyl) ───────────────
@@ -338,49 +340,54 @@ test('yeşil: başlık yorumu n8n tavanıyla aynı (50/gün · 3/IP), "200/gün"
 async function senaryoTavan(h) {
   ortam();
   if (typeof h.gunlukSifirla === 'function') h.gunlukSifirla();
-  // (a) aynı IP: 3 geçer, 4. rate_ip, n8n'e 3 çağrı
+  // (a) aynı IP: 23 geçer (Haiku 3 + Gemini 20), 24. rate_ip, n8n'e 23 çağrı
   const ipA = { headers: { 'x-forwarded-for': '198.51.100.7' } };
   let n8n = 0;
-  for (let i = 0; i < 3; i++) {
+  const ipTavan = gercek.K44_TAVAN.GUNLUK_IP;
+  for (let i = 0; i < ipTavan; i++) {
     const r = await kos(h, ESKI, 'ok', ipA);
     assert.equal(r.statusCode, 200, `aynı IP ${i + 1}. istek geçer`);
     n8n += cagrilar.length;
   }
   const r4 = await kos(h, ESKI, 'ok', ipA);
-  assert.equal(r4.statusCode, 429, 'aynı IP 4. istek 429');
+  assert.equal(r4.statusCode, 429, 'aynı IP 24. istek 429');
   assert.deepEqual(r4.js(), { ok: false, reason: 'rate_ip' });
-  assert.equal(cagrilar.length, 0, '4. istek n8n\'e gitmedi (model çağrısı yok)');
-  assert.equal(n8n, 3);
+  assert.equal(cagrilar.length, 0, '24. istek n8n\'e gitmedi (model çağrısı yok)');
+  assert.equal(n8n, 23);
   // (b) bal küpü ve bozuk form hak yemez
   const ipB = { headers: { 'x-forwarded-for': '198.51.100.8' } };
   await kos(h, { ...ESKI, web: 'http://spam.example' }, 'ok', ipB);
   await kos(h, { isletme: '', sehir: '' }, 'ok', ipB);
-  for (let i = 0; i < 3; i++) assert.equal((await kos(h, ESKI, 'ok', ipB)).statusCode, 200, `bal küpü/bozuk form sonrası ${i + 1}. hak duruyor`);
-  // (c) toplam: şimdiye dek 6 geçti; farklı IP'lerle 50'ye tamamla, 51. rate_total
-  let gecen = 6;
-  while (gecen < 50) {
+  for (let i = 0; i < ipTavan; i++) assert.equal((await kos(h, ESKI, 'ok', ipB)).statusCode, 200, `bal küpü/bozuk form sonrası ${i + 1}. hak duruyor`);
+  // (c) toplam: şimdiye dek 2×23 geçti; farklı IP'lerle 1100'e tamamla, 1101. rate_total
+  const toplamTavan = gercek.K44_TAVAN.GUNLUK_TOPLAM;
+  let gecen = 2 * ipTavan;
+  while (gecen < toplamTavan) {
     const r = await kos(h, ESKI, 'ok');
     assert.equal(r.statusCode, 200, `${gecen + 1}. istek geçer`);
     gecen += 1;
   }
   const r51 = await kos(h, ESKI, 'ok');
-  assert.equal(r51.statusCode, 429, '51. istek 429');
+  assert.equal(r51.statusCode, 429, '1101. istek 429');
   assert.deepEqual(r51.js(), { ok: false, reason: 'rate_total' });
-  assert.equal(cagrilar.length, 0, '51. istek n8n\'e gitmedi');
+  assert.equal(cagrilar.length, 0, '1101. istek n8n\'e gitmedi');
 }
-test('yeşil: K44 tavan bu dosyada: IP 3/gün (4. → rate_ip) · toplam 50/gün (51. → rate_total) · aşan istek n8n\'e gitmez · bal küpü/bozuk form hak yemez', async () => {
-  await logla(() => senaryoTavan(gercek));
+// Ani sel sınırı (2 dk/6) günlük tavan testini kesmesin: yalnız bu testlerde gevşetilir.
+const SELSIZ = (kaynak) => kaynak.replace('const SEL_ESIGI = 6;', 'const SEL_ESIGI = 100000;');
+test('yeşil: K44 tavan bu dosyada: IP 23/gün (24. → rate_ip) · toplam 1100/gün (1101. → rate_total) · aşan istek n8n\'e gitmez · bal küpü/bozuk form hak yemez', async () => {
+  assert.notEqual(SELSIZ(KAYNAK), KAYNAK);
+  await logla(() => senaryoTavan(yukle(SELSIZ(KAYNAK))));
 });
 test('kırmızı: tavan çağrısı çıkarılırsa (d2237ee hâli: tavan yalnız n8n\'de) test yakalar', async () => {
-  const h = boz('const tavan = gunlukHakAl(ip);', 'const tavan = null;');
+  const h = yukle(SELSIZ(KAYNAK).replace('const tavan = gunlukHakAl(ip);', 'const tavan = null;'));
   await logla(() => assert.rejects(() => senaryoTavan(h)));
 });
 test('kırmızı: tavan kontrolü doğrulamadan ÖNCE yapılırsa bozuk form hak yer, test yakalar', async () => {
-  const bozuk = KAYNAK
+  const bozuk = SELSIZ(KAYNAK)
     .replace("  const tavan = gunlukHakAl(ip);\n", '')
     .replace("  const lead = leadAcikMi();\n", "  const tavan = gunlukHakAl(ip);\n  const lead = leadAcikMi();\n")
     .replace("  if (tavan) {\n", "  if (tavan && d.ok) {\n");
-  assert.notEqual(bozuk, KAYNAK);
+  assert.notEqual(bozuk, SELSIZ(KAYNAK));
   // doğrulamadan önce sayılırsa: bozuk form da hak yer → ipB'nin 3. geçerli isteği 429 olur
   const h = yukle(bozuk);
   await logla(() => assert.rejects(() => senaryoTavan(h)));
@@ -390,7 +397,8 @@ test('yeşil: gunlukHakAl: gün değişince (Europe/Istanbul) sayaç sıfırlan�
   const h = yukle(KAYNAK);
   const gun1 = Date.parse('2026-09-27T20:00:00Z'); // İstanbul 23:00
   const gun2 = Date.parse('2026-09-27T21:30:00Z'); // İstanbul 00:30, ertesi gün
-  for (let i = 0; i < 3; i++) assert.equal(h.gunlukHakAl('ip-x', gun1), null);
+  const ipT = h.K44_TAVAN.GUNLUK_IP;
+  for (let i = 0; i < ipT; i++) assert.equal(h.gunlukHakAl('ip-x', gun1), null);
   assert.equal(h.gunlukHakAl('ip-x', gun1), 'rate_ip');
   assert.equal(h.gunlukHakAl('ip-x', gun2), null, 'İstanbul gece yarısı yeni gün');
 });
@@ -398,18 +406,24 @@ test('kırmızı: gün anahtarı UTC olursa İstanbul gece yarısı sıfırlanma
   const h = boz("return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });", 'return new Date(ms).toISOString().slice(0, 10);');
   const gun1 = Date.parse('2026-09-27T20:00:00Z');
   const gun2 = Date.parse('2026-09-27T21:30:00Z');
-  for (let i = 0; i < 3; i++) h.gunlukHakAl('ip-x', gun1);
+  for (let i = 0; i < h.K44_TAVAN.GUNLUK_IP; i++) h.gunlukHakAl('ip-x', gun1);
   assert.throws(() => assert.equal(h.gunlukHakAl('ip-x', gun2), null));
 });
 
-test('yeşil: K44 tek değer: bu dosyanın K44_TAVAN\'ı n8n Kapı sabitleriyle aynı (50 · 3)', () => {
-  assert.deepEqual({ ...gercek.K44_TAVAN }, { GUNLUK_TOPLAM: 50, GUNLUK_IP: 3 });
+test('yeşil: K44 tek değer: N8N_KAPI n8n Kapı sabitleriyle aynı; bu dosyanın tavanı ondan türer ve gevşektir (1100 · 23)', () => {
+  assert.deepEqual({ ...gercek.N8N_KAPI }, { HAIKU_TOPLAM: 1000, HAIKU_IP: 3, GEMINI_IP: 20, GEMINI_TOPLAM: 40 });
+  assert.deepEqual({ ...gercek.K44_TAVAN }, { GUNLUK_TOPLAM: 1100, GUNLUK_IP: 23 });
   const akis = JSON.parse(fs.readFileSync(path.join(KOK, 'n8n-workflows', 'isletme-tanisi.json'), 'utf8'));
   const kapi = akis.nodes.find((n) => n.name.startsWith('Kapı')).parameters.jsCode;
-  assert.match(kapi, new RegExp(`const GUNLUK_TOPLAM = ${gercek.K44_TAVAN.GUNLUK_TOPLAM};`));
-  assert.match(kapi, new RegExp(`const GUNLUK_IP = ${gercek.K44_TAVAN.GUNLUK_IP};`));
-  // sayı kaynakta tek yerde: 50 ve 3 başka bir sabitte tekrar yazılmamış
-  assert.equal((KAYNAK.match(/GUNLUK_TOPLAM:\s*\d+/g) || []).length, 1);
+  assert.match(kapi, new RegExp(`const GUNLUK_TOPLAM = ${gercek.N8N_KAPI.HAIKU_TOPLAM};`));
+  assert.match(kapi, new RegExp(`const GUNLUK_IP = ${gercek.N8N_KAPI.HAIKU_IP};`));
+  assert.match(kapi, new RegExp(`const GUNLUK_TOPLAM_YEDEK = ${gercek.N8N_KAPI.GEMINI_TOPLAM};`));
+  assert.match(kapi, new RegExp(`const GUNLUK_IP_YEDEK = ${gercek.N8N_KAPI.GEMINI_IP};`));
+  // Vercel taşkın tavanı n8n'in son kapısını geçmez ve Gemini yedeğine yer bırakır
+  assert.equal(gercek.K44_TAVAN.GUNLUK_IP, gercek.N8N_KAPI.HAIKU_IP + gercek.N8N_KAPI.GEMINI_IP);
+  assert.ok(gercek.K44_TAVAN.GUNLUK_TOPLAM > gercek.N8N_KAPI.HAIKU_TOPLAM + gercek.N8N_KAPI.GEMINI_TOPLAM, 'taşkın payı kalır');
+  // sayılar kaynakta tek tabloda: K44_TAVAN'da sayı yazılı değil, türetilmiş
+  assert.equal((KAYNAK.match(/GUNLUK_TOPLAM:\s*\d+/g) || []).length, 0);
 });
 test('yeşil: sayfa her 429\'da dürüst yedeği gösterir, kalan hak sayısı göstermez (K44: sahte sayaç yok)', () => {
   const kutu = fs.readFileSync(path.join(KOK, 'tools', 'kur', 'kutu.js'), 'utf8');
