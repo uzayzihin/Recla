@@ -7,7 +7,7 @@
 //   hiz     PageSpeed Insights mobil, TEK koşu (ücretsiz anahtar). Ortanca yalnız 3 bağımsız koşuda yazılır
 //           (Robotlar/olcum/motor/isletme-analiz/MOTOR.md tuzak satırı «3'ten az bağımsız hız koşusu»; aynı
 //           fetchTime tek sayılır; koşular arası ≥ 70 sn, PSI önbelleği). Ek koşu: POST {adim:'hiz_ek', is}.
-//   alici   Google arama önerisi (ücretsiz): tohum kuralı, hizmet sözlüğü ve alıcı niyeti kuralı iş 16
+//   alici   Google arama önerisi (ücretsiz): tohum kuralı, hizmet sözlüğü ve satın alma niyeti kuralı iş 16
 //           `is-16/oneri-kosusu/olc.py`'den BİREBİR taşındı (tohum = hizmet sözü × kalıp; öneri hacim değildir).
 //   anilma  Yapay zekâ cevabında anılma (ÜCRETLİ, Gemini). OLCUM_TAVAN para kapısının arkasında
 //           (olcum_motoru.py:23 ile aynı ad ve anlam: 0 = kapalı; kayıtlı karar: ilk ödeme gelene dek bekle).
@@ -174,7 +174,7 @@ async function oneriKos(kok, son) {
   if (robots && !TANI.robotsIzin(robots, new URL(sayfa.adres).pathname || '/')) return { durum: 'OLCULEMEDI', neden: 'robots.txt ana sayfayı kapatıyor', istek: 0 };
   const dil = dilBul(sayfa.metin);
   const p = tohumlar(sayfa.metin, dil);
-  const temel = { kaynak: 'Google arama önerisi', birim: 'arama önerisi sayısı (hacim değildir)', kural: 'iş 16 olc.py (tohum, hizmet sözlüğü, alıcı niyeti)', dil, hizmet: p.hizmet, yer: p.yer, tohum: p.tohum };
+  const temel = { kaynak: 'Google arama önerisi', birim: 'arama önerisi sayısı (hacim değildir)', kural: 'iş 16 olc.py (tohum, hizmet sözlüğü, satın alma niyeti)', dil, hizmet: p.hizmet, yer: p.yer, tohum: p.tohum };
   if (!p.tohum.length) return { ...temel, durum: 'OLCULEMEDI', neden: 'sitede hizmet sözlüğünden ad bulunamadı', istek: 0 };
   const cevap = []; let istek = 0, dur = null;
   for (const q of p.tohum) {
@@ -222,7 +222,7 @@ async function anilmaKos(alan, aliciSonuc, son) {
   const anahtar = (process.env.GEMINI_API_KEY || '').trim();
   if (!anahtar) return { durum: 'KAPALI', neden: 'anahtar_yok' };
   const sorular = ((aliciSonuc && aliciSonuc.alici_niyetli) || []).slice(0, ANILMA_SORU).map(x => x.oneri);
-  if (!sorular.length) return { durum: 'OLCULEMEDI', neden: 'alıcı sorusu yok (arama önerisinden alıcı niyetli söz çıkmadı)' };
+  if (!sorular.length) return { durum: 'OLCULEMEDI', neden: 'soru yok (arama önerisinden satın alma niyetli söz çıkmadı)' };
   if (son - Date.now() < ANILMA_EN_AZ_MS) return { durum: 'BEKLIYOR', neden: 'sure' }; // süre yetmezse hak harcanmaz
   if (!kayitAcik()) return { durum: 'KAPALI', neden: 'kayit_yok' }; // sayaç DB'de değilse ücretli çağrı yok
   const h = await OGREN.rpc('tani_derin_anilma_hak', { p_tavan: tavan, ...OGREN.imzala('derin_anilma|' + tavan) }, { zorunlu: true });
@@ -276,7 +276,7 @@ async function calis(id, alan, site) {
     kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: 'kol', kol: ad, durum: v.durum || (v.kosular && 'OLCULDU'), ozet: ozet(ad, v) });
     return v;
   };
-  // hız ile (alıcı → anılma) paralel: anılma PSI'yi beklemez (süre bütçesi).
+  // hız ile (öneri → anılma) paralel: anılma PSI'yi beklemez (süre bütçesi).
   const [hiz, [al, an]] = await Promise.all([
     kol('hiz', async () => hizOzet([await psiKos(site)])),
     kol('alici', () => oneriKos(site, son)).then(async al => [al, await kol('anilma', () => anilmaKos(alan, al, son))]),
