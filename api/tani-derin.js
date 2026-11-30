@@ -12,6 +12,8 @@
 //   anilma  Yapay zekâ cevabında anılma (ÜCRETLİ, Gemini). OLCUM_TAVAN para kapısının arkasında
 //           (olcum_motoru.py:23 ile aynı ad ve anlam: 0 = kapalı; kayıtlı karar: ilk ödeme gelene dek bekle).
 //           Kapı açıkken bile günlük sayaç DB'de (tani_derin_anilma_hak); DB yoksa kapalı.
+//   yerel   Haritalar: adla arama + teyit + 5 km içinde ilk 3 rakip (ÜCRETLİ kota, Places). YEREL_TAVAN kapısı, günlük
+//           sayaç tani_derin_yerel_hak (göç 0121). Ayrıntı api/_tani-yerel.js.
 //
 // Akış: POST {site, teshis?} → imzalı hak + satır (göç 0120) → Vercel waitUntil varsa 202 {is} hemen döner, ölçüm
 // arkada sürer; yoksa ölçüm biter, 200 {is, sonuc}. İstemci sonradan GET /api/tani-derin?is=<uuid> ile okur.
@@ -19,7 +21,7 @@
 //
 // Kapalıyken kapalı (_tani-kalkan.js ile aynı ilke): yayında imza anahtarı ya da göç 0120 yoksa 503 kapali; canlı
 // istek yapılmaz. Yerelde (TANI_YEREL=1, Vercel dışı) kayıt bellekte + TANI_DERIN_KUTUK dosyasına JSONL satırı.
-// Sır değerleri (PAGESPEED_API_KEY, GEMINI_API_KEY, TANI_IMZA_ANAHTARI) yalnız ortamdan, yalnız başlıkta; kayda,
+// Sır değerleri (PAGESPEED_API_KEY, GEMINI_API_KEY, GOOGLE_PLACES_API_KEY, TANI_IMZA_ANAHTARI) yalnız ortamdan, yalnız başlıkta; kayda,
 // yanıta ve günlüğe yazılmaz. Ham IP yazılmaz (HMAC özeti).
 // =============================================================================
 
@@ -28,6 +30,7 @@ const fs = require('node:fs');
 const TANI = require('./tani.js')._ic;
 const KALKAN = require('./_tani-kalkan.js');
 const OGREN = require('./_tani-ogren.js');
+const YEREL = require('./_tani-yerel.js'); // iş 13-14 · Places adla arama + yerel rakip (#836)
 
 const PSI_UC = process.env.PSI_UC || 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
 const ONERI_UC = 'https://suggestqueries.google.com/complete/search';
@@ -237,11 +240,13 @@ async function anilmaKos(alan, aliciSonuc, son) {
       if (!r.ok) return { soru, http: r.status, anildi: null };
       const j = await r.json().catch(() => ({}));
       const metin = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
-      return { soru, http: r.status, anildi: anildi(metin, alan), cevap_ozet: metin.slice(0, 1500), uzunluk: metin.length };
+      const u = j.usageMetadata || {}; // harcama kalkanı ölçümü (#836): soru başına gerçek token
+      return { soru, http: r.status, anildi: anildi(metin, alan), cevap_ozet: metin.slice(0, 1500), uzunluk: metin.length,
+        token: { girdi: u.promptTokenCount ?? null, cikti: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0) || null } };
     } catch (e) { return { soru, http: 0, anildi: null, hata: e.name === 'AbortError' ? 'zaman' : 'ag' }; }
   }));
   const gecerli = sonuc.filter(x => typeof x.anildi === 'boolean');
-  return { durum: gecerli.length ? 'OLCULDU' : 'OLCULEMEDI', model: GEMINI_MODEL, kol: 'aramasiz', kaynak_turu: 'C (arama önerisi)', sorular: sonuc, anilan: gecerli.filter(x => x.anildi).length, gecerli: gecerli.length, olculme: new Date().toISOString() };
+  return { durum: gecerli.length ? 'OLCULDU' : 'OLCULEMEDI', model: GEMINI_MODEL, kol: 'aramasiz', kaynak_turu: 'C (arama önerisi)', sorular: sonuc, anilan: gecerli.filter(x => x.anildi).length, gecerli: gecerli.length, token_cikti: sonuc.reduce((t, x) => t + ((x.token && x.token.cikti) || 0), 0), olculme: new Date().toISOString() };
 }
 
 // ---------------------------------------------------------------- kayıt
@@ -265,7 +270,15 @@ function ozet(kol, v) {
   if (!v) return null;
   if (kol === 'hiz') return { bagimsiz_kosu: v.bagimsiz_kosu, degerler: v.degerler, ortanca: v.ortanca, son: (v.kosular[v.kosular.length - 1] || {}).durum };
   if (kol === 'alici') return { durum: v.durum, istek: v.istek, tekil: v.tekil, alici_niyetli: (v.alici_niyetli || []).length, hizmet: v.hizmet, dur: v.dur || null };
-  return { durum: v.durum, neden: v.neden, anilan: v.anilan, gecerli: v.gecerli };
+  if (kol === 'yerel') return { durum: v.durum, neden: v.neden, istek: v.istek, teyit: v.teyit, rakip: v.rakip_sayisi ?? null, yorumda_onde_rakip: v.yorumda_onde_rakip ?? null, rakip_neden: v.rakip_neden || null };
+  return { durum: v.durum, neden: v.neden, anilan: v.anilan, gecerli: v.gecerli, token_cikti: v.token_cikti };
+}
+// Yerel kol (Places): hak günlük DB sayacından (tani_derin_yerel_hak, göç 0121); para kapısı YEREL_TAVAN.
+function yerelKos(alan, al, son) {
+  return YEREL.yerelKos(alan, al, son, {
+    zamanli, kayitliAlan: KALKAN.kayitliAlan, kayitAcik,
+    hakAl: tavan => OGREN.rpc('tani_derin_yerel_hak', { p_tavan: tavan, ...OGREN.imzala('derin_yerel|' + tavan) }, { zorunlu: true }),
+  });
 }
 
 async function calis(id, alan, site) {
@@ -276,16 +289,19 @@ async function calis(id, alan, site) {
     kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: 'kol', kol: ad, durum: v.durum || (v.kosular && 'OLCULDU'), ozet: ozet(ad, v) });
     return v;
   };
-  // hız ile (öneri → anılma) paralel: anılma PSI'yi beklemez (süre bütçesi).
-  const [hiz, [al, an]] = await Promise.all([
+  // hız ile (öneri → anılma + yerel) paralel: anılma ve yerel PSI'yi beklemez (süre bütçesi).
+  const [hiz, [al, an, ye]] = await Promise.all([
     kol('hiz', async () => hizOzet([await psiKos(site)])),
-    kol('alici', () => oneriKos(site, son)).then(async al => [al, await kol('anilma', () => anilmaKos(alan, al, son))]),
+    kol('alici', () => oneriKos(site, son)).then(async al => [al, ...await Promise.all([
+      kol('anilma', () => anilmaKos(alan, al, son)),
+      kol('yerel', () => yerelKos(alan, al, son)),
+    ])]),
   ]);
   // Hiçbir ücretsiz kol ölçemediyse 'hata': önbelleğe girmez, aynı adres yeniden denenebilir.
   const durum = (hiz.bagimsiz_kosu > 0 || al.durum === 'OLCULDU') ? 'bitti' : 'hata';
   await yaz(id, 'durum', null, durum);
-  kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: durum, durum, ozet: { hiz: ozet('hiz', hiz), alici: ozet('alici', al), anilma: ozet('anilma', an) } });
-  return { durum, hiz, alici: al, anilma: an };
+  kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: durum, durum, ozet: { hiz: ozet('hiz', hiz), alici: ozet('alici', al), anilma: ozet('anilma', an), yerel: ozet('yerel', ye) } });
+  return { durum, hiz, alici: al, anilma: an, yerel: ye };
 }
 
 // Ek hız koşusu: ortanca için 3 bağımsız koşuya dek (en çok 5 deneme), ≥ 70 sn arayla, yalnız bitmiş ölçümde.
@@ -412,7 +428,7 @@ module.exports = async function handler(req, res) {
       return red(res, 503, 'kapali'); // yayında kayıt yoksa canlı istek yok
     } else {
       id = crypto.randomUUID();
-      yerel.set(id, { id, alan, site, durum: 'basladi', teshis, hiz: null, alici: null, anilma: null, created_at: new Date().toISOString() });
+      yerel.set(id, { id, alan, site, durum: 'basladi', teshis, hiz: null, alici: null, anilma: null, yerel: null, created_at: new Date().toISOString() });
     }
     kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: 'basladi', durum: 'basladi', ozet: { site } });
     const wu = D.waitUntil();
@@ -427,4 +443,4 @@ module.exports = async function handler(req, res) {
     return red(res, 502, 'motor');
   }
 };
-module.exports._ic = { D, hiz10, tohumlar, alanlar, hizmet, yer, alici, hizOzet, anildi, psiKos, oneriKos, anilmaKos, calis, yerel, kayitAcik };
+module.exports._ic = { D, hiz10, tohumlar, alanlar, hizmet, yer, alici, hizOzet, anildi, psiKos, oneriKos, anilmaKos, yerelKos, calis, yerel, kayitAcik };
