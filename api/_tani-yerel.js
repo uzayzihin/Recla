@@ -126,6 +126,10 @@ async function yerelKos(alan, aliciSonuc, son, o) {
     rakip_idler: rakipler.map(p => p.id), rakip_sayisi: olculdu ? rakipler.length : null,
     yorumda_onde_rakip: olculdu && Number.isFinite(bulunan.userRatingCount) ? rakipler.filter(p => (p.userRatingCount || 0) > isletme.yorum).length : null,
     rakip_sozu: turSozu, rakip_yaricap_m: RAKIP_YARICAP_M, rakip_neden: rakipNeden, olculme: new Date().toISOString(),
+    // YALNIZ BELLEK (Places içeriği kalıcı saklanmaz): rakip site adresleri başlık koluna (api/_tani-baslik.js) gider.
+    // Çağıran (api/tani-derin.js) yaz()/kütük/yanıt öncesi bu alanı ayıklar.
+    _gecici_siteler: rakipler.map(p => p.websiteUri || null),
+    _gecici_adlar: rakipler.map(p => (p.displayName && p.displayName.text) || null), // yalnız marka ayıklamak için; çağıran ayıklar
   };
 }
 

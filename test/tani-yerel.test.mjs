@@ -55,7 +55,8 @@ test('adla bulur, site alanıyla teyit eder, ilk 3 rakibi kendisi hariç sırala
   assert.equal(v.yer_id, 'p1');
   assert.deepEqual(v.rakip_idler, ['r1', 'r2', 'r3']); assert.equal(v.rakip_sayisi, 3);
   assert.equal(v.yorumda_onde_rakip, 2); // 900 ve 300 > 120
-  const j = JSON.stringify(v);
+  const { _gecici_siteler: _s, _gecici_adlar: _a, ...kayitDis } = v; // bellek alanları çağıranda ayıklanır
+  const j = JSON.stringify(kayitDis);
   for (const icerik of ['Bekirzade', 'Rakip 1', 'Fatih', '4.6', 'maps.google.com']) assert.ok(!j.includes(icerik), 'Places içeriği kayda girmez: ' + icerik);
   assert.equal(cagri[0].g.textQuery, 'bekirzade istanbul');
   assert.equal(cagri[1].g.textQuery, 'Lokum dükkanı');
@@ -108,4 +109,12 @@ test('işletmenin yorum sayısı gelmezse yorumda önde rakip null (0 ile ölç�
 test('mesafe: haversine (İstanbul ≈ 22 km)', () => {
   const { km } = require('../api/_tani-yerel.js');
   const d = km(KONUM, UZAK); assert.ok(d > 21 && d < 23, String(d));
+});
+
+test('rakip site adresleri yalnız _gecici_siteler alanında (bellek; çağıran ayıklar), rakip_idler ve öteki alanlarda adres yok', async () => {
+  ac();
+  const v = await yerelKos('bekirzade.com', AL, SON(), o());
+  assert.deepEqual(v._gecici_siteler, ['https://rakip1.com/', 'https://rakip2.com/', 'https://rakip3.com/']); assert.deepEqual(v._gecici_adlar, ['Rakip 1', 'Rakip 2', 'Rakip 3']);
+  const { _gecici_siteler, _gecici_adlar, ...kayit } = v;
+  assert.ok(!JSON.stringify(kayit).includes('rakip1.com'), 'adres ayıklanınca kayıtta kalmaz');
 });
