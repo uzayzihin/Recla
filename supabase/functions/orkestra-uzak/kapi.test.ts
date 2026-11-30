@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { anahtarCakismasi, type Bag, DAKIKA_TAVANI, type Depo, govdeDogrula, imzaMetni, isle, IZINLI_UCLAR, izinliUc, kaynakIp, kanonik,
+import { anahtarCakismasi, type Bag, DAKIKA_TAVANI, ONAY_DAKIKA_TAVANI, type Depo, govdeDogrula, imzaMetni, isle, IZINLI_UCLAR, izinliUc, kaynakIp, kanonik,
   type KomutSatiri, OKUMA_TAZE_SN, onayJetonDogrula, onayJetonUret, YETKISIZ_GENEL_DAKIKA, YETKISIZ_KAYNAK_DAKIKA } from "./kapi.ts";
 
 // Sınamada kullanılan sahte değerler; canlı sırlarla ilgisi yok.
@@ -61,6 +61,7 @@ function bellekDepo() {
       if (!(x.son_gecerlilik > s)) { x.durum = "suresi_gecti"; return "suresi_gecti"; }
       x.durum = "kullanildi"; x.kullanildi = s; return "tamam";
     },
+    async onaySay(o, since) { return onaylar.filter((y) => y.owner_id === o && y.olusturuldu >= since).length; },
     async onaySupur(o, s) { for (const y of onaylar) if (y.owner_id === o && y.durum === "bekliyor" && y.son_gecerlilik <= s) y.durum = "suresi_gecti"; },
     async onayGeriAl(o, ozet, kart, s) {
       const x = onaylar.find((y) => y.owner_id === o && y.ozet === ozet && y.kart === kart && y.durum === "kullanildi" && y.kullanildi === s);
@@ -810,4 +811,47 @@ test("#839: göç 0122 komut uç listesine onay ekler, 300 sn sınırı ve tek k
   assert.match(g, /ozet            text not null unique/);
   assert.match(g, /check \(\(durum = 'kullanildi'\) = \(kullanildi is not null\)\)/);
   assert.match(readFileSync(kok("supabase/migrations/0117_orkestra_uzak.sql"), "utf8"), /interval '120 seconds'/);
+});
+
+test("G9 izleyen: POST /onay dakikada en çok ONAY_DAKIKA_TAVANI jeton, fazlası 429 ve denetim satırı", async () => {
+  const { bag, depo } = kur();
+  for (let i = 0; i < ONAY_DAKIKA_TAVANI; i++) await onayAl(bag);
+  const r = await isle(istek("/onay", { govde: { kart: KART_ID, eylem: "durdur hepsi" } }), bag);
+  assert.equal(r.status, 429);
+  assert.equal(depo.onaylar.length, ONAY_DAKIKA_TAVANI);
+  assert.ok(depo.denetimSatir.some((x) => x.eylem === "onay_uret" && x.sonuc === "red:hiz"));
+});
+
+test("G9 izleyen: denetim satırı yazılamazsa POST /onay 503 ve jeton üretilmez", async () => {
+  const { bag, depo } = kur();
+  const asil = depo.denetim;
+  depo.denetim = async () => { throw new Error("yazılamadı"); };
+  assert.equal((await isle(istek("/onay", { govde: { kart: KART_ID, eylem: "durdur hepsi" } }), bag)).status, 503);
+  assert.equal(depo.onaylar.length, 0);
+  depo.denetim = asil;
+});
+
+test("G9 izleyen: kuyruk 'tekrar' (nonce) derse jeton geri bırakılır, 409", async () => {
+  const { bag, depo } = kur();
+  const j = await onayAl(bag);
+  const asil = depo.komutEkleSinirli;
+  depo.komutEkleSinirli = async () => ({ ok: false, neden: "tekrar" });
+  assert.equal((await isle(istek("/komut", onayKomut(j)), bag)).status, 409);
+  assert.equal(depo.onaylar[0].durum, "bekliyor");
+  depo.komutEkleSinirli = asil;
+  assert.equal((await isle(istek("/komut", onayKomut(j)), bag)).status, 202);
+});
+
+test("G9 izleyen: süresi geçmiş onayda denetim satırı süpürmeden önce yazılır", async () => {
+  const { bag, depo, saat } = kur();
+  const j = await onayAl(bag);
+  const sira: string[] = [];
+  const d0 = depo.denetim, s0 = depo.onaySupur;
+  depo.denetim = async (x) => { sira.push("denetim:" + x.eylem); return d0(x); };
+  depo.onaySupur = async (o, s) => { sira.push("supur"); return s0(o, s); };
+  saat.t += 301_000;
+  const r = await isle(istek("/komut", onayKomut(j)), bag);
+  assert.equal(r.status, 409);
+  const i = sira.indexOf("denetim:onay_tuket"), k = sira.lastIndexOf("supur");
+  assert.ok(i >= 0 && k > i, sira.join(","));
 });
