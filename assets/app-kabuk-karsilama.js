@@ -48,7 +48,6 @@
       cta.disabled = true;
       var k = { site: adres(a.site) };
       sec.K.karsilamaKaydet(k).then(function () { yaz(ISARET + sec.uid, '1'); kap.textContent = '';
-          /* recla-bilinc#833: adres kaydedilince hesabın içinde site teşhisi (sec.teshis); «Devam et» ile ilk komut kurulur */
           if (sec.teshis) sec.teshis(kap, k.site, function () { sec.bitti(komut(k)); }); else sec.bitti(komut(k)); },
         function (h) { cta.disabled = false; durum.textContent = 'Kaydedilemedi: ' + (h && h.message || h); });
     }, true);

@@ -1,8 +1,3 @@
-/* /app kabuğu · hesap içi site teşhisi (recla-bilinc#833): sitedeki /teshis hunisiyle AYNI teşhis, giriş yapmış iş ortağının kendi hesabında.
-   Uç: POST /api/tani-site {"site"} → { ok, site, kimlik, izler, bulgular, tek_sey, adimlar } · hata 400/422/429 { ok:false, hata, mesaj }.
-   Akış: ilerleme (15 sn sayaç + adım listesi) → üç kart: «İlk düzeltilecek tek şey» · «Nereden kaçıyor» (kanıtlı) · «Dijital izlerin».
-   Sonuç hesaba bağlı saklanır (sec.kaydet → owners.meta.site_teshis; site_audits lead satırına bağlı olduğu için kullanılmaz).
-   Güvenlik: siteden gelen her metin textContent ile basılır; bağlantı yalnız http(s) adresse açılır (rel noopener); metin HTML olarak basılmaz. */
 (function () {
   'use strict';
   var d = document;
@@ -10,7 +5,7 @@
   var ADIMLAR = ['Siteni açıyorum', 'İşletme bilgilerini okuyorum', 'Dijital izlerini topluyorum', 'Teknik ölçüm yapıyorum',
     'Kaçak noktalarını kanıtla işaretliyorum', 'İlk düzeltilecek tek şeyi seçiyorum'];
   var METIN = {
-    bas: 'Siten okunuyor', alt: 'Yaklaşık 15 saniye sürer. Sonuç hesabına kaydedilir.',
+    bas: 'Siten okunuyor', alt: 'Sonuç hesabına kaydedilir.',
     bitti: 'Teşhis hazır', tek: 'İlk düzeltilecek tek şey', kacak: 'Nereden kaçıyor', iz: 'Dijital izlerin',
     kanit: 'Kanıt', kacakYok: 'Bu okumada kanıtlı bir kaçak noktası çıkmadı.', izYok: 'Sitede başka bir platforma bağlantı bulunamadı.',
     devam: 'Devam et', yeniden: 'Yeniden dene', tekrar: 'Yeniden teşhis et', kayitYok: 'Sonuç bu hesaba kaydedilemedi; ekranda duruyor.', kayitVar: 'Sonuç hesabına kaydedildi.',

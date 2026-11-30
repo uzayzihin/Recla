@@ -162,8 +162,6 @@
     if (!Object.keys(g).length) return Promise.resolve(null);
     return O.iste('owners?id=eq.' + SAHIP, g, 'PATCH');
   }
-  /* Site teşhisi (recla-bilinc#833): sonucun özeti (RC_KABUK_TESHIS.ozet) owners.meta.site_teshis'e yazılır; son teşhis tek kayıt.
-     site_audits lead satırına bağlı (lead_id zorunlu), sahibin kendi sitesi için değil; yeni göç gerekmez. Oku-birleştir-yaz: meta'nın öteki anahtarları korunur. */
   function teshisKaydet(oz) {
     if (!SAHIP) return Promise.reject(new Error('oturum yok'));
     if (!oz || typeof oz !== 'object' || !oz.zaman) return Promise.reject(new Error('boş'));

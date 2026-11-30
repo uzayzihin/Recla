@@ -191,8 +191,6 @@
     } });
   }
 
-  /* site teşhisi (recla-bilinc#833): girişli hesapta «Teşhis» ekranı örnek akış yerine hesabın kendi teşhisini gösterir
-     (kayıtlı sonuç ya da kayıtlı adresle yeni teşhis); çekmeceye «Site teşhisi» satırı yalnız girişli kipte eklenir */
   function teshisBak(v) {
     var T = window.RC_KABUK_TESHIS, Y = window.RC_KABUK_KARSILAMA; if (!T) return;
     var e = d.querySelector('[data-ekran="teshis"]'), g = e && e.querySelector('.a-teshis-govde'); if (!g) return;
