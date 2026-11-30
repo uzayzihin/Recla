@@ -11,7 +11,7 @@
 // (cache-first) eski ikon sunulmaya devam eder.
 // atlanmazsa önbellekten (cache-first) eski renkli simge sunulur.
 // istekleri önbellek dışı (push-anahtar yanıtı cache-first'te donmasın). Sürüm atlanmazsa eski SW push'u işlemez.
-const CACHE = 'recla-shell-v407';   // tek /app kabuğu: eski uygulama ve eski kabuğun önbellekteki betikleri (cache-first) kalmasın; etkinleşince eski önbellek silinir
+const CACHE = 'recla-shell-v408';   // v408 (#841): /app/recla üst şeridi (app-recla.js) eski kopyadan sunuluyordu · tek /app kabuğu: eski uygulama ve eski kabuğun önbellekteki betikleri (cache-first) kalmasın; etkinleşince eski önbellek silinir
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 // Canlı veri (aynı kökenden .json: /robots/hareket.json, /robots/hareket-tam.json, /beyin/odul.json,
 // /<ad>/hareket.json …) NETWORK-FIRST. Ağ cevabı varsa o döner ve önbellek tazelenir; ağ düşer ya da
