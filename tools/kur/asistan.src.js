@@ -4,7 +4,7 @@
    (her parça sitede yayımlı cümlenin birebir kopyası, kaynağıyla), fiyat ve müsaitlik uydurmaz (K1737 rIteXPSs OCR:887 · K1709 Fg2iLiUL OCR:1334),
    altında hep "insanla görüş" yolu durur (K1731 rXr1tswR OCR:192, ZAYIF).
    Prototip: yapay zekâ çağrısı YOK, ağ isteği YOK (ücretli çağrı 0). Yazılan soru sayfadan çıkmaz; eşleme tarayıcıda anahtar kelimeyle yapılır.
-   Fiyat (madde 16, iki yol): varsayılan ana sayfanın fiyat cümlesi (kârın %10-20'si; ders Bodmxk4H · FKndB1AL · vnigEOnG). İkinci yol "fiyat görüşmede"
+   Fiyat (madde 16, iki yol): varsayılan ana sayfanın fiyat cümlesi (Yetkili 30 Kas: aylık sabit abonelik + getirdiği satışlardan %1,5-6 komisyon; eski ders çapası Bodmxk4H · FKndB1AL · vnigEOnG). İkinci yol "fiyat görüşmede"
    (sitenin bugünkü cümlesi, ders 01M0YYWE ASR:424) betik etiketinde data-fiyat="gorusmede" ile açılır; sayfa içinde seçici yok (A20 · V3).
    Sayfada [data-sohbet] düğmesi varsa (ana sayfa) o düğme devralınır, eski yer tutucu pencere (#sohbet-penceresi) kapalı kalır.
    Bu dosya KAYNAKTIR (tasarım dosyası, yayımlanmaz). Basım: python3 tools/kur/kur_asistan.py → prototip/asistan.js: yorumlar ve iç alanlar
@@ -38,7 +38,7 @@
        "secenek": {
          "aylik": [
            {"metin": "Teşhis ücretsiz.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"},
-           {"metin": "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"},
+           {"metin": "Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"},
            {"metin": "Başlangıç'ın ve aboneliğin kapsamı teşhisten sonraki görüşmede birlikte yazılır.", "kaynak": {"ad": "Ana sayfa · nasıl başlanır", "yol": "/#teklif"}, "dosya": "index.html", "tur": "site"}],
          "gorusmede": [
            {"metin": "Teşhis ücretsiz.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"},

@@ -29,7 +29,7 @@ from ipucu import IZ_NASIL_TR   # çipli sayfanın açıklama cümlesi (ipucu ka
 ALAN = "Strategic Marketing"   # Mentor'un 12 adımı Strategic Marketing başvuru metninden (KAYNAK-ESLEME D1); çip okunur adla (GİZLİLİK)
 CAGRI_HREF = "/#teshis-formu"
 CAGRI_METIN = "Alıcı kaçağı teşhisini al"          # index.html k13 · vaka sayfaları ile aynı metin (madde 3: aynı forma)
-CAGRI_NOT = "Basınca ana sayfadaki kısa form açılır: ad, telefon, işletme adı. Teşhis ücretsiz. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."   # madde 4 (K180 · K957)
+CAGRI_NOT = "Basınca ana sayfadaki kısa form açılır: ad, telefon, işletme adı. Teşhis ücretsiz. Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."   # madde 4 (K180 · K957)
 YASAK = [
     (re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü])[Dd]ers"), "ders (S15: Kaynak İzi)"),
     (re.compile(r"(?i)bakım"), "bakım (abonelik dili)"),

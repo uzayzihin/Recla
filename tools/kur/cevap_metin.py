@@ -736,8 +736,8 @@ dict(no=12, dil="en", eksen="gorunurluk", asama="karar", dugme="geo",
   soru=("2026'da küçük işletmeler için en iyi üretken motor optimizasyonu (GEO) hizmeti hangisi ve ne kadar tutar?", "What is the best generative engine optimization service for small businesses in 2026, and how much does it cost?"),
   baslik="Best generative engine optimization service and cost · Recla",
   aciklama="No one can show a measured best GEO service yet. Recla's client installer is still being built; its prices come after a written scope and a short call.",
-  kisa=P("Ölçülmüş bir \"en iyi\" GEO hizmeti henüz kimse gösteremez ve Recla bugün bunu kurulu bir hizmet olarak satmıyor: yapay zekâ aramalarında görünürlüğü iş ortağı sitesine kuran robot hâlâ inşa ediliyor. Kurulu olan teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçer ve sitesini yazılı eşiklere göre denetler. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. Recla GEO'yu önce kendi sitesinde yapıyor ve ölçümlerini yayımlıyor.",
-         "No one can show you a measured \"best\" GEO service yet, and Recla does not sell one as an installed service today: the robot that installs AI search visibility on client sites is still being built. What is installed is the diagnosis: it measures whether a business is named in AI answers and checks its site against written thresholds. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit. Recla is doing GEO on its own site first and publishing the measurements.",
+  kisa=P("Ölçülmüş bir \"en iyi\" GEO hizmeti henüz kimse gösteremez ve Recla bugün bunu kurulu bir hizmet olarak satmıyor: yapay zekâ aramalarında görünürlüğü iş ortağı sitesine kuran robot hâlâ inşa ediliyor. Kurulu olan teşhis: işletmenin yapay zekâ cevaplarında anılıp anılmadığını ölçer ve sitesini yazılı eşiklere göre denetler. Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir. Recla GEO'yu önce kendi sitesinde yapıyor ve ölçümlerini yayımlıyor.",
+         "No one can show you a measured \"best\" GEO service yet, and Recla does not sell one as an installed service today: the robot that installs AI search visibility on client sites is still being built. What is installed is the diagnosis: it measures whether a business is named in AI answers and checks its site against written thresholds. A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options. Recla is doing GEO on its own site first and publishing the measurements.",
          "biCkn4qo", "XJUqWH34"),
   govde=[
     BOL("Bir GEO hizmeti ne yapmalı", "What a GEO service should do",
@@ -1094,7 +1094,7 @@ def _T1(ev, tr, en, ytr="", yen="", **kw):
     e = _T(ev, tr, en, ytr, yen); e.update(kw); return e
 TEK_KAYNAK += [
     # yalnız EN'de ≥12 sözcük olan site cümleleri: TR hâli kısa, olduğu gibi kalır; EN'nin evi tek sayfa
-    _T1((12,), None, KAPSAM_EN, "", "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit."),
+    _T1((12,), None, KAPSAM_EN, "", "A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options."),
     _T1((11,), None, "What you get and where your price came from sit on the same page.", "", "What you get and the price sit on one page."),
     _T1((1,), None, "Client results are still zero; the robot records on the site are proxy evidence.", "", "Client results are zero so far; the robot records are proxy evidence."),
     _T1((12,), None, "The honest way is to measure the same questions before and after, with the same method.", "", "Honest measurement: same questions, same method, before and after."),
@@ -1124,7 +1124,7 @@ _evde(FIYAT_TR, evde_tr="Başlangıç'ın ve aboneliğin fiyatı görüşmede, k
       evde_en="The Starter and the subscription are priced in the call, once the scope is written.")
 _evde(ODEME_TR, evde_tr="Ödeme e-fatura ve banka havalesiyle yapılır; Recla bugün çevrim içi ödeme ve kart bilgisi almıyor.",
       evde_en="Payment is by e-invoice and bank transfer; Recla takes no online payments or card details today.")
-_evde(KAPSAM_EN, evde_en="The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit.")
+_evde(KAPSAM_EN, evde_en="A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options.")
 _evde("Client results are still zero; the robot records on the site are proxy evidence.",
       evde_en="Recla has no client results yet; the robot records on the site are proxy evidence.")
 # öz-denetim 3 (27 Eyl): TR evi 104 / 109 olan cümle o sayfanın EN'inde de aynı anlamla (ayna); EN evi 11 / 12'deki cümleyle birebir değil

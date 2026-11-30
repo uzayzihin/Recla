@@ -19,8 +19,8 @@
   "aciklama": "Recla piyasa fiyatını ölçmedi; kendi fiyatı yazılı kapsamdan çıkar ve teşhisten sonra verilir. GEO'yu iş ortağı sitesine kuran robot henüz hazır değil.",
   "kisa": {
    "tur": "p",
-   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez. Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu iş ortağı sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
-   "en": "Recla hasn't measured market prices, so it can't give you a market figure. The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
+   "tr": "Recla piyasadaki fiyatları ölçmedi, bu yüzden bir piyasa rakamı veremez. Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir. GEO, yani yapay zekâ aramalarında görünürlük için dürüst not: Recla'nın bunu iş ortağı sitesine kuran robotu henüz hazır değil; bugün satılabilen yalnız bu konunun teşhisi.",
+   "en": "Recla hasn't measured market prices, so it can't give you a market figure. A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options. An honest note on GEO, meaning visibility in AI search: Recla's robot that installs it on client sites isn't ready yet; what can be sold today is only the diagnosis for it.",
    "iz": [
     "y4NFj4Nv",
     "XJUqWH34"
@@ -272,7 +272,7 @@
  },
  "birebir": [
   "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-  "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.",
+  "Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir.",
   "Recla bugün çevrim içi ödeme almıyor; ödeme e-fatura ve banka havalesiyle yapılır; kart bilgisi alınmaz ve saklanmaz.",
   "İşletmenin kendi sayıları tek bir teklif belgesine dönüşür. Ne aldığın ve fiyatın nereden çıktığı aynı sayfada durur.",
   "Bir firma için bir kez; yükümlülük yok.",
@@ -291,7 +291,7 @@
   "In the subscription, diagnosis, setup and customer finding continue month by month.",
   "Month to month, no annual lock-in.",
   "Which one fits you is picked together in the diagnosis.",
-  "The monthly subscription fee is 10-20% of the estimated new monthly profit we bring to your business. A 10% performance share of the measured new profit.",
+  "A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options.",
   "Recla doesn't take online payments today; payment is made by e-invoice and bank transfer; card details are neither collected nor stored.",
   "The Starter's price is given in the call, after the scope is written."
 ],
