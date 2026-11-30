@@ -34,13 +34,13 @@
   function rozet(d) { var x = DURUM[d] || DURUM.hazir; return '<span class="durum ' + x.c + '"><span class="n"></span>' + x.ad + '</span>'; }
 
   var KANIT = {
-    hud: { k: 'AI Automation', a: 'The goal of the HUD is to inform me, the user of whatever is going on.', t: 'Ekranın işi, olan biteni sana kayıt okutmadan söylemek.' },
-    durumlar: { k: 'AI Automation', a: 'you know whether it is listening, thinking, working, waiting for you, or stopped', t: 'Her birim 6 durumdan birini gösterir: Hazır Bekliyor · Dinliyor · Düşünüyor · Çalışıyor · SENİ BEKLİYOR · Durduruldu.' },
-    durdur: { k: 'AI Automation', a: 'So here on the top, I have a stop button. Anytime I click for three seconds and everything stops.', t: 'DURDUR 3 saniye basılı tutulunca çalışır; yanlışlıkla dokunuş durdurmaz.' },
-    kaydedici: { k: 'AI Automation', a: 'THE FLIGHT RECORDER Every decision, written down', t: 'Reddedilen deneme dahil her adım yazılır, silinmez.' },
-    tek: { k: 'AI Automation', a: "SINGLE USE approving uses it up - it can't be replayed", t: 'Onay bir kez çalışır, yeniden oynatılamaz.' },
-    gurultu: { k: 'Strategic Marketing', a: '4 clicks is not enough to be a signal. It is just noise at this point.', t: 'Az sayıda tıklama işaret değil, gürültüdür; 50–100 görüntüleme birikmeden çalışan sayfa bozulmaz.' },
-    arama: { k: 'AI Automation', a: "If Al answers your audience's question and your site is not cited, you lose high-intent visibility.", t: 'Yapay zekâ cevap verip seni anmıyorsa, en sıcak aramayı kaybediyorsun.' }
+    hud: { t: 'Ekranın işi, olan biteni sana kayıt okutmadan söylemek.' },
+    durumlar: { t: 'Her birim 6 durumdan birini gösterir: Hazır Bekliyor · Dinliyor · Düşünüyor · Çalışıyor · SENİ BEKLİYOR · Durduruldu.' },
+    durdur: { t: 'DURDUR 3 saniye basılı tutulunca çalışır; yanlışlıkla dokunuş durdurmaz.' },
+    kaydedici: { t: 'Reddedilen deneme dahil her adım yazılır, silinmez.' },
+    tek: { t: 'Onay bir kez çalışır, yeniden oynatılamaz.' },
+    gurultu: { t: 'Az sayıda tıklama işaret değil, gürültüdür; 50–100 görüntüleme birikmeden çalışan sayfa bozulmaz.' },
+    arama: { t: 'Yapay zekâ cevap verip seni anmıyorsa, en sıcak aramayı kaybediyorsun.' }
   };
 
   /* ---------- üst şerit ---------- */
@@ -113,7 +113,7 @@
           : olc((o && o.neden) || s.neden || (a && a.neden) || 'Mac ajanı bu ölçümü henüz göndermiyor')) + '</dd></dl></div>';
     }).join('');
     var mo = alan('karar') && alan('karar').deger && alan('karar').deger.money_out;
-    $('#roller').innerHTML = '<div class="kilit" style="margin-top:6px">İş rolleri (abonelik değil): Alfa · planlayan ve denetleyen (Antigravity) · Core · omurgayı kuran (Claude) · Recla · yüzeyleri kuran (Claude) · Reader · makineleri kuran (Claude)</div>' +
+    $('#roller').innerHTML = '<div class="kilit" style="margin-top:6px">Ücret ve paket kaynağı: Yetkili\'nin 30 Kas abonelik listesi ve kapasite özeti; kullanım satırları ölçümden.</div><div class="kilit">İş rolleri (abonelik değil): Alfa · planlayan ve denetleyen (Antigravity) · Core · omurgayı kuran (Claude) · Recla · yüzeyleri kuran (Claude) · Reader · makineleri kuran (Claude)</div>' +
       '<div class="kilit">Yeni ücretli harcama (ödenmiş abonelikler dışında): ' + (mo && mo.kayit ? h(para(mo.toplam_usd || 0) + ' · ' + mo.kayit + ' karar kaydında ölçüldü' + (mo.son_zaman ? ' (son kayıt ' + gun(mo.son_zaman) + ')' : '') + '; bugünkü genel harcamayı kanıtlamaz') + (mo.alansiz ? ' · ' + h(mo.alansiz) + ' kayıtta harcama alanı yok' : '') : olc(VY() || 'harcama kaydı yok')) + '</div>';
     $('#kotaKural').innerHTML = '<div class="motor" style="margin-top:8px"><span class="d">Kabul oranı · denetimden geçen işçi işi payı</span><span style="text-align:right">' + olc('işçi işlerinin denetim sonucu bu ekrana bağlı değil') + '</span></div>' +
       '<div class="bilgi-not">Paralel işçiler kotayı baştan ayırır: %75 sarı uyarı · %85\'te yeni iş açılmaz, devir yazılır · %100 sert durdurma · kabul oranı %50 altına inerse budama uyarısı. Bayat ölçümde çubuk taralı çizilir, uyarı hesaplanmaz.</div>';
@@ -216,7 +216,7 @@
   function sureYaz(o) { if (o.durum !== 'acik') return 'kart kapandı'; var s = Math.ceil(Math.max(0, ONAY_MS - (Date.now() - o.acildi)) / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function onayCiz() {
     var l = onayAdaylari(), kutu = $('#onayKutu');
-    if (!l.length) { kutu.innerHTML = '<h2>Onay kartı · tek kullanımlık <button class="ki" data-kanit="tek" type="button">Kaynak İzi</button></h2><div class="bilgi">Şu an onayını bekleyen kart yok.</div><div class="kilit">Bir oturum senin kararını beklediğinde kart burada dört alanla açılır; 5 dakika sonra düşer.</div>'; return; }
+    if (!l.length) { kutu.removeAttribute('data-sid'); kutu.innerHTML = '<h2>Onay kartı · tek kullanımlık <button class="ki" data-kanit="tek" type="button">Kaynak İzi</button></h2><div class="bilgi">Şu an onayını bekleyen kart yok.</div><div class="kilit">Bir oturum senin kararını beklediğinde kart burada dört alanla açılır; 5 dakika sonra düşer.</div>'; return; }
     if (S.onaySec >= l.length) S.onaySec = 0;
     var x = l[S.onaySec], o = onayDurum(x.id), hd = onayHedef(x), kapali = o.durum !== 'acik' || !hd;
     var s = '<h2>Onay kartı · tek kullanımlık <button class="ki" data-kanit="tek" type="button">Kaynak İzi</button></h2>' +
@@ -236,6 +236,7 @@
     if (o.bekle && o.durum === 'acik') s += '<div class="bilgi">Bekletiliyor · 5 dakika dolunca kart düşer</div>';
     if (o.yorum) s += '<div class="kanit">Yorumun: ' + h(o.yorum) + '</div>';
     kutu.innerHTML = s;
+    kutu.setAttribute('data-sid', x.id);
   }
   function onayGonder(x, eylem, sonra) {
     var hd = onayHedef(x); if (!hd) return;
@@ -248,8 +249,9 @@
     }, function (e) { o.durum = once; S.api.bildir((e && e.message) || (e && e.j && e.j.hata) || 'Onay gönderilemedi.', true); onayCiz(); })
       .then(function () { S.api.yukle().catch(function () {}); });
   }
-  function onayTus(eylem) {
-    var l = onayAdaylari(), x = l[S.onaySec]; if (!x) return;
+  function onayTus(eylem, sid) {
+    var x = onayAdaylari().filter(function (y) { return y.id === sid; })[0];
+    if (!x) { S.api.bildir('Bu kart artık güncel değil; liste yenilendi.', true); onayCiz(); return; }
     var o = onayDurum(x.id);
     if (o.durum !== 'acik' && !(o.durum === 'yorum' && eylem === 'yorum-gonder')) { onayCiz(); return; }
     if (eylem === 'bekle') { o.bekle = true; onayCiz(); return; }
@@ -442,7 +444,7 @@
   }
 
   /* ---------- çekmece ve sekmeler ---------- */
-  function kanitHTML(k) { var x = KANIT[k]; return x ? '<div class="kanit"><div class="kaynak">Kaynak İzi · ' + h(x.k) + '</div><div class="anlam">' + h(x.t) + '</div><div class="ozgun">Özgün söz: «' + h(x.a) + '»</div></div>' : ''; }
+  function kanitHTML(k) { var x = KANIT[k]; return x ? '<div class="kanit"><div class="kaynak">Kaynak İzi · dayanağı var</div><div class="anlam">' + h(x.t) + '</div></div>' : ''; }
   function ac(html) { var c = $('#cekmece'); c.innerHTML = '<button type="button" class="kapat" aria-label="Kapat">✕</button>' + html; c.classList.remove('gizli'); $('#perde').classList.remove('gizli'); }
   function kapat() { $('#cekmece').classList.add('gizli'); $('#perde').classList.add('gizli'); }
   function sekmeAc(s) {
@@ -458,7 +460,7 @@
     $('#perde').addEventListener('click', kapat);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') kapat(); });
     document.addEventListener('input', function (e) {
-      if (e.target && e.target.id === 'onayYorum') { var x = onayAdaylari()[S.onaySec]; if (x) onayDurum(x.id).taslak = e.target.value; }
+      if (e.target && e.target.id === 'onayYorum') { var sid = $('#onayKutu').getAttribute('data-sid'); if (sid) onayDurum(sid).taslak = e.target.value; }
     });
     document.addEventListener('click', function (e) {
       var t = e.target; if (!t.closest) return;
@@ -467,7 +469,7 @@
       var sk = t.closest('.sekme'); if (sk) { sekmeAc(sk.getAttribute('data-s')); return; }
       var tl = t.closest('#telefonSec button'); if (tl) { S.tel = tl.getAttribute('data-tel'); waCiz(); return; }
       var og = t.closest('[data-onay-gez]'); if (og) { var n = onayAdaylari().length; S.onaySec = (S.onaySec + Number(og.getAttribute('data-onay-gez')) + n) % n; onayCiz(); return; }
-      var ob = t.closest('[data-onay]'); if (ob) { if (ob.getAttribute('aria-disabled') === 'true') return; onayTus(ob.getAttribute('data-onay')); return; }
+      var ob = t.closest('[data-onay]'); if (ob) { if (ob.getAttribute('aria-disabled') === 'true') return; onayTus(ob.getAttribute('data-onay'), $('#onayKutu').getAttribute('data-sid')); return; }
       var kr = t.closest('.kart[data-oturum]'); if (kr) { oturumAc(kr.getAttribute('data-oturum')); return; }
       if (t.closest('#devamBtn')) {
         var b = t.closest('#devamBtn'); b.disabled = true;
