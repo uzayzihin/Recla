@@ -122,6 +122,18 @@ test('1c · yerel ve youtube kolları: teyit / rakip / hiçbiri / gizli abone / 
   t = await tek(null, { durum: 'OLCULDU', kanal: null }); assert.ok(!/YouTube/.test(t));
 });
 
+test('1c2 · Haritalar çelişkisi (#836): teyit + teşhis google_harita → «siten bu kayda bağlantı vermiyor»; yoksa ya da teyit yok → eski cümle', async () => {
+  const YR = (teyit) => ({ durum: 'OLCULDU', teyit, rakip_sayisi: 3, yorumda_onde_rakip: 2 });
+  const tek = async (tani, yerel) => { const k = await kostur({ tani, derin: () => ({ status: 200, body: { ok: true, is: IS, durum: 'bitti', hiz: null, alici: null, anilma: null, yerel } }) }); try { await kadar(() => /Derin ölçüm/.test(k.yer()) && !/sürüyor/.test(k.yer()), 400); } catch (e) {} return k.yer(); };
+  const HM = { ...TANI_OK, body: { ...TANI_OK.body, bulgular: [{ kod: 'google_harita', agirlik: 'yuksek', baslik: 'Sitende Google Haritalar izi yok' }], tek_sey: { kod: 'google_harita', baslik: 'Sitende Google Haritalar izi yok', neden: 'x' } } };
+  let t = await tek(HM, YR(true));
+  assert.match(t, /Haritalar'da kaydın var, ama siten bu kayda bağlantı vermiyor\. Yakınındaki ilk 3 rakipten 2 tanesi senden çok yorum almış/);
+  t = await tek(HM, { durum: 'OLCULDU', teyit: true, rakip_sayisi: 0, yorumda_onde_rakip: 0 });
+  assert.match(t, /ama siten bu kayda bağlantı vermiyor/); assert.ok(!/ve siteye bağlı/.test(t));
+  t = await tek(TANI_OK, YR(true)); assert.ok(!/siten bu kayda/.test(t)); assert.match(t, /Haritalar'da kaydın var\. Yakınındaki ilk 3 rakipten 2/);
+  t = await tek(HM, YR(false)); assert.ok(!/siten bu kayda/.test(t)); assert.match(t, /adınla aranınca sitene bağlı bir kayıt çıkmadı/);
+});
+
 test('1d · baslik kolu (T0982): kendi sınıfı + pazar aşaması düz Türkçe; ölçülmeyen yazılmaz, null 0 sayılmaz; textContent', async () => {
   const tek = async (baslik) => { const k = await kostur({ derin: () => ({ status: 200, body: { ok: true, is: IS, durum: 'bitti', hiz: null, alici: null, anilma: null, baslik } }) }); try { await kadar(() => /Derin ölçüm/.test(k.yer()) && !/sürüyor/.test(k.yer()), 400); } catch (e) {} return k.yer(); };
   const asama = (deger, sinif, okunan = 3, dagilim = { duz: 0, abartili: 3, mekanizma: 0 }) => ({ durum: 'OLCULDU', isletme: { okundu: true, baslik: 'x', sinif }, rakip_okunan: okunan, pazar_asama: { durum: 'OLCULDU', deger, dagilim } });

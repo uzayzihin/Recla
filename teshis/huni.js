@@ -275,8 +275,10 @@
   function derinBaslat(v) {
     derinIptal();
     var d = derin = { ctrl: new AbortController(), t: null, z: null, say: 0, is: "", durum: "bekle", veri: null, beklemede: false };
+    var oz = derinOzet(v);
+    d.hmBagYok = oz.bulgular.indexOf("google_harita") >= 0 || !!(oz.tek_sey && oz.tek_sey.kod === "google_harita");   // teşhis «siteden Haritalar kaydına bağlantı yok» dedi
     derinCiz();
-    derinIste(d, "/api/tani-derin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: v.son_adres, teshis: derinOzet(v) }) }, DERIN_POST_MS)
+    derinIste(d, "/api/tani-derin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: v.son_adres, teshis: oz }) }, DERIN_POST_MS)
       .then(function (r) { derinYanit(d, r); }, function () { derinKaldir(d); });
   }
   /* 200 {is, sonuc} (ya da düz {is, durum:"bitti", hiz, alici, anilma}) → bas · 202 / durum "basladi" → yokla · başka her şey → kaldır */
@@ -349,6 +351,7 @@
       else if (rs != null && rs > 0 && ro === 0) ym = "Haritalar'da kaydın var. Yakınındaki ilk " + rs + " rakibin hiçbiri senden çok yorum almamış.";
       else if (rs != null && rs > 0 && ro != null && ro <= rs) ym = "Haritalar'da kaydın var. Yakınındaki ilk " + rs + " rakipten " + ro + " tanesi senden çok yorum almış.";
       else ym = "Haritalar'da kaydın var ve siteye bağlı.";
+      if (ye.teyit && derin && derin.hmBagYok) ym = "Haritalar'da kaydın var, ama siten bu kayda bağlantı vermiyor." + (rs != null && rs > 0 && ro != null && ro <= rs ? ym.replace("Haritalar'da kaydın var.", "") : "");   // teşhisin «Haritalar izi yok» bulgusuyla çelişmesin (#836)
       yb.appendChild(el("p", "hn-sade", ym)); k.appendChild(yb); n++;
     }
     /* Google yorumları (iş 17): işletmenin en çok 3 gerçek yorumu, olduğu gibi (türetme yok; Google içerik politikası). Atıf, yazar adı ve Google Maps
