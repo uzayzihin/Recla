@@ -1,4 +1,4 @@
--- 0122 · Orkestra onay jetonu (recla-bilinc#839, G9) · TASLAK · canlıya uygulanmadı
+-- 0122 · Orkestra onay jetonu (recla-bilinc#839, G9) · canlıda (recla-prod, 30 Kas 2026; schema_migrations 20261130000122)
 -- Onay kartının "evet"i: 5 dk ömürlü, tek kullanımlık, HMAC imzalı jeton. Jetonun kendisi saklanmaz, yalnız sha256 özeti.
 -- 0117 düzeni: RLS açık, ilke yok, tarayıcı rollerine yetki yok; yalnız service_role. 120 sn komut kuralına dokunulmaz.
 -- Geri alma: drop table if exists orkestra_onay; komut uç listesi 0117'deki haline döner.
