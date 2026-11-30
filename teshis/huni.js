@@ -350,6 +350,29 @@
       else ym = "Haritalar'da kaydın var ve siteye bağlı.";
       yb.appendChild(el("p", "hn-sade", ym)); k.appendChild(yb); n++;
     }
+    /* baslik kolu (iş 10, ders kuralı T0982): kendi başlığının sınıfı + rakip başlıklarının çoğunluğu (pazar aşaması). Sözcük kuralıyla kaba okuma;
+       ölçülmeyen yazılmaz, null 0 sayılmaz. Rakip adı/adresi API'den zaten gelmez; yalnız textContent. */
+    var bs = s.baslik, bsOk = bs && typeof bs === "object" && bs.durum === "OLCULDU";
+    if (bsOk) {
+      var SINIF = { duz: "düz bir iddia", abartili: "abartılı bir iddia", mekanizma: "yeni bir yöntem" }, ASAMA = { 1: "düz bir iddia", 2: "abartılı bir iddia", 3: "yeni bir yöntem" };
+      var bi = bs.isletme && typeof bs.isletme === "object" ? bs.isletme : null, bsn = bi && typeof bi.sinif === "string" && Object.prototype.hasOwnProperty.call(SINIF, bi.sinif) ? bi.sinif : null;
+      var pa = bs.pazar_asama && typeof bs.pazar_asama === "object" && bs.pazar_asama.durum === "OLCULDU" ? derinSayi(bs.pazar_asama.deger) : null;
+      if (pa != null && !ASAMA[pa]) pa = null;
+      var bok = derinSayi(bs.rakip_okunan), sat = [], dg = bs.pazar_asama && bs.pazar_asama.dagilim && typeof bs.pazar_asama.dagilim === "object" ? bs.pazar_asama.dagilim : null;
+      var AD = { 1: "duz", 2: "abartili", 3: "mekanizma" }, say = dg ? derinSayi(dg[AD[pa]]) : null;   // sınıfın rakip sayısı; null = bilinmiyor
+      if (pa != null) {
+        if (bok && say != null && say <= bok && say * 2 > bok) sat.push("Yakınındaki rakiplerin çoğu başlıkta " + ASAMA[pa] + " öne çıkarıyor (" + bok + " rakibin sitesi okundu).");
+        else if (bok && say != null && say <= bok) sat.push("Okunan " + bok + " rakipte başlıkta en sık görülen: " + ASAMA[pa] + " (" + say + " rakip).");   // çoğunluk yok: «çoğu» yazılmaz
+        else sat.push("Rakip başlıklarında en sık görülen: " + ASAMA[pa] + ".");
+      }
+      if (bsn) sat.push("Senin başlığın " + SINIF[bsn] + " olarak okunuyor" + (pa != null ? (ASAMA[pa] === SINIF[bsn] ? "; sen de aynı aşamadasın." : "; bundan farklı bir aşamadasın.") : "."));
+      if (sat.length) {
+        var bb = el("div", "hn-derin-sat-blok"); bb.appendChild(el("p", "hn-etiket", "Pazardaki başlıklar"));
+        sat.forEach(function (m) { bb.appendChild(el("p", "hn-sade", m)); });
+        bb.appendChild(el("p", "hn-sade hn-iz-not", "Sözcük kuralıyla kaba okuma: ana sayfa başlıkları taranır, anlam çözümlenmez."));
+        k.appendChild(bb); n++;
+      }
+    }
     /* youtube kolu (iş 18): kanalın herkese açık sayıları */
     var yt = s.youtube, kn = yt && yt.durum === "OLCULDU" && yt.kanal && typeof yt.kanal === "object" ? yt.kanal : null;
     if (kn) {

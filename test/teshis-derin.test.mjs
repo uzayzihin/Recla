@@ -121,6 +121,32 @@ test('1c · yerel ve youtube kolları: teyit / rakip / hiçbiri / gizli abone / 
   t = await tek(null, { durum: 'OLCULDU', kanal: null }); assert.ok(!/YouTube/.test(t));
 });
 
+test('1d · baslik kolu (T0982): kendi sınıfı + pazar aşaması düz Türkçe; ölçülmeyen yazılmaz, null 0 sayılmaz; textContent', async () => {
+  const tek = async (baslik) => { const k = await kostur({ derin: () => ({ status: 200, body: { ok: true, is: IS, durum: 'bitti', hiz: null, alici: null, anilma: null, baslik } }) }); try { await kadar(() => /Derin ölçüm/.test(k.yer()) && !/sürüyor/.test(k.yer()), 400); } catch (e) {} return k.yer(); };
+  const asama = (deger, sinif, okunan = 3, dagilim = { duz: 0, abartili: 3, mekanizma: 0 }) => ({ durum: 'OLCULDU', isletme: { okundu: true, baslik: 'x', sinif }, rakip_okunan: okunan, pazar_asama: { durum: 'OLCULDU', deger, dagilim } });
+  let t = await tek(asama(2, 'duz'));
+  assert.match(t, /Pazardaki başlıklar/); assert.match(t, /Yakınındaki rakiplerin çoğu başlıkta abartılı bir iddia öne çıkarıyor \(3 rakibin sitesi okundu\)/);
+  assert.match(t, /Senin başlığın düz bir iddia olarak okunuyor; bundan farklı bir aşamadasın/);
+  assert.ok(!/robot|şef|istersen|dilersen|yapayım mı|düşünülmeli/.test(t));
+  t = await tek(asama(3, 'mekanizma', 3, { duz: 0, abartili: 0, mekanizma: 3 })); assert.match(t, /yeni bir yöntem olarak okunuyor; sen de aynı aşamadasın/);
+  // rakip yok: yalnız kendi başlığı; aşama satırı yok
+  t = await tek({ durum: 'OLCULDU', isletme: { sinif: 'abartili' }, rakip_okunan: 0, pazar_asama: { durum: 'OLCULEMEDI', neden: 'rakip_yok' } });
+  assert.match(t, /Senin başlığın abartılı bir iddia olarak okunuyor\./); assert.ok(!/rakiplerin çoğu/.test(t));
+  // ölçülmeyen: kendi sınıfı yok + aşama yok → bölüm hiç yok; bozuk aşama (0, 7, metin, null) yazılmaz
+  t = await tek({ durum: 'OLCULDU', isletme: { okundu: false, sinif: null }, pazar_asama: { durum: 'OLCULEMEDI', neden: 'rakip_yok' } }); assert.ok(!/Pazardaki başlıklar/.test(t));
+  for (const bozuk of [0, 7, '2', null, NaN]) { t = await tek({ durum: 'OLCULDU', isletme: { sinif: 'bilinmeyen' }, pazar_asama: { durum: 'OLCULDU', deger: bozuk } }); assert.ok(!/Pazardaki başlıklar/.test(t), String(bozuk)); }
+  t = await tek({ durum: 'OLCULEMEDI', isletme: { sinif: 'duz' } }); assert.ok(!/Pazardaki başlıklar/.test(t));
+  t = await tek({ durum: 'OLCULDU', isletme: { sinif: '__proto__' } }); assert.ok(!/Pazardaki başlıklar/.test(t));
+  // rakip_okunan null: parantez yazılmaz (0 gibi okunmaz)
+  t = await tek(asama(1, 'duz', null)); assert.match(t, /Rakip başlıklarında en sık görülen: düz bir iddia\./); assert.ok(!/rakibin sitesi okundu|çoğu/.test(t));
+  // çoğunluk yoksa «çoğu» yazılmaz: 3 rakipte 1-1-1 ve 2 rakipte 1-1 (en büyük sınıf okunanın yarısını geçmiyor)
+  t = await tek(asama(3, 'duz', 3, { duz: 1, abartili: 1, mekanizma: 1 })); assert.ok(!/çoğu/.test(t)); assert.match(t, /Okunan 3 rakipte başlıkta en sık görülen: yeni bir yöntem \(1 rakip\)\./);
+  t = await tek(asama(2, 'duz', 4, { duz: 2, abartili: 2, mekanizma: 0 })); assert.ok(!/çoğu/.test(t));
+  // dagilim yoksa da «çoğu» yazılmaz
+  t = await tek({ durum: 'OLCULDU', isletme: { sinif: 'duz' }, rakip_okunan: 3, pazar_asama: { durum: 'OLCULDU', deger: 2 } }); assert.ok(!/çoğu/.test(t)); assert.match(t, /en sık görülen: abartılı bir iddia\./);
+  assert.ok(!/müşterinin gözünde/.test(t));
+});
+
 test('2 · 202 → GET ?is= yoklaması: bekleme satırı görünür, sonra sonuç; 3 koşuda ortanca', async () => {
   const hiz3 = { degerler: [60, 70, 90], bagimsiz_kosu: 3, ortanca: 70 };
   const k = await kostur({ aralik: 60, derin: (url, o, n) => {

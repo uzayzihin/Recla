@@ -3,7 +3,7 @@
 // /api/tani-derin — 15 saniyelik teşhisten SONRA arkada koşan derin ölçüm (Vercel serverless, aynı köken).
 // İş kaydı: uzayzihin/recla-bilinc#833 (Final Liste System, Search kanalı; plan sınıfı «ardından» ve «sonradan»).
 //
-// Beş kol (hiz, alici, anilma, yerel, youtube), ziyaretçinin girdiği site için:
+// Altı kol (hiz, alici, anilma, yerel, baslik, youtube), ziyaretçinin girdiği site için:
 //   hiz     PageSpeed Insights mobil, TEK koşu (ücretsiz anahtar). Ortanca yalnız 3 bağımsız koşuda yazılır
 //           (Robotlar/olcum/motor/isletme-analiz/MOTOR.md tuzak satırı «3'ten az bağımsız hız koşusu»; aynı
 //           fetchTime tek sayılır; koşular arası ≥ 70 sn, PSI önbelleği). Ek koşu: POST {adim:'hiz_ek', is}.
@@ -30,6 +30,10 @@
 //
 //   youtube YouTube Data API v3 (ücretsiz kota; teşhis özetindeki izlerden kanal; en çok 3 birim). YOUTUBE_API_KEY yoksa kapalı,
 //           izde YouTube yoksa 'YOK'. Ayrıntı api/_tani-youtube.js.
+//   baslik  iş 10 · başlık taraması (ders kuralı T0982, Market Sophistication): işletmenin ve yerel koldaki en çok 3 rakibin ana sayfa
+//           başlığı (title, h1, meta açıklama) sözcük kuralıyla düz/abartılı/mekanizma sınıflanır; pazar aşaması = rakip çoğunluğu.
+//           Yerel koldan SONRA koşar (rakip site adresleri yalnız bellekte gelir, kayda yazılmaz). Göç 0123 ister (taslak); yokken
+//           kol yanıtta kalır. Ayrıntı api/_tani-baslik.js.
 //
 // Akış: POST {site, teshis?} → imzalı hak + satır (göç 0120) → Vercel waitUntil varsa 202 {is} hemen döner, ölçüm
 // arkada sürer; yoksa ölçüm biter, 200 {is, sonuc}. İstemci sonradan GET /api/tani-derin?is=<uuid> ile okur.
@@ -48,6 +52,7 @@ const KALKAN = require('./_tani-kalkan.js');
 const OGREN = require('./_tani-ogren.js');
 const YEREL = require('./_tani-yerel.js'); // iş 13-14 · Places adla arama + yerel rakip (#836)
 const YOUTUBE = require('./_tani-youtube.js'); // iş 18 · YouTube Data API v3 kanal bakışı (#833)
+const BASLIK = require('./_tani-baslik.js'); // iş 10 · başlık taraması, pazar aşaması (#833, kural T0982)
 
 const PSI_UC = process.env.PSI_UC || 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
 const ONERI_UC = 'https://suggestqueries.google.com/complete/search';
@@ -386,6 +391,7 @@ function ozet(kol, v) {
   if (kol === 'hiz') return { bagimsiz_kosu: v.bagimsiz_kosu, degerler: v.degerler, ortanca: v.ortanca, son: (v.kosular[v.kosular.length - 1] || {}).durum };
   if (kol === 'alici') return { durum: v.durum, istek: v.istek, tekil: v.tekil, alici_niyetli: (v.alici_niyetli || []).length, rakip_adlari: (v.rakip_adlari || []).length, hizmet: v.hizmet, dur: v.dur || null };
   if (kol === 'yerel') return { durum: v.durum, neden: v.neden, istek: v.istek, teyit: v.teyit, rakip: v.rakip_sayisi ?? null, yorumda_onde_rakip: v.yorumda_onde_rakip ?? null, rakip_neden: v.rakip_neden || null };
+  if (kol === 'baslik') { const i = v.isletme || {}, a = v.pazar_asama || {}; return { durum: v.durum, neden: v.neden || null, sinif: i.sinif || null, asama: a.deger ?? null, asama_neden: a.neden || null, rakip: v.rakip_sayisi ?? null, okunan: v.rakip_okunan ?? null }; }
   if (kol === 'youtube') { const k = v.kanal || {}; return { durum: v.durum, neden: v.neden || null, istek: v.istek ?? 0, birim: v.birim ?? 0, abone: k.abone ?? null, video: k.video ?? null, son_yukleme: k.son_yukleme || null, bulgu: (v.bulgular || []).length }; }
   return { durum: v.durum, neden: v.neden, anilan: v.anilan, gecerli: v.gecerli, token_cikti: v.token_cikti };
 }
@@ -395,6 +401,11 @@ function yerelKos(alan, al, son) {
     zamanli, kayitliAlan: KALKAN.kayitliAlan, kayitAcik,
     hakAl: tavan => OGREN.rpc('tani_derin_yerel_hak', { p_tavan: tavan, ...OGREN.imzala('derin_yerel|' + tavan) }, { zorunlu: true }),
   });
+}
+
+// Başlık kolu: kendi site + yerel kolun bellekteki rakip siteleri (kayda gitmez). Yerel kapalıysa yalnız kendi başlığı sınıflanır.
+function baslikKos(site, rakipSiteleri, son, rakipAdlari, yerelOlculdu) {
+  return BASLIK.baslikKos(site, rakipSiteleri, son, { getir: (...a) => D.getir(...a), robotsIzin: TANI.robotsIzin, kayitliAlan: KALKAN.kayitliAlan }, rakipAdlari, yerelOlculdu);
 }
 
 // YouTube kolu: teşhis özetindeki izlerden (teshis.izler, platform 'youtube'); anahtar yoksa ya da izde yoksa istek yok.
@@ -411,19 +422,33 @@ async function calis(id, alan, site, teshis) {
     return v;
   };
   // hız ile (öneri → anılma + yerel) paralel: anılma ve yerel PSI'yi beklemez (süre bütçesi).
-  const [hiz, [al, an, ye], yt] = await Promise.all([
+  // yerel biter bitmez baslik koşar; rakip site adresleri (_gecici_siteler) yalnız bu closure'da yaşar, yaz()/kütük/yanıta girmez.
+  let geciciSiteler = [], geciciAdlar = [];
+  const yerelKol = () => kol('yerel', async () => {
+    const v = await yerelKos(alan, al0, son);
+    const { _gecici_siteler, _gecici_adlar, ...temiz } = v || {};
+    geciciSiteler = Array.isArray(_gecici_siteler) ? _gecici_siteler : [];
+    geciciAdlar = Array.isArray(_gecici_adlar) ? _gecici_adlar : [];
+    return temiz;
+  });
+  let al0 = null;
+  const [hiz, [al, an, ye, ba], yt] = await Promise.all([
     kol('hiz', async () => hizOzet([await psiKos(site)])),
-    kol('alici', () => oneriKos(site, son, teshis)).then(async al => [al, ...await Promise.all([
-      kol('anilma', () => anilmaKos(alan, al, son)),
-      kol('yerel', () => yerelKos(alan, al, son)),
-    ])]),
+    kol('alici', () => oneriKos(site, son, teshis)).then(async al => {
+      al0 = al;
+      const [an, [ye, ba]] = await Promise.all([
+        kol('anilma', () => anilmaKos(alan, al, son)),
+        yerelKol().then(async ye => [ye, await kol('baslik', () => baslikKos(site, geciciSiteler, son, geciciAdlar, !!(ye && ye.durum === 'OLCULDU' && typeof ye.rakip_sayisi === 'number')))]),
+      ]);
+      return [al, an, ye, ba];
+    }),
     kol('youtube', async () => youtubeKos(teshis, son)),
   ]);
   // Hiçbir ücretsiz kol ölçemediyse 'hata': önbelleğe girmez, aynı adres yeniden denenebilir.
   const durum = (hiz.bagimsiz_kosu > 0 || al.durum === 'OLCULDU') ? 'bitti' : 'hata';
   await yaz(id, 'durum', null, durum);
-  kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: durum, durum, ozet: { hiz: ozet('hiz', hiz), alici: ozet('alici', al), anilma: ozet('anilma', an), yerel: ozet('yerel', ye), youtube: ozet('youtube', yt) } });
-  return { durum, hiz, alici: al, anilma: an, yerel: ye, youtube: yt };
+  kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: durum, durum, ozet: { hiz: ozet('hiz', hiz), alici: ozet('alici', al), anilma: ozet('anilma', an), yerel: ozet('yerel', ye), baslik: ozet('baslik', ba), youtube: ozet('youtube', yt) } });
+  return { durum, hiz, alici: al, anilma: an, yerel: ye, baslik: ba, youtube: yt };
 }
 
 // Ek hız koşusu: ortanca için 3 bağımsız koşuya dek (en çok 5 deneme), ≥ 70 sn arayla, yalnız bitmiş ölçümde.
@@ -550,7 +575,7 @@ module.exports = async function handler(req, res) {
       return red(res, 503, 'kapali'); // yayında kayıt yoksa canlı istek yok
     } else {
       id = crypto.randomUUID();
-      yerel.set(id, { id, alan, site, durum: 'basladi', teshis, hiz: null, alici: null, anilma: null, yerel: null, youtube: null, created_at: new Date().toISOString() });
+      yerel.set(id, { id, alan, site, durum: 'basladi', teshis, hiz: null, alici: null, anilma: null, yerel: null, baslik: null, youtube: null, created_at: new Date().toISOString() });
     }
     kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: 'basladi', durum: 'basladi', ozet: { site } });
     const wu = D.waitUntil();
@@ -565,4 +590,4 @@ module.exports = async function handler(req, res) {
     return red(res, 502, 'motor');
   }
 };
-module.exports._ic = { D, hiz10, tohumlar, alanlar, hizmet, yer, alici, rakipMi, sahipSozcukler, ipucuAl, hizOzet, anildi, psiKos, oneriKos, anilmaKos, yerelKos, youtubeKos, calis, yerel, kayitAcik };
+module.exports._ic = { D, hiz10, tohumlar, alanlar, hizmet, yer, alici, rakipMi, sahipSozcukler, ipucuAl, hizOzet, anildi, psiKos, oneriKos, anilmaKos, yerelKos, baslikKos, youtubeKos, calis, yerel, kayitAcik };

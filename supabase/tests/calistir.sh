@@ -192,9 +192,9 @@ PGHOST_ARG="$PGHOST_ARG" RECLA_REPO="$REPO" python3 "$BURASI/geo_erisim_sinama.p
 ge_kod=${PIPESTATUS[0]}
 
 echo
-echo "▸ tanı derin ölçüm sınamaları (0120 hız/alıcı/anılma · 0121 yerel kol · 0122 YouTube kolu + 30 gün temizliği; her biri tek işlem + ROLLBACK, son satır 'sinama ✅ n/n')"
+echo "▸ tanı derin ölçüm sınamaları (0120 hız/alıcı/anılma · 0121 yerel kol · 0122 YouTube kolu + 30 gün temizliği · 0123 başlık kolu; her biri tek işlem + ROLLBACK, son satır 'sinama ✅ n/n')"
 td_kod=0
-for td in tani_derin_sinama tani_derin_yerel_sinama tani_derin_youtube_sinama; do
+for td in tani_derin_sinama tani_derin_yerel_sinama tani_derin_youtube_sinama tani_derin_baslik_sinama; do
   printf '  %-46s ' "$td"
   td_cikti=$($PSQL -d "$DB" -f "$BURASI/$td.sql" 2>&1); td_rc=$?
   td_son=$(printf '%s\n' "$td_cikti" | grep -o "NOTICE:  ${td}[^[:cntrl:]]*" | tail -1)
