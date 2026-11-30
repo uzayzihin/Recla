@@ -16,7 +16,7 @@
     erisim_engelli: "Siten teşhis okumasına izin vermiyor; adres açık ama içeriğe erişemedim.",
     sayfa_yok: "Bu adreste sayfa bulunamadı. Adresi kontrol edip bir daha dene.",
     html_degil: "Bu adres bir web sayfası değil. Sitenin ana adresini yaz.",
-    ad: "Web adresini ya da Instagram bağlantını yaz; adla teşhis şu an açılamadı.",
+    ad: "Web adresini yaz; adla teşhis şu an açılamadı.",
     sel: "Çok sık denedin, 10 dakika sonra tekrar dene.",
     genel: "Şu an teşhis çıkaramadım. Biraz sonra tekrar dene.",
     ag: "Bağlantı kurulamadı. İnternetini kontrol edip bir daha dene."

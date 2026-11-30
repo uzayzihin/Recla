@@ -2,7 +2,7 @@
 // (#162'den beri canlı form talebi /api/teshis'e hiç göndermiyordu: _js/403ca9916e.js fetch kilidi + olcum-donusum yakalayıcısı) ·
 // formda web sitesi adresi · m/app'in sahte "Google ile devam et" teşhis adımı yok.
 //   1 · kök sayfalarda /app?teshis=1 ve "İşletme profilini aç, ücretsiz teşhisi başlat" 0 (ka22_teshis --say)
-//   2 · /teshis (30 Kas 2026: tek alanlı huni, teshis/huni.js): site alanı (ad `web`/`website` DEĞİL: bal küpü) etiketli (yer tutucu: alan Instagram bağlantısını da kabul eder);
+//   2 · /teshis (30 Kas 2026: tek alanlı huni, teshis/huni.js): site alanı (ad `web`/`website` DEĞİL: bal küpü) etiketli (yer tutucu yalnız web sitesi; Instagram girdisi yine işlenir);
 //       ilerleme çubuğu/adım listesi/hata erişilebilirlik öğeleri; kilit yok; olcum-donusum formu yakalamaz
 //   3 · huni betiği tarayıcısız koşturulur: adres /api/tani-site'a gider, sonuç çizilir; telefon formu etiketli, /api/teshis'e site alanlarıyla gider
 //       (eski dört alanlı formun gönderim sınaması 6'da KIRMIZI olarak kalır)
@@ -92,7 +92,7 @@ async function huniKostur(betik, { girdi = 'ornek.com', yanit = { status: 200, b
   return { istekler, placeholder: ID['hn-site'].placeholder, sonuc: ID['hn-sonuc'].textContent };
 }
 
-test('2 · /teshis huni: site alanı (etiketli, adres klavyesi) (yer tutucu: alan Instagram bağlantısını da kabul eder); betik gerçek gönderim; ölçüm betiği formu yakalamaz', () => {
+test('2 · /teshis huni: site alanı (etiketli, adres klavyesi) (yer tutucu yalnız web sitesi; Instagram girdisi yine işlenir); betik gerçek gönderim; ölçüm betiği formu yakalamaz', () => {
   const h = oku('teshis/index.html');
   const form = h.match(/<form class="hn-form" id="hn-form"[^>]*>[\s\S]*?<\/form>/)[0];
   // alan: görünür etiket + for/id eşleşmesi, adres klavyesi, otomatik doldurma, hata alanına bağlı, gönderen düğme
@@ -102,7 +102,7 @@ test('2 · /teshis huni: site alanı (etiketli, adres klavyesi) (yer tutucu: ala
   assert.ok(!/name="(web|website)"/.test(h), 'bal küpü adı');
   assert.match(form, /<button class="pill hn-dugme" type="submit">Teşhisi başlat<\/button>/);
   assert.match(h, /<p class="hn-hata" id="hn-hata" role="alert" hidden><\/p>/);
-  assert.match(giris, /placeholder="ornek\.com ya da Instagram bağlantın"/);
+  assert.match(giris, /placeholder="ornek\.com"/);
   assert.ok(!h.includes('hn-siteyok'), 'kalkan "site yok" düğmesi geri gelmiş');
   // bekleme ekranı: ilerleme çubuğu rol + sınırlar, adım listesi canlı bölge; sonuç ekranı başlığa bağlı
   assert.match(h, /role="progressbar"[^>]*aria-valuemin="0"[^>]*aria-valuemax="15"[^>]*aria-valuenow="0"/);
