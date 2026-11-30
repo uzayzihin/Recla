@@ -304,7 +304,7 @@ async function hizEk(id) {
   let hak;
   if (kayitAcik()) {
     const w = await OGREN.rpc('tani_derin_hiz_hak', { p_id: id, ...OGREN.imzala('derin_hiz|' + id) }, { zorunlu: true });
-    if (!w.ok || !w.veri) return [503, { ok: false, reason: 'kapali' }];
+    if (!w.ok || !w.veri) return [503, hataGovde('kapali')];
     hak = w.veri;
   } else {
     const y = yerel.get(id);
@@ -312,10 +312,10 @@ async function hizEk(id) {
   }
   if (!hak.ok) {
     const kod = { yok: 404, suruyor: 409, erken: 429, tamam: 200 }[hak.neden] || 503;
-    return [kod, kod === 200 ? { ok: true, is: id, ek: false } : { ok: false, reason: hak.neden === 'imza' ? 'kapali' : hak.neden, bekle_sn: hak.bekle_sn }];
+    return [kod, kod === 200 ? { ok: true, is: id, ek: false } : hataGovde(hak.neden === 'imza' ? 'kapali' : hak.neden, hak.bekle_sn ? { bekle_sn: hak.bekle_sn } : null)];
   }
   const r = await oku(id);
-  if (!r) return [r === undefined ? 503 : 404, { ok: false, reason: r === undefined ? 'kapali' : 'yok' }];
+  if (!r) return [r === undefined ? 503 : 404, hataGovde(r === undefined ? 'kapali' : 'yok')];
   const h = r.hiz || { kosular: [] };
   const yeni = hizOzet([...h.kosular, await psiKos(r.site)]);
   await yaz(id, 'hiz', yeni);
@@ -336,54 +336,80 @@ function teshisTemiz(t) {
   return s.length <= 24000 ? JSON.parse(s) : undefined;
 }
 
+// Hata gövdesi /api/tani-site ile aynı: {ok:false, hata, mesaj}; reason geriye uyum için kalır.
+const MESAJ = {
+  is: 'Ölçüm kimliği tanınmadı.',
+  yok: 'Bu ölçüm bulunamadı.',
+  kapali: 'Derin ölçüm şu an kapalı. Kısa sonuç geçerli.',
+  method: 'Yalnız GET ve POST kabul edilir.',
+  origin: 'Bu istek bu siteden gelmedi.',
+  rate: 'Çok sık denedin. Birkaç dakika sonra tekrar dene.',
+  rate_ip: 'Bugünkü derin ölçüm hakkın doldu. Yarın tekrar dene.',
+  rate_alan: 'Bu site bugün yeterince ölçüldü. Yarın tekrar dene.',
+  rate_toplam: 'Bugünkü derin ölçüm sırası doldu. Yarın tekrar dene.',
+  body: 'İstek okunamadı.',
+  adim: 'İstenen adım tanınmadı.',
+  adres_gecersiz: 'Adres tanınmadı. Örnek: ornek.com',
+  sosyal: 'Sosyal medya hesabı değil, sitenin adresini yaz.',
+  adres: 'Bu adres herkese açık bir site değil.',
+  teshis: 'Teşhis özeti okunamadı.',
+  suruyor: 'Ölçüm sürüyor. Bitince tekrar dene.',
+  erken: 'Yeni hız koşusu için biraz bekle.',
+  motor: 'Ölçüm şu an yapılamadı. Biraz sonra tekrar dene.',
+};
+function hataGovde(reason, ek) {
+  return { ok: false, hata: reason, mesaj: MESAJ[reason] || MESAJ.motor, reason, ...(ek || {}) };
+}
+const red = (res, kod, reason, ek) => res.status(kod).json(hataGovde(reason, ek));
+
 module.exports = async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   if (req.method === 'GET') {
     const id = String((req.query && req.query.is) || new URL(req.url || '/', 'http://x').searchParams.get('is') || '').toLowerCase();
-    if (!UUID.test(id)) return res.status(400).json({ ok: false, reason: 'is' });
+    if (!UUID.test(id)) return red(res, 400, 'is');
     const r = await oku(id);
-    if (r === undefined) return res.status(503).json({ ok: false, reason: 'kapali' });
-    if (!r) return res.status(404).json({ ok: false, reason: 'yok' });
+    if (r === undefined) return red(res, 503, 'kapali');
+    if (!r) return red(res, 404, 'yok');
     return res.status(200).json({ ok: true, ...r });
   }
-  if (req.method !== 'POST') { res.setHeader('allow', 'GET, POST'); return res.status(405).json({ ok: false, reason: 'method' }); }
+  if (req.method !== 'POST') { res.setHeader('allow', 'GET, POST'); return red(res, 405, 'method'); }
   const koken = req.headers.origin;
-  if (!koken || !KOKEN_IZINLI.test(koken)) return res.status(403).json({ ok: false, reason: 'origin' });
+  if (!koken || !KOKEN_IZINLI.test(koken)) return red(res, 403, 'origin');
   const ip = KALKAN.ipAl(req);
-  if (hizAsildi(KALKAN.ipAnahtari(ip))) return res.status(429).json({ ok: false, reason: 'rate' });
+  if (hizAsildi(KALKAN.ipAnahtari(ip))) return red(res, 429, 'rate');
   let g;
-  try { g = await TANI.govdeOku(req); } catch (e) { return res.status(e.kod || 400).json({ ok: false, reason: 'body' }); }
-  if (!g || typeof g !== 'object') return res.status(400).json({ ok: false, reason: 'body' });
+  try { g = await TANI.govdeOku(req); } catch (e) { return red(res, e.kod || 400, 'body'); }
+  if (!g || typeof g !== 'object') return red(res, 400, 'body');
   try {
     if (g.adim === 'hiz_ek') {
       const id = String(g.is || '').toLowerCase();
-      if (!UUID.test(id)) return res.status(400).json({ ok: false, reason: 'is' });
+      if (!UUID.test(id)) return red(res, 400, 'is');
       const [kod, govde] = await hizEk(id);
       return res.status(kod).json(govde);
     }
-    if (g.adim && g.adim !== 'baslat') return res.status(400).json({ ok: false, reason: 'adim' });
+    if (g.adim && g.adim !== 'baslat') return red(res, 400, 'adim');
     const gi = TANI.girdiAdres(g.site);
-    if (gi.hata) return res.status(400).json({ ok: false, reason: gi.hata });
-    if (gi.sosyal) return res.status(400).json({ ok: false, reason: 'sosyal' });
+    if (gi.hata) return red(res, 400, gi.hata);
+    if (gi.sosyal) return red(res, 400, 'sosyal');
     const engel = TANI.adresEngeli(gi.u);
-    if (engel) return res.status(400).json({ ok: false, reason: 'adres', neden: engel });
+    if (engel) return red(res, 400, 'adres', { neden: engel });
     const teshis = teshisTemiz(g.teshis);
-    if (teshis === undefined) return res.status(400).json({ ok: false, reason: 'teshis' });
+    if (teshis === undefined) return red(res, 400, 'teshis');
     const site = gi.u.origin + '/';
     const alan = KALKAN.kayitliAlan(gi.u.hostname);
     let id;
     if (kayitAcik()) {
       const p_ip = KALKAN.ipOzet(ip);
       const w = await OGREN.rpc('tani_derin_baslat', { p_alan: alan, p_site: site, p_ip, p_teshis: teshis, ...OGREN.imzala('derin|' + alan + '|' + p_ip) }, { zorunlu: true });
-      if (!w.ok || !w.veri) { console.warn('[tani-derin] başlatılamadı:', w.neden); return res.status(503).json({ ok: false, reason: 'kapali' }); }
+      if (!w.ok || !w.veri) { console.warn('[tani-derin] başlatılamadı:', w.neden); return red(res, 503, 'kapali'); }
       if (!w.veri.ok) {
         const ret = { ip: [429, 'rate_ip'], alan: [429, 'rate_alan'], toplam: [429, 'rate_toplam'] }[w.veri.neden] || [503, 'kapali'];
-        return res.status(ret[0]).json({ ok: false, reason: ret[1] });
+        return red(res, ret[0], ret[1]);
       }
       id = w.veri.id;
       if (w.veri.onbellek) { const r = await oku(id); return res.status(200).json({ ok: true, is: id, onbellek: true, ...(r || {}) }); }
     } else if (KALKAN.yayinda() || !(process.env.TANI_YEREL === '1' && !process.env.VERCEL)) {
-      return res.status(503).json({ ok: false, reason: 'kapali' }); // yayında kayıt yoksa canlı istek yok
+      return red(res, 503, 'kapali'); // yayında kayıt yoksa canlı istek yok
     } else {
       id = crypto.randomUUID();
       yerel.set(id, { id, alan, site, durum: 'basladi', teshis, hiz: null, alici: null, anilma: null, created_at: new Date().toISOString() });
@@ -398,7 +424,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true, is: id, durum: 'bitti', ...sonuc });
   } catch (e) {
     console.error('[tani-derin]', e && e.message);
-    return res.status(502).json({ ok: false, reason: 'motor' });
+    return red(res, 502, 'motor');
   }
 };
 module.exports._ic = { D, hiz10, tohumlar, alanlar, hizmet, yer, alici, hizOzet, anildi, psiKos, oneriKos, anilmaKos, calis, yerel, kayitAcik };

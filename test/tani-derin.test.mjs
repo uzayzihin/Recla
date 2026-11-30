@@ -221,3 +221,23 @@ test('para kapısı açık: hak DB\'den alınır, Gemini anahtarı yalnız başl
     assert.equal((await anilmaKos('recla.app', al, Date.now() + 50000)).neden, 'gunluk_tavan_doldu');
   } finally { OGREN.rpc = eski; }
 });
+
+test('hata gövdesi /api/tani-site ile aynı: {ok:false, hata, mesaj}; reason geriye uyum', async () => {
+  process.env.TANI_YEREL = '1';
+  const durumlar = [
+    [istek('POST', { body: { site: 'ornek.com' }, origin: null }), 403, 'origin'],
+    [istek('POST', { body: { site: 'https://instagram.com/recla.app' } }), 400, 'sosyal'],
+    [istek('POST', { body: { site: 'http://127.0.0.1/' } }), 400, 'adres'],
+    [istek('POST', { body: { site: 'ornek.com', teshis: [1] } }), 400, 'teshis'],
+    [istek('POST', { body: { adim: 'hiz_ek', is: 'x' } }), 400, 'is'],
+    [istek('POST', { body: { adim: 'hiz_ek', is: '00000000-0000-4000-8000-000000000000' } }), 404, 'yok'],
+  ];
+  for (const [i, kod, h] of durumlar) {
+    const r = await cagir(i);
+    assert.equal(r.kod, kod, h);
+    assert.equal(r.govde.ok, false); assert.equal(r.govde.hata, h); assert.equal(r.govde.reason, h);
+    assert.equal(typeof r.govde.mesaj, 'string'); assert.ok(r.govde.mesaj.length > 5, h);
+    assert.ok(!/müşteri|robot|alıcı|istersen|dilersen/i.test(r.govde.mesaj), h);
+  }
+  assert.equal(cagri.length, 0);
+});
