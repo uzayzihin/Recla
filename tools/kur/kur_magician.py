@@ -287,7 +287,7 @@ def bas_html(p, t):
     if len(kart_html) != 3:
         raise Dur(f"teklif kartı {len(kart_html)} (3 olmalı)")
     # kart: başlık + İLK paragraf … SÜRE · TÜR · KAYNAK İZİ satırları … oklu koyu düğme (referans: DATE · CATEGORY · DETAILS + "Read announcement →")
-    sure_deger = ["on beş dakika", "Otuz Günlük", "Ay-be-ay"]
+    sure_deger = ["on beş dakika", "14 gün pilot", "Ay-be-ay"]
     if 'href="/vaka/recla-geo"' not in t:
         raise Dur("/vaka/recla-geo bağı yok")
     zincir = bag_bul(t, "vaka sayfasında")   # Sprint 0 kusur #4/#8 DARALT: üç kart tek hedefe — tek sonuçlu vaka /vaka/zincir (kullanıcı 29 Eyl "killer case bu zincir olacak")

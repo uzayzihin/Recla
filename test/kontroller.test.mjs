@@ -144,8 +144,8 @@ test('isletme-tanisi: paket kapısı iki yönlü (yeşil: akıştaki teşhis gö
   assert.ok(pilot.length >= 5, 'Pilot paketi kırmızı dönmeli: ad · cümle · ilk vaka · pilot · teyit · vaka izni');
   // katlama sınaması: büyük harf ve Türkçe harf farkı cümleyi kaçırmaz; tek harfi değişen cümle yakalanır
   assert.deepEqual(paketSorunlari({ ad: 'Teşhis', ucret: TESHIS_TR.slice(0, -1).toLocaleUpperCase('tr-TR'), sonrasi: 'x' }), []);
-  assert.equal(paketSorunlari({ ad: 'Teşhis', ucret: TESHIS_TR.slice(0, -1).replace('Başlangıç ya da ', ''), sonrasi: 'x' }).length, 1,
-    'Başlangıç anılmayan cümle (Başlangıç ücretsiz okunur) yakalanmadı');
+  assert.equal(paketSorunlari({ ad: 'Teşhis', ucret: TESHIS_TR.slice(0, -1).replace('abonelik ', 'aylık abonelik '), sonrasi: 'x' }).length, 1,
+    'tek harfi değişen teşhis cümlesi yakalanmadı');
 });
 
 for (const [kural, [alan, desen]] of Object.entries(TANI)) {

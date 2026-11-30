@@ -213,7 +213,7 @@ IZ = ('<section class="rc-iz">'
   'müfredatındaki %d kaydın hepsini okuyup karta döktü; izler o kartlara gider. '+cip("SJ9l98kf","XJUqWH34")+'</p>'
   '<p>Müşteri sonucu henüz sıfır ve bu saklanmıyor: yükselen yıldız acemi değil, sadece erken. '+cip("UlyZHxIs","oriy7qVC")+' '
   # ücretsiz iş yok: yalnız teşhis ücretsiz; fiyat cümlesi ana sayfanın "Ne kadar tutar?" cevabıyla birebir
-  'Teşhis ücretsiz. Aylık sabit abonelik ve Recla\'nın getirdiği satışlardan %%1,5 ile %%6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir. Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.</p>'
+  'Teşhis ücretsiz. Aylık sabit abonelik ve Recla\'nın getirdiği satışlardan %%1,5 ile %%6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir. Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.</p>'
   '<p class="aciklama">%s Uydurma yok. '+cip("XJUqWH34")+'</p></section>') % (__import__("kur_ortak").OLCUM["kart"],
                                                                         __import__("kur_ortak").IZ_NASIL_TR)
 
@@ -364,7 +364,7 @@ def randevu_jsonld():
 DURUST = ('<p class="durust">Açık söylemek gerekirse: Recla’nın iş ortağı sonucu henüz sıfır. '   # KA23: iş ortağı (O)
           'Recla’nın vakası kendi zinciri: PCS Yazılım’ın ve kurucusunun dört sitesi, ölçülen öncesi ve sonrasıyla '
           '<a href="/vaka/zincir">vaka sayfasında</a>. '
-          'Başlangıç\'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. '
+          'Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. '
           'Bu görüşmenin sonunda bir şey satın almak zorunda değilsin. ' + TESHIS_TR + '</p>')   # KA22 birleşim: main KA23 + prototip fiyat cümleleri
 GIRIS_ESKI, GIRIS_YENI = "Ücretsiz, bir kez, yükümlülük yok. Görüşmeden", "Teşhis ücretsiz, yükümlülük yok. Görüşmeden"
 def randevu_durustluk():
@@ -524,9 +524,9 @@ def hak_govde():
       '<a href="https://pcssoft.org">pcssoft.org</a>\'da. ' + cip("O77lZXzD") + '</p>\n\n'
       '  <h2>Ne satıyor</h2>\n'
       '  <p>İlk adım müşteri kaçağı teşhisi: işletmende müşterinin nereden kaçtığı ölçülür ve parayı getiren tek '
-      'proje önerilir. Teşhisten sonra iki yol var: Başlangıç\'ta otuz günde parayı getiren tek proje kurulur; Aylık Abonelik\'te seçilen '
-      'işler kurulur ve kurulunca çalışmayı sürdürür. Ayrıntısı <a href="/#teklif">ana sayfada</a>. ' + cip("uhgWRc4g") + '</p>\n'
-      '  <p>' + TESHIS_TR + ' Başlangıç\'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. ' + cip("Bodmxk4H", *TESHIS_DERS) + '</p>\n'
+      'proje önerilir. Teşhisten sonra tek yol: Aylık Abonelik. İlk 14 gün pilot: tek sistem kurulur, tek ölçülebilir hedefle sınanır; '
+      '30. günde tam yayılım olur, sonra sistem sürekli işler. Ayrıntısı <a href="/#teklif">ana sayfada</a>. ' + cip("uhgWRc4g") + '</p>\n'
+      '  <p>' + TESHIS_TR + ' Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. ' + cip("Bodmxk4H", *TESHIS_DERS) + '</p>\n'
       '  <p>Recla\'nın vakası kendi zinciri: PCS Yazılım\'ın ve kurucusunun dört sitesi. Ölçülen öncesi ve sonrası, adım adım '
       'kaydıyla <a href="/vaka/zincir">vaka sayfasında</a>. ' + cip("vnigEOnG") + '</p>\n'
       '  <p>Taslağı robot yazar, son metni sen onaylarsın. ' + cip("a0GjG6td") + '</p>\n\n'
@@ -578,12 +578,12 @@ def hakkimizda_govde():
 # Zincir vaka (29 Eyl 19:11, kullanıcı "ucretsiz yok artik"): §1'deki "ücretsiz" teşhis sıfatı ve "İlk vaka, bir firma için bir kez
 # ücretsizdir." maddesi kalktı (#117'de 19:08-birleşme arası canlıydı; hukukçu notu SONUC 20260929-ZINCIR-VAKA-SONUC.md). §2-§12 dokunulmadı.
 KOS_1 = ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi\'nin ürünüdür. İlk adım müşteri kaçağı teşhisidir: '
-  'işletmenizde müşterinin nereden kaçtığı ölçülür ve parayı getiren tek proje önerilir. Teşhisten sonra iki yol vardır: Başlangıç '
-  '(otuz günlük ilk proje) ya da Aylık Abonelik. Kapsam ve fiyat, teşhisten sonraki görüşmede '
+  'işletmenizde müşterinin nereden kaçtığı ölçülür ve parayı getiren tek proje önerilir. Teşhisten sonra tek yol vardır: Aylık Abonelik. '
+  'İlk 14 gün pilottur: tek sistem kurulur, tek ölçülebilir hedefle sınanır. 30. günde tam yayılım olur; sonra sistem sürekli işler. Kapsam ve fiyat, teşhisten sonraki görüşmede '
   'yazılı olarak belirlenir. İşi Recla\'nın yazılım robotları yapar; dışarı giden her metin onayınızdan sonra gider.</p>\n')
 KOS_117 = ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi\'nin ürünüdür. İlk adım ücretsiz müşteri kaçağı teşhisidir: '
-  'işletmenizde müşterinin nereden kaçtığı ölçülür ve parayı getiren tek proje önerilir. Teşhisten sonra iki yol vardır: Başlangıç '
-  '(otuz günlük ilk proje) ya da Aylık Abonelik. İlk vaka, bir firma için bir kez ücretsizdir. Kapsam ve fiyat, teşhisten sonraki görüşmede '
+  'işletmenizde müşterinin nereden kaçtığı ölçülür ve parayı getiren tek proje önerilir. Teşhisten sonra tek yol vardır: Aylık Abonelik. '
+  'İlk 14 gün pilottur: tek sistem kurulur, tek ölçülebilir hedefle sınanır. 30. günde tam yayılım olur; sonra sistem sürekli işler. İlk vaka, bir firma için bir kez ücretsizdir. Kapsam ve fiyat, teşhisten sonraki görüşmede '
   'yazılı olarak belirlenir. İşi Recla\'nın yazılım robotları yapar; dışarı giden her metin onayınızdan sonra gider.</p>\n')
 KOS_DEGIS = [
  ('<p><b>Recla</b>, PCS Yazılım Organizasyon Limited Şirketi tarafından sunulan bir SaaS satış otomasyonu hizmetidir. Hizmetin içinde ürünle aynı adı taşıyan Recla robotu (Anthropic Claude tabanlı AI asistan) çalışır. Recla.app aracılığıyla:</p>\n'

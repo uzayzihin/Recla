@@ -26,7 +26,7 @@ KALIP = K22.yol(K, "iletisim.html")
 CIKTI = {"tesekkur": K / "teshis/tesekkur/index.html", "takip": K / "teshis/takip/index.html"}
 
 TEL_GOSTER, TEL_E164, EPOSTA = "0535 207 26 06", "+905352072606", "hello@recla.app"
-UCRET = "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar."  # canlı onay e-postası (0SgKbB…) birebir
+UCRET = "Teşhis ücretsizdir; ücret, abonelik başlatıldığında başlar."  # canlı onay e-postası (0SgKbB…) birebir
 
 # PPB (S16 · palet-site.css data-pp="ppb") jetonlarıyla; gölge jetonu --golge-rgb = Recla Beyni #121110 (TEK-A C6). Saf siyah 0, #FF0033 0.
 STIL = """<style id="tf-css">

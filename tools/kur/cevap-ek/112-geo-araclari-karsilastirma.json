@@ -318,8 +318,8 @@
      "Recla'da GEO ne kadar tutar?",
      "How much does GEO cost at Recla?"
     ],
-    "tr": "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-    "en": "The price of the Starter and of the subscription is given in the call, after the scope is written.",
+    "tr": "Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+    "en": "The price of the subscription is given in the call, after the scope is written.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -333,7 +333,7 @@
   "dugme": "geo"
  },
  "birebir": [
-  "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
   "Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir.",
   "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",
   "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını yazılı eşiklere göre denetler ve teşhisle planı çıkarır.",

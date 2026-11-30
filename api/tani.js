@@ -571,7 +571,7 @@ async function adimStrateji(taramaHam, hesaplarHam, gunluk) {
     { k: 'meta', baslik: 'Meta reklamı (Instagram ve Facebook)', metin: iz.metaPiksel ? 'Piksel var: talep ya da satış hedefli reklam, aynı videolar kreatif olarak.' : 'Önce piksel ve dönüşüm olayı, sonra talep ya da satış hedefli reklam.', kaynak: [kural('T0153'), kural('T0356')].filter(Boolean) },
     { k: 'harita', baslik: 'Google Haritalar görünürlüğü', metin: 'Bölgede temel hizmet için Haritalar\'da ilk 3\'teki işletmelerle karşılaştırma; işletme profili ve yorumlar.', kaynak: [kural('T0724')].filter(Boolean) },
     { k: 'google', baslik: 'Google arama reklamı', metin: 'Müşterinin aradığı kelimelerle; hedef edinme maliyetine tutarlı ulaşmadan ölçeklenmez.', kaynak: [kural('T0857')].filter(Boolean) },
-    { k: 'karsilama', baslik: 'Reklamlı karşılama ya da randevu sayfası', metin: 'Reklamın getirdiği kişiyi tek işe yönelten sayfa: Recla\'nın Otuz Günlük İlk Proje kapsamı.', kaynak: [kural('T0915')].filter(Boolean) },
+    { k: 'karsilama', baslik: 'Reklamlı karşılama ya da randevu sayfası', metin: 'Reklamın getirdiği kişiyi tek işe yönelten sayfa: Recla\'nın 14 günlük pilot kapsamı.', kaynak: [kural('T0915')].filter(Boolean) },
   ];
 
 
