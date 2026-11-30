@@ -117,7 +117,10 @@
     if (son) { son.classList.add("kzg-ozet-acar"); son.setAttribute("role", "button"); son.tabIndex = 0; son.addEventListener("click", function () { ac(-1); }); son.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ac(-1); } }); } }
   var alt = el("div", "kzg-alt"), serit = el("nav", "kzg-serit"); serit.setAttribute("aria-label", "Bölümler");
   bolumler.forEach(function (b, i) { var c = el("button", "kzg-cip", b.h2.textContent.replace(/\s+/g, " ").trim()); c.type = "button"; c.addEventListener("click", function () { ac(i); }); serit.appendChild(c); });
-  if (bolumler.length) alt.appendChild(serit);
+  /* sayfanın iç bağları (.kayit-bag a) şeritte görünür, gerçek <a> düğme olarak (bölüm düğmeleri katman açar, bunlar sayfaya gider) */
+  var bagSay = 0;
+  [].slice.call(main.querySelectorAll(".kayit-bag a[href^='/']")).forEach(function (a) { var b = el("a", "kzg-cip kzg-bag", a.textContent.replace(/\s+/g, " ").trim() + " →"); b.href = a.getAttribute("href"); serit.appendChild(b); bagSay++; });
+  if (bolumler.length || bagSay) alt.appendChild(serit);
   if (bolumler.length > 10) serit.classList.add("kzg-serit-uzun");   /* çok bölümlü sayfa: masaüstünde de tek satır kayar (ekranı bölüm düğmeleri doldurmaz) */
   if (tus) { var t = tus.cloneNode(true); t.classList.remove("kzg-tus-kaynak"); t.classList.add("kzg-tus"); if (!t.classList.contains("pill")) t.classList.add("pill"); t.removeAttribute("id"); t.querySelectorAll("svg, code.k").forEach(function (x) { x.remove(); }); alt.appendChild(t); }
   else if (tusAc && tusAc.ad) { var tb = el("button", "pill kzg-tus", tusAc.ad); tb.type = "button"; tb.addEventListener("click", function () { ac(tusAc.i); }); alt.appendChild(tb); }
