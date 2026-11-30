@@ -418,3 +418,22 @@ test('yeşil: sayfa her 429\'da dürüst yedeği gösterir, kalan hak sayısı g
   // api yanıtı kalan hak ya da sayaç taşımaz
   assert.ok(!/kalan|remaining/i.test(KAYNAK.split('function handler')[1] || ''), 'yanıtta kalan hak alanı yok');
 });
+
+test('yeşil: huni gövdesi · ad boş + geçerli site → alan adı (www. sız) ad olur, şehir boşsa Türkiye', () => {
+  const a = gercek.dogrula({ isletme: '', sehir: '', site: 'https://www.Pusulaklima.com.tr/hakkimizda' });
+  assert.equal(a.ok, true);
+  assert.equal(a.veri.isletme, 'pusulaklima.com.tr');
+  assert.equal(a.veri.sehir, 'Türkiye');
+  const b = gercek.dogrula({ site: 'pusula.com' });
+  assert.equal(b.ok, true);
+  assert.equal(b.veri.isletme, 'pusula.com');
+  // dolu alanlar ezilmez
+  const c = gercek.dogrula({ isletme: 'Pusula Klima', sehir: 'İzmir', site: 'pusula.com' });
+  assert.deepEqual({ ...c.veri }, { isletme: 'Pusula Klima', sehir: 'İzmir', site: 'pusula.com' });
+});
+test('kırmızı: site yoksa ya da geçersizse ad ve şehir hâlâ zorunlu (eski kural)', () => {
+  assert.equal(gercek.dogrula({ isletme: '', sehir: '' }).ok, false);
+  assert.equal(gercek.dogrula({ isletme: '', sehir: '', site: 'site degil' }).ok, false);
+  assert.equal(gercek.dogrula({ isletme: 'Pusula', sehir: '' }).ok, false);
+  assert.ok(gercek.dogrula({ isletme: '', sehir: '', site: 'site degil' }).hatalar.site);
+});
