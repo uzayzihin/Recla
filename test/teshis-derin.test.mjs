@@ -295,3 +295,24 @@ test('9b · düz ad yolunda (site değil) yapay zekâ 15 sn sözü içinde kesil
   assert.ok(kesme.length >= 1 && kesme.every((ms) => ms <= 15000), 'düz ad yolunda bekleme ≤15 sn olmalı: ' + JSON.stringify(sureler));
 });
 
+test('10 · yapay zekâ bölümü iç alanları basmaz (30 Kas canlı bulgu): farkındalık/sofistikasyon ve uyarılar ziyaretçiye görünmez', async () => {
+  const ai = { ok: true, teshis: { is_tipi: { sektor: 'Diş polikliniği' }, farkindalik: 'Solution Aware', sofistikasyon: 'mekanizma kopyalandı',
+    proje: { ad: 'Google Arama Reklamı', neden: 'yerel arama' }, teklif_15sn: { metin: 'Diş muayenesi arayanlara hızlı randevu.', ders: 'x' },
+    uyarilar: [{ metin: 'Bu müşteri 30 günde $10.000 kâr getirme potansiyeli taşımıyorsa iyi bir başlangıç müşterisi değildir', ders: 'y' }] } };
+  const k = await kostur({ isletme: () => ({ status: 200, body: ai }) });
+  await kadar(() => /Diş polikliniği/.test(k.sonuc()));
+  const t = k.sonuc();
+  assert.match(t, /İşletme türü/); assert.match(t, /Önerilen ilk proje/); assert.match(t, /15 saniyelik teklif/);
+  for (const yasak of ['Seni nasıl görüyor', 'Solution Aware', 'mekanizma kopyalandı', 'Dikkat', 'başlangıç müşterisi', '$10.000', 'kâr']) assert.ok(!t.includes(yasak), 'ziyaretçiye iç alan basıldı: ' + yasak);
+});
+
+test('10b · proje önerilmediğinde (oneri:false, iç eleme) «Önerilen ilk proje» satırı basılmaz', async () => {
+  const ai = { ok: true, teshis: { is_tipi: { sektor: 'Kafe' }, proje: { no: 0, aday: 2, ad: 'Bugün proje önerilmez (Meta Reklamı → açılış sayfası için kabul şartı eksik)', neden: 'x', oneri: false },
+    teklif_15sn: { metin: 'Kahve arayanlara sıcak karşılama.', ders: 'x' } } };
+  const k = await kostur({ isletme: () => ({ status: 200, body: ai }) });
+  await kadar(() => /Kafe/.test(k.sonuc()));
+  const t = k.sonuc();
+  assert.ok(!/Önerilen ilk proje/.test(t) && !/kabul şartı/.test(t) && !/proje önerilmez/.test(t), 'iç eleme satırı basıldı');
+  assert.match(t, /15 saniyelik teklif/);
+});
+
