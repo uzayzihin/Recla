@@ -16,7 +16,7 @@
     erisim_engelli: "Siten teşhis okumasına izin vermiyor; adres açık ama içeriğe erişemedim.",
     sayfa_yok: "Bu adreste sayfa bulunamadı. Adresi kontrol edip bir daha dene.",
     html_degil: "Bu adres bir web sayfası değil. Sitenin ana adresini yaz.",
-    ad: "Web adresini ya da Instagram bağlantını yaz; adla teşhis şu an açılamadı.",
+    ad: "Web adresini yaz; adla teşhis şu an açılamadı.",
     sel: "Çok sık denedin, 10 dakika sonra tekrar dene.",
     genel: "Şu an teşhis çıkaramadım. Biraz sonra tekrar dene.",
     ag: "Bağlantı kurulamadı. İnternetini kontrol edip bir daha dene."
@@ -438,7 +438,7 @@
   }
   function birincilDugme(v) {
     var w = el("div", "hn-birincil"), alanAd = v.kok || (v.sosyal ? "" : alanAdi(v.son_adres));
-    var a = el("a", "pill hn-dugme", "Bunu Recla düzeltsin"); a.href = "/satin-al?" + (alanAd ? "site=" + encodeURIComponent(alanAd) + "&" : "") + "kaynak=teshis";
+    var a = el("a", "pill hn-dugme", "Bunu Recla düzeltsin"); var sorun = v.tek_sey && typeof v.tek_sey.kod === "string" && /^[a-z0-9_-]{2,30}$/.test(v.tek_sey.kod) ? v.tek_sey.kod : ""; a.href = "/satin-al?" + (alanAd ? "site=" + encodeURIComponent(alanAd) + "&" : "") + "kaynak=teshis" + (sorun ? "&sorun=" + encodeURIComponent(sorun) : "");
     a.addEventListener("click", function () { olcum("satin_al_tik", "teshis"); }); w.appendChild(a); return w;
   }
   function eylemBolumu(v) {

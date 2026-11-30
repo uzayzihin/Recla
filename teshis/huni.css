@@ -47,6 +47,7 @@
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-iz { display: flex; gap: var(--r-s2, 8px); min-height: 32px; margin: 0; padding: 0; align-items: baseline; color: var(--r-metin-3, #73726c); }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-iz.hn-var { color: var(--r-metin, #141413); }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-iz .hn-isaret { width: 20px; flex: none; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-iz a { display: inline-block; padding: 11px 6px; margin: -11px -6px; }   /* dokunma alanı >= 44 px; ters kenar boşluğu yerleşimi değiştirmez */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ai-sat { border-top: 1px solid var(--r-cizgi, #d1cfc5); padding: var(--r-s3, 12px) 0; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ai-sat .hn-etiket { color: var(--r-metin-2, #5e5d59); opacity: 1; }
