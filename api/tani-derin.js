@@ -7,8 +7,21 @@
 //   hiz     PageSpeed Insights mobil, TEK koşu (ücretsiz anahtar). Ortanca yalnız 3 bağımsız koşuda yazılır
 //           (Robotlar/olcum/motor/isletme-analiz/MOTOR.md tuzak satırı «3'ten az bağımsız hız koşusu»; aynı
 //           fetchTime tek sayılır; koşular arası ≥ 70 sn, PSI önbelleği). Ek koşu: POST {adim:'hiz_ek', is}.
-//   alici   Google arama önerisi (ücretsiz): tohum kuralı, hizmet sözlüğü ve satın alma niyeti kuralı iş 16
+//   alici   Google arama önerisi (ücretsiz): hizmet sözlüğü, kalıplar, ağırlıklar ve satın alma niyeti kuralı iş 16
 //           `is-16/oneri-kosusu/olc.py`'den BİREBİR taşındı (tohum = hizmet sözü × kalıp; öneri hacim değildir).
+//           BİREBİR olmayan üç yer (30 Kas, canlı ölçüm: bekirzade.com tohumu 'burger', recla.app tohumu 'reklam' çıkıp
+//           öneriler rakip marka adlarıyla dolmuştu; olc.py işletmeyi tanımadan yalnız metin sayıyordu):
+//           (1) hizmet sözü seçimi: işletmenin kendi adı, başlığı, H1'i ve JSON-LD adı sözlükten bir hizmet sözü
+//               içeriyorsa tohum yalnız onlardan kurulur; yoksa meta açıklama ve JSON-LD @type (TUR_SOZ eşlemesi)
+//               adaylarından; o da yoksa eski sayım aynen işler (olc.py: tüm sayfa metninin ağırlıklı sayımı; ad,
+//               açıklama öncelikleri ve JSON-LD yoktu).
+//           (2) işletmenin kendi adı ayrıca tohum olur ('<ad> yorum', '<ad> fiyat'); yalnız adın sitenin kendi başlık,
+//               H1, açıklama, JSON-LD adı ya da alan adında da geçmesi şartıyla (istemciden gelen metin Google'a gitmesin);
+//               sonuç 'marka_oneriler'de ayrı durur, müşteri niyetli listeye ve anılma sorularına girmez (olc.py'de yoktu).
+//           Bilinen sınır: kalıp (b) yalnız tek sözcüklü markayı yakalar; çok sözcüklü ajans adları ('pam dijital reklam
+//           ajansı yorumları') müşteri niyetli listede kalabilir; ZINCIR listesi de yalnız tek başına marka olan adlardır.
+//           (3) başka markanın adını taşıyan öneri müşteri niyetli sayılmaz, 'rakip_adlari'nda ölçüldüğü gibi döner
+//               (olc.py: öneri süzgeci yoktu). Satın alma niyeti kuralı (ALICI/NEGATIF) ve kalıplar değişmedi.
 //   anilma  Yapay zekâ cevabında anılma (ÜCRETLİ, Gemini). OLCUM_TAVAN para kapısının arkasında
 //           (olcum_motoru.py:23 ile aynı ad ve anlam: 0 = kapalı; kayıtlı karar: ilk ödeme gelene dek bekle).
 //           Kapı açıkken bile günlük sayaç DB'de (tani_derin_anilma_hak); DB yoksa kapalı.
@@ -59,7 +72,7 @@ const hiz10 = new Map();  // örnek belleğinde ilk süzgeç; asıl sınır DB'd
 const anahtarVar = () => !!process.env.TANI_IMZA_ANAHTARI;
 const kayitAcik = () => anahtarVar() && !(process.env.TANI_YEREL === '1' && !process.env.VERCEL && process.env.TANI_DERIN_DB !== '1');
 
-// ---------------------------------------------------------------- iş 16 kuralları (olc.py birebir taşıma)
+// ---------------------------------------------------------------- iş 16 kuralları (olc.py taşıma; değişen yerler dosya başında)
 const TR_KALIP = ['{s}', '{s} fiyat', 'en iyi {s}', '{s} {yer}', '{s} nasıl seçilir', '{s} yakınımda', '{s} yorum', '{s} nasıl', '{s} ücretsiz', '{s} şirketi', '{s} önerileri', '{s} hizmeti'];
 const EN_KALIP = ['{s}', '{s} price', 'best {s}', '{s} {yer}', 'how to choose {s}', '{s} near me', '{s} review', 'how to {s}', '{s} free', '{s} app', '{s} alternative', '{s} for beginners'];
 const ALICI = /fiyat|ücret(?!siz)|kaç tl|en iyi|en ucuz|yakınımda|yakınında|nasıl seç|tavsiye|yorum|şikayet|firma|şirket|ajans|satın|sipariş|teklif|paket|bayilik|franchise|price|cost|best|cheap|near me|buy|review|\bvs\b|altern|hire|agency|company|top \d/i;
@@ -85,23 +98,35 @@ function alanlar(html) {
     h1: g(/<h1[^>]*>([\s\S]*?)<\/h1>/gi), h23: g(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi), govde: etiketsiz(t),
   };
 }
-function hizmet(a, dil) {
-  const norm = x => low(x).replace(/ı/g, 'i');
+const norm = x => low(x).replace(/ı/g, 'i');
+const kelimeler = metin => low(metin).match(/[a-zçğıöşü-]+/g) || [];
+const gecer = (ad, metin) => kelimeler(metin).some(x => norm(x).startsWith(norm(ad)) && x.length - ad.length <= 5);
+function hizmet(a, dil, ip) {
   const puan = new Map();
   for (const [k, w] of AGIRLIK) {
     const metin = k === 'govde' ? a.govde : a[k].join(' ');
-    const ws = low(metin).match(/[a-zçğıöşü-]+/g) || [];
+    const ws = kelimeler(metin);
     for (const ad of SOZLUK[dil]) {
       const n = ws.filter(x => norm(x).startsWith(norm(ad)) && x.length - ad.length <= 5).length;
       if (n) puan.set(ad, (puan.get(ad) || 0) + n * w);
     }
   }
+  // Kimlik ipucu (olc.py'de yok): ad/başlık/H1/JSON-LD adı = A katmanı; açıklama ve JSON-LD türü = B katmanı.
+  // Sözlükten bir hizmet A'da geçiyorsa yalnız A adayları, yoksa B'dekiler, yoksa eski sayım (tüm adaylar).
+  let katman = 'govde', havuz = null;
+  if (ip) {
+    const A = (ip.A || []).join(' · '), B = (ip.B || []).join(' · ');
+    const ada = SOZLUK[dil].filter(ad => gecer(ad, A)), adb = SOZLUK[dil].filter(ad => !ada.includes(ad) && gecer(ad, B));
+    for (const ad of ada) if (!puan.has(ad)) puan.set(ad, 3);
+    for (const ad of adb) if (!puan.has(ad)) puan.set(ad, 2);
+    if (ada.length) { katman = 'ad_baslik'; havuz = new Set(ada); } else if (adb.length) { katman = 'aciklama_tur'; havuz = new Set(adb); }
+  }
   // Counter.most_common: eşitlikte ilk ekleneni öne alır (Python sıralaması kararlı) → aynı kararlılık.
   const sirali = [...puan.entries()].sort((x, y) => y[1] - x[1]);
-  const ust = sirali.slice(0, 2).filter(([, n]) => n >= 1);
+  const ust = sirali.filter(([ad]) => !havuz || havuz.has(ad)).slice(0, 2).filter(([, n]) => n >= 1);
   let ifade = ust.map(([x]) => x);
   if (ust.length === 2 && ust[1][1] >= 2) ifade = [ust[1][0] + ' ' + ust[0][0], ...ifade];
-  return { ifade, puan: sirali.slice(0, 8) };
+  return { ifade, puan: sirali.slice(0, 8), katman };
 }
 function yer(a) {
   const g = low(a.govde);
@@ -113,14 +138,91 @@ function yer(a) {
   for (const [k, v] of say) if (v > n) { il = k; n = v; }
   return n >= 2 ? il : null;
 }
-function tohumlar(html, dil) {
+// JSON-LD (alanlar() betikleri attığı için ham HTML'den): işletme adı ve şema türü. Bozuk blok sessizce atlanır.
+const TUR_SOZ = { restaurant: 'restoran yemek restaurant', fastfoodrestaurant: 'restoran yemek restaurant', foodestablishment: 'restoran yemek restaurant', cafeorcoffeeshop: 'kafe', cafe: 'kafe',
+  hairsalon: 'kuaför', beautysalon: 'kuaför', legalservice: 'avukat', attorney: 'avukat', hotel: 'otel', lodgingbusiness: 'otel', realestateagent: 'emlak', insuranceagency: 'sigorta',
+  medicalclinic: 'klinik', dentist: 'klinik', physician: 'klinik', movingcompany: 'nakliyat', accountingservice: 'muhasebe', softwareapplication: 'yazılım uygulama software app',
+  educationalorganization: 'eğitim kurs course', school: 'eğitim', autorepair: 'araba' };
+function jsonLd(html) {
+  const ad = [], tur = [];
+  const gez = (d, derin) => {
+    if (!d || typeof d !== 'object' || derin > 6) return;
+    if (Array.isArray(d)) return d.slice(0, 50).forEach(x => gez(x, derin + 1));
+    for (const t of [].concat(d['@type'] || [])) if (typeof t === 'string') tur.push(t);
+    if (typeof d.name === 'string' && d['@type']) ad.push(d.name.slice(0, 160));
+    for (const k of Object.keys(d).slice(0, 40)) if (d[k] && typeof d[k] === 'object') gez(d[k], derin + 1);
+  };
+  for (const m of String(html).matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    if (m[1].length > 200000) continue;
+    try { gez(JSON.parse(m[1]), 0); } catch { /* bozuk blok */ }
+  }
+  return { ad, tur };
+}
+// İstekteki teşhis özetinden ipucu: istemci (teshis/huni.js derinOzet) yalnız kimlik.ad ve kok gönderir, yalnız onlar okunur.
+function ipucuAl(teshis) {
+  const k = teshis && typeof teshis === 'object' && teshis.kimlik && typeof teshis.kimlik === 'object' ? teshis.kimlik : {};
+  const y = v => (typeof v === 'string' ? v.slice(0, 300) : '');
+  return { ad: y(k.ad), kok: y(teshis && teshis.kok) };
+}
+const kokEtiket = kok => { try { return new URL(/^https?:/i.test(kok) ? kok : 'https://' + kok).hostname.replace(/^www\./, '').split('.')[0]; } catch { return ''; } };
+// İşletmenin kendi adı tohumu: ad yoksa, 'işletme' yer tutucusuysa ya da harf içermiyorsa üretilmez. Ad istekten gelir
+// (istemci uydurabilir, şahıs adı olabilir); Google'a yalnız sitenin kendi başlık, H1, açıklama ya da JSON-LD adında
+// ya da alan adında da geçen ad gider (KVKK: tools/kur/isleyenler.json kaydı bu sınırla tutarlı kalır).
+function markaAd(ipucu, siteMetin) {
+  const ad = low(ipucu.ad || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!/\p{L}{2}/u.test(ad) || ad === 'işletme') return '';
+  const f = fold(ad);
+  const sitede = (' ' + siteMetin + ' ').includes(' ' + f + ' ') || fold(kokEtiket(ipucu.kok || '')).replace(/-/g, ' ') === f;
+  return sitede ? ad : '';
+}
+const MARKA_KALIP = { tr: ['{s} yorum', '{s} fiyat'], en: ['{s} review', '{s} price'] };
+function tohumlar(html, dil, ipucu) {
   const a = alanlar(html);
-  const h = hizmet(a, dil); const y = yer(a);
+  const ip = ipucu || {};
+  const jl = jsonLd(html);
+  const ipA = [...a.title, ...a.h1, ...jl.ad, ip.ad].filter(Boolean);
+  const ipB = [...a.desc, ...jl.tur.map(t => TUR_SOZ[String(t).toLowerCase()] || '')].filter(Boolean);
+  const h = hizmet(a, dil, { A: ipA, B: ipB }); const y = yer(a);
   const kal = (dil === 'tr' ? TR_KALIP : EN_KALIP).filter(k => y || !k.includes('{yer}'));
   const per = Math.floor(ONERI_SINIR / Math.max(1, h.ifade.length));
   const out = [];
   for (const s of h.ifade) for (const k of kal.slice(0, per)) out.push(k.replace('{s}', s).replace('{yer}', y || ''));
-  return { hizmet: h.ifade, puan: h.puan, yer: y, tohum: out.slice(0, ONERI_SINIR) };
+  const ma = markaAd(ip, fold([...a.title, ...a.h1, ...a.desc, ...jl.ad].join(' · ').replace(/[^\p{L}\p{N}' ]+/gu, ' ')));
+  const marka = ma ? MARKA_KALIP[dil].map(k => k.replace('{s}', ma)) : [];
+  return { hizmet: h.ifade, puan: h.puan, katman: h.katman, yer: y, tohum: out.slice(0, ONERI_SINIR), marka_tohum: marka };
+}
+
+// Rakip marka süzgeci (olc.py'de yok). İki kalıp, ikisi de işletmenin kendi adını dışarıda bırakır:
+// (a) bilinen zincir adı; (b) '<tek sözcük marka> <hizmet> [ajans|şirket|firma] yorum(ları)'.
+// Zincir listesi gerekçesi: canlı ölçümde (30 Kas) yemek tohumuna gelen rakip adlar; yalnız ülkede yaygın, tek başına marka olan adlar.
+const fold = s => low(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/['’`]/g, '').replace(/\s+/g, ' ').trim();
+const ZINCIR = ['burger king', 'mcdonalds', 'mc donalds', 'kfc', 'dominos', 'popeyes', 'starbucks', 'pizza hut', 'little caesars', 'subway', 'wendys', 'baydoner', 'tavuk dunyasi',
+  'komagene', 'simit sarayi', 'kofteci yusuf', 'usta donerci', 'arbys', 'tim hortons', 'espressolab', 'kahve dunyasi', 'gloria jeans', 'carls jr'];
+// Marka sayılmayacak ilk sözcükler: niteleyiciler, il ve ilçe adları, yemek türleri (örn 'tavuk döner yorumları' markasız).
+const MARKASIZ = new Set(['en', 'iyi', 'ucuz', 'ucretsiz', 'kurumsal', 'profesyonel', 'online', 'dijital', 'yakin', 'yeni', 'eski', 'guzel', 'ozel', 'butik', 'sehir', 'merkez', 'tavuk', 'et', 'dana', 'kuzu',
+  'kebap', 'pide', 'lahmacun', 'iskender', 'ev', 'yerel', 'gercek', 'klasik', 'organik', 'vegan', 'helal', 'turk', 'best', 'top', 'cheap', 'local', 'online', 'new', 'good', 'free',
+  ...ILLER.map(fold), ...IST.map(fold)]);
+const YORUM_SON = /^(yorum|yorumlar|yorumlari|yorumu|sikayet|sikayetleri|review|reviews)$/;
+const ARA_SOZ = /^(ajans|ajansi|sirket|sirketi|firma|firmasi|restoran|restorani|review)/;
+function rakipMi(oneri, dil, sahip) {
+  const f = fold(oneri), w = f.split(' ');
+  for (const z of ZINCIR) {
+    if (!(' ' + f + ' ').includes(' ' + z + ' ')) continue;
+    if (z.split(' ').every(t => sahip.has(t))) continue;
+    return true;
+  }
+  if (w.length < 3 || w.length > 4 || !YORUM_SON.test(w[w.length - 1])) return false;
+  const hz = SOZLUK[dil].map(fold);
+  const hizmetMi = x => hz.some(ad => x.startsWith(ad) && x.length - ad.length <= 5);
+  if (!hizmetMi(w[1]) || (w.length === 4 && !ARA_SOZ.test(w[2]))) return false;
+  if (hizmetMi(w[0]) || MARKASIZ.has(w[0]) || sahip.has(w[0]) || /^\d/.test(w[0]) || w[0].length < 2) return false;
+  return true;
+}
+// İşletmenin kendi adı ve alan adı sözcükleri (rakip sayılmaz).
+function sahipSozcukler(ipucu, kok) {
+  const t = new Set();
+  for (const x of [...fold(ipucu.ad || '').split(' '), ...fold(kokEtiket(kok || ipucu.kok || '')).split('-')]) if (x.length >= 2) t.add(x);
+  return t;
 }
 const dilBul = html => (/<html[^>]*\slang=["']?en/i.test(String(html).slice(0, 4000)) ? 'en' : 'tr');
 
@@ -167,7 +269,7 @@ function hizOzet(kosular) {
   };
 }
 
-async function oneriKos(kok, son) {
+async function oneriKos(kok, son, teshis) {
   const sayfa = await D.getir(kok, { son: Math.min(son, Date.now() + 8000), ayniAlan: KALKAN.kayitliAlan(new URL(kok).hostname) });
   if (!sayfa.ok) return { durum: 'OLCULEMEDI', neden: 'site okunamadı: ' + (sayfa.neden || 'HTTP ' + sayfa.kod), istek: 0 };
   // robots.txt: tani.js robotsGetir ile aynı kural (aynı ağ kapısı, yalnız düz metin sayılır).
@@ -176,36 +278,43 @@ async function oneriKos(kok, son) {
   const robots = rb.ok && /text\/plain/i.test(rb.tur || '') ? rb.metin : '';
   if (robots && !TANI.robotsIzin(robots, new URL(sayfa.adres).pathname || '/')) return { durum: 'OLCULEMEDI', neden: 'robots.txt ana sayfayı kapatıyor', istek: 0 };
   const dil = dilBul(sayfa.metin);
-  const p = tohumlar(sayfa.metin, dil);
-  const temel = { kaynak: 'Google arama önerisi', birim: 'arama önerisi sayısı (hacim değildir)', kural: 'iş 16 olc.py (tohum, hizmet sözlüğü, satın alma niyeti)', dil, hizmet: p.hizmet, yer: p.yer, tohum: p.tohum };
+  const ipucu = ipucuAl(teshis);
+  const p = tohumlar(sayfa.metin, dil, ipucu);
+  const sahip = sahipSozcukler(ipucu, kok);
+  const temel = { kaynak: 'Google arama önerisi', birim: 'arama önerisi sayısı (hacim değildir)', kural: 'iş 16 olc.py (hizmet sözlüğü, satın alma niyeti) + işletmeye özgü tohum ve rakip süzgeci', dil, hizmet: p.hizmet, hizmet_kaynagi: p.katman, yer: p.yer, tohum: p.tohum, marka_tohum: p.marka_tohum };
   if (!p.tohum.length) return { ...temel, durum: 'OLCULEMEDI', neden: 'sitede hizmet sözlüğünden ad bulunamadı', istek: 0 };
   const cevap = []; let istek = 0, dur = null;
-  for (const q of p.tohum) {
+  for (const [q, tur] of [...p.tohum.map(x => [x, 'hizmet']), ...p.marka_tohum.map(x => [x, 'marka'])]) {
     if (dur || Date.now() > son - 3000) break;
     const prm = new URLSearchParams({ client: 'firefox', hl: dil, q });
     if (dil === 'tr') prm.set('gl', 'tr');
     istek++;
     try {
       const r = await zamanli(ONERI_UC + '?' + prm, { headers: { 'user-agent': AJAN } }, 8000);
-      if (!r.ok) { cevap.push({ tohum: q, durum: r.status, oneri: [] }); if (r.status === 403 || r.status === 429) dur = r.status + ' geldi, durduruldu'; }
+      if (!r.ok) { cevap.push({ tohum: q, tur, durum: r.status, oneri: [] }); if (r.status === 403 || r.status === 429) dur = r.status + ' geldi, durduruldu'; }
       else {
         const tampon = Buffer.from(await r.arrayBuffer());
         const cs = /charset=([\w-]+)/i.exec(r.headers.get('content-type') || '');
         let metin; try { metin = new TextDecoder(cs ? cs[1] : 'utf-8').decode(tampon); } catch { metin = tampon.toString('utf8'); }
         const j = JSON.parse(metin);
-        cevap.push({ tohum: q, durum: r.status, oneri: Array.isArray(j[1]) ? j[1].slice(0, 20).map(String) : [] });
+        cevap.push({ tohum: q, tur, durum: r.status, oneri: Array.isArray(j[1]) ? j[1].slice(0, 20).map(String) : [] });
       }
-    } catch (e) { cevap.push({ tohum: q, durum: e.name === 'AbortError' ? 'ZAMAN' : 'HATA', oneri: [] }); }
+    } catch (e) { cevap.push({ tohum: q, tur, durum: e.name === 'AbortError' ? 'ZAMAN' : 'HATA', oneri: [] }); }
     if (!dur) await D.bekle(ONERI_BEKLE_MS);
   }
   // olc.py ozet(): tohum başına tekil (küçük harf) öneri; tohumun kendisi sayılmaz.
-  const say = new Map();
-  for (const r of cevap) for (const o of new Set(r.oneri.map(low))) if (low(r.tohum) !== o) say.set(o, (say.get(o) || 0) + 1);
-  const sirali = [...say.entries()].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+  // Marka tohumlarının önerileri ayrı sayılır (işletmenin kendi adı; müşteri niyetli listeye ve anılma sorularına girmez).
+  const say = new Map(), msay = new Map();
+  for (const r of cevap) for (const o of new Set(r.oneri.map(low))) if (low(r.tohum) !== o) { const h = r.tur === 'marka' ? msay : say; h.set(o, (h.get(o) || 0) + 1); }
+  const sirala = m => [...m.entries()].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+  const sirali = sirala(say);
+  const rakipler = sirali.filter(([o]) => rakipMi(o, dil, sahip)), rakipSet = new Set(rakipler.map(([o]) => o));
   return {
     ...temel, durum: cevap.some(r => r.durum === 200) ? 'OLCULDU' : 'OLCULEMEDI', istek, dur,
-    tekil: say.size, alici_niyetli: sirali.filter(([o]) => alici(o)).map(([o, n]) => ({ oneri: o, tohum_sayisi: n })),
-    oneriler: sirali.slice(0, 60).map(([o, n]) => ({ oneri: o, tohum_sayisi: n, alici: alici(o) })),
+    tekil: say.size, alici_niyetli: sirali.filter(([o]) => alici(o) && !rakipSet.has(o)).map(([o, n]) => ({ oneri: o, tohum_sayisi: n })),
+    rakip_adlari: rakipler.map(([o, n]) => ({ oneri: o, tohum_sayisi: n })),
+    marka_oneriler: sirala(msay).slice(0, 20).map(([o, n]) => ({ oneri: o, tohum_sayisi: n })),
+    oneriler: sirali.slice(0, 60).map(([o, n]) => ({ oneri: o, tohum_sayisi: n, alici: alici(o) && !rakipSet.has(o), ...(rakipSet.has(o) ? { rakip: true } : {}) })),
     olculme: new Date().toISOString(),
   };
 }
@@ -269,7 +378,7 @@ async function oku(id) {
 function ozet(kol, v) {
   if (!v) return null;
   if (kol === 'hiz') return { bagimsiz_kosu: v.bagimsiz_kosu, degerler: v.degerler, ortanca: v.ortanca, son: (v.kosular[v.kosular.length - 1] || {}).durum };
-  if (kol === 'alici') return { durum: v.durum, istek: v.istek, tekil: v.tekil, alici_niyetli: (v.alici_niyetli || []).length, hizmet: v.hizmet, dur: v.dur || null };
+  if (kol === 'alici') return { durum: v.durum, istek: v.istek, tekil: v.tekil, alici_niyetli: (v.alici_niyetli || []).length, rakip_adlari: (v.rakip_adlari || []).length, hizmet: v.hizmet, dur: v.dur || null };
   if (kol === 'yerel') return { durum: v.durum, neden: v.neden, istek: v.istek, teyit: v.teyit, rakip: v.rakip_sayisi ?? null, yorumda_onde_rakip: v.yorumda_onde_rakip ?? null, rakip_neden: v.rakip_neden || null };
   return { durum: v.durum, neden: v.neden, anilan: v.anilan, gecerli: v.gecerli, token_cikti: v.token_cikti };
 }
@@ -281,7 +390,7 @@ function yerelKos(alan, al, son) {
   });
 }
 
-async function calis(id, alan, site) {
+async function calis(id, alan, site, teshis) {
   const son = Date.now() + BUTCE_MS;
   const kol = async (ad, f) => {
     let v; try { v = await f(); } catch (e) { v = { durum: 'HATA', neden: 'motor' }; console.error('[tani-derin]', ad, e && e.message); }
@@ -292,7 +401,7 @@ async function calis(id, alan, site) {
   // hız ile (öneri → anılma + yerel) paralel: anılma ve yerel PSI'yi beklemez (süre bütçesi).
   const [hiz, [al, an, ye]] = await Promise.all([
     kol('hiz', async () => hizOzet([await psiKos(site)])),
-    kol('alici', () => oneriKos(site, son)).then(async al => [al, ...await Promise.all([
+    kol('alici', () => oneriKos(site, son, teshis)).then(async al => [al, ...await Promise.all([
       kol('anilma', () => anilmaKos(alan, al, son)),
       kol('yerel', () => yerelKos(alan, al, son)),
     ])]),
@@ -433,14 +542,14 @@ module.exports = async function handler(req, res) {
     kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: 'basladi', durum: 'basladi', ozet: { site } });
     const wu = D.waitUntil();
     if (wu) {
-      wu(calis(id, alan, site).catch(e => { console.error('[tani-derin] arka', e && e.message); return yaz(id, 'durum', null, 'hata'); }));
+      wu(calis(id, alan, site, teshis).catch(e => { console.error('[tani-derin] arka', e && e.message); return yaz(id, 'durum', null, 'hata'); }));
       return res.status(202).json({ ok: true, is: id, durum: 'basladi' });
     }
-    const sonuc = await calis(id, alan, site);
+    const sonuc = await calis(id, alan, site, teshis);
     return res.status(200).json({ ok: true, is: id, durum: 'bitti', ...sonuc });
   } catch (e) {
     console.error('[tani-derin]', e && e.message);
     return red(res, 502, 'motor');
   }
 };
-module.exports._ic = { D, hiz10, tohumlar, alanlar, hizmet, yer, alici, hizOzet, anildi, psiKos, oneriKos, anilmaKos, yerelKos, calis, yerel, kayitAcik };
+module.exports._ic = { D, hiz10, tohumlar, alanlar, hizmet, yer, alici, rakipMi, sahipSozcukler, ipucuAl, hizOzet, anildi, psiKos, oneriKos, anilmaKos, yerelKos, calis, yerel, kayitAcik };

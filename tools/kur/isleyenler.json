@@ -256,7 +256,7 @@
     },
     {
       "imza": "suggestqueries.google.com",
-      "neden": "yalnız api/tani-derin.js (#833; PR #380, canlıda göç 0120 yokken kapalı): Google arama önerisi; yalnız sabit hizmet sözlüğünden ve il adından kurulan tohum sözler gider (ör. «kuaför fiyat»), ziyaretçinin adresi, IP'si ve kişisel verisi gitmez · bu satır KVKK kaydıdır (işleyen değil beyanı), ağ izni DEĞİL"
+      "neden": "yalnız api/tani-derin.js (#833; canlıda 30 Kas 2026'dan beri açık): Google arama önerisi; sabit hizmet sözlüğünden ve il adından kurulan tohum sözler (ör. «kuaför fiyat») ile işletmenin adı yalnız sitesinde de herkese açık geçiyorsa «<işletme adı> yorum/fiyat» gider; ziyaretçinin adresi, IP'si ve kişisel verisi gitmez · bu satır KVKK kaydıdır (işleyen değil beyanı), ağ izni DEĞİL"
     },
     {
       "imza": "www.googleapis.com",

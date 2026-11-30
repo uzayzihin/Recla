@@ -8,7 +8,7 @@ import { join } from 'node:path';
 process.env.TANI_OGRENME = '0';
 const require = createRequire(import.meta.url);
 const derin = require('../api/tani-derin.js');
-const { D, tohumlar, alici, hizOzet, anildi, psiKos, oneriKos, anilmaKos, yerel, hiz10 } = derin._ic;
+const { D, tohumlar, alici, rakipMi, sahipSozcukler, ipucuAl, hizOzet, anildi, psiKos, oneriKos, anilmaKos, yerel, hiz10 } = derin._ic;
 
 const SIR = 'SIR-DEGER-psi-0123456789abcdef';
 const SIR_G = 'SIR-DEGER-gem-fedcba9876543210';
@@ -261,4 +261,77 @@ test('hata gövdesi /api/tani-site ile aynı: {ok:false, hata, mesaj}; reason ge
     assert.ok(!/müşteri|robot|alıcı|istersen|dilersen/i.test(r.govde.mesaj), h);
   }
   assert.equal(cagri.length, 0);
+});
+
+// ---- işletmeye özgü tohum ve rakip süzgeci (30 Kas canlı ölçüm: bekirzade.com 'burger', recla.app 'reklam')
+const DONER_HTML = `<html lang="tr"><head><title>Dönerci Bekirzade · Bağcılar · Her gün 08:00-02:00</title><meta name="description" content="Dönerci Bekirzade Başkule. Sipariş için ara.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Restaurant","name":"Dönerci Bekirzade"}]}</script></head>
+<body><h1>Dönerci Bekirzade</h1><h2>Menü</h2><h3>Burger</h3><h3>Hamburger</h3><h3>Burger menü</h3><h3>Tavuk burger</h3><p>burger burger burger</p><p>İstanbul Bağcılar İstanbul</p></body></html>`;
+const AJANS_HTML = `<html lang="tr"><head><title>Reklamı büyütmeden daha çok müşteri · teşhis · Recla</title><meta name="description" content="Reklama verdiğin para boşa mı gidiyor?"></head><body><h1>Teşhis</h1><p>reklam reklam reklam ajans</p></body></html>`;
+
+test('tohum işletmeye özgü: döner sitesinde burger menüsü olsa da tohum döner; ad tohumu üretilir', () => {
+  const ipucu = ipucuAl({ kimlik: { ad: 'Dönerci Bekirzade' }, kok: 'https://bekirzade.com/' });
+  const t = tohumlar(DONER_HTML, 'tr', ipucu);
+  assert.deepEqual(t.hizmet, ['döner']); assert.equal(t.katman, 'ad_baslik');
+  assert.ok(t.tohum.every(x => x.includes('döner')) && !t.tohum.some(x => x.includes('burger')));
+  assert.deepEqual(t.marka_tohum, ['dönerci bekirzade yorum', 'dönerci bekirzade fiyat']);
+  // ipucu olmadan da başlık, H1 ve JSON-LD adı yeter; ad verilmezse marka tohumu yok
+  const t2 = tohumlar(DONER_HTML, 'tr');
+  assert.deepEqual(t2.hizmet, ['döner']); assert.deepEqual(t2.marka_tohum, []);
+  // teşhisten gelen ad, sayfada hiç geçmeyen hizmeti de seçtirir; 'işletme' yer tutucusu tohum olmaz
+  assert.deepEqual(tohumlar('<html><body><h2>kafe</h2></body></html>', 'tr', ipucuAl({ kimlik: { ad: 'Kuaför Ayşe' } })).hizmet[0], 'kuaför');
+  assert.deepEqual(tohumlar(DONER_HTML, 'tr', ipucuAl({ kimlik: { ad: 'işletme' } })).marka_tohum, []);
+  // sitede geçmeyen ad (istemci uydurabilir, şahıs adı olabilir) Google'a tohum olarak gitmez
+  assert.deepEqual(tohumlar(DONER_HTML, 'tr', ipucuAl({ kimlik: { ad: 'Ayşe Yılmaz' } })).marka_tohum, []);
+  assert.deepEqual(tohumlar('<html><body><h2>kafe</h2></body></html>', 'tr', ipucuAl({ kimlik: { ad: 'Kuaför Ayşe' } })).marka_tohum, []);
+  // alan adı etiketi adla aynıysa site sayılır
+  assert.deepEqual(tohumlar('<html><body><h2>kafe</h2></body></html>', 'tr', ipucuAl({ kimlik: { ad: 'Bekirzade' }, kok: 'https://www.bekirzade.com/' })).marka_tohum, ['bekirzade yorum', 'bekirzade fiyat']);
+});
+
+test('rakip süzgeci: zincir adları ve "<marka> <hizmet> yorumları" kalıbı; kendi adı ve genel sözcükler rakip değil', () => {
+  const sahip = sahipSozcukler(ipucuAl({ kimlik: { ad: 'Dönerci Bekirzade' } }), 'https://bekirzade.com/');
+  for (const o of ['burger king menü fiyatları', "mcdonald's menü", 'kfc yorum', 'dominos pizza kampanya', 'starbucks fiyat']) assert.equal(rakipMi(o, 'tr', sahip), true, o);
+  for (const o of ['döner fiyatları', 'en iyi döner', 'dönerci bekirzade yorum', 'bekirzade döner yorumları', 'tavuk döner yorumları', 'kadıköy döner yorumları', 'istanbul döner fiyat', 'döner yorum']) assert.equal(rakipMi(o, 'tr', sahip), false, o);
+  const a = sahipSozcukler(ipucuAl({ kimlik: { ad: 'PCS Yazılım' } }), 'https://recla.app/');
+  assert.equal(rakipMi('alfa reklam yorumlar', 'tr', a), true);
+  assert.equal(rakipMi('beta reklam ajansı yorumları', 'tr', a), true);
+  assert.equal(rakipMi('recla reklam yorumları', 'tr', a), false);
+  assert.equal(rakipMi('dijital reklam yorumları', 'tr', a), false);
+  assert.equal(rakipMi('reklam ajansı yorumları', 'tr', a), false);
+  assert.equal(rakipMi('alfa software review', 'en', a), true);
+  assert.equal(rakipMi('best software review', 'en', a), false);
+  assert.equal(rakipMi('acme software reviews', 'en', a), true);
+  for (const o of ['karadeniz pidesi istanbul', 'karadeniz pidesi beylikdüzü', 'karadeniz pidesi fatih', 'karadeniz pidesi']) assert.equal(rakipMi(o, 'tr', sahip), false, o);
+  assert.equal(rakipMi('burger king', 'tr', sahipSozcukler(ipucuAl({ kimlik: { ad: 'Burger King' } }), 'https://burgerking.com.tr/')), false);
+});
+
+function oneriAg(harita) { // tohum → öneri listesi (söz edilmeyen tohum boş döner)
+  D.fetch = async (url, sec = {}) => {
+    const u = String(url);
+    if (!u.includes('suggestqueries')) throw new Error('beklenmeyen istek ' + u);
+    const q = new URL(u).searchParams.get('q');
+    return new Response(JSON.stringify([q, harita(q)]), { headers: { 'content-type': 'text/javascript; charset=utf-8' } });
+  };
+}
+test('derin ölçüm: döner sitesinde burger king rakip_adlari\'na gider, müşteri niyetli listede olmaz', async () => {
+  D.getir = async adres => String(adres).endsWith('/robots.txt') ? { ok: true, kod: 200, tur: 'text/plain', metin: 'User-agent: *\nAllow: /\n', adres } : { ok: true, kod: 200, tur: 'text/html', metin: DONER_HTML, adres };
+  oneriAg(q => q === 'döner fiyat' ? ['döner fiyat', 'döner fiyatları 2026', 'burger king menü fiyatları', 'mcdonalds yorum'] : q === 'dönerci bekirzade yorum' ? ['dönerci bekirzade yorumları'] : []);
+  const r = await oneriKos('https://bekirzade.com/', Date.now() + 50000, { kimlik: { ad: 'Dönerci Bekirzade' } });
+  assert.deepEqual(r.hizmet, ['döner']);
+  assert.deepEqual(r.rakip_adlari.map(x => x.oneri).sort(), ['burger king menü fiyatları', 'mcdonalds yorum']);
+  assert.deepEqual(r.alici_niyetli.map(x => x.oneri), ['döner fiyatları 2026']);
+  assert.deepEqual(r.marka_oneriler.map(x => x.oneri), ['dönerci bekirzade yorumları']);
+  assert.equal(r.oneriler.find(x => x.oneri === 'burger king menü fiyatları').alici, false);
+  assert.equal(r.istek, r.tohum.length + 2);
+});
+
+test('derin ölçüm: ajans sitesinde "alfa reklam yorumlar" rakip_adlari\'na gider', async () => {
+  D.getir = async adres => String(adres).endsWith('/robots.txt') ? { ok: true, kod: 200, tur: 'text/plain', metin: 'User-agent: *\nAllow: /\n', adres } : { ok: true, kod: 200, tur: 'text/html', metin: AJANS_HTML, adres };
+  oneriAg(q => q === 'reklam fiyat' ? ['reklam fiyat', 'alfa reklam yorumlar', 'reklam ajansı fiyatları'] : []);
+  const r = await oneriKos('https://recla.app/', Date.now() + 50000, { kimlik: { ad: 'Recla' } });
+  assert.ok(r.hizmet.includes('reklam'));
+  assert.deepEqual(r.rakip_adlari.map(x => x.oneri), ['alfa reklam yorumlar']);
+  assert.ok(!r.alici_niyetli.some(x => x.oneri === 'alfa reklam yorumlar'));
+  assert.ok(r.alici_niyetli.some(x => x.oneri === 'reklam ajansı fiyatları'));
+  assert.deepEqual(r.marka_tohum, ['recla yorum', 'recla fiyat']);
 });
