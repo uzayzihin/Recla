@@ -1124,3 +1124,268 @@ test('randevu: WhatsApp/Telegram randevu düğmesi sayılır; başka sitenin dü
   assert.equal(r('<script src="https://assets.calendly.com/assets/external/widget.js"></script>'), true);
   assert.equal(r('<div data-url="https://ornek-site.com/x"></div>'), false);
 });
+
+// ---- iç sayfalar (Final Liste iş 5) — ağsız sahte çekici ----------------------
+const ANA_IC = (baglantilar) => '<!doctype html><html lang="tr"><head><title>Gül Diş Kliniği Kadıköy</title>'
+  + '<meta name="viewport" content="width=device-width"><meta name="description" content="Kadıköy diş kliniği"></head>'
+  + '<body><h1>Kadıköy diş kliniği</h1>' + baglantilar + '</body></html>';
+const ILETISIM = '<!doctype html><html><head><title>İletişim</title></head><body>'
+  + '<a href="tel:+902165551234">Ara</a><a href="https://www.instagram.com/guldis">ig</a>'
+  + '<iframe src="https://www.google.com/maps/embed?pb=abc"></iframe><form action="/gonder"><input name="ad"></form></body></html>';
+function icSahte(ana, sayfalar, robots) {
+  const istekler = [];
+  const fn = async (adres) => {
+    istekler.push(adres);
+    const u = new URL(adres);
+    if (u.pathname === '/robots.txt') return robots ? cevap(adres, 200, 'text/plain', robots) : cevap(adres, 404, 'text/plain', 'yok');
+    if (u.pathname === '/llms.txt') return cevap(adres, 404, 'text/plain', 'yok');
+    if (u.pathname === '/sitemap.xml') return cevap(adres, 200, 'application/xml', SITEMAP);
+    if (u.pathname === '/') return cevap(adres, 200, 'text/html; charset=utf-8', ana);
+    if (sayfalar[u.pathname] !== undefined) return cevap(adres, 200, 'text/html; charset=utf-8', sayfalar[u.pathname]);
+    return cevap(adres, 404, 'text/html', 'yok');
+  };
+  return { fn, istekler };
+}
+const icIstekleri = (istekler) => istekler.map((a) => new URL(a).pathname).filter((y) => !['/', '/robots.txt', '/llms.txt', '/sitemap.xml'].includes(y));
+
+test('iç sayfa: iletişim sayfasındaki telefon, iz, form ve harita bulguları kaldırır; izler nereden=ic_sayfa', async () => {
+  const { fn } = icSahte(ANA_IC('<a href="/iletisim">İletişim</a>'), { '/iletisim': ILETISIM });
+  await sahteIle(fn, { site: 'https://guldis-klinik.com/' }, (r) => {
+    assert.equal(r.statusCode, 200);
+    const k = r.govde.bulgular.map((b) => b.kod);
+    for (const kod of ['telefon', 'sosyal', 'google_harita', 'form']) assert.ok(!k.includes(kod), kod + ' çıkmamalı');
+    assert.deepEqual(r.govde.kimlik.telefonlar, ['+902165551234']);
+    assert.equal(r.govde.teknik.form_var, true);
+    assert.ok(r.govde.izler.some((x) => x.platform === 'instagram' && x.nereden === 'ic_sayfa'));
+    assert.ok(r.govde.izler.some((x) => x.platform === 'google_harita' && x.nereden === 'ic_sayfa'));
+    const adim = r.govde.adimlar.find((a) => a.ad === 'ic_sayfalar');
+    assert.equal(adim.sayfa, 1);
+    assert.equal(adim.durum, 'tamam');
+    assert.equal(typeof adim.ms, 'number');
+    // başlık ana sayfadan kalır
+    assert.equal(r.govde.teknik.baslik, 'Gül Diş Kliniği Kadıköy');
+  });
+});
+
+test('iç sayfa: robots.txt Disallow\'lu sayfa çekilmez', async () => {
+  const { fn, istekler } = icSahte(ANA_IC('<a href="/iletisim">İletişim</a><a href="/hakkimizda">Hakkımızda</a>'),
+    { '/iletisim': ILETISIM, '/hakkimizda': '<html><body>x</body></html>' }, 'User-agent: *\nDisallow: /iletisim\n');
+  await sahteIle(fn, { site: 'https://guldis-klinik.com/' }, (r) => {
+    assert.ok(r.govde.bulgular.some((b) => b.kod === 'telefon'), 'telefon sayfası yasak olduğundan bulgu kalır');
+    assert.match(r.govde.bulgular.find((b) => b.kod === 'telefon').kanit, /\/hakkimizda sayfasında bulunamadı/);
+  });
+  assert.deepEqual(icIstekleri(istekler), ['/hakkimizda']);
+});
+
+test('iç sayfa: robots.txt hepsini yasaklarsa hiçbiri çekilmez, adım robots_yasak', async () => {
+  const { fn, istekler } = icSahte(ANA_IC('<a href="/iletisim">İletişim</a>'), { '/iletisim': ILETISIM }, 'User-agent: *\nDisallow: /iletisim\nAllow: /iletisim/x\n');
+  await sahteIle(fn, { site: 'https://guldis-klinik.com/' }, (r) => {
+    assert.equal(r.govde.adimlar.find((a) => a.ad === 'ic_sayfalar').durum, 'robots_yasak');
+    assert.match(r.govde.bulgular.find((b) => b.kod === 'telefon').kanit, /^bulunamadı: /);
+  });
+  assert.deepEqual(icIstekleri(istekler), []);
+});
+
+test('iç sayfa: başka alan adına giden "İletişim" bağlantısı çekilmez', async () => {
+  const { fn, istekler } = icSahte(ANA_IC('<a href="https://baska-site.com/iletisim">İletişim</a><a href="https://guldis-klinik.com.evil.test/iletisim">Contact</a>'), {});
+  await sahteIle(fn, { site: 'https://guldis-klinik.com/' }, (r) => {
+    assert.equal(r.statusCode, 200);
+    assert.equal(r.govde.adimlar.find((a) => a.ad === 'ic_sayfalar'), undefined);
+  });
+  assert.ok(!istekler.some((a) => /baska\.example|evil\.test/.test(a)));
+});
+
+test('iç sayfa: başka alan adına yönlendiren iç sayfa okunmaz', async () => {
+  const { fn: temel } = icSahte(ANA_IC('<a href="/iletisim">İletişim</a>'), {});
+  const fn = async (adres) => (new URL(adres).pathname === '/iletisim'
+    ? { ...cevap('https://baska-site.com/iletisim', 200, 'text/html', ILETISIM) } : temel(adres));
+  await sahteIle(fn, { site: 'https://guldis-klinik.com/' }, (r) => {
+    assert.ok(r.govde.bulgular.some((b) => b.kod === 'telefon'));
+    assert.equal(r.govde.adimlar.find((a) => a.ad === 'ic_sayfalar').sayfa, 0);
+  });
+});
+
+test('iç sayfa: kalan bütçe 1,5 sn altındaysa atlanır', async () => {
+  const { fn: temel, istekler } = icSahte(ANA_IC('<a href="/iletisim">İletişim</a>'), { '/iletisim': ILETISIM });
+  const ilk = Date.now;
+  let ileri = 0;
+  // ana sayfa cevabı geldiğinde saat 7 sn ilerler: toplam bütçeden 1,5 sn'den az kalır
+  Date.now = () => ilk() + ileri;
+  const fn = async (adres) => { const c = await temel(adres); if (new URL(adres).pathname === '/') ileri = 7000; return c; };
+  try {
+    await sahteIle(fn, { site: 'https://guldis-klinik.com/' }, (r) => {
+      assert.equal(r.statusCode, 200);
+      assert.equal(r.govde.adimlar.find((a) => a.ad === 'ic_sayfalar').durum, 'atlandi');
+    });
+  } finally { Date.now = ilk; }
+  assert.deepEqual(icIstekleri(istekler), []);
+});
+
+test('iç sayfa: 3\'ten fazla aday varken 3 seçilir; öncelik iletişim > randevu > hakkımızda', async () => {
+  const ana = ANA_IC('<a href="/hakkimizda">Hakkımızda</a><a href="/kurumsal">Kurumsal</a><a href="/about">About</a>'
+    + '<a href="/randevu-al">Randevu</a><a href="/iletisim">İletişim</a><a href="/contact">Contact</a><a href="/blog">Blog</a>');
+  const sec = tani.icSayfaSec(ana, 'https://guldis-klinik.com/');
+  assert.equal(sec.length, 3);
+  assert.deepEqual(sec.map((x) => x.yol), ['/iletisim', '/contact', '/randevu-al']);
+  // uçtan uca: en çok 3 iç sayfa istenir
+  const { fn, istekler } = icSahte(ana, { '/iletisim': ILETISIM, '/contact': '<html></html>', '/randevu-al': '<html></html>', '/hakkimizda': '<html></html>' });
+  await sahteIle(fn, { site: 'https://guldis-klinik.com/' }, (r) => assert.equal(r.govde.adimlar.find((a) => a.ad === 'ic_sayfalar').sayfa, 3));
+  assert.equal(icIstekleri(istekler).length, 3);
+});
+
+test('iç sayfa: bağlantı metni de sayılır (Bize Ulaşın, Şubelerimiz); www\'suz/www alan adı aynı sayılır', () => {
+  const ana = '<a href="/x1">Bize Ulaşın</a><a href="https://www.guldis-klinik.com/y2">ŞUBE</a><a href="/z3">Fiyatlar</a>';
+  const sec = tani.icSayfaSec(ana, 'https://guldis-klinik.com/');
+  assert.deepEqual(sec.map((x) => x.yol), ['/x1', '/y2']);
+});
+
+test('iç sayfa: kanıt metni bakılan sayfaları yazar; hiçbir sayfa okunmadıysa eski metin', async () => {
+  const bos = '<html><body>Merhaba</body></html>';
+  const { fn } = icSahte(ANA_IC('<a href="/iletisim">İletişim</a><a href="/hakkimizda">Hakkımızda</a>'), { '/iletisim': bos, '/hakkimizda': bos });
+  await sahteIle(fn, { site: 'https://guldis-klinik.com/' }, (r) => {
+    const t = r.govde.bulgular.find((b) => b.kod === 'telefon');
+    assert.match(t.kanit, /ana sayfada, \/iletisim ve \/hakkimizda sayfalarında bulunamadı/);
+  });
+  const { fn: fn1 } = icSahte(ANA_IC('<a href="/iletisim">İletişim</a>'), { '/iletisim': bos });
+  await sahteIle(fn1, { site: 'https://guldis-klinik.com/' }, (r) => {
+    assert.match(r.govde.bulgular.find((b) => b.kod === 'telefon').kanit, /ana sayfada ve \/iletisim sayfasında bulunamadı/);
+  });
+  assert.match(cozumle(BOS, TAM_EKLER).bulgular.find((b) => b.kod === 'telefon').kanit, /^bulunamadı: tel:/);
+});
+
+test('robots yol kuralları: en uzun eşleşme, Allow eşitlikte kazanır, joker ve $', () => {
+  const k = tani.robotsYolKurallari('User-agent: *\nDisallow: /iletisim\nAllow: /iletisim/acik\nDisallow: /*.pdf$\n');
+  assert.equal(tani.robotsYolaIzin(k, '/iletisim'), false);
+  assert.equal(tani.robotsYolaIzin(k, '/iletisim/acik'), true);
+  assert.equal(tani.robotsYolaIzin(k, '/a/b.pdf'), false);
+  assert.equal(tani.robotsYolaIzin(k, '/hakkimizda'), true);
+  assert.equal(tani.robotsYolaIzin(tani.robotsYolKurallari(null), '/iletisim'), true);
+});
+
+test('robots joker eşleyici doğrusaldır: 30 jokerli desen ve 2000 karakterlik yol 50 ms altında', () => {
+  const desen = '/' + '*a'.repeat(30) + 'X';
+  const yol = '/' + 'a'.repeat(2000);
+  const t0 = process.hrtime.bigint();
+  const sonuc = tani.robotsYolaIzin([{ izin: false, desen }], yol);
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  assert.equal(typeof sonuc, 'boolean');
+  assert.ok(ms < 50, 'süre ' + ms + ' ms');
+  // sınırlı desen: 8 jokerli klasik felaket deseni de hemen döner
+  const t1 = process.hrtime.bigint();
+  assert.equal(tani.robotsYolaIzin([{ izin: false, desen: '/*a*a*a*a*a*a*a*aX' }], '/' + 'a'.repeat(60)), true);
+  assert.ok(Number(process.hrtime.bigint() - t1) / 1e6 < 50);
+});
+
+test('robots joker eşleyici: doğru eşleşmeler', () => {
+  const izinsiz = (d, y) => !tani.robotsYolaIzin([{ izin: false, desen: d }], y);
+  assert.equal(izinsiz('/a*c', '/abbc'), true);
+  assert.equal(izinsiz('/a*c', '/abbd'), false);
+  assert.equal(izinsiz('/*.pdf$', '/x/y.pdf'), true);
+  assert.equal(izinsiz('/*.pdf$', '/x/y.pdf?a=1'), false);
+  assert.equal(izinsiz('/iletisim$', '/iletisim'), true);
+  assert.equal(izinsiz('/iletisim$', '/iletisim/x'), false);
+  assert.equal(izinsiz('/a*', '/a'), true);
+  assert.equal(izinsiz('/*', '/herhangi'), true);
+  assert.equal(izinsiz('/a*b*$', '/axxbyy'), true);
+});
+
+test('iç sayfa: "Bize Ulaş" bağlantı metni seçilir', () => {
+  const sec = tani.icSayfaSec('<a href="/x1">Bize Ulaş</a><a href="/y2">Bize Ulaşın</a>', 'https://guldis-klinik.com/');
+  assert.deepEqual(sec.map((x) => x.yol), ['/x1', '/y2']);
+});
+
+test('iç sayfa: getir\'e yönlendirme süzgeci verilir; başka alan adı ve robots yasağı reddedilir', async () => {
+  const { fn: temel } = icSahte(ANA_IC('<a href="/iletisim">İletişim</a>'), { '/iletisim': ILETISIM }, 'User-agent: *\nDisallow: /gizli\n');
+  let suzgec = null;
+  const fn = async (adres, secenek) => { if (new URL(adres).pathname === '/iletisim') suzgec = secenek && secenek.yonlendirmeIzni; return temel(adres, secenek); };
+  await sahteIle(fn, { site: 'https://guldis-klinik.com/' }, () => {});
+  assert.equal(typeof suzgec, 'function');
+  assert.equal(suzgec('https://guldis-klinik.com/baska'), true);
+  assert.equal(suzgec('https://www.guldis-klinik.com/baska'), true);
+  assert.equal(suzgec('https://baska-site.com/iletisim'), false);
+  assert.equal(suzgec('https://guldis-klinik.com/gizli/x'), false);
+});
+
+// ---- robots.txt belirtimine uyum (yeniden kör denetim) --------------------------
+function robotsDurumlu(robotsCevabi) {
+  const { fn: temel, istekler } = icSahte(ANA_IC('<a href="/iletisim">İletişim</a>'), { '/iletisim': ILETISIM });
+  const fn = async (adres, secenek) => {
+    if (new URL(adres).pathname === '/robots.txt') return robotsCevabi(adres);
+    return temel(adres, secenek);
+  };
+  return { fn, istekler };
+}
+const IC_ATLANDI = async (robotsCevabi) => {
+  const { fn, istekler } = robotsDurumlu(robotsCevabi);
+  let adim;
+  await sahteIle(fn, { site: 'https://guldis-klinik.com/' }, (r) => { adim = r.govde.adimlar.find((a) => a.ad === 'ic_sayfalar'); });
+  return { adim, ic: icIstekleri(istekler) };
+};
+
+test('robots sonucu: 429, 5xx, zaman aşımı, bağlantı hatası ve çözülmemiş yönlendirme → iç sayfa atlandı, istek yok', async () => {
+  const durumlar = {
+    '429': (a) => cevap(a, 429, 'text/plain', 'cok'),
+    '503': (a) => cevap(a, 503, 'text/plain', 'hata'),
+    'zaman aşımı': () => { throw new ErisimHatasi('Site zamanında cevap vermedi.', 'zaman_asimi'); },
+    'bağlantı hatası': () => { throw new ErisimHatasi('Bağlantı koptu.', 'baglanti'); },
+    'yönlendirme': (a) => cevap(a, 302, 'text/plain', ''),
+  };
+  for (const [ad, cevapFn] of Object.entries(durumlar)) {
+    const { adim, ic: ic2 } = await IC_ATLANDI(cevapFn);
+    assert.equal(adim && adim.durum, 'atlandi', ad);
+    assert.deepEqual(ic2, [], ad);
+  }
+});
+
+test('robots sonucu: 401, 403, 404 ve 410 kısıt yok sayılır, iç sayfa okunur', async () => {
+  for (const kod of [401, 403, 404, 410]) {
+    const { adim, ic: ic2 } = await IC_ATLANDI((a) => cevap(a, kod, 'text/plain', 'x'));
+    assert.equal(adim.durum, 'tamam', String(kod));
+    assert.deepEqual(ic2, ['/iletisim'], String(kod));
+  }
+});
+
+test('robots sonucu: robots.txt başka kökenden geldiyse iç sayfa atlanır', async () => {
+  const { adim, ic: ic2 } = await IC_ATLANDI(() => cevap('https://baska-site.com/robots.txt', 200, 'text/plain', 'User-agent: *\nAllow: /\n'));
+  assert.equal(adim.durum, 'atlandi');
+  assert.deepEqual(ic2, []);
+});
+
+test('robots yüzde kodlama: ASCII dışı desen ↔ kodlu yol, küçük ↔ büyük hex; karşı örnekler', () => {
+  const engelli = (d, y) => !tani.robotsYolaIzin([{ izin: false, desen: d }], y);
+  assert.equal(engelli('/iletişim', '/ileti%C5%9Fim'), true);
+  assert.equal(engelli('/ileti%C5%9Fim', '/iletişim'), true);
+  assert.equal(engelli('/ileti%c5%9fim', '/ileti%C5%9Fim'), true);
+  assert.equal(engelli('/%c5%9f', '/%C5%9F'), true);
+  assert.equal(engelli('/*ş$', '/a%C5%9F'), true);
+  assert.equal(engelli('/iletişim', '/iletisim'), false);
+  assert.equal(engelli('/%c5%9f', '/%C5%9E'), false);
+  const k = tani.robotsYolKurallari('User-agent: *\nDisallow: /iletişim\n');
+  assert.equal(tani.robotsYolaIzin(k, new URL('https://a.example/iletişim').pathname), false);
+});
+
+test('robots sınırı aşan Disallow eşleşmiş sayılır; sınırı aşan Allow izin vermez', () => {
+  const uzun = '/' + 'a'.repeat(600);
+  const cok = '/' + '*a'.repeat(30) + 'X';
+  assert.equal(tani.robotsYolaIzin([{ izin: false, desen: uzun }], '/iletisim'), false);
+  assert.equal(tani.robotsYolaIzin([{ izin: false, desen: cok }], '/iletisim'), false);
+  assert.equal(tani.robotsYolaIzin([{ izin: true, desen: uzun }, { izin: false, desen: '/iletisim' }], '/iletisim'), false);
+  assert.equal(tani.robotsYolaIzin([{ izin: true, desen: uzun }], '/iletisim'), true);
+  assert.equal(tani.robotsYolaIzin([], '/iletisim'), true);
+});
+
+test('kanıt sınırı 280 karakter', () => {
+  const uzunAd = 'x'.repeat(400);
+  const s = cozumle(BOS, { ...TAM_EKLER, https_hata: uzunAd, son_adres: 'http://bos.example/' });
+  assert.ok(s.bulgular.every((b) => b.kanit.length <= 280));
+  assert.ok(s.bulgular.some((b) => b.kanit.length > 200), 'uzun kanıt 200\'de kesilmemeli');
+});
+
+test('iç sayfa sınıfı: yolun ilk/son parçasına bağlı; /blog/, /urun/, /kategori/ altı seçilmez', () => {
+  const yollar = (h) => tani.icSayfaSec(h, 'https://guldis-klinik.com/').map((x) => x.yol);
+  assert.deepEqual(yollar('<a href="/urun/contact-lens">x</a><a href="/blog/kahve-hakkinda">y</a><a href="/kategori/iletisim">z</a>'), []);
+  assert.deepEqual(yollar('<a href="/tr/iletisim">x</a>'), ['/tr/iletisim']);
+  assert.deepEqual(yollar('<a href="/hakkimizda/ekibimiz">x</a>'), ['/hakkimizda/ekibimiz']);
+  assert.deepEqual(yollar('<a href="/kahve-hakkinda">x</a>'), []);
+  assert.deepEqual(yollar('<a href="/urun/lens">Contact</a>'), []);
+});

@@ -58,6 +58,10 @@ const BETIK_BUTCE_MS = 8000;      // betik taraması dahil toplam bütçe
 const BETIK_ZAMAN_ASIMI_MS = 2000;
 const BETIK_EN_COK_BAYT = 200 * 1024;
 const BETIK_EN_COK_SAYI = 3;
+const IC_SAYFA_EN_COK = 3;        // ana sayfadan sonra okunacak iç sayfa sayısı
+const IC_SAYFA_ZAMAN_ASIMI_MS = 3000;
+const IC_SAYFA_EN_COK_BAYT = 800 * 1024;
+const IC_SAYFA_EN_AZ_KALAN_MS = 1500;
 const TOPLAM_BUTCE_MS = 7500;     // yanıt 8 sn içinde dönsün: ikinci deneme (http) bu bütçenin kalanıyla sınırlı
 
 const SEL_PENCERESI_MS = 10 * 60 * 1000;
@@ -449,6 +453,10 @@ async function getir(baslangic, secenek) {
     if ([301, 302, 303, 307, 308].includes(y.durum) && y.basliklar.location) {
       if (adim === EN_COK_YONLENDIRME) throw new ErisimHatasi('Site çok fazla yönlendiriyor.');
       adres = yonlendirmeAdresi(u, y.basliklar.location);
+      if (secenek.yonlendirmeIzni && !secenek.yonlendirmeIzni(adres)) {
+        y.durum = 0; y.yonlendirme_engellendi = true; y.son_adres = adres;
+        return y;
+      }
       continue;
     }
     y.son_adres = u.href;
@@ -901,6 +909,139 @@ function sosyalYanit(girilen, platform, url) {
   };
 }
 
+
+// ---- iç sayfalar ------------------------------------------------------------
+// Telefon, WhatsApp, e-posta, form, randevu ve sosyal bağlantılar çoğu sitede iletişim/hakkımızda sayfasında durur.
+// Ana sayfadaki aynı alan adı (www ile ya da www'suz) bağlantılardan en çok 3 sayfa seçilir. Sıra: iletişim > randevu > hakkımızda.
+// Yol deseni yolun İLK ya da SON parçasının başına bağlanır ("/urun/contact-lens", "/blog/kahve-hakkinda" seçilmez);
+// bağlantı metni (≤40 karakter) ise serbest aranır. /blog/, /urun/, /kategori/ altındaki yollar hiç seçilmez.
+const IC_SAYFA_SINIFLARI = [
+  /^(?:iletisim|contact|bize[\s_-]*ulas)/,
+  /^(?:randevu|rezervasyon|booking|appointment)/,
+  /^(?:hakkimizda|hakkinda|about|kurumsal|sube)/,
+];
+const IC_SAYFA_METIN_SINIFLARI = [
+  /iletisim|contact|bize[\s_-]*ulas/,
+  /randevu|rezervasyon|booking|appointment/,
+  /hakkimizda|hakkinda|about|kurumsal|sube/,
+];
+const IC_SAYFA_DISLANAN_KOK = new Set(['blog', 'urun', 'urunler', 'kategori', 'kategoriler']);
+const IC_SAYFA_UZANTI = /\.(?:pdf|jpe?g|png|gif|webp|svg|ico|zip|rar|docx?|xlsx?|pptx?|mp[34]|avi|mov|css|js|json|xml|txt)$/i;
+function wwwsiz(h) { return String(h || '').toLowerCase().replace(/\.$/, '').replace(/^www\./, ''); }
+function icSayfaSinifi(yol, metin) {
+  const y = katla(yol);
+  const parcalar = y.split('/').filter(Boolean);
+  if (parcalar.length && IC_SAYFA_DISLANAN_KOK.has(parcalar[0])) return -1;
+  const sinirlar = parcalar.length ? [parcalar[0], parcalar[parcalar.length - 1]] : [];
+  const m = metin && metin.length <= 40 ? katla(metin) : '';
+  for (let i = 0; i < IC_SAYFA_SINIFLARI.length; i += 1) {
+    if (sinirlar.some((p) => IC_SAYFA_SINIFLARI[i].test(p)) || (m && IC_SAYFA_METIN_SINIFLARI[i].test(m))) return i;
+  }
+  return -1;
+}
+function icSayfaSec(html, sonAdres) {
+  let taban;
+  try { taban = new URL(String(sonAdres)); } catch (_) { return []; }
+  const t = sayfaTara(yorumSil(String(html || '')));
+  const kendi = wwwsiz(taban.hostname);
+  const anahtarDuz = (u) => u.protocol + '//' + wwwsiz(u.hostname) + (u.pathname.replace(/\/+$/, '') || '/');
+  const kendiAnahtar = anahtarDuz(taban);
+  const kaynak = t.dugmeler.filter((d) => d.href).map((d) => [d.href, d.metin]).concat(t.hrefler.map((h) => [h, '']));
+  const adaylar = new Map();
+  kaynak.forEach(([ham, metin], sira) => {
+    const h = String(ham).trim();
+    if (!h || h[0] === '#' || /^(?:tel|mailto|javascript|sms|data|whatsapp):/i.test(h)) return;
+    let u;
+    try { u = new URL(h, taban); } catch (_) { return; }
+    if ((u.protocol !== 'http:' && u.protocol !== 'https:') || wwwsiz(u.hostname) !== kendi) return;
+    if (u.port && u.port !== taban.port) return;
+    let yol = u.pathname;
+    try { yol = decodeURIComponent(yol); } catch (_) { /* ham yol */ }
+    if (IC_SAYFA_UZANTI.test(yol)) return;
+    const a = anahtarDuz(u);
+    if (a === kendiAnahtar) return;
+    const sinif = icSayfaSinifi(yol, metin);
+    if (sinif < 0) return;
+    u.hash = '';
+    const onceki = adaylar.get(a);
+    if (!onceki || sinif < onceki.sinif) adaylar.set(a, { url: u.href, yol: u.pathname.slice(0, 60), sinif, sira: onceki ? onceki.sira : sira });
+  });
+  return Array.from(adaylar.values()).sort((x, y) => (x.sinif - y.sinif) || (x.sira - y.sira)).slice(0, IC_SAYFA_EN_COK);
+}
+
+// robots.txt yol kuralları: ReclaTani grubu varsa o, yoksa * grubu. En uzun eşleşen kural kazanır; eşitlikte Allow.
+function robotsYolKurallari(metin) {
+  if (typeof metin !== 'string' || !metin.trim() || HTML_GIBI.test(metin)) return [];
+  const gruplar = [];
+  let g = null;
+  for (const satir of metin.slice(0, 500000).split(/\r?\n/)) {
+    const t = satir.replace(/#.*$/, '').trim();
+    const m = /^([a-z-]+)\s*:\s*(.*)$/i.exec(t);
+    if (!m) continue;
+    const alan = m[1].toLowerCase();
+    const deger = m[2].trim();
+    if (alan === 'user-agent') {
+      if (!g || g.kuralVar) { g = { ajanlar: [], kuralVar: false, kurallar: [] }; gruplar.push(g); }
+      g.ajanlar.push(deger.toLowerCase());
+    } else if ((alan === 'disallow' || alan === 'allow') && g) {
+      g.kuralVar = true;
+      if (deger) g.kurallar.push({ izin: alan === 'allow', desen: deger });
+    }
+  }
+  const benim = gruplar.filter((x) => x.ajanlar.some((a) => a.includes('reclatani')));
+  const secilen = benim.length ? benim : gruplar.filter((x) => x.ajanlar.includes('*'));
+  return secilen.reduce((acc, x) => acc.concat(x.kurallar), []);
+}
+// Doğrusal joker eşleyici (RegExp yok: desen uzaktan gelir, geri izleme ile olay döngüsü kilitlenmesin).
+const ROBOTS_DESEN_EN_COK = 512;
+const ROBOTS_JOKER_EN_COK = 24;
+// Yüzde kodlama eşitleme (desen ve yol karşılaştırmadan önce): ASCII dışı karakter UTF-8 yüzde koduna çevrilir
+// ('*' ve '$' ASCII olduğundan korunur), %xx dizileri büyük harfe alınır.
+function robotsYolNormalle(s) {
+  let c = '';
+  for (const ch of String(s)) {
+    if (ch.charCodeAt(0) < 128) { c += ch; continue; }
+    for (const b of Buffer.from(ch, 'utf8')) c += '%' + (b < 16 ? '0' : '') + b.toString(16).toUpperCase();
+  }
+  return c.replace(/%[0-9a-fA-F]{2}/g, (x) => x.toUpperCase());
+}
+// Sınırı aşan desen (512 karakter / 24 joker) güvenle yorumlanamaz: Disallow ise "eşleşmiş" sayılır (belirsizde istek atılmaz).
+function robotsDesenSinirAsar(desen) {
+  const d = String(desen);
+  return d.length > ROBOTS_DESEN_EN_COK || d.split('*').length - 1 > ROBOTS_JOKER_EN_COK;
+}
+function robotsYolEslesir(desen, yol) {
+  if (robotsDesenSinirAsar(desen)) return true;
+  desen = robotsYolNormalle(desen);
+  yol = robotsYolNormalle(yol);
+  const sonaKadar = desen.endsWith('$');
+  const govde = sonaKadar ? desen.slice(0, -1) : desen;
+  const parcalar = govde.split('*');
+  if (parcalar.length === 1) return sonaKadar ? yol === govde : yol.startsWith(govde);
+  if (!yol.startsWith(parcalar[0])) return false;
+  let konum = parcalar[0].length;
+  for (let i = 1; i < parcalar.length - 1; i += 1) {
+    const k = yol.indexOf(parcalar[i], konum);
+    if (k < 0) return false;
+    konum = k + parcalar[i].length;
+  }
+  const son = parcalar[parcalar.length - 1];
+  if (sonaKadar) return yol.length - son.length >= konum && yol.endsWith(son);
+  return yol.indexOf(son, konum) >= 0;
+}
+function robotsYolaIzin(kurallar, yol) {
+  let en = null;
+  for (const k of kurallar) {
+    if (robotsDesenSinirAsar(k.desen)) {
+      if (!k.izin) return false;   // sınırı aşan Disallow: belirsiz, yasak say
+      continue;                    // sınırı aşan Allow: izin vermek için güvenilmez, yok say
+    }
+    if (!robotsYolEslesir(k.desen, yol)) continue;
+    if (!en || k.desen.length > en.desen.length || (k.desen.length === en.desen.length && k.izin)) en = k;
+  }
+  return !en || en.izin;
+}
+
 // Ana sayfadaki aynı kökenden betik adresleri (en çok BETIK_EN_COK_SAYI): ölçüm adı taşıyanlar önce.
 function betikAdresleri(html, sonAdres) {
   let taban;
@@ -942,10 +1083,10 @@ function cozumle(html, ekler) {
   // Bağlantılar → izler
   const izler = [];
   const goruldu = new Set();
-  const izEkle = (platform, adres, nereden) => {
+  const izEkle = (platform, adres, nereden, tb) => {
     if (!platform || izler.length >= 40) return;
     let u;
-    try { u = new URL(adres, taban); } catch (_) { return; }
+    try { u = new URL(adres, tb || taban); } catch (_) { return; }
     const anahtar = platform + '|' + u.host.toLowerCase() + u.pathname.replace(/\/+$/, '');
     if (goruldu.has(anahtar)) return;
     goruldu.add(anahtar);
@@ -953,33 +1094,63 @@ function cozumle(html, ekler) {
   };
   const telHam = [];
   const epostaHam = [];
-  for (const href of t.hrefler) {
-    const h = href.trim();
-    if (/^tel:/i.test(h)) { const n = telNormalle(decodeURIComponent_(h.slice(4))); if (n) telHam.push(n); continue; }
-    if (/^mailto:/i.test(h)) {
-      const a = decodeURIComponent_(h.slice(7)).split('?')[0].trim().toLowerCase();
-      if (a && a.includes('@')) epostaHam.push(a);
-      continue;
+  const baglantilariIsle = (tt, tb, nereden) => {
+    for (const href of tt.hrefler) {
+      const h = href.trim();
+      if (/^tel:/i.test(h)) { const n = telNormalle(decodeURIComponent_(h.slice(4))); if (n) telHam.push(n); continue; }
+      if (/^mailto:/i.test(h)) {
+        const a = decodeURIComponent_(h.slice(7)).split('?')[0].trim().toLowerCase();
+        if (a && a.includes('@')) epostaHam.push(a);
+        continue;
+      }
+      if (!/^(https?:)?\/\//i.test(h) && !/^[a-z][a-z0-9+.-]*:/i.test(h)) continue;   // göreli yol: platform değil
+      izEkle(platformBul(h, tb), h, nereden || 'baglanti', tb);
     }
-    if (!/^(https?:)?\/\//i.test(h) && !/^[a-z][a-z0-9+.-]*:/i.test(h)) continue;   // göreli yol: platform değil
-    izEkle(platformBul(h, taban), h, 'baglanti');
-  }
-  for (const s of ld.sameAs) izEkle(platformBul(s, taban), s, 'jsonld_sameAs');
-  for (const src of t.iframeler) {
-    let u;
-    try { u = new URL(src, taban); } catch (_) { continue; }
-    if (platformAlani(u) === 'google_harita') izEkle('google_harita', u.href, 'gomulu');
+    for (const src of tt.iframeler) {
+      let u;
+      try { u = new URL(src, tb); } catch (_) { continue; }
+      if (platformAlani(u) === 'google_harita') izEkle('google_harita', u.href, nereden || 'gomulu', tb);
+    }
+  };
+  baglantilariIsle(t, taban, null);
+  for (const s2 of ld.sameAs) izEkle(platformBul(s2, taban), s2, 'jsonld_sameAs');
+
+  // İç sayfalar (ana sayfadan sonra ayrıca çekilenler): yalnız telefon, e-posta, iz, form, randevu ve gömülü harita birleşir.
+  // Başlık, H1, meta, JSON-LD ve viewport ana sayfadan kalır.
+  const icSayfalar = (Array.isArray(e.ic_sayfalar) ? e.ic_sayfalar : []).filter((x) => x && typeof x.html === 'string' && x.url).slice(0, IC_SAYFA_EN_COK);
+  const icBakilan = [];
+  let icForm = false;
+  let icRandevu = false;
+  const icMetinTel = [];
+  const icMetinEposta = [];
+  const icLdTel = [];
+  const icLdEposta = [];
+  for (const sy of icSayfalar) {
+    let tb;
+    try { tb = new URL(sy.url); } catch (_) { continue; }
+    const ti = sayfaTara(yorumSil(sy.html));
+    icBakilan.push(kisalt(tb.pathname || '/', 40));
+    baglantilariIsle(ti, tb, 'ic_sayfa');
+    if (ti.form) icForm = true;
+    if (randevuIziVar(ti, tb)) icRandevu = true;
+    icMetinTel.push(...metindenTelefonlar(ti.gorunur));
+    icMetinEposta.push(...metindenEpostalar(ti.gorunur));
+    const li = jsonldCozumle(ti.ldBloklari);
+    icLdTel.push(...li.telefonlar.map(telNormalle).filter(Boolean));
+    icLdEposta.push(...li.epostalar.map((x) => x.trim().toLowerCase()));
   }
 
   const telefonlar = benzersiz([
     ...telHam,
     ...ld.telefonlar.map(telNormalle).filter(Boolean),
     ...metindenTelefonlar(t.gorunur),
+    ...icLdTel, ...icMetinTel,
   ]).slice(0, 5);
   const epostalar = benzersiz([
     ...epostaHam,
     ...ld.epostalar.map((x) => x.trim().toLowerCase()),
     ...metindenEpostalar(t.gorunur),
+    ...icLdEposta, ...icMetinEposta,
   ]).filter((x) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x)).slice(0, 5);
 
   // kimlik.ad: JSON-LD name > og:site_name > başlığın '|' ya da '-' öncesi
@@ -1020,18 +1191,25 @@ function cozumle(html, ekler) {
   const betikMetni = Array.isArray(e.betik_metinleri) ? e.betik_metinleri.filter((x) => typeof x === 'string').join('\n') : '';
   const analitikKaynagi = betikMetni ? yorumsuz + '\n' + betikMetni : yorumsuz;
   const analitik = ANALITIK_IZLERI.filter(([, re]) => re.test(analitikKaynagi)).map(([k]) => k);
-  const randevuVar = randevuIziVar(t, taban);
+  const randevuVar = randevuIziVar(t, taban) || icRandevu;
+  const formVar = t.form || icForm;
 
   const teknik = {
     baslik, h1, meta_aciklama: metaAciklama, viewport,
     jsonld_turleri: ld.turler,
     robots: { var: robots.var, ai_yasak: robots.ai_yasak, ai_izinli: robots.ai_izinli },
-    llms_txt: llmsVar, sitemap: sitemapVar, analitik, form_var: t.form, randevu_var: randevuVar,
+    llms_txt: llmsVar, sitemap: sitemapVar, analitik, form_var: formVar, randevu_var: randevuVar,
   };
 
   // Bulgular: yalnız ölçülene dayanır; her birinde kanıt var.
   const bulgular = [];
-  const ekle = (kod, agirlik, baslik2, aciklama, kanit) => bulgular.push({ kod, agirlik, baslik: baslik2, aciklama, kanit: kisalt(kanit, 200) });
+  // İç sayfa okunduysa "bulunamadı" kanıtı hangi sayfalara bakıldığını söyler.
+  const bakilanCumle = icBakilan.length
+    ? 'ana sayfada' + (icBakilan.length === 1 ? ' ve ' + icBakilan[0] + ' sayfasında'
+      : ', ' + icBakilan.slice(0, -1).join(', ') + ' ve ' + icBakilan[icBakilan.length - 1] + ' sayfalarında') + ' bulunamadı'
+    : '';
+  const yok = (x) => (bakilanCumle ? x + ' — ' + bakilanCumle : 'bulunamadı: ' + x);
+  const ekle = (kod, agirlik, baslik2, aciklama, kanit) => bulgular.push({ kod, agirlik, baslik: baslik2, aciklama, kanit: kisalt(kanit, 280) });
   const whatsappVar = izler.some((x) => x.platform === 'whatsapp');
   const sureMs = Number(e.sure_ms) || 0;
   const bayt = Number(e.bayt) || Buffer.byteLength(ham);
@@ -1049,12 +1227,12 @@ function cozumle(html, ekler) {
   if (!telefonlar.length && !whatsappVar) {
     ekle('telefon', 'yuksek', 'Seni arayacak numara görünmüyor',
       'Sitende dokununca arayan bir numara ya da WhatsApp yolu yok; müşteri sana kısa yoldan ulaşamıyor.',
-      'bulunamadı: tel: bağlantısı, WhatsApp bağlantısı, sayfada telefon numarası');
+      yok('tel: bağlantısı, WhatsApp bağlantısı, sayfada telefon numarası'));
   }
   if (!izler.some((x) => x.platform === 'google_harita' || x.platform === 'google_isletme')) {
     ekle('google_harita', 'yuksek', 'Sitende Google Haritalar izi yok',
       'Yakında arayan müşteri haritaya bakar; siten oradaki kaydına bağlanmıyor.',
-      'bulunamadı: Google Haritalar bağlantısı, gömülü harita, Google İşletme bağlantısı');
+      yok('Google Haritalar bağlantısı, gömülü harita, Google İşletme bağlantısı'));
   }
   if (!ld.turler.length) {
     ekle('jsonld', 'yuksek', 'Google ve yapay zekâ işletmeni tanıyamıyor',
@@ -1080,10 +1258,10 @@ function cozumle(html, ekler) {
       'Arama sonucunda seni anlatan satırı sen yazmamışsın; Google sayfandan kendi seçtiği bir parçayı gösteriyor.',
       'bulunamadı: <meta name="description">');
   }
-  if (!t.form && !randevuVar) {
+  if (!formVar && !randevuVar) {
     ekle('form', 'orta', 'Sana yazacak ya da randevu alacak yer yok',
       'Müşteri sayfadan ayrılmadan mesaj bırakamıyor, randevu alamıyor.',
-      'bulunamadı: <form>, randevu ya da rezervasyon bağlantısı');
+      yok('<form>, randevu ya da rezervasyon bağlantısı'));
   }
   if (!analitik.length) {
     ekle('analitik', 'orta', 'Siteye kimin, nereden geldiğini ölçmüyorsun',
@@ -1098,7 +1276,7 @@ function cozumle(html, ekler) {
   if (!izler.some((x) => SOSYAL_PLATFORMLAR.has(x.platform))) {
     ekle('sosyal', 'orta', 'Sitende sosyal medya bağlantın yok',
       'Müşteri seni Instagram ya da başka bir hesapta doğrulayamıyor.',
-      'bulunamadı: Instagram, Facebook, X, YouTube, LinkedIn, TikTok, Telegram bağlantısı');
+      yok('Instagram, Facebook, X, YouTube, LinkedIn, TikTok, Telegram bağlantısı'));
   }
   if (bayt > AGIR_SAYFA_BAYT || sureMs > YAVAS_YANIT_MS) {
     ekle('agir_sayfa', 'orta', 'Sayfan geç açılıyor',
@@ -1308,17 +1486,58 @@ async function handler(req, res) {
     // Ölçüm betiği ayrı dosyada olabilir (ör. /assets/olcum.js): aynı kökenden en çok 3 betik, aynı SSRF/sabit adres kalkanıyla.
     const betikMetinleri = [];
     let betikAdimi = null;
-    const betikAdaylari = betikAdresleri(html, y.son_adres);
-    const betikKalan = Math.min(BETIK_ZAMAN_ASIMI_MS, BETIK_BUTCE_MS - (Date.now() - t0) - 200);
-    if (betikAdaylari.length && betikKalan >= 500) {
+    let icAdimi = null;
+    let icSayfalar = [];
+    const betikIsle = async () => {
+      const betikAdaylari = betikAdresleri(html, y.son_adres);
+      const betikKalan = Math.min(BETIK_ZAMAN_ASIMI_MS, BETIK_BUTCE_MS - (Date.now() - t0) - 200);
+      if (betikAdaylari.length && betikKalan >= 500) {
+        const tb = Date.now();
+        const sonuclar = await Promise.all(betikAdaylari.map((a) => olc(() => ic.getir(a, {
+          ...ortak, sinyal: AbortSignal.timeout(betikKalan), enCokBayt: BETIK_EN_COK_BAYT, kabul: 'application/javascript,text/javascript,*/*;q=0.5',
+        })).then((o) => yanSonuc(o))));
+        for (const r of sonuclar) if (r.durum === 'tamam' && r.metin) betikMetinleri.push(r.metin);
+        const ilkHata = sonuclar.find((r) => r.durum !== 'tamam');
+        betikAdimi = { ad: 'betikler', ms: Date.now() - tb, durum: betikMetinleri.length || !ilkHata ? 'tamam' : ilkHata.durum };
+      }
+    };
+    // İç sayfalar (iletişim, randevu, hakkımızda): en çok 3, paralel; robots.txt Disallow'una uyar; aynı SSRF/sabit adres kalkanı.
+    const icIsle = async () => {
+      const adaylar = icSayfaSec(html, y.son_adres);
+      if (!adaylar.length) return;
+      const kalan0 = Math.min(IC_SAYFA_ZAMAN_ASIMI_MS, TOPLAM_BUTCE_MS - (Date.now() - t0) - 400);   // 400 ms: çözümleme payı
+      if (kalan0 < IC_SAYFA_EN_AZ_KALAN_MS) { icAdimi = { ad: 'ic_sayfalar', ms: 0, durum: 'atlandi', sayfa: 0 }; return; }
+      // robots.txt sonucu Google belirtimine göre: 429/5xx/zaman aşımı/bağlantı hatası/çözülmemiş yönlendirme → iç sayfa atlanır;
+      // 401/403/404 (429 dışı 4xx) → kısıt yok sayılır. robots.txt ana sayfanın son kökeninden gelmediyse de atlanır.
+      const robotsBelirsiz = () => {
+        if (robots.hata || !robots.deger) return true;
+        const d = robots.deger.durum;
+        if (d === 429 || d >= 500 || (d >= 300 && d < 400)) return true;
+        try { return new URL(robots.deger.son_adres).origin !== new URL(y.son_adres).origin; } catch (_) { return true; }
+      };
+      if (robotsBelirsiz()) { icAdimi = { ad: 'ic_sayfalar', ms: 0, durum: 'atlandi', sayfa: 0 }; return; }
+      const kurallar = robotsYolKurallari(yanSonuc(robots).metin);
+      const izinli = (adres) => { const u = new URL(adres); return robotsYolaIzin(kurallar, u.pathname + u.search); };
+      const secilen = adaylar.filter((a) => izinli(a.url));
+      if (!secilen.length) { icAdimi = { ad: 'ic_sayfalar', ms: 0, durum: 'robots_yasak', sayfa: 0 }; return; }
       const tb = Date.now();
-      const sonuclar = await Promise.all(betikAdaylari.map((a) => olc(() => ic.getir(a, {
-        ...ortak, sinyal: AbortSignal.timeout(betikKalan), enCokBayt: BETIK_EN_COK_BAYT, kabul: 'application/javascript,text/javascript,*/*;q=0.5',
-      })).then((o) => yanSonuc(o))));
-      for (const r of sonuclar) if (r.durum === 'tamam' && r.metin) betikMetinleri.push(r.metin);
-      const ilkHata = sonuclar.find((r) => r.durum !== 'tamam');
-      betikAdimi = { ad: 'betikler', ms: Date.now() - tb, durum: betikMetinleri.length || !ilkHata ? 'tamam' : ilkHata.durum };
-    }
+      const kok = wwwsiz(new URL(y.son_adres).hostname);
+      const sonuclar = await Promise.all(secilen.map((a) => olc(() => ic.getir(a.url, {
+        ...ortak, sinyal: AbortSignal.timeout(kalan0), enCokBayt: IC_SAYFA_EN_COK_BAYT,
+        yonlendirmeIzni: (adres) => { try { const u = new URL(adres); return wwwsiz(u.hostname) === kok && izinli(u.href); } catch (_) { return false; } },
+        kabul: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
+      }))));
+      for (const r of sonuclar) {
+        const d = r.deger;
+        if (r.hata || !d || d.durum !== 200 || !sayfaMi(d.basliklar) || botEngeliMi(d)) continue;
+        let son;
+        try { son = new URL(d.son_adres); } catch (_) { continue; }
+        if (wwwsiz(son.hostname) !== kok || !izinli(son.href)) continue;   // yönlendirme başka alan adına ya da yasak yola gittiyse okunmaz
+        icSayfalar.push({ url: son.href, html: govdeCoz(d.govde, d.basliklar) });
+      }
+      icAdimi = { ad: 'ic_sayfalar', ms: Date.now() - tb, durum: icSayfalar.length ? 'tamam' : 'okunamadi', sayfa: icSayfalar.length };
+    };
+    await Promise.all([betikIsle(), icIsle()]);
     const t1 = Date.now();
     const yr = yanSonuc(robots);
     const yl = yanSonuc(llms);
@@ -1337,6 +1556,7 @@ async function handler(req, res) {
       llms_metni: yl.metin,
       sitemap_metni: ys.metin,
       betik_metinleri: betikMetinleri,
+      ic_sayfalar: icSayfalar,
       olculemedi,
       https_hata: httpsHata,
       adimlar: [],
@@ -1346,7 +1566,7 @@ async function handler(req, res) {
       { ad: 'robots', ms: robots.ms, durum: yr.durum },
       { ad: 'llms', ms: llms.ms, durum: yl.durum },
       { ad: 'sitemap', ms: sitemap.ms, durum: ys.durum },
-    ].concat(betikAdimi ? [betikAdimi] : [], [
+    ].concat(betikAdimi ? [betikAdimi] : [], icAdimi ? [icAdimi] : [], [
       { ad: 'cozumle', ms: Date.now() - t1, durum: 'tamam' },
     ]));
     console.log('tani-site: tamam', { sure_ms: Date.now() - t0, bulgu: sonuc.bulgular.length, kesildi: !!y.kesildi, olculemedi: Object.keys(olculemedi).length });
@@ -1373,6 +1593,9 @@ module.exports.platformBul = platformBul;
 module.exports.robotsCozumle = robotsCozumle;
 module.exports.sosyalYanit = sosyalYanit;
 module.exports.betikAdresleri = betikAdresleri;
+module.exports.icSayfaSec = icSayfaSec;
+module.exports.robotsYolKurallari = robotsYolKurallari;
+module.exports.robotsYolaIzin = robotsYolaIzin;
 module.exports.botEngeliMi = botEngeliMi;
 module.exports.jsonldCozumle = jsonldCozumle;
 module.exports.telNormalle = telNormalle;
