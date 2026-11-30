@@ -400,7 +400,7 @@
   }
   function birincilDugme(v) {
     var w = el("div", "hn-birincil"), alanAd = v.kok || (v.sosyal ? "" : alanAdi(v.son_adres));
-    var a = el("a", "pill hn-dugme", "Bunu Recla düzeltsin"); a.href = "/satin-al?" + (alanAd ? "site=" + encodeURIComponent(alanAd) + "&" : "") + "kaynak=teshis";
+    var a = el("a", "pill hn-dugme", "Bunu Recla düzeltsin"); var sorun = v.tek_sey && typeof v.tek_sey.kod === "string" && /^[a-z0-9_-]{2,30}$/.test(v.tek_sey.kod) ? v.tek_sey.kod : ""; a.href = "/satin-al?" + (alanAd ? "site=" + encodeURIComponent(alanAd) + "&" : "") + "kaynak=teshis" + (sorun ? "&sorun=" + encodeURIComponent(sorun) : "");
     a.addEventListener("click", function () { olcum("satin_al_tik", "teshis"); }); w.appendChild(a); return w;
   }
   function eylemBolumu(v) {

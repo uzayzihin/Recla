@@ -1,4 +1,4 @@
-/* recla-kaynak: bb1e4bbb8182584c34d8bbd84002f880e75981940c6a3cc0ce82a1b72ea0e2e4 */
+/* recla-kaynak: 56baebe0dd53b09c1dbcfe2e2b571f846223a69c2d56dd9bc4201a237c046506 */
 (function () {
   var d = document, w = window, n = navigator;
   if (w.rcOlcum) return;
@@ -169,7 +169,7 @@
     s.id = "olcum-serit"; s.setAttribute("role", "region"); s.setAttribute("data-olay-yer", "olcum_serit");
     var st = d.createElement("style");
     st.textContent = "#olcum-serit{position:fixed;left:0;right:0;bottom:0;z-index:950;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));background:var(--m-fildisi-acik,#faf9f5);color:var(--m-murekkep,#141413);border-top:1px solid var(--m-cizgi-2,#14141333);font:inherit;font-size:12px;line-height:1.3}" +
-      "#olcum-serit p{flex:1 1 100%;margin:0}#olcum-serit a{color:inherit;text-decoration:underline}" +
+      "#olcum-serit p{flex:1 1 100%;margin:0}#olcum-serit a{color:inherit;text-decoration:underline;display:inline-block;padding:15px 8px;margin:-15px -8px}" +   /* dokunma alanı >= 44 px; ters kenar boşluğu satır yüksekliğini değiştirmez */
       "#olcum-serit [data-olcum-onay]{flex:1 1 0;min-height:44px;padding:0 14px;border:1px solid var(--m-murekkep,#141413);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}" +
       "@media (min-width:640px){#olcum-serit p{flex:1 1 auto}#olcum-serit [data-olcum-onay]{flex:0 0 auto}}";
     s.appendChild(st); d.body.appendChild(s);
