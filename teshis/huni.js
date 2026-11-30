@@ -11,6 +11,10 @@
   var HATA = {
     adres: "Bu bir web adresine benzemiyor: örnek ornek.com",
     ulasilamadi: "Siten şu an açılmıyor. Bu da bir bulgu: seni arayan da açamıyor.",
+    erisim_engelli: "Siten teşhis okumasına izin vermiyor; adres açık ama içeriğe erişemedim.",
+    sayfa_yok: "Bu adreste sayfa bulunamadı. Adresi kontrol edip bir daha dene.",
+    html_degil: "Bu adres bir web sayfası değil. Sitenin ana adresini yaz.",
+    ad: "Web adresini ya da Instagram bağlantını yaz; adla teşhis şu an açılamadı.",
     sel: "Çok sık denedin, 10 dakika sonra tekrar dene.",
     genel: "Şu an teşhis çıkaramadım. Biraz sonra tekrar dene.",
     ag: "Bağlantı kurulamadı. İnternetini kontrol edip bir daha dene."
@@ -21,6 +25,7 @@
   var IZ_CEKIRDEK = ["instagram", "facebook", "x", "youtube", "linkedin", "tiktok", "whatsapp", "telegram", "google_harita", "google_isletme"];
   var AZ_HAREKET = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
+  var SOSYAL_BASLIK = { instagram: "Instagram hesabın", facebook: "Facebook sayfan", harita: "Google Haritalar kaydın" };
   var oturum = 0, sayac = null, tani = null, isletmeCtrl = null, sonSonuc = null;
 
   /* ── küçük yardımcılar ── */
@@ -45,6 +50,25 @@
   function adresMi(s) {
     var x = String(s).trim();
     return !/\s/.test(x) && /^([\p{L}\p{N}-]+\.)+[\p{L}]{2,}(\/\S*)?(\?\S*)?$/u.test(x.replace(/^https?:\/\//i, ""));
+  }
+  /* Instagram / Facebook / Haritalar bağlantısı: site değil, sosyal ya da harita adresi. */
+  function sosyalBilgi(s) {
+    var x = String(s || "").trim().replace(/^https?:\/\//i, "").replace(/^www\./i, ""), host = x.split(/[\/?#]/)[0].toLowerCase(), yol = x.slice(host.length);
+    var tur = /^(m\.|mobile\.|web\.)?instagram\.com$|^instagr\.am$/.test(host) ? "instagram" : /^(m\.|mobile\.|web\.)?facebook\.com$|^fb\.com$|^fb\.me$/.test(host) ? "facebook"
+      : (/^maps\.app\.goo\.gl$|^goo\.gl$/.test(host) || /^maps\.google\./.test(host) || (/^(www\.)?google\.[a-z.]+$/.test(host) && /^\/maps/.test(yol))) ? "harita" : "";
+    if (!tur) return null;
+    var kul = "", ilk = yol.replace(/^\//, "").split(/[\/?#]/)[0];
+    if (tur !== "harita" && ilk && !/^(p|reel|reels|stories|explore|share|profile\.php|pages|people|groups)$/i.test(ilk)) kul = "@" + ilk.replace(/^@/, "");
+    return { tur: tur, kullanici: kul, girilen: String(s).trim() };
+  }
+  function hataMetni(r) {
+    var js = r.js || {}, kod = String(js.hata || js.kod || js.error || ""), mesaj = typeof js.mesaj === "string" ? js.mesaj.trim() : "";
+    if (r.kod === 400) return mesaj || HATA.adres;
+    if (r.kod === 429) return mesaj || HATA.sel;
+    if (mesaj) return mesaj;
+    if (kod === "ulasilamadi" || (!kod && r.kod === 422)) return HATA.ulasilamadi;
+    if (kod === "erisim_engelli" || kod === "sayfa_yok" || kod === "html_degil") return HATA[kod];
+    return HATA.genel;
   }
   function alanAdi(s) { return String(s || "").replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[\/?#]/)[0].toLowerCase(); }
   function http(yol, govde, ctrl) {
@@ -85,7 +109,7 @@
   function basla(girdi) {
     var ham = String(girdi || "").trim();
     if (!ham) { hataGoster(HATA.adres); GIRDI.focus(); return; }
-    var id = ++oturum, t0 = performance.now(), url = adresMi(ham);
+    var id = ++oturum, t0 = performance.now(), sosyal = sosyalBilgi(ham), url = !!sosyal || adresMi(ham);
     if (tani) tani.abort(); if (isletmeCtrl) isletmeCtrl.abort(); sayacDurdur();
     hataGoster(""); izleKur(); ekran("izle"); izleCiz(0, false);
     $("hn-izle-bas").focus({ preventScroll: true });
@@ -97,7 +121,7 @@
     if (!url) {   // site değil, düz ad: yalnız yapay zekâ teşhisi
       isletmeIste(ham, "Türkiye", "", gecen, function (t) { return !iptal() && t; }).then(function (t) {
         if (iptal()) return;
-        if (!t) return gireDon(HATA.adres);
+        if (!t) return gireDon(HATA.ad);
         sonucGoster({ kimlik: { ad: ham }, kok: "", son_adres: "", izler: [], bulgular: [], adimlar: [] }, t, gecen());
       });
       return;
@@ -108,14 +132,15 @@
       clearTimeout(zam); if (iptal()) return;
       var j = r.js;
       if (r.kod !== 200 || !j || j.ok !== true) {
-        return gireDon(r.kod === 400 ? HATA.adres : r.kod === 422 ? HATA.ulasilamadi : r.kod === 429 ? HATA.sel : HATA.genel);
+        return gireDon(hataMetni(r));
       }
       var kimlik = j.kimlik || {}, site = j.site || {};
-      var veri = { kimlik: kimlik, kok: site.kok || alanAdi(ham), son_adres: site.son_adres || ham, izler: j.izler || [], bulgular: j.bulgular || [], tek_sey: j.tek_sey, adimlar: j.adimlar || [] };
+      var veri = { kimlik: kimlik, sosyal: sosyal, kok: site.kok || (sosyal ? "" : alanAdi(ham)), son_adres: site.son_adres || (sosyal ? "" : ham), izler: j.izler || [], bulgular: j.bulgular || [], tek_sey: j.tek_sey, adimlar: j.adimlar || [] };
       sayacDurdur(); izleCiz(gecen(), true); izleBitir(veri.adimlar);
       var goster = function () { if (!iptal()) sonucGoster(veri, null, gecen()); };
       if (AZ_HAREKET) goster(); else setTimeout(goster, 600);
-      isletmeIste(kimlik.ad || veri.kok, kimlik.sehir || "Türkiye", veri.son_adres, gecen, function (t) { return !iptal() && t; }).then(function (t) { if (t && !iptal()) aiBolumuYaz(t); });
+      var isl = str(kimlik.ad) || (sosyal ? "" : veri.kok);   // sosyal bağlantıda ad yoksa çağrı yapılmaz; instagram.com işletme adı olmaz
+      if (isl) isletmeIste(isl, kimlik.sehir || "Türkiye", veri.son_adres, gecen, function (t) { return !iptal() && t; }).then(function (t) { if (t && !iptal()) aiBolumuYaz(t); });
     }, function () {
       clearTimeout(zam); if (iptal()) return;
       gireDon(zaman ? HATA.genel : HATA.ag);
@@ -142,20 +167,25 @@
   function sonucGoster(v, ai, gecenMs) {
     sayacDurdur(); sonSonuc = v;
     var kok = E.sonuc; kok.textContent = "";
-    var ad = (v.kimlik && v.kimlik.ad) || v.kok || "Teşhisin";
+    var so = v.sosyal, kad = str(v.kimlik && v.kimlik.ad), ad = kad || (so && so.kullanici) || (so ? SOSYAL_BASLIK[so.tur] : v.kok) || "Teşhisin";
+    var kn = function (m) { return String(m || "").replace(/^@+/, "").toLowerCase(); };   // @ işareti iki tarafta da atılır
+    if (so && kad && so.kullanici && kn(kad).indexOf(kn(so.kullanici)) < 0) ad = kad + " (" + so.kullanici + ")";
     var sn = Math.max(1, Math.round(gecenMs / 1000));
     var bas = el("p", "hn-bas hn-sonuc-bas", ad); bas.setAttribute("role", "heading"); bas.setAttribute("aria-level", "2"); bas.id = "hn-sonuc-bas"; bas.tabIndex = -1; kok.appendChild(bas);
-    kok.appendChild(el("p", "hn-meta", (v.kok ? v.kok + " · " : "") + sn + " saniyede"));
+    kok.appendChild(el("p", "hn-meta", (so ? so.girilen + " · " : v.kok ? v.kok + " · " : "") + sn + " saniyede"));
 
     if (v.tek_sey && (v.tek_sey.baslik || v.tek_sey.neden)) {   // (b) büyük kutu
       var b = el("div", "hn-tek"); b.appendChild(el("p", "hn-etiket", "İlk düzeltilecek tek şey"));
       b.appendChild(el("p", "hn-tek-bas", v.tek_sey.baslik || "")); if (v.tek_sey.neden) b.appendChild(el("p", "hn-tek-neden", v.tek_sey.neden));
       kok.appendChild(b);
     }
-    var onemli = (v.bulgular || []).filter(function (x) { return x && (x.agirlik === "yuksek" || x.agirlik === "orta"); });
-    if (v.kok) {   // (c) bulgular
+    kok.appendChild(birincilDugme(v));   // tek eylem ilk görünümde, tek şey kutusunun hemen altında
+    var tekKod = v.tek_sey && v.tek_sey.kod, SITE_YOK = ["site_kur", "web_sitesi_yok"];   // aynı şeyi söyleyen iki kod eşdeğer sayılır
+    var ayniKod = function (k) { return !!tekKod && (k === tekKod || (SITE_YOK.indexOf(k) >= 0 && SITE_YOK.indexOf(tekKod) >= 0)); };
+    var onemli = (v.bulgular || []).filter(function (x) { return x && (x.agirlik === "yuksek" || x.agirlik === "orta") && !ayniKod(x.kod); });
+    if (v.kok || so) {   // (c) bulgular
       var c = bolum("Nereden kaçıyor");
-      if (!onemli.length) c.appendChild(el("p", "hn-sade", "Bu turda öne çıkan bir kaçış yeri bulunmadı."));
+      if (!onemli.length) c.appendChild(el("p", "hn-sade", tekKod ? "Yukarıdaki dışında öne çıkan başka bir kaçış yeri bulunmadı." : "Bu turda öne çıkan bir kaçış yeri bulunmadı."));
       onemli.forEach(function (x) {
         var k = el("div", "hn-bulgu"); k.appendChild(el("p", "hn-bulgu-bas", x.baslik || ""));
         if (x.aciklama) k.appendChild(el("p", "hn-sade", x.aciklama));
@@ -163,7 +193,7 @@
         c.appendChild(k);
       });
       kok.appendChild(c);
-      kok.appendChild(izlerBolumu(v.izler || []));   // (d)
+      kok.appendChild(izlerBolumu(v.izler || [], !!so));   // (d)
     }
     var aiYer = el("div", "hn-ai-yer"); aiYer.id = "hn-ai-yer"; kok.appendChild(aiYer);   // (e)
     if (ai) aiBolumuYaz(ai);
@@ -175,17 +205,20 @@
     olcum("teshis_sonuc", v.kok ? "site" : "ad");
   }
 
-  function izlerBolumu(izler) {
-    var s = bolum("Dijital izlerin"), bulunan = {}, liste = el("ul", "hn-izler"), sira = IZ_CEKIRDEK.slice();
+  function izlerBolumu(izler, sosyal) {
+    var s = bolum("Dijital izlerin"), bulunan = {}, sira = IZ_CEKIRDEK.slice(), var_ = [], yok = [];
     izler.forEach(function (z) { if (z && z.platform && !bulunan[z.platform]) { bulunan[z.platform] = z; if (sira.indexOf(z.platform) < 0) sira.push(z.platform); } });
-    sira.forEach(function (p) {
+    s.appendChild(el("p", "hn-sade hn-iz-not", sosyal ? "Yalnız girdiğin bağlantıya bakıldı." : "Yalnız sitendeki bağlantılara bakıldı."));
+    if (!Object.keys(bulunan).length) { s.appendChild(el("p", "hn-sade", sosyal ? "Girdiğin bağlantıdan başka hesap bulunmadı." : "Sitende başka bir hesaba giden bağlantı bulunmadı.")); return s; }   // boş durumda yalnız bu cümle: aynı bilgi ikinci kez liste olarak yazılmaz
+    sira.forEach(function (p) { (bulunan[p] ? var_ : yok).push(p); });
+    var liste = el("ul", "hn-izler");
+    var_.concat(yok).forEach(function (p) {
       var z = bulunan[p], li = el("li", "hn-iz" + (z ? " hn-var" : "")), u = z && guvenliUrl(z.url), ad = IZ_AD[p] || p;
       li.appendChild(el("span", "hn-isaret", z ? "✓" : "–"));
       if (u) { var a = el("a", "", ad); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; li.appendChild(a); li.appendChild(el("span", "hn-gizli", " bulundu")); }
-      else li.appendChild(el("span", "", ad + (z ? " bulundu" : " bulunamadı")));
+      else li.appendChild(el("span", "", ad + (z ? " bulundu" : (sosyal ? ": bağlantı yok" : ": sitende bağlantı yok"))));
       liste.appendChild(li);
     });
-    if (!Object.keys(bulunan).length) { s.appendChild(el("p", "hn-sade", "Sitende başka bir hesaba giden bağlantı bulunmadı.")); return s; }   // boş durumda yalnız bu cümle: aynı bilgi ikinci kez liste olarak yazılmaz
     s.appendChild(liste); return s;
   }
 
@@ -210,10 +243,13 @@
     var i = el("input"); i.id = id; i.name = o.name; i.type = o.type || "text"; i.maxLength = o.max || 120; if (o.ac) i.autocomplete = o.ac; if (o.im) i.setAttribute("inputmode", o.im); if (o.ph) i.placeholder = o.ph;
     w.appendChild(l); w.appendChild(i); return w;
   }
+  function birincilDugme(v) {
+    var w = el("div", "hn-birincil"), alanAd = v.kok || (v.sosyal ? "" : alanAdi(v.son_adres));
+    var a = el("a", "pill hn-dugme", "Bunu Recla düzeltsin"); a.href = "/satin-al?" + (alanAd ? "site=" + encodeURIComponent(alanAd) + "&" : "") + "kaynak=teshis";
+    a.addEventListener("click", function () { olcum("satin_al_tik", "teshis"); }); w.appendChild(a); return w;
+  }
   function eylemBolumu(v) {
-    var s = bolum("", "hn-eylem"), alanAd = v.kok || alanAdi(v.son_adres);
-    var a = el("a", "pill hn-dugme", "Bunu Recla düzeltsin"); a.href = "/satin-al?site=" + encodeURIComponent(alanAd) + "&kaynak=teshis";
-    a.addEventListener("click", function () { olcum("satin_al_tik", "teshis"); }); s.appendChild(a);
+    var s = bolum("", "hn-eylem");
     var ac = el("button", "hn-ikincil", "Sonucu telefonuma gönder"); ac.type = "button"; ac.setAttribute("aria-expanded", "false"); ac.setAttribute("aria-controls", "hn-tel-form"); s.appendChild(ac);
     var f = el("form", "hn-tel-form"); f.id = "hn-tel-form"; f.hidden = true; f.noValidate = true;
     f.appendChild(alan("hn-t-ad", "Adın", { name: "ad", ac: "name", max: 80 }));
@@ -233,7 +269,7 @@
   function telGonder(f, btn, durum, v) {
     if (btn.disabled) return;
     var ad = f.ad.value.trim(), tel = telNorm(f.telefon.value), ep = f.eposta.value.trim().toLowerCase();
-    var isl = (v.kimlik && v.kimlik.ad) || v.kok || ad;
+    var isl = str(v.kimlik && v.kimlik.ad) || (v.sosyal && v.sosyal.kullanici) || (v.sosyal ? "" : v.kok) || ad;
     function mesaj(m, hata) { durum.textContent = m; durum.className = "hn-durum" + (hata ? " hn-hatali" : ""); }
     if (ad.length < 2) { mesaj("Adını yaz.", true); f.ad.focus(); return; }
     if (!/^\+\d{10,15}$/.test(tel)) { mesaj("Telefon numarası eksik görünüyor; en az on rakam gerekir.", true); f.telefon.focus(); return; }

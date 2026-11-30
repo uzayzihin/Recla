@@ -94,3 +94,15 @@
 /* Sonuç başlığı odaklanınca sabit üst çubuğun altında kalmasın; dar ekranda yer tutucu tek satıra sığsın. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn-sonuc-bas, :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn-bas { scroll-margin-top: 96px; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn input::placeholder { font-size: 15px; }
+
+/* Birincil eylem: tek şey kutusunun hemen altında, ilk görünümde. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil { margin: calc(-1 * var(--r-s4, 16px)) 0 var(--r-s6, 32px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil > a.hn-dugme { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; box-sizing: border-box; text-align: center; text-decoration: none; font: inherit; font-weight: var(--r-w-kalin, 700); border-radius: var(--r-rad-max, 1000px); background: var(--r-vurgu, #c6613f); color: #04060c; border: 1px solid var(--r-vurgu, #c6613f); box-shadow: none; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil > a.hn-dugme:hover { filter: brightness(1.08); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-iz-not { margin-bottom: var(--r-s3, 12px); color: var(--r-metin-2, #5e5d59); font-size: var(--r-kucuk, 15px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > .hn-ikincil:only-child { grid-column: 1 / -1; }
+@media (max-width: 639px) {
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tek { padding: var(--r-s4, 16px); margin-bottom: var(--r-s5, 24px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil { margin-top: calc(-1 * var(--r-s3, 12px)); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-meta { margin-bottom: var(--r-s4, 16px); }
+}

@@ -7,7 +7,9 @@
 //   POST /api/tani-site   gövde {"site":"<metin>"}  (≤ 2 KB)
 //   200 {ok:true, surum:'tani-site-1', site, kimlik, izler, teknik, bulgular, tek_sey, adimlar}
 //   400 {ok:false, hata:'adres', mesaj}        adres bozuk / yerel / izinsiz port
-//   422 {ok:false, hata:'ulasilamadi', mesaj}  site cevap vermedi
+//   422 {ok:false, hata, mesaj}               hata: 'erisim_engelli' (401/403/429 ya da bot engeli) · 'sayfa_yok' (404/410)
+//                                             · 'html_degil' · 'ulasilamadi' (DNS, bağlantı, zaman aşımı, TLS, 5xx)
+//   500 {ok:false, hata:'ic_hata', mesaj}     bizim beklenmeyen hatamız (mesaj nötr)
 //   429 {ok:false, hata:'sel', mesaj}          10 dakikada 20 istek (IP başına, bellekte)
 //   405 yalnız POST · 403 başka köken · 413 büyük gövde
 //
@@ -52,6 +54,10 @@ const EN_COK_YONLENDIRME = 4;
 const AGIR_SAYFA_BAYT = 3 * 1024 * 1024;
 const YAVAS_YANIT_MS = 3000;
 const GORUNUR_SINIR = 400000;
+const BETIK_BUTCE_MS = 8000;      // betik taraması dahil toplam bütçe
+const BETIK_ZAMAN_ASIMI_MS = 2000;
+const BETIK_EN_COK_BAYT = 200 * 1024;
+const BETIK_EN_COK_SAYI = 3;
 const TOPLAM_BUTCE_MS = 7500;     // yanıt 8 sn içinde dönsün: ikinci deneme (http) bu bütçenin kalanıyla sınırlı
 
 const SEL_PENCERESI_MS = 10 * 60 * 1000;
@@ -63,7 +69,8 @@ const AI_BOTLARI = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'Cla
 
 class AdresHatasi extends Error { constructor(m) { super(m); this.name = 'AdresHatasi'; } }
 // neden: zaman_asimi · baglanti_reddedildi · sertifika · tls · baglanti · ad_bulunamadi (https'e düşme kararı bunlara bakar)
-class ErisimHatasi extends Error { constructor(m, neden) { super(m); this.name = 'ErisimHatasi'; this.neden = neden || 'baglanti'; } }
+// kod: ziyaretçiye dönen hata kodu (erisim_engelli · sayfa_yok · html_degil · ulasilamadi)
+class ErisimHatasi extends Error { constructor(m, neden, kod) { super(m); this.name = 'ErisimHatasi'; this.neden = neden || 'baglanti'; this.kod = kod || 'ulasilamadi'; } }
 
 // ---------------------------------------------------------------------------
 // Küçük yardımcılar
@@ -489,6 +496,7 @@ function yorumSil(s) {
 function sayfaTara(s) {
   const o = {
     meta: new Map(), htmlOz: null, baslik: null, h1: '', hrefler: [], iframeler: [], ldBloklari: [], form: false, gorunur: '',
+    betikler: [], aksiyonlar: [], formIpuclari: [], dugmeler: [],
   };
   const re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^<>]*)>/g;
   const ham = { script: /<\/script\s*>/gi, style: /<\/style\s*>/gi, title: /<\/title\s*>/gi };
@@ -498,17 +506,28 @@ function sayfaTara(s) {
   let h1Acik = false;
   let h1Parca = [];
   let svgDerin = 0;
+  let formAcik = false;
+  let etkin = null;      // açık <a>/<button>: {href, parcalar}
+  const etkinKapat = () => {
+    if (!etkin) return;
+    const metin = duzMetin(etkin.parcalar.join(' '));
+    if (metin && o.dugmeler.length < 200) o.dugmeler.push({ metin: metin.slice(0, 120), href: etkin.href });
+    etkin = null;
+  };
   let m;
   while ((m = re.exec(s))) {
     const arada = s.slice(son, m.index);
     if (arada) {
       if (gorunurUzun < GORUNUR_SINIR) { parca.push(arada); gorunurUzun += arada.length; }
       if (h1Acik) h1Parca.push(arada);
+      if (etkin && etkin.parcalar.length < 40) etkin.parcalar.push(arada);
     }
     son = re.lastIndex;
     const ad = m[2].toLowerCase();
     if (m[1] === '/') {
       if (ad === 'svg' && svgDerin > 0) svgDerin -= 1;
+      if (ad === 'a' || ad === 'button') etkinKapat();
+      if (ad === 'form') formAcik = false;
       if (ad === 'h1' && h1Acik) {
         h1Acik = false;
         if (!o.h1) { const t = duzMetin(h1Parca.join(' ')); if (t) o.h1 = t; }
@@ -523,11 +542,17 @@ function sayfaTara(s) {
       const k = kap.exec(s);
       const icerik = s.slice(re.lastIndex, k ? k.index : s.length);
       if (ad === 'script' && /ld\+json/i.test(oz.type || '') && o.ldBloklari.length < 10) o.ldBloklari.push(icerik.slice(0, 200000));
+      if (ad === 'script' && oz.src && o.betikler.length < 60) o.betikler.push(oz.src);
       if (ad === 'title' && o.baslik === null && svgDerin === 0) o.baslik = duzMetin(icerik);
       if (!k) { son = s.length; break; }
       re.lastIndex = kap.lastIndex;
       son = kap.lastIndex;
       continue;
+    }
+    if (ad !== 'iframe' && /\sdata-(?:url|src|href)\s*=/i.test(m[3])) {
+      // gömme kapsayıcıları (ör. calendly-inline-widget data-url): randevu aracı host eşlemesine girer
+      const oz = ozellikler(m[3]);
+      for (const k of ['data-url', 'data-src', 'data-href']) if (/^(?:https?:)?\/\//i.test(oz[k] || '') && o.iframeler.length < 50) o.iframeler.push(oz[k]);
     }
     if (ad === 'svg') svgDerin += 1;
     else if (ad === 'html') { if (!o.htmlOz) o.htmlOz = ozellikler(m[3]); }
@@ -538,15 +563,35 @@ function sayfaTara(s) {
     } else if (ad === 'a') {
       const oz = ozellikler(m[3]);
       if (oz.href && o.hrefler.length < 3000) o.hrefler.push(oz.href);
+      etkinKapat();
+      etkin = { href: oz.href || '', parcalar: [] };
+    } else if (ad === 'button') {
+      const oz = ozellikler(m[3]);
+      etkinKapat();
+      etkin = { href: '', parcalar: [] };
+      if (formAcik) o.formIpuclari.push([oz.name, oz.id, oz.value].filter(Boolean).join(' '));
+    } else if (ad === 'input' || ad === 'select' || ad === 'textarea') {
+      const oz = ozellikler(m[3]);
+      const tur = String(oz.type || '').toLowerCase();
+      if (ad === 'input' && (tur === 'submit' || tur === 'button' || tur === 'image') && oz.value && o.dugmeler.length < 200) {
+        o.dugmeler.push({ metin: oz.value.slice(0, 120), href: '' });
+      }
+      if (formAcik) o.formIpuclari.push([oz.name, oz.id, oz.placeholder].filter(Boolean).join(' '));
     } else if (ad === 'iframe') {
       const oz = ozellikler(m[3]);
       const kaynak = oz.src || oz['data-src'];
       if (kaynak && o.iframeler.length < 50) o.iframeler.push(kaynak);
-    } else if (ad === 'form') o.form = true;
-    else if (ad === 'h1' && !o.h1) { h1Acik = true; h1Parca = []; }
+    } else if (ad === 'form') {
+      o.form = true;
+      formAcik = true;
+      const oz = ozellikler(m[3]);
+      if (oz.action && o.aksiyonlar.length < 20) o.aksiyonlar.push(oz.action);
+      o.formIpuclari.push([oz.id, oz.name, oz.class].filter(Boolean).join(' '));
+    } else if (ad === 'h1' && !o.h1) { h1Acik = true; h1Parca = []; }
   }
   const kalan = s.slice(son);
   if (kalan && gorunurUzun < GORUNUR_SINIR) parca.push(kalan);
+  etkinKapat();
   o.gorunur = coz(parca.join(' ')).replace(/\s+/g, ' ').trim();
   return o;
 }
@@ -699,34 +744,64 @@ function robotsCozumle(metin) {
 }
 
 // ---- randevu izi ------------------------------------------------------------
-// Alt dize araması YANLIŞ pozitif verir (cal.com ⊂ medical.com, booking ⊂ booking.com oteli). Bu yüzden:
-//  · randevu aracı: bağlantının/gömülü kaynağın ALAN ADI calendly.com ya da cal.com (alt alan dahil) olmalı;
-//  · randevu/rezervasyon/booking yolu: yalnız sitenin KENDİ bağlantılarında (göreli ya da aynı alan adı);
-//  · görünür metinde "randevu" ve "rezervasyon" gövdesi (katla ile), "booking" yalnız ayrı sözcük ve ".com" değil.
-const RANDEVU_ARACLARI = ['calendly.com', 'cal.com'];
+// Görünür metinde "randevu" kelimesinin geçmesi YETMEZ ("Randevu almanıza gerek yok" bir randevu yolu değildir). Sayılanlar:
+//  · randevu aracı: bağlantının/gömülü kaynağın/form aksiyonunun ALAN ADI bilinen bir randevu aracı olmalı (alt alan dahil);
+//    alt dize araması YANLIŞ pozitif verir (cal.com ⊂ medical.com, booking ⊂ booking.com oteli);
+//  · randevu/rezervasyon/booking yolu: yalnız sitenin KENDİ bağlantı ve form aksiyonlarında (göreli ya da aynı alan adı);
+//  · form: kimliği, adı, sınıfı, alanları ya da düğmesi bu sözcüklerden birini taşıyan form (sıradan iletişim formu sayılmaz);
+//  · düğme: <button>, submit düğmesi ya da kısa bağlantı metni (≤ 60 karakter) bu sözcüklerden birini taşır ve bağlantı başka bir siteye gitmez.
+const RANDEVU_ARACLARI = ['calendly.com', 'cal.com', 'setmore.com', 'simplybook.me', 'simplybook.it', 'acuityscheduling.com',
+  'youcanbook.me', 'tidycal.com', 'savvycal.com', 'booksy.com', 'fresha.com', 'doktortakvimi.com', 'doctolib.com'];
+const MESAJ_HOSTLARI = ['wa.me', 'whatsapp.com', 'm.me', 't.me', 'telegram.me'];
 const RANDEVU_YOLU = /randevu|rezervasyon|booking/;
+const RANDEVU_DUGME_EN_UZUN = 60;
+// katla edilmiş metin: randevu/rezervasyon gövdesi ya da ayrı sözcük olarak booking (booking.com değil)
+function randevuSozu(k) {
+  return /randevu|rezervasyon/.test(k) || /(?:^|[^a-z0-9.@/-])booking(?![a-z0-9-]|\.[a-z])/.test(k);
+}
 function randevuIziVar(t, taban) {
   const siteHost = taban.hostname.toLowerCase().replace(/^www\./, '');
-  for (const ham of t.hrefler.concat(t.iframeler)) {
+  const cozHost = (ham) => {
     let u;
-    try { u = new URL(String(ham).trim(), taban); } catch (_) { continue; }
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') continue;
+    try { u = new URL(String(ham).trim(), taban); } catch (_) { return null; }
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+    return u;
+  };
+  for (const ham of t.hrefler.concat(t.iframeler, t.aksiyonlar, t.betikler)) {
+    const u = cozHost(ham);
+    if (!u) continue;
     const host = u.hostname.toLowerCase().replace(/\.$/, '');
     if (RANDEVU_ARACLARI.some((a) => alanEslesir(host, a))) return true;
     if (host.replace(/^www\./, '') === siteHost && RANDEVU_YOLU.test(katla(u.pathname + ' ' + u.search))) return true;
   }
-  const metin = katla(t.gorunur);
-  return /randevu|rezervasyon/.test(metin) || /(?:^|[^a-z0-9.@/-])booking(?![a-z0-9-]|\.[a-z])/.test(metin);
+  for (const ip of t.formIpuclari) if (randevuSozu(katla(ip))) return true;
+  for (const d of t.dugmeler) {
+    if (d.metin.length > RANDEVU_DUGME_EN_UZUN || !randevuSozu(katla(d.metin))) continue;
+    if (d.href) {
+      const h = String(d.href).trim();
+      const dis = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(h);
+      if (dis) {
+        const u = cozHost(h);
+        // başka sitenin bağlantısı sayılmaz; mesajlaşma ana makineleri (WhatsApp, Messenger, Telegram) randevu düğmesinin olağan yoludur
+        if (!u) continue;
+        const dh = u.hostname.toLowerCase().replace(/^www\./, '');
+        if (dh !== siteHost && !MESAJ_HOSTLARI.some((a) => alanEslesir(dh, a))) continue;
+      }
+    }
+    return true;
+  }
+  return false;
 }
 
 // ---- analitik ---------------------------------------------------------------
 const ANALITIK_IZLERI = [
-  ['google_analitik', /googletagmanager\.com|gtag\(|google-analytics\.com|\bga\(\s*['"]create/i],
+  ['google_analitik', /googletagmanager\.com|gtag\(|google-analytics\.com|\bga\(\s*['"]create|\bdata-gtm(?:-id)?\s*=\s*["']?GTM-[A-Z0-9]+|\bdata-(?:ga|gtag)(?:-id)?\s*=\s*["']?(?:G|UA|AW)-[A-Z0-9-]+/i],
   ['meta_piksel', /fbq\(|connect\.facebook\.net/i],
-  ['clarity', /clarity\.ms/i],
+  ['clarity', /clarity\.ms|\bdata-clarity\s*=\s*["']?[a-z0-9]{6,16}/i],
   ['hotjar', /hotjar\.com|static\.hotjar|\bhjid\b/i],
   ['yandex', /mc\.yandex\./i],
   ['tiktok_piksel', /analytics\.tiktok\.com|ttq\.load/i],
+  ['vercel_analitik', /_vercel\/(?:insights|speed-insights)|va\.vercel-scripts\.com/i],
 ];
 
 // ---- bulgular ---------------------------------------------------------------
@@ -761,6 +836,39 @@ function bosTeknik() {
   };
 }
 
+// Girilen platform bağlantısından {kok, ad}: kok = host+yol (www, sondaki / ve sorgu atılır); ad = profil adı ya da yer adı ('' olabilir).
+const INSTAGRAM_AD_DEGIL = new Set(['p', 'reel', 'reels', 'explore', 'stories', 'accounts', 'tv', 'direct', 'about', 'legal', 'web', 'developer']);
+const FACEBOOK_AD_DEGIL = new Set(['profile.php', 'pages', 'people', 'groups', 'sharer', 'sharer.php', 'share', 'share.php', 'login', 'login.php',
+  'watch', 'events', 'marketplace', 'policies', 'help', 'public', 'permalink.php', 'story.php', 'photo', 'photo.php', 'plugins', 'dialog', 'hashtag']);
+function yolParcasi(s) { try { return decodeURIComponent(String(s).replace(/\+/g, ' ')).trim(); } catch (_) { return String(s).trim(); } }
+function platformGirdiBilgisi(adres, platform) {
+  let u;
+  try { u = new URL(String(adres)); } catch (_) { return { kok: '', ad: '' }; }
+  const host = u.hostname.toLowerCase().replace(/\.$/, '').replace(/^www\./, '');
+  const yol = u.pathname.replace(/\/+$/, '');
+  const kok = host + yol;
+  const parcalar = u.pathname.split('/').filter(Boolean);
+  let ad = '';
+  if (platform === 'instagram') {
+    const ilk = parcalar[0] ? yolParcasi(parcalar[0]) : '';
+    if (ilk && !INSTAGRAM_AD_DEGIL.has(ilk.toLowerCase()) && /^[A-Za-z0-9._]{1,30}$/.test(ilk)) ad = '@' + ilk;
+  } else if (platform === 'facebook') {
+    let ilk = parcalar[0] ? yolParcasi(parcalar[0]) : '';
+    if (ilk.toLowerCase() === 'pages' && parcalar[1]) ilk = yolParcasi(parcalar[1]);   // /pages/<ad>/<kimlik>
+    if (ilk && !FACEBOOK_AD_DEGIL.has(ilk.toLowerCase()) && /^[^\s/?#]{1,80}$/.test(ilk)) ad = ilk;
+  } else if (platform === 'google_harita') {
+    const q = u.searchParams.get('q') || u.searchParams.get('query') || '';
+    let yer = '';
+    const k = parcalar.indexOf('place');
+    const a = parcalar.indexOf('search');
+    if (k >= 0 && parcalar[k + 1]) yer = yolParcasi(parcalar[k + 1]);
+    else if (a >= 0 && parcalar[a + 1]) yer = yolParcasi(parcalar[a + 1]);
+    ad = q.trim() || yer;
+    if (/^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(ad) || /^@-?\d/.test(ad)) ad = '';   // yalnız koordinat ad değildir
+  }
+  return { kok, ad: kisalt(ad, 120) };
+}
+
 // Sosyal medya / harita bağlantısı girildi: siteyi ÇEKME, "web sitesi yok" de.
 function sosyalYanit(girilen, platform, url) {
   const bulgu = {
@@ -770,11 +878,17 @@ function sosyalYanit(girilen, platform, url) {
     aciklama: 'Girdiğin adres bir sosyal medya ya da harita sayfası, kendi web siteni göstermiyor. Seni arayan müşteri arama sonuçlarında ve yapay zekâ cevaplarında bulacağı bir site adresi görmüyor.',
     kanit: 'girilen adres ' + (platform || 'sosyal sayfa') + ' bağlantısı: ' + kisalt(url || girilen, 120),
   };
+  const bilgi = platformGirdiBilgisi(url || girilen, platform);
+  const kimlik = bosKimlik();
+  kimlik.ad = bilgi.ad;
   return {
     ok: true,
     surum: SURUM,
-    site: { girilen: String(girilen || ''), kok: '', son_adres: '', https: false, durum_kodu: 0, sure_ms: 0, bayt: 0 },
-    kimlik: bosKimlik(),
+    site: {
+      girilen: String(girilen || ''), kok: bilgi.kok, son_adres: String(url || ''), https: false, durum_kodu: 0, sure_ms: 0, bayt: 0,
+      platform_girdisi: true,
+    },
+    kimlik,
     izler: [{ platform, url: String(url || girilen || ''), nereden: 'baglanti' }],
     teknik: bosTeknik(),
     bulgular: [bulgu],
@@ -785,6 +899,23 @@ function sosyalYanit(girilen, platform, url) {
     },
     adimlar: [],
   };
+}
+
+// Ana sayfadaki aynı kökenden betik adresleri (en çok BETIK_EN_COK_SAYI): ölçüm adı taşıyanlar önce.
+function betikAdresleri(html, sonAdres) {
+  let taban;
+  try { taban = new URL(String(sonAdres)); } catch (_) { return []; }
+  const t = sayfaTara(yorumSil(String(html || '')));
+  const aday = [];
+  for (const ham of t.betikler) {
+    let u;
+    try { u = new URL(String(ham).trim(), taban); } catch (_) { continue; }
+    if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.origin !== taban.origin) continue;
+    u.hash = '';
+    if (!aday.includes(u.href)) aday.push(u.href);
+  }
+  const oncelik = (a) => (/olcum|analit|track|stat|metric|gtag|gtm|pixel|clarity|insight|izle/i.test(a) ? 0 : 1);
+  return aday.map((a, i) => [a, i]).sort((x, y) => (oncelik(x[0]) - oncelik(y[0])) || (x[1] - y[1])).map((x) => x[0]).slice(0, BETIK_EN_COK_SAYI);
 }
 
 // Saf çözümleme: html + ekler → tam yanıt gövdesi. Ağ yok.
@@ -885,7 +1016,10 @@ function cozumle(html, ekler) {
   if (sitemapOlculemedi) olculmeyenler.push('site haritası');
   if (llmsOlculemedi) olculmeyenler.push('llms.txt');
   if (ol.robots) olculmeyenler.push('tarama kuralları');
-  const analitik = ANALITIK_IZLERI.filter(([, re]) => re.test(yorumsuz)).map(([k]) => k);
+  // Ana HTML + aynı kökenden çekilen betikler (ekler.betik_metinleri): bazı siteler ölçümü bir betik dosyası üzerinden yükler.
+  const betikMetni = Array.isArray(e.betik_metinleri) ? e.betik_metinleri.filter((x) => typeof x === 'string').join('\n') : '';
+  const analitikKaynagi = betikMetni ? yorumsuz + '\n' + betikMetni : yorumsuz;
+  const analitik = ANALITIK_IZLERI.filter(([, re]) => re.test(analitikKaynagi)).map(([k]) => k);
   const randevuVar = randevuIziVar(t, taban);
 
   const teknik = {
@@ -954,7 +1088,7 @@ function cozumle(html, ekler) {
   if (!analitik.length) {
     ekle('analitik', 'orta', 'Siteye kimin, nereden geldiğini ölçmüyorsun',
       'Hangi yolun müşteri getirdiğini görmeden neyi büyüteceğini seçemezsin.',
-      'bulunamadı: Google Analytics, Etiket Yöneticisi, Meta piksel, Clarity, Hotjar, Yandex, TikTok piksel');
+      'bulunamadı: Google Analytics, Etiket Yöneticisi, Meta piksel, Clarity, Hotjar, Yandex, TikTok piksel, Vercel Analytics');
   }
   if (!sitemapVar && !sitemapOlculemedi) {
     ekle('sitemap', 'orta', 'Google sayfalarının listesini bulamıyor',
@@ -1050,6 +1184,16 @@ function govdeyiOku(req) {
   return b;
 }
 
+// 401/403/429 ya da bilinen bot koruması sınav sayfası (Cloudflare vb.): site okumamıza kapalı.
+function botEngeliMi(y) {
+  if (y.durum === 401 || y.durum === 403 || y.durum === 429) return true;
+  const b = y.basliklar || {};
+  if (b['cf-mitigated']) return true;
+  if (y.durum === 503 && /cloudflare|ddos-guard|sucuri|akamai/i.test(String(b.server || ''))) {
+    return /just a moment|attention required|captcha|checking your browser/i.test(String(y.govde || '').slice(0, 20000));
+  }
+  return false;
+}
 function sayfaMi(basliklar) {
   const tur = String((basliklar && basliklar['content-type']) || '').toLowerCase();
   return !tur || /html|xml|text\/plain/.test(tur);
@@ -1154,12 +1298,28 @@ async function handler(req, res) {
     }
     if (ana.hata) throw ana.hata;
     const y = ana.deger;
-    if (y.durum >= 400) throw new ErisimHatasi('Site ' + y.durum + ' cevabı verdi.');
-    if (y.durum >= 300) throw new ErisimHatasi('Site yönlendirmeyi tamamlamadı.');
-    if (!sayfaMi(y.basliklar)) throw new ErisimHatasi('Adres bir web sayfası değil.');
+    if (botEngeliMi(y)) throw new ErisimHatasi('Bu site okumamıza kapalı, bu yüzden ölçülemedi.', 'engel', 'erisim_engelli');
+    if (y.durum === 404 || y.durum === 410) throw new ErisimHatasi('Bu adreste sayfa bulunamadı (' + y.durum + '). Adresi kontrol et.', 'yok', 'sayfa_yok');
+    if (y.durum >= 400) throw new ErisimHatasi('Site ' + y.durum + ' cevabı verdi, bu yüzden ölçülemedi.', 'durum', 'ulasilamadi');
+    if (y.durum >= 300) throw new ErisimHatasi('Site yönlendirmeyi tamamlamadı.', 'yonlendirme', 'ulasilamadi');
+    if (!sayfaMi(y.basliklar)) throw new ErisimHatasi('Bu adres bir web sayfası değil, bu yüzden ölçülemedi.', 'icerik', 'html_degil');
 
-    const t1 = Date.now();
     const html = govdeCoz(y.govde, y.basliklar);
+    // Ölçüm betiği ayrı dosyada olabilir (ör. /assets/olcum.js): aynı kökenden en çok 3 betik, aynı SSRF/sabit adres kalkanıyla.
+    const betikMetinleri = [];
+    let betikAdimi = null;
+    const betikAdaylari = betikAdresleri(html, y.son_adres);
+    const betikKalan = Math.min(BETIK_ZAMAN_ASIMI_MS, BETIK_BUTCE_MS - (Date.now() - t0) - 200);
+    if (betikAdaylari.length && betikKalan >= 500) {
+      const tb = Date.now();
+      const sonuclar = await Promise.all(betikAdaylari.map((a) => olc(() => ic.getir(a, {
+        ...ortak, sinyal: AbortSignal.timeout(betikKalan), enCokBayt: BETIK_EN_COK_BAYT, kabul: 'application/javascript,text/javascript,*/*;q=0.5',
+      })).then((o) => yanSonuc(o))));
+      for (const r of sonuclar) if (r.durum === 'tamam' && r.metin) betikMetinleri.push(r.metin);
+      const ilkHata = sonuclar.find((r) => r.durum !== 'tamam');
+      betikAdimi = { ad: 'betikler', ms: Date.now() - tb, durum: betikMetinleri.length || !ilkHata ? 'tamam' : ilkHata.durum };
+    }
+    const t1 = Date.now();
     const yr = yanSonuc(robots);
     const yl = yanSonuc(llms);
     const ys = yanSonuc(sitemap);
@@ -1176,6 +1336,7 @@ async function handler(req, res) {
       robots_metni: yr.metin,
       llms_metni: yl.metin,
       sitemap_metni: ys.metin,
+      betik_metinleri: betikMetinleri,
       olculemedi,
       https_hata: httpsHata,
       adimlar: [],
@@ -1185,18 +1346,19 @@ async function handler(req, res) {
       { ad: 'robots', ms: robots.ms, durum: yr.durum },
       { ad: 'llms', ms: llms.ms, durum: yl.durum },
       { ad: 'sitemap', ms: sitemap.ms, durum: ys.durum },
+    ].concat(betikAdimi ? [betikAdimi] : [], [
       { ad: 'cozumle', ms: Date.now() - t1, durum: 'tamam' },
-    ]);
+    ]));
     console.log('tani-site: tamam', { sure_ms: Date.now() - t0, bulgu: sonuc.bulgular.length, kesildi: !!y.kesildi, olculemedi: Object.keys(olculemedi).length });
     return yanit(res, 200, sonuc);
   } catch (e) {
     if (e instanceof AdresHatasi) return yanit(res, 400, { ok: false, hata: 'adres', mesaj: e.message });
     if (e instanceof ErisimHatasi) {
-      console.log('tani-site: ulaşılamadı', e.message);
-      return yanit(res, 422, { ok: false, hata: 'ulasilamadi', mesaj: e.message });
+      console.log('tani-site: ulaşılamadı', e.kod, e.message);
+      return yanit(res, 422, { ok: false, hata: e.kod || 'ulasilamadi', mesaj: e.message });
     }
     console.error('tani-site: beklenmeyen hata', e && e.name, e && e.message);
-    return yanit(res, 422, { ok: false, hata: 'ulasilamadi', mesaj: 'Site okunamadı.' });
+    return yanit(res, 500, { ok: false, hata: 'ic_hata', mesaj: 'Ölçüm sırasında beklenmeyen bir aksilik oldu. Biraz sonra tekrar dene.' });
   }
 }
 
@@ -1210,6 +1372,8 @@ module.exports.adresDenetle = adresDenetle;
 module.exports.platformBul = platformBul;
 module.exports.robotsCozumle = robotsCozumle;
 module.exports.sosyalYanit = sosyalYanit;
+module.exports.betikAdresleri = betikAdresleri;
+module.exports.botEngeliMi = botEngeliMi;
 module.exports.jsonldCozumle = jsonldCozumle;
 module.exports.telNormalle = telNormalle;
 module.exports.govdeyiOku = govdeyiOku;

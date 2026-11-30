@@ -837,10 +837,26 @@ test('randevu: medical.com, physical.com ve booking.com otel bağlantısı rande
   assert.equal(r('<a href="https://cal.com/gul">x</a>'), true);
   assert.equal(r('<a href="/randevu-al">x</a>'), true);
   assert.equal(r('<a href="https://www.guldis.example/online-booking">x</a>'), true);
-  assert.equal(r('<p>ONLINE RANDEVU alın</p>'), true);
-  assert.equal(r('<p>Masa REZERVASYON için arayın</p>'), true);
-  assert.equal(r('<p>Online booking available</p>'), true);
-  assert.equal(r('<p>Rezervasyonlarınız için</p>'), true);                           // ek almış gövde
+  // görünür metinde sözcük yetmez (3 Ara 2026 denetimi): yalnız araç, kendi yolu, form, düğme/bağlantı metni
+  assert.equal(r('<p>ONLINE RANDEVU alın</p>'), false);
+  assert.equal(r('<p>Masa REZERVASYON için arayın</p>'), false);
+  assert.equal(r('<p>Online booking available</p>'), false);
+  assert.equal(r('<p>Randevu almanıza gerek yok</p>'), false);                       // karşı örnek
+  assert.equal(r('<h2>Randevu</h2><p>Rezervasyonlarınız için arayın</p>'), false);
+  assert.equal(r('<a href="/iletisim">RANDEVU AL</a>'), true);                       // bağlantı metni
+  assert.equal(r('<a href="#"><span>Online Rezervasyon</span></a>'), true);
+  assert.equal(r('<a href="https://baska-site.com/x">Randevu al</a>'), false);       // başka siteye giden metin
+  assert.equal(r('<a href="/iletisim">' + 'Randevu almanıza gerek yok, bizi arayın ve konuşalım hemen.'.repeat(2) + '</a>'), false);   // uzun metin düğme değil
+  assert.equal(r('<button type="button">Randevu Al</button>'), true);
+  assert.equal(r('<button>Gönder</button>'), false);
+  assert.equal(r('<input type="submit" value="Rezervasyon yap">'), true);
+  assert.equal(r('<form action="/randevu-talep"><input name="ad"></form>'), true);   // aksiyon
+  assert.equal(r('<form action="https://baska-site.com/randevu"><input name="ad"></form>'), false);
+  assert.equal(r('<form action="https://calendly.com/gul"><input name="ad"></form>'), true);
+  assert.equal(r('<form id="randevu-formu"><input name="ad"></form>'), true);
+  assert.equal(r('<form><input name="tarih" placeholder="Randevu tarihi"></form>'), true);
+  assert.equal(r('<form><input name="ad"><textarea name="mesaj"></textarea><button>Gönder</button></form>'), false);   // sıradan iletişim formu
+  assert.equal(r('<a href="https://www.fresha.com/a/gul">x</a>'), true);
   assert.equal(r('<p>Hakkımızda</p>'), false);
 });
 
@@ -949,4 +965,162 @@ test('bayt: yan dosya (sayım sınırı yok) ilk taşmada biter', async () => {
       assert.equal(y.kesildi, true);
       assert.equal(y.govde.length, 256 * 1024);
     });
+});
+
+// ---- 3 Ara 2026 kör denetimi: analitik, hata kodları, platform girdisi ------------
+test('analitik: data-clarity, data-gtm, Vercel Analytics izi ana HTML\'de aranır; karşı örnekler', () => {
+  const izle = (h, ek = {}) => cozumle(h, { ...TAM_EKLER, ...ek }).teknik.analitik;
+  assert.deepEqual(izle('<script defer src="/assets/olcum.js" data-uc="vercel" data-clarity="yuoskl15gu"></script>'), ['clarity']);
+  assert.deepEqual(izle('<script src="/_vercel/insights/script.js" defer></script>'), ['vercel_analitik']);
+  assert.deepEqual(izle('<script src="https://va.vercel-scripts.com/v1/script.js"></script>'), ['vercel_analitik']);
+  assert.deepEqual(izle('<body data-gtm="GTM-ABC123"></body>'), ['google_analitik']);
+  assert.deepEqual(izle('<script data-clarity="">x</script>'), []);                    // boş değer iz değil
+  assert.deepEqual(izle('<p>Clarity ve insights üzerine yazı</p>'), []);
+  // betik içeriği: ana HTML'de iz yok, aynı kökenden çekilen betikte var
+  const betik = 'var s=d.createElement("script");s.src="https://www.clarity.ms/tag/"+id;s.src="/_vercel/insights/script.js";';
+  assert.deepEqual(izle('<script src="/assets/olcum.js"></script>'), []);
+  assert.deepEqual(izle('<script src="/assets/olcum.js"></script>', { betik_metinleri: [betik] }), ['clarity', 'vercel_analitik']);
+  assert.deepEqual(izle('<p>merhaba</p>', { betik_metinleri: ['var a=1;'] }), []);
+});
+
+test('betikAdresleri: yalnız aynı köken, ölçüm adlıları önce, en çok 3, yorum içindeki sayılmaz', () => {
+  const h = '<script src="https://cdn.baska.com/a.js"></script><script src="/b.js"></script><script src="/assets/olcum.js?v=1"></script>'
+    + '<script src="c.js"></script><script src="/d.js"></script><!-- <script src="/gizli-olcum.js"></script> -->';
+  assert.deepEqual(tani.betikAdresleri(h, 'https://www.ornek.com/'), [
+    'https://www.ornek.com/assets/olcum.js?v=1', 'https://www.ornek.com/b.js', 'https://www.ornek.com/c.js']);
+  assert.deepEqual(tani.betikAdresleri('<p>x</p>', 'https://ornek.com/'), []);
+});
+
+test('uç: ölçüm betiği aynı kökenden çekilir; ana HTML\'de iz yoksa da analitik bulgusu çıkmaz; yabancı betik çekilmez', async () => {
+  const istekler = [];
+  const html = '<!doctype html><html lang="tr"><head><title>Gül Diş Kliniği</title></head><body>'
+    + '<script defer src="/assets/olcum.js?v=1"></script><script src="https://cdn.baska.com/x.js"></script></body></html>';
+  await sahteIle(async (adres) => {
+    istekler.push(adres);
+    if (adres.endsWith('/robots.txt') || adres.endsWith('/llms.txt') || adres.endsWith('/sitemap.xml')) return cevap(adres, 404, 'text/plain', 'yok');
+    if (adres.includes('/assets/olcum.js')) return cevap(adres, 200, 'application/javascript', 's.src="https://www.clarity.ms/tag/"+id; "/_vercel/insights/script.js"');
+    return cevap(adres, 200, 'text/html; charset=utf-8', html);
+  }, { site: 'https://ornek-klinik.com' }, (r) => {
+    assert.equal(r.statusCode, 200);
+    assert.deepEqual(r.govde.teknik.analitik, ['clarity', 'vercel_analitik']);
+    assert.ok(!r.govde.bulgular.some((b) => b.kod === 'analitik'));
+    const b = r.govde.adimlar.find((a) => a.ad === 'betikler');
+    assert.equal(b.durum, 'tamam');
+  });
+  assert.ok(istekler.includes('https://ornek-klinik.com/assets/olcum.js?v=1'));
+  assert.ok(!istekler.some((a) => a.includes('cdn.baska.com')), 'yabancı kökenli betik çekilmedi');
+});
+
+test('uç: betik çekilemezse ölçüm yine döner, analitik bulgusu yazılır, adım durumu söyler', async () => {
+  await sahteIle(async (adres) => {
+    if (adres.endsWith('/robots.txt') || adres.endsWith('/llms.txt') || adres.endsWith('/sitemap.xml')) return cevap(adres, 404, 'text/plain', 'yok');
+    if (adres.endsWith('.js')) throw new ErisimHatasi('Site zamanında cevap vermedi.', 'zaman_asimi');
+    return cevap(adres, 200, 'text/html', '<title>Gül Diş Kliniği</title><script src="/a.js"></script>');
+  }, { site: 'https://ornek-klinik.com' }, (r) => {
+    assert.equal(r.statusCode, 200);
+    assert.ok(r.govde.bulgular.some((b) => b.kod === 'analitik'));
+    assert.equal(r.govde.adimlar.find((a) => a.ad === 'betikler').durum, 'zaman_asimi');
+  });
+});
+
+test('uç: 422 ayrımı: erisim_engelli, sayfa_yok, html_degil, ulasilamadi; hepsi {ok:false, hata, mesaj}', async () => {
+  const dene = async (getirFn, beklenen, kod = 422) => sahteIle(getirFn, { site: 'https://ornek-klinik.com' }, (r) => {
+    assert.equal(r.statusCode, kod);
+    assert.equal(r.govde.ok, false);
+    assert.equal(r.govde.hata, beklenen);
+    assert.equal(typeof r.govde.mesaj, 'string');
+    assert.ok(r.govde.mesaj.length > 10);
+    assert.deepEqual(Object.keys(r.govde).sort(), ['hata', 'mesaj', 'ok']);
+    return r.govde;
+  });
+  for (const k of [401, 403, 429]) {
+    const g = await dene(async (a) => cevap(a, k, 'text/html', 'x'), 'erisim_engelli');
+    assert.match(g.mesaj, /okumamıza kapalı, bu yüzden ölçülemedi/);
+  }
+  await dene(async (a) => cevap(a, 503, 'text/html', '<title>Just a moment...</title>', { basliklar: { 'content-type': 'text/html', server: 'cloudflare' } }), 'erisim_engelli');
+  await dene(async (a) => cevap(a, 200, 'text/html', 'x', { basliklar: { 'content-type': 'text/html', 'cf-mitigated': 'challenge' } }), 'erisim_engelli');
+  await dene(async (a) => cevap(a, 404, 'text/html', 'x'), 'sayfa_yok');
+  await dene(async (a) => cevap(a, 410, 'text/html', 'x'), 'sayfa_yok');
+  await dene(async (a) => cevap(a, 200, 'application/json', '{}'), 'html_degil');
+  await dene(async (a) => cevap(a, 200, 'application/pdf', 'x'), 'html_degil');
+  await dene(async (a) => cevap(a, 500, 'text/html', 'x'), 'ulasilamadi');
+  await dene(async (a) => cevap(a, 503, 'text/html', 'bakımda'), 'ulasilamadi');
+  await dene(async () => { throw new ErisimHatasi('Bu alan adı bulunamadı.', 'ad_bulunamadi'); }, 'ulasilamadi');
+  await dene(async () => { throw new ErisimHatasi('Site zamanında cevap vermedi.', 'zaman_asimi'); }, 'ulasilamadi');
+  await dene(async () => { throw new ErisimHatasi('Sitenin güvenlik sertifikası geçersiz.', 'sertifika'); }, 'ulasilamadi');
+});
+
+test('uç: beklenmeyen hata 500 ic_hata, mesaj nötr ve iç ayrıntı sızdırmaz', async () => {
+  const eski = console.error;
+  console.error = () => {};
+  try {
+    await sahteIle(async () => { throw new TypeError('gizli iç ayrıntı'); }, { site: 'https://ornek-klinik.com' }, (r) => {
+      assert.equal(r.statusCode, 500);
+      assert.equal(r.govde.ok, false);
+      assert.equal(r.govde.hata, 'ic_hata');
+      assert.ok(!/gizli|TypeError/.test(r.govde.mesaj));
+      assert.ok(!/site|sitende/i.test(r.govde.mesaj), 'suçlama/ölçüm iddiası yok');
+    });
+  } finally { console.error = eski; }
+});
+
+test('hata mesajları: yasak kelime yok (robot, şef, istersen, dilersen, alıcı)', async () => {
+  const kotu = /robot|şef|istersen|dilersen|alıcı/i;
+  for (const m of [
+    new ErisimHatasi('Bu site okumamıza kapalı, bu yüzden ölçülemedi.', 'engel', 'erisim_engelli').message,
+  ]) assert.ok(!kotu.test(m));
+  const src = fs.readFileSync(path.join(KLASOR, '..', 'api', 'tani-site.js'), 'utf8');
+  for (const m of src.match(/Ölçüm sırasında[^']*/g) || []) assert.ok(!kotu.test(m), m);
+});
+
+test('platform girdisi: Instagram, Facebook, Haritalar — kok, son_adres, kimlik.ad, platform_girdisi', () => {
+  const y = (g) => { const n = normalle(g); assert.equal(n.ok, true, g); return sosyalYanit(n.girilen, n.sosyal, n.url); };
+  let r = y('instagram.com/donercibekirzade');
+  assert.equal(r.site.kok, 'instagram.com/donercibekirzade');
+  assert.equal(r.site.son_adres, 'https://instagram.com/donercibekirzade');
+  assert.equal(r.site.platform_girdisi, true);
+  assert.equal(r.kimlik.ad, '@donercibekirzade');
+  r = y('https://www.instagram.com/gul.dis_/?hl=tr');
+  assert.equal(r.site.kok, 'instagram.com/gul.dis_');
+  assert.equal(r.kimlik.ad, '@gul.dis_');
+  assert.equal(y('https://www.instagram.com/p/AbC123/').kimlik.ad, '', 'gönderi bağlantısı profil adı değil');
+  assert.equal(y('https://www.instagram.com/').kimlik.ad, '');
+  r = y('https://www.facebook.com/guldis');
+  assert.equal(r.kimlik.ad, 'guldis');
+  assert.equal(r.site.kok, 'facebook.com/guldis');
+  assert.equal(y('https://www.facebook.com/pages/Gul-Dis/12345').kimlik.ad, 'Gul-Dis');
+  assert.equal(y('https://www.facebook.com/profile.php?id=1').kimlik.ad, '');
+  r = y('https://www.google.com/maps/place/G%C3%BCl+Di%C5%9F+Klini%C4%9Fi/@41.0,29.0,17z');
+  assert.equal(r.kimlik.ad, 'Gül Diş Kliniği');
+  assert.equal(r.site.kok, 'google.com/maps/place/G%C3%BCl+Di%C5%9F+Klini%C4%9Fi/@41.0,29.0,17z');
+  r = y('https://maps.google.com/?q=G%C3%BCl+Di%C5%9F+Kad%C4%B1k%C3%B6y');
+  assert.equal(r.kimlik.ad, 'Gül Diş Kadıköy');
+  assert.equal(r.site.kok, 'maps.google.com');
+  assert.equal(y('https://maps.app.goo.gl/AbC123').kimlik.ad, '');
+  assert.equal(y('https://maps.app.goo.gl/AbC123').site.kok, 'maps.app.goo.gl/AbC123');
+  assert.equal(y('https://maps.google.com/?q=41.0,29.0').kimlik.ad, '', 'koordinat ad değildir');
+  // siteye uygun yanıtta platform_girdisi yok
+  assert.equal('platform_girdisi' in cozumle('<p>x</p>', TAM_EKLER).site, false);
+});
+
+test('uç: Instagram girdisi — yanıt boş kok/son_adres dönmez', async () => {
+  tani.selSifirla();
+  const r = await cagir({ site: 'instagram.com/donercibekirzade' });
+  assert.equal(r.statusCode, 200);
+  assert.equal(r.govde.site.kok, 'instagram.com/donercibekirzade');
+  assert.equal(r.govde.site.son_adres, 'https://instagram.com/donercibekirzade');
+  assert.equal(r.govde.kimlik.ad, '@donercibekirzade');
+  assert.equal(r.govde.site.platform_girdisi, true);
+});
+
+// ---- denetim düzeltmeleri: mesajlaşma düğmesi, Calendly gömme ---------------
+test('randevu: WhatsApp/Telegram randevu düğmesi sayılır; başka sitenin düğmesi sayılmaz; Calendly gömme kapsayıcısı ve betiği sayılır', () => {
+  const r = (h) => cozumle('<html>' + h + '</html>', TAM_EKLER).teknik.randevu_var;
+  assert.equal(r('<a href="https://wa.me/905551112233">Randevu al</a>'), true);
+  assert.equal(r('<a href="https://api.whatsapp.com/send?phone=905551112233">Randevu al</a>'), true);
+  assert.equal(r('<a href="https://t.me/klinik">Randevu al</a>'), true);
+  assert.equal(r('<a href="https://baska-site.com/x">Randevu al</a>'), false);
+  assert.equal(r('<div class="calendly-inline-widget" data-url="https://calendly.com/gul/30dk"></div>'), true);
+  assert.equal(r('<script src="https://assets.calendly.com/assets/external/widget.js"></script>'), true);
+  assert.equal(r('<div data-url="https://ornek-site.com/x"></div>'), false);
 });
