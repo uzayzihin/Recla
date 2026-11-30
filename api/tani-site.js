@@ -767,7 +767,7 @@ function sosyalYanit(girilen, platform, url) {
     kod: 'web_sitesi_yok',
     agirlik: 'yuksek',
     baslik: 'Web sitesi yok',
-    aciklama: 'Girdiğin adres bir sosyal medya ya da harita sayfası, kendi web siteni göstermiyor. Seni arayan alıcı arama sonuçlarında ve yapay zekâ cevaplarında bulacağı bir site adresi görmüyor.',
+    aciklama: 'Girdiğin adres bir sosyal medya ya da harita sayfası, kendi web siteni göstermiyor. Seni arayan müşteri arama sonuçlarında ve yapay zekâ cevaplarında bulacağı bir site adresi görmüyor.',
     kanit: 'girilen adres ' + (platform || 'sosyal sayfa') + ' bağlantısı: ' + kisalt(url || girilen, 120),
   };
   return {
@@ -904,22 +904,22 @@ function cozumle(html, ekler) {
 
   if (!https_) {
     ekle('https', 'yuksek', 'Tarayıcı siteni “güvenli değil” diye gösteriyor',
-      'Siten kilitli bağlantıyla (https) açılmıyor; bu uyarıyı gören alıcı sana güvenmekte zorlanır.',
+      'Siten kilitli bağlantıyla (https) açılmıyor; bu uyarıyı gören müşteri sana güvenmekte zorlanır.',
       (e.https_hata ? 'https bağlantısı kurulamadı: ' + e.https_hata + ' · ' : '') + 'son adres: ' + taban.href);
   }
   if (!viewport) {
     ekle('viewport', 'yuksek', 'Siten telefona göre ayarlanmamış',
-      'Telefondan açan alıcı yazıyı küçük, sayfayı bozuk görür.',
+      'Telefondan açan müşteri yazıyı küçük, sayfayı bozuk görür.',
       'bulunamadı: <meta name="viewport">');
   }
   if (!telefonlar.length && !whatsappVar) {
     ekle('telefon', 'yuksek', 'Seni arayacak numara görünmüyor',
-      'Sitende dokununca arayan bir numara ya da WhatsApp yolu yok; alıcı sana kısa yoldan ulaşamıyor.',
+      'Sitende dokununca arayan bir numara ya da WhatsApp yolu yok; müşteri sana kısa yoldan ulaşamıyor.',
       'bulunamadı: tel: bağlantısı, WhatsApp bağlantısı, sayfada telefon numarası');
   }
   if (!izler.some((x) => x.platform === 'google_harita' || x.platform === 'google_isletme')) {
     ekle('google_harita', 'yuksek', 'Sitende Google Haritalar izi yok',
-      'Yakında arayan alıcı haritaya bakar; siten oradaki kaydına bağlanmıyor.',
+      'Yakında arayan müşteri haritaya bakar; siten oradaki kaydına bağlanmıyor.',
       'bulunamadı: Google Haritalar bağlantısı, gömülü harita, Google İşletme bağlantısı');
   }
   if (!ld.turler.length) {
@@ -938,7 +938,7 @@ function cozumle(html, ekler) {
   }
   if (baslik.length < 10 || h1.length < 3) {
     ekle('baslik', 'orta', 'Sayfanın adı ya da ana başlığı eksik',
-      'Aramada ve sayfanın tepesinde ilk görünen satır boş ya da çok kısa; alıcı kim olduğunu anlamıyor.',
+      'Aramada ve sayfanın tepesinde ilk görünen satır boş ya da çok kısa; müşteri kim olduğunu anlamıyor.',
       'başlık: ' + (baslik ? '"' + kisalt(baslik, 60) + '"' : 'bulunamadı') + ' · H1: ' + (h1 ? '"' + kisalt(h1, 60) + '"' : 'bulunamadı'));
   }
   if (!metaAciklama) {
@@ -948,12 +948,12 @@ function cozumle(html, ekler) {
   }
   if (!t.form && !randevuVar) {
     ekle('form', 'orta', 'Sana yazacak ya da randevu alacak yer yok',
-      'Alıcı sayfadan ayrılmadan mesaj bırakamıyor, randevu alamıyor.',
+      'Müşteri sayfadan ayrılmadan mesaj bırakamıyor, randevu alamıyor.',
       'bulunamadı: <form>, randevu ya da rezervasyon bağlantısı');
   }
   if (!analitik.length) {
     ekle('analitik', 'orta', 'Siteye kimin, nereden geldiğini ölçmüyorsun',
-      'Hangi yolun alıcı getirdiğini görmeden neyi büyüteceğini seçemezsin.',
+      'Hangi yolun müşteri getirdiğini görmeden neyi büyüteceğini seçemezsin.',
       'bulunamadı: Google Analytics, Etiket Yöneticisi, Meta piksel, Clarity, Hotjar, Yandex, TikTok piksel');
   }
   if (!sitemapVar && !sitemapOlculemedi) {
@@ -963,14 +963,14 @@ function cozumle(html, ekler) {
   }
   if (!izler.some((x) => SOSYAL_PLATFORMLAR.has(x.platform))) {
     ekle('sosyal', 'orta', 'Sitende sosyal medya bağlantın yok',
-      'Alıcı seni Instagram ya da başka bir hesapta doğrulayamıyor.',
+      'Müşteri seni Instagram ya da başka bir hesapta doğrulayamıyor.',
       'bulunamadı: Instagram, Facebook, X, YouTube, LinkedIn, TikTok, Telegram bağlantısı');
   }
   if (bayt > AGIR_SAYFA_BAYT || sureMs > YAVAS_YANIT_MS) {
     ekle('agir_sayfa', 'orta', 'Sayfan geç açılıyor',
       (sureMs > YAVAS_YANIT_MS
-        ? 'Sayfa ' + (sureMs / 1000).toFixed(1).replace('.', ',') + ' saniyede açıldı; bekleyen alıcı neler sunduğunu görmeden gider.'
-        : 'Sayfan geç açılıyor; bekleyen alıcı neler sunduğunu görmeden gider.'),
+        ? 'Sayfa ' + (sureMs / 1000).toFixed(1).replace('.', ',') + ' saniyede açıldı; bekleyen müşteri neler sunduğunu görmeden gider.'
+        : 'Sayfan geç açılıyor; bekleyen müşteri neler sunduğunu görmeden gider.'),
       'boyut: ' + (bayt > AGIR_SAYFA_BAYT ? 'en az ' : '') + (bayt / (1024 * 1024)).toFixed(1) + ' MB · cevap süresi: ' + (sureMs / 1000).toFixed(1) + ' sn');
   }
   if (!llmsVar && !llmsOlculemedi) {
