@@ -603,7 +603,8 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
       owner_id: owner, uc, govde, nonce, olusturuldu: iso(simdi), son_gecerlilik: iso(simdi + KOMUT_OMRU_SN * 1000),
     }, DAKIKA_TAVANI);
     if (!r.ok) {
-      if (uc === "onay") await bag.depo.onayGeriAl(owner, govde.ozet, govde.kart, iso(simdi));   // jeton yanmaz
+      // hiz/tekrar: komut kesin eklenmedi, jeton geri bırakılır. yazilamadi: sonuç bilinmiyor, jeton yanık kalır (çift yürütme yok).
+      if (uc === "onay" && (r.neden === "hiz" || r.neden === "tekrar")) await bag.depo.onayGeriAl(owner, govde.ozet, govde.kart, iso(simdi));
       const kod = r.neden === "hiz" ? 429 : r.neden === "tekrar" ? 409 : 500;
       await denetle(bag, owner, "tarayici", "komut_ekle", r.neden === "hiz" ? "red:hiz" : r.neden === "tekrar" ? "red:tekrar_nonce" : "red:yazilamadi",
         { uc, nonce, sayi: r.sayi ?? null });

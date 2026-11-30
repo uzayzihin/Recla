@@ -751,6 +751,20 @@ test("#839: komut kuyruğa giremezse (hız) jeton yanmaz, aynı jeton sonra geç
   assert.equal(depo.onaylar[0].durum, "kullanildi");
 });
 
+test("#839: yazilamadi (sonuç bilinmiyor) jetonu geri bırakmaz; ikinci deneme reddedildi", async () => {
+  const { bag, depo } = kur();
+  const j = await onayAl(bag);
+  const asil = depo.komutEkleSinirli;
+  depo.komutEkleSinirli = async () => ({ ok: false, neden: "yazilamadi" });
+  assert.equal((await isle(istek("/komut", onayKomut(j)), bag)).status, 500);
+  assert.equal(depo.onaylar[0].durum, "kullanildi");
+  depo.komutEkleSinirli = asil;
+  const r = await isle(istek("/komut", onayKomut(j)), bag);
+  assert.equal(r.status, 409);
+  assert.deepEqual(await r.json(), { hata: "onay geçmedi", durum: "reddedildi", neden: "tekrar" });
+  assert.equal(depo.komutlar.length, 0);
+});
+
 test("#839: kuyruğa jeton düz metin yazılmaz; gövde { kart, eylem, ozet }", async () => {
   const { bag, depo } = kur();
   const j = await onayAl(bag);
