@@ -21,6 +21,9 @@ const govde = s => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|
 const metin = s => govde(s).replace(/<[^>]+>/g, ' ');
 const FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.";
 const FIYAT_EN = 'The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business. Plus a 10% performance share of the measured new profit.';
+// Yetkili 30 Kas: satış komisyonu %1,5-6 (kâr hesabı yok) + aylık sabit abonelik — yalnız /satin-al; /karsilastirma görseli ve öteki sayfalar eski B56 cümlesinde kalır (FIYAT_TR)
+const FIYAT_SA_TR = "Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir.";
+const FIYAT_SA_EN = 'A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options.';
 const KAR = 'karsilastirma/index.html', TK = 'teshis/takip/index.html', SA = 'satin-al/index.html';
 // Onarım 1 (şef 2 Eki 23:5x): eski "aylık 5.000 $" dili meta ve /karsilastirma Fiyat bölümünde de B56'ya geçer; kırmızı örnek bu uçta
 const ONARIM1_TABAN = 'e4eee6f1';
@@ -58,15 +61,15 @@ const KURALLAR = {
   },
   [SA]: {
     'meta açıklama B56 cümlesiyle (eski dil 0)': s => { const d = coz((s.match(/<meta name="description" content="([^"]*)"/) || ['', ''])[1]);
-      return (d.startsWith(FIYAT_TR) ? [] : ['meta B56 değil']).concat(d.match(ESKI_FIYAT) || []); },
+      return (d.startsWith(FIYAT_SA_TR) ? [] : ['meta B56 değil']).concat(d.match(ESKI_FIYAT) || []); },
     'kaynakta iç hafıza adı 0': s => [...(s.match(/hafıza [a-z0-9]+(?:-[a-z0-9]+)+/g) || [])],
     'görünen "türetildi" 0': s => [...(metin(s).match(/türetildi/g) || [])],
     'altyazı satırı izi 0 (vtt:/ASR:)': s => [...(s.match(/\b(?:vtt|ASR[\w-]*):\d/g) || [])],
     'Kaynak İzi çipi satır kırar (adla uzadı · 375 taşma 0)': s => [...(s.match(/\.sa code\.k\{[^}]*white-space:nowrap/g) || [])],
     'anayasa kodu 0 (kaynak dahil)': s => [...(s.match(/03-ANAYASA|kural \d/g) || [])],
     // B56 fiyat dili (şef eki · dayanak SM F1 madde 4): fiyat satırı birebir, EN aynı anlam, Kaynak İzi Pricing + GET PAID NOW aynı paragrafta
-    'fiyat satırı (B56) TR + EN + iki Kaynak İzi': s => { const p = (s.match(/<p class="sa-fiyat-not"><span data-tr="Aylık abonelik ücreti[\s\S]*?<\/p>/) || [''])[0];
-      const h = []; if (!p.includes(`>${FIYAT_TR}</span>`)) h.push('TR cümle yok'); if (!p.includes(`data-en="${FIYAT_EN}"`)) h.push('EN yok');
+    'fiyat satırı (B56) TR + EN + iki Kaynak İzi': s => { const p = (s.match(/<p class="sa-fiyat-not"><span data-tr="Aylık sabit abonelik ve Recla(?:'|&#x27;)nın getirdiği satışlardan[\s\S]*?<\/p>/) || [''])[0];
+      const h = []; if (!p.includes(`>${FIYAT_SA_TR}</span>`)) h.push('TR cümle yok'); if (!p.includes(`data-en="${FIYAT_SA_EN}"`)) h.push('EN yok');
       if (!/>Bodmxk4H · Pricing</.test(p) || !/>vnigEOnG · GET PAID NOW</.test(p)) h.push('Kaynak İzi çipi');   // B63: çip kimlik · başlık
       if (/<div class="sa-fiyat">|5[.,]000 ?\$/.test(s)) h.push('büyük fiyat rakamı duruyor (DKS §BU6/§BV1: fiyat sayısı yüzeyde yazılmaz)'); return h; },
   },
