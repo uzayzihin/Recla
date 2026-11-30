@@ -236,7 +236,7 @@
     if (o.bekle && o.durum === 'acik') s += '<div class="bilgi">Bekletiliyor · 5 dakika dolunca kart düşer</div>';
     if (o.yorum) s += '<div class="kanit">Yorumun: ' + h(o.yorum) + '</div>';
     kutu.innerHTML = s;
-    kutu.setAttribute('data-sid', x.id);
+    kutu.setAttribute('data-sid', x.id); S.gosterilen = { sid: x.id, bekleyen: x.bekleyen };
   }
   function onayGonder(x, eylem, sonra) {
     var hd = onayHedef(x); if (!hd) return;
@@ -264,7 +264,8 @@
       return;
     }
     if (eylem === 'onayla' || eylem === 'reddet') {
-      onayGonder(x, (eylem === 'onayla' ? 'Onaylandı: ' : 'Reddedildi: ') + String(x.bekleyen).slice(0, 100), function (ok) { o.durum = ok ? 'kullanildi' : 'acik'; o.sonuc = eylem; onayCiz(); });
+      var metin = S.gosterilen && S.gosterilen.sid === x.id ? S.gosterilen.bekleyen : x.bekleyen;
+      onayGonder(x, (eylem === 'onayla' ? 'Onaylandı: ' : 'Reddedildi: ') + String(metin).slice(0, 100), function (ok) { o.durum = ok ? 'kullanildi' : 'acik'; o.sonuc = eylem; onayCiz(); });
     }
   }
 
@@ -468,7 +469,7 @@
       var k = t.closest('[data-kanit]'); if (k) { e.stopPropagation(); ac('<h3>Neden böyle</h3>' + kanitHTML(k.getAttribute('data-kanit'))); return; }
       var sk = t.closest('.sekme'); if (sk) { sekmeAc(sk.getAttribute('data-s')); return; }
       var tl = t.closest('#telefonSec button'); if (tl) { S.tel = tl.getAttribute('data-tel'); waCiz(); return; }
-      var og = t.closest('[data-onay-gez]'); if (og) { var n = onayAdaylari().length; S.onaySec = (S.onaySec + Number(og.getAttribute('data-onay-gez')) + n) % n; onayCiz(); return; }
+      var og = t.closest('[data-onay-gez]'); if (og) { var n = onayAdaylari().length; if (n < 2) { onayCiz(); return; } S.onaySec = (S.onaySec + Number(og.getAttribute('data-onay-gez')) + n) % n; onayCiz(); return; }
       var ob = t.closest('[data-onay]'); if (ob) { if (ob.getAttribute('aria-disabled') === 'true') return; onayTus(ob.getAttribute('data-onay'), $('#onayKutu').getAttribute('data-sid')); return; }
       var kr = t.closest('.kart[data-oturum]'); if (kr) { oturumAc(kr.getAttribute('data-oturum')); return; }
       if (t.closest('#devamBtn')) {
