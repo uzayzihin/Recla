@@ -5,9 +5,10 @@ name: Recla node testleri
 # gerekçesiyle durur ve burada koşmaz; yerelde: npm run test:ayrik.
 # tools/kur Python sınamaları ayrı iştir; burada yalnız node testlerinin çağırdığı kadarı koşar.
 
+# 30 Kas 2026 · Yetkili: bulut dakikası boşa harcanmasın, test Mac'te koşsun (Kasım: 346 koşu, Actions faturalama engeli).
+# dev PR'ları yerelde (npm test) + kör denetimle; bulutta yalnız main'e giden PR (canlıdan önceki son kapı) ve elle tetik.
 on:
   pull_request:
-  push:
     branches: [main]
   workflow_dispatch:
 
