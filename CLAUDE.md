@@ -1,5 +1,7 @@
 # Recla — kod standartları
 
+> **EZİLDİ → `$/CLAUDE.md` m10 (29 Kas 2026):** canlanma sınavı yok; açılışta `$/CLAUDE.md` m8 iş kaydını tazele ve işe geç. Aşağıdaki §0 geçmiş kayıttır.
+>
 > **§0 · Oturum başlangıcı (her oturum, her model, worktree dahil).** Geçerli canlanma sırası:
 > `/Users/thereader/Documents/$/Bilinc/orkestra/16-HESAP-DEVIR.md` §3 (gündoğumu tablosu + §4 sınavı).
 >
