@@ -58,6 +58,9 @@ export interface Depo {
   // Yetkisiz denetim: kaynak/dakika sayacı artar; satır yalnız sınırın altındaysa yazılır. Yazıldıysa true.
   yetkisizKaydet(s: { kaynak: string; simdiIso: string; tavan: number; genelTavan: number; eylem: string; sonuc: string;
     ayrinti: Record<string, unknown> }): Promise<boolean>;
+  // #839: onay jetonu; yalnız sha256 özeti saklanır. Tüketme tek UPDATE (kullanildi boşken) → tek kullanım.
+  onayEkle(o: { owner_id: string; ozet: string; kart: string; eylem: string; olusturuldu: string; son_gecerlilik: string }): Promise<boolean>;
+  onayTuket(owner: string, ozet: string, kart: string, simdiIso: string): Promise<"tamam" | "yok" | "kullanildi" | "suresi_gecti">;
 }
 
 export interface Bag {
@@ -68,12 +71,13 @@ export interface Bag {
 }
 
 export const KOMUT_OMRU_SN = 120;
+export const ONAY_OMRU_SN = 300;                  // #839: onay jetonu 5 dk, tek kullanım
 export const DAKIKA_TAVANI = 30;
 export const ANLIK_TAVANI = 1_500_000;      // bayt: ajanın yüklediği anlık görüntü
 export const SONUC_TAVANI = 256 * 1024;
 export const GOVDE_TAVANI = 32 * 1024;
 export const TAZE_GIRIS_SN = 600;                 // yazan uçlar için son Google girişinin en çok yaşı
-export const TAZE_UCLAR = new Set(["yeni", "ust", "yorum", "devam"]);
+export const TAZE_UCLAR = new Set(["yeni", "ust", "yorum", "devam", "onay"]);
 // #606 tur 2 (ORTA-1): sohbet ve bağlılar içerik okur (istem/yanıt metni); son 30 dk taze Google girişi ister.
 // durum/bekleyen (GET /durum) oturum yaşı (varsayılan 3 sa) ile korunur.
 export const OKUMA_TAZE_SN = 1800;
@@ -87,6 +91,9 @@ const NONCE_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ORK_ID_RE = /^(yerel|defter):[\p{L}\p{N}_.:#-]{1,160}$/u;
 const KADEMELER = ["isci", "dal", "hepsi"];
+const KART_RE = /^[\p{L}\p{N}_.:#-]{1,160}$/u;
+const ONAY_JETON_RE = /^([A-Za-z0-9_-]{22})\.(\d{13})\.([0-9a-f]{64})$/;
+const KART: Alan = { tur: "metin", en: 160, re: KART_RE, zorunlu: true };
 const SONUC_DURUMLARI = ["tamam", "hata", "reddedildi", "suresi_gecti"];
 
 // ── İzinli uçlar ve gövde şemaları: bilinmeyen alan reddedilir ─────────────
@@ -106,6 +113,7 @@ export const IZINLI_UCLAR: ReadonlyMap<string, ReadonlyMap<string, Alan>> = new 
   ["igne", sema([["id", ID], ["igneli", { tur: "bool", zorunlu: true }]])],
   ["sohbet", sema([["id", ID]])],
   ["baglilar", sema([["id", ID]])],
+  ["onay", sema([["kart", KART], ["jeton", { tur: "metin", en: 110, re: ONAY_JETON_RE, zorunlu: true }]])],
 ]);
 
 export function izinliUc(uc: unknown): uc is string {
@@ -181,6 +189,38 @@ export function imzaMetni(k: { id: string; owner_id: string; nonce: string; uc: 
 export async function imzala(anahtar: string, metin: string): Promise<string> {
   const key = await crypto.subtle.importKey("raw", enc.encode(anahtar), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return hex(await crypto.subtle.sign("HMAC", key, enc.encode(metin)));
+}
+
+// ── #839 onay jetonu: <rastgele>.<son_ms>.<HMAC(imza anahtarı, onayMetni)>; owner ve kart imzanın içinde ──
+export function onayMetni(o: { r: string; owner_id: string; kart: string; son_ms: number }): string {
+  return ["onay", o.r, o.owner_id, o.kart, String(o.son_ms)].join("\n");
+}
+
+export async function onayJetonUret(anahtar: string, owner_id: string, kart: string, simdiMs: number) {
+  const r = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const son_ms = simdiMs + ONAY_OMRU_SN * 1000;
+  const jeton = r + "." + son_ms + "." + await imzala(anahtar, onayMetni({ r, owner_id, kart, son_ms }));
+  return { jeton, son_ms, ozet: await onayOzeti(jeton) };
+}
+
+// DB'ye gitmeden: biçim, imza (owner ve kart dahil), süre. null = geçti.
+export async function onayJetonDogrula(anahtar: string, jeton: string, owner_id: string, kart: string, simdiMs: number):
+  Promise<{ durum: "reddedildi" | "suresi_gecti"; neden: string } | null> {
+  const m = ONAY_JETON_RE.exec(jeton);
+  if (!m) return { durum: "reddedildi", neden: "bicim" };
+  const son_ms = Number(m[2]);
+  if (!(await sabitEsit(m[3], await imzala(anahtar, onayMetni({ r: m[1], owner_id, kart, son_ms }))))) return { durum: "reddedildi", neden: "imza" };
+  if (!(son_ms > simdiMs)) return { durum: "suresi_gecti", neden: "sure" };
+  return null;
+}
+
+export async function onayOzeti(jeton: string): Promise<string> {
+  return hex((await sha256(jeton)).buffer as ArrayBuffer);
+}
+
+// Tarayıcı yolunda imza anahtarı: ajan yolundaki kuralla aynı (ayrı sır, ≥32, ajan anahtarından farklı).
+function kiraciImza(k: Kiraci, env: EnvOku): string | null {
+  return anahtarCakismasi(env) ? null : imzaAnahtari(k, env, env(k.ajan_anahtar_env || "ORKESTRA_AJAN_ANAHTARI") || "");
 }
 
 function jetonAl(req: Request): string | null {
@@ -502,6 +542,18 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
     if (!k) return yanit(req, env, 404);
     return yanit(req, env, 200, { id: k.id, uc: k.uc, durum: k.durum, sonuc: k.sonuc ?? null, olusturuldu: k.olusturuldu, bitti: k.bitti ?? null });
   }
+  if (req.method === "POST" && yol === "/onay") {     // #839: onay kartı açılınca jeton üretilir
+    const g = await govdeOku(req, GOVDE_TAVANI);
+    const kart = typeof g?.kart === "string" ? g.kart : "", eylem = typeof g?.eylem === "string" ? g.eylem : "";
+    if (!g || yalnizAlanlar(g, ["kart", "eylem"]) || !KART_RE.test(kart) || !eylem || eylem.length > 120) return yanit(req, env, 400, { hata: "kart ya da eylem geçersiz" });
+    const simdi = bag.simdi(), anahtar = kiraciImza(karar.kiraci, env);
+    if (simdi / 1000 - karar.girisSn > TAZE_GIRIS_SN) return yanit(req, env, 401, { yeniden_dogrula: true, neden: "taze_giris", taze_sn: TAZE_GIRIS_SN });
+    if (!anahtar) return yanit(req, env, 503);
+    const j = await onayJetonUret(anahtar, owner, kart, simdi);
+    const ok = await bag.depo.onayEkle({ owner_id: owner, ozet: j.ozet, kart, eylem, olusturuldu: iso(simdi), son_gecerlilik: iso(j.son_ms) });
+    await denetle(bag, owner, "tarayici", "onay_uret", ok ? "izin" : "red:yazilamadi", { kart, eylem });
+    return ok ? yanit(req, env, 201, { jeton: j.jeton, son_gecerlilik: iso(j.son_ms) }) : yanit(req, env, 500);
+  }
   if (req.method === "POST" && yol === "/komut") {
     const g = await govdeOku(req, GOVDE_TAVANI);
     if (!g) return yanit(req, env, 400, { hata: "gövde JSON nesnesi değil" });
@@ -528,6 +580,18 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
       return yanit(req, env, 401, { yeniden_dogrula: true, neden: "taze_okuma", taze_sn: OKUMA_TAZE_SN });
     }
     if (!(await denetle(bag, owner, "tarayici", "komut_ekle", "istek", { uc, nonce }))) return yanit(req, env, 503);
+    if (uc === "onay") {        // jeton tüketilmeden komut kuyruğa girmez
+      const anahtar = kiraciImza(karar.kiraci, env);
+      if (!anahtar) return yanit(req, env, 503);
+      let red = await onayJetonDogrula(anahtar, govde.jeton, owner, govde.kart, simdi);
+      if (!red) {
+        const t = await bag.depo.onayTuket(owner, await onayOzeti(govde.jeton), govde.kart, iso(simdi));
+        if (t === "suresi_gecti") red = { durum: "suresi_gecti", neden: "sure" };
+        else if (t !== "tamam") red = { durum: "reddedildi", neden: t === "kullanildi" ? "tekrar" : "yok" };
+      }
+      await denetle(bag, owner, "tarayici", "onay_tuket", red ? "red:" + red.durum : "izin", { kart: govde.kart, neden: red?.neden ?? null });
+      if (red) return yanit(req, env, 409, { hata: "onay geçmedi", ...red });
+    }
     const r = await bag.depo.komutEkleSinirli({
       owner_id: owner, uc, govde, nonce, olusturuldu: iso(simdi), son_gecerlilik: iso(simdi + KOMUT_OMRU_SN * 1000),
     }, DAKIKA_TAVANI);
