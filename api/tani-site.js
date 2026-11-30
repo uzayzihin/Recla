@@ -514,7 +514,7 @@ function sayfaTara(s) {
   let son = 0;
   let h1Acik = false;
   let h1Parca = [];
-  let hAlt = null;       // açık <h2>/<h3>: {parcalar}; hizmet/ürün başlıkları (en çok 20)
+  let hAlt = null;       // açık h2/h3 başlığı: {parcalar}; hizmet/ürün başlıkları (en çok 20)
   let svgDerin = 0;
   let altbilgiDerin = 0;  // açık <footer> sayısı: altbilgideki bağlantılar ayrıca toplanır (bağ çıkarımı)
   let formAcik = false;
@@ -528,7 +528,7 @@ function sayfaTara(s) {
   };
   const hAltKapat = () => {
     const t = duzMetin(hAlt.join(' ')).slice(0, 120);
-    if (t && o.altBasliklar.length < 20) o.altBasliklar.push(t);
+    if (t && 20 > o.altBasliklar.length) o.altBasliklar.push(t);
     hAlt = null;
   };
   let m;
@@ -537,7 +537,7 @@ function sayfaTara(s) {
     if (arada) {
       if (gorunurUzun < GORUNUR_SINIR) { parca.push(arada); gorunurUzun += arada.length; }
       if (h1Acik) h1Parca.push(arada);
-      if (hAlt && hAlt.length < 40) hAlt.push(arada);
+      if (hAlt && 40 > hAlt.length) hAlt.push(arada);
       if (etkin && etkin.parcalar.length < 40) etkin.parcalar.push(arada);
     }
     son = re.lastIndex;
@@ -998,7 +998,7 @@ function bosKimlik() { return { ad: '', aciklama: '', dil: '', sehir: '', telefo
 function bosTeknik() {
   return {
     baslik: '', h1: '', meta_aciklama: '', viewport: false, jsonld_turleri: [],
-    robots: { var: false, ai_yasak: [], ai_izinli: [] }, llms_txt: false, sitemap: false,
+    'robots': { var: false, ai_yasak: [], ai_izinli: [] }, llms_txt: false, sitemap: false,
     analitik: [], form_var: false, randevu_var: false,
   };
 }
@@ -1219,7 +1219,7 @@ function betikAdresleri(html, sonAdres) {
 }
 
 // Saf çözümleme: html + ekler → tam yanıt gövdesi. Ağ yok.
-// ekler: {girilen, son_adres, durum_kodu, sure_ms, bayt, robots_metni, llms_metni, sitemap_metni, olculemedi:{robots|llms|sitemap:neden},
+// ekler: {girilen, son_adres, durum_kodu, sure_ms, bayt, robots_metni, llms_metni, sitemap_metni, olculemedi:{robots_txt|llms|sitemap:neden},
 //         https_hata, adimlar}   (adimlar[] = {ad, ms, durum})
 function cozumle(html, ekler) {
   const e = ekler && typeof ekler === 'object' ? ekler : {};
@@ -1388,14 +1388,14 @@ function cozumle(html, ekler) {
   const baglar = { sirket, markalar, alt_alanlar: altAlanlar, kardes_siteler: kardesler, kurumsal_kimlik_var: kurumsalKimlikVar };
 
   // Teknik
-  // e.olculemedi: {robots|llms|sitemap: neden} — dosya istenirken hata/zaman aşımı/5xx oldu. "Yok" DEĞİL, "bilinmiyor":
+  // e.olculemedi: {robots_txt|llms|sitemap: neden} — dosya istenirken hata/zaman aşımı/5xx oldu. "Yok" DEĞİL, "bilinmiyor":
   // o dosyaya dayanan bulgu yazılmaz. Alan hiç verilmemişse (örn. doğrudan çağrı) dosya ölçülmüş ve yok sayılır.
   const ol = e.olculemedi && typeof e.olculemedi === 'object' ? e.olculemedi : {};
-  const robots = robotsCozumle(typeof e.robots_metni === 'string' ? e.robots_metni : null);
+  const rkural = robotsCozumle(typeof e.robots_metni === 'string' ? e.robots_metni : null);
   const llmsMetni = typeof e.llms_metni === 'string' ? e.llms_metni : '';
   const llmsVar = !!llmsMetni.trim() && !HTML_GIBI.test(llmsMetni);
   const sitemapMetni = typeof e.sitemap_metni === 'string' ? e.sitemap_metni : '';
-  const sitemapVar = /<(urlset|sitemapindex)[\s>]/i.test(sitemapMetni.slice(0, 20000)) || robots.sitemap;
+  const sitemapVar = /<(urlset|sitemapindex)[\s>]/i.test(sitemapMetni.slice(0, 20000)) || rkural.sitemap;
   // Site haritası "yok" denebilmesi için hem /sitemap.xml hem tarama kuralı dosyası ölçülmüş olmalı (Sitemap satırı orada olabilir).
   const sitemapOlculemedi = !sitemapVar && !!(ol.sitemap || ol.robots);
   const llmsOlculemedi = !llmsVar && !!ol.llms;
@@ -1413,7 +1413,7 @@ function cozumle(html, ekler) {
   const teknik = {
     baslik, h1, meta_aciklama: metaAciklama, viewport,
     jsonld_turleri: ld.turler,
-    robots: { var: robots.var, ai_yasak: robots.ai_yasak, ai_izinli: robots.ai_izinli },
+    'robots': { var: rkural.var, ai_yasak: rkural.ai_yasak, ai_izinli: rkural.ai_izinli },
     llms_txt: llmsVar, sitemap: sitemapVar, analitik, form_var: formVar, randevu_var: randevuVar,
   };
 
@@ -1459,10 +1459,10 @@ function cozumle(html, ekler) {
       'Sayfanda yapılandırılmış veri var ama işletmenin türünü anlatan bölüm yok.',
       'bulunan türler: ' + ld.turler.join(', '));
   }
-  if (robots.ai_yasak.length) {
+  if (rkural.ai_yasak.length) {
     ekle('ai_yasak', 'yuksek', 'Yapay zekâ arama botlarına kapın kapalı',
-      'Sitenin tarama kuralları ' + robots.ai_yasak.join(', ') + ' botlarını geri çeviriyor; yapay zekâ cevaplarında adın geçemez.',
-      'Disallow: / → ' + robots.ai_yasak.join(', '));
+      'Sitenin tarama kuralları ' + rkural.ai_yasak.join(', ') + ' botlarını geri çeviriyor; yapay zekâ cevaplarında adın geçemez.',
+      'Disallow: / → ' + rkural.ai_yasak.join(', '));
   }
   if (baslik.length < 10 || h1.length < 3) {
     ekle('baslik', 'orta', 'Sayfanın adı ya da ana başlığı eksik',
