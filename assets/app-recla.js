@@ -138,9 +138,7 @@
     el.textContent = yas == null ? 'Mac ajanından henüz durum gelmedi.' : 'Mac durumu ' + (yas < 60 ? yas + ' sn' : Math.round(yas / 60) + ' dk') + ' önce';
     el.className = 'bilgi' + (yas == null || yas > 60 ? ' eski' : '');
   }
-  /* ---------- üst şerit (G10a, #841): her sayı orkestra_durum.anlik'ten; yoksa "Henüz Ölçülmedi" + sade neden ---------- */
   var HEDEF_MONEY = 90000, NEDEN_AJAN = 'Mac ajanı bu ölçümü henüz göndermiyor';
-  /* paket ve ücret Yetkili'nin 30 Kas listesinden (sabit bilgi, ölçüm değil); kullanım yalnız anlik.abonelik'ten */
   var ABONELIK = [
     { ad: 'Claude', paket: '10x', ucret: '200 $/ay' }, { ad: 'Antigravity', paket: '20x', ucret: '200 $/ay' },
     { ad: 'Higgsfield', paket: 'Ultimate · 9.000 kredi', ucret: '375 $/ay' }, { ad: 'Grok', paket: '4x · 2 hesap', ucret: null },
