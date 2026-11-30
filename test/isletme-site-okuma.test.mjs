@@ -161,8 +161,11 @@ test('yeşil: günlük tavan aşılınca site okunmaz (okuma yalnız n8n\'e gide
   h._ic.oku = async () => { cagri += 1; return { kod: 422, govde: {} }; };
   ortam();
   const ayniIp = { ...istek({ isletme: 'AA', sehir: 'İzmir', site: 'a.com' }) };
-  for (let i = 0; i < 4; i += 1) { const r = yanit(); await h({ ...ayniIp }, r); if (i === 3) assert.equal(r.js().reason, 'rate_ip'); }
-  assert.equal(cagri, 3);
+  // 30 Kas (#836): bu katmanın IP tavanı 23; hakkın 21'i dışarıdan harcanmış sayılır, 2 istek geçer, 3. rate_ip.
+  const ipAnahtar = ayniIp.headers['x-forwarded-for'];
+  for (let i = 0; i < h.K44_TAVAN.GUNLUK_IP - 2; i += 1) assert.equal(h.gunlukHakAl(ipAnahtar), null);
+  for (let i = 0; i < 3; i += 1) { const r = yanit(); await h({ ...ayniIp }, r); if (i === 2) assert.equal(r.js().reason, 'rate_ip'); }
+  assert.equal(cagri, 2);
 });
 
 test('yeşil: süre dolunca okuma GERÇEKTEN iptal edilir: sinyal kesilir, iptalden sonra yeni istek yok, iç sayfa/betik hiç okunmaz', async () => {

@@ -16,8 +16,8 @@
 //   200 {ok:true, teshis, olcum}            · bal küpü: 200 {ok:true, dropped:true}
 //   400 validation (+hatalar)               · 403 origin · 405 method · 413/400 body · 415 content_type
 //   429 rate_sel    bu dosyanın ani sel sınırı (IP başına 2 dk'da 6) → "biraz sonra dene"
-//   429 rate_ip     günlük IP hakkı doldu (3/gün; önce bu dosya, sonra n8n) → "yarın dene"
-//   429 rate_total  günlük toplam tavan doldu (50/gün; önce bu dosya, sonra n8n) → "yarın dene"
+//   429 rate_ip     günlük IP hakkı doldu (Haiku 3 + Gemini 20 = 23/gün; önce bu dosya, sonra n8n) → "yarın dene"
+//   429 rate_total  günlük taşkın tavanı doldu (1100/gün; bu dosya) → "yarın dene"
 //   429 rate        n8n 429 döndü ama sebep tanınmadı (eski genel kod)
 //   500 config      paylaşılan anahtar yok
 //   502 model_yogun · kota_google · dogrulama · talep_yazilamadi   n8n Hata yolunun kendi kodu, aynen geçer
@@ -31,12 +31,14 @@
 //
 // Zincirin ikinci yarısı: n8n akışı `n8n-workflows/isletme-tanisi.json` (16 düğüm, K47
 // sürümü; üretici iç karar dosyasındaki taslak uret.py). Günlük
-// sert tavan (50/gün toplam · IP başına 3/gün, K44) İKİ katmanda:
+// sert tavan (K44; 30 Kas: Haiku 1000/gün toplam · IP başına Haiku 3 + ücretsiz Gemini 20) İKİ katmanda:
 //   1. bu dosya (27 Eyl, güvenlik fişi B): `K44_TAVAN` tek sabit; aşan istek n8n'e (dolayısıyla
 //      modele) HİÇ gitmez. Sayaç Vercel örneği başına bellekte: soğuk başlangıçta sıfırlanır,
 //      birden çok örnek açıksa toplam örnek sayısı kadar gevşer. Yani iç katmandır, tek başına
 //      kesin değildir; bunu olduğundan büyük gösteren sayaç ya da metin yok.
-//   2. n8n akışının kalıcı sayacı ("Kapı" düğümü `GUNLUK_TOPLAM`/`GUNLUK_IP`): dış katman.
+//   2. n8n akışının kalıcı sayacı ("Kapı" düğümü `GUNLUK_TOPLAM`/`GUNLUK_IP`/`GUNLUK_IP_YEDEK`/`GUNLUK_TOPLAM_YEDEK`): dış katman.
+//      Haiku hakkı (IP 3) ya da Haiku toplamı (1000) dolunca n8n reddetmez, ücretsiz Gemini'ye yönlendirir;
+//      Gemini hakkı da (IP 20, toplam 40) dolunca rate_ip. Bu dosya o kapıyı GEÇMEZ: yalnız taşkın koruması.
 // Ani sel sınırı (2 dk'da 6) ayrıca durur: doğrulamadan önce, ucuz bellek koruması.
 // Ziyaretçi her 429'da sayfanın dürüst yedeğini görür (tools/kur/kutu.js `yogun`:
 // "Bugünlük teşhis hakkın doldu, yarın yine dene. Aşağıda örnek duruyor."); kalan hak sayısı
@@ -79,16 +81,28 @@ const VARSAYILAN_WEBHOOK = 'https://n8n.recla.app/webhook/isletme-tanisi';
 const N8N_ZAMAN_ASIMI_MS = 26000;   // n8n içindeki model zinciri 24 sn bütçeyle kesilir (K47 düğümü)
 const EN_BUYUK_GOVDE = 4 * 1024;    // en çok 7 kısa alan; 4 KB'ı aşan gövde bu form değildir
 const EN_UZUN_ALAN = 120;
-// Ani sel koruması. GÜNLÜK tavan n8n'de (3/IP · 50 toplam, K44); burası ondan GEVŞEK
+// Ani sel koruması. GÜNLÜK tavan n8n'de (Haiku 3/IP · 1000 toplam · Gemini 20/IP, K44); burası ondan GEVŞEK
 // olmalı, yoksa "4. çağrıda 429" sebebi karışır. Karışırsa da artık ayrı `reason`
 // döner (O20): burası rate_sel, n8n rate_ip / rate_total.
 const SEL_PENCERESI_MS = 2 * 60 * 1000;
 const SEL_ESIGI = 6;
 const selSayaci = new Map();
 
-// K44 günlük tavan: TEK sabit (ders: "daily limit is controlled from one place").
-// n8n Kapı düğümündeki değerle aynı olmak zorunda; test/isletme-api.test.mjs ikisini kilitler.
-const K44_TAVAN = Object.freeze({ GUNLUK_TOPLAM: 50, GUNLUK_IP: 3 });
+// K44 günlük tavan: sabitler TEK yerde (ders: "daily limit is controlled from one place").
+// N8N_KAPI = n8n Kapı düğümünün 4 sabiti (GUNLUK_TOPLAM · GUNLUK_IP · GUNLUK_IP_YEDEK · GUNLUK_TOPLAM_YEDEK; canlı akış
+// KMYp83, 30 Kas 19:17); test/isletme-api.test.mjs eşitliği sınar. Bu dosyanın tavanı ONLARDAN TÜRER ve n8n'in son
+// kapısından GEVŞEKTİR (Vercel yalnız taşkın koruması):
+//   · IP başına = Haiku 3 + Gemini 20 = 23. Daha azı, ziyaretçiyi Gemini yedeğine ulaşmadan keserdi (4. istekte 429).
+//   · toplam = Haiku 1000 + Gemini 40 + TASKIN_PAYI 60 = 1100. n8n bir günde en çok 1040 isteği model çağrısına
+//     sokar; üstü rate_ip döner. Pay yalnız Vercel örneklerinin sayaç sapması ve IP hakkı dolduğu için n8n'in
+//     reddedeceği istekler içindir; ölçülmüş değil, %~6 olarak kararlaştırıldı. Vercel sayacı örnek başına
+//     bellekte olduğundan gerçek sınır n8n'dedir; bu sayı onu hiçbir zaman gevşetmez ve ziyaretçiyi erken kesmez.
+const N8N_KAPI = Object.freeze({ HAIKU_TOPLAM: 1000, HAIKU_IP: 3, GEMINI_IP: 20, GEMINI_TOPLAM: 40 });
+const TASKIN_PAYI = 60;
+const K44_TAVAN = Object.freeze({
+  GUNLUK_TOPLAM: N8N_KAPI.HAIKU_TOPLAM + N8N_KAPI.GEMINI_TOPLAM + TASKIN_PAYI,
+  GUNLUK_IP: N8N_KAPI.HAIKU_IP + N8N_KAPI.GEMINI_IP,
+});
 const gunluk = { gun: '', toplam: 0, ip: new Map() };
 
 // Gün sınırı n8n Kapı ile aynı saat diliminde (Europe/Istanbul, YYYY-AA-GG).
@@ -121,7 +135,7 @@ const VARSAYILAN_KAYNAK = 'https://recla.app/';
 // n8n "Hata: yalnız sunucu logu" düğümünün 502 kodları (K46 ikinci parça) + tasarımdaki
 // "Talep yaz" hata yolu. Bu listede olmayan kod ziyaretçiye `upstream` olarak gider.
 const N8N_502_KODLARI = new Set(['model_yogun', 'kota_google', 'dogrulama', 'talep_yazilamadi']);
-const N8N_429_KODLARI = new Set(['rate_ip', 'rate_total']);
+const N8N_429_KODLARI = new Set(['rate_ip', 'rate_total', 'rate_butce']);   // rate_butce: n8n günlük $ tavanı (eskiden genel 'rate'e düşüyordu)
 
 function leadAcikMi() {
   const v = String(process.env.LEAD_ALANLARI || '').trim().toLowerCase();  // ASCII bayrak değeri
@@ -513,6 +527,7 @@ module.exports.gizle = gizle;
 module.exports.n8nSebebi = n8nSebebi;
 module.exports.leadAcikMi = leadAcikMi;
 module.exports.K44_TAVAN = K44_TAVAN;
+module.exports.N8N_KAPI = N8N_KAPI;
 module.exports.gunlukHakAl = gunlukHakAl;
 module.exports.gunlukSifirla = gunlukSifirla;
 module.exports.siteOzetiKur = siteOzetiKur;
