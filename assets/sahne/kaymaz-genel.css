@@ -138,3 +138,4 @@ html.kzg, html.kzg body { background: #04060c; color: #f2f4f8; }
 :root:root:root:root:root:root:root:root:root .kzg-tus { width: auto; max-width: 100%; flex: none; align-self: auto; }
 /* kalıp kurulduktan sonra ana gövdeye canlı betikle eklenen ya da boşalıp yerinde kalan kap ilk ekrana sızmaz (ilk ekran yalnız kalıp) */
 html.kzg:not(.kzg-vitrin) main > :not(.kzg-depo):not(.kzg-ekran):not(.kzg-katman) { display: none !important; }
+.kzg-bag { color: rgba(226,232,244,.9); border-color: rgba(150,170,210,.32); text-decoration: none; }   /* sayfaya giden bağ düğmesi, bölüm düğmesinden bir ton açık */
