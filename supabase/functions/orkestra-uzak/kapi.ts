@@ -63,6 +63,8 @@ export interface Depo {
   onayTuket(owner: string, ozet: string, kart: string, simdiIso: string): Promise<"tamam" | "yok" | "kullanildi" | "suresi_gecti">;
   // Komut kuyruğa giremezse tüketim geri bırakılır (yalnız bu tüketimin zaman damgasıyla).
   onayGeriAl(owner: string, ozet: string, kart: string, kullanildiIso: string): Promise<void>;
+  // Süresi dolup hiç tüketilmeyen jeton satırları 'bekliyor'da kalmasın: owner'ın son_gecerlilik <= simdi olanları suresi_gecti.
+  onaySupur(owner: string, simdiIso: string): Promise<void>;
 }
 
 export interface Bag {
@@ -554,6 +556,7 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
     const simdi = bag.simdi(), anahtar = kiraciImza(karar.kiraci, env);
     if (simdi / 1000 - karar.girisSn > TAZE_GIRIS_SN) return yanit(req, env, 401, { yeniden_dogrula: true, neden: "taze_giris", taze_sn: TAZE_GIRIS_SN });
     if (!anahtar) return yanit(req, env, 503);
+    await bag.depo.onaySupur(owner, iso(simdi));
     const j = await onayJetonUret(anahtar, owner, kart, eylem, simdi);
     const ok = await bag.depo.onayEkle({ owner_id: owner, ozet: j.ozet, kart, eylem, olusturuldu: iso(simdi), son_gecerlilik: iso(j.son_ms) });
     await denetle(bag, owner, "tarayici", "onay_uret", ok ? "izin" : "red:yazilamadi", { kart, eylem });
@@ -595,6 +598,7 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
         if (t === "suresi_gecti") red = { durum: "suresi_gecti", neden: "sure" };
         else if (t !== "tamam") red = { durum: "reddedildi", neden: t === "kullanildi" ? "tekrar" : "yok" };
       }
+      if (red?.durum === "suresi_gecti") await bag.depo.onaySupur(owner, iso(simdi));
       await denetle(bag, owner, "tarayici", "onay_tuket", red ? "red:" + red.durum : "izin", { kart: govde.kart, eylem: govde.eylem, neden: red?.neden ?? null });
       if (red) return yanit(req, env, 409, { hata: "onay geçmedi", ...red });
       govde = { kart: govde.kart, eylem: govde.eylem, ozet };       // jeton düz metin olarak kuyruğa yazılmaz

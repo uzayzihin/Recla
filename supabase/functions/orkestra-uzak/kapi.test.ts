@@ -61,6 +61,7 @@ function bellekDepo() {
       if (!(x.son_gecerlilik > s)) { x.durum = "suresi_gecti"; return "suresi_gecti"; }
       x.durum = "kullanildi"; x.kullanildi = s; return "tamam";
     },
+    async onaySupur(o, s) { for (const y of onaylar) if (y.owner_id === o && y.durum === "bekliyor" && y.son_gecerlilik <= s) y.durum = "suresi_gecti"; },
     async onayGeriAl(o, ozet, kart, s) {
       const x = onaylar.find((y) => y.owner_id === o && y.ozet === ozet && y.kart === kart && y.durum === "kullanildi" && y.kullanildi === s);
       if (x) { x.durum = "bekliyor"; x.kullanildi = null; }
@@ -714,6 +715,25 @@ test("#839: 300 sn sonra aynı jeton suresi_gecti", async () => {
   assert.equal((await r.json()).durum, "suresi_gecti");
   assert.equal(depo.komutlar.length, 0);
   assert.equal(depo.onaylar[0].son_gecerlilik, new Date(SIMDI0 + 300_000).toISOString());
+});
+
+test("#839: süresi dolan ve hiç tüketilmeyen jeton bekliyor'da kalmaz", async () => {
+  const { bag, depo, saat } = kur();
+  const j1 = await onayAl(bag);                    // hiç gönderilmeyecek
+  const j2 = await onayAl(bag);                    // süresi dolunca gönderilecek
+  saat.t += 300_000;
+  const r = await isle(istek("/komut", onayKomut(j2)), bag);
+  assert.equal(r.status, 409);
+  assert.deepEqual(depo.onaylar.map((o) => o.durum), ["suresi_gecti", "suresi_gecti"]);
+  void j1;
+});
+
+test("#839: yeni onay üretilirken eskimiş bekleyenler süpürülür, tazeler dokunulmaz", async () => {
+  const { bag, depo, saat } = kur();
+  await onayAl(bag);
+  saat.t += 300_000;
+  await onayAl(bag);
+  assert.deepEqual(depo.onaylar.map((o) => o.durum), ["suresi_gecti", "bekliyor"]);
 });
 
 test("#839: yanlış imza, başka kart ve yanlış owner_id reddedildi", async () => {
