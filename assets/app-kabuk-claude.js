@@ -183,11 +183,34 @@
   function karsilamaBak(v) {
     var Y = window.RC_KABUK_KARSILAMA; if (!Y || !Y.gerekli(v)) return;
     ekran('sohbet'); var m = mesajKutusu(true); if (!m) return;
-    Y.Karsilama(m, v, { K: K, uid: v.oturum.uid, bitti: function (komut) {
+    var T = window.RC_KABUK_TESHIS;
+    Y.Karsilama(m, v, { K: K, uid: v.oturum.uid, teshis: T ? function (kap, site, devam) { T.Teshis(kap, site, { kaydet: K.teshisKaydet, devam: devam }); } : null, bitti: function (komut) {
       ekran('yeni'); var y = d.querySelector('[data-ekran="yeni"] [data-yazi]'); if (!y) return;
       y.value = komut; y.dispatchEvent(new Event('input', { bubbles: true })); try { y.focus({ preventScroll: true }); } catch (e) {}
       K.yukle().then(function (x) { if (x && x.owner) ciz(x); });
     } });
+  }
+
+  /* site teşhisi (recla-bilinc#833): girişli hesapta «Teşhis» ekranı örnek akış yerine hesabın kendi teşhisini gösterir
+     (kayıtlı sonuç ya da kayıtlı adresle yeni teşhis); çekmeceye «Site teşhisi» satırı yalnız girişli kipte eklenir */
+  function teshisBak(v) {
+    var T = window.RC_KABUK_TESHIS, Y = window.RC_KABUK_KARSILAMA; if (!T) return;
+    var e = d.querySelector('[data-ekran="teshis"]'), g = e && e.querySelector('.a-teshis-govde'); if (!g) return;
+    var bas = e.querySelector('.a-oturum-baslik span'); if (bas) bas.textContent = 'Site teşhisi';
+    e.setAttribute('aria-label', 'Site teşhisi'); g.setAttribute('data-teshis-hesap', '');
+    T.Panel(g, v, { kaydet: K.teshisKaydet, adres: Y ? Y.adres : null });
+    var s = d.querySelector('[data-kip-satir="sohbet"] .a-satirlar');
+    if (s && !s.querySelector('[data-git="teshis"]')) {
+      var b = d.createElement('button'); b.type = 'button'; b.className = 'a-satir'; b.setAttribute('data-git', 'teshis');
+      var si = d.createElement('span'); si.className = 'a-satir-simge';
+      var NS = 'http://www.w3.org/2000/svg', svg = d.createElementNS(NS, 'svg'); svg.setAttribute('width', '20'); svg.setAttribute('height', '20'); svg.setAttribute('viewBox', '0 0 20 20'); svg.setAttribute('aria-hidden', 'true');
+      [['circle', { cx: '9', cy: '9', r: '5.75' }], ['path', { d: 'm13.25 13.25 3.5 3.5M6.75 9l1.6 1.6 3-3.2' }]].forEach(function (x) {
+        var e = d.createElementNS(NS, x[0]); Object.keys(x[1]).forEach(function (k) { e.setAttribute(k, x[1][k]); });
+        e.setAttribute('fill', 'none'); e.setAttribute('stroke', 'currentColor'); e.setAttribute('stroke-width', '1.4'); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); svg.appendChild(e); });
+      si.appendChild(svg);
+      var ad = d.createElement('span'); ad.className = 'a-satir-ad'; ad.textContent = 'Site teşhisi';
+      b.appendChild(si); b.appendChild(ad); s.appendChild(b);
+    }
   }
 
   /* ── açılış ── */
@@ -195,7 +218,7 @@
     GERCEK = true; k.removeAttribute('data-oturum'); k.setAttribute('data-kayit', 'okunuyor');
     var don = O.donus(); if (don) { location.replace(don); return; }
     if (location.hash === '#giris') history.replaceState(null, '', '/app');
-    K.yukle().then(function (v) { k.setAttribute('data-kayit', v && v.owner ? 'var' : 'yok'); if (v && v.owner) { ciz(v); karsilamaBak(v); } },
+    K.yukle().then(function (v) { k.setAttribute('data-kayit', v && v.owner ? 'var' : 'yok'); if (v && v.owner) teshisBak(v); if (v && v.owner) { ciz(v); karsilamaBak(v); } },
       function (h) { k.setAttribute('data-kayit', 'yok'); console.warn('[kabuk] kayıt okunamadı: ' + (h && h.message || h)); });
   }
   /* eski adreslerin yönlendirme çapası (/app#sistemler · /app#ayarlar) ilgili ekranı açar; /app#onay = sunucunun

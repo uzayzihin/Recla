@@ -27,7 +27,7 @@
   function komut(a) { return 'Web sitem: ' + adres(a.site) + '. Siteme bak, ne sattığımı ve kime sattığımı çıkar; sonra bu işi alabilecek 20 yeni müşteri ara.'; }
   function gecerli(a) { return !!adres(a.site); }
 
-  /* kap: sohbet mesaj alanı · sec: { K, uid, bitti(komutMetni) } */
+  /* kap: sohbet mesaj alanı · sec: { K, uid, bitti(komutMetni), teshis?(kap, site, devam) } */
   function Karsilama(kap, v, sec) {
     var o = v.owner || {}, a = { site: o.site || '' };
     kap.textContent = '';
@@ -47,7 +47,9 @@
       e.preventDefault(); e.stopImmediatePropagation(); if (!gecerli(a) || cta.disabled) return;
       cta.disabled = true;
       var k = { site: adres(a.site) };
-      sec.K.karsilamaKaydet(k).then(function () { yaz(ISARET + sec.uid, '1'); kap.textContent = ''; sec.bitti(komut(k)); },
+      sec.K.karsilamaKaydet(k).then(function () { yaz(ISARET + sec.uid, '1'); kap.textContent = '';
+          /* recla-bilinc#833: adres kaydedilince hesabın içinde site teşhisi (sec.teshis); «Devam et» ile ilk komut kurulur */
+          if (sec.teshis) sec.teshis(kap, k.site, function () { sec.bitti(komut(k)); }); else sec.bitti(komut(k)); },
         function (h) { cta.disabled = false; durum.textContent = 'Kaydedilemedi: ' + (h && h.message || h); });
     }, true);
     denetle();
