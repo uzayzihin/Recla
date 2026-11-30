@@ -793,7 +793,7 @@ function sosyalYanit(girilen, platform, url) {
 function cozumle(html, ekler) {
   const e = ekler && typeof ekler === 'object' ? ekler : {};
   let taban;
-  try { taban = new URL(String(e.son_adres || e.girilen || '')); } catch (_) { taban = new URL('https://ornek.invalid/'); }
+  try { taban = new URL(String(e.son_adres || e.girilen || '')); } catch (_) { taban = new URL('http://ornek.invalid/'); }   // iç yedek taban (sağlayıcı değil; hukuk-isleyenler https adreslerini sayar)
   const https_ = taban.protocol === 'https:';
   const ham = String(html === null || html === undefined ? '' : html);
   const yorumsuz = yorumSil(ham);
@@ -903,77 +903,79 @@ function cozumle(html, ekler) {
   const bayt = Number(e.bayt) || Buffer.byteLength(ham);
 
   if (!https_) {
-    ekle('https', 'yuksek', 'Site güvenli bağlantıyla (https) açılmıyor',
-      'Tarayıcılar bu siteyi adres çubuğunda "güvenli değil" diye işaretler. Seni bulan alıcı güvenini kaybeder.',
+    ekle('https', 'yuksek', 'Tarayıcı siteni “güvenli değil” diye gösteriyor',
+      'Siten kilitli bağlantıyla (https) açılmıyor; bu uyarıyı gören alıcı sana güvenmekte zorlanır.',
       (e.https_hata ? 'https bağlantısı kurulamadı: ' + e.https_hata + ' · ' : '') + 'son adres: ' + taban.href);
   }
   if (!viewport) {
-    ekle('viewport', 'yuksek', 'Telefon ekranına uyum etiketi yok',
-      'Sayfada viewport etiketi yok, site telefonda bozuk görünür.',
+    ekle('viewport', 'yuksek', 'Siten telefona göre ayarlanmamış',
+      'Telefondan açan alıcı yazıyı küçük, sayfayı bozuk görür.',
       'bulunamadı: <meta name="viewport">');
   }
   if (!telefonlar.length && !whatsappVar) {
-    ekle('telefon', 'yuksek', 'Telefon ya da WhatsApp yolu görünmüyor',
-      'Seni bulan alıcı sana ulaşacak yolu görmüyor.',
+    ekle('telefon', 'yuksek', 'Seni arayacak numara görünmüyor',
+      'Sitende dokununca arayan bir numara ya da WhatsApp yolu yok; alıcı sana kısa yoldan ulaşamıyor.',
       'bulunamadı: tel: bağlantısı, WhatsApp bağlantısı, sayfada telefon numarası');
   }
   if (!izler.some((x) => x.platform === 'google_harita' || x.platform === 'google_isletme')) {
-    ekle('google_harita', 'yuksek', 'Google Haritalar ve İşletme izi yok',
-      'Sitende Google Haritalar ya da Google İşletme bağlantısı yok. Yerel aramada görünmez.',
+    ekle('google_harita', 'yuksek', 'Sitende Google Haritalar izi yok',
+      'Yakında arayan alıcı haritaya bakar; siten oradaki kaydına bağlanmıyor.',
       'bulunamadı: Google Haritalar bağlantısı, gömülü harita, Google İşletme bağlantısı');
   }
   if (!ld.turler.length) {
-    ekle('jsonld', 'yuksek', 'İşletmeni tanımlayan yapılandırılmış veri yok',
-      'Sayfada JSON-LD yok. Yapay zekâ cevapları ve Google işletmeni okuyamaz.',
+    ekle('jsonld', 'yuksek', 'Google ve yapay zekâ işletmeni tanıyamıyor',
+      'Sayfanda işletmenin adını, işini ve yerini makinenin okuyacağı biçimde anlatan bölüm (yapılandırılmış veri) yok.',
       'bulunamadı: <script type="application/ld+json">');
   } else if (!ld.isletmeVar) {
-    ekle('jsonld', 'yuksek', 'Yapılandırılmış veride işletme türü yok',
-      'JSON-LD var ama işletme türü yok. Yapay zekâ cevapları ve Google işletmeni okuyamaz.',
+    ekle('jsonld', 'yuksek', 'Google ve yapay zekâ işletmeni tanıyamıyor',
+      'Sayfanda yapılandırılmış veri var ama işletmenin türünü anlatan bölüm yok.',
       'bulunan türler: ' + ld.turler.join(', '));
   }
   if (robots.ai_yasak.length) {
-    ekle('ai_yasak', 'yuksek', 'Yapay zekâ arama botlarına kapı kapalı',
-      'Sitenin tarama kuralları bu botları engelliyor: ' + robots.ai_yasak.join(', ') + '. Yapay zekâ cevaplarında yer alamazsın.',
+    ekle('ai_yasak', 'yuksek', 'Yapay zekâ arama botlarına kapın kapalı',
+      'Sitenin tarama kuralları ' + robots.ai_yasak.join(', ') + ' botlarını geri çeviriyor; yapay zekâ cevaplarında adın geçemez.',
       'Disallow: / → ' + robots.ai_yasak.join(', '));
   }
   if (baslik.length < 10 || h1.length < 3) {
-    ekle('baslik', 'orta', 'Sayfa başlığı ya da ana başlık (H1) eksik',
-      'Arama sonucunda ve sayfada ilk görünen metin bunlar. Boşsa ya da çok kısaysa kim olduğun anlaşılmaz.',
+    ekle('baslik', 'orta', 'Sayfanın adı ya da ana başlığı eksik',
+      'Aramada ve sayfanın tepesinde ilk görünen satır boş ya da çok kısa; alıcı kim olduğunu anlamıyor.',
       'başlık: ' + (baslik ? '"' + kisalt(baslik, 60) + '"' : 'bulunamadı') + ' · H1: ' + (h1 ? '"' + kisalt(h1, 60) + '"' : 'bulunamadı'));
   }
   if (!metaAciklama) {
-    ekle('meta', 'orta', 'Arama sonucu açıklaması yok',
-      'Sitenin arama sonucunda görünecek özet metni yok. Arama motoru kendi seçtiği bir parçayı gösterir.',
+    ekle('meta', 'orta', 'Google\'da adının altında görünen açıklama yok',
+      'Arama sonucunda seni anlatan satırı sen yazmamışsın; Google sayfandan kendi seçtiği bir parçayı gösteriyor.',
       'bulunamadı: <meta name="description">');
   }
   if (!t.form && !randevuVar) {
-    ekle('form', 'orta', 'Form ya da randevu yolu yok',
-      'Ziyaretçi sayfadan ayrılmadan sana yazamıyor ya da randevu alamıyor.',
+    ekle('form', 'orta', 'Sana yazacak ya da randevu alacak yer yok',
+      'Alıcı sayfadan ayrılmadan mesaj bırakamıyor, randevu alamıyor.',
       'bulunamadı: <form>, randevu ya da rezervasyon bağlantısı');
   }
   if (!analitik.length) {
-    ekle('analitik', 'orta', 'Ziyaretçi ölçümü yok',
-      'Nereden geldiğini ölçemiyorsun.',
+    ekle('analitik', 'orta', 'Siteye kimin, nereden geldiğini ölçmüyorsun',
+      'Hangi yolun alıcı getirdiğini görmeden neyi büyüteceğini seçemezsin.',
       'bulunamadı: Google Analytics, Etiket Yöneticisi, Meta piksel, Clarity, Hotjar, Yandex, TikTok piksel');
   }
   if (!sitemapVar && !sitemapOlculemedi) {
-    ekle('sitemap', 'orta', 'Site haritası (sitemap.xml) yok',
-      'Arama motorları sayfalarını bulmakta zorlanabilir.',
+    ekle('sitemap', 'orta', 'Google sayfalarının listesini bulamıyor',
+      'Site haritası (sitemap.xml) yok; arama motoru bazı sayfalarını hiç görmeyebilir.',
       'bulunamadı: /sitemap.xml ve tarama kuralı dosyasında Sitemap satırı');
   }
   if (!izler.some((x) => SOSYAL_PLATFORMLAR.has(x.platform))) {
-    ekle('sosyal', 'orta', 'Sosyal medya bağlantısı yok',
-      'Sitede bir sosyal medya hesabına giden bağlantı yok. Alıcı seni orada doğrulayamaz.',
+    ekle('sosyal', 'orta', 'Sitende sosyal medya bağlantın yok',
+      'Alıcı seni Instagram ya da başka bir hesapta doğrulayamıyor.',
       'bulunamadı: Instagram, Facebook, X, YouTube, LinkedIn, TikTok, Telegram bağlantısı');
   }
   if (bayt > AGIR_SAYFA_BAYT || sureMs > YAVAS_YANIT_MS) {
-    ekle('agir_sayfa', 'orta', 'Sayfa ağır ya da yavaş açılıyor',
-      'Sayfa 3 MB üstünde ya da cevap 3 saniyeden uzun sürdü. Ziyaretçi beklemeden gider.',
+    ekle('agir_sayfa', 'orta', 'Sayfan geç açılıyor',
+      (sureMs > YAVAS_YANIT_MS
+        ? 'Sayfa ' + (sureMs / 1000).toFixed(1).replace('.', ',') + ' saniyede açıldı; bekleyen alıcı neler sunduğunu görmeden gider.'
+        : 'Sayfan geç açılıyor; bekleyen alıcı neler sunduğunu görmeden gider.'),
       'boyut: ' + (bayt > AGIR_SAYFA_BAYT ? 'en az ' : '') + (bayt / (1024 * 1024)).toFixed(1) + ' MB · cevap süresi: ' + (sureMs / 1000).toFixed(1) + ' sn');
   }
   if (!llmsVar && !llmsOlculemedi) {
-    ekle('llms', 'dusuk', 'llms.txt yok',
-      'Yapay zekâya siteni özetleyen dosya yok.',
+    ekle('llms', 'dusuk', 'Yapay zekâya siteni özetleyen dosya (llms.txt) yok',
+      'Bu dosya tek başına seni cevaba sokmaz; yapay zekânın siteni kısa yoldan okumasını sağlar.',
       'bulunamadı: /llms.txt');
   }
   const sirali = bulguSirala(bulgular);

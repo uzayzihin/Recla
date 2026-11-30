@@ -401,6 +401,42 @@ test('HTML varlıkları ve bozuk/sonsuz girdiler patlatmaz', () => {
 // ---------------------------------------------------------------------------
 // Görünür metin kuralı
 // ---------------------------------------------------------------------------
+test('14 bulgunun görünür başlık ve tek satırı METIN-TASLAK ile aynı (30 Kas 2026); ölçülenin ötesine geçen cümle yok', () => {
+  const bul = (s, kod) => s.bulgular.find((b) => b.kod === kod);
+  const bos = cozumle(BOS, { girilen: 'bos.example', son_adres: 'http://bos.example/', durum_kodu: 200, sure_ms: 100, bayt: 90, robots_metni: 'User-agent: GPTBot\nDisallow: /\n' });
+  const beklenen = {
+    https: ['Tarayıcı siteni “güvenli değil” diye gösteriyor', 'Siten kilitli bağlantıyla (https) açılmıyor; bu uyarıyı gören alıcı sana güvenmekte zorlanır.'],
+    viewport: ['Siten telefona göre ayarlanmamış', 'Telefondan açan alıcı yazıyı küçük, sayfayı bozuk görür.'],
+    telefon: ['Seni arayacak numara görünmüyor', 'Sitende dokununca arayan bir numara ya da WhatsApp yolu yok; alıcı sana kısa yoldan ulaşamıyor.'],
+    google_harita: ['Sitende Google Haritalar izi yok', 'Yakında arayan alıcı haritaya bakar; siten oradaki kaydına bağlanmıyor.'],
+    jsonld: ['Google ve yapay zekâ işletmeni tanıyamıyor', 'Sayfanda işletmenin adını, işini ve yerini makinenin okuyacağı biçimde anlatan bölüm (yapılandırılmış veri) yok.'],
+    ai_yasak: ['Yapay zekâ arama botlarına kapın kapalı', 'Sitenin tarama kuralları GPTBot botlarını geri çeviriyor; yapay zekâ cevaplarında adın geçemez.'],
+    baslik: ['Sayfanın adı ya da ana başlığı eksik', 'Aramada ve sayfanın tepesinde ilk görünen satır boş ya da çok kısa; alıcı kim olduğunu anlamıyor.'],
+    meta: ["Google'da adının altında görünen açıklama yok", 'Arama sonucunda seni anlatan satırı sen yazmamışsın; Google sayfandan kendi seçtiği bir parçayı gösteriyor.'],
+    form: ['Sana yazacak ya da randevu alacak yer yok', 'Alıcı sayfadan ayrılmadan mesaj bırakamıyor, randevu alamıyor.'],
+    analitik: ['Siteye kimin, nereden geldiğini ölçmüyorsun', 'Hangi yolun alıcı getirdiğini görmeden neyi büyüteceğini seçemezsin.'],
+    sitemap: ['Google sayfalarının listesini bulamıyor', 'Site haritası (sitemap.xml) yok; arama motoru bazı sayfalarını hiç görmeyebilir.'],
+    sosyal: ['Sitende sosyal medya bağlantın yok', 'Alıcı seni Instagram ya da başka bir hesapta doğrulayamıyor.'],
+    llms: ['Yapay zekâya siteni özetleyen dosya (llms.txt) yok', 'Bu dosya tek başına seni cevaba sokmaz; yapay zekânın siteni kısa yoldan okumasını sağlar.'],
+  };
+  for (const [kod, [b, a]] of Object.entries(beklenen)) {
+    const x = bul(bos, kod); assert.ok(x, kod + ' çıkmadı');
+    assert.equal(x.baslik, b, kod + ' başlık'); assert.equal(x.aciklama, a, kod + ' açıklama');
+  }
+  // yavaş: süre yalnız ölçülen cevap süresiyse yazılır; bayt eşiği tek başına süre uydurmaz; eşik değerleri (3 MB, 3 saniye) görünür metinde yok
+  const yavas = bul(cozumle(ZENGIN, { ...TAM_EKLER, sure_ms: 3500 }), 'agir_sayfa');
+  assert.equal(yavas.baslik, 'Sayfan geç açılıyor');
+  assert.equal(yavas.aciklama, 'Sayfa 3,5 saniyede açıldı; bekleyen alıcı neler sunduğunu görmeden gider.');
+  const agir = bul(cozumle(ZENGIN, { ...TAM_EKLER, bayt: 5e6, sure_ms: 100 }), 'agir_sayfa');
+  assert.equal(agir.aciklama, 'Sayfan geç açılıyor; bekleyen alıcı neler sunduğunu görmeden gider.');
+  for (const x of [yavas, agir]) assert.doesNotMatch(x.baslik + ' ' + x.aciklama, /MB|3 saniye|ağır/);
+  // harita: ölçüleni aşan "Yerel aramada görünmez" yok
+  assert.doesNotMatch(bul(bos, 'google_harita').aciklama, /Yerel aramada/);
+  // jsonld ikinci dal (işletme türü yok): aynı başlık, ölçülene dayalı satır
+  const tur = bul(cozumle('<title>Gül Diş Kliniği Kadıköy</title><script type="application/ld+json">{"@type":"WebSite"}</script>', { son_adres: 'http://a.example/' }), 'jsonld');
+  assert.equal(tur.baslik, 'Google ve yapay zekâ işletmeni tanıyamıyor'); assert.match(tur.aciklama, /işletmenin türünü anlatan bölüm yok/);
+});
+
 test('görünür metinlerde yasak kelime yok (müşteri, robot, şef, istersen, dilersen)', () => {
   const yasak = /müşteri|musteri|robot|şef|istersen|dilersen/i;
   const tumu = [

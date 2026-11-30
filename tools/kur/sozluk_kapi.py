@@ -19,7 +19,7 @@ DISARI = ("_arsiv/", "docs/", "tools/", "test/", "supabase/", "n8n/", "n8n-workf
           "wa-worker/", "palet/", "pb/", "geo/system-builder/", "node_modules/", ".github/", ".git/")
 UZANTI = (".html", ".htm", ".txt", ".js", ".json", ".webmanifest", ".xml")
 
-ANINDA_TESHIS = False   # gerekçe: teshis_cevir üstündeki not
+ANINDA_TESHIS = True    # 30 Kas 2026 · recla-bilinc#833: anında teşhis bu dalla canlıya çıkar (api/tani-site.js, /teshis tek alan, ölçülen 0,2-1,7 sn); Yetkili «15 saniyelik huniden gecerken» · önceki False gerekçesi: teshis_cevir üstündeki not
 HARF = "A-Za-z0-9_çğıöşüÇĞİÖŞÜâîû"
 # robot + Türkçe/İngilizce ek. robotik/robotic/robotics ayrı sözcük; /robots yolu, robots.txt, robot-sınıf adı dokunulmaz.
 ROBOT = re.compile(r"(?<!name=\")(?<!name=\\\")(?<![%s/\-.#'’])(ROBOT(?=[A-ZÇĞİÖŞÜ]*(?![a-zçğıöşü]))|Robot|robot)(?!ik|ic|o(?![a-zçğıöşü]))([a-zçğıöşü]*|(?<=T)[A-ZÇĞİÖŞÜ]*)(?![%s\-/=]|\.[A-Za-z]|:[^\s])" % (HARF, HARF))

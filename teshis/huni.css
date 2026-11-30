@@ -71,3 +71,26 @@
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem .hn-alt-bas, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tel-form { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-dolgu { transition: none; } }
+
+/* Eylem bloğu: birincil dolu, ikincil çerçeveli; 390'da ikisi tam genişlik (alt alta), 640+ yan yana. Taşmaya karşı: huni kutusu kendi genişliğini aşmaz. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn { width: 100%; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ekran, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-form, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn input[type="text"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem { grid-template-columns: minmax(0, 1fr); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > .hn-dugme, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > .hn-ikincil { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; box-sizing: border-box; text-align: center; text-decoration: none; font: inherit; font-weight: var(--r-w-kalin, 700); border-radius: var(--r-rad-max, 1000px); cursor: pointer; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > a.hn-dugme { background: var(--r-vurgu, #c6613f); color: #04060c; border: 1px solid var(--r-vurgu, #c6613f); box-shadow: none; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > a.hn-dugme:hover { filter: brightness(1.08); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > .hn-ikincil { background: transparent; color: inherit; border: 1.5px solid currentColor; font-weight: var(--r-w-yari, 600); }
+@media (min-width: 640px) { :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bolum > .hn-sade + .hn-izler { margin-top: var(--r-s3, 12px); }
+
+/* Yerleşim: sahne dosyaları (kaymaz-genel/kab) çıkarılınca ızgara kendi akışına döner. Telefonda Beyin bandı (300 px) başlıkla formun arasını açıyordu: 992 px altında gizli; huni kutusu içeriği kadar uzar, altbilgiyle çakışmaz. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .m-liste-izgara, :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis section.m-ek { height: auto; min-height: 0; overflow: visible; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .m-ek-icerik > .hn, :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn-ekran, :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn-not { height: auto; min-height: 0; overflow: visible; }
+@media (max-width: 991px) { :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .bk-sahne { display: none; } }
+/* Satır kırpma (magician.css m-kirpma) huni içinde kapalı: p yüksekliği gerçek satır kadar olur; "15 saniye sürer..." satırı altbilgi çizgisine yapışıp kesilmez. Bölümün altında nefes payı. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn :is(p,h1,h2,h3,h4)::before, :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn :is(p,h1,h2,h3,h4)::after { content: none; display: none; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis section.m-ek { padding-bottom: var(--r-s7, 40px); }
+/* Sonuç başlığı odaklanınca sabit üst çubuğun altında kalmasın; dar ekranda yer tutucu tek satıra sığsın. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn-sonuc-bas, :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn-bas { scroll-margin-top: 96px; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn input::placeholder { font-size: 15px; }

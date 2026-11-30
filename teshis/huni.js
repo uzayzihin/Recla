@@ -7,7 +7,7 @@
   if (!E.gir || !E.izle || !E.sonuc || !FORM || !GIRDI) return;
 
   var BUTCE_MS = 15000, TANI_MS = 12000;
-  var ADIMLAR = ["Siteni okuyorum", "İzlerini topluyorum (Instagram, Google Haritalar, WhatsApp …)", "Yapay zekâ ve Google'ın seni nasıl okuduğuna bakıyorum", "Teşhisi yazıyorum"];
+  var ADIMLAR = ["Siteni açıyorum", "Dijital izlerini topluyorum", "Google ve yapay zekâ seni nasıl okuyor, bakıyorum", "İlk düzeltilecek tek şeyi seçiyorum"];
   var HATA = {
     adres: "Bu bir web adresine benzemiyor: örnek ornek.com",
     ulasilamadi: "Siten şu an açılmıyor. Bu da bir bulgu: seni arayan da açamıyor.",
@@ -137,7 +137,7 @@
   }
 
   /* ── sonuç ekranı ── */
-  function bolum(baslik, cls) { var s = el("div", "hn-bolum" + (cls ? " " + cls : "")); s.appendChild(el("h3", "hn-alt-bas", baslik)); return s; }
+  function bolum(baslik, cls) { var s = el("div", "hn-bolum" + (cls ? " " + cls : "")); if (baslik) s.appendChild(el("h3", "hn-alt-bas", baslik)); return s; }
 
   function sonucGoster(v, ai, gecenMs) {
     sayacDurdur(); sonSonuc = v;
@@ -155,7 +155,7 @@
     var onemli = (v.bulgular || []).filter(function (x) { return x && (x.agirlik === "yuksek" || x.agirlik === "orta"); });
     if (v.kok) {   // (c) bulgular
       var c = bolum("Nereden kaçıyor");
-      if (!onemli.length) c.appendChild(el("p", "hn-sade", "Yüksek ya da orta ağırlıkta bir bulgu çıkmadı."));
+      if (!onemli.length) c.appendChild(el("p", "hn-sade", "Bu turda öne çıkan bir kaçış yeri bulunmadı."));
       onemli.forEach(function (x) {
         var k = el("div", "hn-bulgu"); k.appendChild(el("p", "hn-bulgu-bas", x.baslik || ""));
         if (x.aciklama) k.appendChild(el("p", "hn-sade", x.aciklama));
@@ -185,6 +185,7 @@
       else li.appendChild(el("span", "", ad + (z ? " bulundu" : " bulunamadı")));
       liste.appendChild(li);
     });
+    if (!Object.keys(bulunan).length) { s.appendChild(el("p", "hn-sade", "Sitende başka bir hesaba giden bağlantı bulunmadı.")); return s; }   // boş durumda yalnız bu cümle: aynı bilgi ikinci kez liste olarak yazılmaz
     s.appendChild(liste); return s;
   }
 
@@ -210,7 +211,7 @@
     w.appendChild(l); w.appendChild(i); return w;
   }
   function eylemBolumu(v) {
-    var s = bolum("Sıradaki adım", "hn-eylem"), alanAd = v.kok || alanAdi(v.son_adres);
+    var s = bolum("", "hn-eylem"), alanAd = v.kok || alanAdi(v.son_adres);
     var a = el("a", "pill hn-dugme", "Bunu Recla düzeltsin"); a.href = "/satin-al?site=" + encodeURIComponent(alanAd) + "&kaynak=teshis";
     a.addEventListener("click", function () { olcum("satin_al_tik", "teshis"); }); s.appendChild(a);
     var ac = el("button", "hn-ikincil", "Sonucu telefonuma gönder"); ac.type = "button"; ac.setAttribute("aria-expanded", "false"); ac.setAttribute("aria-controls", "hn-tel-form"); s.appendChild(ac);
@@ -253,7 +254,6 @@
   /* ── bağlama ── */
   FORM.addEventListener("submit", function (e) { e.preventDefault(); basla(GIRDI.value); });
   GIRDI.addEventListener("input", function () { if (!$("hn-hata").hidden) hataGoster(""); });
-  $("hn-siteyok").addEventListener("click", function () { GIRDI.placeholder = "instagram.com/senin-adin"; GIRDI.focus(); });
   var q = ""; try { q = new URLSearchParams(location.search).get("site") || ""; } catch (x) {}
   if (q.trim()) { GIRDI.value = q.trim().slice(0, 200); basla(GIRDI.value); }
 })();
