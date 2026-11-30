@@ -11,7 +11,7 @@ import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { anahtarCakismasi, type Bag, DAKIKA_TAVANI, type Depo, govdeDogrula, imzaMetni, isle, IZINLI_UCLAR, izinliUc, kaynakIp, kanonik,
-  type KomutSatiri, OKUMA_TAZE_SN, YETKISIZ_GENEL_DAKIKA, YETKISIZ_KAYNAK_DAKIKA } from "./kapi.ts";
+  type KomutSatiri, OKUMA_TAZE_SN, onayJetonDogrula, onayJetonUret, YETKISIZ_GENEL_DAKIKA, YETKISIZ_KAYNAK_DAKIKA } from "./kapi.ts";
 
 // Sınamada kullanılan sahte değerler; canlı sırlarla ilgisi yok.
 const OWNER = "11111111-2222-4333-8444-555555555555";
@@ -50,8 +50,17 @@ function bellekDepo() {
   const sayac = new Map<string, number>();
   let durum: any = null;
   let n = 0;
-  const d: Depo & { komutlar: KomutSatiri[]; denetimSatir: any[]; sayac: Map<string, number> } = {
-    komutlar, denetimSatir: denetim, sayac,
+  const onaylar: any[] = [];
+  const d: Depo & { komutlar: KomutSatiri[]; denetimSatir: any[]; sayac: Map<string, number>; onaylar: any[] } = {
+    komutlar, denetimSatir: denetim, sayac, onaylar,
+    async onayEkle(o) { onaylar.push({ ...o, durum: "bekliyor", kullanildi: null }); return true; },
+    async onayTuket(o, ozet, kart, s) {     // index.ts gibi: owner + özet + kart; yalnız bekliyor ve süresi içinde
+      const x = onaylar.find((y) => y.owner_id === o && y.ozet === ozet && y.kart === kart);
+      if (!x) return "yok";
+      if (x.durum === "kullanildi") return "kullanildi";
+      if (!(x.son_gecerlilik > s)) { x.durum = "suresi_gecti"; return "suresi_gecti"; }
+      x.durum = "kullanildi"; x.kullanildi = s; return "tamam";
+    },
     async durumOku() { return durum; },
     async durumYaz(_o, anlik, s) { durum = { anlik, guncellendi: s }; },
     // SQL orkestra_komut_ekle gibi: sayım ve ekleme arasında await yok (tek işlem).
@@ -354,7 +363,7 @@ test("prototip uçları (constructor/__proto__/toString/hasOwnProperty) 403; gov
     assert.equal(izinliUc(uc), false);
   }
   assert.equal(depo.komutlar.length, 0);
-  assert.deepEqual([...IZINLI_UCLAR.keys()].sort(), ["baglilar", "devam", "durdur", "igne", "sohbet", "ust", "yeni", "yorum"]);
+  assert.deepEqual([...IZINLI_UCLAR.keys()].sort(), ["baglilar", "devam", "durdur", "igne", "onay", "sohbet", "ust", "yeni", "yorum"]);
 });
 
 test("gövdede toString/constructor/__proto__/valueOf alanı 400 (zorunlu alan yerine geçmez)", async () => {
@@ -664,4 +673,73 @@ test("HAFİF-1/2: göç: sayaç dakika kovası, temizleme işlevi, dilimli topla
   assert.match(g, /v_dilim  text := '\*' \|\| substr\(p_kaynak, 1, 1\)/);
   assert.ok(!/values \('\*', v_dakika/.test(g), "tek '*' satırı kalmamalı");
   assert.match(g, /has_function_privilege\(r, 'orkestra_yetkisiz_sayac_temizle\(timestamptz, interval\)', 'execute'\)/);
+});
+
+// ── #839 onay ucu: 5 dk, tek kullanım, HMAC imzalı jeton ─────────────────────
+const KART_ID = "kart:G9-onay#1";
+async function onayAl(bag: Bag) {
+  const r = await isle(istek("/onay", { govde: { kart: KART_ID, eylem: "durdur hepsi" } }), bag);
+  assert.equal(r.status, 201);
+  return (await r.json()).jeton as string;
+}
+const onayKomut = (jeton: string, kart = KART_ID) => ({ govde: komut("onay", { kart, jeton }) });
+
+test("#839: geçerli onay jetonu bir kez geçer, ajana imzalı gider; ikinci kullanım reddedildi", async () => {
+  const { bag, depo } = kur();
+  const j = await onayAl(bag);
+  assert.equal(depo.onaylar.length, 1);
+  assert.ok(!JSON.stringify(depo.onaylar).includes(j), "jetonun kendisi saklanmaz, yalnız özeti");
+  assert.equal((await isle(istek("/komut", onayKomut(j)), bag)).status, 202);
+  assert.equal(depo.onaylar[0].durum, "kullanildi");
+  const a = await (await isle(ajanIstek("/ajan/komutlar"), bag)).json();
+  assert.equal(a.komutlar.length, 1);
+  assert.equal(a.komutlar[0].uc, "onay");
+  const r2 = await isle(istek("/komut", onayKomut(j)), bag);
+  assert.equal(r2.status, 409);
+  assert.deepEqual(await r2.json(), { hata: "onay geçmedi", durum: "reddedildi", neden: "tekrar" });
+  assert.equal(depo.komutlar.length, 1);
+  assert.deepEqual(depo.denetimSatir.filter((d) => d.eylem === "onay_tuket").map((d) => d.sonuc), ["izin", "red:reddedildi"]);
+});
+
+test("#839: 300 sn sonra aynı jeton suresi_gecti", async () => {
+  const { bag, depo, saat } = kur();
+  const j = await onayAl(bag);
+  saat.t += 300_000;
+  const r = await isle(istek("/komut", onayKomut(j)), bag);
+  assert.equal(r.status, 409);
+  assert.equal((await r.json()).durum, "suresi_gecti");
+  assert.equal(depo.komutlar.length, 0);
+  assert.equal(depo.onaylar[0].son_gecerlilik, new Date(SIMDI0 + 300_000).toISOString());
+});
+
+test("#839: yanlış imza, başka kart ve yanlış owner_id reddedildi", async () => {
+  const { bag, depo } = kur();
+  const j = await onayAl(bag);
+  const bozuk = j.slice(0, -1) + (j.endsWith("0") ? "1" : "0");
+  for (const [jt, kart] of [[bozuk, KART_ID], [j, "kart:baska"]]) {
+    const r = await isle(istek("/komut", onayKomut(jt, kart)), bag);
+    assert.equal(r.status, 409);
+    assert.deepEqual(await r.json(), { hata: "onay geçmedi", durum: "reddedildi", neden: "imza" });
+  }
+  // aynı depo, başka kiracı (owner_id) adına sunulan jeton: imza owner_id'yi taşır
+  const O2 = "99999999-2222-4333-8444-555555555555";
+  const env2: Record<string, string> = { ...ENV, ORKESTRA_KIRACILAR: KIRACILAR.replace(OWNER, O2) };
+  const r = await isle(istek("/komut", onayKomut(j)), { ...bag, env: (a) => env2[a] });
+  assert.equal((await r.json()).neden, "imza");
+  assert.equal(await onayJetonDogrula(IMZA, j, O2, KART_ID, SIMDI0).then((x) => x?.durum), "reddedildi");
+  assert.equal(await onayJetonDogrula(IMZA, j, OWNER, KART_ID, SIMDI0), null);
+  assert.equal(await onayJetonDogrula(AJAN, j, OWNER, KART_ID, SIMDI0).then((x) => x?.neden), "imza", "başka anahtar");
+  const u = await onayJetonUret(IMZA, OWNER, KART_ID, SIMDI0);
+  assert.equal(await onayJetonDogrula(IMZA, u.jeton, OWNER, KART_ID, u.son_ms).then((x) => x?.durum), "suresi_gecti");
+  assert.equal(depo.komutlar.length, 0);
+  assert.equal(depo.onaylar[0].durum, "bekliyor", "reddedilen deneme jetonu yakmaz");
+});
+
+test("#839: göç 0122 komut uç listesine onay ekler, 300 sn sınırı ve tek kullanım, 0117 sabit", () => {
+  const g = readFileSync(kok("supabase/migrations/0122_orkestra_onay.sql"), "utf8");
+  assert.match(g, /'baglilar','onay'\)\)/);
+  assert.match(g, /son_gecerlilik <= olusturuldu \+ interval '300 seconds'/);
+  assert.match(g, /ozet            text not null unique/);
+  assert.match(g, /check \(\(durum = 'kullanildi'\) = \(kullanildi is not null\)\)/);
+  assert.match(readFileSync(kok("supabase/migrations/0117_orkestra_uzak.sql"), "utf8"), /interval '120 seconds'/);
 });
