@@ -37,7 +37,7 @@ function sahteAg({ psi = 200, oneri = 200, skor = 0.71, fetchTime = '2026-11-30T
     }
     if (u.includes('googleapis.com/youtube/v3/channels')) return Response.json({ items: [{ id: 'UC' + 'a'.repeat(22), snippet: { title: 'Örnek', publishedAt: '2020-01-01T00:00:00Z' }, statistics: { subscriberCount: '10', videoCount: '3', viewCount: '99' }, contentDetails: { relatedPlaylists: { uploads: 'UU' + 'a'.repeat(22) } } }] });
     if (u.includes('googleapis.com/youtube/v3/playlistItems')) return Response.json({ items: [{ contentDetails: { videoPublishedAt: '2020-02-01T00:00:00Z' } }] });
-    if (u.includes('generativelanguage')) return Response.json({ candidates: [{ content: { parts: [{ text: 'Öneriler: Ornek Kuaför, Re-cla değil.' }] } }], usageMetadata: { promptTokenCount: 9, candidatesTokenCount: 300, thoughtsTokenCount: 700 }, groundingMetadata: undefined });
+    if (u.includes('generativelanguage')) return Response.json({ candidates: [{ content: { parts: [{ text: 'Öneriler: Ornek Kuaför, Re-cla değil.' }] } }], usageMetadata: { promptTokenCount: 9, candidatesTokenCount: 300, thoughtsTokenCount: 700 } }); // groundingMetadata: aşağıdaki aramalı sınamada
     throw new Error('beklenmeyen istek ' + u);
   };
 }
@@ -221,7 +221,7 @@ test('para kapısı açık: hak DB\'den alınır, Gemini anahtarı yalnız başl
     const g = cagri.filter(c => String(c[1]).includes('generativelanguage'));
     assert.equal(v.kol, 'aramali'); // #836 kıyası: aramasız model işletmeyi uyduruyor, aramalı doğru buluyor
     assert.ok(g.every(c => JSON.parse(c[3]).tools[0].google_search), 'Google araması açık');
-    assert.equal(v.arama_sorgu, 0);
+    assert.equal(v.arama_sorgu, 0); // groundingMetadata yoksa 0, kırılmaz
     assert.equal(g.length, 2);
     assert.ok(g.every(c => c[2]['x-goog-api-key'] === SIR_G && !String(c[1]).includes(SIR_G)));
     assert.ok(!JSON.stringify(v).includes(SIR_G));
@@ -430,4 +430,26 @@ test('baslik kolu DB kipinde: rakip site adresleri yaz()/yanıt/kütüğe girmez
     const hepsi = JSON.stringify(r) + yazilan.map(x => x[2]).join('') + readFileSync(process.env.TANI_DERIN_KUTUK, 'utf8');
     for (const sizinti of ['gizli-rakip', 'GizliAd', 'Gizli', '_gecici_adlar', '_gecici', 'anasayfa', 'Ucuncu', 'places.googleapis']) assert.ok(!hepsi.includes(sizinti), 'sızıntı: ' + sizinti);
   } finally { OGREN.rpc = eski; D.fetch = eskiF; D.getir = eskiG; }
+});
+
+test('anılma aramalı: groundingMetadata (canlı cevap biçimi, #836 kıyası) ayrıştırılır; sorgu sayısı ve ilk 5 kaynak, anahtar yok', async () => {
+  const OGREN = require('../api/_tani-ogren.js');
+  const eski = OGREN.rpc; OGREN.rpc = async () => ({ ok: true, veri: true });
+  const eskiF = D.fetch;
+  try {
+    Object.assign(process.env, { OLCUM_TAVAN: '1', GEMINI_API_KEY: SIR_G, TANI_IMZA_ANAHTARI: 'k'.repeat(40) });
+    const kaynak = n => ({ web: { uri: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/' + n, title: 'site' + n + '.com' } });
+    D.fetch = async () => Response.json({ candidates: [{ content: { parts: [{ text: 'Bekirzade, Başkule Plaza.' }] },
+      groundingMetadata: { webSearchQueries: ['bekirzade döner', 'bekirzade adres'], groundingChunks: [1, 2, 3, 4, 5, 6, 7].map(kaynak) } }],
+      usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 120 } });
+    const v = await anilmaKos('bekirzade.com', { alici_niyetli: [{ oneri: 'döner fiyatları' }] }, Date.now() + 50000);
+    assert.equal(v.kol, 'aramali'); assert.equal(v.anilan, 1);
+    assert.equal(v.sorular[0].arama_sorgu, 2); assert.equal(v.arama_sorgu, 2);
+    assert.equal(v.sorular[0].kaynaklar.length, 5);
+    assert.deepEqual(v.sorular[0].kaynaklar[0], { baslik: 'site1.com', adres: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/1' });
+    D.fetch = async () => Response.json({ candidates: [{ content: { parts: [{ text: 'x' }] }, groundingMetadata: { groundingChunks: [{}] } }] });
+    const w = await anilmaKos('bekirzade.com', { alici_niyetli: [{ oneri: 'döner' }] }, Date.now() + 50000);
+    assert.deepEqual(w.sorular[0].kaynaklar, [{ baslik: null, adres: null }]); assert.equal(w.arama_sorgu, 0); // eksik alan kırmaz
+    assert.ok(!JSON.stringify([v, w]).includes(SIR_G));
+  } finally { OGREN.rpc = eski; D.fetch = eskiF; }
 });
