@@ -15,7 +15,7 @@ const SIR_G = 'SIR-DEGER-gem-fedcba9876543210';
 const HTML = `<html lang="tr"><head><title>Kadıköy Kuaför Salonu | Saç Tasarım</title><meta name="description" content="Kadıköy'de kuaför ve tasarım hizmeti. İstanbul Moda."></head>
 <body><h1>Kuaförümüz</h1><h2>Tasarım ve bakım</h2><p>Kadıköy Moda'da kuaför. Üsküdar şubemiz de açık. İstanbul</p><script>var kuafor=1</script></body></html>`;
 
-const ORTAM = ['VERCEL', 'VERCEL_ENV', 'TANI_YEREL', 'TANI_IMZA_ANAHTARI', 'PAGESPEED_API_KEY', 'GEMINI_API_KEY', 'OLCUM_TAVAN', 'TANI_DERIN_KUTUK', 'TANI_DERIN_DB'];
+const ORTAM = ['VERCEL', 'VERCEL_ENV', 'TANI_YEREL', 'TANI_IMZA_ANAHTARI', 'PAGESPEED_API_KEY', 'GEMINI_API_KEY', 'OLCUM_TAVAN', 'YEREL_TAVAN', 'GOOGLE_PLACES_API_KEY', 'TANI_DERIN_KUTUK', 'TANI_DERIN_DB'];
 let cagri;
 function sahteAg({ psi = 200, oneri = 200, skor = 0.71, fetchTime = '2026-11-30T05:00:00.000Z' } = {}) {
   cagri = [];
@@ -34,7 +34,7 @@ function sahteAg({ psi = 200, oneri = 200, skor = 0.71, fetchTime = '2026-11-30T
       const q = new URL(u).searchParams.get('q');
       return new Response(JSON.stringify([q, [q, q + ' fiyatları', q + ' nedir', 'en iyi ' + q + ' kadıköy', q + ' yorumları']]), { headers: { 'content-type': 'text/javascript; charset=utf-8' } });
     }
-    if (u.includes('generativelanguage')) return Response.json({ candidates: [{ content: { parts: [{ text: 'Öneriler: Ornek Kuaför, Re-cla değil.' }] } }] });
+    if (u.includes('generativelanguage')) return Response.json({ candidates: [{ content: { parts: [{ text: 'Öneriler: Ornek Kuaför, Re-cla değil.' }] } }], usageMetadata: { promptTokenCount: 9, candidatesTokenCount: 300, thoughtsTokenCount: 700 } });
     throw new Error('beklenmeyen istek ' + u);
   };
 }
@@ -123,7 +123,7 @@ test('girdi: sosyal hesap, özel ağ, bozuk teşhis reddedilir', async () => {
   assert.equal(cagri.length, 0);
 });
 
-test('yerel uçtan uca: üç kol, kütük satırı, GET aynı sonucu verir, sır hiçbir yerde yok', async () => {
+test('yerel uçtan uca: dört kol, kütük satırı, GET aynı sonucu verir, sır hiçbir yerde yok', async () => {
   const d = mkdtempSync(join(tmpdir(), 'derin-'));
   Object.assign(process.env, { TANI_YEREL: '1', PAGESPEED_API_KEY: SIR, TANI_DERIN_KUTUK: join(d, 'kutuk.jsonl') });
   const r = await cagir(istek('POST', { body: { site: 'ornek.com', teshis: { kimlik: 'Örnek' } } }));
@@ -133,12 +133,13 @@ test('yerel uçtan uca: üç kol, kütük satırı, GET aynı sonucu verir, sır
   assert.equal(r.govde.alici.istek, 12); assert.ok(r.govde.alici.alici_niyetli.length > 0);
   assert.ok(r.govde.alici.alici_niyetli.every(x => alici(x.oneri)));
   assert.equal(r.govde.anilma.neden, 'para_kapisi');
+  assert.equal(r.govde.yerel.neden, 'para_kapisi'); // YEREL_TAVAN yok: Places'e istek yok
   const g = await cagir(istek('GET', { query: { is: r.govde.is }, origin: null }));
   assert.equal(g.kod, 200); assert.equal(g.govde.durum, 'bitti'); assert.deepEqual(g.govde.teshis, { kimlik: 'Örnek' });
   assert.equal(g.govde.hiz.degerler[0], 71);
   assert.ok(existsSync(process.env.TANI_DERIN_KUTUK));
   const satir = readFileSync(process.env.TANI_DERIN_KUTUK, 'utf8').trim().split('\n').map(JSON.parse);
-  assert.deepEqual(satir.map(s => s.olay), ['basladi', 'kol', 'kol', 'kol', 'bitti']);
+  assert.deepEqual(satir.map(s => s.olay), ['basladi', 'kol', 'kol', 'kol', 'kol', 'bitti']);
   const hepsi = JSON.stringify(r.govde) + JSON.stringify(g.govde) + readFileSync(process.env.TANI_DERIN_KUTUK, 'utf8');
   for (const t of [SIR, SIR.slice(-12), Buffer.from(SIR).toString('base64'), encodeURIComponent(SIR)]) assert.ok(!hepsi.includes(t), 'sır ya da türevi sızdı');
   assert.ok(!/203\.0\.113\.7/.test(hepsi), 'ham IP yazılmaz');
@@ -213,6 +214,7 @@ test('para kapısı açık: hak DB\'den alınır, Gemini anahtarı yalnız başl
     const v = await anilmaKos('recla.app', al, Date.now() + 50000);
     assert.deepEqual(rpcCagri, ['tani_derin_anilma_hak']);
     assert.equal(v.durum, 'OLCULDU'); assert.equal(v.gecerli, 2); assert.equal(v.anilan, 2); // sahte cevapta «Re-cla»
+    assert.equal(v.token_cikti, 2000); assert.deepEqual(v.sorular[0].token, { girdi: 9, cikti: 1000 }); // kalkan ölçümü
     const g = cagri.filter(c => String(c[1]).includes('generativelanguage'));
     assert.equal(g.length, 2);
     assert.ok(g.every(c => c[2]['x-goog-api-key'] === SIR_G && !String(c[1]).includes(SIR_G)));
@@ -220,6 +222,25 @@ test('para kapısı açık: hak DB\'den alınır, Gemini anahtarı yalnız başl
     OGREN.rpc = async () => ({ ok: true, veri: false });
     assert.equal((await anilmaKos('recla.app', al, Date.now() + 50000)).neden, 'gunluk_tavan_doldu');
   } finally { OGREN.rpc = eski; }
+});
+
+test('yerel kol (Places): hak tani_derin_yerel_hak RPC\'sinden, anahtar yalnız başlıkta, istek gövdesinde kişisel veri yok', async () => {
+  const OGREN = require('../api/_tani-ogren.js');
+  const eski = OGREN.rpc; const rpcCagri = [];
+  OGREN.rpc = async (ad, g) => { rpcCagri.push([ad, g.p_tavan]); return { ok: true, veri: ad === 'tani_derin_yerel_hak' }; };
+  const eskiF = D.fetch;
+  try {
+    Object.assign(process.env, { YEREL_TAVAN: '15', GOOGLE_PLACES_API_KEY: SIR_G, TANI_IMZA_ANAHTARI: 'k'.repeat(40) });
+    const pl = [];
+    D.fetch = async (url, sec) => { pl.push([String(url), sec]); return Response.json({ places: [{ id: 'a', displayName: { text: 'Recla' }, websiteUri: 'https://recla.app/', userRatingCount: 4, primaryType: 'software_company', location: { latitude: 41, longitude: 29 } }] }); };
+    const v = await derin._ic.yerelKos('recla.app', { yer: 'istanbul', hizmet: ['yazılım'] }, Date.now() + 40000);
+    assert.deepEqual(rpcCagri, [['tani_derin_yerel_hak', 15]]);
+    assert.equal(v.teyit, true); assert.equal(v.istek, 2);
+    assert.ok(pl.every(([u, s]) => u.startsWith('https://places.googleapis.com/v1/places:searchText') && s.headers['x-goog-api-key'] === SIR_G && !u.includes(SIR_G)));
+    assert.equal(JSON.parse(pl[0][1].body).textQuery, 'recla istanbul');
+    assert.ok(!/203\.0\.113\.7/.test(pl.map(x => x[1].body).join('')));
+    assert.ok(!JSON.stringify(v).includes(SIR_G));
+  } finally { OGREN.rpc = eski; D.fetch = eskiF; }
 });
 
 test('hata gövdesi /api/tani-site ile aynı: {ok:false, hata, mesaj}; reason geriye uyum', async () => {
