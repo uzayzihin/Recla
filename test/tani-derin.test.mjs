@@ -24,7 +24,7 @@ function sahteAg({ psi = 200, oneri = 200, skor = 0.71, fetchTime = '2026-11-30T
     ? { ok: true, kod: 200, tur: 'text/plain', metin: 'User-agent: *\nAllow: /\n', adres }
     : { ok: true, kod: 200, tur: 'text/html', metin: HTML, adres });
   D.fetch = async (url, sec = {}) => {
-    const u = String(url); cagri.push(['fetch', u, sec.headers || {}]);
+    const u = String(url); cagri.push(['fetch', u, sec.headers || {}, sec.body]);
     if (u.includes('pagespeedonline')) {
       if (psi !== 200) return new Response('{"error":{"message":"' + SIR + '"}}', { status: psi });
       return Response.json({ lighthouseResult: { categories: { performance: { score: skor } }, fetchTime, lighthouseVersion: '12', finalDisplayedUrl: 'https://ornek.com/',
@@ -37,7 +37,7 @@ function sahteAg({ psi = 200, oneri = 200, skor = 0.71, fetchTime = '2026-11-30T
     }
     if (u.includes('googleapis.com/youtube/v3/channels')) return Response.json({ items: [{ id: 'UC' + 'a'.repeat(22), snippet: { title: 'Örnek', publishedAt: '2020-01-01T00:00:00Z' }, statistics: { subscriberCount: '10', videoCount: '3', viewCount: '99' }, contentDetails: { relatedPlaylists: { uploads: 'UU' + 'a'.repeat(22) } } }] });
     if (u.includes('googleapis.com/youtube/v3/playlistItems')) return Response.json({ items: [{ contentDetails: { videoPublishedAt: '2020-02-01T00:00:00Z' } }] });
-    if (u.includes('generativelanguage')) return Response.json({ candidates: [{ content: { parts: [{ text: 'Öneriler: Ornek Kuaför, Re-cla değil.' }] } }], usageMetadata: { promptTokenCount: 9, candidatesTokenCount: 300, thoughtsTokenCount: 700 } });
+    if (u.includes('generativelanguage')) return Response.json({ candidates: [{ content: { parts: [{ text: 'Öneriler: Ornek Kuaför, Re-cla değil.' }] } }], usageMetadata: { promptTokenCount: 9, candidatesTokenCount: 300, thoughtsTokenCount: 700 }, groundingMetadata: undefined });
     throw new Error('beklenmeyen istek ' + u);
   };
 }
@@ -219,6 +219,9 @@ test('para kapısı açık: hak DB\'den alınır, Gemini anahtarı yalnız başl
     assert.equal(v.durum, 'OLCULDU'); assert.equal(v.gecerli, 2); assert.equal(v.anilan, 2); // sahte cevapta «Re-cla»
     assert.equal(v.token_cikti, 2000); assert.deepEqual(v.sorular[0].token, { girdi: 9, cikti: 1000 }); // kalkan ölçümü
     const g = cagri.filter(c => String(c[1]).includes('generativelanguage'));
+    assert.equal(v.kol, 'aramali'); // #836 kıyası: aramasız model işletmeyi uyduruyor, aramalı doğru buluyor
+    assert.ok(g.every(c => JSON.parse(c[3]).tools[0].google_search), 'Google araması açık');
+    assert.equal(v.arama_sorgu, 0);
     assert.equal(g.length, 2);
     assert.ok(g.every(c => c[2]['x-goog-api-key'] === SIR_G && !String(c[1]).includes(SIR_G)));
     assert.ok(!JSON.stringify(v).includes(SIR_G));

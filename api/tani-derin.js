@@ -56,7 +56,11 @@ const BASLIK = require('./_tani-baslik.js'); // iş 10 · başlık taraması, pa
 
 const PSI_UC = process.env.PSI_UC || 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
 const ONERI_UC = 'https://suggestqueries.google.com/complete/search';
-const GEMINI_MODEL = 'gemini-3.5-flash-lite'; // #836: en ucuz model (çıktı 2,50 $/1M, 1 Oca artışı yok); yalnız «ad geçiyor mu» bakılır
+// #836 model kıyası (30 Kas; plan-anlik/20261130-GOOGLE-KREDI/KIYAS.md, kör puanlama): aramasız her model (3.1 Flash-Lite,
+// 3.5 Flash-Lite, 3.8 Flash) işletmeyi 0/16 doğru tanıdı, 10-11/16 uydurdu; 3.5 Flash-Lite + Google araması 11/16 doğru, 1/16
+// uydurma. Belirleyici model değil arama: kol aramalı. Maliyet soru başı ≈ 0,0022 $ token + ≈ 1,9 arama sorgusu (Gemini 3+
+// ayda 5.000 ücretsiz, sonra 14 $/1000); OLCUM_TAVAN=20 → ayda ≈ 3.400 sorgu, kota içinde.
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const AJAN = 'ReclaOlcum/1.0 (+https://recla.app)';
 const BUTCE_MS = 55000;          // vercel.json maxDuration 60
 const PSI_MS = 50000;
@@ -353,18 +357,22 @@ async function anilmaKos(alan, aliciSonuc, son) {
     try {
       const r = await zamanli(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
         method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': anahtar },
-        body: JSON.stringify({ contents: [{ parts: [{ text: soru }] }] }),
+        body: JSON.stringify({ contents: [{ parts: [{ text: soru }] }], tools: [{ google_search: {} }] }),
       }, Math.min(25000, kalan));
       if (!r.ok) return { soru, http: r.status, anildi: null };
       const j = await r.json().catch(() => ({}));
-      const metin = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+      const aday = (j.candidates || [])[0] || {};
+      const metin = ((aday.content || {}).parts || []).map(p => p.text || '').join('');
+      const gm = aday.groundingMetadata || {};
       const u = j.usageMetadata || {}; // harcama kalkanı ölçümü (#836): soru başına gerçek token
       return { soru, http: r.status, anildi: anildi(metin, alan), cevap_ozet: metin.slice(0, 1500), uzunluk: metin.length,
-        token: { girdi: u.promptTokenCount ?? null, cikti: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0) || null } };
+        token: { girdi: u.promptTokenCount ?? null, cikti: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0) || null },
+        arama_sorgu: (gm.webSearchQueries || []).length,
+        kaynaklar: (gm.groundingChunks || []).slice(0, 5).map(c => ({ baslik: (c.web || {}).title || null, adres: (c.web || {}).uri || null })) };
     } catch (e) { return { soru, http: 0, anildi: null, hata: e.name === 'AbortError' ? 'zaman' : 'ag' }; }
   }));
   const gecerli = sonuc.filter(x => typeof x.anildi === 'boolean');
-  return { durum: gecerli.length ? 'OLCULDU' : 'OLCULEMEDI', model: GEMINI_MODEL, kol: 'aramasiz', kaynak_turu: 'C (arama önerisi)', sorular: sonuc, anilan: gecerli.filter(x => x.anildi).length, gecerli: gecerli.length, token_cikti: sonuc.reduce((t, x) => t + ((x.token && x.token.cikti) || 0), 0), olculme: new Date().toISOString() };
+  return { durum: gecerli.length ? 'OLCULDU' : 'OLCULEMEDI', model: GEMINI_MODEL, kol: 'aramali', kaynak_turu: 'C (arama önerisi)', sorular: sonuc, anilan: gecerli.filter(x => x.anildi).length, gecerli: gecerli.length, token_cikti: sonuc.reduce((t, x) => t + ((x.token && x.token.cikti) || 0), 0), arama_sorgu: sonuc.reduce((t, x) => t + (x.arama_sorgu || 0), 0), olculme: new Date().toISOString() };
 }
 
 // ---------------------------------------------------------------- kayıt
