@@ -17,7 +17,7 @@ const tani = require('../api/tani-site.js');
 const { cozumle, normalle, ozelAdresMi, adresDenetle, platformBul, robotsCozumle, sosyalYanit } = tani;
 
 const oku = (ad) => fs.readFileSync(path.join(KLASOR, 'fixtures', 'tani-site', ad), 'utf8');
-const ZENGIN = oku('zengin.html');
+const ZENGIN = oku('zengin.html').replace('</footer>', '<p>© 2025 Gül Diş Ltd. Şti. Tüm hakları saklıdır.</p></footer>');   // kurumsal iz var: 'kurumsal_kimlik' bulgusu çıkmaz
 const BOS = oku('bos.html');
 const GRAPH = oku('graph.html');
 
@@ -164,7 +164,8 @@ test('@graph: türler, işletme adı (WebSite adı değil), telefon, e-posta, sa
 
 test('@graph: boş fixture ile karşılaştır: aynı bulgular geri gelir', () => {
   const s = cozumle(GRAPH, { ...TAM_EKLER, son_adres: 'https://lale.example/' });
-  assert.deepEqual(kodlar(s), ['baslik', 'meta', 'form', 'analitik'].filter((k) => kodlar(s).includes(k)));
+  assert.deepEqual(kodlar(s), ['baslik', 'meta', 'form', 'analitik', 'kurumsal_kimlik'].filter((k) => kodlar(s).includes(k)));
+  assert.ok(kodlar(s).includes('kurumsal_kimlik'));   // GRAPH'ta legalName ve © yok
   assert.ok(kodlar(s).includes('meta'));
   assert.ok(kodlar(s).includes('form'));
   assert.ok(kodlar(s).includes('analitik'));
@@ -292,6 +293,7 @@ function sayfa(o) {
     o.harita ? '<a href="https://maps.app.goo.gl/x1">Yol</a>' : '',
     o.form ? '<form></form>' : '',
     o.sosyal ? '<a href="https://www.instagram.com/guldis">ig</a>' : '',
+    o.kurumsal ? '<footer>© 2025 Gül Diş A.Ş.</footer>' : '',
     '</body></html>',
   ].join('\n');
 }
@@ -316,6 +318,8 @@ test('tek_sey: sabit öncelik merdiveni, her basamakta bir eksik giderilir', () 
   o.analitik = true;  assert.equal(kos(), 'sitemap');
   assert.equal(kos(true, null, SITEMAP), 'sosyal');
   o.sosyal = true;
+  assert.equal(kos(true, null, SITEMAP), 'kurumsal_kimlik');
+  o.kurumsal = true;
   assert.equal(kos(true, null, SITEMAP), 'llms');
   const bitti = cozumle(sayfa(o), ek(true, null, SITEMAP, 'llms içeriği'));
   assert.equal(bitti.tek_sey.kod, 'olcum-ac');
@@ -664,12 +668,13 @@ test('uç: IP başına 10 dakikada 20 istek, 21. istek 429 sel', async () => {
 
 test('sözleşme: yanıt alanları ve türleri', () => {
   const s = cozumle(ZENGIN, TAM_EKLER);
-  assert.deepEqual(Object.keys(s), ['ok', 'surum', 'site', 'kimlik', 'izler', 'teknik', 'bulgular', 'tek_sey', 'adimlar']);
+  assert.deepEqual(Object.keys(s), ['ok', 'surum', 'site', 'kimlik', 'izler', 'teknik', 'baglar', 'bulgular', 'tek_sey', 'adimlar']);
   assert.deepEqual(Object.keys(s.site), ['girilen', 'kok', 'son_adres', 'https', 'durum_kodu', 'sure_ms', 'bayt']);
   assert.deepEqual(Object.keys(s.kimlik), ['ad', 'aciklama', 'dil', 'sehir', 'telefonlar', 'epostalar', 'adres']);
   assert.deepEqual(Object.keys(s.teknik), ['baslik', 'h1', 'meta_aciklama', 'viewport', 'jsonld_turleri', 'robots', 'llms_txt',
     'sitemap', 'analitik', 'form_var', 'randevu_var']);
   assert.deepEqual(Object.keys(s.teknik.robots), ['var', 'ai_yasak', 'ai_izinli']);
+  assert.deepEqual(Object.keys(s.baglar), ['sirket', 'markalar', 'alt_alanlar', 'kardes_siteler', 'kurumsal_kimlik_var']);
   for (const iz of s.izler) assert.deepEqual(Object.keys(iz), ['platform', 'url', 'nereden']);
   const b = cozumle(BOS, { son_adres: 'http://a.example/' });
   for (const x of b.bulgular) assert.deepEqual(Object.keys(x), ['kod', 'agirlik', 'baslik', 'aciklama', 'kanit']);
@@ -1388,4 +1393,204 @@ test('iç sayfa sınıfı: yolun ilk/son parçasına bağlı; /blog/, /urun/, /k
   assert.deepEqual(yollar('<a href="/hakkimizda/ekibimiz">x</a>'), ['/hakkimizda/ekibimiz']);
   assert.deepEqual(yollar('<a href="/kahve-hakkinda">x</a>'), []);
   assert.deepEqual(yollar('<a href="/urun/lens">Contact</a>'), []);
+});
+
+
+// =============================================================================
+// Bağ çıkarımı (recla-bilinc#833): şirket · marka · alt alan adı · kardeş site. Ağsız fikstür.
+// =============================================================================
+const bagEk = { ...TAM_EKLER, son_adres: 'https://www.bekirzade.example/' };
+const ldSayfa = (ld, govde = '') => '<!doctype html><html lang="tr"><head><title>Bekirzade Mobilya</title>'
+  + '<script type="application/ld+json">' + JSON.stringify(ld) + '</script></head><body><h1>Bekirzade</h1>' + govde + '</body></html>';
+const bagCoz = (html, ek = {}) => cozumle(html, { ...bagEk, ...ek }).baglar;
+
+test('bağ: legalName + parentOrganization + subOrganization + brand (Organization)', () => {
+  const b = bagCoz(ldSayfa({
+    '@context': 'https://schema.org', '@type': 'Organization', name: 'Bekirzade', legalName: 'Bekirzade Mobilya Sanayi A.Ş.',
+    parentOrganization: { '@type': 'Organization', name: 'Bekirzade Holding A.Ş.' },
+    subOrganization: [{ '@type': 'LocalBusiness', name: 'Bekirzade Express' }],
+    brand: [{ '@type': 'Brand', name: 'Bekirzade Home' }, 'Bekirzade Pro'],
+  }));
+  assert.deepEqual(b.sirket.map((x) => [x.ad, x.nereden]), [
+    ['Bekirzade Mobilya Sanayi A.Ş.', 'jsonld_legalName'],
+    ['Bekirzade Holding A.Ş.', 'jsonld_parentOrganization'],
+    ['Bekirzade Express', 'jsonld_subOrganization'],
+  ]);
+  assert.ok(b.sirket.every((x) => x.kanit && x.kanit.length > 5));
+  assert.deepEqual(b.markalar.map((x) => x.ad), ['Bekirzade Home', 'Bekirzade Pro']);
+  assert.ok(b.markalar.every((x) => x.nereden === 'jsonld_brand'));
+});
+
+test('bağ: üst kuruluşun legalName\'i sitenin şirketi sayılmaz; @graph @id göndermesi çözülür', () => {
+  const b = bagCoz(ldSayfa({
+    '@graph': [
+      { '@type': 'LocalBusiness', '@id': '#o', name: 'Gül Diş', parentOrganization: { '@id': '#p' } },
+      { '@type': 'Organization', '@id': '#p', name: 'Gül Grup', legalName: 'Gül Grup Holding A.Ş.' },
+    ],
+  }));
+  assert.deepEqual(b.sirket.map((x) => x.ad), ['Gül Grup Holding A.Ş.']);
+  assert.equal(b.sirket[0].nereden, 'jsonld_parentOrganization');
+  // üst kuruluş legalName'i sitenin kendi izi sayılmaz: bulgu hâlâ çıkar
+  const s = cozumle(ldSayfa({ '@type': 'LocalBusiness', name: 'Gül Diş', parentOrganization: { '@type': 'Organization', legalName: 'Gül Grup A.Ş.' } }), bagEk);
+  assert.ok(kodlar(s).includes('kurumsal_kimlik'));
+});
+
+test('bağ: Person founder alınmaz; Organization founder alınır; düz metin founder alınmaz', () => {
+  const kisi = bagCoz(ldSayfa({ '@type': 'Organization', name: 'Bekirzade', founder: { '@type': 'Person', name: 'Bekir Zade' } }));
+  assert.deepEqual(kisi.sirket, []);
+  const kisi2 = bagCoz(ldSayfa({ '@type': 'Organization', name: 'Bekirzade', founder: [{ '@type': 'Person', name: 'Ali Veli' }, 'Ayşe Yılmaz'], parentOrganization: { '@type': 'Person', name: 'Veli Can' } }));
+  assert.deepEqual(kisi2.sirket, []);
+  const org = bagCoz(ldSayfa({ '@type': 'Organization', name: 'Bekirzade', founder: { '@type': 'Organization', name: 'Zade Ventures Ltd.' } }));
+  assert.deepEqual(org.sirket.map((x) => [x.ad, x.nereden]), [['Zade Ventures Ltd.', 'jsonld_founder']]);
+  assert.ok(!JSON.stringify(kisi).includes('Bekir Zade'));
+  assert.ok(!JSON.stringify(kisi2).includes('Ali Veli') && !JSON.stringify(kisi2).includes('Ayşe') && !JSON.stringify(kisi2).includes('Veli Can'));
+});
+
+test('bağ: altbilgi © kalıbı — Türkçe ve İngilizce şirket türleri, büyük/küçük harf', () => {
+  const ad = (g) => bagCoz('<footer>' + g + '</footer>').sirket.map((x) => x.ad);
+  assert.deepEqual(ad('© 2025 Gül Diş Kliniği A.Ş.'), ['Gül Diş Kliniği A.Ş.']);
+  assert.deepEqual(ad('&copy; 2019-2025 Yıldız Gıda Ltd. Şti. Tüm hakları saklıdır.'), ['Yıldız Gıda Ltd. Şti.']);
+  assert.deepEqual(ad('© 2025 YILDIZ GIDA LTD. ŞTİ.'), ['YILDIZ GIDA LTD. ŞTİ.']);
+  assert.deepEqual(ad('© 2025 yıldız gıda ltd. şti.'), ['yıldız gıda ltd. şti.']);
+  assert.deepEqual(ad('Copyright © 2024 Acme Widgets Inc. All rights reserved.'), ['Acme Widgets Inc.']);
+  assert.deepEqual(ad('© 2024 Nordlicht GmbH'), ['Nordlicht GmbH']);
+  assert.deepEqual(ad('© 2025 Bekirzade Tic. Ltd. Şti.'), ['Bekirzade Tic. Ltd. Şti.']);
+  const k = bagCoz('<footer>© 2025 Gül Diş A.Ş.</footer>').sirket[0];
+  assert.equal(k.nereden, 'altbilgi');
+  assert.match(k.kanit, /©/);
+  // karşı örnekler: şirket türü yok → alınmaz
+  assert.deepEqual(ad('© 2025 Gül Diş Kliniği. Tüm hakları saklıdır.'), []);
+  assert.deepEqual(ad('© 2025 Tüm hakları saklıdır.'), []);
+  assert.deepEqual(ad('Gül Diş Kliniği A.Ş. Kadıköy'), []);   // © yok
+  assert.deepEqual(ad('© 2025 Gül Diş. All rights reserved. Kadıköy A.Ş.'), []);   // cümle sınırı aşılmaz
+});
+
+test('bağ: iç sayfadaki © ve legalName da okunur', () => {
+  const ic = { url: 'https://www.bekirzade.example/hakkimizda', html: '<footer>© 2025 Bekirzade Mobilya A.Ş.</footer>' };
+  const s = cozumle('<title>Bekirzade Mobilya</title><h1>Bekirzade</h1>', { ...bagEk, ic_sayfalar: [ic] });
+  assert.deepEqual(s.baglar.sirket.map((x) => [x.ad, x.nereden]), [['Bekirzade Mobilya A.Ş.', 'altbilgi_ic_sayfa']]);
+  assert.ok(!kodlar(s).includes('kurumsal_kimlik'));
+});
+
+test('bağ: alt alan adı — aynı kök, www hariç, platform ve başka kök hariç', () => {
+  const b = bagCoz(ldSayfa({ '@type': 'Organization', legalName: 'Bekirzade A.Ş.' },
+    '<a href="https://express.bekirzade.example/sepet">e</a><a href="https://www.bekirzade.example/x">w</a>'
+    + '<a href="https://bekirzade.example/">k</a><a href="https://blog.bekirzade.example">b</a>'
+    + '<a href="https://express.bekirzade.example/baska">tekrar</a><a href="/goreli">g</a>'
+    + '<a href="https://www.instagram.com/bekirzade">ig</a><a href="https://baska.example/">o</a>'), { son_adres: 'https://www.bekirzade.example/' });
+  assert.deepEqual(b.alt_alanlar, [
+    { host: 'express.bekirzade.example', nereden: 'baglanti' },
+    { host: 'blog.bekirzade.example', nereden: 'baglanti' },
+  ]);
+  // .com.tr gibi iki parçalı sonek: kök bekirzade.com.tr
+  const tr = bagCoz('<a href="https://sube.bekirzade.com.tr/">s</a><a href="https://baska.com.tr/">o</a>', { son_adres: 'https://www.bekirzade.com.tr/' });
+  assert.deepEqual(tr.alt_alanlar, [{ host: 'sube.bekirzade.com.tr', nereden: 'baglanti' }]);
+});
+
+test('bağ: kardeş site — sameAs ve altbilgi; platform alanı, kendi kök, kamu/altyapı alanı hariç', () => {
+  const b = bagCoz(ldSayfa({
+    '@type': 'Organization', legalName: 'Recla A.Ş.',
+    sameAs: ['https://www.instagram.com/recla', 'https://pcssoft.example/', 'https://www.recla.example/hakkinda', 'https://tr.wikipedia.org/wiki/Recla'],
+  }, '<footer><a href="https://www.cryptohighway.example/tr">CH</a><a href="https://wa.me/905321234567">wp</a>'
+    + '<a href="https://www.facebook.com/recla">fb</a><a href="https://www.kvkk.gov.tr/">k</a><a href="https://www.kvkk.gov.tr/">kvkk</a></footer>'
+    + '<a href="https://govdede.example/">footer dışı bağlantı</a>'), { son_adres: 'https://recla.example/' });
+  assert.deepEqual(b.kardes_siteler.find((x) => x.host === 'cryptohighway.example'), { host: 'cryptohighway.example', nereden: 'altbilgi' });
+  assert.deepEqual(b.kardes_siteler.find((x) => x.host === 'pcssoft.example'), { host: 'pcssoft.example', nereden: 'jsonld_sameAs' });
+  assert.deepEqual(b.kardes_siteler.map((x) => x.host).sort(), ['cryptohighway.example', 'pcssoft.example']);
+  assert.deepEqual(b.alt_alanlar, []);
+  // en çok 10
+  const cok = Array.from({ length: 15 }, (_, i) => '<a href="https://site' + i + '.example/">x</a>').join('');
+  assert.equal(bagCoz('<footer>' + cok + '</footer>', { son_adres: 'https://recla.example/' }).kardes_siteler.length, 10);
+});
+
+test('bağ: MERSİS / vergi numarası yanıtta geçmez, yalnız kurumsal_kimlik_var: true', () => {
+  const html = '<footer>Mersis No: 0123456789012345 · Vergi No: 1234567890 · © 2025 Gül Diş A.Ş.</footer>';
+  const s = cozumle(html, bagEk);
+  assert.equal(s.baglar.kurumsal_kimlik_var, true);
+  const metin = JSON.stringify(s);
+  assert.ok(!metin.includes('0123456789012345') && !metin.includes('1234567890'));
+  assert.ok(!/mersis/i.test(JSON.stringify(s.baglar)));
+  const ld = cozumle(ldSayfa({ '@type': 'Organization', name: 'Gül', taxID: '9876543210', vatID: 'TR9876543210' }), bagEk);
+  assert.equal(ld.baglar.kurumsal_kimlik_var, true);
+  assert.ok(!JSON.stringify(ld).includes('9876543210'));
+  // karşı örnek: numara görünmüyorsa false; rastgele 10 haneli sayı numara sayılmaz
+  assert.equal(cozumle('<p>Sipariş 1234567890</p>', bagEk).baglar.kurumsal_kimlik_var, false);
+  assert.equal(cozumle(ZENGIN, TAM_EKLER).baglar.kurumsal_kimlik_var, false);
+});
+
+test('bulgu kurumsal_kimlik: yalnız iz (legalName ya da ©) yokken; düşük ağırlık, kanıtlı, llms\'den önce', () => {
+  const yok = cozumle(BOS, { ...TAM_EKLER, son_adres: 'http://bos.example/' });
+  const b = yok.bulgular.find((x) => x.kod === 'kurumsal_kimlik');
+  assert.ok(b);
+  assert.equal(b.agirlik, 'dusuk');
+  assert.equal(b.baslik, 'Sitede şirketin resmî adı görünmüyor');
+  assert.equal(b.aciklama, 'Google ve yapay zekâ işletmeni kimin işlettiğini doğrulayamıyor.');
+  assert.match(b.kanit, /^bulunamadı: JSON-LD legalName/);
+  const llmsli = cozumle(BOS, { ...TAM_EKLER, llms_metni: null, son_adres: 'http://bos.example/' });
+  assert.ok(llmsli.bulgular.findIndex((x) => x.kod === 'kurumsal_kimlik') < llmsli.bulgular.findIndex((x) => x.kod === 'llms'));
+  assert.equal(llmsli.bulgular[llmsli.bulgular.length - 1].kod, 'llms');
+  const bakilan = cozumle(BOS, { ...TAM_EKLER, son_adres: 'http://bos.example/', ic_sayfalar: [{ url: 'http://bos.example/iletisim', html: '<p>x</p>' }] });
+  assert.match(bakilan.bulgular.find((x) => x.kod === 'kurumsal_kimlik').kanit, /\/iletisim sayfasında bulunamadı/);
+  // iz varken yok
+  assert.ok(!kodlar(cozumle('<footer>© 2025 Gül Diş A.Ş.</footer>', TAM_EKLER)).includes('kurumsal_kimlik'));
+  assert.ok(!kodlar(cozumle(ldSayfa({ '@type': 'Organization', legalName: 'Gül Diş Ltd. Şti.' }), TAM_EKLER)).includes('kurumsal_kimlik'));
+  assert.ok(!kodlar(cozumle(ZENGIN, TAM_EKLER)).includes('kurumsal_kimlik'));
+  // yalnız marka ya da üst kuruluş ya da numara: kurumsal iz sayılmaz
+  assert.ok(kodlar(cozumle(ldSayfa({ '@type': 'Organization', name: 'Gül', brand: 'Gül Home', parentOrganization: 'Gül Grup A.Ş.' }), TAM_EKLER)).includes('kurumsal_kimlik'));
+  // © var ama şirket türü yok: iz yok
+  assert.ok(kodlar(cozumle('<footer>© 2025 Gül Diş</footer>', TAM_EKLER)).includes('kurumsal_kimlik'));
+  // tek_sey: başka bulgu yokken kurumsal_kimlik öne çıkar
+  const tek = cozumle(ZENGIN.replace('© 2025 Gül Diş Ltd. Şti.', 'telif Gül Diş'), TAM_EKLER);
+  assert.equal(tek.tek_sey.kod, 'kurumsal_kimlik');
+});
+
+test('bağ: kardeş site yanlış pozitifleri — rehber/yorum/dizin, oda, e-ticaret altyapısı, ajan imzası dışlanır', () => {
+  const b = bagCoz(ldSayfa({
+    '@type': 'Organization', legalName: 'Recla A.Ş.',
+    sameAs: ['https://www.tripadvisor.com.tr/x', 'https://foursquare.com/v/x', 'https://www.yelp.com/biz/x', 'https://www.sikayetvar.com/x',
+      'https://g.co/kgs/x', 'https://www.pinterest.com/x', 'https://www.crunchbase.com/organization/x', 'https://gercekkardes.example/'],
+  }, '<footer>Tasarım: <a href="https://webajansim.example">Web Ajansım</a> <a href="https://www.tursab.org.tr/">TÜRSAB</a>'
+    + ' <a href="https://www.ticimax.com/">Ticimax</a> <a href="https://x.example/" title="Powered by">x</a>'
+    + ' <a href="https://sektor.example/">Sektör</a></footer>'), { son_adres: 'https://recla.example/' });
+  assert.deepEqual(b.kardes_siteler.map((x) => x.host).sort(), ['gercekkardes.example', 'sektor.example']);
+});
+
+test('bağ: <main> açılınca kapanmamış <footer> sayacı sıfırlanır; cdn/static/mail alt alanı listelenmez', () => {
+  const b = bagCoz('<footer>© x<main><a href="https://partner.example/">p</a></main>'
+    + '<a href="https://cdn.recla.example/a.js">a</a><a href="https://static.recla.example/b">b</a><a href="https://mail.recla.example/">m</a>'
+    + '<a href="https://express.recla.example/">e</a>', { son_adres: 'https://recla.example/' });
+  assert.deepEqual(b.kardes_siteler, []);
+  assert.deepEqual(b.alt_alanlar.map((x) => x.host), ['express.recla.example']);
+});
+
+test('bağ: © ile şirket türü arasındaki numara/etiket şirket adına ve kanıta girmez', () => {
+  for (const [html, ad] of [
+    ['<footer>© 2025 Mersis No 0123456789012345 Örnek A.Ş.</footer>', 'Örnek A.Ş.'],
+    ['<footer>© 2025 Vergi No 1234567890 Örnek Ltd. Şti.</footer>', 'Örnek Ltd. Şti.'],
+    ['<footer>© 2025 Tel 05321234567 Örnek Ltd. Şti.</footer>', 'Örnek Ltd. Şti.'],
+  ]) {
+    const s = cozumle(html, bagEk);
+    assert.equal(s.baglar.sirket.length, 1, html);
+    assert.equal(s.baglar.sirket[0].ad, ad);
+    assert.ok(!/\d{5}|mersis|vergi|tel\b/i.test(JSON.stringify(s.baglar.sirket)), html);
+  }
+  // yalnız numara + tür: ad yok, şirket eklenmez
+  assert.deepEqual(cozumle('<footer>© 2025 Mersis No 0123456789012345 A.Ş.</footer>', bagEk).baglar.sirket, []);
+});
+
+test('bağ: legalName düğümü sırasından bağımsız; bulgu yalnız gerçekten iz yokken (parentOrganization önce gelse de)', () => {
+  const org = { '@type': 'Organization', '@id': '#org', legalName: 'X Holding A.Ş.', name: 'X' };
+  const rest = { '@type': 'Restaurant', name: 'Lokanta', parentOrganization: { '@id': '#org' } };
+  for (const graf of [[org, rest], [rest, org]]) {
+    const s = cozumle(ldSayfa({ '@graph': graf }), bagEk);
+    assert.ok(s.baglar.sirket.some((x) => x.ad === 'X Holding A.Ş.'));
+    assert.ok(!s.bulgular.some((x) => x.id === 'kurumsal_kimlik'), JSON.stringify(graf.map((g) => g['@type'])));
+  }
+});
+
+test('bağ: Türkçe uzun şirket türleri ve virgüllü İngilizce biçim', () => {
+  const ad = (h) => (cozumle('<footer>' + h + '</footer>', bagEk).baglar.sirket[0] || {}).ad;
+  assert.equal(ad('© 2025 Örnek Gıda Sanayi ve Ticaret Anonim Şirketi'), 'Örnek Gıda Sanayi ve Ticaret Anonim Şirketi');
+  assert.equal(ad('© 2025 Örnek Yazılım Limited Şirketi'), 'Örnek Yazılım Limited Şirketi');
+  assert.equal(ad('© 2025 Acme Widgets, Inc.'), 'Acme Widgets, Inc.');
 });

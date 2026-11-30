@@ -5,7 +5,7 @@
 // Deterministiktir: model çağrısı YOK, yalnız sayfanın kendisi kanıt (her bulguya kanit yazılır).
 //
 //   POST /api/tani-site   gövde {"site":"<metin>"}  (≤ 2 KB)
-//   200 {ok:true, surum:'tani-site-1', site, kimlik, izler, teknik, bulgular, tek_sey, adimlar}
+//   200 {ok:true, surum:'tani-site-1', site, kimlik, izler, teknik, baglar, bulgular, tek_sey, adimlar}
 //   400 {ok:false, hata:'adres', mesaj}        adres bozuk / yerel / izinsiz port
 //   422 {ok:false, hata, mesaj}               hata: 'erisim_engelli' (401/403/429 ya da bot engeli) · 'sayfa_yok' (404/410)
 //                                             · 'html_degil' · 'ulasilamadi' (DNS, bağlantı, zaman aşımı, TLS, 5xx)
@@ -504,7 +504,7 @@ function yorumSil(s) {
 function sayfaTara(s) {
   const o = {
     meta: new Map(), htmlOz: null, baslik: null, h1: '', hrefler: [], iframeler: [], ldBloklari: [], form: false, gorunur: '',
-    betikler: [], aksiyonlar: [], formIpuclari: [], dugmeler: [],
+    betikler: [], aksiyonlar: [], formIpuclari: [], dugmeler: [], altbilgiHrefler: [], altbilgiAjansHrefler: [],
   };
   const re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^<>]*)>/g;
   const ham = { script: /<\/script\s*>/gi, style: /<\/style\s*>/gi, title: /<\/title\s*>/gi };
@@ -514,11 +514,13 @@ function sayfaTara(s) {
   let h1Acik = false;
   let h1Parca = [];
   let svgDerin = 0;
+  let altbilgiDerin = 0;  // açık <footer> sayısı: altbilgideki bağlantılar ayrıca toplanır (bağ çıkarımı)
   let formAcik = false;
   let etkin = null;      // açık <a>/<button>: {href, parcalar}
   const etkinKapat = () => {
     if (!etkin) return;
     const metin = duzMetin(etkin.parcalar.join(' '));
+    if (etkin.altbilgi && etkin.href && AJANS_IMZASI.test(katla(etkin.on + ' ' + metin + ' ' + etkin.baslik)) && o.altbilgiAjansHrefler.length < 300) o.altbilgiAjansHrefler.push(etkin.href);
     if (metin && o.dugmeler.length < 200) o.dugmeler.push({ metin: metin.slice(0, 120), href: etkin.href });
     etkin = null;
   };
@@ -534,6 +536,8 @@ function sayfaTara(s) {
     const ad = m[2].toLowerCase();
     if (m[1] === '/') {
       if (ad === 'svg' && svgDerin > 0) svgDerin -= 1;
+      if (ad === 'footer' && altbilgiDerin > 0) altbilgiDerin -= 1;
+      if (ad === 'main' || ad === 'article') altbilgiDerin = 0;
       if (ad === 'a' || ad === 'button') etkinKapat();
       if (ad === 'form') formAcik = false;
       if (ad === 'h1' && h1Acik) {
@@ -563,6 +567,8 @@ function sayfaTara(s) {
       for (const k of ['data-url', 'data-src', 'data-href']) if (/^(?:https?:)?\/\//i.test(oz[k] || '') && o.iframeler.length < 50) o.iframeler.push(oz[k]);
     }
     if (ad === 'svg') svgDerin += 1;
+    else if (ad === 'footer') altbilgiDerin += 1;
+    else if (ad === 'main' || ad === 'article') altbilgiDerin = 0;   // kapanmamış <footer> ana içeriğe taşmasın
     else if (ad === 'html') { if (!o.htmlOz) o.htmlOz = ozellikler(m[3]); }
     else if (ad === 'meta') {
       const oz = ozellikler(m[3]);
@@ -571,8 +577,9 @@ function sayfaTara(s) {
     } else if (ad === 'a') {
       const oz = ozellikler(m[3]);
       if (oz.href && o.hrefler.length < 3000) o.hrefler.push(oz.href);
+      if (oz.href && altbilgiDerin > 0 && o.altbilgiHrefler.length < 300) o.altbilgiHrefler.push(oz.href);
       etkinKapat();
-      etkin = { href: oz.href || '', parcalar: [] };
+      etkin = { href: oz.href || '', parcalar: [], altbilgi: altbilgiDerin > 0, on: duzMetin(arada).slice(-80), baslik: String(oz.title || oz['aria-label'] || '') };
     } else if (ad === 'button') {
       const oz = ozellikler(m[3]);
       etkinKapat();
@@ -684,7 +691,12 @@ function liste(v) { return (Array.isArray(v) ? v : [v]).filter((x) => typeof x =
 
 function jsonldCozumle(bloklar) {
   const dugumler = jsonldDugumleri(bloklar);
-  const sonuc = { turler: [], isletmeVar: false, ad: '', sehir: '', adres: '', telefonlar: [], epostalar: [], sameAs: [] };
+  const sonuc = { turler: [], isletmeVar: false, ad: '', sehir: '', adres: '', telefonlar: [], epostalar: [], sameAs: [], sirketler: [], markalar: [], kurumsalNo: false, legalNameVar: false };
+  const baglar = jsonldBaglari(dugumler);
+  sonuc.sirketler = baglar.sirketler;
+  sonuc.markalar = baglar.markalar;
+  sonuc.kurumsalNo = baglar.kurumsalNo;
+  sonuc.legalNameVar = baglar.legalNameVar;
   let isletmeAdi = '';
   let siteAdi = '';
   for (const d of dugumler) {
@@ -713,6 +725,141 @@ function jsonldCozumle(bloklar) {
   sonuc.ad = isletmeAdi || siteAdi;
   sonuc.turler = benzersiz(sonuc.turler).slice(0, 20);
   return sonuc;
+}
+
+// ---- Bağ çıkarımı (JSON-LD): şirket adları, markalar. Kişi (Person) adları ALINMAZ; vergi/MERSİS değeri okunmaz, yalnız varlığı not edilir. ----
+// Altbilgideki ajans / altyapı imzası bağlantıları kardeş site sayılmaz ('Tasarım: x.com', 'Powered by ...').
+const AJANS_IMZASI = /tasarim|design|powered|yazilim|developed|gelistir|made\s*by|web\s*ajans|software/;
+const BAG_ANAHTARLARI = ['parentOrganization', 'subOrganization', 'brand', 'founder'];
+function bagDegerleri(v) { return (Array.isArray(v) ? v : [v]).filter((x) => x !== null && x !== undefined && x !== ''); }
+function jsonldBaglari(dugumler) {
+  const sirketler = [];
+  const markalar = [];
+  let kurumsalNo = false;
+  let legalNameVar = false;
+  const idHaritasi = new Map();
+  for (const d of dugumler) if (typeof d['@id'] === 'string' && !idHaritasi.has(d['@id']) && (d.name || d.legalName)) idHaritasi.set(d['@id'], d);
+  // Bir bağ anahtarıyla başka bir düğümden gösterilen düğümler: kendi legalName'leri sitenin şirketi sayılmaz.
+  const gosterilen = new Set();
+  for (const d of dugumler) {
+    for (const k of BAG_ANAHTARLARI) {
+      for (const v of bagDegerleri(d[k])) {
+        if (v && typeof v === 'object') gosterilen.add(v);
+      }
+    }
+  }
+  const ekle = (liste3, ad, nereden, kanit) => {
+    const a = kisalt(duzMetin(ad), 120);
+    if (!a || liste3.length >= 10) return;
+    if (liste3.some((x) => katla(x.ad) === katla(a))) return;
+    liste3.push(kanit === undefined ? { ad: a, nereden } : { ad: a, nereden, kanit: kisalt(kanit, 160) });
+  };
+  for (const d of dugumler) {
+    const turler = dugumTurleri(d);
+    if (!turler.some(isletmeTuruMu)) continue;
+    if (typeof d.taxID === 'string' && d.taxID.trim()) kurumsalNo = true;
+    if (typeof d.vatID === 'string' && d.vatID.trim()) kurumsalNo = true;
+    if (typeof d.legalName === 'string' && d.legalName.trim() && !gosterilen.has(d)) {
+      legalNameVar = true;   // listeye girmese de (başka bağ anahtarıyla önce eklenmiş olabilir) iz vardır
+      ekle(sirketler, d.legalName, 'jsonld_legalName', 'legalName: "' + kisalt(duzMetin(d.legalName), 100) + '"');
+    }
+    for (const k of BAG_ANAHTARLARI) {
+      for (let v of bagDegerleri(d[k])) {
+        if (typeof v === 'string') {
+          if (k === 'founder') continue;                               // düz metin kurucu: kişi olabilir, alınmaz
+          if (k === 'brand') ekle(markalar, v, 'jsonld_brand'); else ekle(sirketler, v, 'jsonld_' + k, k + ': "' + kisalt(duzMetin(v), 100) + '"');
+          continue;
+        }
+        if (!v || typeof v !== 'object') continue;
+        if (typeof v['@id'] === 'string' && !v.name && !v.legalName && idHaritasi.has(v['@id'])) v = idHaritasi.get(v['@id']);
+        const vt = dugumTurleri(v);
+        if (vt.includes('Person')) continue;                           // kişi adı kişisel veridir
+        const vAd = typeof v.legalName === 'string' && v.legalName.trim() ? v.legalName : (typeof v.name === 'string' ? v.name : '');
+        if (k === 'founder') { if (!vt.some(isletmeTuruMu)) continue; }   // yalnız Organization olan kurucu
+        if (k === 'brand') ekle(markalar, vAd, 'jsonld_brand');
+        else ekle(sirketler, vAd, 'jsonld_' + k, k + ': "' + kisalt(duzMetin(vAd), 100) + '"');
+      }
+    }
+  }
+  return { sirketler, markalar, kurumsalNo, legalNameVar };
+}
+
+// ---- Bağ çıkarımı (altbilgi ©, alan adları) ----
+// '© 2025 Ad A.Ş.' kalıbı. Eşleşme katlanmış metinde yapılır (İ/I/ı, Ş, Ğ... sorunsuz); katla uzunluğu korur, ad özgün metinden kesilir.
+const SIRKET_TURU = '(?:anonim\\s+sirketi|limited\\s+sirketi|a\\.?s\\.?|ltd\\.?\\s*sti\\.?|ltd\\.?|inc\\.?|gmbh|llc|limited|corp\\.?)';
+const NUMARA_ETIKETI = /^(mersis|vergi|tel|telefon|fax|faks|gsm|no|vkn|tckn|numarasi|numaras[ıi])$/;
+const SIRKET_KISALTMA = /^(tic|san|ith|ihr|paz|tur|ins|ve|co|dis|ic)\.?$/;
+const TELIF_KALIBI = new RegExp('((?:©|\\(c\\)|copyright)\\s*(?:©\\s*)?(?:\\d{4}(?:\\s*[-–]\\s*\\d{4})?)?\\s*[,:\\-–]?\\s*)'
+  + '((?:[a-z0-9&\'’\\-]+[.,]?\\s+){1,6}?' + SIRKET_TURU + ')(?![a-z0-9])', 'g');
+function telifSirketleri(gorunur) {
+  const metin = String(gorunur || '');
+  const k = katla(metin);
+  const sonuc = [];
+  TELIF_KALIBI.lastIndex = 0;
+  let m;
+  while ((m = TELIF_KALIBI.exec(k)) && sonuc.length < 10) {
+    let bas = m.index + m[1].length;
+    const bitis = bas + m[2].length;
+    // Numara/etiket sözcükleri (MERSİS, vergi, telefon, 5+ rakam) ad değildir: sonuncusundan sonrası ad sayılır.
+    const parcalar = [...k.slice(bas, bitis).matchAll(/\S+/g)];
+    let ilk = 0;
+    parcalar.forEach((p2, i) => { if ((p2[0].match(/\d/g) || []).length >= 5 || NUMARA_ETIKETI.test(p2[0].replace(/[.,:;]+$/, ''))) ilk = i + 1; });
+    const kesildi = ilk > 0;
+    if (ilk > 0) { if (parcalar.length - ilk < 2) continue; bas += parcalar[ilk].index; }
+    const ad = metin.slice(bas, bitis).trim();
+    const sozcukler = k.slice(bas, bitis).trim().split(/\s+/).map((x) => x.replace(/,$/, ''));
+    // nokta ile biten sözcük (cümle sonu) yalnız bilinen kısaltma ya da şirket türü ise ad sayılır
+    const tur = new RegExp('^' + SIRKET_TURU + '$');
+    const gecerli = sozcukler.every((x, i) => !/\.$/.test(x) || SIRKET_KISALTMA.test(x) || (i >= sozcukler.length - 2 && (tur.test(x) || /^(ltd|sti)\.?$/.test(x))));
+    if (!gecerli || sozcukler.length < 2) continue;
+    if (/^(all|tum|her|copyright)$/.test(sozcukler[0])) continue;
+    sonuc.push({ ad, kanit: kisalt(kesildi ? m[1].replace(/\s+$/, '') + ' ' + ad : metin.slice(m.index, bitis), 140) });
+  }
+  return sonuc;
+}
+// MERSİS / vergi numarası: DEĞER döndürülmez, yalnız var mı.
+function kurumsalNoVarMi(gorunur) {
+  const k = katla(gorunur);
+  return /mersis[^0-9]{0,24}\d{16}/.test(k.replace(/(?<=\d)[ .-](?=\d)/g, ''))
+    || /vergi\s*(?:no|numarasi|kimlik\s*no|kimlik\s*numarasi|dairesi[^0-9]{0,40}no)[^0-9]{0,24}\d{10,11}(?!\d)/.test(k.replace(/(?<=\d)[ .-](?=\d)/g, ''));
+}
+
+const IKI_PARCALI_SONEK = new Set(['com', 'net', 'org', 'gov', 'edu', 'co', 'av', 'web', 'k12', 'bel', 'gen', 'biz', 'info', 'name', 'ac', 'or', 'ne', 'gv', 'tsk', 'pol', 'dr']);
+function kokAlan(host) {
+  const p = String(host || '').toLowerCase().replace(/\.$/, '').split('.');
+  if (p.length <= 2) return p.join('.');
+  if (p[p.length - 1].length === 2 && IKI_PARCALI_SONEK.has(p[p.length - 2])) return p.slice(-3).join('.');
+  return p.slice(-2).join('.');
+}
+// Kardeş site sayılmayacak ortak/altyapı alanları (platform eşlemesine ek; tanıma/kaynak siteleri, kamu siteleri).
+const KARDES_DISI_ALANLAR = ['schema.org', 'w3.org', 'wikipedia.org', 'wikidata.org', 'goo.gl', 'bit.ly', 'gstatic.com', 'googleapis.com',
+  'apple.com', 'microsoft.com', 'cloudflare.com', 'creativecommons.org', 'iyzico.com', 'paytr.com', 'visa.com', 'mastercard.com',
+  // rehber, yorum ve dizin siteleri
+  'tripadvisor.com', 'tripadvisor.com.tr', 'foursquare.com', 'yelp.com', 'sikayetvar.com', 'g.co', 'pinterest.com', 'crunchbase.com',
+  'trustpilot.com', 'yandex.com', 'yandex.com.tr', 'bing.com', 'booking.com', 'hepsiburada.com', 'trendyol.com', 'sahibinden.com',
+  'maps.app.goo.gl', 'linktr.ee', 'bio.link', 'about.me',
+  // meslek odaları ve birlikler
+  'tursab.org.tr', 'tobb.org.tr', 'tesk.org.tr', 'ttb.org.tr', 'barobirlik.org.tr', 'tmmob.org.tr', 'tgk.org.tr', 'tym.org.tr',
+  // e-ticaret ve site altyapıları
+  'ticimax.com', 'ideasoft.com.tr', 'ikas.com', 'shopify.com', 'myshopify.com', 'wix.com', 'wixsite.com', 'wordpress.com', 'wordpress.org',
+  'squarespace.com', 'weebly.com', 'webflow.com', 'godaddy.com', 'tsoft.com.tr', 'tsoft.biz', 'woocommerce.com', 'elementor.com',
+  'jotform.com', 'typeform.com', 'mailchimp.com', 'hubspot.com'];
+function kardesDisiMi(host) {
+  if (/\.(?:org|or)\.tr$/.test(host) && /(?:^|\.)(?:oda|odasi|birlik|birligi|federasyon|konfederasyon|baro|tso|tobb|ito)[a-z0-9-]*\./.test(host)) return true;
+  if (/(^|\.)google\.[a-z.]+$/.test(host)) return true;
+  if (/\.(gov|edu|bel|k12)\.tr$/.test(host) || /\.gov$/.test(host)) return true;
+  return KARDES_DISI_ALANLAR.some((a) => alanEslesir(host, a));
+}
+const ALTYAPI_ONEKI = /^(?:cdn\d*|static\d*|img\d*|images?|assets?|media|mail|smtp|imap|pop3?|mx\d*|ns\d*|files?|storage|fonts?|api|analytics|track(?:ing)?|webmail|cpanel|autodiscover)\./;
+function baglantiAlanlari(adres, taban) {
+  const h = String(adres || '').trim();
+  if (!/^(https?:)?\/\//i.test(h)) return null;
+  let u;
+  try { u = new URL(h, taban); } catch (_) { return null; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+  const host = u.hostname.toLowerCase().replace(/\.$/, '');
+  if (!host || !host.includes('.') || net.isIP(host)) return null;
+  return { u, host };
 }
 
 // ---- robots.txt -------------------------------------------------------------
@@ -815,7 +962,7 @@ const ANALITIK_IZLERI = [
 // ---- bulgular ---------------------------------------------------------------
 const AGIRLIK_SIRASI = { yuksek: 0, orta: 1, dusuk: 2 };
 const ONCELIK = ['web_sitesi_yok', 'https', 'viewport', 'telefon', 'google_harita', 'jsonld', 'ai_yasak', 'baslik', 'meta',
-  'form', 'analitik', 'sitemap', 'sosyal', 'agir_sayfa', 'llms'];
+  'form', 'analitik', 'sitemap', 'sosyal', 'agir_sayfa', 'kurumsal_kimlik', 'llms'];
 
 function bulguSirala(liste2) {
   return liste2.slice().sort((a, b) => (AGIRLIK_SIRASI[a.agirlik] - AGIRLIK_SIRASI[b.agirlik])
@@ -1125,6 +1272,7 @@ function cozumle(html, ekler) {
   const icMetinEposta = [];
   const icLdTel = [];
   const icLdEposta = [];
+  const icTaramalar = [];   // bağ çıkarımı için: {t, ld, tb}
   for (const sy of icSayfalar) {
     let tb;
     try { tb = new URL(sy.url); } catch (_) { continue; }
@@ -1138,6 +1286,7 @@ function cozumle(html, ekler) {
     const li = jsonldCozumle(ti.ldBloklari);
     icLdTel.push(...li.telefonlar.map(telNormalle).filter(Boolean));
     icLdEposta.push(...li.epostalar.map((x) => x.trim().toLowerCase()));
+    icTaramalar.push({ t: ti, ld: li, tb });
   }
 
   const telefonlar = benzersiz([
@@ -1170,6 +1319,61 @@ function cozumle(html, ekler) {
     epostalar,
     adres: kisalt(ld.adres, 200),
   };
+
+  // Bağlar (deterministik; yeni istek yok): şirket adları, markalar, alt alanlar, kardeş siteler. Kişi adı ve numara değeri alınmaz.
+  const kaynaklar = [{ t, ld, tb: taban, nereden: 'ana' }].concat(icTaramalar.map((x) => ({ ...x, nereden: 'ic_sayfa' })));
+  const sirket = [];
+  const markalar = [];
+  const sirketEkle = (liste3, o2) => {
+    if (liste3.length >= 10 || !o2.ad || liste3.some((x) => katla(x.ad) === katla(o2.ad))) return;
+    liste3.push(o2);
+  };
+  let legalNameVar = false;
+  let telifVar = false;
+  let kurumsalKimlikVar = false;
+  for (const k of kaynaklar) {
+    if (k.ld.legalNameVar) legalNameVar = true;
+    for (const x of k.ld.sirketler) { if (x.nereden === 'jsonld_legalName') legalNameVar = true; sirketEkle(sirket, x); }
+    for (const x of k.ld.markalar) sirketEkle(markalar, x);
+    if (k.ld.kurumsalNo) kurumsalKimlikVar = true;
+  }
+  for (const k of kaynaklar) {
+    for (const x of telifSirketleri(k.t.gorunur)) {
+      telifVar = true;
+      sirketEkle(sirket, { ad: kisalt(x.ad, 120), nereden: k.nereden === 'ana' ? 'altbilgi' : 'altbilgi_ic_sayfa', kanit: x.kanit });
+    }
+    if (kurumsalNoVarMi(k.t.gorunur)) kurumsalKimlikVar = true;
+  }
+  const siteKoku = kokAlan(taban.hostname);
+  const siteHosta = wwwsiz(taban.hostname);
+  const altAlanlar = [];
+  const kardesler = [];
+  const hostEkle = (liste3, host, nereden) => {
+    if (liste3.length >= 10 || liste3.some((x) => x.host === host)) return;
+    liste3.push({ host, nereden });
+  };
+  for (const k of kaynaklar) {
+    const altbilgiKumesi = new Set(k.t.altbilgiHrefler);
+    const ajansKumesi = new Set(k.t.altbilgiAjansHrefler || []);
+    for (const href of k.t.hrefler) {
+      const b = baglantiAlanlari(href, k.tb);
+      if (!b || platformAlani(b.u)) continue;
+      const kok2 = kokAlan(b.host);
+      if (kok2 === siteKoku) {
+        if (b.host.startsWith('www.') || wwwsiz(b.host) === siteHosta) continue;
+        if (ALTYAPI_ONEKI.test(b.host)) continue;   // cdn / static / img / assets / mail: dosya ve altyapı adresi, sitenin kolu değil
+        hostEkle(altAlanlar, b.host, k.nereden === 'ana' ? 'baglanti' : 'ic_sayfa');
+      } else if (altbilgiKumesi.has(href) && !ajansKumesi.has(href) && !kardesDisiMi(b.host)) {
+        hostEkle(kardesler, wwwsiz(b.host), k.nereden === 'ana' ? 'altbilgi' : 'altbilgi_ic_sayfa');
+      }
+    }
+    for (const s3 of k.ld.sameAs) {
+      const b = baglantiAlanlari(s3, k.tb);
+      if (!b || platformAlani(b.u) || kardesDisiMi(b.host) || kokAlan(b.host) === siteKoku) continue;
+      hostEkle(kardesler, wwwsiz(b.host), 'jsonld_sameAs');
+    }
+  }
+  const baglar = { sirket, markalar, alt_alanlar: altAlanlar, kardes_siteler: kardesler, kurumsal_kimlik_var: kurumsalKimlikVar };
 
   // Teknik
   // e.olculemedi: {robots|llms|sitemap: neden} — dosya istenirken hata/zaman aşımı/5xx oldu. "Yok" DEĞİL, "bilinmiyor":
@@ -1285,6 +1489,11 @@ function cozumle(html, ekler) {
         : 'Sayfan geç açılıyor; bekleyen müşteri neler sunduğunu görmeden gider.'),
       'boyut: ' + (bayt > AGIR_SAYFA_BAYT ? 'en az ' : '') + (bayt / (1024 * 1024)).toFixed(1) + ' MB · cevap süresi: ' + (sureMs / 1000).toFixed(1) + ' sn');
   }
+  if (!legalNameVar && !telifVar) {
+    ekle('kurumsal_kimlik', 'dusuk', 'Sitede şirketin resmî adı görünmüyor',
+      'Google ve yapay zekâ işletmeni kimin işlettiğini doğrulayamıyor.',
+      yok('JSON-LD legalName, altbilgide © <yıl> <şirket adı> A.Ş. / Ltd. Şti. / Inc. / GmbH'));
+  }
   if (!llmsVar && !llmsOlculemedi) {
     ekle('llms', 'dusuk', 'Yapay zekâya siteni özetleyen dosya (llms.txt) yok',
       'Bu dosya tek başına seni cevaba sokmaz; yapay zekânın siteni kısa yoldan okumasını sağlar.',
@@ -1307,6 +1516,7 @@ function cozumle(html, ekler) {
     kimlik,
     izler,
     teknik,
+    baglar,
     bulgular: sirali,
     tek_sey: tekSeyBul(sirali, olculmeyenler),
     adimlar: Array.isArray(e.adimlar) ? e.adimlar : [],
