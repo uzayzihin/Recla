@@ -187,7 +187,7 @@
     Y.Karsilama(m, v, { K: K, uid: v.oturum.uid, teshis: T ? function (kap, site, devam) { T.Teshis(kap, site, { kaydet: K.teshisKaydet, devam: devam }); } : null, bitti: function (komut) {
       ekran('yeni'); var y = d.querySelector('[data-ekran="yeni"] [data-yazi]'); if (!y) return;
       y.value = komut; y.dispatchEvent(new Event('input', { bubbles: true })); try { y.focus({ preventScroll: true }); } catch (e) {}
-      K.yukle().then(function (x) { if (x && x.owner) ciz(x); });
+      K.yukle().then(function (x) { if (x && x.owner) { ciz(x); teshisBak(x); } });
     } });
   }
 

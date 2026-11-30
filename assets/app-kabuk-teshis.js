@@ -10,7 +10,7 @@
   var ADIMLAR = ['Siteni açıyorum', 'İşletme bilgilerini okuyorum', 'Dijital izlerini topluyorum', 'Teknik ölçüm yapıyorum',
     'Kaçak noktalarını kanıtla işaretliyorum', 'İlk düzeltilecek tek şeyi seçiyorum'];
   var METIN = {
-    bas: 'Siten okunuyor', alt: 'Yaklaşık 15 saniye sürer. Bu sırada sayfadan ayrılabilirsin; sonuç hesabına kaydedilir.',
+    bas: 'Siten okunuyor', alt: 'Yaklaşık 15 saniye sürer. Sonuç hesabına kaydedilir.',
     bitti: 'Teşhis hazır', tek: 'İlk düzeltilecek tek şey', kacak: 'Nereden kaçıyor', iz: 'Dijital izlerin',
     kanit: 'Kanıt', kacakYok: 'Bu okumada kanıtlı bir kaçak noktası çıkmadı.', izYok: 'Sitede başka bir platforma bağlantı bulunamadı.',
     devam: 'Devam et', yeniden: 'Yeniden dene', tekrar: 'Yeniden teşhis et', kayitYok: 'Sonuç bu hesaba kaydedilemedi; ekranda duruyor.', kayitVar: 'Sonuç hesabına kaydedildi.',
@@ -67,6 +67,7 @@
   /* sonucCiz: kap içine üç kart (g: uç yanıtı ya da ozet) */
   function sonucCiz(kap, g) {
     var o = typeof g.site === 'string' && g.zaman ? g : ozet(g);
+    o.bulgular = liste(o.bulgular); o.izler = liste(o.izler);
     var bas = el('div', 'a-yanit a-teshis-ust'); bas.setAttribute('data-teshis-sonuc', '');
     bas.appendChild(el('p', 'a-yanit-bas', METIN.bitti));
     var alt = [o.site, o.sure_ms ? sn(o.sure_ms) : ''].filter(Boolean).join(' · ');
