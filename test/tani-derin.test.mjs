@@ -1,0 +1,223 @@
+// /api/tani-derin sınamaları (uzayzihin/recla-bilinc#833). Ağ yok: getir ve fetch sahte, bekleme sıfır.
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+process.env.TANI_OGRENME = '0';
+const require = createRequire(import.meta.url);
+const derin = require('../api/tani-derin.js');
+const { D, tohumlar, alici, hizOzet, anildi, psiKos, oneriKos, anilmaKos, yerel, hiz10 } = derin._ic;
+
+const SIR = 'SIR-DEGER-psi-0123456789abcdef';
+const SIR_G = 'SIR-DEGER-gem-fedcba9876543210';
+const HTML = `<html lang="tr"><head><title>Kadıköy Kuaför Salonu | Saç Tasarım</title><meta name="description" content="Kadıköy'de kuaför ve tasarım hizmeti. İstanbul Moda."></head>
+<body><h1>Kuaförümüz</h1><h2>Tasarım ve bakım</h2><p>Kadıköy Moda'da kuaför. Üsküdar şubemiz de açık. İstanbul</p><script>var kuafor=1</script></body></html>`;
+
+const ORTAM = ['VERCEL', 'VERCEL_ENV', 'TANI_YEREL', 'TANI_IMZA_ANAHTARI', 'PAGESPEED_API_KEY', 'GEMINI_API_KEY', 'OLCUM_TAVAN', 'TANI_DERIN_KUTUK', 'TANI_DERIN_DB'];
+let cagri;
+function sahteAg({ psi = 200, oneri = 200, skor = 0.71, fetchTime = '2026-11-30T05:00:00.000Z' } = {}) {
+  cagri = [];
+  D.getir = async adres => (cagri.push(['getir', adres]), String(adres).endsWith('/robots.txt')
+    ? { ok: true, kod: 200, tur: 'text/plain', metin: 'User-agent: *\nAllow: /\n', adres }
+    : { ok: true, kod: 200, tur: 'text/html', metin: HTML, adres });
+  D.fetch = async (url, sec = {}) => {
+    const u = String(url); cagri.push(['fetch', u, sec.headers || {}]);
+    if (u.includes('pagespeedonline')) {
+      if (psi !== 200) return new Response('{"error":{"message":"' + SIR + '"}}', { status: psi });
+      return Response.json({ lighthouseResult: { categories: { performance: { score: skor } }, fetchTime, lighthouseVersion: '12', finalDisplayedUrl: 'https://ornek.com/',
+        audits: { 'largest-contentful-paint': { displayValue: '3.1 s', numericValue: 3100 }, 'first-contentful-paint': { displayValue: '1.2 s', numericValue: 1200 } } } });
+    }
+    if (u.includes('suggestqueries')) {
+      if (oneri !== 200) return new Response('', { status: oneri });
+      const q = new URL(u).searchParams.get('q');
+      return new Response(JSON.stringify([q, [q, q + ' fiyatları', q + ' nedir', 'en iyi ' + q + ' kadıköy', q + ' yorumları']]), { headers: { 'content-type': 'text/javascript; charset=utf-8' } });
+    }
+    if (u.includes('generativelanguage')) return Response.json({ candidates: [{ content: { parts: [{ text: 'Öneriler: Ornek Kuaför, Re-cla değil.' }] } }] });
+    throw new Error('beklenmeyen istek ' + u);
+  };
+}
+beforeEach(() => { for (const k of ORTAM) delete process.env[k]; D.bekle = async () => {}; D.waitUntil = () => null; yerel.clear(); hiz10.clear(); sahteAg(); });
+
+function istek(method, { body, origin = 'https://recla.app', url = '/api/tani-derin', query } = {}) {
+  return { method, url, query, body, headers: origin ? { origin, 'x-real-ip': '203.0.113.7' } : { 'x-real-ip': '203.0.113.7' } };
+}
+function yanit() {
+  const r = { kod: 0, govde: null, basliklar: {} };
+  r.setHeader = (k, v) => { r.basliklar[k] = v; };
+  r.status = k => { r.kod = k; return r; };
+  r.json = g => { r.govde = g; return r; };
+  return r;
+}
+async function cagir(req) { const res = yanit(); await derin(req, res); return res; }
+
+test('tohum kuralı iş 16 olc.py ile birebir (Python çıktısı elle sabitlendi)', () => {
+  const t = tohumlar(HTML, 'tr');
+  assert.deepEqual(t.hizmet, ['tasarım kuaför', 'kuaför', 'tasarım']);
+  assert.equal(t.yer, 'istanbul');
+  assert.deepEqual(t.tohum, ['tasarım kuaför', 'tasarım kuaför fiyat', 'en iyi tasarım kuaför', 'tasarım kuaför istanbul', 'kuaför', 'kuaför fiyat', 'en iyi kuaför', 'kuaför istanbul', 'tasarım', 'tasarım fiyat', 'en iyi tasarım', 'tasarım istanbul']);
+  assert.deepEqual(tohumlar('<title>Merhaba</title><p>hoş geldiniz</p>', 'tr').tohum, []);
+});
+
+test('alıcı niyeti: eşleşmesi gerekenler ve gerekmeyenler', () => {
+  for (const o of ['kuaför fiyatları', 'en iyi döner kadıköy', 'reklam ajansı istanbul', 'best crypto game', 'seo şirketi yorumları', 'kuaför yakınımda']) assert.equal(alici(o), true, o);
+  for (const o of ['kuaför nedir', 'ücretsiz kuaför', 'döner nasıl yapılır', 'reklam iş ilanları', 'best game of all time', 'kuaför']) assert.equal(alici(o), false, o);
+});
+
+test('hız özeti: 3 bağımsız koşudan az ortanca yok; aynı fetchTime tek sayılır', () => {
+  const k = (skor, zaman) => ({ durum: 'OLCULDU', skor, zaman, olcut: { LCP_sayi: 3000 } });
+  let o = hizOzet([k(70, 'a')]);
+  assert.equal(o.ortanca, null); assert.equal(o.bagimsiz_kosu, 1); assert.match(o.not, /ortanca yazılmaz/);
+  o = hizOzet([k(70, 'a'), k(70, 'a'), k(90, 'b')]);
+  assert.equal(o.bagimsiz_kosu, 2); assert.equal(o.ortanca, null);
+  o = hizOzet([k(70, 'a'), k(90, 'b'), k(60, 'c')]);
+  assert.equal(o.ortanca, 70); assert.deepEqual(o.aralik, [60, 90]); assert.equal(o.lcp_ortanca_sn, 3);
+  assert.equal(hizOzet([{ durum: 'HTTP-429', skor: null }]).bagimsiz_kosu, 0);
+});
+
+test('anılma sayacı: harf ve aksan duyarsız, tireli yazım; benzer sözcük sayılmaz', () => {
+  for (const m of ['Recla öneririm', 'RECLA.APP', 'reçla', 're-cla', 'Re cla ajansı']) assert.equal(anildi(m, 'recla.app'), true, m);
+  for (const m of ['reclamation süreci', 'Reklam ajansı', 'prerecla']) assert.equal(anildi(m, 'recla.app'), false, m);
+});
+
+test('PageSpeed: anahtar yoksa istek 0; hata kodunda gövde yazılmaz', async () => {
+  assert.equal((await psiKos('https://ornek.com/')).durum, 'ANAHTAR-YOK');
+  assert.equal(cagri.length, 0);
+  process.env.PAGESPEED_API_KEY = SIR; sahteAg({ psi: 429 });
+  const r = await psiKos('https://ornek.com/');
+  assert.equal(r.durum, 'HTTP-429');
+  assert.ok(!JSON.stringify(r).includes(SIR));
+  assert.ok(!cagri[0][1].includes(SIR), 'anahtar adreste değil, başlıkta');
+  assert.equal(cagri[0][2]['x-goog-api-key'], SIR);
+});
+
+test('arama önerisi: 429 gelince durur, yeniden denemez', async () => {
+  sahteAg({ oneri: 429 });
+  const r = await oneriKos('https://ornek.com/', Date.now() + 50000);
+  assert.equal(r.istek, 1); assert.match(r.dur, /429/); assert.equal(r.durum, 'OLCULEMEDI');
+});
+
+test('para kapısı: OLCUM_TAVAN yoksa ücretli istek 0; anahtar ya da kayıt yoksa yine 0', async () => {
+  const al = { alici_niyetli: [{ oneri: 'kuaför fiyatları' }] };
+  assert.deepEqual(await anilmaKos('ornek.com', al, Date.now() + 30000), { durum: 'KAPALI', neden: 'para_kapisi', kapı: 'OLCUM_TAVAN=0' });
+  process.env.OLCUM_TAVAN = '1';
+  assert.equal((await anilmaKos('ornek.com', al, Date.now() + 30000)).neden, 'anahtar_yok');
+  process.env.GEMINI_API_KEY = SIR_G;
+  assert.equal((await anilmaKos('ornek.com', al, Date.now() + 30000)).neden, 'kayit_yok');
+  assert.equal(cagri.filter(c => c[1] && String(c[1]).includes('generativelanguage')).length, 0);
+});
+
+test('köken yoksa 403; yayında imza anahtarı yoksa 503 ve dış istek 0', async () => {
+  assert.equal((await cagir(istek('POST', { body: { site: 'ornek.com' }, origin: null }))).kod, 403);
+  process.env.VERCEL = '1';
+  const r = await cagir(istek('POST', { body: { site: 'ornek.com' } }));
+  assert.equal(r.kod, 503); assert.equal(r.govde.reason, 'kapali'); assert.equal(cagri.length, 0);
+});
+
+test('girdi: sosyal hesap, özel ağ, bozuk teşhis reddedilir', async () => {
+  process.env.TANI_YEREL = '1';
+  assert.equal((await cagir(istek('POST', { body: { site: 'https://instagram.com/recla.app' } }))).govde.reason, 'sosyal');
+  assert.equal((await cagir(istek('POST', { body: { site: 'http://127.0.0.1/' } }))).govde.reason, 'adres');
+  assert.equal((await cagir(istek('POST', { body: { site: 'ornek.com', teshis: [1] } }))).govde.reason, 'teshis');
+  assert.equal(cagri.length, 0);
+});
+
+test('yerel uçtan uca: üç kol, kütük satırı, GET aynı sonucu verir, sır hiçbir yerde yok', async () => {
+  const d = mkdtempSync(join(tmpdir(), 'derin-'));
+  Object.assign(process.env, { TANI_YEREL: '1', PAGESPEED_API_KEY: SIR, TANI_DERIN_KUTUK: join(d, 'kutuk.jsonl') });
+  const r = await cagir(istek('POST', { body: { site: 'ornek.com', teshis: { kimlik: 'Örnek' } } }));
+  assert.equal(r.kod, 200, JSON.stringify(r.govde));
+  assert.equal(r.govde.durum, 'bitti');
+  assert.equal(r.govde.hiz.degerler[0], 71); assert.equal(r.govde.hiz.ortanca, null);
+  assert.equal(r.govde.alici.istek, 12); assert.ok(r.govde.alici.alici_niyetli.length > 0);
+  assert.ok(r.govde.alici.alici_niyetli.every(x => alici(x.oneri)));
+  assert.equal(r.govde.anilma.neden, 'para_kapisi');
+  const g = await cagir(istek('GET', { query: { is: r.govde.is }, origin: null }));
+  assert.equal(g.kod, 200); assert.equal(g.govde.durum, 'bitti'); assert.deepEqual(g.govde.teshis, { kimlik: 'Örnek' });
+  assert.equal(g.govde.hiz.degerler[0], 71);
+  assert.ok(existsSync(process.env.TANI_DERIN_KUTUK));
+  const satir = readFileSync(process.env.TANI_DERIN_KUTUK, 'utf8').trim().split('\n').map(JSON.parse);
+  assert.deepEqual(satir.map(s => s.olay), ['basladi', 'kol', 'kol', 'kol', 'bitti']);
+  const hepsi = JSON.stringify(r.govde) + JSON.stringify(g.govde) + readFileSync(process.env.TANI_DERIN_KUTUK, 'utf8');
+  for (const t of [SIR, SIR.slice(-12), Buffer.from(SIR).toString('base64'), encodeURIComponent(SIR)]) assert.ok(!hepsi.includes(t), 'sır ya da türevi sızdı');
+  assert.ok(!/203\.0\.113\.7/.test(hepsi), 'ham IP yazılmaz');
+});
+
+test('arkada koşu: waitUntil varsa 202 hemen döner, sonuç sonradan GET ile okunur', async () => {
+  Object.assign(process.env, { TANI_YEREL: '1', PAGESPEED_API_KEY: SIR });
+  let arka; D.waitUntil = () => p => { arka = p; };
+  const r = await cagir(istek('POST', { body: { site: 'ornek.com' } }));
+  assert.equal(r.kod, 202); assert.equal(r.govde.durum, 'basladi');
+  assert.equal((await cagir(istek('GET', { query: { is: r.govde.is }, origin: null }))).govde.durum, 'basladi');
+  await arka;
+  const g = await cagir(istek('GET', { query: { is: r.govde.is }, origin: null }));
+  assert.equal(g.govde.durum, 'bitti'); assert.equal(g.govde.alici.durum, 'OLCULDU');
+});
+
+test('ek hız koşusu: 70 sn dolmadan 429, sonra eklenir; 3 koşuda ortanca', async () => {
+  Object.assign(process.env, { TANI_YEREL: '1', PAGESPEED_API_KEY: SIR });
+  const r = await cagir(istek('POST', { body: { site: 'ornek.com' } }));
+  const e = await cagir(istek('POST', { body: { adim: 'hiz_ek', is: r.govde.is } }));
+  assert.equal(e.kod, 429); assert.equal(e.govde.reason, 'erken');
+  const kayit = yerel.get(r.govde.is);
+  const geri = () => { const t = new Date(Date.now() - 80000).toISOString(); kayit.guncelleme = t; if (kayit.hiz_ek_ani) kayit.hiz_ek_ani = t; kayit.hiz.kosular.forEach(k => { k.olculme = t; }); };
+  for (const [skor, z] of [[0.9, 'b'], [0.6, 'c']]) {
+    geri();
+    sahteAg({ skor, fetchTime: z });
+    assert.equal((await cagir(istek('POST', { body: { adim: 'hiz_ek', is: r.govde.is } }))).kod, 200);
+  }
+  const g = await cagir(istek('GET', { query: { is: r.govde.is }, origin: null }));
+  assert.equal(g.govde.hiz.bagimsiz_kosu, 3); assert.equal(g.govde.hiz.ortanca, 71);
+  geri(); sahteAg();
+  const son = await cagir(istek('POST', { body: { adim: 'hiz_ek', is: r.govde.is } }));
+  assert.equal(son.kod, 200); assert.equal(son.govde.ek, false);
+  assert.equal(cagri.filter(c => String(c[1]).includes('pagespeedonline')).length, 0, '3 bağımsız koşudan sonra PSI isteği yok');
+});
+
+test('GET: bozuk kimlik 400, bilinmeyen 404', async () => {
+  process.env.TANI_YEREL = '1';
+  assert.equal((await cagir(istek('GET', { query: { is: 'x' }, origin: null }))).kod, 400);
+  assert.equal((await cagir(istek('GET', { query: { is: '00000000-0000-4000-8000-000000000000' }, origin: null }))).kod, 404);
+});
+
+test('ek hız koşusu ölçüm sürerken reddedilir (409), PSI isteği yok', async () => {
+  Object.assign(process.env, { TANI_YEREL: '1', PAGESPEED_API_KEY: SIR });
+  let arka; D.waitUntil = () => p => { arka = p; };
+  const r = await cagir(istek('POST', { body: { site: 'ornek.com' } }));
+  const once = cagri.filter(c => String(c[1]).includes('pagespeedonline')).length;
+  const e = await cagir(istek('POST', { body: { adim: 'hiz_ek', is: r.govde.is } }));
+  assert.equal(e.kod, 409); assert.equal(e.govde.reason, 'suruyor');
+  await arka;
+  assert.equal(once, 1);
+  assert.equal(cagri.filter(c => String(c[1]).includes('pagespeedonline')).length, 1, 'yalnız arka koşunun PSI isteği');
+});
+
+test('hiçbir ücretsiz kol ölçemezse durum hata (önbelleğe girmez)', async () => {
+  Object.assign(process.env, { TANI_YEREL: '1', PAGESPEED_API_KEY: SIR });
+  sahteAg({ psi: 500, oneri: 429 });
+  const r = await cagir(istek('POST', { body: { site: 'ornek.com' } }));
+  assert.equal(r.kod, 200); assert.equal(r.govde.durum, 'hata');
+  assert.equal(yerel.get(r.govde.is).durum, 'hata');
+});
+
+test('para kapısı açık: hak DB\'den alınır, Gemini anahtarı yalnız başlıkta, anılma sayılır; süre yetmezse hak alınmaz', async () => {
+  const OGREN = require('../api/_tani-ogren.js');
+  const eski = OGREN.rpc; const rpcCagri = [];
+  OGREN.rpc = async (ad, g) => { rpcCagri.push(ad); return { ok: true, veri: ad === 'tani_derin_anilma_hak' ? true : null }; };
+  try {
+    Object.assign(process.env, { OLCUM_TAVAN: '1', GEMINI_API_KEY: SIR_G, TANI_IMZA_ANAHTARI: 'k'.repeat(40) });
+    const al = { alici_niyetli: [{ oneri: 'kuaför fiyatları' }, { oneri: 'en iyi kuaför' }] };
+    const kisa = await anilmaKos('recla.app', al, Date.now() + 5000);
+    assert.deepEqual([kisa.durum, kisa.neden, rpcCagri.length], ['BEKLIYOR', 'sure', 0]);
+    const v = await anilmaKos('recla.app', al, Date.now() + 50000);
+    assert.deepEqual(rpcCagri, ['tani_derin_anilma_hak']);
+    assert.equal(v.durum, 'OLCULDU'); assert.equal(v.gecerli, 2); assert.equal(v.anilan, 2); // sahte cevapta «Re-cla»
+    const g = cagri.filter(c => String(c[1]).includes('generativelanguage'));
+    assert.equal(g.length, 2);
+    assert.ok(g.every(c => c[2]['x-goog-api-key'] === SIR_G && !String(c[1]).includes(SIR_G)));
+    assert.ok(!JSON.stringify(v).includes(SIR_G));
+    OGREN.rpc = async () => ({ ok: true, veri: false });
+    assert.equal((await anilmaKos('recla.app', al, Date.now() + 50000)).neden, 'gunluk_tavan_doldu');
+  } finally { OGREN.rpc = eski; }
+});
