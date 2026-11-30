@@ -141,14 +141,15 @@ def calis(uygula):
 
 
 def say():
-    """Kalan: kök sayfalarda eski hedef / eski düğme, formda site alanı yok, form sayfası eski betik kopyasını yüklüyor."""
+    """Kalan: kök sayfalarda eski hedef / eski düğme, formda site alanı yok, form sayfası eski betik kopyasını yüklüyor (tek alanlı huni tanınır)."""
     oz_yeni, _ = js_kucuk(FORM_KAYNAK)
     kalan = []
     for r in kok_sayfalar():
         h = (K / r).read_text(encoding="utf-8")
         if ESKI_HEDEF in h or any(x in h for x in DUGME_ESKILER) or SITE_DESEN_ESKI in h:
             kalan.append(r)
-        if r == "teshis/index.html" and ('name="site_adresi"' not in h or 'src="/_js/%s.js"' % oz_yeni not in h):
+        huni = 'id="hn-form"' in h and 'src="/teshis/huni.js"' in h   # tek alanlı 15 saniyelik huni: eski dört alanlı form yok, site alanı hn-site
+        if r == "teshis/index.html" and not huni and ('name="site_adresi"' not in h or 'src="/_js/%s.js"' % oz_yeni not in h):
             kalan.append(r + " (form)")
     return kalan
 

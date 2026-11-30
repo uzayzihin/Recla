@@ -1,0 +1,118 @@
+/* /teshis tek alanlı huni (üretildi: seçiciler :root zinciriyle öne alınır). Renk ve yazı tipi sitenin --r-* simgelerinden; yeni renk yok. 390 px telefon önce.
+   Zincir nedeni: kaymaz-genel.css, kayar ilk ekran bloğundaki her div/section/header'ı düzleştiriyor (display:grid; padding:0; arka plan yok) ve huni o bloğa giriyor. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .m-liste-izgara:has(> .m-ek-icerik > .hn) { justify-content: flex-start; align-content: flex-start; min-height: 0; gap: var(--r-s5, 24px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .m-ek-icerik:has(> .hn) { align-self: stretch; width: 100%; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn { max-width: var(--r-sutun-max, 640px); color: var(--r-metin, #141413); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn [hidden] { display: none !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ekran { display: block; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bas { font-size: var(--r-giris, 19px); line-height: var(--r-giris-lh, 1.55); font-weight: var(--r-w-orta, 500); margin: 0 0 var(--r-s4, 16px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bas, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-sonuc-bas, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-sade, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bulgu-bas { color: var(--r-metin, #141413); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bas:focus { outline: none; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-form { display: grid; gap: var(--r-s3, 12px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-form label, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-alan label { font-size: var(--r-etiket, 14px); font-weight: var(--r-w-yari, 600); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn input[type="text"], :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn input[type="tel"], :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn input[type="email"] { width: 100%; min-height: 52px; padding: 0 var(--r-s4, 16px); box-sizing: border-box; font: inherit; font-size: 18px; color: inherit; background: var(--r-kart, #fff); border: 1px solid var(--r-cizgi, #d1cfc5); border-radius: var(--r-rad-md, 12px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn input[aria-invalid="true"] { border-color: var(--r-hata, #bf4d43); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn input:focus-visible, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn button:focus-visible, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn a:focus-visible, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn summary:focus-visible { outline: 3px solid var(--r-odak, #2c84db); outline-offset: 2px; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-dugme { width: 100%; min-height: 52px; box-sizing: border-box; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-hata { margin: 0; color: var(--r-hata, #bf4d43); font-size: var(--r-govde-s, 16px); font-weight: var(--r-w-yari, 600); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-not { margin: var(--r-s3, 12px) 0 0; font-size: var(--r-kucuk, 15px); color: var(--r-metin-2, #5e5d59); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-alt { margin: var(--r-s4, 16px) 0 0; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bag { background: none; border: 0; padding: 0; min-height: 48px; font: inherit; font-size: var(--r-kucuk, 15px); color: var(--r-metin-2, #5e5d59); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bag:hover { color: var(--r-metin, #141413); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ilerleme { height: 10px; border-radius: var(--r-rad-max, 1000px); background: var(--r-zemin-2, #f0eee6); border: 1px solid var(--r-cizgi, #d1cfc5); overflow: hidden; box-sizing: content-box; display: block; width: 100%; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-dolgu { display: block; height: 100%; width: 0; background: var(--r-vurgu, #c6613f); transition: width .12s linear; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-sure { margin: var(--r-s2, 8px) 0 var(--r-s5, 24px); font-size: var(--r-etiket, 14px); color: var(--r-metin-2, #5e5d59); font-variant-numeric: tabular-nums; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-adimlar { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--r-s3, 12px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-adim { margin: 0; padding: 0; min-height: 0; display: grid; grid-template-columns: 24px 1fr auto; gap: var(--r-s2, 8px); align-items: baseline; color: var(--r-metin-3, #73726c); font-size: var(--r-govde-s, 16px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-adim.hn-simdi { color: var(--r-metin, #141413); font-weight: var(--r-w-yari, 600); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-adim.hn-bitti { color: var(--r-metin, #141413); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-isaret { font-weight: var(--r-w-kalin, 700); text-align: center; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ms { font-size: var(--r-etiket, 14px); color: var(--r-metin-2, #5e5d59); font-variant-numeric: tabular-nums; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-sonuc-bas { font-size: var(--r-h2, 23px); line-height: var(--r-h2-lh, 1.2); margin-bottom: var(--r-s2, 8px); overflow-wrap: anywhere; font-weight: var(--r-w-kalin, 700); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-meta { margin: 0 0 var(--r-s5, 24px); color: var(--r-metin-2, #5e5d59); font-size: var(--r-kucuk, 15px); overflow-wrap: anywhere; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tek { background: var(--r-ters-zemin, #141413); color: var(--r-ters-metin, #faf9f5); border: 1px solid var(--r-cizgi, #d1cfc5); border-radius: var(--r-rad-lg, 16px); padding: var(--r-s5, 24px); margin-bottom: var(--r-s6, 32px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-etiket { font-size: var(--r-etiket, 14px); font-weight: var(--r-w-yari, 600); letter-spacing: .02em; opacity: .8; margin: 0 0 var(--r-s1, 4px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tek .hn-etiket, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tek .hn-tek-bas, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tek .hn-tek-neden { color: inherit; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tek-bas { font-size: var(--r-h3, 20px); line-height: var(--r-h3-lh, 1.2); font-weight: var(--r-w-kalin, 700); margin: var(--r-s2, 8px) 0; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tek-neden { font-size: var(--r-govde-s, 16px); line-height: var(--r-govde-s-lh, 1.3125); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bolum { margin-bottom: var(--r-s6, 32px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-alt-bas { font-size: var(--r-h4, 17px); line-height: var(--r-h4-lh, 1.2); margin: 0 0 var(--r-s3, 12px); font-weight: var(--r-w-kalin, 700); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bulgu { border-top: 1px solid var(--r-cizgi, #d1cfc5); padding: var(--r-s3, 12px) 0; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bulgu-bas { margin: 0 0 var(--r-s1, 4px); font-weight: var(--r-w-yari, 600); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-sade { margin: 0; font-size: var(--r-govde-s, 16px); line-height: var(--r-govde-lh, 1.55); overflow-wrap: anywhere; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-kanit { margin-top: var(--r-s2, 8px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-kanit summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: var(--r-etiket, 14px); font-weight: var(--r-w-yari, 600); color: var(--r-metin-2, #5e5d59); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-kanit p { padding: var(--r-s3, 12px); background: var(--r-zemin-2, #f0eee6); border-radius: var(--r-rad-sm, 8px); font-size: var(--r-kucuk, 15px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-izler { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--r-s1, 4px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-iz { display: flex; gap: var(--r-s2, 8px); min-height: 32px; margin: 0; padding: 0; align-items: baseline; color: var(--r-metin-3, #73726c); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-iz.hn-var { color: var(--r-metin, #141413); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-iz .hn-isaret { width: 20px; flex: none; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ai-sat { border-top: 1px solid var(--r-cizgi, #d1cfc5); padding: var(--r-s3, 12px) 0; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ai-sat .hn-etiket { color: var(--r-metin-2, #5e5d59); opacity: 1; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem { display: grid; gap: var(--r-s3, 12px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem .hn-alt-bas { margin-bottom: 0; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ikincil { min-height: 52px; width: 100%; box-sizing: border-box; background: transparent; color: inherit; font: inherit; font-weight: var(--r-w-yari, 600); border: 1px solid var(--r-cizgi-guclu, #141413); border-radius: var(--r-rad-max, 1000px); cursor: pointer; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tel-form { display: grid; gap: var(--r-s3, 12px); padding: var(--r-s4, 16px); background: var(--r-zemin-3, #f5f4ed); border: 1px solid var(--r-cizgi, #d1cfc5); border-radius: var(--r-rad-lg, 16px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-alan { display: grid; gap: var(--r-s1, 4px); padding: 0; margin: 0; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-kutu { display: flex; gap: var(--r-s3, 12px); align-items: flex-start; font-size: var(--r-kucuk, 15px); line-height: var(--r-kucuk-lh, 1.4); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-kutu input { width: 24px; height: 24px; flex: none; margin: 2px 0 0; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-durum { margin: 0; font-size: var(--r-govde-s, 16px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-durum:empty { display: none; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-hatali { color: var(--r-hata, #bf4d43); font-weight: var(--r-w-yari, 600); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-gonderildi { margin: 0; font-size: var(--r-giris, 19px); font-weight: var(--r-w-yari, 600); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tek, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bulgu, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tel-form, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ai-sat, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-izler, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ekran, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-form { width: 100%; box-sizing: border-box; justify-self: stretch; }
+@media (min-width: 640px) {
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-form { grid-template-columns: 1fr auto; align-items: end; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-form label, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-form .hn-hata { grid-column: 1 / -1; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-form .hn-dugme { width: auto; padding-left: var(--r-s7, 40px); padding-right: var(--r-s7, 40px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-izler { grid-template-columns: 1fr 1fr; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem { grid-template-columns: 1fr 1fr; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem .hn-alt-bas, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tel-form { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-dolgu { transition: none; } }
+
+/* Eylem bloğu: birincil dolu, ikincil çerçeveli; 390'da ikisi tam genişlik (alt alta), 640+ yan yana. Taşmaya karşı: huni kutusu kendi genişliğini aşmaz. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn { width: 100%; min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-ekran, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-form, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn input[type="text"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem { grid-template-columns: minmax(0, 1fr); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > .hn-dugme, :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > .hn-ikincil { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; box-sizing: border-box; text-align: center; text-decoration: none; font: inherit; font-weight: var(--r-w-kalin, 700); border-radius: var(--r-rad-max, 1000px); cursor: pointer; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > a.hn-dugme { background: var(--r-vurgu, #c6613f); color: #04060c; border: 1px solid var(--r-vurgu, #c6613f); box-shadow: none; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > a.hn-dugme:hover { filter: brightness(1.08); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > .hn-ikincil { background: transparent; color: inherit; border: 1.5px solid currentColor; font-weight: var(--r-w-yari, 600); }
+@media (min-width: 640px) { :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-bolum > .hn-sade + .hn-izler { margin-top: var(--r-s3, 12px); }
+
+/* Yerleşim: sahne dosyaları (kaymaz-genel/kab) çıkarılınca ızgara kendi akışına döner. Telefonda Beyin bandı (300 px) başlıkla formun arasını açıyordu: 992 px altında gizli; huni kutusu içeriği kadar uzar, altbilgiyle çakışmaz. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .m-liste-izgara, :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis section.m-ek { height: auto; min-height: 0; overflow: visible; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .m-ek-icerik > .hn, :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn-ekran, :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn-not { height: auto; min-height: 0; overflow: visible; }
+@media (max-width: 991px) { :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .bk-sahne { display: none; } }
+/* Satır kırpma (magician.css m-kirpma) huni içinde kapalı: p yüksekliği gerçek satır kadar olur; "15 saniye sürer..." satırı altbilgi çizgisine yapışıp kesilmez. Bölümün altında nefes payı. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn :is(p,h1,h2,h3,h4)::before, :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn :is(p,h1,h2,h3,h4)::after { content: none; display: none; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis section.m-ek { padding-bottom: var(--r-s7, 40px); }
+/* Sonuç başlığı odaklanınca sabit üst çubuğun altında kalmasın; dar ekranda yer tutucu tek satıra sığsın. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn-sonuc-bas, :root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn-bas { scroll-margin-top: 96px; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root body.m-g-teshis .hn input::placeholder { font-size: 15px; }
+
+/* Birincil eylem: tek şey kutusunun hemen altında, ilk görünümde. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil { margin: calc(-1 * var(--r-s4, 16px)) 0 var(--r-s6, 32px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil > a.hn-dugme { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; box-sizing: border-box; text-align: center; text-decoration: none; font: inherit; font-weight: var(--r-w-kalin, 700); border-radius: var(--r-rad-max, 1000px); background: var(--r-vurgu, #c6613f); color: #04060c; border: 1px solid var(--r-vurgu, #c6613f); box-shadow: none; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil > a.hn-dugme:hover { filter: brightness(1.08); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-iz-not { margin-bottom: var(--r-s3, 12px); color: var(--r-metin-2, #5e5d59); font-size: var(--r-kucuk, 15px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > .hn-ikincil:only-child { grid-column: 1 / -1; }
+@media (max-width: 639px) {
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-tek { padding: var(--r-s4, 16px); margin-bottom: var(--r-s5, 24px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil { margin-top: calc(-1 * var(--r-s3, 12px)); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-meta { margin-bottom: var(--r-s4, 16px); }
+}
+
+/* Derin ölçüm bölümü (arkada gelir; bekleme satırı + sonuç). Yeni renk yok. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-sat { display: flex; align-items: center; gap: var(--r-s3, 12px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-doner { flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 2px solid var(--r-cizgi, #d1cfc5); border-top-color: var(--r-vurgu, #c6613f); border-radius: 50%; animation: hn-don .9s linear infinite; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-sat-blok { border-top: 1px solid var(--r-cizgi, #d1cfc5); padding: var(--r-s3, 12px) 0; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-sat-blok .hn-etiket { color: var(--r-metin-2, #5e5d59); opacity: 1; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-arama { list-style: disc; margin: var(--r-s2, 8px) 0 0; padding: 0 0 0 var(--r-s5, 24px); display: block; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-arama li { margin: 0 0 var(--r-s1, 4px); padding: 0; min-height: 0; font-size: var(--r-govde-s, 16px); line-height: var(--r-govde-lh, 1.55); overflow-wrap: anywhere; color: var(--r-metin, #141413); }
+@keyframes hn-don { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-doner { animation: none; } }
