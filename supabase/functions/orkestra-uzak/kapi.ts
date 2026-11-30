@@ -61,6 +61,8 @@ export interface Depo {
   // #839: onay jetonu; yalnız sha256 özeti saklanır. Tüketme tek UPDATE (kullanildi boşken) → tek kullanım.
   onayEkle(o: { owner_id: string; ozet: string; kart: string; eylem: string; olusturuldu: string; son_gecerlilik: string }): Promise<boolean>;
   onayTuket(owner: string, ozet: string, kart: string, simdiIso: string): Promise<"tamam" | "yok" | "kullanildi" | "suresi_gecti">;
+  // Komut kuyruğa giremezse tüketim geri bırakılır (yalnız bu tüketimin zaman damgasıyla).
+  onayGeriAl(owner: string, ozet: string, kart: string, kullanildiIso: string): Promise<void>;
 }
 
 export interface Bag {
@@ -113,8 +115,11 @@ export const IZINLI_UCLAR: ReadonlyMap<string, ReadonlyMap<string, Alan>> = new 
   ["igne", sema([["id", ID], ["igneli", { tur: "bool", zorunlu: true }]])],
   ["sohbet", sema([["id", ID]])],
   ["baglilar", sema([["id", ID]])],
-  ["onay", sema([["kart", KART], ["jeton", { tur: "metin", en: 110, re: ONAY_JETON_RE, zorunlu: true }]])],
+  ["onay", sema([["kart", KART], ["eylem", { tur: "metin", en: 120, enaz: 1, zorunlu: true }], ["ozet", { tur: "metin", en: 64, re: /^[0-9a-f]{64}$/, zorunlu: true }]])],   // kuyrukta: jeton değil özeti
 ]);
+// Tarayıcının gönderdiği onay gövdesi; tüketimden sonra { kart, eylem, ozet } olarak kuyruğa girer.
+const ONAY_ISTEK = sema([["kart", KART], ["eylem", { tur: "metin", en: 120, enaz: 1, zorunlu: true }],
+  ["jeton", { tur: "metin", en: 110, re: ONAY_JETON_RE, zorunlu: true }]]);
 
 export function izinliUc(uc: unknown): uc is string {
   return typeof uc === "string" && IZINLI_UCLAR.has(uc);
@@ -133,8 +138,8 @@ export function yalnizAlanlar(g: Record<string, unknown>, izinli: readonly strin
   return null;
 }
 
-export function govdeDogrula(uc: string, govde: unknown): string | null {
-  const s = izinliUc(uc) ? IZINLI_UCLAR.get(uc) : undefined;
+export function govdeDogrula(uc: string, govde: unknown, ozel?: ReadonlyMap<string, Alan>): string | null {
+  const s = ozel ?? (izinliUc(uc) ? IZINLI_UCLAR.get(uc) : undefined);
   if (!s) return "izinsiz uç";
   if (!duzNesne(govde)) return "gövde nesne değil";
   const g = govde;
@@ -192,24 +197,24 @@ export async function imzala(anahtar: string, metin: string): Promise<string> {
 }
 
 // ── #839 onay jetonu: <rastgele>.<son_ms>.<HMAC(imza anahtarı, onayMetni)>; owner ve kart imzanın içinde ──
-export function onayMetni(o: { r: string; owner_id: string; kart: string; son_ms: number }): string {
-  return ["onay", o.r, o.owner_id, o.kart, String(o.son_ms)].join("\n");
+export function onayMetni(o: { r: string; owner_id: string; kart: string; eylem: string; son_ms: number }): string {
+  return ["onay", o.r, o.owner_id, o.kart, o.eylem, String(o.son_ms)].join("\n");
 }
 
-export async function onayJetonUret(anahtar: string, owner_id: string, kart: string, simdiMs: number) {
+export async function onayJetonUret(anahtar: string, owner_id: string, kart: string, eylem: string, simdiMs: number) {
   const r = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const son_ms = simdiMs + ONAY_OMRU_SN * 1000;
-  const jeton = r + "." + son_ms + "." + await imzala(anahtar, onayMetni({ r, owner_id, kart, son_ms }));
+  const jeton = r + "." + son_ms + "." + await imzala(anahtar, onayMetni({ r, owner_id, kart, eylem, son_ms }));
   return { jeton, son_ms, ozet: await onayOzeti(jeton) };
 }
 
 // DB'ye gitmeden: biçim, imza (owner ve kart dahil), süre. null = geçti.
-export async function onayJetonDogrula(anahtar: string, jeton: string, owner_id: string, kart: string, simdiMs: number):
+export async function onayJetonDogrula(anahtar: string, jeton: string, owner_id: string, kart: string, eylem: string, simdiMs: number):
   Promise<{ durum: "reddedildi" | "suresi_gecti"; neden: string } | null> {
   const m = ONAY_JETON_RE.exec(jeton);
   if (!m) return { durum: "reddedildi", neden: "bicim" };
   const son_ms = Number(m[2]);
-  if (!(await sabitEsit(m[3], await imzala(anahtar, onayMetni({ r: m[1], owner_id, kart, son_ms }))))) return { durum: "reddedildi", neden: "imza" };
+  if (!(await sabitEsit(m[3], await imzala(anahtar, onayMetni({ r: m[1], owner_id, kart, eylem, son_ms }))))) return { durum: "reddedildi", neden: "imza" };
   if (!(son_ms > simdiMs)) return { durum: "suresi_gecti", neden: "sure" };
   return null;
 }
@@ -549,7 +554,7 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
     const simdi = bag.simdi(), anahtar = kiraciImza(karar.kiraci, env);
     if (simdi / 1000 - karar.girisSn > TAZE_GIRIS_SN) return yanit(req, env, 401, { yeniden_dogrula: true, neden: "taze_giris", taze_sn: TAZE_GIRIS_SN });
     if (!anahtar) return yanit(req, env, 503);
-    const j = await onayJetonUret(anahtar, owner, kart, simdi);
+    const j = await onayJetonUret(anahtar, owner, kart, eylem, simdi);
     const ok = await bag.depo.onayEkle({ owner_id: owner, ozet: j.ozet, kart, eylem, olusturuldu: iso(simdi), son_gecerlilik: iso(j.son_ms) });
     await denetle(bag, owner, "tarayici", "onay_uret", ok ? "izin" : "red:yazilamadi", { kart, eylem });
     return ok ? yanit(req, env, 201, { jeton: j.jeton, son_gecerlilik: iso(j.son_ms) }) : yanit(req, env, 500);
@@ -563,8 +568,8 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
       await denetle(bag, owner, "tarayici", "komut_ekle", "red:izinsiz_uc", { uc: uc.slice(0, 40) });
       return yanit(req, env, 403);
     }
-    const govde = Object.hasOwn(g, "govde") ? g.govde : {};
-    const hata = yalnizAlanlar(g, ["uc", "govde", "nonce"]) || govdeDogrula(uc, govde);
+    let govde = Object.hasOwn(g, "govde") ? g.govde : {};
+    const hata = yalnizAlanlar(g, ["uc", "govde", "nonce"]) || govdeDogrula(uc, govde, uc === "onay" ? ONAY_ISTEK : undefined);
     if (hata || !NONCE_RE.test(nonce)) {
       await denetle(bag, owner, "tarayici", "komut_ekle", "red:govde", { uc, hata: hata || "nonce" });
       return yanit(req, env, 400, { hata: hata || "nonce geçersiz" });
@@ -583,19 +588,22 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
     if (uc === "onay") {        // jeton tüketilmeden komut kuyruğa girmez
       const anahtar = kiraciImza(karar.kiraci, env);
       if (!anahtar) return yanit(req, env, 503);
-      let red = await onayJetonDogrula(anahtar, govde.jeton, owner, govde.kart, simdi);
+      const ozet = await onayOzeti(govde.jeton);
+      let red = await onayJetonDogrula(anahtar, govde.jeton, owner, govde.kart, govde.eylem, simdi);
       if (!red) {
-        const t = await bag.depo.onayTuket(owner, await onayOzeti(govde.jeton), govde.kart, iso(simdi));
+        const t = await bag.depo.onayTuket(owner, ozet, govde.kart, iso(simdi));
         if (t === "suresi_gecti") red = { durum: "suresi_gecti", neden: "sure" };
         else if (t !== "tamam") red = { durum: "reddedildi", neden: t === "kullanildi" ? "tekrar" : "yok" };
       }
-      await denetle(bag, owner, "tarayici", "onay_tuket", red ? "red:" + red.durum : "izin", { kart: govde.kart, neden: red?.neden ?? null });
+      await denetle(bag, owner, "tarayici", "onay_tuket", red ? "red:" + red.durum : "izin", { kart: govde.kart, eylem: govde.eylem, neden: red?.neden ?? null });
       if (red) return yanit(req, env, 409, { hata: "onay geçmedi", ...red });
+      govde = { kart: govde.kart, eylem: govde.eylem, ozet };       // jeton düz metin olarak kuyruğa yazılmaz
     }
     const r = await bag.depo.komutEkleSinirli({
       owner_id: owner, uc, govde, nonce, olusturuldu: iso(simdi), son_gecerlilik: iso(simdi + KOMUT_OMRU_SN * 1000),
     }, DAKIKA_TAVANI);
     if (!r.ok) {
+      if (uc === "onay") await bag.depo.onayGeriAl(owner, govde.ozet, govde.kart, iso(simdi));   // jeton yanmaz
       const kod = r.neden === "hiz" ? 429 : r.neden === "tekrar" ? 409 : 500;
       await denetle(bag, owner, "tarayici", "komut_ekle", r.neden === "hiz" ? "red:hiz" : r.neden === "tekrar" ? "red:tekrar_nonce" : "red:yazilamadi",
         { uc, nonce, sayi: r.sayi ?? null });

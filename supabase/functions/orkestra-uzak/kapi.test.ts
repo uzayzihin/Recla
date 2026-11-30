@@ -61,6 +61,10 @@ function bellekDepo() {
       if (!(x.son_gecerlilik > s)) { x.durum = "suresi_gecti"; return "suresi_gecti"; }
       x.durum = "kullanildi"; x.kullanildi = s; return "tamam";
     },
+    async onayGeriAl(o, ozet, kart, s) {
+      const x = onaylar.find((y) => y.owner_id === o && y.ozet === ozet && y.kart === kart && y.durum === "kullanildi" && y.kullanildi === s);
+      if (x) { x.durum = "bekliyor"; x.kullanildi = null; }
+    },
     async durumOku() { return durum; },
     async durumYaz(_o, anlik, s) { durum = { anlik, guncellendi: s }; },
     // SQL orkestra_komut_ekle gibi: sayım ve ekleme arasında await yok (tek işlem).
@@ -682,7 +686,7 @@ async function onayAl(bag: Bag) {
   assert.equal(r.status, 201);
   return (await r.json()).jeton as string;
 }
-const onayKomut = (jeton: string, kart = KART_ID) => ({ govde: komut("onay", { kart, jeton }) });
+const onayKomut = (jeton: string, kart = KART_ID, eylem = "durdur hepsi") => ({ govde: komut("onay", { kart, eylem, jeton }) });
 
 test("#839: geçerli onay jetonu bir kez geçer, ajana imzalı gider; ikinci kullanım reddedildi", async () => {
   const { bag, depo } = kur();
@@ -726,13 +730,43 @@ test("#839: yanlış imza, başka kart ve yanlış owner_id reddedildi", async (
   const env2: Record<string, string> = { ...ENV, ORKESTRA_KIRACILAR: KIRACILAR.replace(OWNER, O2) };
   const r = await isle(istek("/komut", onayKomut(j)), { ...bag, env: (a) => env2[a] });
   assert.equal((await r.json()).neden, "imza");
-  assert.equal(await onayJetonDogrula(IMZA, j, O2, KART_ID, SIMDI0).then((x) => x?.durum), "reddedildi");
-  assert.equal(await onayJetonDogrula(IMZA, j, OWNER, KART_ID, SIMDI0), null);
-  assert.equal(await onayJetonDogrula(AJAN, j, OWNER, KART_ID, SIMDI0).then((x) => x?.neden), "imza", "başka anahtar");
-  const u = await onayJetonUret(IMZA, OWNER, KART_ID, SIMDI0);
-  assert.equal(await onayJetonDogrula(IMZA, u.jeton, OWNER, KART_ID, u.son_ms).then((x) => x?.durum), "suresi_gecti");
+  assert.equal(await onayJetonDogrula(IMZA, j, O2, KART_ID, "durdur hepsi", SIMDI0).then((x) => x?.durum), "reddedildi");
+  assert.equal(await onayJetonDogrula(IMZA, j, OWNER, KART_ID, "durdur hepsi", SIMDI0), null);
+  assert.equal(await onayJetonDogrula(AJAN, j, OWNER, KART_ID, "durdur hepsi", SIMDI0).then((x) => x?.neden), "imza", "başka anahtar");
+  const u = await onayJetonUret(IMZA, OWNER, KART_ID, "x", SIMDI0);
+  assert.equal(await onayJetonDogrula(IMZA, u.jeton, OWNER, KART_ID, "x", u.son_ms).then((x) => x?.durum), "suresi_gecti");
   assert.equal(depo.komutlar.length, 0);
   assert.equal(depo.onaylar[0].durum, "bekliyor", "reddedilen deneme jetonu yakmaz");
+});
+
+test("#839: komut kuyruğa giremezse (hız) jeton yanmaz, aynı jeton sonra geçer", async () => {
+  const { bag, depo } = kur();
+  const j = await onayAl(bag);
+  const asil = depo.komutEkleSinirli;
+  depo.komutEkleSinirli = async () => ({ ok: false, neden: "hiz", sayi: DAKIKA_TAVANI });
+  assert.equal((await isle(istek("/komut", onayKomut(j)), bag)).status, 429);
+  assert.equal(depo.onaylar[0].durum, "bekliyor");
+  depo.komutEkleSinirli = asil;
+  assert.equal((await isle(istek("/komut", onayKomut(j)), bag)).status, 202);
+  assert.equal(depo.onaylar[0].durum, "kullanildi");
+});
+
+test("#839: kuyruğa jeton düz metin yazılmaz; gövde { kart, eylem, ozet }", async () => {
+  const { bag, depo } = kur();
+  const j = await onayAl(bag);
+  assert.equal((await isle(istek("/komut", onayKomut(j)), bag)).status, 202);
+  assert.deepEqual(depo.komutlar[0].govde, { kart: KART_ID, eylem: "durdur hepsi", ozet: depo.onaylar[0].ozet });
+  assert.ok(!JSON.stringify(depo.komutlar).includes(j));
+  assert.equal((await (await isle(ajanIstek("/ajan/komutlar"), bag)).json()).komutlar.length, 1, "ajan şeması özetli gövdeyi geçirir");
+});
+
+test("#839: aynı kartta başka eylemle tüketme reddedildi (imza)", async () => {
+  const { bag, depo } = kur();
+  const j = await onayAl(bag);
+  const r = await isle(istek("/komut", onayKomut(j, KART_ID, "devam hepsi")), bag);
+  assert.equal(r.status, 409);
+  assert.deepEqual(await r.json(), { hata: "onay geçmedi", durum: "reddedildi", neden: "imza" });
+  assert.equal(depo.onaylar[0].durum, "bekliyor");
 });
 
 test("#839: göç 0122 komut uç listesine onay ekler, 300 sn sınırı ve tek kullanım, 0117 sabit", () => {
