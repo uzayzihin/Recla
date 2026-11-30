@@ -5,39 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Orkestra · Recla</title>
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-
+<title>Savaş Odası · Recla</title>
+<link rel="icon" href="/assets/app-recla-logo-192.png" type="image/png">
+<link rel="stylesheet" href="/assets/app-recla-savas.css">
 <style>
 html:not([data-yetki="var"]) .uyg{display:none!important}
-.kapi{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:24px;text-align:center;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.kapi,.kapi-giris,.kapi-taze{display:none;position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;text-align:center}
 html[data-yetki="yok"] .kapi{display:flex}
 html[data-yetki="giris"] .kapi-giris{display:flex}
 html[data-yetki="taze"] .kapi-taze{display:flex}
-.kapi-taze{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button.ana{background:var(--pill);color:var(--pill-yazi);border:1px solid var(--pill);border-radius:10px;padding:8px 14px;font-weight:650;min-height:44px}
+button:disabled,[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
 .taze-serit{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 16px 0;padding:8px 12px;border:1px solid var(--kotu);border-radius:10px;font-size:13px}
 .taze-serit[hidden]{display:none}
-.kapi-giris{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-:root{color-scheme:light dark;--zemin:#fbfbfa;--panel:#fff;--cizgi:#e7e5e0;--metin:#1f1e1d;--soluk:#6b6966;--yumusak:#f2f1ee;--iyi:#2f8a4c;--kotu:#c2412d;--vurgu:#1f1e1d;--vurgu-yazi:#fff}
-@media (prefers-color-scheme:dark){:root{--zemin:#151515;--panel:#1e1e1e;--cizgi:#2e2e2c;--metin:#ecebe8;--soluk:#9b9893;--yumusak:#262625;--iyi:#5fbf7f;--kotu:#ec7a63;--vurgu:#ecebe8;--vurgu-yazi:#151515}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--zemin);color:var(--metin);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--cizgi);background:var(--panel);border-radius:8px;padding:6px 10px}
-button.ana{background:var(--vurgu);color:var(--vurgu-yazi);border-color:var(--vurgu)}
-button:disabled{opacity:.5;cursor:default}
-a{color:inherit}
-.ust{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 16px;background:var(--zemin);border-bottom:1px solid var(--cizgi)}
-.ust h1{margin:0;font-size:17px;font-weight:650}
-.ust .bilgi{color:var(--soluk);font-size:12px}
-.ust .sag{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.izgara{display:grid;grid-template-columns:280px minmax(0,1fr) 300px;gap:12px;padding:12px 16px;max-width:1500px;margin:0 auto}
+.ust-hesap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--soluk)}
+.ust-hesap button{border:1px solid var(--cizgi);background:var(--panel);border-radius:8px;padding:4px 10px;min-height:36px}
+.bildirim{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--pill);color:var(--pill-yazi);padding:8px 14px;border-radius:10px;max-width:90vw;z-index:60}
+.bildirim.hata{background:var(--kotu-dolu);color:#fff}
+.eski{color:var(--kotu)}
+.hedef-sec{width:100%;margin-top:4px;min-height:40px;border:1px solid var(--cizgi);border-radius:10px;background:var(--zemin);color:var(--murekkep);padding:6px 8px;font:13px var(--sans)}
+.durdur-satir{display:grid;gap:4px}
+.izgara{display:grid;grid-template-columns:280px minmax(0,1fr) 300px;gap:12px;margin-top:12px}
 @media (max-width:1100px){.izgara{grid-template-columns:240px minmax(0,1fr)}.sagp{grid-column:1/-1}}
-@media (max-width:720px){.izgara{grid-template-columns:minmax(0,1fr);padding:10px}}
-.kutu{background:var(--panel);border:1px solid var(--cizgi);border-radius:12px;padding:10px;min-width:0}
-.kutu h2{margin:0 0 6px;font-size:13px;font-weight:650}
+@media (max-width:720px){.izgara{grid-template-columns:minmax(0,1fr)}}
 .bolum-bas{font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--soluk);padding:10px 6px 4px}
-.bolum-oncelik{color:var(--metin);font-size:12px}
+.bolum-oncelik{color:var(--murekkep);font-size:12px}
 .satir{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:6px}
 .satir:hover,.satir[aria-current="true"]{background:var(--yumusak)}
 .isik{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--cizgi)}
@@ -50,33 +42,13 @@ details>summary{cursor:pointer;list-style:none}
 .mesaj{background:var(--yumusak);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;white-space:pre-wrap}
 .mesaj .bas{color:var(--soluk);font-size:12px;white-space:normal;margin-bottom:2px}
 .yaz{display:grid;gap:6px;margin-top:10px}
-.yaz textarea{width:100%;min-height:80px;resize:vertical;border:1px solid var(--cizgi);border-radius:10px;padding:8px;background:var(--zemin)}
+.yaz textarea{width:100%;min-height:80px;resize:vertical;border:1px solid var(--cizgi);border-radius:10px;padding:8px;background:var(--zemin);color:var(--murekkep);font:15px var(--sans)}
 .yaz .alt{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .soluk{color:var(--soluk);font-size:12px}
 .liste{display:grid;gap:6px}
-.kart{background:var(--yumusak);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere}
-.kirmizi{position:relative;overflow:hidden;background:var(--kotu);color:#fff;border-color:var(--kotu);font-weight:650;user-select:none;-webkit-user-select:none;touch-action:none}
-.kirmizi::before{content:"";position:absolute;inset:0;width:0;background:rgba(0,0,0,.3)}
-.kirmizi.basili::before{width:100%;transition:width 3s linear}
-.kirmizi span{position:relative}
-.bildirim{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--vurgu);color:var(--vurgu-yazi);padding:8px 14px;border-radius:10px;max-width:90vw;z-index:20}
-.bildirim.hata{background:var(--kotu);color:#fff}
-.eski{color:var(--kotu)}
-.serit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:12px;padding:12px 16px 0;max-width:1500px;margin:0 auto}
-.serit .nabiz-k{grid-column:1/-1}
-@media (max-width:1100px){.serit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-@media (max-width:720px){.serit{grid-template-columns:minmax(0,1fr);padding:10px 10px 0}}
-.olc{color:var(--soluk);font-weight:600}.neden{display:block;color:var(--soluk);font-size:12px;font-weight:400}
-.motor{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;background:var(--yumusak);border-radius:8px;margin-top:4px;font-size:13px}
-.motor span:last-child{text-align:right}
-.bar{height:10px;border-radius:6px;background:var(--yumusak);margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--iyi)}
-.deger{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-.nabiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
-.nabiz .hesap{background:var(--yumusak);border-radius:10px;padding:8px;font-size:12px;min-width:0}
-.hesap b{font-size:13px}.hesap .kota{height:6px;border-radius:4px;background:var(--cizgi);margin:6px 0 4px;overflow:hidden}.hesap .kota i{display:block;height:100%;background:var(--iyi)}
-.hesap .kota.sari i{background:#b7791f}.hesap .kota.kirmizi i{background:var(--kotu)}
+.okart{background:var(--yumusak);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere;font-size:13px}
+.ara{width:100%;border:1px solid var(--cizgi);border-radius:8px;padding:6px 8px;background:var(--zemin);color:var(--murekkep)}
 </style>
-
 <script src="/assets/vendor/supabase-js-2.117.1.min.js" integrity="sha384-lF1GDBAA/UTI2e29Ntv2NVrfH5xGZ01NwTj5lMO+g++IQqHQ1agtQKxxJd8mmXgU"></script>
 <script src="/assets/app-recla-oturum.js"></script>
 </head>
@@ -86,25 +58,92 @@ details>summary{cursor:pointer;list-style:none}
 <div class="kapi-taze"><p>Oturum 3 saati geçti. Devam etmek için Google ile yeniden doğrula.</p><button class="ana" id="tazeDugme" type="button">Yeniden doğrula</button></div>
 
 <div class="uyg">
-  <header class="ust">
-    <div><h1>Orkestra</h1><div class="bilgi" id="tazelik">—</div></div>
-    <div class="sag">
-      <button class="kirmizi" id="kirmizi" type="button" title="3 saniye basılı tut: bütün orkestraları durdurur"><span>Durdur · 3 sn basılı tut</span></button>
-      <button id="devam" type="button" hidden>Devam ettir</button>
-      <span class="soluk" id="kim"></span>
-      <button id="cikis" type="button">Çıkış</button>
+<nav class="sekmeler" role="tablist">
+  <button class="sekme" role="tab" aria-selected="true" data-s="web"><span class="uzun">Web · Savaş Odası</span><span class="kisa">Web</span></button>
+  <button class="sekme" role="tab" aria-selected="false" data-s="wa"><span class="uzun">WhatsApp · Savaş Alanı</span><span class="kisa">WhatsApp</span></button>
+  <button class="sekme" role="tab" aria-selected="false" data-s="ayna"><span class="uzun">Ayna · üye iş ortağı görünümü</span><span class="kisa">Ayna</span></button>
+</nav>
+<div class="taze-serit" id="tazeSerit" role="status" hidden><span id="tazeYazi"></span><button class="ana" id="tazeDugme2" type="button">Yeniden doğrula</button></div>
+
+<main class="sayfa" id="s-web">
+  <div class="bas">
+    <img src="/assets/app-recla-logo-192.png" alt="Recla">
+    <div><h1>Savaş Odası</h1><div class="alt">recla.app/app/recla · <span id="tazelik">—</span></div></div>
+    <div class="sag"><span id="genelDurum"></span><span class="ust-hesap"><span id="kim"></span><button id="cikis" type="button">Çıkış</button></span></div>
+  </div>
+
+  <section class="ust3">
+    <div class="kutu arama-kutu">
+      <h2>Yapay zekâ arama kartı <button class="ki" data-kanit="arama" type="button">Kaynak İzi</button></h2>
+      <div style="font-size:13px;color:var(--soluk);margin-bottom:6px">recla.app yapay zekâ aramalarında anılıyor mu?</div>
+      <div class="motorlar" id="motorlar"></div>
+      <div class="kilit" id="taraNot"></div>
     </div>
-  </header>
-  <div class="taze-serit" id="tazeSerit" role="status" hidden><span id="tazeYazi"></span><button class="ana" id="tazeDugme2" type="button">Yeniden doğrula</button></div>
-  <section class="serit" aria-label="Üst şerit">
-    <div class="kutu"><h2>Yapay zekâ arama kartı</h2><div class="soluk">recla.app yapay zekâ aramalarında anılıyor mu?</div><div id="aramaK"></div></div>
-    <div class="kutu"><h2>MONEY IN · bu ay</h2><div id="moneyK"></div></div>
-    <div class="kutu"><h2>Tek darboğaz</h2><div id="darbogazK"></div></div>
-    <div class="kutu nabiz-k"><h2>Abonelik nabzı</h2><div class="nabiz" id="nabizK"></div><div class="soluk" id="rollerK" style="margin-top:6px"></div></div>
+    <div class="kutu money-kutu">
+      <h2>MONEY IN · bu ay <button class="ki" data-kanit="hud" type="button">Kaynak İzi</button></h2>
+      <div class="bar-ust"><span class="bar-deger" id="mDeger"></span><span class="bar-hedef">Hedef 90.000 $/ay · 30 üye iş ortağı × 3.000 $</span></div>
+      <div class="bar" id="mBar"><i id="mDolu"></i><span id="mEsik"></span></div>
+      <div class="bar-alt"><span id="mAlt1"></span><span id="mAlt2"></span></div>
+      <div id="mEsikYazi"></div>
+    </div>
+    <div class="kutu spot">
+      <h2>Tek darboğaz <button class="ki" data-kanit="gurultu" type="button">Kaynak İzi</button></h2>
+      <div class="ne" id="spotNe"></div>
+      <div class="neden" id="spotNeden"></div>
+      <div class="koruma" id="koruma"></div>
+      <div id="rontgen"></div>
+    </div>
+    <div class="kutu nabiz-kutu">
+      <h2>Abonelik nabzı</h2>
+      <div class="nabiz" id="nabiz"></div>
+      <div id="roller"></div>
+      <div id="kotaKural"></div>
+    </div>
   </section>
-  <main class="izgara">
+
+  <section class="ust2">
+    <div class="kutu">
+      <h2>DURDUR · 3 saniye basılı tut <button class="ki" data-kanit="durdur" type="button">Kaynak İzi</button></h2>
+      <div class="salter">
+        <div class="durdur-satir"><button class="durdur" data-kademe="isci" type="button"><span>Tek işçi</span><small id="hedefIsciYazi">hedef seç</small></button><select class="hedef-sec" id="hedefIsci" aria-label="Durdurulacak işçi"></select></div>
+        <div class="durdur-satir"><button class="durdur" data-kademe="dal" type="button"><span>İş kolu</span><small id="hedefDalYazi">hedef seç</small></button><select class="hedef-sec" id="hedefDal" aria-label="Durdurulacak iş kolu"></select></div>
+        <button class="durdur hepsi" data-kademe="hepsi" type="button"><span>HEPSİNİ DURDUR</span><small>bütün işçiler</small></button>
+        <div id="durdurulanlar"></div>
+      </div>
+    </div>
+    <div class="kutu" id="huniKutu"></div>
+  </section>
+
+  <div class="durumlar-aciklama" id="durumAciklama" aria-label="6 canlı durum"></div>
+  <div class="sahne-bas">
+    <h2>Kim için ne çalışıyor · her kart 3 saniyede anlatır</h2>
+    <button class="ki" data-kanit="durumlar" type="button">Kaynak İzi · 6 durum</button>
+  </div>
+  <div id="durtme"></div>
+  <section class="kartlar" id="kartlar"></section>
+
+  <section class="guvence">
+    <div class="kutu onay" id="onayKutu"></div>
+    <div class="kutu kaydedici-kutu">
+      <h2>Uçuş kaydedici <button class="ki" data-kanit="kaydedici" type="button">Kaynak İzi</button></h2>
+      <div class="kilit" style="margin:-4px 0 6px">Bu ekrandan verilen her komut sunucuda satır olarak durur; satır silinmez.</div>
+      <div class="kaydedici"><table><thead><tr><th>Saat</th><th>Araç</th><th>İşlem</th><th>Sonuç</th><th>Kim</th><th>Kesen adım</th></tr></thead><tbody id="kayit"></tbody></table></div>
+      <h2 style="margin-top:12px">Sevk künyesi · son 5</h2>
+      <div id="sevkKutu"></div>
+      <h2 style="margin-top:12px">GitHub canlı köprüsü</h2>
+      <div id="kopruKutu"></div>
+      <h2 style="margin-top:12px">Gündoğumu · devir notu ve canlı durum</h2>
+      <div id="gundogumuKutu"></div>
+      <h2 style="margin-top:12px">Köprüdeki gerçek kayıt · son 10 adım</h2>
+      <div class="kaydedici"><table><thead><tr><th>Saat</th><th>Araç</th><th>İşlem</th><th>Sonuç</th></tr></thead><tbody id="gercekKayit"></tbody></table></div>
+    </div>
+    <div class="kutu" id="denetciKutu"></div>
+  </section>
+
+  <div class="sahne-bas"><h2>Orkestralar · sohbet ve istem</h2></div>
+  <section class="izgara">
     <nav class="kutu" aria-label="Orkestralar">
-      <input id="ara" type="search" placeholder="Ara" style="width:100%;border:1px solid var(--cizgi);border-radius:8px;padding:6px 8px;background:var(--zemin)">
+      <input id="ara" class="ara" type="search" placeholder="Ara">
       <div id="liste"></div>
     </nav>
     <section class="kutu" aria-label="Sohbet">
@@ -122,12 +161,48 @@ details>summary{cursor:pointer;list-style:none}
     <aside class="sagp" style="display:grid;gap:12px;align-content:start">
       <div class="kutu"><h2>Bekleyen kararlar</h2><div class="liste" id="bekleyen"></div></div>
       <div class="kutu"><h2>Ne yaptılar</h2><div class="liste" id="ozet"></div></div>
-      <div class="kutu"><h2>Son komutlar</h2><div class="liste" id="komutlar"></div></div>
     </aside>
-  </main>
+  </section>
+</main>
+
+<main class="sayfa gizli" id="s-wa">
+  <div class="wa-sahne">
+    <div class="kutu tel-sec">
+      <h2>Kimin telefonu</h2>
+      <div class="secici" role="group" aria-label="Kimin telefonu" id="telefonSec"><button data-tel="yusuf" aria-pressed="true" type="button">Yusuf · Savaş Alanı</button><button data-tel="ayna" aria-pressed="false" type="button">Bekirzade · ayna</button></div>
+    </div>
+    <div class="telefon" id="telefon">
+      <div class="wa-ust"><img src="/assets/app-recla-logo-192.png" alt=""><div><div class="a">Recla</div><div class="b" id="telefonKim">resmi işletme hesabı · Yusuf'un telefonu</div></div></div>
+      <div class="wa-akis" id="waAkis"></div>
+      <div class="wa-yaz"><input id="waGiris" placeholder="Resmi hat kurulunca yazılır" aria-label="Mesaj yaz" disabled><button id="waGonder" aria-label="Gönder" type="button" disabled>➤</button></div>
+    </div>
+    <div class="wa-aciklama kutu">
+      <h2>Telefonda ne olur</h2>
+      <div id="waKurulum" style="margin-bottom:12px"></div>
+      <div class="katman"><h3>Katman A · canlı görsel kart</h3><p>Savaş Odası'ndaki her ölçüm tek görsel kartta sohbete düşer: MONEY IN barı, tek darboğaz, yapay zekâ arama kartı, abonelik nabzı ve her işin 6 durumdan biri. Ölçülmemiş değer kartta da "Henüz Ölçülmedi" yazar. Soldaki telefon bu kartın bugünkü gerçek hâlidir.</p></div>
+      <div class="katman"><h3>Katman B · tek dokunuş</h3><p>Onay kartı dört alanla ve Onayla · Reddet · Yorum tuşlarıyla gelir; 5 dakika sonra düşer. DURDUR listesinde üç kademe tek dokunuşla çalışır: tek işçi · iş kolu · hepsi. Bastığın her tuş Web'deki uçuş kaydedicisine de yazılır.</p></div>
+      <div class="katman"><h3>Katman C · tam ekran panel ve kanıt vitrini</h3><p>"Paneli aç" WhatsApp'tan çıkmadan Savaş Alanı'nın tamamını açar. Aynı tuş, üye iş ortağının WhatsApp'ında yalnız onun aynasını açar.</p></div>
+      <div class="bilgi-not">Bu ekrandan WhatsApp'a mesaj gönderilmez; resmi hat kurulumu bitince gönderim ayrıca açılır.</div>
+      <h2 style="margin-top:14px">Uçuş kaydedici</h2>
+      <div class="kaydedici" style="max-height:340px"><table><thead><tr><th>Saat</th><th>Araç</th><th>İşlem</th><th>Sonuç</th><th>Kim</th><th>Kesen adım</th></tr></thead><tbody id="waKayit"></tbody></table></div>
+    </div>
+  </div>
+</main>
+
+<main class="sayfa gizli" id="s-ayna">
+  <div class="bas">
+    <img src="/assets/app-recla-logo-192.png" alt="Recla">
+    <div><h1>Bekirzade</h1><div class="alt">üye iş ortağı görünümü · yalnız kendi verisi</div></div>
+  </div>
+  <div class="ayna-soru">Recla şu an şirketim için ne yapıyor?</div>
+  <div id="aynaGovde"></div>
+</main>
 </div>
+<div class="perde gizli" id="perde"></div>
+<aside class="cekmece gizli" id="cekmece" role="dialog" aria-modal="true" aria-label="Ayrıntı"></aside>
 <div class="bildirim" id="bildirim" hidden></div>
 
+<script src="/assets/app-recla-savas.js"></script>
 <script src="/assets/app-recla.js"></script>
 </body>
 </html>

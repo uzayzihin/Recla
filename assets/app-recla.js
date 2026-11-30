@@ -2,7 +2,7 @@
   'use strict';
   var O = window.RC_OTURUM, kok = document.documentElement;
   var FN = O.URL + '/functions/v1/orkestra-uzak';
-  var D = { anlik: null, guncellendi: null, sec: null, sohbet: {}, ara: '' };
+  var D = { anlik: null, guncellendi: null, sec: null, sohbet: {}, ara: '', komutlar: [], eposta: '' };
   var $ = function (s) { return document.querySelector(s); };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -115,21 +115,13 @@
     var a = D.anlik || {}, b = (a.bekleyen && a.bekleyen.bekleyen) || [];
     $('#bekleyen').innerHTML = b.slice(0, 30).map(function (x) {
       var u = gh(x.yorum_url) || gh(x.url);
-      return '<div class="kart"><div class="soluk">#' + esc(x.kayit) + ' · ' + esc(x.soran || '') + ' · ' + esc(saat(x.saat)) + '</div>' +
+      return '<div class="okart"><div class="soluk">#' + esc(x.kayit) + ' · ' + esc(x.soran || '') + ' · ' + esc(saat(x.saat)) + '</div>' +
         (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(x.soru) + '</a>' : esc(x.soru)) + '</div>';
     }).join('') || '<p class="soluk">Bekleyen karar yok.</p>';
     var oz = (a.ozet && a.ozet.satirlar) || [];
     $('#ozet').innerHTML = oz.filter(function (x) { return !x.kapali; }).slice(0, 25).map(function (x) {
       var not = (x.son_yorum && x.son_yorum.metin) || (x.bildirim && (x.bildirim.not || x.bildirim.konu)) || x.durum || '';
-      return '<div class="kart"><b>' + esc(x.ad) + '</b> <span class="soluk">' + esc(saat(x.son_hareket)) + '</span><div class="soluk">' + esc(not) + '</div></div>';
-    }).join('') || '<p class="soluk">—</p>';
-    var aktif = (a.durdur && a.durdur.aktif) || [];
-    $('#devam').hidden = !aktif.length;
-    $('#kirmizi span').textContent = aktif.length ? 'Durduruldu · ' + aktif.length : 'Durdur · 3 sn basılı tut';
-  }
-  function komutlarCiz(ks) {
-    $('#komutlar').innerHTML = (ks || []).slice(0, 10).map(function (k) {
-      return '<div class="kart"><b>' + esc(k.uc) + '</b> · ' + esc(k.durum) + ' <span class="soluk">' + esc(saat(k.olusturuldu)) + '</span></div>';
+      return '<div class="okart"><b>' + esc(x.ad) + '</b> <span class="soluk">' + esc(saat(x.son_hareket)) + '</span><div class="soluk">' + esc(not) + '</div></div>';
     }).join('') || '<p class="soluk">—</p>';
   }
   function tazelikCiz() {
@@ -138,58 +130,8 @@
     el.textContent = yas == null ? 'Mac ajanından henüz durum gelmedi.' : 'Mac durumu ' + (yas < 60 ? yas + ' sn' : Math.round(yas / 60) + ' dk') + ' önce';
     el.className = 'bilgi' + (yas == null || yas > 60 ? ' eski' : '');
   }
-  var HEDEF_MONEY = 90000, NEDEN_AJAN = 'Mac ajanı bu ölçümü henüz göndermiyor';
-  var ABONELIK = [
-    { ad: 'Claude', paket: '10x', ucret: '200 $/ay' }, { ad: 'Antigravity', paket: '20x', ucret: '200 $/ay' },
-    { ad: 'Higgsfield', paket: 'Ultimate · 9.000 kredi', ucret: '375 $/ay' }, { ad: 'Grok', paket: '4x · 2 hesap', ucret: null },
-    { ad: 'Claude API kredisi', paket: 'PCS YAZILIM organizasyonu', ucret: '200 $/ay kredi' },
-    { ad: 'Google AI Ultra kredisi', paket: 'Recla Kredi · proje recla-kredi', ucret: '100 $/ay kredi (bu ay ₺4.983,71 yüklü)' },
-    { ad: 'Gemini Tier 1', paket: 'Recla Olcum · Search ve Maps grounding', ucret: 'ayda 5.000 + 5.000 istek ücretsiz' }
-  ];
-  var ROLLER = 'İş rolleri (abonelik değil): Alfa · planlayan ve denetleyen (Antigravity) · Core · omurgayı kuran (Claude) · Recla · yüzeyleri kuran (Claude) · Reader · makineleri kuran (Claude)';
-  var MOTORLAR = ['ChatGPT', 'Gemini', 'Perplexity', 'Google', 'Bing', 'Claude'], BAYAT_MS = 6 * 3600 * 1000;
-  function bayat(z) { var t = Date.parse(z || ''); return !t || Date.now() - t > BAYAT_MS; }
-  function olc(neden) { return '<span class="olc">Henüz Ölçülmedi</span><span class="neden">Neden: ' + esc(neden || NEDEN_AJAN) + '</span>'; }
-  function sayi(v) { return Number(v).toLocaleString('tr-TR', { maximumFractionDigits: 1 }); }
-  function olcSaat(z) { return z ? '<span class="neden' + (bayat(z) ? ' eski' : '') + '">' + (bayat(z) ? 'ölçüm eski · ' : 'ölçüm ') + esc(saat(z)) + '</span>' : ''; }
-  function parca(ad) { var a = D.anlik && D.anlik[ad]; return a && typeof a === 'object' ? a : null; }
-  function aramaCiz() {
-    var a = parca('arama'), m = a && Array.isArray(a.motorlar) ? a.motorlar : null;
-    if (!m || !m.length) { $('#aramaK').innerHTML = olc(a && a.neden); return; }
-    $('#aramaK').innerHTML = MOTORLAR.map(function (ad) {
-      var x = m.filter(function (y) { return y && y.ad === ad; })[0] || { ad: ad, neden: 'bu motor bu ölçümde yok' };
-      var d = x.anildi === true ? 'anılıyor' + (x.sira ? ' · ' + esc(x.sira) + '. sıra' : '') : x.anildi === false ? 'anılmıyor' : olc(x.neden);
-      return '<div class="motor"><span>' + esc(x.ad) + '</span><span>' + d + '</span></div>';
-    }).join('') + olcSaat(a.zaman);
-  }
-  function moneyCiz() {
-    var a = parca('money_in'), t = a && typeof a.toplam_usd === 'number' ? a.toplam_usd : null;
-    $('#moneyK').innerHTML = '<div class="deger">' + (t == null ? olc(a && a.neden || 'tahsilat kaydı henüz bu ekrana bağlı değil') : sayi(t) + ' $') + '</div>' +
-      '<div class="bar"><i style="width:' + (t == null ? 0 : Math.min(100, t / HEDEF_MONEY * 100).toFixed(1)) + '%"></i></div>' +
-      '<div class="soluk">Hedef 90.000 $/ay · 30 üye iş ortağı × 3.000 $ · Gün 30: ilk doğrulanmış nakit · Gün 90: 15.000–24.000 $/ay · Gün 180: 90.000 $/ay</div>' + (t == null ? '' : olcSaat(a.zaman));
-  }
-  function darbogazCiz() {
-    var a = parca('darbogaz');
-    $('#darbogazK').innerHTML = a && a.ne ? '<b>' + esc(a.ne) + '</b>' + (a.neden ? '<div class="soluk">' + esc(a.neden) + '</div>' : '') + olcSaat(a.zaman)
-      : olc(a && a.neden || 'tek darboğaz yalnız 7 aşamanın hepsi ölçülünce seçilir');
-  }
-  function kullanim(o) {
-    if (typeof o.hafta === 'number') { var f = typeof o.fable === 'number' ? o.fable : null, en = Math.max(o.hafta, f || 0); return { y: en, t: 'bu hafta %' + o.hafta + (f != null ? ' · Fable (en güçlü model) %' + f : '') + (o.yenilenme ? ' · ' + esc(saat(o.yenilenme)) + ' yenilenir' : '') }; }
-    if (typeof o.kalan === 'number' && typeof o.toplam === 'number' && o.toplam > 0) { var y = Math.round((o.toplam - o.kalan) / o.toplam * 1000) / 10; return { y: y, t: 'kalan ' + sayi(o.kalan) + ' / ' + sayi(o.toplam) + ' kredi · %' + sayi(y) + ' harcandı' }; }
-    return null;
-  }
-  function nabizCiz() {
-    var a = parca('abonelik'), k = a && Array.isArray(a.kalemler) ? a.kalemler : [];
-    $('#nabizK').innerHTML = ABONELIK.map(function (s) {
-      var o = k.filter(function (x) { return x && x.ad === s.ad; })[0], u = o && kullanim(o), z = o && (o.zaman || a.zaman), b = u && bayat(z), y = u && !b ? u.y : null;
-      return '<div class="hesap"><b>' + esc(s.ad) + '</b><div class="soluk">' + esc(s.paket) + ' · ' + (s.ucret ? esc(s.ucret) : 'ücret listede yazmıyor') + '</div>' +
-        '<div class="kota' + (y == null ? '' : y >= 100 ? ' kirmizi' : y >= 75 ? ' sari' : '') + '"><i style="width:' + Math.min(y || 0, 100) + '%"></i></div>' +
-        (u ? u.t + (b ? '<span class="neden eski">ölçüm eski ya da saatsiz olduğu için uyarı hesaplanmadı</span>' : y >= 85 && typeof o.hafta === 'number' ? ' · yeni iş yok, devir' : '') + olcSaat(z) : olc(o && o.neden)) + '</div>';
-    }).join('');
-    $('#rollerK').textContent = ROLLER;
-  }
-  function seritCiz() { aramaCiz(); moneyCiz(); darbogazCiz(); nabizCiz(); }
-  function ciz() { if (!D) return; seritCiz(); listeCiz(); sohbetCiz(); yanCiz(); tazelikCiz(); }
+  var API = { komut: komut, cagir: cagir, bildir: bildir, esc: esc, saat: saat, yukle: function () { return yukle(); } };
+  function ciz() { if (!D) return; if (window.RC_SAVAS) window.RC_SAVAS.ciz(D, API); listeCiz(); sohbetCiz(); yanCiz(); tazelikCiz(); }
 
   /* ---------- akış ---------- */
   function yukle() {
@@ -200,8 +142,8 @@
       if (typeof j.giris_yas_sn === 'number' && typeof j.taze_sn === 'number' && j.giris_yas_sn > j.taze_sn && $('#tazeSerit').hidden) {
         $('#tazeYazi').textContent = TAZE_YAZI.onden; $('#tazeSerit').hidden = false;
       } else if (typeof j.giris_yas_sn === 'number' && j.giris_yas_sn <= j.taze_sn) { $('#tazeSerit').hidden = true; }
-      $('#kim').textContent = j.eposta || '';
-      komutlarCiz(j.komutlar);
+      $('#kim').textContent = j.eposta || ''; D.eposta = j.eposta || '';
+      D.komutlar = j.komutlar || [];
       ciz();
     });
   }
@@ -229,27 +171,6 @@
     }, function (h) { bildir(h.message, true); }).then(function () { g.disabled = false; g.textContent = 'Gönder'; });
   });
 
-  /* Kırmızı düğme: 3 sn basılı tutulunca bütün orkestralar durur (kademe hepsi). Bırakılırsa iptal. */
-  (function () {
-    var tut = $('#kirmizi'), z = 0;
-    function birak() { clearTimeout(z); z = 0; tut.classList.remove('basili'); }
-    tut.addEventListener('pointerdown', function (e) {
-      if (tut.disabled) return; e.preventDefault(); tut.classList.add('basili');
-      z = setTimeout(function () {
-        z = 0; tut.classList.remove('basili'); tut.disabled = true;
-        komut('durdur', { kademe: 'hepsi' }).then(function (r) {
-          bildir(r && r.kod === 200 ? 'Durduruldu.' : ((r && r.yanit && r.yanit.hata) || 'Durdurulamadı.'), !(r && r.kod === 200));
-        }, function (h) { bildir(h.message, true); }).then(function () { tut.disabled = false; yukle().catch(function () {}); });
-      }, 3000);
-    });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { tut.addEventListener(t, birak); });
-    tut.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  })();
-  $('#devam').addEventListener('click', function () {
-    var b = this; b.disabled = true;
-    komut('devam', {}).then(function (r) { bildir(r && r.kod === 200 ? 'Durdurma kalktı.' : 'Kaldırılamadı.', !(r && r.kod === 200)); }, function (h) { bildir(h.message, true); })
-      .then(function () { b.disabled = false; yukle().catch(function () {}); });
-  });
   $('#cikis').addEventListener('click', function () { O.cikis(); });
   $('#girisDugme').addEventListener('click', function () { O.girisAc(); });
   ['#tazeDugme', '#tazeDugme2'].forEach(function (s) {
