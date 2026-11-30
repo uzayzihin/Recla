@@ -114,5 +114,8 @@
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-sat-blok .hn-etiket { color: var(--r-metin-2, #5e5d59); opacity: 1; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-arama { list-style: disc; margin: var(--r-s2, 8px) 0 0; padding: 0 0 0 var(--r-s5, 24px); display: block; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-arama li { margin: 0 0 var(--r-s1, 4px); padding: 0; min-height: 0; font-size: var(--r-govde-s, 16px); line-height: var(--r-govde-lh, 1.55); overflow-wrap: anywhere; color: var(--r-metin, #141413); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-yorum { margin: var(--r-s3, 12px) 0 0; padding: 0 0 0 var(--r-s3, 12px); border-left: 3px solid var(--r-cizgi, #d1cfc5); overflow-wrap: anywhere; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-yorum a { color: inherit; text-decoration: underline; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-avatar { width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; margin: 0 var(--r-s2, 8px) 0 0; object-fit: cover; }
 @keyframes hn-don { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-doner { animation: none; } }
