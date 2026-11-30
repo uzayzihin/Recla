@@ -399,11 +399,13 @@ function ozet(kol, v) {
   if (!v) return null;
   if (kol === 'hiz') return { bagimsiz_kosu: v.bagimsiz_kosu, degerler: v.degerler, ortanca: v.ortanca, son: (v.kosular[v.kosular.length - 1] || {}).durum };
   if (kol === 'alici') return { durum: v.durum, istek: v.istek, tekil: v.tekil, alici_niyetli: (v.alici_niyetli || []).length, rakip_adlari: (v.rakip_adlari || []).length, hizmet: v.hizmet, dur: v.dur || null };
-  if (kol === 'yerel') return { durum: v.durum, neden: v.neden, istek: v.istek, teyit: v.teyit, rakip: v.rakip_sayisi ?? null, yorumda_onde_rakip: v.yorumda_onde_rakip ?? null, rakip_neden: v.rakip_neden || null };
+  if (kol === 'yerel') return { durum: v.durum, neden: v.neden, istek: v.istek, teyit: v.teyit, rakip: v.rakip_sayisi ?? null, yorumda_onde_rakip: v.yorumda_onde_rakip ?? null, rakip_neden: v.rakip_neden || null, yorum: v.yorum || null };
   if (kol === 'baslik') { const i = v.isletme || {}, a = v.pazar_asama || {}; return { durum: v.durum, neden: v.neden || null, sinif: i.sinif || null, asama: a.deger ?? null, asama_neden: a.neden || null, rakip: v.rakip_sayisi ?? null, okunan: v.rakip_okunan ?? null }; }
   if (kol === 'youtube') { const k = v.kanal || {}; return { durum: v.durum, neden: v.neden || null, istek: v.istek ?? 0, birim: v.birim ?? 0, abone: k.abone ?? null, video: k.video ?? null, son_yukleme: k.son_yukleme || null, bulgu: (v.bulgular || []).length }; }
   return { durum: v.durum, neden: v.neden, anilan: v.anilan, gecerli: v.gecerli, token_cikti: v.token_cikti };
 }
+// Yerel kol açık mı (para kapısı + anahtar); kayıt/hak denetimi yerelKos içinde.
+const yerelAcik = () => (parseInt(process.env.YEREL_TAVAN || '0', 10) || 0) > 0 && !!(process.env.GOOGLE_PLACES_API_KEY || '').trim();
 // Yerel kol (Places): hak günlük DB sayacından (tani_derin_yerel_hak, göç 0121); para kapısı YEREL_TAVAN.
 function yerelKos(alan, al, son) {
   return YEREL.yerelKos(alan, al, son, {
@@ -432,10 +434,11 @@ async function calis(id, alan, site, teshis) {
   };
   // hız ile (öneri → anılma + yerel) paralel: anılma ve yerel PSI'yi beklemez (süre bütçesi).
   // yerel biter bitmez baslik koşar; rakip site adresleri (_gecici_siteler) yalnız bu closure'da yaşar, yaz()/kütük/yanıta girmez.
-  let geciciSiteler = [], geciciAdlar = [];
+  let geciciSiteler = [], geciciAdlar = [], geciciYorumlar = null; // geciciYorumlar: Places yorumu, yalnız bu closure ve yanıt; yaz()/kütüğe girmez
   const yerelKol = () => kol('yerel', async () => {
     const v = await yerelKos(alan, al0, son);
-    const { _gecici_siteler, _gecici_adlar, ...temiz } = v || {};
+    const { _gecici_siteler, _gecici_adlar, _gecici_yorumlar, ...temiz } = v || {};
+    geciciYorumlar = _gecici_yorumlar || null;
     geciciSiteler = Array.isArray(_gecici_siteler) ? _gecici_siteler : [];
     geciciAdlar = Array.isArray(_gecici_adlar) ? _gecici_adlar : [];
     return temiz;
@@ -457,7 +460,7 @@ async function calis(id, alan, site, teshis) {
   const durum = (hiz.bagimsiz_kosu > 0 || al.durum === 'OLCULDU') ? 'bitti' : 'hata';
   await yaz(id, 'durum', null, durum);
   kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: durum, durum, ozet: { hiz: ozet('hiz', hiz), alici: ozet('alici', al), anilma: ozet('anilma', an), yerel: ozet('yerel', ye), baslik: ozet('baslik', ba), youtube: ozet('youtube', yt) } });
-  return { durum, hiz, alici: al, anilma: an, yerel: ye, baslik: ba, youtube: yt };
+  return { durum, hiz, alici: al, anilma: an, yerel: geciciYorumlar && ye ? { ...ye, google_yorumlari: geciciYorumlar } : ye, baslik: ba, youtube: yt };
 }
 
 // Ek hız koşusu: ortanca için 3 bağımsız koşuya dek (en çok 5 deneme), ≥ 70 sn arayla, yalnız bitmiş ölçümde.
@@ -588,11 +591,14 @@ module.exports = async function handler(req, res) {
     }
     kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: 'basladi', durum: 'basladi', ozet: { site } });
     const wu = D.waitUntil();
-    if (wu) {
+    // Yerel kol (Places) açıkken POST sonucu bekler ve 200 döner: Google yorumu kalıcı saklanmaz, bu yüzden yalnız bu yanıtta ekrana ulaşır
+    // (BUTCE_MS 55 sn < maxDuration 60 sn < istemci DERIN_POST_MS 65 sn). Kapalıyken eski yol: 202 + GET yoklaması.
+    if (wu && !yerelAcik()) {
       wu(calis(id, alan, site, teshis).catch(e => { console.error('[tani-derin] arka', e && e.message); return yaz(id, 'durum', null, 'hata'); }));
       return res.status(202).json({ ok: true, is: id, durum: 'basladi' });
     }
-    const sonuc = await calis(id, alan, site, teshis);
+    const sonuc = await calis(id, alan, site, teshis).catch(async e => { console.error('[tani-derin] bekleme', e && e.message); await yaz(id, 'durum', null, 'hata'); return null; });
+    if (!sonuc) return red(res, 502, 'motor');
     return res.status(200).json({ ok: true, is: id, durum: 'bitti', ...sonuc });
   } catch (e) {
     console.error('[tani-derin]', e && e.message);

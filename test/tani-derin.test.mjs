@@ -241,8 +241,8 @@ test('yerel kol (Places): hak tani_derin_yerel_hak RPC\'sinden, anahtar yalnız 
     D.fetch = async (url, sec) => { pl.push([String(url), sec]); return Response.json({ places: [{ id: 'a', displayName: { text: 'Recla' }, websiteUri: 'https://recla.app/', userRatingCount: 4, primaryType: 'software_company', location: { latitude: 41, longitude: 29 } }] }); };
     const v = await derin._ic.yerelKos('recla.app', { yer: 'istanbul', hizmet: ['yazılım'] }, Date.now() + 40000);
     assert.deepEqual(rpcCagri, [['tani_derin_yerel_hak', 15]]);
-    assert.equal(v.teyit, true); assert.equal(v.istek, 2);
-    assert.ok(pl.every(([u, s]) => u.startsWith('https://places.googleapis.com/v1/places:searchText') && s.headers['x-goog-api-key'] === SIR_G && !u.includes(SIR_G)));
+    assert.equal(v.teyit, true); assert.equal(v.istek, 3);
+    assert.ok(pl.every(([u, s]) => u.startsWith('https://places.googleapis.com/v1/places') && s.headers['x-goog-api-key'] === SIR_G && !u.includes(SIR_G)));
     assert.equal(JSON.parse(pl[0][1].body).textQuery, 'recla istanbul');
     assert.ok(!/203\.0\.113\.7/.test(pl.map(x => x[1].body).join('')));
     assert.ok(!JSON.stringify(v).includes(SIR_G));
@@ -430,6 +430,42 @@ test('baslik kolu DB kipinde: rakip site adresleri yaz()/yanıt/kütüğe girmez
     const hepsi = JSON.stringify(r) + yazilan.map(x => x[2]).join('') + readFileSync(process.env.TANI_DERIN_KUTUK, 'utf8');
     for (const sizinti of ['gizli-rakip', 'GizliAd', 'Gizli', '_gecici_adlar', '_gecici', 'anasayfa', 'Ucuncu', 'places.googleapis']) assert.ok(!hepsi.includes(sizinti), 'sızıntı: ' + sizinti);
   } finally { OGREN.rpc = eski; D.fetch = eskiF; D.getir = eskiG; }
+});
+
+test('yorum (iş 17): yerel kol açıkken POST waitUntil olsa da bekler, 200 + yorumla döner; yorum yaz()/kütük/önbelleğe girmez', async () => {
+  const OGREN = require('../api/_tani-ogren.js');
+  const eski = OGREN.rpc, eskiF = D.fetch; const yazilan = [];
+  const d = mkdtempSync(join(tmpdir(), 'derin-y-'));
+  try {
+    Object.assign(process.env, { YEREL_TAVAN: '15', GOOGLE_PLACES_API_KEY: SIR_G, TANI_IMZA_ANAHTARI: 'k'.repeat(40), TANI_DERIN_KUTUK: join(d, 'k.jsonl') });
+    OGREN.rpc = async (ad, g) => {
+      yazilan.push(JSON.stringify(g));
+      if (ad === 'tani_derin_baslat') return { ok: true, veri: { ok: true, onbellek: false, id: '00000000-0000-4000-8000-0000000000c1' } };
+      return { ok: true, veri: ad === 'tani_derin_yerel_hak' ? true : { ok: true } };
+    };
+    D.fetch = async (url, sec) => {
+      const u = String(url);
+      if (u.startsWith('https://places.googleapis.com/v1/places/')) return Response.json({ reviews: [{ rating: 4, text: { text: 'GIZLI-YORUM-METNI', languageCode: 'tr' }, publishTime: '2026-10-01T00:00:00Z', authorAttribution: { displayName: 'GizliYazar', uri: 'https://www.google.com/maps/contrib/9', photoUri: 'https://lh3.googleusercontent.com/GIZLI-FOTO' }, googleMapsUri: 'https://www.google.com/maps/reviews/9' }] });
+      if (u.startsWith('https://places.googleapis.com/')) return Response.json({ places: [{ id: 'a', displayName: { text: 'Ornek' }, websiteUri: 'https://ornek.com/', userRatingCount: 4, primaryType: 'x', location: { latitude: 41, longitude: 29 }, googleMapsUri: 'https://maps.google.com/?cid=1' }] });
+      return eskiF(url, sec);
+    };
+    let arkaVerildi = false; D.waitUntil = () => () => { arkaVerildi = true; };
+    const r = await cagir(istek('POST', { body: { site: 'ornek.com' } }));
+    assert.equal(r.kod, 200, JSON.stringify(r.govde)); assert.equal(r.govde.durum, 'bitti'); assert.equal(arkaVerildi, false);
+    const gy = r.govde.yerel.google_yorumlari;
+    assert.equal(gy.atif, 'Google yorumlarından'); assert.equal(gy.yorumlar[0].metin, 'GIZLI-YORUM-METNI'); assert.equal(gy.yorumlar[0].yazar, 'GizliYazar');
+    assert.deepEqual(r.govde.yerel.yorum, { durum: 'OLCULDU', yorum_sayisi: 1, gosterilen: 1 });
+    const kayit = yazilan.join('') + readFileSync(process.env.TANI_DERIN_KUTUK, 'utf8');
+    for (const x of ['GIZLI-YORUM', 'GizliYazar', 'GIZLI-FOTO', 'contrib', 'google_yorumlari', '_gecici']) assert.ok(!kayit.includes(x), 'kayda/kütüğe sızdı: ' + x);
+  } finally { OGREN.rpc = eski; D.fetch = eskiF; }
+});
+
+test('yorum (iş 17): yerel kol kapalıyken (YEREL_TAVAN yok) waitUntil yolu 202 kalır ve Places isteği 0', async () => {
+  Object.assign(process.env, { TANI_YEREL: '1', PAGESPEED_API_KEY: SIR });
+  let arka; D.waitUntil = () => p => { arka = p; };
+  const r = await cagir(istek('POST', { body: { site: 'ornek.com' } }));
+  assert.equal(r.kod, 202); await arka;
+  assert.ok(!cagri.some(c => /places\.googleapis/.test(String(c[1]))));
 });
 
 test('anılma aramalı: groundingMetadata (canlı cevap biçimi, #836 kıyası) ayrıştırılır; sorgu sayısı ve ilk 5 kaynak, anahtar yok', async () => {

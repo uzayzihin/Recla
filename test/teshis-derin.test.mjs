@@ -229,3 +229,38 @@ test('8 · derin uç yanıt vermese de ana sonuç ve birincil düğme hemen yeri
   assert.match(k.yer(), /Derin ölçüm sürüyor: mobil hız ve müşterinin Google'da yazdığı aramalar/);
   assert.ok(!/alıcı/i.test(k.yer()));
 });
+
+test('1e · Google yorumları (iş 17): atıf yoksa bölüm yok; en çok 3 kart; <script> düz yazı; javascript: bağlantısı kartı düşürür; bağlantılar güvenli', async () => {
+  const G = 'https://www.google.com/maps/contrib/1/reviews', M = 'https://www.google.com/maps/reviews/data=1';
+  const yk = (i, ek = {}) => ({ metin: 'Yorum ' + i, kisaltildi: false, cevrildi: false, puan: 5, tarih: new Date(Date.now() - 70 * 86400000).toISOString(), yazar: 'Yazar ' + i, yazar_uri: G, yazar_foto: 'https://lh3.googleusercontent.com/a/x=s64', harita: M, ...ek });
+  const yer = async (gy) => { const k = await kostur({ derin: () => ({ status: 200, body: { ok: true, is: IS, durum: 'bitti', hiz: null, alici: null, anilma: null, yerel: { durum: 'OLCULDU', teyit: true, google_yorumlari: gy } } }) });
+    try { await kadar(() => /Derin ölçüm/.test(k.yer()) && !/sürüyor/.test(k.yer()), 400); } catch (e) {} return k; };
+  const bagla = (d, o = []) => { if (d.etiket === 'a') o.push(d); (d.children || []).forEach(c => bagla(c, o)); return o; };
+  const kartlar = (d, o = []) => { if (d.etiket === 'blockquote') o.push(d); (d.children || []).forEach(c => kartlar(c, o)); return o; };
+  // atıf yok ya da yanlış → bölüm yok
+  assert.ok(!/Google yorumları/.test((await yer({ yorumlar: [yk(1)] })).yer()));
+  assert.ok(!/Google yorumları/.test((await yer({ atif: 'Başka', yorumlar: [yk(1)] })).yer()));
+  assert.ok(!/Google yorumları/.test((await yer({ atif: 'Google yorumlarından', yorumlar: [] })).yer()));
+  // 5 kart gelir, 3 çizilir; atıf en üstte; yıldız, yazar, tarih, bağlantılar
+  const k = await yer({ atif: 'Google yorumlarından', yorumlar: [1, 2, 3, 4, 5].map(i => yk(i)) });
+  const t = k.yer(); const kok = k.reg['hn-derin-yer'];
+  assert.match(t, /Google yorumları[\s\S]*Google yorumlarından/); assert.equal(kartlar(kok).length, 3); assert.ok(!/Yorum 4/.test(t));
+  assert.match(t, /★★★★★/); assert.match(t, /Yazar 1/); assert.match(t, /2 ay önce/); assert.match(t, /Google Maps'te gör/);
+  for (const a of bagla(kok)) { assert.equal(a.target, '_blank'); assert.equal(a.rel, 'noopener nofollow'); assert.match(a.href, /^https:\/\/www\.google\.com\//); }
+  assert.equal(bagla(kok).filter(a => a.href === G).length, 3); assert.equal(bagla(kok).filter(a => a.href === M).length, 3);
+  // kırpılmış yorumda «…devamı Google'da» bağlantısı, çevrilmişte not
+  const kk = await yer({ atif: 'Google yorumlarından', yorumlar: [yk(1, { kisaltildi: true, cevrildi: true })] });
+  assert.match(kk.yer(), /Yorum 1…/); assert.match(kk.yer(), /…devamı Google'da/); assert.match(kk.yer(), /Google tarafından çevrildi/);
+  // XSS: script düz yazı, öğe üretilmez; javascript: bağlantılı kart çizilmez; yazar bağlantısı kötüyse yazar düz yazı
+  const x = await yer({ atif: 'Google yorumlarından', yorumlar: [yk(1, { metin: '<script>alert(1)</script>', yazar: '<b>x</b>' }), yk(2, { harita: 'javascript:alert(1)' }), yk(3, { yazar_uri: 'javascript:alert(1)' }), yk(4, { harita: 'https://evil.example/' })] });
+  assert.match(x.yer(), /<script>alert\(1\)<\/script>/); assert.ok(!x.kayit.etiketler.includes('script') && !x.kayit.etiketler.includes('b'));
+  assert.ok(!/Yorum 2|Yorum 4/.test(x.yer()), 'güvensiz bağlantılı kart çizildi'); assert.match(x.yer(), /Yorum 3/);
+  assert.ok(!bagla(x.reg['hn-derin-yer']).some(a => /javascript:|evil/.test(a.href)));
+  assert.match(t, /Google Maps/); assert.match(t, /alaka sırasıyla verdiği yorumlardan metni olan ilk 3/);
+  const imgler = (d, o = []) => { if (d.etiket === 'img') o.push(d); (d.children || []).forEach(c => imgler(c, o)); return o; };
+  const im = imgler(kok); assert.equal(im.length, 3); for (const i of im) { assert.match(i.src, /^https:\/\/lh3\.googleusercontent\.com\//); assert.equal(i.referrerPolicy, 'no-referrer'); assert.ok(i.alt.startsWith('Yazar ')); assert.ok(i.width >= 24 && i.width <= 32); }
+  const kt = await yer({ atif: 'Google yorumlarından', yorumlar: [yk(1, { yazar_foto: 'https://evil.example/a.png' }), yk(2, { yazar_foto: 'javascript:1' })] });
+  assert.equal(imgler(kt.reg['hn-derin-yer']).length, 0); assert.match(kt.yer(), /Yorum 1/);
+  // yasak sözler arayüz metninde yok
+  assert.ok(!/robot|şef|istersen|dilersen|yapayım mı|düşünülmeli/i.test(k.yer()));
+});
