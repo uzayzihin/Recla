@@ -8,6 +8,7 @@
   if (!E.gir || !E.izle || !E.sonuc || !FORM || !GIRDI) return;
 
   var BUTCE_MS = 15000, TANI_MS = 12000;
+  var AI_ISTEK_MS = 27500;   // 30 Kas · Yetkili «25 saniye beklesin»: site yolunda sonuç ekranı 15 sn sözü içinde açıktır; yapay zekâ bölümü arkadan, İSTEĞİN BAŞINDAN en çok 27,5 sn beklenir (sunucunun en kötü yolu 26 sn + ağ payı; kör denetim ölçümü). Düz ad yolu sonucu yapay zekâya bağlı olduğundan 15 sn (BUTCE_MS) kalır; çubuk yalnız BUTCE_MS.
   var DERIN_ARALIK_MS = 5000, DERIN_EN_COK = 36, DERIN_POST_MS = 65000, DERIN_GET_MS = 15000, DERIN_ARAMA = 8;   // 36 yoklama x 5 sn = en çok 3 dakika
   var ADIMLAR = ["Siteni açıyorum", "Dijital izlerini topluyorum", "Google ve yapay zekâ seni nasıl okuyor, bakıyorum", "İlk düzeltilecek tek şeyi seçiyorum"];
   var HATA = {
@@ -142,7 +143,7 @@
       var goster = function () { if (iptal()) return; sonucGoster(veri, null, gecen()); if (!sosyal && veri.son_adres) derinBaslat(veri); };
       if (AZ_HAREKET) goster(); else setTimeout(goster, 600);
       var isl = str(kimlik.ad) || (sosyal ? "" : veri.kok);   // sosyal bağlantıda ad yoksa çağrı yapılmaz; instagram.com işletme adı olmaz
-      if (isl) isletmeIste(isl, kimlik.sehir || "Türkiye", veri.son_adres, gecen, function (t) { return !iptal() && t; }).then(function (t) { if (t && !iptal()) aiBolumuYaz(t); });
+      if (isl) isletmeIste(isl, kimlik.sehir || "Türkiye", veri.son_adres, gecen, function (t) { return !iptal() && t; }, true).then(function (t) { if (t && !iptal()) aiBolumuYaz(t); });
     }, function () {
       clearTimeout(zam); if (iptal()) return;
       gireDon(zaman ? HATA.genel : HATA.ag);
@@ -151,8 +152,8 @@
   function gireDon(mesaj) { sayacDurdur(); derinIptal(); ekran("gir"); hataGoster(mesaj); GIRDI.focus(); }
 
   /* arka plan: yapay zekâ teşhisi. Başarısızlık ziyaretçiye hiç gösterilmez; null döner. */
-  function isletmeIste(ad, sehir, site, gecen, sureOlsun) {
-    var kalan = BUTCE_MS - gecen();
+  function isletmeIste(ad, sehir, site, gecen, sureOlsun, arkaPlan) {
+    var kalan = arkaPlan ? AI_ISTEK_MS : BUTCE_MS - gecen();   // arka plan: sonuç zaten ekranda, süre istek başından
     if (kalan < 1500) return Promise.resolve(null);
     var c = new AbortController(); isletmeCtrl = c;
     var zam = setTimeout(function () { c.abort(); }, kalan);

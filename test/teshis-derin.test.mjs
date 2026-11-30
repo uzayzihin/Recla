@@ -46,14 +46,14 @@ const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 async function kadar(kosul, ms = 3000) { const t0 = Date.now(); while (!kosul()) { if (Date.now() - t0 > ms) throw new Error('beklenen durum gelmedi'); await bekle(5); } }
 
 // derin: (url, opsiyon, sira) => { status, body } | Promise | throw ; tani: tani-site yanıtı
-async function kostur({ aralik = 1, girdi = 'ornek.com', tani = TANI_OK, derin = () => ({ status: 200, body: { ok: true, is: IS, sonuc: SONUC } }), gizli = false } = {}) {
+async function kostur({ aralik = 1, girdi = 'ornek.com', tani = TANI_OK, derin = () => ({ status: 200, body: { ok: true, is: IS, sonuc: SONUC } }), gizli = false, isletme = null, sureler = null } = {}) {
   const kayit = { etiketler: [] }, { reg, mk } = fabrika(kayit);
   for (const i of ['hn-gir', 'hn-izle', 'hn-sonuc', 'hn-form', 'hn-site', 'hn-hata', 'hn-izle-bas', 'hn-sn', 'hn-dolgu', 'hn-adimlar']) reg[i] = mk('x');
   reg['hn-hata'].hidden = true; reg['hn-izle'].hidden = true; reg['hn-sonuc'].hidden = true; reg['hn-site'].value = girdi;
   const istekler = [], dok = { hidden: gizli, dinle: {} };
   Object.assign(dok, { getElementById: (i) => reg[i] || null, createElement: mk, readyState: 'complete', documentElement: { lang: 'tr' },
     addEventListener(t, fn) { (dok.dinle[t] = dok.dinle[t] || []).push(fn); } });
-  const zamanlayici = (fn, ms, ...a) => { const t = setTimeout(fn, ms === 5000 ? aralik : ms, ...a); if (t.unref) t.unref(); return t; };   // 5 sn yoklama aralığı → 1 ms; zamanlayıcılar süreci tutmaz
+  const zamanlayici = (fn, ms, ...a) => { if (sureler) sureler.push(ms); const t = setTimeout(fn, ms === 5000 ? aralik : ms, ...a); if (t.unref) t.unref(); return t; };   // 5 sn yoklama aralığı → 1 ms; zamanlayıcılar süreci tutmaz
   const pencere = {
     document: dok, location: { href: 'https://recla.app/teshis', pathname: '/teshis', search: '', origin: 'https://recla.app' },
     history: { replaceState() {} }, performance: { now: () => Date.now() },
@@ -69,6 +69,7 @@ async function kostur({ aralik = 1, girdi = 'ornek.com', tani = TANI_OK, derin =
     let y;
     if (url === '/api/tani-site') y = tani;
     else if (url.startsWith('/api/tani-derin')) { try { y = derin(url, o, derinSira++); } catch (e) { return Promise.reject(e); } }
+    else if (url === '/api/isletme' && isletme) y = isletme();
     else y = { status: 200, body: { ok: false } };
     return Promise.race([Promise.resolve(y).then((r) => ({ ok: r.status < 300, status: r.status, json: () => (r.bozuk ? Promise.reject(new Error('json')) : Promise.resolve(r.body)) })), iptal]);
   };
@@ -264,3 +265,21 @@ test('1e · Google yorumları (iş 17): atıf yoksa bölüm yok; en çok 3 kart;
   // yasak sözler arayüz metninde yok
   assert.ok(!/robot|şef|istersen|dilersen|yapayım mı|düşünülmeli/i.test(k.yer()));
 });
+
+test('9 · site yolunda yapay zekâ bölümü (/api/isletme) istek başından 27,5 sn beklenir; sonuç ekranı beklemez, 15 sn çubuğu ayrı (Yetkili 30 Kas «25 saniye beklesin»)', async () => {
+  const sureler = [];
+  const k = await kostur({ sureler, isletme: () => new Promise(() => {}) });   // cevap hiç gelmez
+  assert.equal(k.reg['hn-sonuc'].hidden, false, 'sonuç ekranı yapay zekâyı beklemeden açılmalı');
+  await kadar(() => k.istekler.some((i) => i.u === '/api/isletme'));
+  const kesme = sureler.filter((ms) => ms > 15000 && ms < 30000);   // 65000 derin ölçüm POST zamanlayıcısı, ayrı
+  assert.ok(kesme.includes(27500), 'isletme kesme süresi istek başından 27,5 sn olmalı: ' + JSON.stringify(sureler));
+  assert.ok(/var BUTCE_MS = 15000/.test(BETIK) && /gecen \/ BUTCE_MS/.test(BETIK), 'çubuk hâlâ 15 sn');
+});
+
+test('9b · düz ad yolunda (site değil) yapay zekâ 15 sn sözü içinde kesilir; 27,5 sn bekleme yalnız site yolunda', async () => {
+  const sureler = [];
+  const k = await kostur({ girdi: 'Gül Diş Kliniği', sureler, isletme: () => new Promise(() => {}) }).catch(() => null);
+  const kesme = sureler.filter((ms) => ms > 1000 && ms < 30000 && ms !== 12000);
+  assert.ok(kesme.length >= 1 && kesme.every((ms) => ms <= 15000), 'düz ad yolunda bekleme ≤15 sn olmalı: ' + JSON.stringify(sureler));
+});
+
