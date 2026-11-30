@@ -658,7 +658,7 @@ window.__pb2Hedef = hedefler;
 document.querySelectorAll("[data-fiyat-yolu]").forEach(function(e){e.hidden=e.getAttribute("data-fiyat-yolu")!=="a"});
 document.documentElement.setAttribute("data-fiyat-yolu","a");}catch(e){}})();
 </script>
-<script src="/prototip/asistan.js" defer></script><script src="/assets/recla-dil.js" defer></script><script id="sa-huni">(function(){
+<script src="/prototip/asistan.js" defer></script><script id="sa-huni">(function(){
   var q = new URLSearchParams(location.search), d = document;
   function alanAdi(v){ v = String(v || '').trim(); if (!v || v.length > 253) return '';
     try { var h = new URL(/^https?:\/\//i.test(v) ? v : 'https://' + v).hostname.toLowerCase().replace(/^www\./, ''); return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h) ? h : ''; } catch (e) { return ''; } }
@@ -696,5 +696,5 @@ document.documentElement.setAttribute("data-fiyat-yolu","a");}catch(e){}})();
       .catch(function(){ goster('sa-bekle', false); btn.disabled = false; goster('sa-olmadi', true); });
   });
 })();</script>
-</body>
+<script src="/assets/recla-dil.js" defer></script></body>
 </html>
