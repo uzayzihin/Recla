@@ -38,8 +38,8 @@ const YANIT = {
   izler: [{ platform: 'Instagram', url: 'https://instagram.com/firmam', nereden: 'alt bilgi' }, { platform: 'Kötü', url: 'javascript:alert(1)', nereden: 'üst' }],
   teknik: { baslik: 'Firmam' },
   bulgular: [
-    { kod: 'iletisim_yok', agirlik: 2, baslik: 'İletişim formu yok', aciklama: 'Ziyaretçi soru soramıyor.', kanit: 'form etiketi 0' },
-    { kod: 'wa_yok', agirlik: 5, baslik: 'WhatsApp düğmesi yok', aciklama: 'Telefondan gelen yazamıyor.', kanit: { aranan: 'wa.me', bulunan: 0 } },
+    { kod: 'iletisim_yok', agirlik: 'orta', baslik: 'İletişim formu yok', aciklama: 'Ziyaretçi soru soramıyor.', kanit: 'form etiketi 0' },
+    { kod: 'wa_yok', agirlik: 'yuksek', baslik: 'WhatsApp düğmesi yok', aciklama: 'Telefondan gelen yazamıyor.', kanit: { aranan: 'wa.me', bulunan: 0 } },
   ],
   tek_sey: { kod: 'wa_yok', baslik: 'WhatsApp düğmesi ekle', neden: 'Gelenlerin çoğu telefondan geliyor.' },
   adimlar: [{ ad: 'getir', ms: 900 }],
@@ -60,6 +60,14 @@ test('istek: POST /api/tani-site {"site"} · JSON başlığı; başarıda sonuç
   const c = await T.iste('x.com', sahte(500, { ok: false }).f); assert.equal(c.durum, 'bilinmez');
   const ag = await T.iste('x.com', () => Promise.reject(new TypeError('Failed to fetch'))); assert.equal(ag.durum, 'ag');
   const ok200 = await T.iste('x.com', sahte(200, { ok: false, mesaj: 'olmadı' }).f); assert.equal(ok200.ok, false, '200 ama ok:false başarı sayılmaz');
+  // uçtaki yeni kodlar: 500 ic_hata ve 422 erisim_engelli · sayfa_yok · html_degil · ulasilamadi → sunucunun düz Türkçe mesajı aynen
+  const ic = await T.iste('x.com', sahte(500, { ok: false, hata: 'ic_hata', mesaj: 'Teşhis şu an yapılamadı, biraz sonra yeniden dene.' }).f);
+  assert.equal(ic.mesaj, 'Teşhis şu an yapılamadı, biraz sonra yeniden dene.');
+  for (const h of ['erisim_engelli', 'sayfa_yok', 'html_degil', 'ulasilamadi']) {
+    const x = await T.iste('x.com', sahte(422, { ok: false, hata: h, mesaj: 'Mesaj ' + h + '.' }).f);
+    assert.deepEqual({ durum: x.durum, mesaj: x.mesaj }, { durum: 422, mesaj: 'Mesaj ' + h + '.' });
+  }
+  const bos = await T.iste('x.com', sahte(500, { ok: false, hata: 'ic_hata', mesaj: '  ' }).f); assert.equal(bos.mesaj, T.METIN.hata.bilinmez);
 });
 
 test('ilerleme: 15 sn sayaç geri sayar, adımlar sırayla ilerler; yanıtla üç kart: tek şey · nereden kaçıyor (kanıtlı, ağırlığa göre) · dijital izler; sonuç saklanır; «Devam et» komutu kurar', async () => {
@@ -126,20 +134,25 @@ test('panel: kayıtlı sonuç varsa üç kart + «Yeniden teşhis et»; yoksa te
 
 test('ozet: saklanan biçim sınırlı (bulgu ≤10, iz ≤20, telefon/e-posta ≤5) ve yalnız basılan alanlar; ham teknik ve adimlar saklanmaz', () => {
   const { T } = ortam();
-  const cok = { ...YANIT, bulgular: Array.from({ length: 30 }, (_, i) => ({ kod: 'b' + i, agirlik: i, baslik: 'B' + i })), izler: Array.from({ length: 40 }, (_, i) => ({ platform: 'p', url: 'https://x.com/' + i })) };
+  const cok = { ...YANIT, bulgular: Array.from({ length: 30 }, (_, i) => ({ kod: 'b' + i, agirlik: i === 29 ? 'yuksek' : i % 2 ? 'orta' : 'dusuk', baslik: 'B' + i })), izler: Array.from({ length: 40 }, (_, i) => ({ platform: 'p', url: 'https://x.com/' + i })) };
   const o = T.ozet(cok, 0);
   assert.equal(o.bulgular.length, 10); assert.equal(o.bulgular[0].kod, 'b29'); assert.equal(o.izler.length, 20);
+  // ağırlık metin olarak saklanır (0'a düşmez); sıralama yuksek > orta > dusuk, eşitte uçtaki sıra korunur
+  assert.equal(o.bulgular[0].agirlik, 'yuksek'); assert.ok(o.bulgular.slice(1).every((b) => b.agirlik === 'orta'));
+  assert.deepEqual(o.bulgular.slice(1, 4).map((b) => b.kod), ['b1', 'b3', 'b5']);
+  assert.deepEqual(['yuksek', 'orta', 'dusuk', 'YUKSEK', '', null, 5].map(T.agirlik), [3, 2, 1, 3, 0, 0, 0]);
+  const k = T.ozet(YANIT, 0); assert.deepEqual(k.bulgular.map((b) => [b.kod, b.agirlik]), [['wa_yok', 'yuksek'], ['iletisim_yok', 'orta']]);
   assert.deepEqual(Object.keys(o).sort(), ['bulgular', 'izler', 'kimlik', 'site', 'sure_ms', 'tek_sey', 'zaman']);
   assert.ok(JSON.stringify(o).length < 20000);
 });
 
-test('görünür metin: Türkçe, "müşteri" · "robot" · "şef" · "istersen" yok; innerHTML yok', () => {
+test('görünür metin: Türkçe, "robot" · "şef" · "istersen" · "alıcı" yok; innerHTML yok', () => {
   const m = oku(TES);
   const gorunur = (m.match(/'[^'\n]*'/g) || []).join(' ');
-  for (const y of [/müşteri/i, /robot/i, /şef/i, /istersen/i]) assert.doesNotMatch(gorunur, y, String(y));
+  for (const y of [/robot/i, /şef/i, /istersen/i, /alıcı/i]) assert.doesNotMatch(gorunur, y, String(y));
   assert.doesNotMatch(m, /innerHTML|insertAdjacentHTML|outerHTML/);
   const c = oku(CLAUDE); const tb = c.slice(c.indexOf('function teshisBak('), c.indexOf('/* ── açılış ── */'));
-  assert.ok(tb.length > 50); assert.doesNotMatch(tb, /müşteri|robot|şef|istersen|innerHTML/i);
+  assert.ok(tb.length > 50); assert.doesNotMatch(tb, /robot|şef|istersen|alıcı|innerHTML/i);
 });
 
 // zincir: karşılama → teşhis → «Devam et» → ilk komut; kabuk betiği yüklü; veri katmanı meta.site_teshis'e yazar ve okur

@@ -51,11 +51,15 @@
       site: String((g.site && g.site.son_adres) || ''), zaman: new Date(simdi || Date.now()).toISOString(), sure_ms: Number(g.site && g.site.sure_ms) || null,
       kimlik: { ad: yazi(k.ad), sehir: yazi(k.sehir), telefonlar: liste(k.telefonlar).map(yazi).filter(Boolean).slice(0, 5), epostalar: liste(k.epostalar).map(yazi).filter(Boolean).slice(0, 5) },
       izler: liste(g.izler).slice(0, 20).map(function (z) { return { platform: yazi(z && z.platform), url: String((z && z.url) || ''), nereden: yazi(z && z.nereden) }; }),
-      bulgular: sirali(g.bulgular).slice(0, 10).map(function (b) { return { kod: yazi(b.kod), agirlik: Number(b.agirlik) || 0, baslik: yazi(b.baslik), aciklama: yazi(b.aciklama), kanit: yazi(b.kanit) }; }),
+      bulgular: sirali(g.bulgular).slice(0, 10).map(function (b) { return { kod: yazi(b.kod), agirlik: yazi(b.agirlik), baslik: yazi(b.baslik), aciklama: yazi(b.aciklama), kanit: yazi(b.kanit) }; }),
       tek_sey: g.tek_sey ? { kod: yazi(g.tek_sey.kod), baslik: yazi(g.tek_sey.baslik), neden: yazi(g.tek_sey.neden) } : null
     };
   }
-  function sirali(b) { return liste(b).filter(function (x) { return x && (x.baslik || x.aciklama); }).slice().sort(function (a, c) { return (Number(c.agirlik) || 0) - (Number(a.agirlik) || 0); }); }
+  /* ağırlık uçtan metin gelir (yuksek · orta · dusuk); sıralama için eşlenir, saklanan değer metindir */
+  var AGIRLIK = { yuksek: 3, orta: 2, dusuk: 1 };
+  function agirlik(x) { var t = String(x == null ? '' : x).trim().toLowerCase(); return AGIRLIK[t] || 0; }
+  function sirali(b) { return liste(b).filter(function (x) { return x && (x.baslik || x.aciklama); }).map(function (x, i) { return [x, i]; })
+    .sort(function (a, c) { return agirlik(c[0].agirlik) - agirlik(a[0].agirlik) || a[1] - c[1]; }).map(function (x) { return x[0]; }); }
 
   function kart(bas, veri) { var k = el('section', 'a-yanit a-teshis-kart'); k.setAttribute('data-teshis-kart', veri); k.appendChild(el('h3', 'a-teshis-kart-bas', bas)); return k; }
 
@@ -195,5 +199,5 @@
     kap.appendChild(f); denetle();
   }
 
-  window.RC_KABUK_TESHIS = { iste: iste, ozet: ozet, sonucCiz: sonucCiz, Teshis: Teshis, Panel: Panel, ADIMLAR: ADIMLAR, METIN: METIN, SURE: SURE, UC: UC };
+  window.RC_KABUK_TESHIS = { iste: iste, ozet: ozet, sonucCiz: sonucCiz, Teshis: Teshis, Panel: Panel, ADIMLAR: ADIMLAR, METIN: METIN, agirlik: agirlik, SURE: SURE, UC: UC };
 })();
