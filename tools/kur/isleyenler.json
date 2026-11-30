@@ -135,6 +135,22 @@
       ]
     },
     {
+      "kimlik": "youtube-data-api",
+      "ad": "Google (YouTube Data API v3)",
+      "kisa": "YouTube Data API",
+      "amac": "Derin ölçümde işletmenin herkese açık YouTube kanalının abone, video ve son yükleme bilgisini okuma",
+      "konum": "████",
+      "zincir_konum": "████",
+      "konum_kaynak": "ölçülmedi",
+      "kanit": [
+        "api/_tani-youtube.js",
+        "api/tani-derin.js (youtube kolu)"
+      ],
+      "imza": [
+        "www.googleapis.com"
+      ]
+    },
+    {
       "kimlik": "hunter",
       "ad": "Hunter.io",
       "kisa": "Hunter.io",
@@ -256,11 +272,11 @@
     },
     {
       "imza": "suggestqueries.google.com",
-      "neden": "yalnız api/tani-derin.js (#833; PR #380, canlıda göç 0120 yokken kapalı): Google arama önerisi; yalnız sabit hizmet sözlüğünden ve il adından kurulan tohum sözler gider (ör. «kuaför fiyat»), ziyaretçinin adresi, IP'si ve kişisel verisi gitmez · bu satır KVKK kaydıdır (işleyen değil beyanı), ağ izni DEĞİL"
+      "neden": "yalnız api/tani-derin.js (#833; canlıda 30 Kas 2026'dan beri açık): Google arama önerisi; sabit hizmet sözlüğünden ve il adından kurulan tohum sözler (ör. «kuaför fiyat») ile işletmenin adı yalnız sitesinde de herkese açık geçiyorsa «<işletme adı> yorum/fiyat» gider; ziyaretçinin adresi, IP'si ve kişisel verisi gitmez · bu satır KVKK kaydıdır (işleyen değil beyanı), ağ izni DEĞİL"
     },
     {
       "imza": "www.googleapis.com",
-      "neden": "api/tani-derin.js (#833; PR #380, canlıda göç 0120 ve PAGESPEED_API_KEY yokken kapalı): ziyaretçinin yazdığı sitenin kök adresi PageSpeed Insights API'ye gider; kişisel veri gitmez · n8n-workflows/s-speed-monitor.json (A294, PASİF): PageSpeed Insights API'ye yalnız iş ortağının kimlik kartındaki herkese açık sayfa adresleri gider (sorgu dizesi ve google.* süzülür, en çok 5); kişisel veri gitmez · akış aktif değil (kullanıcı 'evet'i) · AÇIK · bu satır KVKK kaydıdır (işleyen değil beyanı), ağ izni DEĞİL: izin Robotlar/motor/dis_istek_izinli.json hatlar.S (KİKS §DR)"
+      "neden": "api/tani-derin.js (#833; PR #380, canlıda göç 0120 ve PAGESPEED_API_KEY yokken kapalı): ziyaretçinin yazdığı sitenin kök adresi PageSpeed Insights API'ye gider; kişisel veri gitmez · n8n-workflows/s-speed-monitor.json (A294, PASİF): PageSpeed Insights API'ye yalnız iş ortağının kimlik kartındaki herkese açık sayfa adresleri gider (sorgu dizesi ve google.* süzülür, en çok 5); kişisel veri gitmez · akış aktif değil (kullanıcı 'evet'i) · api/_tani-youtube.js (#833 iş 18; YOUTUBE_API_KEY yokken kapalı): YouTube Data API v3'e (/youtube/v3/channels, /youtube/v3/playlistItems) yalnız işletmenin herkese açık kanal kimliği ya da handle'ı ve o kanalın yükleme listesi kimliği gider, bir teşhiste en çok 3 kota birimi; ziyaretçinin kişisel verisi gitmez · AÇIK · bu satır KVKK kaydıdır (işleyen değil beyanı), ağ izni DEĞİL: izin Robotlar/motor/dis_istek_izinli.json hatlar.S (KİKS §DR)"
     },
     {
       "imza": "www.instagram.com",

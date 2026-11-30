@@ -3,15 +3,37 @@
 // /api/tani-derin — 15 saniyelik teşhisten SONRA arkada koşan derin ölçüm (Vercel serverless, aynı köken).
 // İş kaydı: uzayzihin/recla-bilinc#833 (Final Liste System, Search kanalı; plan sınıfı «ardından» ve «sonradan»).
 //
-// Üç kol, ziyaretçinin girdiği site için:
+// Altı kol (hiz, alici, anilma, yerel, baslik, youtube), ziyaretçinin girdiği site için:
 //   hiz     PageSpeed Insights mobil, TEK koşu (ücretsiz anahtar). Ortanca yalnız 3 bağımsız koşuda yazılır
 //           (Robotlar/olcum/motor/isletme-analiz/MOTOR.md tuzak satırı «3'ten az bağımsız hız koşusu»; aynı
 //           fetchTime tek sayılır; koşular arası ≥ 70 sn, PSI önbelleği). Ek koşu: POST {adim:'hiz_ek', is}.
-//   alici   Google arama önerisi (ücretsiz): tohum kuralı, hizmet sözlüğü ve satın alma niyeti kuralı iş 16
+//   alici   Google arama önerisi (ücretsiz): hizmet sözlüğü, kalıplar, ağırlıklar ve satın alma niyeti kuralı iş 16
 //           `is-16/oneri-kosusu/olc.py`'den BİREBİR taşındı (tohum = hizmet sözü × kalıp; öneri hacim değildir).
+//           BİREBİR olmayan üç yer (30 Kas, canlı ölçüm: bekirzade.com tohumu 'burger', recla.app tohumu 'reklam' çıkıp
+//           öneriler rakip marka adlarıyla dolmuştu; olc.py işletmeyi tanımadan yalnız metin sayıyordu):
+//           (1) hizmet sözü seçimi: işletmenin kendi adı, başlığı, H1'i ve JSON-LD adı sözlükten bir hizmet sözü
+//               içeriyorsa tohum yalnız onlardan kurulur; yoksa meta açıklama ve JSON-LD @type (TUR_SOZ eşlemesi)
+//               adaylarından; o da yoksa eski sayım aynen işler (olc.py: tüm sayfa metninin ağırlıklı sayımı; ad,
+//               açıklama öncelikleri ve JSON-LD yoktu).
+//           (2) işletmenin kendi adı ayrıca tohum olur ('<ad> yorum', '<ad> fiyat'); yalnız adın sitenin kendi başlık,
+//               H1, açıklama, JSON-LD adı ya da alan adında da geçmesi şartıyla (istemciden gelen metin Google'a gitmesin);
+//               sonuç 'marka_oneriler'de ayrı durur, müşteri niyetli listeye ve anılma sorularına girmez (olc.py'de yoktu).
+//           Bilinen sınır: kalıp (b) yalnız tek sözcüklü markayı yakalar; çok sözcüklü ajans adları ('pam dijital reklam
+//           ajansı yorumları') müşteri niyetli listede kalabilir; ZINCIR listesi de yalnız tek başına marka olan adlardır.
+//           (3) başka markanın adını taşıyan öneri müşteri niyetli sayılmaz, 'rakip_adlari'nda ölçüldüğü gibi döner
+//               (olc.py: öneri süzgeci yoktu). Satın alma niyeti kuralı (ALICI/NEGATIF) ve kalıplar değişmedi.
 //   anilma  Yapay zekâ cevabında anılma (ÜCRETLİ, Gemini). OLCUM_TAVAN para kapısının arkasında
 //           (olcum_motoru.py:23 ile aynı ad ve anlam: 0 = kapalı; kayıtlı karar: ilk ödeme gelene dek bekle).
 //           Kapı açıkken bile günlük sayaç DB'de (tani_derin_anilma_hak); DB yoksa kapalı.
+//   yerel   Haritalar: adla arama + teyit + 5 km içinde ilk 3 rakip (ÜCRETLİ kota, Places). YEREL_TAVAN kapısı, günlük
+//           sayaç tani_derin_yerel_hak (göç 0121). Ayrıntı api/_tani-yerel.js.
+//
+//   youtube YouTube Data API v3 (ücretsiz kota; teşhis özetindeki izlerden kanal; en çok 3 birim). YOUTUBE_API_KEY yoksa kapalı,
+//           izde YouTube yoksa 'YOK'. Ayrıntı api/_tani-youtube.js.
+//   baslik  iş 10 · başlık taraması (ders kuralı T0982, Market Sophistication): işletmenin ve yerel koldaki en çok 3 rakibin ana sayfa
+//           başlığı (title, h1, meta açıklama) sözcük kuralıyla düz/abartılı/mekanizma sınıflanır; pazar aşaması = rakip çoğunluğu.
+//           Yerel koldan SONRA koşar (rakip site adresleri yalnız bellekte gelir, kayda yazılmaz). Göç 0123 ister (taslak); yokken
+//           kol yanıtta kalır. Ayrıntı api/_tani-baslik.js.
 //
 // Akış: POST {site, teshis?} → imzalı hak + satır (göç 0120) → Vercel waitUntil varsa 202 {is} hemen döner, ölçüm
 // arkada sürer; yoksa ölçüm biter, 200 {is, sonuc}. İstemci sonradan GET /api/tani-derin?is=<uuid> ile okur.
@@ -19,7 +41,7 @@
 //
 // Kapalıyken kapalı (_tani-kalkan.js ile aynı ilke): yayında imza anahtarı ya da göç 0120 yoksa 503 kapali; canlı
 // istek yapılmaz. Yerelde (TANI_YEREL=1, Vercel dışı) kayıt bellekte + TANI_DERIN_KUTUK dosyasına JSONL satırı.
-// Sır değerleri (PAGESPEED_API_KEY, GEMINI_API_KEY, TANI_IMZA_ANAHTARI) yalnız ortamdan, yalnız başlıkta; kayda,
+// Sır değerleri (PAGESPEED_API_KEY, GEMINI_API_KEY, GOOGLE_PLACES_API_KEY, YOUTUBE_API_KEY, TANI_IMZA_ANAHTARI) yalnız ortamdan, yalnız başlıkta; kayda,
 // yanıta ve günlüğe yazılmaz. Ham IP yazılmaz (HMAC özeti).
 // =============================================================================
 
@@ -28,10 +50,18 @@ const fs = require('node:fs');
 const TANI = require('./tani.js')._ic;
 const KALKAN = require('./_tani-kalkan.js');
 const OGREN = require('./_tani-ogren.js');
+const YEREL = require('./_tani-yerel.js'); // iş 13-14 · Places adla arama + yerel rakip (#836)
+const YOUTUBE = require('./_tani-youtube.js'); // iş 18 · YouTube Data API v3 kanal bakışı (#833)
+const BASLIK = require('./_tani-baslik.js'); // iş 10 · başlık taraması, pazar aşaması (#833, kural T0982)
 
 const PSI_UC = process.env.PSI_UC || 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
 const ONERI_UC = 'https://suggestqueries.google.com/complete/search';
-const GEMINI_MODEL = 'gemini-3.8-flash'; // olcum_kosusu.py:15 ile aynı
+// #836 model kıyası (30 Kas; plan-anlik/20261130-GOOGLE-KREDI/KIYAS.md, kör puanlama): aramasız her model (3.1 Flash-Lite,
+// 3.5 Flash-Lite, 3.8 Flash) işletmeyi 0/16 doğru tanıdı, 10-11/16 uydurdu; 3.5 Flash-Lite + Google araması 11/16 doğru, 1/16
+// uydurma. Belirleyici model değil arama: kol aramalı. Tur 3 (Yetkili «önce 3.1 + arama ölç»): 3.1 Flash-Lite + arama 10/16 doğru,
+// 0 uydurma (iki kör puanlayıcı 32/32 aynı), 3.5 + arama 10/16, 1-2 uydurma; 3.1 soru başı 0,0013 $ (3.5: 0,0022 $).
+// Ayda ≈ 2,3 $ token + ≈ 2,1 arama sorgusu/soru (Gemini 3+ ayda 5.000 ücretsiz, sonra 14 $/1000); OLCUM_TAVAN=20 → ≈ 3.900 sorgu.
+const GEMINI_MODEL = 'gemini-3.1-flash-lite';
 const AJAN = 'ReclaOlcum/1.0 (+https://recla.app)';
 const BUTCE_MS = 55000;          // vercel.json maxDuration 60
 const PSI_MS = 50000;
@@ -56,7 +86,7 @@ const hiz10 = new Map();  // örnek belleğinde ilk süzgeç; asıl sınır DB'd
 const anahtarVar = () => !!process.env.TANI_IMZA_ANAHTARI;
 const kayitAcik = () => anahtarVar() && !(process.env.TANI_YEREL === '1' && !process.env.VERCEL && process.env.TANI_DERIN_DB !== '1');
 
-// ---------------------------------------------------------------- iş 16 kuralları (olc.py birebir taşıma)
+// ---------------------------------------------------------------- iş 16 kuralları (olc.py taşıma; değişen yerler dosya başında)
 const TR_KALIP = ['{s}', '{s} fiyat', 'en iyi {s}', '{s} {yer}', '{s} nasıl seçilir', '{s} yakınımda', '{s} yorum', '{s} nasıl', '{s} ücretsiz', '{s} şirketi', '{s} önerileri', '{s} hizmeti'];
 const EN_KALIP = ['{s}', '{s} price', 'best {s}', '{s} {yer}', 'how to choose {s}', '{s} near me', '{s} review', 'how to {s}', '{s} free', '{s} app', '{s} alternative', '{s} for beginners'];
 const ALICI = /fiyat|ücret(?!siz)|kaç tl|en iyi|en ucuz|yakınımda|yakınında|nasıl seç|tavsiye|yorum|şikayet|firma|şirket|ajans|satın|sipariş|teklif|paket|bayilik|franchise|price|cost|best|cheap|near me|buy|review|\bvs\b|altern|hire|agency|company|top \d/i;
@@ -82,23 +112,35 @@ function alanlar(html) {
     h1: g(/<h1[^>]*>([\s\S]*?)<\/h1>/gi), h23: g(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi), govde: etiketsiz(t),
   };
 }
-function hizmet(a, dil) {
-  const norm = x => low(x).replace(/ı/g, 'i');
+const norm = x => low(x).replace(/ı/g, 'i');
+const kelimeler = metin => low(metin).match(/[a-zçğıöşü-]+/g) || [];
+const gecer = (ad, metin) => kelimeler(metin).some(x => norm(x).startsWith(norm(ad)) && x.length - ad.length <= 5);
+function hizmet(a, dil, ip) {
   const puan = new Map();
   for (const [k, w] of AGIRLIK) {
     const metin = k === 'govde' ? a.govde : a[k].join(' ');
-    const ws = low(metin).match(/[a-zçğıöşü-]+/g) || [];
+    const ws = kelimeler(metin);
     for (const ad of SOZLUK[dil]) {
       const n = ws.filter(x => norm(x).startsWith(norm(ad)) && x.length - ad.length <= 5).length;
       if (n) puan.set(ad, (puan.get(ad) || 0) + n * w);
     }
   }
+  // Kimlik ipucu (olc.py'de yok): ad/başlık/H1/JSON-LD adı = A katmanı; açıklama ve JSON-LD türü = B katmanı.
+  // Sözlükten bir hizmet A'da geçiyorsa yalnız A adayları, yoksa B'dekiler, yoksa eski sayım (tüm adaylar).
+  let katman = 'govde', havuz = null;
+  if (ip) {
+    const A = (ip.A || []).join(' · '), B = (ip.B || []).join(' · ');
+    const ada = SOZLUK[dil].filter(ad => gecer(ad, A)), adb = SOZLUK[dil].filter(ad => !ada.includes(ad) && gecer(ad, B));
+    for (const ad of ada) if (!puan.has(ad)) puan.set(ad, 3);
+    for (const ad of adb) if (!puan.has(ad)) puan.set(ad, 2);
+    if (ada.length) { katman = 'ad_baslik'; havuz = new Set(ada); } else if (adb.length) { katman = 'aciklama_tur'; havuz = new Set(adb); }
+  }
   // Counter.most_common: eşitlikte ilk ekleneni öne alır (Python sıralaması kararlı) → aynı kararlılık.
   const sirali = [...puan.entries()].sort((x, y) => y[1] - x[1]);
-  const ust = sirali.slice(0, 2).filter(([, n]) => n >= 1);
+  const ust = sirali.filter(([ad]) => !havuz || havuz.has(ad)).slice(0, 2).filter(([, n]) => n >= 1);
   let ifade = ust.map(([x]) => x);
   if (ust.length === 2 && ust[1][1] >= 2) ifade = [ust[1][0] + ' ' + ust[0][0], ...ifade];
-  return { ifade, puan: sirali.slice(0, 8) };
+  return { ifade, puan: sirali.slice(0, 8), katman };
 }
 function yer(a) {
   const g = low(a.govde);
@@ -110,14 +152,91 @@ function yer(a) {
   for (const [k, v] of say) if (v > n) { il = k; n = v; }
   return n >= 2 ? il : null;
 }
-function tohumlar(html, dil) {
+// JSON-LD (alanlar() betikleri attığı için ham HTML'den): işletme adı ve şema türü. Bozuk blok sessizce atlanır.
+const TUR_SOZ = { restaurant: 'restoran yemek restaurant', fastfoodrestaurant: 'restoran yemek restaurant', foodestablishment: 'restoran yemek restaurant', cafeorcoffeeshop: 'kafe', cafe: 'kafe',
+  hairsalon: 'kuaför', beautysalon: 'kuaför', legalservice: 'avukat', attorney: 'avukat', hotel: 'otel', lodgingbusiness: 'otel', realestateagent: 'emlak', insuranceagency: 'sigorta',
+  medicalclinic: 'klinik', dentist: 'klinik', physician: 'klinik', movingcompany: 'nakliyat', accountingservice: 'muhasebe', softwareapplication: 'yazılım uygulama software app',
+  educationalorganization: 'eğitim kurs course', school: 'eğitim', autorepair: 'araba' };
+function jsonLd(html) {
+  const ad = [], tur = [];
+  const gez = (d, derin) => {
+    if (!d || typeof d !== 'object' || derin > 6) return;
+    if (Array.isArray(d)) return d.slice(0, 50).forEach(x => gez(x, derin + 1));
+    for (const t of [].concat(d['@type'] || [])) if (typeof t === 'string') tur.push(t);
+    if (typeof d.name === 'string' && d['@type']) ad.push(d.name.slice(0, 160));
+    for (const k of Object.keys(d).slice(0, 40)) if (d[k] && typeof d[k] === 'object') gez(d[k], derin + 1);
+  };
+  for (const m of String(html).matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    if (m[1].length > 200000) continue;
+    try { gez(JSON.parse(m[1]), 0); } catch { /* bozuk blok */ }
+  }
+  return { ad, tur };
+}
+// İstekteki teşhis özetinden ipucu: istemci (teshis/huni.js derinOzet) yalnız kimlik.ad ve kok gönderir, yalnız onlar okunur.
+function ipucuAl(teshis) {
+  const k = teshis && typeof teshis === 'object' && teshis.kimlik && typeof teshis.kimlik === 'object' ? teshis.kimlik : {};
+  const y = v => (typeof v === 'string' ? v.slice(0, 300) : '');
+  return { ad: y(k.ad), kok: y(teshis && teshis.kok) };
+}
+const kokEtiket = kok => { try { return new URL(/^https?:/i.test(kok) ? kok : 'https://' + kok).hostname.replace(/^www\./, '').split('.')[0]; } catch { return ''; } };
+// İşletmenin kendi adı tohumu: ad yoksa, 'işletme' yer tutucusuysa ya da harf içermiyorsa üretilmez. Ad istekten gelir
+// (istemci uydurabilir, şahıs adı olabilir); Google'a yalnız sitenin kendi başlık, H1, açıklama ya da JSON-LD adında
+// ya da alan adında da geçen ad gider (KVKK: tools/kur/isleyenler.json kaydı bu sınırla tutarlı kalır).
+function markaAd(ipucu, siteMetin) {
+  const ad = low(ipucu.ad || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!/\p{L}{2}/u.test(ad) || ad === 'işletme') return '';
+  const f = fold(ad);
+  const sitede = (' ' + siteMetin + ' ').includes(' ' + f + ' ') || fold(kokEtiket(ipucu.kok || '')).replace(/-/g, ' ') === f;
+  return sitede ? ad : '';
+}
+const MARKA_KALIP = { tr: ['{s} yorum', '{s} fiyat'], en: ['{s} review', '{s} price'] };
+function tohumlar(html, dil, ipucu) {
   const a = alanlar(html);
-  const h = hizmet(a, dil); const y = yer(a);
+  const ip = ipucu || {};
+  const jl = jsonLd(html);
+  const ipA = [...a.title, ...a.h1, ...jl.ad, ip.ad].filter(Boolean);
+  const ipB = [...a.desc, ...jl.tur.map(t => TUR_SOZ[String(t).toLowerCase()] || '')].filter(Boolean);
+  const h = hizmet(a, dil, { A: ipA, B: ipB }); const y = yer(a);
   const kal = (dil === 'tr' ? TR_KALIP : EN_KALIP).filter(k => y || !k.includes('{yer}'));
   const per = Math.floor(ONERI_SINIR / Math.max(1, h.ifade.length));
   const out = [];
   for (const s of h.ifade) for (const k of kal.slice(0, per)) out.push(k.replace('{s}', s).replace('{yer}', y || ''));
-  return { hizmet: h.ifade, puan: h.puan, yer: y, tohum: out.slice(0, ONERI_SINIR) };
+  const ma = markaAd(ip, fold([...a.title, ...a.h1, ...a.desc, ...jl.ad].join(' · ').replace(/[^\p{L}\p{N}' ]+/gu, ' ')));
+  const marka = ma ? MARKA_KALIP[dil].map(k => k.replace('{s}', ma)) : [];
+  return { hizmet: h.ifade, puan: h.puan, katman: h.katman, yer: y, tohum: out.slice(0, ONERI_SINIR), marka_tohum: marka };
+}
+
+// Rakip marka süzgeci (olc.py'de yok). İki kalıp, ikisi de işletmenin kendi adını dışarıda bırakır:
+// (a) bilinen zincir adı; (b) '<tek sözcük marka> <hizmet> [ajans|şirket|firma] yorum(ları)'.
+// Zincir listesi gerekçesi: canlı ölçümde (30 Kas) yemek tohumuna gelen rakip adlar; yalnız ülkede yaygın, tek başına marka olan adlar.
+const fold = s => low(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/['’`]/g, '').replace(/\s+/g, ' ').trim();
+const ZINCIR = ['burger king', 'mcdonalds', 'mc donalds', 'kfc', 'dominos', 'popeyes', 'starbucks', 'pizza hut', 'little caesars', 'subway', 'wendys', 'baydoner', 'tavuk dunyasi',
+  'komagene', 'simit sarayi', 'kofteci yusuf', 'usta donerci', 'arbys', 'tim hortons', 'espressolab', 'kahve dunyasi', 'gloria jeans', 'carls jr'];
+// Marka sayılmayacak ilk sözcükler: niteleyiciler, il ve ilçe adları, yemek türleri (örn 'tavuk döner yorumları' markasız).
+const MARKASIZ = new Set(['en', 'iyi', 'ucuz', 'ucretsiz', 'kurumsal', 'profesyonel', 'online', 'dijital', 'yakin', 'yeni', 'eski', 'guzel', 'ozel', 'butik', 'sehir', 'merkez', 'tavuk', 'et', 'dana', 'kuzu',
+  'kebap', 'pide', 'lahmacun', 'iskender', 'ev', 'yerel', 'gercek', 'klasik', 'organik', 'vegan', 'helal', 'turk', 'best', 'top', 'cheap', 'local', 'online', 'new', 'good', 'free',
+  ...ILLER.map(fold), ...IST.map(fold)]);
+const YORUM_SON = /^(yorum|yorumlar|yorumlari|yorumu|sikayet|sikayetleri|review|reviews)$/;
+const ARA_SOZ = /^(ajans|ajansi|sirket|sirketi|firma|firmasi|restoran|restorani|review)/;
+function rakipMi(oneri, dil, sahip) {
+  const f = fold(oneri), w = f.split(' ');
+  for (const z of ZINCIR) {
+    if (!(' ' + f + ' ').includes(' ' + z + ' ')) continue;
+    if (z.split(' ').every(t => sahip.has(t))) continue;
+    return true;
+  }
+  if (w.length < 3 || w.length > 4 || !YORUM_SON.test(w[w.length - 1])) return false;
+  const hz = SOZLUK[dil].map(fold);
+  const hizmetMi = x => hz.some(ad => x.startsWith(ad) && x.length - ad.length <= 5);
+  if (!hizmetMi(w[1]) || (w.length === 4 && !ARA_SOZ.test(w[2]))) return false;
+  if (hizmetMi(w[0]) || MARKASIZ.has(w[0]) || sahip.has(w[0]) || /^\d/.test(w[0]) || w[0].length < 2) return false;
+  return true;
+}
+// İşletmenin kendi adı ve alan adı sözcükleri (rakip sayılmaz).
+function sahipSozcukler(ipucu, kok) {
+  const t = new Set();
+  for (const x of [...fold(ipucu.ad || '').split(' '), ...fold(kokEtiket(kok || ipucu.kok || '')).split('-')]) if (x.length >= 2) t.add(x);
+  return t;
 }
 const dilBul = html => (/<html[^>]*\slang=["']?en/i.test(String(html).slice(0, 4000)) ? 'en' : 'tr');
 
@@ -164,7 +283,7 @@ function hizOzet(kosular) {
   };
 }
 
-async function oneriKos(kok, son) {
+async function oneriKos(kok, son, teshis) {
   const sayfa = await D.getir(kok, { son: Math.min(son, Date.now() + 8000), ayniAlan: KALKAN.kayitliAlan(new URL(kok).hostname) });
   if (!sayfa.ok) return { durum: 'OLCULEMEDI', neden: 'site okunamadı: ' + (sayfa.neden || 'HTTP ' + sayfa.kod), istek: 0 };
   // robots.txt: tani.js robotsGetir ile aynı kural (aynı ağ kapısı, yalnız düz metin sayılır).
@@ -173,36 +292,43 @@ async function oneriKos(kok, son) {
   const robots = rb.ok && /text\/plain/i.test(rb.tur || '') ? rb.metin : '';
   if (robots && !TANI.robotsIzin(robots, new URL(sayfa.adres).pathname || '/')) return { durum: 'OLCULEMEDI', neden: 'robots.txt ana sayfayı kapatıyor', istek: 0 };
   const dil = dilBul(sayfa.metin);
-  const p = tohumlar(sayfa.metin, dil);
-  const temel = { kaynak: 'Google arama önerisi', birim: 'arama önerisi sayısı (hacim değildir)', kural: 'iş 16 olc.py (tohum, hizmet sözlüğü, satın alma niyeti)', dil, hizmet: p.hizmet, yer: p.yer, tohum: p.tohum };
+  const ipucu = ipucuAl(teshis);
+  const p = tohumlar(sayfa.metin, dil, ipucu);
+  const sahip = sahipSozcukler(ipucu, kok);
+  const temel = { kaynak: 'Google arama önerisi', birim: 'arama önerisi sayısı (hacim değildir)', kural: 'iş 16 olc.py (hizmet sözlüğü, satın alma niyeti) + işletmeye özgü tohum ve rakip süzgeci', dil, hizmet: p.hizmet, hizmet_kaynagi: p.katman, yer: p.yer, tohum: p.tohum, marka_tohum: p.marka_tohum };
   if (!p.tohum.length) return { ...temel, durum: 'OLCULEMEDI', neden: 'sitede hizmet sözlüğünden ad bulunamadı', istek: 0 };
   const cevap = []; let istek = 0, dur = null;
-  for (const q of p.tohum) {
+  for (const [q, tur] of [...p.tohum.map(x => [x, 'hizmet']), ...p.marka_tohum.map(x => [x, 'marka'])]) {
     if (dur || Date.now() > son - 3000) break;
     const prm = new URLSearchParams({ client: 'firefox', hl: dil, q });
     if (dil === 'tr') prm.set('gl', 'tr');
     istek++;
     try {
       const r = await zamanli(ONERI_UC + '?' + prm, { headers: { 'user-agent': AJAN } }, 8000);
-      if (!r.ok) { cevap.push({ tohum: q, durum: r.status, oneri: [] }); if (r.status === 403 || r.status === 429) dur = r.status + ' geldi, durduruldu'; }
+      if (!r.ok) { cevap.push({ tohum: q, tur, durum: r.status, oneri: [] }); if (r.status === 403 || r.status === 429) dur = r.status + ' geldi, durduruldu'; }
       else {
         const tampon = Buffer.from(await r.arrayBuffer());
         const cs = /charset=([\w-]+)/i.exec(r.headers.get('content-type') || '');
         let metin; try { metin = new TextDecoder(cs ? cs[1] : 'utf-8').decode(tampon); } catch { metin = tampon.toString('utf8'); }
         const j = JSON.parse(metin);
-        cevap.push({ tohum: q, durum: r.status, oneri: Array.isArray(j[1]) ? j[1].slice(0, 20).map(String) : [] });
+        cevap.push({ tohum: q, tur, durum: r.status, oneri: Array.isArray(j[1]) ? j[1].slice(0, 20).map(String) : [] });
       }
-    } catch (e) { cevap.push({ tohum: q, durum: e.name === 'AbortError' ? 'ZAMAN' : 'HATA', oneri: [] }); }
+    } catch (e) { cevap.push({ tohum: q, tur, durum: e.name === 'AbortError' ? 'ZAMAN' : 'HATA', oneri: [] }); }
     if (!dur) await D.bekle(ONERI_BEKLE_MS);
   }
   // olc.py ozet(): tohum başına tekil (küçük harf) öneri; tohumun kendisi sayılmaz.
-  const say = new Map();
-  for (const r of cevap) for (const o of new Set(r.oneri.map(low))) if (low(r.tohum) !== o) say.set(o, (say.get(o) || 0) + 1);
-  const sirali = [...say.entries()].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+  // Marka tohumlarının önerileri ayrı sayılır (işletmenin kendi adı; müşteri niyetli listeye ve anılma sorularına girmez).
+  const say = new Map(), msay = new Map();
+  for (const r of cevap) for (const o of new Set(r.oneri.map(low))) if (low(r.tohum) !== o) { const h = r.tur === 'marka' ? msay : say; h.set(o, (h.get(o) || 0) + 1); }
+  const sirala = m => [...m.entries()].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+  const sirali = sirala(say);
+  const rakipler = sirali.filter(([o]) => rakipMi(o, dil, sahip)), rakipSet = new Set(rakipler.map(([o]) => o));
   return {
     ...temel, durum: cevap.some(r => r.durum === 200) ? 'OLCULDU' : 'OLCULEMEDI', istek, dur,
-    tekil: say.size, alici_niyetli: sirali.filter(([o]) => alici(o)).map(([o, n]) => ({ oneri: o, tohum_sayisi: n })),
-    oneriler: sirali.slice(0, 60).map(([o, n]) => ({ oneri: o, tohum_sayisi: n, alici: alici(o) })),
+    tekil: say.size, alici_niyetli: sirali.filter(([o]) => alici(o) && !rakipSet.has(o)).map(([o, n]) => ({ oneri: o, tohum_sayisi: n })),
+    rakip_adlari: rakipler.map(([o, n]) => ({ oneri: o, tohum_sayisi: n })),
+    marka_oneriler: sirala(msay).slice(0, 20).map(([o, n]) => ({ oneri: o, tohum_sayisi: n })),
+    oneriler: sirali.slice(0, 60).map(([o, n]) => ({ oneri: o, tohum_sayisi: n, alici: alici(o) && !rakipSet.has(o), ...(rakipSet.has(o) ? { rakip: true } : {}) })),
     olculme: new Date().toISOString(),
   };
 }
@@ -232,16 +358,22 @@ async function anilmaKos(alan, aliciSonuc, son) {
     try {
       const r = await zamanli(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
         method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': anahtar },
-        body: JSON.stringify({ contents: [{ parts: [{ text: soru }] }] }),
+        body: JSON.stringify({ contents: [{ parts: [{ text: soru }] }], tools: [{ google_search: {} }] }),
       }, Math.min(25000, kalan));
       if (!r.ok) return { soru, http: r.status, anildi: null };
       const j = await r.json().catch(() => ({}));
-      const metin = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
-      return { soru, http: r.status, anildi: anildi(metin, alan), cevap_ozet: metin.slice(0, 1500), uzunluk: metin.length };
+      const aday = (j.candidates || [])[0] || {};
+      const metin = ((aday.content || {}).parts || []).map(p => p.text || '').join('');
+      const gm = aday.groundingMetadata || {};
+      const u = j.usageMetadata || {}; // harcama kalkanı ölçümü (#836): soru başına gerçek token
+      return { soru, http: r.status, anildi: anildi(metin, alan), cevap_ozet: metin.slice(0, 1500), uzunluk: metin.length,
+        token: { girdi: u.promptTokenCount ?? null, cikti: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0) || null },
+        arama_sorgu: (gm.webSearchQueries || []).length,
+        kaynaklar: (gm.groundingChunks || []).slice(0, 5).map(c => ({ baslik: (c.web || {}).title || null, adres: (c.web || {}).uri || null })) };
     } catch (e) { return { soru, http: 0, anildi: null, hata: e.name === 'AbortError' ? 'zaman' : 'ag' }; }
   }));
   const gecerli = sonuc.filter(x => typeof x.anildi === 'boolean');
-  return { durum: gecerli.length ? 'OLCULDU' : 'OLCULEMEDI', model: GEMINI_MODEL, kol: 'aramasiz', kaynak_turu: 'C (arama önerisi)', sorular: sonuc, anilan: gecerli.filter(x => x.anildi).length, gecerli: gecerli.length, olculme: new Date().toISOString() };
+  return { durum: gecerli.length ? 'OLCULDU' : 'OLCULEMEDI', model: GEMINI_MODEL, kol: 'aramali', kaynak_turu: 'C (arama önerisi)', sorular: sonuc, anilan: gecerli.filter(x => x.anildi).length, gecerli: gecerli.length, token_cikti: sonuc.reduce((t, x) => t + ((x.token && x.token.cikti) || 0), 0), arama_sorgu: sonuc.reduce((t, x) => t + (x.arama_sorgu || 0), 0), olculme: new Date().toISOString() };
 }
 
 // ---------------------------------------------------------------- kayıt
@@ -252,6 +384,8 @@ function kutuk(satir) {
 }
 async function yaz(id, kol, deger, durum) {
   if (!kayitAcik()) { const r = yerel.get(id); if (r) { if (kol !== 'durum') r[kol] = deger; if (durum) r.durum = durum; r.guncelleme = new Date().toISOString(); } return { ok: !!r }; }
+  // 'youtube' kolu göç 0122 ister (sütun + tani_derin_yaz kol izni). Göç canlıda yokken RPC {ok:false, neden:'girdi'} döner:
+  // aşağıdaki uyarı günlüğe düşer, kol yanıtta ve kütükte kalır, yanıt ve öteki kollar bozulmaz (kol() yaz sonucuna bakmaz).
   const w = await OGREN.rpc('tani_derin_yaz', { p_id: id, p_kol: kol, p_deger: kol === 'durum' ? null : deger, p_durum: durum || null, ...OGREN.imzala('derin_yaz|' + id + '|' + kol) }, { zorunlu: true });
   if (!w.ok || !w.veri || !w.veri.ok) console.warn('[tani-derin] yazılamadı:', kol, w.neden || (w.veri && w.veri.neden));
   return { ok: !!(w.ok && w.veri && w.veri.ok) };
@@ -264,11 +398,31 @@ async function oku(id) {
 function ozet(kol, v) {
   if (!v) return null;
   if (kol === 'hiz') return { bagimsiz_kosu: v.bagimsiz_kosu, degerler: v.degerler, ortanca: v.ortanca, son: (v.kosular[v.kosular.length - 1] || {}).durum };
-  if (kol === 'alici') return { durum: v.durum, istek: v.istek, tekil: v.tekil, alici_niyetli: (v.alici_niyetli || []).length, hizmet: v.hizmet, dur: v.dur || null };
-  return { durum: v.durum, neden: v.neden, anilan: v.anilan, gecerli: v.gecerli };
+  if (kol === 'alici') return { durum: v.durum, istek: v.istek, tekil: v.tekil, alici_niyetli: (v.alici_niyetli || []).length, rakip_adlari: (v.rakip_adlari || []).length, hizmet: v.hizmet, dur: v.dur || null };
+  if (kol === 'yerel') return { durum: v.durum, neden: v.neden, istek: v.istek, teyit: v.teyit, rakip: v.rakip_sayisi ?? null, yorumda_onde_rakip: v.yorumda_onde_rakip ?? null, rakip_neden: v.rakip_neden || null };
+  if (kol === 'baslik') { const i = v.isletme || {}, a = v.pazar_asama || {}; return { durum: v.durum, neden: v.neden || null, sinif: i.sinif || null, asama: a.deger ?? null, asama_neden: a.neden || null, rakip: v.rakip_sayisi ?? null, okunan: v.rakip_okunan ?? null }; }
+  if (kol === 'youtube') { const k = v.kanal || {}; return { durum: v.durum, neden: v.neden || null, istek: v.istek ?? 0, birim: v.birim ?? 0, abone: k.abone ?? null, video: k.video ?? null, son_yukleme: k.son_yukleme || null, bulgu: (v.bulgular || []).length }; }
+  return { durum: v.durum, neden: v.neden, anilan: v.anilan, gecerli: v.gecerli, token_cikti: v.token_cikti };
+}
+// Yerel kol (Places): hak günlük DB sayacından (tani_derin_yerel_hak, göç 0121); para kapısı YEREL_TAVAN.
+function yerelKos(alan, al, son) {
+  return YEREL.yerelKos(alan, al, son, {
+    zamanli, kayitliAlan: KALKAN.kayitliAlan, kayitAcik,
+    hakAl: tavan => OGREN.rpc('tani_derin_yerel_hak', { p_tavan: tavan, ...OGREN.imzala('derin_yerel|' + tavan) }, { zorunlu: true }),
+  });
 }
 
-async function calis(id, alan, site) {
+// Başlık kolu: kendi site + yerel kolun bellekteki rakip siteleri (kayda gitmez). Yerel kapalıysa yalnız kendi başlığı sınıflanır.
+function baslikKos(site, rakipSiteleri, son, rakipAdlari, yerelOlculdu) {
+  return BASLIK.baslikKos(site, rakipSiteleri, son, { getir: (...a) => D.getir(...a), robotsIzin: TANI.robotsIzin, kayitliAlan: KALKAN.kayitliAlan }, rakipAdlari, yerelOlculdu);
+}
+
+// YouTube kolu: teşhis özetindeki izlerden (teshis.izler, platform 'youtube'); anahtar yoksa ya da izde yoksa istek yok.
+function youtubeKos(teshis, son) {
+  return YOUTUBE.youtubeKos(teshis && Array.isArray(teshis.izler) ? teshis.izler.slice(0, 40) : [], son, { zamanli });
+}
+
+async function calis(id, alan, site, teshis) {
   const son = Date.now() + BUTCE_MS;
   const kol = async (ad, f) => {
     let v; try { v = await f(); } catch (e) { v = { durum: 'HATA', neden: 'motor' }; console.error('[tani-derin]', ad, e && e.message); }
@@ -276,16 +430,34 @@ async function calis(id, alan, site) {
     kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: 'kol', kol: ad, durum: v.durum || (v.kosular && 'OLCULDU'), ozet: ozet(ad, v) });
     return v;
   };
-  // hız ile (öneri → anılma) paralel: anılma PSI'yi beklemez (süre bütçesi).
-  const [hiz, [al, an]] = await Promise.all([
+  // hız ile (öneri → anılma + yerel) paralel: anılma ve yerel PSI'yi beklemez (süre bütçesi).
+  // yerel biter bitmez baslik koşar; rakip site adresleri (_gecici_siteler) yalnız bu closure'da yaşar, yaz()/kütük/yanıta girmez.
+  let geciciSiteler = [], geciciAdlar = [];
+  const yerelKol = () => kol('yerel', async () => {
+    const v = await yerelKos(alan, al0, son);
+    const { _gecici_siteler, _gecici_adlar, ...temiz } = v || {};
+    geciciSiteler = Array.isArray(_gecici_siteler) ? _gecici_siteler : [];
+    geciciAdlar = Array.isArray(_gecici_adlar) ? _gecici_adlar : [];
+    return temiz;
+  });
+  let al0 = null;
+  const [hiz, [al, an, ye, ba], yt] = await Promise.all([
     kol('hiz', async () => hizOzet([await psiKos(site)])),
-    kol('alici', () => oneriKos(site, son)).then(async al => [al, await kol('anilma', () => anilmaKos(alan, al, son))]),
+    kol('alici', () => oneriKos(site, son, teshis)).then(async al => {
+      al0 = al;
+      const [an, [ye, ba]] = await Promise.all([
+        kol('anilma', () => anilmaKos(alan, al, son)),
+        yerelKol().then(async ye => [ye, await kol('baslik', () => baslikKos(site, geciciSiteler, son, geciciAdlar, !!(ye && ye.durum === 'OLCULDU' && typeof ye.rakip_sayisi === 'number')))]),
+      ]);
+      return [al, an, ye, ba];
+    }),
+    kol('youtube', async () => youtubeKos(teshis, son)),
   ]);
   // Hiçbir ücretsiz kol ölçemediyse 'hata': önbelleğe girmez, aynı adres yeniden denenebilir.
   const durum = (hiz.bagimsiz_kosu > 0 || al.durum === 'OLCULDU') ? 'bitti' : 'hata';
   await yaz(id, 'durum', null, durum);
-  kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: durum, durum, ozet: { hiz: ozet('hiz', hiz), alici: ozet('alici', al), anilma: ozet('anilma', an) } });
-  return { durum, hiz, alici: al, anilma: an };
+  kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: durum, durum, ozet: { hiz: ozet('hiz', hiz), alici: ozet('alici', al), anilma: ozet('anilma', an), yerel: ozet('yerel', ye), baslik: ozet('baslik', ba), youtube: ozet('youtube', yt) } });
+  return { durum, hiz, alici: al, anilma: an, yerel: ye, baslik: ba, youtube: yt };
 }
 
 // Ek hız koşusu: ortanca için 3 bağımsız koşuya dek (en çok 5 deneme), ≥ 70 sn arayla, yalnız bitmiş ölçümde.
@@ -412,19 +584,19 @@ module.exports = async function handler(req, res) {
       return red(res, 503, 'kapali'); // yayında kayıt yoksa canlı istek yok
     } else {
       id = crypto.randomUUID();
-      yerel.set(id, { id, alan, site, durum: 'basladi', teshis, hiz: null, alici: null, anilma: null, created_at: new Date().toISOString() });
+      yerel.set(id, { id, alan, site, durum: 'basladi', teshis, hiz: null, alici: null, anilma: null, yerel: null, baslik: null, youtube: null, created_at: new Date().toISOString() });
     }
     kutuk({ zaman: new Date().toISOString(), is: id, alan, olay: 'basladi', durum: 'basladi', ozet: { site } });
     const wu = D.waitUntil();
     if (wu) {
-      wu(calis(id, alan, site).catch(e => { console.error('[tani-derin] arka', e && e.message); return yaz(id, 'durum', null, 'hata'); }));
+      wu(calis(id, alan, site, teshis).catch(e => { console.error('[tani-derin] arka', e && e.message); return yaz(id, 'durum', null, 'hata'); }));
       return res.status(202).json({ ok: true, is: id, durum: 'basladi' });
     }
-    const sonuc = await calis(id, alan, site);
+    const sonuc = await calis(id, alan, site, teshis);
     return res.status(200).json({ ok: true, is: id, durum: 'bitti', ...sonuc });
   } catch (e) {
     console.error('[tani-derin]', e && e.message);
     return red(res, 502, 'motor');
   }
 };
-module.exports._ic = { D, hiz10, tohumlar, alanlar, hizmet, yer, alici, hizOzet, anildi, psiKos, oneriKos, anilmaKos, calis, yerel, kayitAcik };
+module.exports._ic = { D, hiz10, tohumlar, alanlar, hizmet, yer, alici, rakipMi, sahipSozcukler, ipucuAl, hizOzet, anildi, psiKos, oneriKos, anilmaKos, yerelKos, baslikKos, youtubeKos, calis, yerel, kayitAcik };
