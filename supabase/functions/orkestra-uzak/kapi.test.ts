@@ -542,7 +542,7 @@ test("/app/recla sayfası: satır içi betik ve olay özniteliği yok, betikler 
   const b = readFileSync(kok(vendor![1].slice(1)));
   assert.equal("sha384-" + createHash("sha384").update(b).digest("base64"), vendor![2]);
   const sira = betikler.map(([, oz]) => /\bsrc="([^"]+)"/.exec(oz)![1]);
-  assert.deepEqual(sira, ["/assets/vendor/supabase-js-2.117.1.min.js", "/assets/app-recla-oturum.js", "/assets/app-recla.js"]);
+  assert.deepEqual(sira, ["/assets/vendor/supabase-js-2.117.1.min.js", "/assets/app-recla-oturum.js", "/assets/app-recla-savas.js", "/assets/app-recla.js"]);
 });
 
 test("vendor supabase-js: başlıktaki sha256 gövdeyle aynı, eval/new Function/dinamik import yok", () => {
