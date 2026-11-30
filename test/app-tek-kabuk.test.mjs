@@ -127,7 +127,7 @@ test('EQ5-1 · istisna yalnız app/recla/index.html: yanındaki dosya ve alt yol
 //   · robots/hareket/gun/*.json: geçmiş hareket günlüğü (log everything; kayıt değiştirilmez)
 export const RK_IZINLI = {
   'robots/kadro/index.html': 'rol metni · karar bekliyor',
-  '_dil/56438a1737.js': '/robots/sss sözlüğü (kadro metni)', '_dil/884af56516.js': '/robots sözlüğü', '_dil/6d5c8c7fde.js': '/robots/kadro sözlüğü',
+  '_dil/56438a1737.js': '/robots/sss sözlüğü (kadro metni)', '_dil/884af56516.js': '/robots sözlüğü', '_dil/92e301620c.js': '/robots sözlüğü (#834 iç bağlantı)', '_dil/dfc84db15d.js': '/robots/sss sözlüğü (#834 iç bağlantı)', '_dil/6d5c8c7fde.js': '/robots/kadro sözlüğü',
   '_dil/21d2c3e937.js': '/robots/araclar sözlüğü', '_dil/3f92160aa7.js': '/robots/sistemler sözlüğü', '_dil/9791ffe1eb.js': '/robots/kayitlar sözlüğü',
   'robots/hareket/gun/20260927.json': 'günlük',
   // main #206 (/robots kamu süzgeci, EK 46): araclar-listesi ve 20260928 günlüğü artık süzülmüş kopyadan yayında (ham .vercelignore'da);

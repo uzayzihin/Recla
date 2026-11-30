@@ -13,11 +13,13 @@ export const KURUCU_BEKLIYOR = [
   "copy": "T1 · T2",
   "sorun": [
    "_dil/884af56516.js: Recla Move 2",
+   "_dil/92e301620c.js: Recla Move 2",
    "_dil/6d5c8c7fde.js: Recla Move 2",
    "_dil/21d2c3e937.js: Recla Move 2",
    "_dil/3f92160aa7.js: Recla Move 2",
    "_dil/9791ffe1eb.js: Recla Move 2",
    "_dil/56438a1737.js: Recla Move 2",
+   "_dil/dfc84db15d.js: Recla Move 2",
    "robots/sistemler/index.html: Recla Move 1"
   ]
  },
