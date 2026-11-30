@@ -21,7 +21,7 @@ const govde = s => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|
 const metin = s => govde(s).replace(/<[^>]+>/g, ' ');
 const FIYAT_TR = "Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. Ölçülen yeni kârdan %10 performans payı.";
 const FIYAT_EN = 'The monthly subscription fee is 10-20% of the estimated new monthly profit we will bring to your business. Plus a 10% performance share of the measured new profit.';
-// Yetkili 30 Kas: satış komisyonu %1,5-6 (kâr hesabı yok) + aylık sabit abonelik — yalnız /satin-al; /karsilastirma görseli ve öteki sayfalar eski B56 cümlesinde kalır (FIYAT_TR)
+// Yetkili 30 Kas: satış komisyonu %1,5-6 (kâr hesabı yok) + aylık sabit abonelik: /satin-al ve /karsilastirma (#833: Recla'nın fiyatı her yerde aynı cümle). FIYAT_TR/FIYAT_EN eski kâr hâli, yalnız ESKİ örnek olarak durur
 const FIYAT_SA_TR = "Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir.";
 const FIYAT_SA_EN = 'A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options.';
 const KAR = 'karsilastirma/index.html', TK = 'teshis/takip/index.html', SA = 'satin-al/index.html';
@@ -50,7 +50,7 @@ const KURALLAR = {
     'ana menü / ile aynı satırlar, aynı sıra': s => { const b = beklenenMenu(), m = menuBaglari(s); return JSON.stringify(m) === JSON.stringify(b) ? [] : [`menü ${m.length} bağ · beklenen ${b.length}`]; },
     'üst çubukta yuvarlak menü + Giriş düğmesi': s => (/<summary class="yuvarlak" aria-label="Menü">/.test(s) && /<a class="yuvarlak sag" href="\/app"/.test(s)) ? [] : ['yuvarlak düğme yok'],
     'Fiyat bölümü B56 dilinde (metin + görsel etiketi · eski dil 0)': s => { const f = coz(fiyatBolumu(s)), h = [];
-      if (!f.includes(FIYAT_TR)) h.push('B56 cümlesi yok'); if (!f.includes(`alt="Varsayılan · ${FIYAT_TR}"`) || !f.includes(`<b>Varsayılan · ${FIYAT_TR}</b>`)) h.push('görsel alt + figcaption');
+      if (!f.includes(FIYAT_SA_TR)) h.push('B56 cümlesi yok'); if (!f.includes(`alt="Varsayılan · ${FIYAT_SA_TR}"`) || !f.includes(`<b>Varsayılan · ${FIYAT_SA_TR}</b>`)) h.push('görsel alt + figcaption');
       return h.concat(f.match(ESKI_FIYAT) || []); },
     // denetçi 2 Eki (A20): /karsilastirma'da görünen "prototip" 0 (yerine "taslak"); görsel alt metni de görünür sayılır
     'görünen "prototip" 0 (metin + alt)': s => [...(metin(s).match(/prototip/gi) || []), ...(s.match(/\balt="[^"]*prototip[^"]*"/gi) || [])],

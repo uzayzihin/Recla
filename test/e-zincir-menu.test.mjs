@@ -241,7 +241,7 @@ test(`üretici: kırmızı örnek · taban ${URETICI_TABAN} üreticileri aynı s
 // /zincir/cryptohighway/mentor: eski fiyat dili 0 · B56 cümlesi TR (görünür + data-tr) ve EN (şef ek: "6 yerde")
 const fiyat = (s) => ({ eski: (s.match(/ayda 5\.000 \$|\$5,000 a month/g) || []).length,
   tr: (s.match(/tahmini yeni aylık kârın %10-20(?:'|&#x27;)si; en az 5\.000 \$\/ay\. Ölçülen yeni kârdan %10 performans payı\./g) || []).length,
-  enB56: (s.match(/10-20% of the estimated new monthly profit/g) || []).length });
+  enB56: (s.match(/10-20% of the estimated new monthly profit|1\.5–6% commission on the sales Recla brings in/g) || []).length });   // Yetkili 30 Kas (#833): aylık sabit abonelik + komisyon; iş ortağı sayfasında Recla fiyat notu hâlâ 0 (eski kâr cümlesi + yeni komisyon cümlesi)
 // K11: Recla fiyat notu teşhis çağrısının altındaydı (CAGRI_NOT); iş ortağı sayfasında Recla eylemi yok → B56 cümlesi de 0
 test('mentor: eski "ayda 5.000 $" 0 · K11 sonrası Recla fiyat notu 0 (taban 9b576d77: eski 6 · kırmızı)', () => {
   assert.deepEqual(fiyat(oku('zincir/cryptohighway/mentor/index.html')), { eski: 0, tr: 0, enB56: 0 });

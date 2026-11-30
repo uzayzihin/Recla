@@ -24,7 +24,8 @@ for (const yol of ['fiyat', 'teklif']) {
   test(`/${yol}: fiyat modeli #637 ile aynı, eski çapa yok, uzun tire yok`, () => {
     const g = gorunur(oku(`${yol}/index.html`));
     assert.match(g, /maliyet(i)? × 3/);
-    assert.match(g, /%10-20/);
+    assert.match(g, /%1,5 ile %6 arası komisyon/);   // Yetkili 30 Kas (#833): aylık sabit abonelik + getirdiği satışlardan komisyon; eski «kârın %10-20'si» kalktı
+    assert.doesNotMatch(g, /%10-20|kârının|kâr payı/);
     assert.ok(g.includes('████'), 'ölçülmeyen rakam ████ olmalı');
     assert.doesNotMatch(g, /5\.000 \$|5000 \$|\$ ?5\.?000/);
     assert.doesNotMatch(g, /[—–]/);

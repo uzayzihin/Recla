@@ -15,8 +15,8 @@ K = pathlib.Path(__file__).resolve().parents[2]
 CIKTI = K / 'karsilastirma/index.html'
 VERI = K / 'tools/kur/kars-duragan.json'
 ESKI_RENK = K / 'tools/kur/tek-kars.json.onceki-20261002-e'
-FIYAT_B56 = ("Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si. "
-             "Ölçülen yeni kârdan %10 performans payı.")   # B56 · /satin-al fiyat satırıyla birebir
+FIYAT_B56 = ("Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; "
+             "abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir.")   # B56 · /satin-al fiyat satırıyla birebir (Yetkili 30 Kas: aylık sabit abonelik + komisyon)
 ESKI_KIRMIZI = ('#FF0033', '#E0002E')   # eski prototip /app rengi: sayfada hiçbir yerde görünmez (örnek kutusu da kalktı)
 SURUM = [('eski', 'En eski'), ('mevcut', 'Mevcut · canlı'), ('guncel', 'Yeni tasarım')]
 YUZEY = [('site', 'recla.app ana sayfa', '/'), ('app', 'recla.app/app', '/app')]
