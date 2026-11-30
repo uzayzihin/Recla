@@ -196,7 +196,7 @@
       });
       kok.appendChild(c);
       kok.appendChild(izlerBolumu(v.izler || [], !!so));   // (d)
-      var derinYer = el("div", "hn-derin-yer"); derinYer.id = "hn-derin-yer"; kok.appendChild(derinYer);   // (d2) derin ölçüm: yalnız site girdisinde dolar
+      var derinYer = el("div", "hn-derin-yer"); derinYer.id = "hn-derin-yer"; kok.appendChild(derinYer);  // derin ölçüm yalnız site girdisinde dolar
     }
     var aiYer = el("div", "hn-ai-yer"); aiYer.id = "hn-ai-yer"; kok.appendChild(aiYer);   // (e)
     if (ai) aiBolumuYaz(ai);
