@@ -447,6 +447,7 @@ async function getir(baslangic, secenek) {
   const sinyal = secenek.sinyal;
   let adres = baslangic;
   for (let adim = 0; adim <= EN_COK_YONLENDIRME; adim += 1) {
+    if (sinyal && sinyal.aborted) throw new ErisimHatasi('Site zamanında cevap vermedi.', 'zaman_asimi');   // iptalden sonra yeni istek yok
     const u = new URL(adres);
     const adresler = await adresDenetle(u, secenek.cozucu, sinyal, secenek.onbellek);
     const y = await istek(u, adresler, secenek, sinyal);
@@ -503,7 +504,7 @@ function yorumSil(s) {
 // Tek geçiş: her '<' bir sonraki '<' ya da '>' ile sınırlandığından süre doğrusaldır.
 function sayfaTara(s) {
   const o = {
-    meta: new Map(), htmlOz: null, baslik: null, h1: '', hrefler: [], iframeler: [], ldBloklari: [], form: false, gorunur: '',
+    meta: new Map(), htmlOz: null, baslik: null, h1: '', hrefler: [], iframeler: [], ldBloklari: [], form: false, gorunur: '', altBasliklar: [],
     betikler: [], aksiyonlar: [], formIpuclari: [], dugmeler: [], altbilgiHrefler: [], altbilgiAjansHrefler: [],
   };
   const re = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^<>]*)>/g;
@@ -513,6 +514,7 @@ function sayfaTara(s) {
   let son = 0;
   let h1Acik = false;
   let h1Parca = [];
+  let hAlt = null;       // açık <h2>/<h3>: {parcalar}; hizmet/ürün başlıkları (en çok 20)
   let svgDerin = 0;
   let altbilgiDerin = 0;  // açık <footer> sayısı: altbilgideki bağlantılar ayrıca toplanır (bağ çıkarımı)
   let formAcik = false;
@@ -524,12 +526,18 @@ function sayfaTara(s) {
     if (metin && o.dugmeler.length < 200) o.dugmeler.push({ metin: metin.slice(0, 120), href: etkin.href });
     etkin = null;
   };
+  const hAltKapat = () => {
+    const t = duzMetin(hAlt.join(' ')).slice(0, 120);
+    if (t && o.altBasliklar.length < 20) o.altBasliklar.push(t);
+    hAlt = null;
+  };
   let m;
   while ((m = re.exec(s))) {
     const arada = s.slice(son, m.index);
     if (arada) {
       if (gorunurUzun < GORUNUR_SINIR) { parca.push(arada); gorunurUzun += arada.length; }
       if (h1Acik) h1Parca.push(arada);
+      if (hAlt && hAlt.length < 40) hAlt.push(arada);
       if (etkin && etkin.parcalar.length < 40) etkin.parcalar.push(arada);
     }
     son = re.lastIndex;
@@ -540,6 +548,7 @@ function sayfaTara(s) {
       if (ad === 'main' || ad === 'article') altbilgiDerin = 0;
       if (ad === 'a' || ad === 'button') etkinKapat();
       if (ad === 'form') formAcik = false;
+      if ((ad === 'h2' || ad === 'h3') && hAlt) hAltKapat();
       if (ad === 'h1' && h1Acik) {
         h1Acik = false;
         if (!o.h1) { const t = duzMetin(h1Parca.join(' ')); if (t) o.h1 = t; }
@@ -603,8 +612,11 @@ function sayfaTara(s) {
       if (oz.action && o.aksiyonlar.length < 20) o.aksiyonlar.push(oz.action);
       o.formIpuclari.push([oz.id, oz.name, oz.class].filter(Boolean).join(' '));
     } else if (ad === 'h1' && !o.h1) { h1Acik = true; h1Parca = []; }
+    else if (ad === 'h2' || ad === 'h3') { if (hAlt) hAltKapat(); hAlt = []; }   // iç içe/kapanmamış başlıkta dış metin kaybolmaz
   }
   const kalan = s.slice(son);
+  if (hAlt && kalan) hAlt.push(kalan);
+  if (hAlt) hAltKapat();
   if (kalan && gorunurUzun < GORUNUR_SINIR) parca.push(kalan);
   etkinKapat();
   o.gorunur = coz(parca.join(' ')).replace(/\s+/g, ' ').trim();
@@ -1640,12 +1652,23 @@ async function handler(req, res) {
   if (!n.ok) return yanit(res, 400, { ok: false, hata: 'adres', mesaj: n.mesaj });
   if (n.sosyal) return yanit(res, 200, sosyalYanit(n.girilen, n.sosyal, n.url));
 
+  const r = await oku(n);
+  return yanit(res, r.kod, r.govde);
+}
+
+// Ölçümün çekirdeği (HTTP kabuğundan ayrı): /api/isletme aynı okumayı sunucu içinde yeniden kullanır.
+// `n` = normalle() çıktısı (ok, sosyal olmayan). {kod, govde, html, ic_sayfalar}: html/ic_sayfalar yalnız başarıda.
+async function oku(n, secenek) {
+  const dis = secenek && secenek.sinyal;                 // dıştan iptal (ör. /api/isletme bütçesi)
+  const yalnizAna = !!(secenek && secenek.yalnizAna);   // iç sayfa ve betik okunmaz
+  const sn = (ms) => (dis ? AbortSignal.any([AbortSignal.timeout(ms), dis]) : AbortSignal.timeout(ms));
+  const iptal = () => !!(dis && dis.aborted);
   const t0 = Date.now();
   const onbellek = new Map();
   const ortak = { onbellek, cozucu: ic.cozucu };
   try {
     // İlk denetim: özel adres → 400, çözülemeyen ad → 422. Hiçbir istek bundan önce çıkmaz.
-    await adresDenetle(n.url, ic.cozucu, AbortSignal.timeout(ANA_ZAMAN_ASIMI_MS), onbellek);
+    await adresDenetle(n.url, ic.cozucu, sn(ANA_ZAMAN_ASIMI_MS), onbellek);
 
     const olc = async (fn) => {
       const t = Date.now();
@@ -1658,11 +1681,11 @@ async function handler(req, res) {
     const topla = (anaUrl, anaMs, yanMs) => {
       const kok = new URL(anaUrl).origin;
       const yan = (yol) => olc(() => ic.getir(kok + yol, {
-        ...ortak, sinyal: AbortSignal.timeout(yanMs), enCokBayt: YAN_EN_COK_BAYT, kabul: 'text/plain,*/*;q=0.5',
+        ...ortak, sinyal: sn(yanMs), enCokBayt: YAN_EN_COK_BAYT, kabul: 'text/plain,*/*;q=0.5',
       }));
       return Promise.all([
         olc(() => ic.getir(anaUrl, {
-          ...ortak, sinyal: AbortSignal.timeout(anaMs), enCokBayt: ANA_EN_COK_BAYT, sayimSiniri: AGIR_SAYFA_BAYT + 1,
+          ...ortak, sinyal: sn(anaMs), enCokBayt: ANA_EN_COK_BAYT, sayimSiniri: AGIR_SAYFA_BAYT + 1,
           kabul: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
         })),
         yan('/robots.txt'), yan('/llms.txt'), yan('/sitemap.xml'),
@@ -1673,7 +1696,7 @@ async function handler(req, res) {
     let [ana, robots, llms, sitemap] = await topla(n.url, ANA_ZAMAN_ASIMI_MS, YAN_ZAMAN_ASIMI_MS);
     let httpsHata = '';
     // Şema yazılmadan girilen adres https ile açılmadıysa http bir kez denenir (aynı SSRF denetimiyle, kalan süre içinde).
-    if (ana.hata && !n.semaVar && n.url.startsWith('https:') && httpDenenebilir(ana.hata)) {
+    if (ana.hata && !iptal() && !n.semaVar && n.url.startsWith('https:') && httpDenenebilir(ana.hata)) {
       const kalan = Math.min(ANA_ZAMAN_ASIMI_MS, TOPLAM_BUTCE_MS - (Date.now() - t0));
       if (kalan >= 1500) {
         const u2 = new URL(n.url);
@@ -1701,10 +1724,10 @@ async function handler(req, res) {
     const betikIsle = async () => {
       const betikAdaylari = betikAdresleri(html, y.son_adres);
       const betikKalan = Math.min(BETIK_ZAMAN_ASIMI_MS, BETIK_BUTCE_MS - (Date.now() - t0) - 200);
-      if (betikAdaylari.length && betikKalan >= 500) {
+      if (!yalnizAna && !iptal() && betikAdaylari.length && betikKalan >= 500) {
         const tb = Date.now();
         const sonuclar = await Promise.all(betikAdaylari.map((a) => olc(() => ic.getir(a, {
-          ...ortak, sinyal: AbortSignal.timeout(betikKalan), enCokBayt: BETIK_EN_COK_BAYT, kabul: 'application/javascript,text/javascript,*/*;q=0.5',
+          ...ortak, sinyal: sn(betikKalan), enCokBayt: BETIK_EN_COK_BAYT, kabul: 'application/javascript,text/javascript,*/*;q=0.5',
         })).then((o) => yanSonuc(o))));
         for (const r of sonuclar) if (r.durum === 'tamam' && r.metin) betikMetinleri.push(r.metin);
         const ilkHata = sonuclar.find((r) => r.durum !== 'tamam');
@@ -1713,6 +1736,7 @@ async function handler(req, res) {
     };
     // İç sayfalar (iletişim, randevu, hakkımızda): en çok 3, paralel; robots.txt Disallow'una uyar; aynı SSRF/sabit adres kalkanı.
     const icIsle = async () => {
+      if (yalnizAna || iptal()) return;
       const adaylar = icSayfaSec(html, y.son_adres);
       if (!adaylar.length) return;
       const kalan0 = Math.min(IC_SAYFA_ZAMAN_ASIMI_MS, TOPLAM_BUTCE_MS - (Date.now() - t0) - 400);   // 400 ms: çözümleme payı
@@ -1733,7 +1757,7 @@ async function handler(req, res) {
       const tb = Date.now();
       const kok = wwwsiz(new URL(y.son_adres).hostname);
       const sonuclar = await Promise.all(secilen.map((a) => olc(() => ic.getir(a.url, {
-        ...ortak, sinyal: AbortSignal.timeout(kalan0), enCokBayt: IC_SAYFA_EN_COK_BAYT,
+        ...ortak, sinyal: sn(kalan0), enCokBayt: IC_SAYFA_EN_COK_BAYT,
         yonlendirmeIzni: (adres) => { try { const u = new URL(adres); return wwwsiz(u.hostname) === kok && izinli(u.href); } catch (_) { return false; } },
         kabul: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
       }))));
@@ -1780,15 +1804,15 @@ async function handler(req, res) {
       { ad: 'cozumle', ms: Date.now() - t1, durum: 'tamam' },
     ]));
     console.log('tani-site: tamam', { sure_ms: Date.now() - t0, bulgu: sonuc.bulgular.length, kesildi: !!y.kesildi, olculemedi: Object.keys(olculemedi).length });
-    return yanit(res, 200, sonuc);
+    return { kod: 200, govde: sonuc, html, ic_sayfalar: icSayfalar };
   } catch (e) {
-    if (e instanceof AdresHatasi) return yanit(res, 400, { ok: false, hata: 'adres', mesaj: e.message });
+    if (e instanceof AdresHatasi) return { kod: 400, govde: { ok: false, hata: 'adres', mesaj: e.message } };
     if (e instanceof ErisimHatasi) {
       console.log('tani-site: ulaşılamadı', e.kod, e.message);
-      return yanit(res, 422, { ok: false, hata: e.kod || 'ulasilamadi', mesaj: e.message });
+      return { kod: 422, govde: { ok: false, hata: e.kod || 'ulasilamadi', mesaj: e.message } };
     }
     console.error('tani-site: beklenmeyen hata', e && e.name, e && e.message);
-    return yanit(res, 500, { ok: false, hata: 'ic_hata', mesaj: 'Ölçüm sırasında beklenmeyen bir aksilik oldu. Biraz sonra tekrar dene.' });
+    return { kod: 500, govde: { ok: false, hata: 'ic_hata', mesaj: 'Ölçüm sırasında beklenmeyen bir aksilik oldu. Biraz sonra tekrar dene.' } };
   }
 }
 
@@ -1796,6 +1820,9 @@ async function handler(req, res) {
 module.exports = handler;
 module.exports.config = { maxDuration: 10 };
 module.exports.cozumle = cozumle;
+module.exports.oku = oku;
+module.exports.sayfaTara = sayfaTara;
+module.exports.yorumSil = yorumSil;
 module.exports.normalle = normalle;
 module.exports.ozelAdresMi = ozelAdresMi;
 module.exports.adresDenetle = adresDenetle;
