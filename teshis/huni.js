@@ -1,5 +1,6 @@
 /* /teshis · tek alanlı 15 saniyelik huni. Bağımlılık yok. Dış ölçüm yok: yalnız sayfada yüklü olcum.js varsa (window.rcOlcum) olay basar.
-   Akış: Gir -> İzle -> Sonuç. Çağrılar: POST /api/tani-site (deterministik teşhis), ardından arka planda POST /api/isletme (yapay zekâ teşhisi, sessiz yedek). */
+   Akış: Gir -> İzle -> Sonuç. Çağrılar: POST /api/tani-site (deterministik teşhis), ardından arka planda POST /api/isletme (yapay zekâ teşhisi, sessiz yedek)
+   ve site girdisinde POST /api/tani-derin (derin ölçüm: mobil hız, müşteri aramaları; sonuç ekranının altında, sessiz yedek). */
 (function () {
   "use strict";
   var $ = function (i) { return document.getElementById(i); };
@@ -7,6 +8,7 @@
   if (!E.gir || !E.izle || !E.sonuc || !FORM || !GIRDI) return;
 
   var BUTCE_MS = 15000, TANI_MS = 12000;
+  var DERIN_ARALIK_MS = 5000, DERIN_EN_COK = 36, DERIN_POST_MS = 65000, DERIN_GET_MS = 15000, DERIN_ARAMA = 8;   // 36 yoklama x 5 sn = en çok 3 dakika
   var ADIMLAR = ["Siteni açıyorum", "Dijital izlerini topluyorum", "Google ve yapay zekâ seni nasıl okuyor, bakıyorum", "İlk düzeltilecek tek şeyi seçiyorum"];
   var HATA = {
     adres: "Bu bir web adresine benzemiyor: örnek ornek.com",
@@ -26,7 +28,7 @@
   var AZ_HAREKET = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   var SOSYAL_BASLIK = { instagram: "Instagram hesabın", facebook: "Facebook sayfan", harita: "Google Haritalar kaydın" };
-  var oturum = 0, sayac = null, tani = null, isletmeCtrl = null, sonSonuc = null;
+  var oturum = 0, sayac = null, tani = null, isletmeCtrl = null, sonSonuc = null, derin = null;
 
   /* ── küçük yardımcılar ── */
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -110,7 +112,7 @@
     var ham = String(girdi || "").trim();
     if (!ham) { hataGoster(HATA.adres); GIRDI.focus(); return; }
     var id = ++oturum, t0 = performance.now(), sosyal = sosyalBilgi(ham), url = !!sosyal || adresMi(ham);
-    if (tani) tani.abort(); if (isletmeCtrl) isletmeCtrl.abort(); sayacDurdur();
+    if (tani) tani.abort(); if (isletmeCtrl) isletmeCtrl.abort(); sayacDurdur(); derinIptal();
     hataGoster(""); izleKur(); ekran("izle"); izleCiz(0, false);
     $("hn-izle-bas").focus({ preventScroll: true });
     olcum("teshis_basla", url ? "site" : "ad");
@@ -137,7 +139,7 @@
       var kimlik = j.kimlik || {}, site = j.site || {};
       var veri = { kimlik: kimlik, sosyal: sosyal, kok: site.kok || (sosyal ? "" : alanAdi(ham)), son_adres: site.son_adres || (sosyal ? "" : ham), izler: j.izler || [], bulgular: j.bulgular || [], tek_sey: j.tek_sey, adimlar: j.adimlar || [] };
       sayacDurdur(); izleCiz(gecen(), true); izleBitir(veri.adimlar);
-      var goster = function () { if (!iptal()) sonucGoster(veri, null, gecen()); };
+      var goster = function () { if (iptal()) return; sonucGoster(veri, null, gecen()); if (!sosyal && veri.son_adres) derinBaslat(veri); };
       if (AZ_HAREKET) goster(); else setTimeout(goster, 600);
       var isl = str(kimlik.ad) || (sosyal ? "" : veri.kok);   // sosyal bağlantıda ad yoksa çağrı yapılmaz; instagram.com işletme adı olmaz
       if (isl) isletmeIste(isl, kimlik.sehir || "Türkiye", veri.son_adres, gecen, function (t) { return !iptal() && t; }).then(function (t) { if (t && !iptal()) aiBolumuYaz(t); });
@@ -146,7 +148,7 @@
       gireDon(zaman ? HATA.genel : HATA.ag);
     });
   }
-  function gireDon(mesaj) { sayacDurdur(); ekran("gir"); hataGoster(mesaj); GIRDI.focus(); }
+  function gireDon(mesaj) { sayacDurdur(); derinIptal(); ekran("gir"); hataGoster(mesaj); GIRDI.focus(); }
 
   /* arka plan: yapay zekâ teşhisi. Başarısızlık ziyaretçiye hiç gösterilmez; null döner. */
   function isletmeIste(ad, sehir, site, gecen, sureOlsun) {
@@ -194,6 +196,7 @@
       });
       kok.appendChild(c);
       kok.appendChild(izlerBolumu(v.izler || [], !!so));   // (d)
+      var derinYer = el("div", "hn-derin-yer"); derinYer.id = "hn-derin-yer"; kok.appendChild(derinYer);   // (d2) derin ölçüm: yalnız site girdisinde dolar
     }
     var aiYer = el("div", "hn-ai-yer"); aiYer.id = "hn-ai-yer"; kok.appendChild(aiYer);   // (e)
     if (ai) aiBolumuYaz(ai);
@@ -234,6 +237,107 @@
     var s = bolum("Yapay zekâ teşhisi", "hn-ai");
     sat.forEach(function (r) { var d = el("div", "hn-ai-sat"); d.appendChild(el("p", "hn-etiket", r[0])); d.appendChild(el("p", "hn-sade", r[1])); s.appendChild(d); });
     yer.appendChild(s);
+  }
+
+  /* ── derin ölçüm: /api/tani-derin (mobil hız, müşterinin Google'da yazdığı aramalar, anılma) ──
+     Ana akışı hiçbir yerde beklemez. Hata, 503 kapali, süre dolması: bölüm sessizce kalkar, ziyaretçi hata görmez. */
+  function derinIptal() {
+    var d = derin; derin = null;
+    if (!d) return;
+    if (d.t) clearTimeout(d.t); if (d.z) clearTimeout(d.z);
+    try { d.ctrl.abort(); } catch (x) {}
+    var yer = $("hn-derin-yer"); if (yer) yer.textContent = "";
+  }
+  function derinKaldir(d) {
+    if (derin !== d) return;
+    d.durum = "yok"; if (d.t) clearTimeout(d.t); if (d.z) clearTimeout(d.z);
+    try { d.ctrl.abort(); } catch (x) {}
+    var yer = $("hn-derin-yer"); if (yer) yer.textContent = "";
+  }
+  function derinIste(d, yol, secenek, ms) {
+    if (d.z) clearTimeout(d.z);
+    d.z = setTimeout(function () { try { d.ctrl.abort(); } catch (x) {} }, ms);
+    secenek.signal = d.ctrl.signal;
+    return fetch(yol, secenek).then(function (r) {
+      return r.json().then(function (j) { return { kod: r.status, js: j && typeof j === "object" ? j : {} }; }, function () { return { kod: r.status, js: {} }; });
+    }).then(function (r) { clearTimeout(d.z); d.z = null; return r; }, function (e) { clearTimeout(d.z); d.z = null; throw e; });
+  }
+  function derinOzet(v) {
+    var ad = str(v.kimlik && v.kimlik.ad), kodlar = function (a) { return (Array.isArray(a) ? a : []).map(function (x) { return x && typeof x.kod === "string" ? x.kod : ""; }).filter(Boolean).slice(0, 40); };
+    var o = { kok: String(v.kok || "").slice(0, 200), kimlik: { ad: ad.slice(0, 120) }, bulgular: kodlar(v.bulgular) };
+    if (v.tek_sey && typeof v.tek_sey.kod === "string") o.tek_sey = { kod: v.tek_sey.kod.slice(0, 80) };
+    return o;
+  }
+  function derinBaslat(v) {
+    derinIptal();
+    var d = derin = { ctrl: new AbortController(), t: null, z: null, say: 0, is: "", durum: "bekle", veri: null, beklemede: false };
+    derinCiz();
+    derinIste(d, "/api/tani-derin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: v.son_adres, teshis: derinOzet(v) }) }, DERIN_POST_MS)
+      .then(function (r) { derinYanit(d, r); }, function () { derinKaldir(d); });
+  }
+  /* 200 {is, sonuc} (ya da düz {is, durum:"bitti", hiz, alici, anilma}) → bas · 202 / durum "basladi" → yokla · başka her şey → kaldır */
+  function derinYanit(d, r) {
+    if (derin !== d) return;
+    var j = r.js || {};
+    if (r.kod !== 200 && r.kod !== 202) return derinKaldir(d);
+    if (j.ok === false) return derinKaldir(d);
+    var s = j.sonuc && typeof j.sonuc === "object" ? j.sonuc : j, durum = r.kod === 202 ? "basladi" : (typeof s.durum === "string" ? s.durum : (j.sonuc ? "bitti" : ""));
+    if (durum === "bitti") { d.durum = "bitti"; d.veri = s; return derinCiz(); }
+    var is = typeof j.is === "string" ? j.is : d.is;
+    if (durum !== "basladi" || !/^[0-9a-f-]{8,64}$/i.test(is || "")) return derinKaldir(d);
+    d.is = is; derinSira(d);
+  }
+  function derinSira(d) {
+    if (derin !== d) return;
+    if (d.say >= DERIN_EN_COK) return derinKaldir(d);   // süre doldu
+    d.t = setTimeout(function () { d.t = null; derinYokla(d); }, DERIN_ARALIK_MS);
+  }
+  function derinYokla(d) {
+    if (derin !== d) return;
+    if (document.hidden) { d.beklemede = true; return; }   // sekme gizliyken dur; görünür olunca sürer
+    d.beklemede = false; d.say++;
+    derinIste(d, "/api/tani-derin?is=" + encodeURIComponent(d.is), { method: "GET" }, DERIN_GET_MS)
+      .then(function (r) { derinYanit(d, r); }, function () { derinKaldir(d); });
+  }
+  if (document.addEventListener) document.addEventListener("visibilitychange", function () {
+    var d = derin; if (!d || document.hidden || !d.beklemede) return;
+    if (d.t) { clearTimeout(d.t); d.t = null; }
+    derinYokla(d);
+  });
+  function derinSayi(n) { n = +n; return isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : null; }
+  function derinCiz() {
+    var yer = $("hn-derin-yer"), d = derin; if (!yer || !d) return;
+    yer.textContent = "";
+    if (d.durum === "bekle") {
+      var b = bolum("Derin ölçüm", "hn-derin"), sat = el("p", "hn-sade hn-derin-sat"); sat.setAttribute("role", "status");
+      var don = el("span", "hn-doner", ""); don.setAttribute("aria-hidden", "true"); sat.appendChild(don);
+      sat.appendChild(el("span", "", "Derin ölçüm sürüyor: mobil hız ve müşterinin Google'da yazdığı aramalar"));
+      b.appendChild(sat); yer.appendChild(b); return;
+    }
+    if (d.durum !== "bitti") return;
+    var s = d.veri || {}, k = bolum("Derin ölçüm", "hn-derin"), n = 0;
+    var hz = s.hiz, deg = hz && Array.isArray(hz.degerler) ? hz.degerler.map(derinSayi).filter(function (x) { return x != null; }) : [];
+    if (hz && typeof hz === "object" && deg.length) {
+      var ort = derinSayi(hz.ortanca), kosu = deg.length, metin;
+      if (kosu >= 3 && ort != null) metin = ort + " / 100 (" + kosu + " koşunun ortancası)";
+      else if (kosu === 1) metin = deg[0] + " / 100 (tek ölçüm)";
+      else metin = deg.join(" ve ") + " / 100 (" + kosu + " koşu)";
+      var h = el("div", "hn-derin-sat-blok"); h.appendChild(el("p", "hn-etiket", "Mobil hız puanı (Google PageSpeed)")); h.appendChild(el("p", "hn-sade", metin)); k.appendChild(h); n++;
+    }
+    var al = s.alici, oner = al && al.durum === "OLCULDU" && Array.isArray(al.alici_niyetli) ? al.alici_niyetli : [], liste = [];
+    oner.forEach(function (x) { var o = x && typeof x.oneri === "string" ? x.oneri.trim() : ""; if (o && o.length <= 200 && liste.length < DERIN_ARAMA) liste.push(o); });
+    if (liste.length) {
+      var a = el("div", "hn-derin-sat-blok"); a.appendChild(el("p", "hn-etiket", "Müşterinin Google'da yazdığı aramalar"));
+      a.appendChild(el("p", "hn-sade hn-iz-not", "Google'ın arama önerisinde çıkanlar; arama sayısı değildir."));
+      var ul = el("ul", "hn-derin-arama"); liste.forEach(function (o) { ul.appendChild(el("li", "", o)); }); a.appendChild(ul); k.appendChild(a); n++;
+    }
+    var an = s.anilma;
+    if (an && an.durum === "OLCULDU" && +an.gecerli > 0 && +an.anilan >= 0 && +an.anilan <= +an.gecerli) {
+      var y = el("div", "hn-derin-sat-blok"); y.appendChild(el("p", "hn-etiket", "Yapay zekâ cevabında anılma"));
+      y.appendChild(el("p", "hn-sade", Math.floor(+an.gecerli) + " sorudan " + Math.floor(+an.anilan) + " tanesinde işletmen anıldı")); k.appendChild(y); n++;
+    }
+    if (!n) return derinKaldir(d);   // ölçülen bir şey yok: bölüm hiç görünmez
+    yer.appendChild(k);
   }
 
   /* ── eylem: Recla düzeltsin + sonucu telefona gönder ── */

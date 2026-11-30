@@ -106,3 +106,13 @@
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil { margin-top: calc(-1 * var(--r-s3, 12px)); }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-meta { margin-bottom: var(--r-s4, 16px); }
 }
+
+/* Derin ölçüm bölümü (arkada gelir; bekleme satırı + sonuç). Yeni renk yok. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-sat { display: flex; align-items: center; gap: var(--r-s3, 12px); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-doner { flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 2px solid var(--r-cizgi, #d1cfc5); border-top-color: var(--r-vurgu, #c6613f); border-radius: 50%; animation: hn-don .9s linear infinite; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-sat-blok { border-top: 1px solid var(--r-cizgi, #d1cfc5); padding: var(--r-s3, 12px) 0; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-sat-blok .hn-etiket { color: var(--r-metin-2, #5e5d59); opacity: 1; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-arama { list-style: disc; margin: var(--r-s2, 8px) 0 0; padding: 0 0 0 var(--r-s5, 24px); display: block; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-derin-arama li { margin: 0 0 var(--r-s1, 4px); padding: 0; min-height: 0; font-size: var(--r-govde-s, 16px); line-height: var(--r-govde-lh, 1.55); overflow-wrap: anywhere; color: var(--r-metin, #141413); }
+@keyframes hn-don { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-doner { animation: none; } }
