@@ -95,7 +95,7 @@ Sürekli koşu: `app.recla.orkestra-uzak-ajan.plist.ornek` → `~/Library/Launch
 - Taze giriş eşikleri (sunucu): bütün uçlar oturum yaşı ≤ 3 sa; `sohbet`/`baglilar` ≤ 30 dk; `yeni`/`ust`/`yorum`/
   `devam` ≤ 10 dk.
 - `/app/recla` supabase-js'i yalnız depodan yükler: `assets/vendor/supabase-js-2.117.1.min.js` (kaynak ve sha256
-  dosya başında; npm imzası doğrulandı), SRI'lı. CSP `script-src 'self'`; satır içi betik yok (`assets/app-recla.js`).
+  dosya başında; npm imzası doğrulandı), SRI'lı. CSP `script-src 'self'`; satır içi betik yok (`assets/app-recla-ana.js`).
 - Sürüm yükseltme: npm tarball'ını indir, `dist.integrity` ve registry imzasını doğrula, `dist/umd/supabase.js`'i
   başlıkla yeni adla koy, sayfadaki `integrity` değerini güncelle; `node --test kapi.test.ts` başlık sha256'sını ve
   SRI'yı sınar.
