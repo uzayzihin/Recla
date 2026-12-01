@@ -25,13 +25,13 @@ const YAPI = /performans payı|performance share|%10-20|10-20%/;
 const YAYIN = execSync(`git -C "${KOK}" ls-files`, { encoding: 'utf8' }).split('\n')
   .filter((f) => /\.(html|js|txt|xml)$/.test(f) && !/^(docs|_arsiv|test|tools|supabase|outputs|n8n-workflows|Robotlar)\//.test(f) && !f.includes('.onceki'));   // §BW: old/ dahil
 
-test('1 · yayında §BV1c desenleri 0; /randevu fiyat yapısı cümleleri düştü, Başlangıç cümlesi kaldı', () => {
+test('1 · yayında §BV1c desenleri 0; /randevu fiyat yapısı cümleleri düştü, abonelik fiyat cümlesi kaldı', () => {
   const bulunan = YAYIN.filter((f) => TABAN.test(readFileSync(path.join(KOK, f), 'utf8')));
   assert.deepEqual(bulunan, []);
   const r = readFileSync(path.join(KOK, 'randevu.html'), 'utf8');
   assert.ok(!/Aylık abonelik ücreti|monthly subscription fee|performans payı|performance share/.test(r), '/randevu fiyat yapısı cümleleri duruyor');
-  assert.equal((r.match(/Başlangıç(&#x27;|')ın fiyatı kapsam yazıldıktan sonra görüşmede verilir/g) || []).length, 2, '/randevu "Başlangıç" cümlesi (metin + data-tr) kayboldu');
-  assert.match(r, /The Starter(&#x27;|')s price is given in the call/);
+  assert.equal((r.match(/Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir/g) || []).length, 2, '/randevu abonelik fiyat cümlesi (metin + data-tr) kayboldu');
+  assert.match(r, /The subscription(&#x27;|')s price is given in the call/);
 });
 
 test('2 · dönüştürücü sınaması geçer', () => {

@@ -16,9 +16,9 @@ KOK = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / "tools/kur"))
 import kur_ortak as O   # noqa: E402
 
-# eski değer → magician'da görünen onaylı terim (kaynak: index.html "Müşteri Kaçağı Teşhisi" kartı · "Otuz Günlük İlk Proje" kartı ·
+# eski değer → magician'da görünen onaylı terim (kaynak: index.html "Müşteri Kaçağı Teşhisi" kartı · "Pilot (ilk 14 gün)" kartı ·
 # /robots/kadro "Müşteri bulma robotu kurulu" · /robots/sistemler "Lead makinesi kurulu …" · "Yapay zekâ görünürlüğü teşhisi kurulu …")
-ESLE = {"Alıcı kaçağı teşhisi": "Müşteri kaçağı teşhisi", "Tek proje kurulumu": "Otuz günlük ilk proje",
+ESLE = {"Alıcı kaçağı teşhisi": "Müşteri kaçağı teşhisi", "Tek proje kurulumu": "14 günlük pilotla başlayan aylık abonelik",
         "Alıcı bulma": "Müşteri bulma",
         "Lead makinesi: doğrulanmış " "karar verici listesi": "Lead makinesi: karar verici listesi"}   # V6 · doğrulamayı geçen adres 0 (vaat_gercek)
 CIKAR = set()   # ölçüm 12 Eki: beş değerin beşinin de görünür karşılığı var

@@ -39,10 +39,10 @@
          "aylik": [
            {"metin": "Teşhis ücretsiz.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"},
            {"metin": "Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"},
-           {"metin": "Başlangıç'ın ve aboneliğin kapsamı teşhisten sonraki görüşmede birlikte yazılır.", "kaynak": {"ad": "Ana sayfa · nasıl başlanır", "yol": "/#teklif"}, "dosya": "index.html", "tur": "site"}],
+           {"metin": "Pilotun ve aboneliğin kapsamı teşhisten sonraki görüşmede birlikte yazılır.", "kaynak": {"ad": "Ana sayfa · nasıl başlanır", "yol": "/#teklif"}, "dosya": "index.html", "tur": "site"}],
          "gorusmede": [
            {"metin": "Teşhis ücretsiz.", "kaynak": {"ad": "Ana sayfa · sık sorulanlar", "yol": "/#sss"}, "dosya": "index.html", "tur": "site"},
-           {"metin": "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.", "kaynak": {"ad": "Ana sayfa · nasıl başlanır", "yol": "/#teklif"}, "dosya": "index.html", "tur": "site"}]},
+           {"metin": "Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.", "kaynak": {"ad": "Ana sayfa · nasıl başlanır", "yol": "/#teklif"}, "dosya": "index.html", "tur": "site"}]},
        "sonraki": ["odeme", "iptal", "musaitlik"]},
       {"id": "sure", "soru": "Ne kadar sürer?",
        "anahtar": ["ne kadar sur", "sure", "kac gun", "kac dakika", "kac saat", "ne zaman bit", "uzun sur", "ne kadar zaman"],

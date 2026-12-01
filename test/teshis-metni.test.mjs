@@ -85,14 +85,14 @@ export function cumleSorunlari(ad, ham, enAz, en) {
 }
 
 test('1 · tek kaynak: cümle teshis_metin.py\'de, yazılı not ve satış vaadi yok', () => {
-  assert.equal(TR, 'Teşhis görüşmesi ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.');
-  assert.ok(EN.startsWith('The diagnosis call is free;'));
+  assert.equal(TR, 'Teşhis ücretsizdir; ücret, abonelik başlatıldığında başlar.');
+  assert.ok(EN.startsWith('The diagnosis is free;'));
   // "yazılı not alırsın" YALNIZ gerçekten gönderildiği ölçülürse (fiş İŞ 2); ölçüm 0 → cümlede yok.
   assert.ok(!/yazılı|not alırsın|sayfalık|written|one-page/i.test(TR + ' ' + EN), 'cümle ölçülmemiş yazılı çıktı vaat ediyor');
   // y7Od6Ha0: teşhiste satış yok → cümlede satış vaadi (garanti · indirim · kazanç · kampanya) yok.
   assert.ok(!/garanti|indirim|kazan|kampanya|fırsat|guarantee|discount|earn|deal/i.test(TR + ' ' + EN), 'cümlede satış vaadi');
-  // Başlangıç da anılır: yalnız abonelik anılırsa ücretli Başlangıç ücretsiz okunur (/ "iki yol: Başlangıç ya da Aylık Abonelik").
-  assert.ok(TR.includes('Başlangıç') && TR.includes('abonelik') && EN.includes('Starter') && EN.includes('subscription'));
+  // Karar (AA+SM, 30 Kas): Başlangıç teklifi kalktı; teşhisten sonra tek yol Aylık Abonelik (ilk 14 gün pilot, ayrı ücreti yok).
+  assert.ok(!TR.includes('Başlangıç') && TR.includes('abonelik') && !EN.includes('Starter') && EN.includes('subscription'));
 });
 
 test('1 · teşhisin anlatıldığı her sayfada cümle birebir (görünür TR + EN sözlük)', () => {
@@ -152,7 +152,7 @@ test('2 · kırmızı örnekler: yasak söz, eksik cümle, eski paket geri gelir
   // eksik ya da değişmiş cümle
   const index = oku('index.html');
   assert.deepEqual(cumleSorunlari('index.html', index, 1, false), []);   // landing standartı: menüde 1, EN metin bekliyor (SAYFALAR ile aynı)
-  assert.equal(cumleSorunlari('index.html', index.replaceAll(TR, TR.replace('Başlangıç ya da ', '')), 1, false).length, 1);
+  assert.equal(cumleSorunlari('index.html', index.replaceAll(TR, TR.replace('abonelik ', 'aylık abonelik ')), 1, false).length, 1);
   assert.equal(cumleSorunlari('randevu.html', oku('randevu.html').replaceAll(TR, ''), 1, false).length, 1);   // tek tam: EN katmanı cümleyi data-tr niteliğinde de taşır
   // zincir-vaka kapısı eski paketi artık istisna saymıyor (#120 SONUC K1 satırı kalktı)
   assert.equal(ucretsizSorunlari('yatirimci.html', '{"paket": {"ad": "Pilot", "ucret": "ücretsiz, yalnız ilk vaka için; karşılığı vaka izni"}}').length, 1);

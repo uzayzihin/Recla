@@ -193,7 +193,7 @@
   "Bize ulaş": "Reach us",
   "Ara: 0535 207 26 06": "Call: 0535 207 26 06",
   "Yaz: hello@recla.app": "Write: hello@recla.app",
-  "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.": "The diagnosis is free; the fee starts when Starter or the monthly subscription begins.",
+  "Teşhis ücretsizdir; ücret, abonelik başlatıldığında başlar.": "The diagnosis is free; the fee starts when the monthly subscription begins.",
   "Formdan sonra ne olur →": "What happens after the form →",
   "Ana sayfa": "Home",
   "Kaynak İzi:": "Source Trace (Kaynak İzi):",
@@ -243,8 +243,8 @@
   "Başka arama ya da ileti gelmez. Haber e-postası kutusunu işaretlediysen o ayrı; her e-postada tek tıkla çıkış var.": "No other call or message comes. If you ticked the newsletter box, that is separate; every email has a one-click unsubscribe.",
   "Görüşmede": "In the call",
   "İki şey çıkar.": "Two things come out of it.",
-  "Müşterinin nereden kaçtığı ve parayı getiren tek proje önerisi. Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.": "Where your buyers are slipping away and a single project proposal that brings in the money. The diagnosis is free; the fee starts when Starter or the monthly subscription begins.",
-  "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.": "The diagnosis is free; the fee starts when Starter or the monthly subscription begins.",
+  "Müşterinin nereden kaçtığı ve parayı getiren tek proje önerisi. Teşhis ücretsizdir; ücret, abonelik başlatıldığında başlar.": "Where your buyers are slipping away and a single project proposal that brings in the money. The diagnosis is free; the fee starts when the monthly subscription begins.",
+  "Teşhis ücretsizdir; ücret, abonelik başlatıldığında başlar.": "The diagnosis is free; the fee starts when the monthly subscription begins.",
   "Henüz doldurmadın mı?": "Haven't filled it in yet?",
   "Ad, telefon ve işletmenin adı yeter.": "Name, phone and business name are enough.",
   "Müşteri kaçağı teşhisini al": "Get the buyer-leak diagnosis",
@@ -392,7 +392,7 @@
   "Mentor: işin 12 adımda": "Mentor: your business in 12 steps",
   "İşin üç bölümde, 12 adımda ilerler. Recla her adımın işini yapar; dışarı giden her şeyi önce sen onaylarsın. Her adımın altında dayandığı kaynağın Kaynak İzi kodu yazar.": "Your business moves forward in three parts, 12 steps. Recla does the work of each step; you approve everything that goes out first. Under each step is the Source Trace code of the source it rests on.",
   "Müşteri kaçağı teşhisini al": "Get the buyer-leak diagnosis",
-  "Basınca ana sayfadaki kısa form açılır: ad, telefon, işletme adı. Teşhis ücretsiz. Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.": "Pressing it opens the short form on the home page: name, phone, business name. The diagnosis is free. A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options. The Starter's price is given in the call, after the scope is written.",
+  "Basınca ana sayfadaki kısa form açılır: ad, telefon, işletme adı. Teşhis ücretsiz. Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir. Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.": "Pressing it opens the short form on the home page: name, phone, business name. The diagnosis is free. A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options. The subscription's price is given in the call, after the scope is written.",
   "adım": "step",
   "bölüm": "part",
   "kutu": "box",
@@ -1340,7 +1340,7 @@
   "İletişim": "Contact",
   "Açık söylemek gerekirse: Recla’nın iş ortağı sonucu henüz sıfır. Recla’nın vakası kendi zinciri: PCS Yazılım’ın ve kurucusunun dört sitesi, ölçülen öncesi ve sonrasıyla": "To be frank: Recla’s partner results are still zero. Recla’s case is its own chain: the four sites of PCS Yazılım and its founder, with the measured before and after, on the",
   "vaka sayfasında": "case page",
-  ". Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir. Bu görüşmenin sonunda bir şey satın almak zorunda değilsin. Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.": ". The Starter's price is given in the call, after the scope is written. You don't have to buy anything at the end of this call."
+  ". Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Bu görüşmenin sonunda bir şey satın almak zorunda değilsin. Teşhis ücretsizdir; ücret, abonelik başlatıldığında başlar.": ". The subscription's price is given in the call, after the scope is written. You don't have to buy anything at the end of this call."
  },
  "vaka/oncesi-sonrasi/index.html": {
   "Öncesi ve sonrası: ölçülmüş işler · Recla vakaları": "Before and after: measured work · Recla cases",
