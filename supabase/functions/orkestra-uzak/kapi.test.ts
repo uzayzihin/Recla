@@ -543,7 +543,7 @@ test("/app/recla sayfası: satır içi betik ve olay özniteliği yok, betikler 
   const b = readFileSync(kok(vendor![1].slice(1)));
   assert.equal("sha384-" + createHash("sha384").update(b).digest("base64"), vendor![2]);
   const sira = betikler.map(([, oz]) => /\bsrc="([^"]+)"/.exec(oz)![1]);
-  assert.deepEqual(sira, ["/assets/vendor/supabase-js-2.117.1.min.js", "/assets/app-recla-oturum.js", "/assets/app-recla-savas.js", "/assets/app-recla.js"]);
+  assert.deepEqual(sira, ["/assets/vendor/supabase-js-2.117.1.min.js", "/assets/app-recla-oturum.js", "/assets/app-recla-savas.js", "/assets/app-recla-ana.js"]);
 });
 
 test("vendor supabase-js: başlıktaki sha256 gövdeyle aynı, eval/new Function/dinamik import yok", () => {
@@ -580,7 +580,7 @@ test("ORTA-1: /app/recla ayrı oturum: /app'in localStorage anahtarını okumaz,
   assert.ok(!/import\(|esm\.sh/.test(kod));
   const a = readFileSync(kok("assets/app-oturum.js"), "utf8");
   assert.ok(!/data-sb|tazeGiris|vendor/.test(a), "app-oturum.js #606 öncesi hâline döndü (öteki /app sayfaları değişmez)");
-  const r = readFileSync(kok("assets/app-recla.js"), "utf8");
+  const r = readFileSync(kok("assets/app-recla-ana.js"), "utf8");
   assert.match(r, /O\.tazeGiris\(\)/);
   assert.match(r, /taze_okuma:/);
 });
@@ -667,7 +667,7 @@ test("ORTA-3 (tur 3): panel /app'e bağlanmaz, çıkış sessionStorage'ı boşa
   assert.ok(!/href="\/app(?:["\/?#])/.test(h) && !/href="https?:\/\/recla\.app\/app(?:["\/?#])/.test(h), "/app bağlantısı yok");
   const o = readFileSync(kok("assets/app-recla-oturum.js"), "utf8");
   assert.match(o, /window\.sessionStorage\.clear\(\)/);
-  for (const f of ["assets/app-recla.js", "assets/app-recla-oturum.js"]) {
+  for (const f of ["assets/app-recla-ana.js", "assets/app-recla-savas.js", "assets/app-recla-oturum.js"]) {
     for (const m of readFileSync(kok(f), "utf8").matchAll(/window\.open\([^)]*\)/g)) assert.match(m[0], /noopener/, f);
   }
 });
