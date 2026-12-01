@@ -106,7 +106,7 @@ test('2 · ok:true → sonuç ekranı; 502 / ok\'suz 200 → sonuç yok, görün
   const iyi = await kostur(b, { yanit: TANI_OK });
   assert.equal(iyi.istekler[0].u, '/api/tani-site'); assert.deepEqual(iyi.istekler[0].govde, { site: 'ornek.com' });
   assert.deepEqual(iyi.ekran, ['sonuc']);
-  assert.match(iyi.sonuc, /Seni arayacak numara görünmüyor/); assert.match(iyi.sonuc, /Bunu Recla düzeltsin/); assert.match(iyi.sonuc, /Sonucu telefonuma gönder/);
+  assert.match(iyi.sonuc, /Seni arayacak numara görünmüyor/); assert.match(iyi.sonuc, /Uygulamada devam et/); assert.match(iyi.sonuc, /Sonucu telefonuma gönder/);
   for (const yanit of [{ status: 502, body: { ok: false } }, { status: 200, body: {} }]) {
     const k = await kostur(b, { yanit });
     assert.deepEqual(k.ekran, ['gir'], 'hatada sonuç ya da bekleme ekranı açık kaldı'); assert.equal(k.hataGorunur, true); assert.match(k.hata, /teşhis çıkaramadım/);

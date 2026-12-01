@@ -33,8 +33,8 @@ import ka22_yol as K22   # KA22: eski ad → canlı dosya
 
 KOK = pathlib.Path(__file__).resolve().parents[2]
 
-TESHIS_TR = "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar."
-TESHIS_EN = "The diagnosis is free; charges begin when the Starter or the monthly subscription is started."
+TESHIS_TR = "Teşhis ücretsizdir; ücret, abonelik başlatıldığında başlar."
+TESHIS_EN = "The diagnosis is free; charges begin when the monthly subscription is started."
 # Görüşmeden sonra adaya yazılı bir şey gönderen, ölçülmüş akış sayısı (29 Eyl 21:5x: canlı n8n 15 aktif akış + DB READ ONLY).
 YAZILI_GONDERIM = 0
 # Cümlenin yanındaki kaynak izi çipi: kimlik sözlüğünde (kimlikler3.js) kayıtlı olanlar. RTwzCEFL kartsız, sözlükte yok (SONUC §6).
@@ -43,9 +43,9 @@ DERS = ("vnigEOnG", "y7Od6Ha0")
 # Üreticisi basamayan cevap sayfaları: kaynak (cevap-ek/*.json) + basılı (cevap/*.html). Uzun kalıp önce; tekrar koşunca 0.
 TABLO = [
     ("Hayır: tek görüşme, bir kez, sonrasında yükümlülük yok. Kurulum ayrı fiyatlanır;",
-     "Hayır: tek görüşme, bir kez, sonrasında yükümlülük yok. " + TESHIS_TR + " Kurulum ayrı fiyatlanır;"),
+     "Hayır: tek görüşme, bir kez, sonrasında yükümlülük yok. " + TESHIS_TR + " Kurulum bedeli yoktur;"),
     ("No: one call, once, no obligation afterwards. Setup is priced separately;",
-     "No: one call, once, no obligation afterwards. " + TESHIS_EN + " Setup is priced separately;"),
+     "No: one call, once, no obligation afterwards. " + TESHIS_EN + " There is no setup fee;"),
     ("Ad, telefon, işletme adı yeter; bir kez, yükümlülük yok. Hariç olanlar:",
      "Ad, telefon, işletme adı yeter; bir kez, yükümlülük yok. " + TESHIS_TR + " Hariç olanlar:"),
     ("Name, phone and business name are enough; once, no obligation. Excluded:",

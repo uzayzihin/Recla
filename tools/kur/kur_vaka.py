@@ -786,8 +786,8 @@ def geo_html(ana, robots, vaka):
     import kur_anasayfa_e as ke
     # DKS §BV1 · §BW (14 Eki): / SSS cevabından fiyat yapısı cümlesi düştü; alıntı bugünkü cevabın kendisi (yeni copy yok)
     ucret = _cumle(ana, "/", ke.SSS_TR[2])
-    secim = _cumle(ana, "/", "Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhisten sonraki görüşmede "
-                             "birlikte seçilir.")
+    secim = _cumle(ana, "/", "Teşhisten sonra tek yol: Aylık Abonelik. İlk 14 gün pilot: tek sistem kurulur, tek ölçülebilir hedefle sınanır. "
+                             "30. günde tam yayılım; sonra sistem sürekli işler.")
     for ad, rz in (("Yapay zekâ görünürlüğü teşhisi", "kurulu"), ("Yapay zekâya kaynak olmak", "inşa ediliyor")):
         if (ad + " " + rz) not in _gorunen(robots):
             dizin_dur("/robots: %s satırı '%s' demiyor" % (ad, rz))

@@ -151,7 +151,7 @@ test('/geo ücret cümlesi canlı / ile birebir aynı; durum sözü / ve /robots
   // tek tam (3 Eki, şef Karar A): "ücretsiz" yalnız 15 dakikalık teşhiste, TESHIS cümlesiyle (TEK KAYNAK tools/kur/teshis_metin.py) ·
   // ardından B56 fiyatı (#130'un kapsamadığı yerde B56 kalır).
   const teshis = oku('tools/kur/teshis_metin.py').match(/^TESHIS_TR = "(.*)"$/m)[1];
-  const ucret = teshis + " Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
+  const ucret = teshis + " Aylık abonelik ücreti, işinize getireceğimiz tahmini yeni aylık kârın %10-20'si; en az 5.000 $/ay. Ölçülen yeni kârdan %10 performans payı. Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.";
   assert.doesNotMatch(geo + ana, /[İi]lk vaka[^.]*ücretsiz/, 'ilk vaka ücretsiz cümlesi geri geldi');
   const s = [];   // KA22 · DKS §AN3 KB7: main'in / ve /geo ücret + A31 cümleleri magician'da yok → kurucu bekliyor (Y5)
   if (!geo.includes(ucret)) s.push('geo: ücret cümlesi yok');

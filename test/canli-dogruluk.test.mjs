@@ -95,9 +95,9 @@ test('kırmızı örnek: kapı eski sözleri yakalar, yeşil örneğe dokunmaz',
   assert.equal(yasaklar('index.html', '<small>Beş dakika içinde bir kez aranırsın</small>').length, 1);
   assert.equal(yasaklar('hakkimizda.html', '<p>bir SaaS ürünüdür. Onay Kuyruğu</p>').length, 2);
   // 29 Eyl 19:11'den sonra #117'nin yeşil örneği kırmızıdır: ücretsiz ilk vaka sözü geri gelirse kapı durur.
-  assert.equal(yasaklar('cevap/x.html', '<p>İlk vaka bir firma için bir kez ücretsiz. Başlangıç: Otuz Günlük İlk Proje.</p>').length, 1);
+  assert.equal(yasaklar('cevap/x.html', '<p>İlk vaka bir firma için bir kez ücretsiz. Pilot: aboneliğin ilk 14 günü.</p>').length, 1);
   assert.equal(yasaklar('index.html', '<p>The first case is free, once for one firm.</p>').length, 1);
-  assert.equal(yasaklar('cevap/x.html', "<p>Recla'nın ilk vakası kendi zinciri. Başlangıç: Otuz Günlük İlk Proje.</p>").length, 0);
+  assert.equal(yasaklar('cevap/x.html', "<p>Recla'nın ilk vakası kendi zinciri. Pilot: aboneliğin ilk 14 günü.</p>").length, 0);
   const eski = '<section class="bolum" id="kanit"><p>Sayıların ölçüm günü: 27 Eylül 2026</p><li>167 hükümden 95\'i geçti (29 Eyl 02:42), 11 saptı</li></section>'
     + '<small>Beş dakika içinde bir kez aranırsın <code class="k">CS Triage §3</code></small>';
   const s = kanitSorunlari(eski);

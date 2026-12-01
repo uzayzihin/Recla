@@ -617,7 +617,7 @@ class KutuDurdu(SystemExit):
 ORNEK_PAKET_NOTR = (("ücretsiz, yalnız ilk vaka için; karşılığı vaka izni, ölçülmüş öncesi ve sonrası ve teyit cümlesi",
                      "örnek · teşhis ücretsiz; iş aylık abonelikle"),
                     ("Sonrası ücretli; fiyat kapsam yazıldıktan sonra görüşmede verilir.",
-                     "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir."),
+                     "Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir."),
                     # #779 sözlük (The Reader 21 Kas): teşhis «on beş dakika» değil, teşhis görüşme değil
                     ('"ad": "On beş dakika"', '"ad": "Teşhis"'), ("Teşhis görüşmesi ücretsizdir", "Teşhis ücretsizdir"))
 ORNEK_TABLO_TAZE = (("eşik dersin kendi vakasında", "eşik kaynağın kendi vakasında"),
@@ -1066,10 +1066,10 @@ def _jsonyaz(veri):
 #   Yapay zekâ görünürlüğü teşhisi ......... /robots "Yapay zekâ görünürlüğü teşhisi · kurulu · İşletmenin yapay zekâ
 #                                            aramalarında anılıp anılmadığını ölçer" (skill: kurulum/skills/geo; satır kurulu
 #                                            olduğu için girdi). "Yapay zekâya kaynak olmak" satırı inşa ediliyor: GİRMEZ.
-# KA22 · DKS §AK1 (12 Eki): değer değer, magician sayfada GÖRÜNEN onaylı terim: / "Müşteri Kaçağı Teşhisi" · / "Otuz Günlük İlk Proje" ·
+# KA22 · DKS §AK1 (12 Eki): değer değer, magician sayfada GÖRÜNEN onaylı terim: / "Müşteri Kaçağı Teşhisi" · / "Pilot (ilk 14 gün)" ·
 # /robots/kadro "Müşteri bulma probotu kurulu" · /robots/sistemler "Lead makinesi kurulu …" · "Yapay zekâ görünürlüğü teşhisi kurulu …"
 # (test/kurum-jsonld.test.mjs KAYNAK; araç tools/kur/ka22_kurum.py). Görünür karşılığı olmayan değer girmez.
-KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "Otuz günlük ilk proje", "Müşteri bulma",
+KNOWS_ABOUT = ["Müşteri kaçağı teşhisi", "14 günlük pilotla başlayan aylık abonelik", "Müşteri bulma",
                "Lead makinesi: karar verici listesi", "Yapay zekâ görünürlüğü teşhisi"]
 # Aşama 1 (3 Eki): ana sayfa "müşteri" demiyor (hafıza musteri-kelimesi-yok; COPY-SM 02-TASLAKLAR.md:10-11 "alıcı"); ana sayfanın
 # kurum düğümü kendi görünür adlarını taşır. Kaynak cümleler (ana sayfa): "Alıcı kaçağı teşhisi." ·
@@ -1134,7 +1134,6 @@ def ld_hizmet():
       "description":"Teşhisle işletmenin alıcı kaçağı bulunur, parayı getiren tek proje seçilip otuz günde kurulur ve sayıyla raporlanır.",
       "offers":[
         {"@type":"Offer","name":"Teşhis","description":"Teşhis, yükümlülük yok."},
-        {"@type":"Offer","name":"Başlangıç","description":"Fiyat kapsam yazıldıktan sonra görüşmede verilir; hedef tutarsa sonuç primi. Reklam bütçesi hariç."},
         {"@type":"Offer","name":"Profesyonel","description":"Aylık sabit abonelik, ay-be-ay; üstüne Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon. Reklam bütçesi hariç."}]}
 def ld_site():
     # Site adı Recla (marka), yayıncısı şirket (#kurum). kur_cerceve de statik sayfalara bu düğümü ekler: sayfa düğümleri

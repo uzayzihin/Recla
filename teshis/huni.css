@@ -100,6 +100,7 @@
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil { margin: calc(-1 * var(--r-s4, 16px)) 0 var(--r-s6, 32px); }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil > a.hn-dugme { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; box-sizing: border-box; text-align: center; text-decoration: none; font: inherit; font-weight: var(--r-w-kalin, 700); border-radius: var(--r-rad-max, 1000px); background: var(--r-vurgu, #c6613f); color: #04060c; border: 1px solid var(--r-vurgu, #c6613f); box-shadow: none; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil > a.hn-dugme:hover { filter: brightness(1.08); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-birincil > a.hn-gorusme { display: block; text-align: center; margin-top: var(--r-s3, 12px); padding: 8px 0; font-size: 14px; font-weight: var(--r-w-yari, 600); color: inherit; opacity: .75; text-decoration: underline; text-underline-offset: 3px; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-iz-not { margin-bottom: var(--r-s3, 12px); color: var(--r-metin-2, #5e5d59); font-size: var(--r-kucuk, 15px); }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .hn-eylem > .hn-ikincil:only-child { grid-column: 1 / -1; }
 @media (max-width: 639px) {
