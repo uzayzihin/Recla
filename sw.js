@@ -11,7 +11,7 @@
 // (cache-first) eski ikon sunulmaya devam eder.
 // atlanmazsa önbellekten (cache-first) eski renkli simge sunulur.
 // istekleri önbellek dışı (push-anahtar yanıtı cache-first'te donmasın). Sürüm atlanmazsa eski SW push'u işlemez.
-const CACHE = 'recla-shell-v408';
+const CACHE = 'recla-shell-v409';
 const SHELL = ['/manifest.webmanifest', '/icon.svg'];
 // Canlı veri (aynı kökenden .json: /robots/hareket.json, /robots/hareket-tam.json, /beyin/odul.json,
 // /<ad>/hareket.json …) NETWORK-FIRST. Ağ cevabı varsa o döner ve önbellek tazelenir; ağ düşer ya da
@@ -120,7 +120,9 @@ self.addEventListener('fetch', (event) => {
     || (req.destination === 'document')
     || url.pathname === '/'
     || url.pathname.endsWith('/index.html');
-  if (isHtml && url.origin === self.location.origin) {
+  // Savaş Odası betik ve biçimi de network-first: her yayın sürüm atlamadan tarayıcıya ulaşır.
+  const agOnce = isHtml || url.pathname.startsWith('/assets/app-recla');
+  if (agOnce && url.origin === self.location.origin) {
     event.respondWith((async () => {
       try {
         const fresh = await fetch(req, { cache: 'no-cache' });
