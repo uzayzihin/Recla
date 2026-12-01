@@ -65,6 +65,8 @@ export interface Depo {
   onayGeriAl(owner: string, ozet: string, kart: string, kullanildiIso: string): Promise<void>;
   // Süresi dolup hiç tüketilmeyen jeton satırları 'bekliyor'da kalmasın: owner'ın son_gecerlilik <= simdi olanları suresi_gecti.
   onaySupur(owner: string, simdiIso: string): Promise<void>;
+  // POST /onay hız sınırı: owner'ın since'ten bu yana ürettiği onay satırı sayısı.
+  onaySay(owner: string, sinceIso: string): Promise<number>;
 }
 
 export interface Bag {
@@ -77,6 +79,7 @@ export interface Bag {
 export const KOMUT_OMRU_SN = 120;
 export const ONAY_OMRU_SN = 300;                  // #839: onay jetonu 5 dk, tek kullanım
 export const DAKIKA_TAVANI = 30;
+export const ONAY_DAKIKA_TAVANI = 10;        // POST /onay: dakikada en çok bu kadar jeton
 export const ANLIK_TAVANI = 1_500_000;      // bayt: ajanın yüklediği anlık görüntü
 export const SONUC_TAVANI = 256 * 1024;
 export const GOVDE_TAVANI = 32 * 1024;
@@ -556,6 +559,12 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
     const simdi = bag.simdi(), anahtar = kiraciImza(karar.kiraci, env);
     if (simdi / 1000 - karar.girisSn > TAZE_GIRIS_SN) return yanit(req, env, 401, { yeniden_dogrula: true, neden: "taze_giris", taze_sn: TAZE_GIRIS_SN });
     if (!anahtar) return yanit(req, env, 503);
+    if (!(await denetle(bag, owner, "tarayici", "onay_uret", "istek", { kart, eylem }))) return yanit(req, env, 503);   // iz yazılamazsa jeton yok
+    const sayi = await bag.depo.onaySay(owner, iso(simdi - 60_000));
+    if (sayi >= ONAY_DAKIKA_TAVANI) {
+      await denetle(bag, owner, "tarayici", "onay_uret", "red:hiz", { kart, sayi });
+      return yanit(req, env, 429, { hata: "dakikada en çok " + ONAY_DAKIKA_TAVANI + " onay kartı" });
+    }
     await bag.depo.onaySupur(owner, iso(simdi));
     const j = await onayJetonUret(anahtar, owner, kart, eylem, simdi);
     const ok = await bag.depo.onayEkle({ owner_id: owner, ozet: j.ozet, kart, eylem, olusturuldu: iso(simdi), son_gecerlilik: iso(j.son_ms) });
@@ -598,8 +607,8 @@ export async function isle(req: Request, bag: Bag): Promise<Response> {
         if (t === "suresi_gecti") red = { durum: "suresi_gecti", neden: "sure" };
         else if (t !== "tamam") red = { durum: "reddedildi", neden: t === "kullanildi" ? "tekrar" : "yok" };
       }
-      if (red?.durum === "suresi_gecti") await bag.depo.onaySupur(owner, iso(simdi));
       await denetle(bag, owner, "tarayici", "onay_tuket", red ? "red:" + red.durum : "izin", { kart: govde.kart, eylem: govde.eylem, neden: red?.neden ?? null });
+      if (red?.durum === "suresi_gecti") await bag.depo.onaySupur(owner, iso(simdi));    // iz önce, süpürme sonra
       if (red) return yanit(req, env, 409, { hata: "onay geçmedi", ...red });
       govde = { kart: govde.kart, eylem: govde.eylem, ozet };       // jeton düz metin olarak kuyruğa yazılmaz
     }
