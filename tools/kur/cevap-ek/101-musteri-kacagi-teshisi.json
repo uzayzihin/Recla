@@ -100,8 +100,8 @@
          "Kurulum",
          "Setup"
         ],
-        "tr": "Başlangıç: Otuz Günlük İlk Proje. Bu sitede yazılı plan; henüz bir iş ortağında uygulanmadı. Kurulacak proje üç türden biri olur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam, bekleyen alıcıyı randevuya çeviren sayfa ya da harita aramasında görünürlük.",
-        "en": "Starter: Thirty-Day First Project. This is the plan written on the site; it hasn't been carried out at a client yet. The project is one of three kinds: a page that receives the customer who's searching plus the ad that brings them, a page that turns a waiting customer into a booking, or visibility in map search.",
+        "tr": "Pilot: aboneliğin ilk 14 günü. Bu sitede yazılı plan; henüz bir iş ortağında uygulanmadı. Kurulacak proje üç türden biri olur: arayan alıcıyı karşılayan sayfa ve onu getiren reklam, bekleyen alıcıyı randevuya çeviren sayfa ya da harita aramasında görünürlük.",
+        "en": "Pilot: the first 14 days of the subscription. This is the plan written on the site; it hasn't been carried out at a client yet. The project is one of three kinds: a page that receives the customer who's searching plus the ad that brings them, a page that turns a waiting customer into a booking, or visibility in map search.",
         "iz": [
          "y4NFj4Nv"
         ]
@@ -263,8 +263,8 @@
      "Alıcı kaçağı teşhisinden sonra bir şey almak zorunda mıyım?",
      "Do I have to buy anything after the customer-leak diagnosis?"
     ],
-    "tr": "Hayır. Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Kurulum ayrı fiyatlanır; fiyat kapsam yazıldıktan sonra verilir.",
-    "en": "No. The diagnosis is free; charges begin when the Starter or the monthly subscription is started. Setup is priced separately; the price comes after the scope is written.",
+    "tr": "Hayır. Teşhis ücretsizdir; ücret, abonelik başlatıldığında başlar. Kurulum bedeli yoktur; pilotun ayrı ücreti yoktur.",
+    "en": "No. The diagnosis is free; charges begin when the monthly subscription is started. There is no setup fee; the pilot has no separate charge.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -291,7 +291,7 @@
   "Üç adım: kaçak teşhis edilir, onu kapatan sistem kurulur, kurulunca gelen alıcı takip edilir.",
   "Alıcı kaçağı teşhisi.",
   "Hangisinin kurulacağı teşhiste önerilir.",
-  "Başlangıç: Otuz Günlük İlk Proje.",
+  "Pilot: aboneliğin ilk 14 günü.",
   "Teşhiste, adının yapay zekâ cevaplarında geçip geçmediğini ölçmenin kapsamı da yazılır.",
   "Ad, telefon, işletme adı.",
   "Bir kez aranırsın; cevap yoksa aynı gün bir hatırlatma, sonra biter.",
@@ -303,7 +303,7 @@
   "Buyer-leak diagnosis: 15 seconds.",
   "Which one gets built is recommended in the diagnosis.",
   "Which one fits you is picked together in the diagnosis.",
-  "Starter: Thirty-Day First Project.",
+  "Pilot: the first 14 days of the subscription.",
   "In the diagnosis, the scope for measuring whether your name comes up in AI answers is written too.",
   "Bir firma için bir kez; yükümlülük yok.",
   "Once for one firm; no obligation.",

@@ -194,8 +194,8 @@
       "Recla ile çalışmanın ücreti ne kadar?",
       "What does working with Recla cost?"
      ],
-     "tr": "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-     "en": "The diagnosis is free; charges begin when the Starter or the monthly subscription is started. The Starter's price is given in the call, after the scope is written.",
+     "tr": "Teşhis ücretsizdir; ücret, abonelik başlatıldığında başlar. Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+     "en": "The diagnosis is free; charges begin when the monthly subscription is started. The subscription's price is given in the call, after the scope is written.",
      "iz": [
       "Bodmxk4H",
       "y4NFj4Nv"
@@ -215,16 +215,16 @@
     "Hangisinin kurulacağı teşhiste önerilir.",
     "Teşhisi robot hazırlar, görüşmeyi insan yapar.",
     "İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
-    "Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar.",
-    "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+    "Teşhis ücretsizdir; ücret, abonelik başlatıldığında başlar.",
+    "Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
     "Money in = traffic + a way for that traffic to convert.",
     "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
     "The one project that brings in money is built: a page that receives the customer who's searching plus the ad that brings them, or a page that turns a waiting customer into a booking, or visibility in map search.",
     "Which one gets built is recommended in the diagnosis.",
     "The robot prepares the diagnosis; a human runs the call.",
     "Client results are still zero; the robot records on the site are proxy evidence.",
-    "The diagnosis is free; charges begin when the Starter or the monthly subscription is started.",
-    "The Starter's price is given in the call, after the scope is written."
+    "The diagnosis is free; charges begin when the monthly subscription is started.",
+    "The subscription's price is given in the call, after the scope is written."
    ],
    "_sayi_kaynak": {},
    "_aciklama_kamusal": "Google reklam verirken kelime seçimi ve reklamdan sonra kaybolan talep: kısa, rakamsız cevap.",

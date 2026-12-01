@@ -31,7 +31,7 @@ const KAYNAK = {
   // KA22 · DKS §AK1 (12 Eki): değer değer, magician sayfada GÖRÜNEN onaylı terim (tools/kur/ka22_kurum.py ESLE · kur_ortak.KNOWS_ABOUT).
   // Kural aynı (kaynak cümle görünür metinde birebir), kaynak yeni sayfa: main'in /robots kartları magician'da /robots/sistemler ve /robots/kadro'da.
   'Müşteri kaçağı teşhisi': ['index.html', 'Müşteri Kaçağı Teşhisi'],   // ana sayfa "Nasıl başlanır" kartı başlığı (landing §BJ: menü kartı)
-  'Otuz günlük ilk proje': ['index.html', 'Otuz Günlük İlk Proje Parayı getiren tek proje'],   // ana sayfa kartı (landing §BJ: menü kartı)
+  '14 günlük pilotla başlayan aylık abonelik': ['index.html', 'Pilot (ilk 14 gün) Aboneliğin ilk 14 günü'],   // ana sayfa pilot kartı (AA+SM kararı 30 Kas: Başlangıç kalktı)
   'Müşteri bulma': ['robots/kadro.html', 'Müşteri bulma probotu kurulu'],   // önceki "Alıcı bulma"
   // V6 (27 Eki, tools/kur/vaat_gercek.py): "doğrulanmış" düştü, ölçümde doğrulamayı geçen adres 0
   'Lead makinesi: karar verici listesi': ['robots/sistemler.html', 'Lead makinesi kurulu Nişini ve şehrini söylersin, işletmeler ve karar vericiler listelenir, adreslerin geçerliliği sınanır.'],

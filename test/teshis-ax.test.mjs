@@ -122,7 +122,7 @@ test('3 · gönderim: adres /api/tani-site\'a gider ve sonuç gelir; sonuç ekra
   const iyi = await huniKostur(b, { yanit: tani });
   const g = iyi.istekler.filter((i) => i.u === '/api/tani-site');
   assert.equal(g.length, 1); assert.deepEqual(g[0].govde, { site: 'ornek.com' });
-  assert.match(iyi.sonuc, /Bunu Recla düzeltsin/);
+  assert.match(iyi.sonuc, /Uygulamada devam et/);
   assert.ok(!iyi.istekler.some((i) => i.u === '/api/teshis'), 'kişisel veri sorulmadan /api/teshis\'e istek gitti');
   // sonuçtaki telefon formu: her alanın etiketi alanla eşli, durum alanı canlı bölge, gönderim /api/teshis'e
   for (const x of ['alan("hn-t-ad", "Adın"', 'alan("hn-t-tel", "Telefonun"', 'alan("hn-t-ep", "E-posta (isteğe bağlı)"', 'setAttribute("role", "status")', 'setAttribute("aria-live", "polite")', 'setAttribute("aria-expanded"', 'setAttribute("aria-controls", "hn-tel-form")'])

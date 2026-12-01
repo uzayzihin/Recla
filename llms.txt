@@ -4,7 +4,7 @@
 
 Recla bir ürün ve markadır; şirketi PCS Yazılım Organizasyon Limited Şirketidir (Zaim Teknopark, İstanbul). Recla.app, PCS Yazılım Organizasyon Ltd. Şti. tüzel kişiliği altında çalışır.
 
-Recla'yı probotları (Pre Organized Bot) inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Üst rollerde Recla kaynak kayıtlarını okuyup sistemleri yazar; Recla işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. İş ortağı sonucu henüz sıfır; sitedeki probot kayıtları vekil kanıttır. Teşhis ücretsizdir; ücret, Başlangıç ya da aylık abonelik başlatıldığında başlar. Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir. Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.
+Recla'yı probotları (Pre Organized Bot) inşa ediyor ve çalıştırıyor. Recla üç adımda çalışır: önce kaçağı teşhis eder, sonra kapatan sistemi kurar, sonra gelen müşteriyi takip eder. Üst rollerde Recla kaynak kayıtlarını okuyup sistemleri yazar; Recla işi böler ve çıkan işi ayrı bir denetçiye kontrol ettirir. İş ortağı sonucu henüz sıfır; sitedeki probot kayıtları vekil kanıttır. Teşhis ücretsizdir; ücret, abonelik başlatıldığında başlar. Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir. Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.
 
 Sitedeki cümlelerin yanındaki kısa kod kaynak izidir (Source Trail): o cümlenin dayandığı yazılı talimatın kimliği. Koda dokununca kaydın adı açılır; talimatın metni sayfada olan izlerde ikinci dokunuş talimatın kendisini açar.
 

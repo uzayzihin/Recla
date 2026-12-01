@@ -116,8 +116,8 @@
        },
        {
         "tur": "p",
-        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra alıcının nerede kaçtığını bulan teşhis ve ardından tek bir kurulum; bu kurulum ya arayan alıcıyı karşılayan sayfa ile reklam, ya bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük. Recla'nın ana sayfası bunu şöyle yazıyor: \"İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Recla'nın henüz ücretli bir iş ortağı sonucu yok; gelir 0 TL. İki iş ortağında çalışma sürüyor. Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-        "en": "Recla (recla.app) is an AI product of PCS Yazılım. What it offers: a call (a diagnosis) that finds where customers are lost after the ad, followed by a single build; that build is either a page that receives the calling customer plus the ad, a page that turns a waiting customer into a booking, or visibility in map search. Recla's home page puts it this way: \"The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.\" Location: the address in its imprint is Küçükçekmece, Istanbul. Results: Recla has no paid partner result yet; revenue is 0 TL. Work is under way with two partners. The price of the Starter and of the subscription is given in the call, after the scope is written.",
+        "tr": "Recla (recla.app), PCS Yazılımın yapay zekâ ürünü. Ne sunuyor: reklamdan sonra alıcının nerede kaçtığını bulan teşhis ve ardından tek bir kurulum; bu kurulum ya arayan alıcıyı karşılayan sayfa ile reklam, ya bekleyen alıcıyı randevuya çeviren sayfa, ya da harita aramasında görünürlük. Recla'nın ana sayfası bunu şöyle yazıyor: \"İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.\" Konum: künyedeki adres Küçükçekmece, İstanbul. Sonuç: Recla'nın henüz ücretli bir iş ortağı sonucu yok; gelir 0 TL. İki iş ortağında çalışma sürüyor. Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+        "en": "Recla (recla.app) is an AI product of PCS Yazılım. What it offers: a call (a diagnosis) that finds where customers are lost after the ad, followed by a single build; that build is either a page that receives the calling customer plus the ad, a page that turns a waiting customer into a booking, or visibility in map search. Recla's home page puts it this way: \"The robot that moves fixes onto a client's site by itself isn't ready yet; that part is done by hand, with your approval.\" Location: the address in its imprint is Küçükçekmece, Istanbul. Results: Recla has no paid partner result yet; revenue is 0 TL. Work is under way with two partners. The price of the subscription is given in the call, after the scope is written.",
         "iz": [
          "XJUqWH34",
          "y4NFj4Nv"
@@ -240,8 +240,8 @@
      "Ne kadar tutar?",
      "How much does it cost?"
     ],
-    "tr": "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir.",
-    "en": "The price of the Starter and of the subscription is given in the call, after the scope is written. A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options.",
+    "tr": "Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir.",
+    "en": "The price of the subscription is given in the call, after the scope is written. A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -265,7 +265,7 @@
   ]
  },
  "birebir": [
-  "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
   "Aylık sabit abonelik ve Recla'nın getirdiği satışlardan %1,5 ile %6 arası komisyon alınır; abonelik tutarı ve kesin oran görüşmede, seçenekli olarak belirlenir.",
   "İş ortağı sonucu henüz sıfır; sitedeki robot kayıtları vekil kanıttır.",
   "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.",

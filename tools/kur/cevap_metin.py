@@ -19,8 +19,8 @@ def B(s):
     return s
 
 # Fiyat ve teklif (index.html; Landing v6 sonrası metin, 1 Eki 2026 main 0a0a5e63: "Ne kadar tutar?" SSS + fiyat bölümü + ödeme satırı)
-FIYAT_TR = "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir."   # tur 2 (şef 8ec51732): tek-son sitesinde birebir eşi yok → site cümlesi alıntısı değil; TEK_KAYNAK eşlemesi için metin aynı
-FIYAT_EN = "The price of the Starter and of the subscription is given in the call, after the scope is written."   # tur 2: aynı gerekçe
+FIYAT_TR = "Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir."   # tur 2 (şef 8ec51732): tek-son sitesinde birebir eşi yok → site cümlesi alıntısı değil; TEK_KAYNAK eşlemesi için metin aynı
+FIYAT_EN = "The price of the subscription is given in the call, after the scope is written."   # tur 2: aynı gerekçe
 import kur_anasayfa_e as _KE   # tur 2 (şef 8ec51732 B): fiyat satırının tek tanımı (METIN §3.3 · C8)
 KAPSAM_TR = B(_KE.FIYAT_TR)
 KAPSAM_EN = B(_KE.FIYAT_EN)
@@ -1120,8 +1120,8 @@ TEK_KAYNAK += [
 def _evde(tr_ya_da_en, **kw):
     e = next(x for x in TEK_KAYNAK if tr_ya_da_en in (x.get("tr"), x.get("en")))
     e.update(kw)
-_evde(FIYAT_TR, evde_tr="Başlangıç'ın ve aboneliğin fiyatı görüşmede, kapsam yazıldıktan sonra verilir.",
-      evde_en="The Starter and the subscription are priced in the call, once the scope is written.")
+_evde(FIYAT_TR, evde_tr="Aboneliğin fiyatı görüşmede, kapsam yazıldıktan sonra verilir.",
+      evde_en="The subscription is priced in the call, once the scope is written.")
 _evde(ODEME_TR, evde_tr="Ödeme e-fatura ve banka havalesiyle yapılır; Recla bugün çevrim içi ödeme ve kart bilgisi almıyor.",
       evde_en="Payment is by e-invoice and bank transfer; Recla takes no online payments or card details today.")
 _evde(KAPSAM_EN, evde_en="A fixed monthly subscription plus 1.5–6% commission on the sales Recla brings in; the subscription amount and exact rate are set in the call, with options.")
@@ -1129,4 +1129,4 @@ _evde("Client results are still zero; the robot records on the site are proxy ev
       evde_en="Recla has no client results yet; the robot records on the site are proxy evidence.")
 # öz-denetim 3 (27 Eyl): TR evi 104 / 109 olan cümle o sayfanın EN'inde de aynı anlamla (ayna); EN evi 11 / 12'deki cümleyle birebir değil
 _duzelt("Ama zaten işini yapan", ayna_tr="Ama işini zaten yapan ve yorumu olan bir işletme gerekir: görünürlük var olan işe yarar, olmayan bir işi yaratamaz.", ayna_en="But it needs a business that already does the work and has reviews; visibility helps a business that exists but can't create one.")
-_duzelt(FIYAT_TR[:20], ayna_tr="Başlangıç ve abonelik, kapsam yazıldıktan sonra görüşmede fiyatlanır.", ayna_en="The Starter and the subscription get their price in a call after the scope is written.")
+_duzelt(FIYAT_TR[:20], ayna_tr="Abonelik, kapsam yazıldıktan sonra görüşmede fiyatlanır.", ayna_en="The subscription gets its price in a call after the scope is written.")

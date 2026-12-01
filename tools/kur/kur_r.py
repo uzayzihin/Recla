@@ -869,7 +869,7 @@ def jsonld():
               "brand": {"@id": "https://recla.app/#marka"},
               "areaServed": "TR", "url": "https://recla.app/#teshis-formu",
               # Kullanıcı 29 Eyl 19:1x "ucretsiz yok artik" (hafıza ucretsiz-ilk-is-yok; #120 ile aynı dil): fiyat/ücretsiz iddiası yok.
-              "offers": {"@type": "Offer", "description": "15 saniye, tek görüşme; kurulum ayrı fiyatlanır."}}
+              "offers": {"@type": "Offer", "description": "15 saniye, tek görüşme; kurulum bedeli yok."}}
     return "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + "</script>\n"
                    for x in (org, sayfa, sss, hizmet))
 

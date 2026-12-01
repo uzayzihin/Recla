@@ -143,8 +143,8 @@
      },
      {
       "tur": "p",
-      "tr": "Süre: ilk proje otuz gün sürer ve kurulum, ölçümün kurulması ile haftalık rapor dâhildir. Reklamlı bir projede kârlılık otuz günde ölçülmüş olmaz: Recla'nın kendi uyarısına göre reklamın ilk üç ayı veri toplama dönemidir ve o dönem kârlı geçmez.",
-      "en": "Timing: the first project takes thirty days and includes setup, setting up measurement and weekly reports. In a project with ads, profitability isn't measured within thirty days: by Recla's own warning, the first three months of ads are a data-gathering period and won't be profitable.",
+      "tr": "Süre: pilot 14 gün sürer, 30. günde tam yayılım olur; kurulum, ölçümün kurulması ile haftalık rapor dâhildir. Reklamlı bir projede kârlılık otuz günde ölçülmüş olmaz: Recla'nın kendi uyarısına göre reklamın ilk üç ayı veri toplama dönemidir ve o dönem kârlı geçmez.",
+      "en": "Timing: the pilot takes 14 days and the full rollout comes on day 30; setup, setting up measurement and weekly reports are included. In a project with ads, profitability isn't measured within thirty days: by Recla's own warning, the first three months of ads are a data-gathering period and won't be profitable.",
       "iz": [
        "y4NFj4Nv"
       ]
@@ -180,8 +180,8 @@
      "Küçük işletme için dijital pazarlama otomasyonu ne kadar tutar?",
      "How much does digital marketing automation cost for a small business?"
     ],
-    "tr": "Başlangıç'ın ve aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir iş ortağı sonucu değil.",
-    "en": "The price of the Starter and of the subscription is given in the call, after the scope is written. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result.",
+    "tr": "Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir. Recla'nın ilk vakası kendi zinciri: PCS Yazılım'ın ve kurucusunun dört sitesi; bu bir iş ortağı sonucu değil.",
+    "en": "The price of the subscription is given in the call, after the scope is written. Recla's first case is its own chain: the four sites of PCS Yazılım and its founder; it is not a client result.",
     "iz": [
      "y4NFj4Nv"
     ]
@@ -266,8 +266,8 @@
   "Three steps: the leak is diagnosed, the system that closes it is built, and once built, the customer who comes in is followed up.",
   "Şifre yok. Kendi hesabında yetki verirsin, istediğin an geri alırsın.",
   "No passwords. You grant access in your own account and take it back whenever you like.",
-  "Başlangıç'ın fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
-  "The Starter's price is given in the call, after the scope is written.",
+  "Aboneliğin fiyatı kapsam yazıldıktan sonra görüşmede verilir.",
+  "The subscription's price is given in the call, after the scope is written.",
   "telefonla arama ve sitedeki konuşma düğmesi henüz açık değil",
   "phone calling and the talk button on the site are not open yet",
   "Para getiren iş = trafik + o trafiğin alıcıya dönmesi.",
