@@ -191,7 +191,7 @@ test('3 · 503 kapali / 4xx / 5xx / ağ hatası / ok:false / durum hata → böl
     assert.ok(!/Derin ölçüm/.test(k.sonuc()), 'durum ' + i);
     assert.equal(k.reg['hn-hata'].hidden, true, 'durum ' + i + ': hata görünür');
     assert.deepEqual(['gir', 'izle', 'sonuc'].filter((e) => !k.reg['hn-' + e].hidden), ['sonuc']);
-    assert.match(k.sonuc(), /Bunu Recla düzeltsin/); assert.match(k.sonuc(), /Seni arayacak numara görünmüyor/);
+    assert.match(k.sonuc(), /Uygulamada devam et/); assert.match(k.sonuc(), /Seni arayacak numara görünmüyor/);
   }
 });
 
@@ -236,9 +236,9 @@ test('7 · sekme gizliyken yoklama durur, görünür olunca sürer', async () =>
 test('8 · derin uç yanıt vermese de ana sonuç ve birincil düğme hemen yerinde; bekleme tek satır', async () => {
   const k = await kostur({ derin: () => new Promise(() => {}) });
   assert.deepEqual(['gir', 'izle', 'sonuc'].filter((e) => !k.reg['hn-' + e].hidden), ['sonuc']);
-  assert.match(k.sonuc(), /Bunu Recla düzeltsin/);
+  assert.match(k.sonuc(), /Uygulamada devam et/);
   const s = k.sonuc();
-  assert.ok(s.indexOf('Bunu Recla düzeltsin') < s.indexOf('Nereden kaçıyor') && s.indexOf('Bunu Recla düzeltsin') < s.indexOf('Derin ölçüm'), 'birincil düğme itildi');
+  assert.ok(s.indexOf('Uygulamada devam et') < s.indexOf('Nereden kaçıyor') && s.indexOf('Uygulamada devam et') < s.indexOf('Derin ölçüm'), 'birincil düğme itildi');
   assert.match(k.yer(), /Derin ölçüm sürüyor: mobil hız ve müşterinin Google'da yazdığı aramalar/);
   assert.ok(!/alıcı/i.test(k.yer()));
 });

@@ -8,7 +8,7 @@
   if (!E.gir || !E.izle || !E.sonuc || !FORM || !GIRDI) return;
 
   var BUTCE_MS = 15000, TANI_MS = 12000;
-  var AI_ISTEK_MS = 27500;   // 30 Kas · Yetkili «25 saniye beklesin»: site yolunda sonuç ekranı 15 sn sözü içinde açıktır; yapay zekâ bölümü arkadan, İSTEĞİN BAŞINDAN en çok 27,5 sn beklenir (sunucunun en kötü yolu 26 sn + ağ payı; kör denetim ölçümü). Düz ad yolu sonucu yapay zekâya bağlı olduğundan 15 sn (BUTCE_MS) kalır; çubuk yalnız BUTCE_MS.
+  var AI_ISTEK_MS = 27500;
   var DERIN_ARALIK_MS = 5000, DERIN_EN_COK = 36, DERIN_POST_MS = 65000, DERIN_GET_MS = 15000, DERIN_ARAMA = 8;   // 36 yoklama x 5 sn = en çok 3 dakika
   var ADIMLAR = ["Siteni açıyorum", "Dijital izlerini topluyorum", "Google ve yapay zekâ seni nasıl okuyor, bakıyorum", "İlk düzeltilecek tek şeyi seçiyorum"];
   var HATA = {
@@ -228,7 +228,6 @@
 
   function aiBolumuYaz(t) {
     var yer = $("hn-ai-yer"); if (!yer || yer.firstChild) return;
-    /* 30 Kas canlı bulgu: farkındalık/sofistikasyon (İngilizce iç terim) ve uyarilar (Recla'nın iç eleme notu: «bu müşteri … başlangıç müşterisi değildir») ziyaretçiye basılmaz; yalnız işletmeye dönük satırlar */
     var sat = [], is = t.is_tipi && str(t.is_tipi.sektor);
     if (is) sat.push(["İşletme türü", is]);
     if (t.proje && t.proje.oneri !== false && t.proje.no !== 0 && str(t.proje)) sat.push(["Önerilen ilk proje", [str(t.proje.ad), str(t.proje.neden)].filter(Boolean).join(". ") || str(t.proje)]);
@@ -350,7 +349,7 @@
       else if (rs != null && rs > 0 && ro === 0) ym = "Haritalar'da kaydın var. Yakınındaki ilk " + rs + " rakibin hiçbiri senden çok yorum almamış.";
       else if (rs != null && rs > 0 && ro != null && ro <= rs) ym = "Haritalar'da kaydın var. Yakınındaki ilk " + rs + " rakipten " + ro + " tanesi senden çok yorum almış.";
       else ym = "Haritalar'da kaydın var ve siteye bağlı.";
-      if (ye.teyit && derin && derin.hmBagYok) ym = "Haritalar'da kaydın var, ama siten bu kayda bağlantı vermiyor." + (rs != null && rs > 0 && ro != null && ro <= rs ? ym.replace("Haritalar'da kaydın var.", "") : "");   // teşhisin «Haritalar izi yok» bulgusuyla çelişmesin (#836)
+      if (ye.teyit && derin && derin.hmBagYok) ym = "Haritalar'da kaydın var, ama siten bu kayda bağlantı vermiyor." + (rs != null && rs > 0 && ro != null && ro <= rs ? ym.replace("Haritalar'da kaydın var.", "") : "");
       yb.appendChild(el("p", "hn-sade", ym)); k.appendChild(yb); n++;
     }
     /* Google yorumları (iş 17): işletmenin en çok 3 gerçek yorumu, olduğu gibi (türetme yok; Google içerik politikası). Atıf, yazar adı ve Google Maps
@@ -441,8 +440,12 @@
   }
   function birincilDugme(v) {
     var w = el("div", "hn-birincil"), alanAd = v.kok || (v.sosyal ? "" : alanAdi(v.son_adres));
-    var a = el("a", "pill hn-dugme", "Bunu Recla düzeltsin"); var sorun = v.tek_sey && typeof v.tek_sey.kod === "string" && /^[a-z0-9_-]{2,30}$/.test(v.tek_sey.kod) ? v.tek_sey.kod : ""; a.href = "/satin-al?" + (alanAd ? "site=" + encodeURIComponent(alanAd) + "&" : "") + "kaynak=teshis" + (sorun ? "&sorun=" + encodeURIComponent(sorun) : "");
-    a.addEventListener("click", function () { olcum("satin_al_tik", "teshis"); }); w.appendChild(a); return w;
+    var sorun = v.tek_sey && typeof v.tek_sey.kod === "string" && /^[a-z0-9_-]{2,30}$/.test(v.tek_sey.kod) ? v.tek_sey.kod : "";
+    var site = alanAd ? "site=" + encodeURIComponent(alanAd) + "&" : "", kuyruk = "kaynak=teshis" + (sorun ? "&sorun=" + encodeURIComponent(sorun) : "");
+    var a = el("a", "pill hn-dugme", "Uygulamada devam et"); a.href = "/app?" + site + kuyruk;   // tek eylem: hesap aç, platform yetkisi ver, derin röntgen /app içinde (EK-26 KD-12.3B)
+    a.addEventListener("click", function () { olcum("app_devam_tik", "teshis"); }); w.appendChild(a);
+    var g = el("a", "hn-gorusme", "Görüşme istiyorum"); g.href = "/satin-al?" + site + kuyruk;   // görüşme yalnız isteyene; satın alma sayfası yerinde
+    g.addEventListener("click", function () { olcum("satin_al_tik", "teshis"); }); w.appendChild(g); return w;
   }
   function eylemBolumu(v) {
     var s = bolum("", "hn-eylem");
