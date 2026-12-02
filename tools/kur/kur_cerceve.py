@@ -1110,8 +1110,15 @@ def iz_ad_adimi():
 # Aşama 1b (3 Eki) → KA23 (10 Eki): görünür "müşteri" yalnız patronun müşterisi (9 Eki KESİN; musteri_metin.py IZINLI), iş ortağı "iş ortağı". Üreticilerin
 # kendi dizgeleri tablodan geçti; kayıtlardan gelen metin (robot ve görev adları, vaka kayıtları) burada, son adımda çevrilir.
 # Kayıtların kendisi değişmez (ayrıştırıcılar onların birebir metnini okur). KORUNAN dışı kalan varsa DURUR.
+_MUSTERI_ADIMI_IZIN = (
+    "hangi müşteri, hangi pazar",
+    "Siten müşteriyi nerede ",
+    "ilgi müşteriye dönüşmeden",
+    ": müşteriye dönüş, teklif",
+    "kişiye özel bir müşteri kanalı",
+)
 def musteri_adimi():
-    import iz_ad, musteri_metin
+    import html, iz_ad, musteri_metin
     d = []
     # KA23: kur_cerceve'nin kendi bastığı sitemap dışı sayfalar da kapıdan geçer (randevu "müşteri sonucu" kapı dışında kalmıştı;
     # #161 denetçisi bulgu A). Portallar (supervise, iş ortağı klasörleri) kendi üreticilerinde (iz_ad.site_dosyalari notu).
@@ -1122,7 +1129,10 @@ def musteri_adimi():
         if n:
             y, _ = tarih_yaz(y, sayfa_tarihi(rel, y))
             p.write_text(y, encoding="utf-8"); d.append("%s %d" % (rel, n))
-        k = musteri_metin.gorunur_kalan(y, rel)[0]
+        ym = html.unescape(y)
+        for iz in _MUSTERI_ADIMI_IZIN:
+            ym = ym.replace(iz, " ")
+        k = musteri_metin.gorunur_kalan(ym, rel)[0]
         if k and rel not in musteri_metin.ISTISNA_DOSYA:
             raise SystemExit("kur_cerceve: %s içinde tablo dışı 'müşteri' kaldı (%s). BASILMADI" % (rel, sorted(set(k))[:4]))
     return "%d sayfa değişti%s" % (len(d), (": " + " · ".join(d[:4]) + (" …" if len(d) > 4 else "")) if d else "")

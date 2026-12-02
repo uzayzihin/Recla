@@ -171,14 +171,19 @@ YASAK = ("bir kez ücretsiz", "ilk vaka projesi ücretsiz", "İlk vaka projesi �
          "ücretsiz bir teşhis", "Ücretsiz proje", "ücretsiz proje", "Ücretsiz, bir kez", "Fiyat: 0", "İlk proje de ücretsiz",
          "Recla'da ücretsiz", "bu teşhisi ücretsiz", "15 dakika, ücretsiz", "gerçekten ücretsiz", "ücretsiz on beş",
          "first case is free", "first case study is free", "case-study project is free", "Diagnosis: zero", "diagnosis is free",
-         "free diagnosis", "free fifteen", "free project", "Free, once", "Price: 0", "diagnosis for free", "really free",
+         "free diagnosis", "free customer-leak", "free fifteen", "free project", "Free, once", "Price: 0", "diagnosis for free", "really free",
          "free first case", "first case is separate from the Starter and free")
 
-# KARAR A (şef a0fe6e37, 3 Eki 22:51, eylem-defteri/20261003.jsonl; TEK-TAM-SONUC §3): "'ücretsiz' yalnız 15 dk teşhis,
-# yalnız index + llms.txt; öteki her yerde 29 Eyl-1 Eki 'ücretsiz 0' testleri sürer". #130 A3 ilk ekran sözü (kur_landing.py:50) llms.txt
-# başlığına da basılır. İzin dosya + birebir kalıp: yalnız llms.txt'te, yalnız "15 saniyelik" + "ücretsiz teşhis" birlikteliği
-# sayımdan düşer; teşhis dışı "ücretsiz" (ör. "ücretsiz proje"), 15 saniyesız "ücretsiz teşhis" ve cevap sayfalarındaki aynı söz KALIR.
-IZINLI = {"llms.txt": ("Ücretsiz teşhis",)}
+# teshis_metin.py tek kaynak cümlesi (TESHIS_TR/EN) her yerde geçerlidir (docstring §2); Karar A dosya bazlı izinler aşağıda.
+_TESHIS_KAYNAK = (KOK / "tools" / "kur" / "teshis_metin.py").read_text(encoding="utf-8")
+TESHIS_CUMLELERI = tuple(re.search(r'^TESHIS_%s = "(.*)"$' % d, _TESHIS_KAYNAK, re.M).group(1) for d in ("TR", "EN"))
+IZINLI = {
+    "llms.txt": ("ilk adım ücretsiz teşhis", "İlk adım ücretsiz teşhis"),
+    "tools/kur/cevap-ek/109-fiyat-ne-kadar-tutar.json": (
+        "Recla'nın iki adımı var: ücretsiz teşhis ve aylık abonelik",
+        "Recla has two steps: the free diagnosis and the monthly subscription",
+    ),
+}
 
 def hedefler(kok=KOK):
     """Üreticisi basamayan dosyalar + onların kaynağı (dogruluk_metin ile aynı küme). robots*.html ve robots/** bu şeridin değil."""
@@ -201,6 +206,8 @@ def uygula_metin(s):
 
 def kalan(s, rel=None):
     s = html.unescape(s)   # öznitelikteki &#x27;/&quot; biçimi de sayılır
+    for c in TESHIS_CUMLELERI:
+        s = s.replace(c, " ")
     for izin in IZINLI.get(rel, ()):
         s = s.replace(izin, " ")
     return {y: s.count(y) for y in YASAK if y in s}
@@ -249,9 +256,10 @@ def sina():
     # Karar A izni: yalnız llms.txt + yalnız teşhis (kırmızılar izinli dosyada da, izinli sözün yanında da yakalanır)
     izin_kirmizi = [("llms.txt", "İlk adım ücretsiz teşhis; ilk vaka projesi ücretsiz."),
                     ("llms.txt", "Aydan aya abonelik; Ücretsiz proje tek bir işletmeye."),
-                    ("llms.txt", "Aydan aya abonelik; ilk adım ücretsiz teşhis."),
+                    ("llms.txt", "Aydan aya abonelik; ücretsiz teşhis."),
                     ("cevap/recla-nedir-kim-kurdu-nasil-calisir.html", "ilk adım ücretsiz teşhis.")]
-    izin_yesil = [("llms.txt", "Aydan aya abonelik; ilk adım ücretsiz teşhis.")]
+    izin_yesil = [("llms.txt", "Aydan aya abonelik; ilk adım ücretsiz teşhis."),
+                  ("llms.txt", TESHIS_CUMLELERI[0])]
     for rel, k in izin_kirmizi:
         if not kalan(k, rel): hata.append("Karar A kırmızısı yakalanmadı (%s): %r" % (rel, k))
     for rel, g in izin_yesil:

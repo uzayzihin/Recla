@@ -19,54 +19,14 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { k22Eski, k22Yeni } from './_ka22.mjs';
+import { IZIN, coz, ucretsizSorunlari } from './_zincir-ucretsiz.mjs';
+
+export { IZIN, ucretsizSorunlari };
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const oku = (f) => readFileSync(path.join(KOK, k22Yeni(f)), 'utf8');
-const TESHIS = ['TR', 'EN'].map((d) => oku('tools/kur/teshis_metin.py').match(new RegExp(`^TESHIS_${d} = "(.*)"$`, 'm'))[1]);
-const coz = (s) => s.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/\\"/g, '"')
-  .replace(/\\u0026/g, '&').replace(/\s+/g, ' ');
 const gorunur = (s) => coz(s.replace(/<script[\s>][\s\S]*?<\/script>/g, ' ').replace(/<style[\s>][\s\S]*?<\/style>/g, ' ')
   .replace(/<[^>]+>/g, ' '));
-
-// İzinli bağlamlar: Recla'nın teklifi değil. [kalıp, neden, yalnız bu dosyalar (boş = her dosya)]
-export const IZIN = [
-  [/ücretsiz deneme|free trial/i, 'üçüncü tarafın kendi fiyat sayfası (GEO araçları karşılaştırması)', []],
-  [/ücretsiz bir sürümü|free version/i, "n8n'in kendi fiyat sayfası", []],
-  [/ilk işi[^.?]{0,70}ücretsiz|işi ücretsiz yapmak|first job for free|ücretsiz pazarlama yardımı|free marketing help/i,
-    "öğrenciye/ajans kurana ders (hdeDjMxG · UlyZHxIs); Recla'nın teklifi değil", []],
-  [/'free consultation' is not a name/i, 'ders alıntısı (BqtrxpjV), kaynak izi sözlüğü', []],
-  [/free help with their marketing/i, 'ders alıntısı (AbonXM16), kaynak izi sözlüğü RC_SOZ (tek prototip: kaynağın kendi cümlesi)', []],
-  [/ücretsiz katman|brand-free/i, 'Cal.com gömme betiğinin yorumu (A7xKdtVS · vi8KIeQK)', ['randevu.html']],
-  // tek tam (4 Eki): açık PR #134 (copy/iki-soz-duzelt a8ddae46, kur_cerceve HAK/KOS/GIZ): Google Gemini API'nin ücretsiz kotası üçüncü taraf koşulu, Recla teklifi değil
-  [/ücretsiz kota|free tier/i, "Google Gemini API'nin ücretsiz kotası (üçüncü taraf hizmet koşulu; PR #134)", ['hakkimizda.html', 'gizlilik.html', 'kosullar.html']],
-  [/ücretsiz muayene/i, 'kurgusal örnek işletmenin kendi teklifi (teşhis örneği)', ['yatirimci.html']],
-  [/recla ücretsiz teşhis|"ücretsiz teşhis" hizmeti|yapay zeka ücretsiz hangisi|programları ücretsiz/i,
-    'ölçülmüş sorgu ve cevap kaydı (24-25 Eyl, Recla\'nın kendi GEO vakası)', ['vaka/recla-geo/index.html']],
-  // Teşhis metni (29 Eyl 21:40 Kaynak İzi hükmü, kullanıcı 21:24 "derslerın talimatlari karar versin"): teşhis GÖRÜŞMESİ ücretsiz,
-  // ücretsiz İŞ yok. İzinli olan yalnız tek kaynaktaki cümle (tools/kur/teshis_metin.py); pencere sözcükten sonra 70 harf gördüğü
-  // için cümlenin ilk 60 harfi birebir aranır. Eski "BİLİNEN İSTİSNA" (teşhis aracının "Pilot · ücretsiz, yalnız ilk vaka için"
-  // paketi, #120 SONUC K1) kalktı: araç ve örnekleri yeni paketi taşıyor.
-  // Aşama 1 (3 Eki): ana sayfanın ilk ekranı COPY-SM taslağı A3 birebir (plan-anlik/20261003-COPY-SM/02-TASLAKLAR.md:21-22):
-  // "ilk adım on beş dakikalık ücretsiz teşhis" + düğme "On beş dakikalık ücretsiz teşhisi al". Ücretsiz olan teşhis GÖRÜŞMESİ (21:40
-  // hükmüyle aynı anlam); iş ücretli. Yalnız bu iki kalıp, yalnız ana sayfa ve onun özetini taşıyan llms.txt.
-  // KA22 · DKS §AX-düzeltme (13 Eki, şef e4f37a21; §Y'nin "İşletme profilini aç" kısmı ve §AX3'ün A3 metni düştü): sitedeki teşhis çağrı düğmesi
-  // "Ücretsiz teşhisi başlat" → /teshis (hesapsız form, K81·3). YALNIZ düğmenin birebir metni her sayfada izinli; çıplak "ücretsiz teşhis" kırmızısı kalır
-  [/Ücretsiz teşhisi başlat|Start the free diagnosis/, 'çağrı düğmesi: teşhis görüşmesi ücretsiz, ücretsiz İŞ değil (DKS §AX-düzeltme · K81·3)', []],
-  [/takip programı: ücretsiz mi/i, 'cevap sayfası başlığı: üçüncü taraf takip programlarının ücreti soruluyor, Recla teklifi değil', []],
-  [/on beş dakikalık ücretsiz teşhis|free fifteen-minute diagnosis/i, 'teşhis görüşmesi ücretsiz: COPY-SM A3 ilk ekranı ve düğmesi (Aşama 1)', ['index.html', 'llms.txt']],
-  [new RegExp(TESHIS.map((c) => c.slice(0, 60).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')), 'teşhis görüşmesinin ücret cümlesi (teshis_metin.py, 21:40 hükmü)', []],
-];
-
-export function ucretsizSorunlari(ad, ham) {
-  const s = coz(ham);
-  const out = [];
-  for (const m of s.matchAll(/ücretsiz|\bfree\b|bedava/gi)) {
-    const pencere = s.slice(Math.max(0, m.index - 90), m.index + 70);
-    const izin = IZIN.find(([k, , yer]) => k.test(pencere) && (yer.length === 0 || yer.includes(ad)));
-    if (!izin) out.push(`${ad}: "…${pencere.trim().slice(0, 120)}…"`);
-  }
-  return out;
-}
 
 const KAPSAM = ['index.html', 'hakkimizda.html', 'kosullar.html', 'randevu.html', 'yatirimci.html', 'llms.txt', 'geo/index.html',
   'cevaplar.html', ...readdirSync(path.join(KOK, k22Yeni('cevap'))).filter((f) => f.endsWith('.html')).map((f) => `cevap/${f}`),
