@@ -14,7 +14,8 @@ serbest metin (görev, rapor, kanıt, recap, lead) sayfaya ASLA girmez. Kaynak o
      (iç bağlantılar hariç) · sha · dal adı · model/araç adı · dizin adı · slug kelimesi · işletme/kişi adı · em dash.
 Ders: SJ9l98kf (paper trail) · XJUqWH34 (proof/proxy, yalan yok) · ormd8kWA (denetçi) · RPM72U4M (karne) ·
 UlyZHxIs (erken, acemi değil) · DruFs8PM (kayıt = proof of work) · GsM5Mjkk (ekranda sızan iz = arıza)."""
-import json, re, pathlib, sys, os, html, copy, urllib.parse, hashlib
+import ast, json, re, pathlib, sys, os, html, copy, urllib.parse, hashlib
+from html.parser import HTMLParser
 import ka22_yol as K22   # KA22: taşınan eski sayfa old/ altında
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -361,6 +362,55 @@ def kayit_bolge_sorunlari(html_metin, igneler=None):
     return sorun
 
 
+_VOID_ETIKET = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"})
+
+
+class _KamuAyikla(HTMLParser):
+    """Kamu metnini gerçek HTML ayrıştırıcısıyla çıkarır (#1228): data-en vb. öznitelikler (içinde '>' geçse bile) metne sızmaz;
+    lang='en' taşıyan sayfa ve alt bölümler (İngilizce çeviri blokları) Türkçe kamu sözlüğüne girip aday ad iğnesini söndürmez."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.yigin = []
+        self.parcalar = []
+
+    def _ingilizce_mi(self, attrs):
+        for k_, v_ in attrs:
+            if k_ == "lang" and v_ is not None:
+                dil = v_.strip().lower().split("-", 1)[0].split("_", 1)[0]
+                if dil:
+                    return dil == "en"
+        return self.yigin[-1][1] if self.yigin else False
+
+    def handle_starttag(self, tag, attrs):
+        self.parcalar.append(" ")
+        if tag in ("p", "li") and self.yigin and self.yigin[-1][0] == tag:
+            self.yigin.pop()
+        en = self._ingilizce_mi(attrs)
+        if tag not in _VOID_ETIKET:
+            self.yigin.append((tag, en))
+
+    def handle_startendtag(self, tag, attrs):
+        self.parcalar.append(" ")
+
+    def handle_endtag(self, tag):
+        self.parcalar.append(" ")
+        for i in range(len(self.yigin) - 1, -1, -1):
+            if self.yigin[i][0] == tag:
+                del self.yigin[i:]
+                break
+
+    def handle_data(self, data):
+        if not (self.yigin and self.yigin[-1][1]):
+            self.parcalar.append(data)
+
+
+def _kamu_gorunur(ham):
+    ay = _KamuAyikla()
+    ay.feed(ham)
+    ay.close()
+    return html.unescape("".join(ay.parcalar))
+
+
 def kamu_metni(depo=None):
     """Sitenin basılı sayfalarının görünür metni (katlanmış, sayfalar " " ile bitişik). Elle liste değil, her basımda ölçülür."""
     global _KAMU
@@ -373,7 +423,7 @@ def kamu_metni(depo=None):
             continue
         d = KAYIT_BOLGE.sub(" ", f.read_text(encoding="utf-8", errors="replace"))      # kayıt bölgesi kamu değil (#139)
         d = re.sub(r"<(script|style|head)\b.*?</\1>", " ", d, flags=re.S | re.I)
-        p.append(katla(html.unescape(re.sub(r"<[^>]+>", " ", d))))
+        p.append(katla(_kamu_gorunur(d)))
     if not "".join(p).strip():
         raise LogDurdu("kamu metni ölçülemedi: %s altında sayfa yok; iğne sıradan kelimeyi ayıramaz, basım DURDU" % kok)
     m = " " + " ".join(p) + " "
@@ -400,8 +450,22 @@ class KelimeIgne(str):
 IGNE_ISTISNA = {
     "821119d79af8b9fc": ("satış günlüğü EN sözlüğünün iki sabit cümlesi (kaynak izi tabiri + baloncuk ipucu). 2 Eki teklif toplu koşusundaki "
            "bir aday işletme adının 4 harfli parçası bu sıradan kelimenin başında; tam kelime 0 (ölçüm: PR #126 SONUC 'Şef kararı 2').",
-           ("tools/kur/kur_ortak.py:892", "tools/kur/ipucu.py:47")),
+           ("tools/kur/kur_ortak.py:LEJANT_EN", "tools/kur/ipucu.py:47")),
 }
+
+
+def _istisna_kaynak_var(oz, ks):
+    """IGNE_ISTISNA kaynak bağını ('dosya:satır' ya da 'dosya:SEMBOL') doğrular (#1228): hedef tanımda özet tam kelime olarak durmalı."""
+    f, n = ks.rsplit(":", 1)
+    metin = (pathlib.Path(O.DEPO) / f).read_text(encoding="utf-8")
+    satirlar = metin.splitlines()
+    if n.isdigit():
+        hedef = [satirlar[int(n) - 1]] if 1 <= int(n) <= len(satirlar) else []
+    else:
+        es = [satirlar[d.lineno - 1: getattr(d, "end_lineno", d.lineno)] for d in ast.parse(metin).body
+              if isinstance(d, ast.Assign) and any(isinstance(t, ast.Name) and t.id == n for t in d.targets)]
+        hedef = es[0] if len(es) == 1 else []
+    return bool(hedef) and any(_kelime_ozu(w) == oz for s in hedef for w in katla(s).split())
 
 
 def _kelime_ozu(w):
@@ -541,13 +605,10 @@ def sina_igne():
                 ("Türkçe harfli ad katlanıp KelimeIgne oldu", any(isinstance(x, KelimeIgne) and x == katla(tr_ad) for x in g)),
                 ("çakışmada düz iğne kazanır (liste kelimesinin içinde de DURUR)", yakalar("süperqzvarnokeller", cakisma)),
                 ("sentetik liste kelimesi kamu metninde yok", liste_kelime not in kamu)]
-    # Gerçek IGNE_ISTISNA bayat olmasın: her satırın kaynak dosya:satırında o kelime TAM kelime olarak durur (kelime basılmaz).
+    # Gerçek IGNE_ISTISNA bayat olmasın: her satırın kaynak dosya:satır/sembolünde o kelime TAM kelime olarak durur (kelime basılmaz).
     for oz, (gerekce, kaynaklar) in IGNE_ISTISNA.items():
         for ks in kaynaklar:
-            f, n = ks.rsplit(":", 1)
-            satirlar = (pathlib.Path(O.DEPO) / f).read_text(encoding="utf-8").splitlines()
-            var = int(n) <= len(satirlar) and any(_kelime_ozu(w) == oz for w in katla(satirlar[int(n) - 1]).split())
-            onkosul.append(("istisna %s… kaynağında tam kelime: %s" % (oz[:6], ks), var))
+            onkosul.append(("istisna %s… kaynağında tam kelime: %s" % (oz[:6], ks), _istisna_kaynak_var(oz, ks)))
     hata = 0
     for adi, ok in onkosul:
         hata += not ok
