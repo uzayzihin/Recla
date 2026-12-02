@@ -209,16 +209,19 @@ def main():
             h0 = (KOK / rel).read_text(encoding="utf-8"); h1 = tarih_yaz(gorunur_tarih_ekle(rel, h0, lm), lm)
             if h1 != h0: tarihli[rel] = h1
     _oku = pathlib.Path.read_text
-    if not uygula and tarihli:   # denetle: yazılacak tarih beyanları sanki yazılmış gibi ölç (yazma 0)
+    if tarihli:   # kapı yazımdan önce (#1228): yazılacak tarih beyanlarını bellekten ölç; sorun varsa hiçbir dosyaya dokunma
+        kok_s = str(KOK) + "/"
         def _sanal(self, *a, **k):
-            r = str(self.resolve().relative_to(KOK)) if str(self.resolve()).startswith(str(KOK)) else None
+            p = str(self.resolve())
+            r = p[len(kok_s):].replace("\\", "/") if p.startswith(kok_s) else None
             return tarihli[r] if r in tarihli else _oku(self, *a, **k)
         pathlib.Path.read_text = _sanal
-    if uygula:
-        for r, h1 in tarihli.items(): (KOK / r).write_text(h1, encoding="utf-8")
-    sorun = denetle(xml, llms)
-    pathlib.Path.read_text = _oku
+    try:
+        sorun = denetle(xml, llms)
+    finally:
+        pathlib.Path.read_text = _oku
     if uygula and not sorun:
+        for r, h1 in tarihli.items(): (KOK / r).write_text(h1, encoding="utf-8")
         if xml != xml0: (KOK / "sitemap.xml").write_text(xml, encoding="utf-8")
         if llms != llms0: (KOK / "llms.txt").write_text(llms, encoding="utf-8")
     print("site_harita: sitemap %d adres (%s) · llms %s · tarih beyanı %d sayfa · sorun %d%s" % (xml.count("<url>"), "değişti" if xml != xml0 else "aynı",
