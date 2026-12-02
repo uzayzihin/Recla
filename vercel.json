@@ -190,6 +190,10 @@
     { "source": "/teshis/takip", "destination": "/teshis/takip/index.html" },
     { "source": "/satin-al", "destination": "/satin-al/index.html" },
     { "source": "/satin-al/sirada", "destination": "/satin-al/sirada/index.html" },
+    { "source": "/gizlilik", "destination": "/gizlilik/index.html" },
+    { "source": "/kullanim-sartlari", "destination": "/kullanim-sartlari/index.html" },
+    { "source": "/veri-silme", "destination": "/veri-silme/index.html" },
+    { "source": "/destek", "destination": "/destek/index.html" },
     { "source": "/app/:yol*", "destination": "/app" }
   ],
   "headers": [
@@ -283,6 +287,12 @@
     },
     {
       "source": "/:sayfa(robots|hakkimizda|iletisim|kosullar|gizlilik|kvkk|yatirimci|isletme-test)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clarity.ms https://c.bing.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.clarity.ms https://c.bing.com; font-src 'self' data:; connect-src 'self' https://*.clarity.ms https://c.bing.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests" }
+      ]
+    },
+    {
+      "source": "/:sayfa(kullanim-sartlari|veri-silme|destek)",
       "headers": [
         { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clarity.ms https://c.bing.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.clarity.ms https://c.bing.com; font-src 'self' data:; connect-src 'self' https://*.clarity.ms https://c.bing.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests" }
       ]

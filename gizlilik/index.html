@@ -54,61 +54,70 @@
   <h2>Toplanan Veriler</h2>
   <h3>Sizden Aldığımız</h3>
   <ul>
-    <li>Kayıt sırasında: ad, e-posta, şirket adı</li>
+    <li>Kayıt sırasında: üye iş ortağı adı, e-posta, şirket adı</li>
     <li>Kullanım sırasında: iş tanımı (ICP), ürün fotoğrafları, kanal bilgileri</li>
-    <li>Konuşmalarınız: Recla chat geçmişiniz</li>
+    <li>Konuşmalarınız: Recla sohbet geçmişiniz</li>
   </ul>
 
   <h3>Otomatik Toplanan</h3>
   <ul>
     <li>IP adresi, tarayıcı bilgisi, cihaz tipi</li>
     <li>Recla.app içindeki tıklamalar, sayfa görüntülemeleri</li>
-    <li>Hata kayıtları (debug amaçlı, 90 gün sonra silinir)</li>
+    <li>Hata kayıtları (tanı amaçlı, 90 gün sonra silinir)</li>
   </ul>
 
   <h3>Üçüncü Taraflardan Gelen</h3>
   <ul>
-    <li>Google Places API üzerinden aradığınız lead'lerin açık iletişim bilgileri</li>
-    <li>Hunter.io üzerinden zenginleştirme mail adresleri</li>
-    <li>Bu veriler sizin hesabınızda saklanır, başka kullanıcılarla paylaşılmaz</li>
+    <li>Google Places API üzerinden aradığınız işletme adaylarının açık iletişim bilgileri</li>
+    <li>Hunter.io üzerinden zenginleştirilen kurumsal e-posta adresleri</li>
+    <li>Bu veriler üye iş ortağının hesabında saklanır, başka hesaplarla paylaşılmaz</li>
   </ul>
 
   <h2>Verilerin Kullanımı</h2>
   <ul>
-    <li><b>Hizmet sunmak:</b> Lead arama, mesaj gönderim, cevap takip, raporlama</li>
+    <li><b>Hizmet sunmak:</b> Probot işleyişiyle aday arama, ileti hazırlama, cevap takip ve raporlama</li>
     <li><b>Recla beyni eğitmek:</b> HAYIR. Verileriniz Anthropic Claude'a giderek model eğitiminde kullanılmaz. Anthropic API "no training" modunda çağrılır</li>
-    <li><b>Yasal yükümlülükler:</b> Türk mali mevzuatı, KVKK uyumu</li>
+    <li><b>Yasal yükümlülükler:</b> Türk mali mevzuatı, KVKK ve GDPR uyumu</li>
     <li><b>İletişim:</b> Hizmet bildirimleri (zorunlu), ürün güncellemeleri (izniniz varsa)</li>
   </ul>
 
   <h2>Verilerin Paylaşımı</h2>
   <p>Verilerinizi <b>ASLA satmıyoruz, kiralamıyoruz, pazarlama 3. taraflarına vermiyoruz.</b> Sadece hizmet sunabilmek için aşağıdaki <b>veri işleyenlere</b> aktarılır:</p>
   <ul>
-    <li><b>Supabase</b> (veri saklama, AWS eu-central-1 · Frankfurt / Almanya)</li>
-    <li><b>Amazon Web Services</b> (iş orkestrasyonu sunucusu n8n, AWS EC2 · Frankfurt / Almanya)</li>
-    <li><b>Vercel</b> (web hosting, global CDN; formların verisini işleyen sunucu fonksiyonları Frankfurt / Almanya)</li><li><b>Vercel Web Analytics</b> (sayfa ziyaretlerini çerez kullanmadan sayar; ayrıca onay istemez)</li><li><b>Microsoft Clarity</b> (yalnız «İzin ver» seçilirse: tıklama, kaydırma ve oturum kaydı; form alanları gizlenir; reklam izni verilmez; ayrıca Microsoft'un Bing alanına bir eşleme isteği gider)</li>
-    <li><b>Anthropic</b> (Recla AI, "no training" modu)</li>
-    <li><b>Resend</b> (e-posta altyapı, İrlanda)</li>
-    <li><b>Meta</b> (WhatsApp/Instagram: kullanıcı kendi bağladıysa)</li>
-    <li><b>Google</b> (Places API: kullanıcı kendi API key'iyle)</li>
+    <!-- kur_hukuk:canli_gizlilik -->
+    <li><b>Supabase</b> (veri saklama, kimlik doğrulama, teşhis formu kayıtları; AWS eu-central-1 · Frankfurt / Almanya)</li>
+    <li><b>Amazon Web Services</b> (iş orkestrasyonu sunucusu (n8n); AWS eu-central-1 · Frankfurt / Almanya)</li>
+    <li><b>Vercel</b> (web sayfaları ve form verisini işleyen fonksiyonlar; Global CDN · formlar Frankfurt / Almanya)</li>
+    <li><b>Vercel Web Analytics</b> (sayfa ziyaretlerini çerez kullanmadan sayar; ayrıca onay istemez)</li>
+    <li><b>Microsoft Clarity</b> (yalnız «İzin ver» seçilirse: tıklama, kaydırma ve oturum kaydı; form alanları gizlenir; reklam izni verilmez; ayrıca Microsoft'un Bing alanına bir eşleme isteği gider)</li>
+    <li><b>Google Gemini</b> (yapay zekâ metin üretimi: teşhis kutusu cevabı ve Recla asistanı; sunucu bölgesi ölçülmedi)</li>
+    <li><b>Anthropic</b> (recla (Claude API) için yedek yapay zekâ işlemleri; sunucu bölgesi ölçülmedi)</li>
+    <li><b>Resend</b> (e-posta gönderim altyapısı; eu-west-1 / İrlanda)</li>
+    <li><b>Meta</b> (kullanıcı kendi bağladıysa mesaj kanalı; sunucu bölgesi ölçülmedi)</li>
+    <li><b>Google Places</b> (kullanıcı kendi anahtarıyla lead arama; sunucu bölgesi ölçülmedi)</li>
+    <li><b>YouTube Data API</b> (derin ölçümde işletmenin herkese açık YouTube kanalının abone, video ve son yükleme bilgisini okuma; sunucu bölgesi ölçülmedi)</li>
+    <li><b>Hunter.io</b> (kullanıcı kendi anahtarıyla e-posta zenginleştirme; sunucu bölgesi ölçülmedi)</li>
+    <li><b>Vapi</b> (sesli görüşme (probotla konuş sayfası) ve arama özeti; sunucu bölgesi ölçülmedi)</li>
+    <li><b>Cal.com</b> (randevu kaydı; sunucu bölgesi ölçülmedi)</li>
+    <!-- /kur_hukuk:canli_gizlilik -->
   </ul>
 
-  <p>Yasal zorunluluk halinde (mahkeme kararı, vb.) yetkili makamlara veri sunabiliriz. Bu durumda mümkünse sizi bilgilendiriz.</p>
+  <p>Yasal zorunluluk halinde (mahkeme kararı vb.) resmi makamlara veri sunabiliriz. Bu durumda yasal engel yoksa üye iş ortağını bilgilendiririz.</p>
 
   <h2>Veri Güvenliği</h2>
   <p>Verileriniz şu şekilde korunur:</p>
   <ul>
     <li>HTTPS ile şifreli iletişim (TLS 1.3)</li>
-    <li>Postgres seviyesinde Row-Level Security: kullanıcı sadece kendi verilerini görür</li>
-    <li>API key'ler ve hassas bilgiler şifreli saklanır (AES-256)</li>
-    <li>Düzenli yedekleme (günlük Postgres dump)</li>
-    <li>2 katmanlı kimlik doğrulama (2FA) admin paneller için</li>
+    <li>Postgres seviyesinde Row-Level Security: her üye iş ortağı yalnız kendi verilerini görür</li>
+    <li>API anahtarları ve hassas bilgiler şifreli saklanır (AES-256)</li>
+    <li>Düzenli yedekleme (günlük Postgres yedeği)</li>
+    <li>2 katmanlı kimlik doğrulama (2FA) Yetkili yönetim panelleri için</li>
     <li>Veri merkezi: AWS eu-central-1 · Frankfurt / Almanya (GDPR uyumlu)</li>
   </ul>
 
   <h2>Veri Saklama</h2>
   <ul>
-    <li>Aktif kullanıcı verisi: hesap süresi boyunca</li>
+    <li>Aktif üye iş ortağı verisi: hesap süresi boyunca</li>
     <li>Hesap kapatma sonrası: 30 gün (geri yükleme için), sonra kalıcı silinir</li>
     <li>Fatura bilgileri: 5 yıl (Vergi Usul Kanunu zorunluluğu)</li>
     <li>Hata kayıtları: 90 gün</li>
@@ -137,13 +146,13 @@
     <li><b>İşleme itiraz</b> hakkı</li>
   </ul>
 
-  <p>Talepler için: <a href="mailto:gizlilik@recla.app">gizlilik@recla.app</a></p>
+  <p>Talepler için: <a href="mailto:gizlilik@recla.app">gizlilik@recla.app</a> · Hesap kapatma, kişisel veri silme adımları ve Meta veri silme geri çağrı durumu için: <a href="/veri-silme">Veri Silme Politikası</a> · Hizmet kuralları için: <a href="/kullanim-sartlari">Kullanım Şartları</a>.</p>
 
   <h2>Politika Değişiklikleri</h2>
   <p>Bu politika güncellenebilir. Önemli değişikliklerde size bildirim gönderiyoruz.</p>
 
   <div class="rc-legal__callout">
-    Sorularınız için: <a href="mailto:gizlilik@recla.app">gizlilik@recla.app</a> veya <a href="/iletisim">iletişim formu</a>.
+    Sorularınız için: <a href="mailto:gizlilik@recla.app">gizlilik@recla.app</a>, <a href="/destek">destek merkezi</a> veya <a href="/iletisim">iletişim formu</a>.
   </div>
 </div>
   </article>
@@ -151,7 +160,7 @@
 </main>
 <footer class="r-alt"><div class="r-kap">
   <a class="r-alt-logo" href="/" aria-label="Recla"><img src="/icon.svg" alt="" width="44" height="44"></a>
-  <nav class="r-alt-izgara" aria-label="Alt bilgi"><div><h3><span data-i18n-ana="k184">Site haritası</span></h3><ul><li><a href="/"><span data-i18n-ana="k185">Ana sayfa</span></a></li><li><a href="/misyon"><span data-i18n-ana="k186">Misyon</span></a></li><li><a href="/robots"><span data-i18n-ana="k187">Probotlar</span></a></li><li><a href="/vaka/danismanlik-gorunurluk"><span data-i18n-ana="k188">Vaka</span></a></li><li><a href="/hakkimizda"><span data-i18n-ana="k189">Hakkımızda</span></a></li><li><a href="/iletisim"><span data-i18n-ana="k190">İletişim</span></a></li><li><a href="/yatirimci"><span data-i18n-ana="k196">Recla'ya yatırım</span></a></li><li><a href="/geo"><span data-i18n-ana="k1">GEO probotu</span></a></li></ul></div><div><h3><span data-i18n-ana="k177s">Probotların koşu kayıtları</span></h3><ul><li><a href="/robots/hareket"><span data-i18n-ana="k178">hareket akışı</span></a></li><li><a href="/robots/site/log"><span data-i18n-ana="k179">site</span></a></li><li><a href="/robots/satis/log"><span data-i18n-ana="k180">satış</span></a></li><li><a href="/robots/organizasyon/log"><span data-i18n-ana="k181">denetçi</span></a></li><li><a href="/robots/kurulum/log"><span data-i18n-ana="k182">kurulum</span></a></li><li><a href="/robots/musteri-bulma/log"><span data-i18n-ana="k183">müşteri bulma</span></a></li></ul></div><div><h3><span data-i18n-ana="k191">Yasal</span></h3><ul><li><a href="/kosullar"><span data-i18n-ana="k192">Koşullar ve iade</span></a></li><li><a href="/gizlilik"><span data-i18n-ana="k193">Gizlilik</span></a></li><li><a href="/kvkk"><span data-i18n-ana="k194">KVKK</span></a></li><li><a href="/kvkk#cerezler" data-olcum-tercih><span data-i18n-ana="kcerez">Çerez tercihi</span></a></li></ul></div></nav>
+  <nav class="r-alt-izgara" aria-label="Alt bilgi"><div><h3><span data-i18n-ana="k184">Site haritası</span></h3><ul><li><a href="/"><span data-i18n-ana="k185">Ana sayfa</span></a></li><li><a href="/misyon"><span data-i18n-ana="k186">Misyon</span></a></li><li><a href="/robots"><span data-i18n-ana="k187">Probotlar</span></a></li><li><a href="/vaka/danismanlik-gorunurluk"><span data-i18n-ana="k188">Vaka</span></a></li><li><a href="/hakkimizda"><span data-i18n-ana="k189">Hakkımızda</span></a></li><li><a href="/iletisim"><span data-i18n-ana="k190">İletişim</span></a></li><li><a href="/destek"><span>Destek</span></a></li><li><a href="/yatirimci"><span data-i18n-ana="k196">Recla'ya yatırım</span></a></li><li><a href="/geo"><span data-i18n-ana="k1">GEO probotu</span></a></li></ul></div><div><h3><span data-i18n-ana="k177s">Probotların koşu kayıtları</span></h3><ul><li><a href="/robots/hareket"><span data-i18n-ana="k178">hareket akışı</span></a></li><li><a href="/robots/site/log"><span data-i18n-ana="k179">site</span></a></li><li><a href="/robots/satis/log"><span data-i18n-ana="k180">satış</span></a></li><li><a href="/robots/organizasyon/log"><span data-i18n-ana="k181">denetçi</span></a></li><li><a href="/robots/kurulum/log"><span data-i18n-ana="k182">kurulum</span></a></li><li><a href="/robots/musteri-bulma/log"><span data-i18n-ana="k183">aday bulma</span></a></li></ul></div><div><h3><span data-i18n-ana="k191">Yasal</span></h3><ul><li><a href="/kullanim-sartlari"><span>Kullanım şartları</span></a></li><li><a href="/kosullar"><span data-i18n-ana="k192">Koşullar ve iade</span></a></li><li><a href="/gizlilik"><span data-i18n-ana="k193">Gizlilik</span></a></li><li><a href="/veri-silme"><span>Veri silme</span></a></li><li><a href="/kvkk"><span data-i18n-ana="k194">KVKK</span></a></li><li><a href="/kvkk#cerezler" data-olcum-tercih><span data-i18n-ana="kcerez">Çerez tercihi</span></a></li></ul></div></nav>
   <div class="r-alt-dip"><p class="r-alt-not"><span data-i18n-ana="k3">Probotların (Pre Organized Bot) hareketleri saatiyle açık kayıtta.</span></p><p class="r-alt-imza">Recla · hello@recla.app · <a class="tel" href="tel:+905352072606">+90 535 207 26 06</a><br>PCS YAZILIM ORGANİZASYON LTD. ŞTİ. · Zaim Teknopark · Halkalı Merkez Mah. Halkalı Cad. 281/24 No:53 Küçükçekmece/İSTANBUL · MERSİS 0723082209700001</p><div class="r-alt-dil"><div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr" aria-pressed="true">TR</button><button type="button" data-dil="en" aria-pressed="false">EN</button></div></div><div class="r-alt-sosyal"><a class="r-sosyal" href="https://www.instagram.com/recla.app/" rel="me noopener" aria-label="Instagram @recla.app"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14.4" cy="5.6" r="1" fill="currentColor"/></svg></a><a class="r-sosyal" href="https://www.linkedin.com/company/pcssoft/" rel="me noopener" aria-label="LinkedIn: PCS Yazılım"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 8.5v5M6.5 6v.1M9.5 13.5v-5M9.5 10.5c0-1.2 1-2 2-2s2 .8 2 2v3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a><span class="r-sosyal r-eksik" hidden title="YouTube karşılığı yok"><span class="r-maske">████</span></span></div></div>
 </div></footer>
 </div>
