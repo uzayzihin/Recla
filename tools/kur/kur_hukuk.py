@@ -207,9 +207,16 @@ def _ust_kabuk_ozellestir(ust_kabuk, yol, baslik, aciklama, tarih_iso):
     return ld_kalip.sub(lambda x: x.group(1) + yeni_ld + x.group(3), ust, count=1)
 
 
+def _amac_metni(s):
+    s = str(s)
+    if s.startswith(('Recla', 'Google', 'YouTube', 'WhatsApp', 'Instagram')):
+        return e(s)
+    return e(ilk_kucuk(s))
+
+
 def _govde_kullanim_sartlari(d):
     isleyen_satirlari = '\n'.join(
-        f"    <li><b>{e(i['kisa'])}</b>: {e(ilk_kucuk(i['amac']))}"
+        f"    <li><b>{e(i['kisa'])}</b>: {_amac_metni(i['amac'])}"
         f" ({'sunucu bölgesi ölçülmedi' if i['konum'] == BILINMIYOR else e(i['konum'])})</li>"
         for i in d['isleyenler']
     )
@@ -246,7 +253,7 @@ def _govde_kullanim_sartlari(d):
 
   <h2>5. Ödeme, Faturalama ve İptal</h2>
   <ul>
-    <li>Abonelik kapsamı ve ücretlendirme teşhis görüşmesinin ardından yazılı teklifle belirlenir.</li>
+    <li>Abonelik kapsamı ve ücretlendirme teşhisin ardından yazılı teklifle belirlenir.</li>
     <li>{ODEME_ONAYLI}</li>
     <li>Abonelik iptali için <a href="mailto:hukuk@recla.app">hukuk@recla.app</a> veya <a href="mailto:hello@recla.app">hello@recla.app</a> adresine yazılı bildirim yeterlidir; hizmet mevcut dönem sonuna kadar açık kalır.</li>
     <li>Yürürlükteki mevzuat kapsamındaki 14 günlük cayma süresi içinde yapılan fesih başvurularında ilgili dönem bedeli iade edilir.</li>
@@ -286,12 +293,15 @@ def _govde_kullanim_sartlari(d):
   </div>"""
 
 
+def _silme_satiri(i):
+    konum = 'sunucu bölgesi ölçülmedi' if i['konum'] == BILINMIYOR else e(i['konum'])
+    amac = _amac_metni(i['amac'])
+    ek = '' if amac.endswith(('kayıtları', 'kaydı')) else ' kapsamındaki veriler'
+    return f"    <li><b>{e(i['kisa'])}</b> ({konum}): {amac}{ek} silme talebi onaylandığında kaldırılır</li>"
+
+
 def _govde_veri_silme(d):
-    saklama_satirlari = '\n'.join(
-        f"    <li><b>{e(i['kisa'])}</b> ({'sunucu bölgesi ölçülmedi' if i['konum'] == BILINMIYOR else e(i['konum'])}): "
-        f"{e(ilk_kucuk(i['amac']))} kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>"
-        for i in d['isleyenler']
-    )
+    saklama_satirlari = '\n'.join(_silme_satiri(i) for i in d['isleyenler'])
     return f"""  <p>Bu sayfa; 6698 sayılı KVKK, Avrupa Birliği Genel Veri Koruma Tüzüğü (GDPR), Apple App Store hesap silme kuralları ve Meta Platformu veri silme gereklilikleri kapsamında Recla üzerindeki verilerinizi nasıl sileceğinizi ve silme durumunu nasıl izleyeceğinizi açıklar.</p>
 
   <h2>1. Veri Sorumlusu</h2>

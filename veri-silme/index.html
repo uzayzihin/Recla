@@ -83,18 +83,18 @@
   <h2>4. Veri İşleyenler Bazında Silme Kapsamı ve Yasal Süreler</h2>
   <p>Silme işlemi tamamlandığında aşağıdaki altyapı bileşenlerindeki ilgili kayıtlar temizlenir:</p>
   <ul>
-    <li><b>Supabase</b> (AWS eu-central-1 · Frankfurt / Almanya): veri saklama, kimlik doğrulama, teşhis formu kayıtları kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
-    <li><b>Amazon Web Services</b> (AWS eu-central-1 · Frankfurt / Almanya): iş orkestrasyonu sunucusu (n8n) kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
-    <li><b>Vercel</b> (Global CDN · formlar Frankfurt / Almanya): web sayfaları ve form verisini işleyen fonksiyonlar kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
-    <li><b>Google Gemini</b> (sunucu bölgesi ölçülmedi): yapay zekâ metin üretimi: teşhis kutusu cevabı ve Recla asistanı kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
-    <li><b>Anthropic</b> (sunucu bölgesi ölçülmedi): recla (Claude API) için yedek yapay zekâ işlemleri kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
-    <li><b>Resend</b> (eu-west-1 / İrlanda): e-posta gönderim altyapısı kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
-    <li><b>Meta</b> (sunucu bölgesi ölçülmedi): kullanıcı kendi bağladıysa mesaj kanalı kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
-    <li><b>Google Places</b> (sunucu bölgesi ölçülmedi): kullanıcı kendi anahtarıyla lead arama kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
-    <li><b>YouTube Data API</b> (sunucu bölgesi ölçülmedi): derin ölçümde işletmenin herkese açık YouTube kanalının abone, video ve son yükleme bilgisini okuma kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
-    <li><b>Hunter.io</b> (sunucu bölgesi ölçülmedi): kullanıcı kendi anahtarıyla e-posta zenginleştirme kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
-    <li><b>Vapi</b> (sunucu bölgesi ölçülmedi): sesli görüşme (probotla konuş sayfası) ve arama özeti kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
-    <li><b>Cal.com</b> (sunucu bölgesi ölçülmedi): randevu kaydı kayıtları silme talebi onaylandığında kapsamdan kaldırılır</li>
+    <li><b>Supabase</b> (AWS eu-central-1 · Frankfurt / Almanya): veri saklama, kimlik doğrulama, teşhis formu kayıtları silme talebi onaylandığında kaldırılır</li>
+    <li><b>Amazon Web Services</b> (AWS eu-central-1 · Frankfurt / Almanya): iş orkestrasyonu sunucusu (n8n) kapsamındaki veriler silme talebi onaylandığında kaldırılır</li>
+    <li><b>Vercel</b> (Global CDN · formlar Frankfurt / Almanya): web sayfaları ve form verisini işleyen fonksiyonlar kapsamındaki veriler silme talebi onaylandığında kaldırılır</li>
+    <li><b>Google Gemini</b> (sunucu bölgesi ölçülmedi): yapay zekâ metin üretimi: teşhis kutusu cevabı ve Recla asistanı kapsamındaki veriler silme talebi onaylandığında kaldırılır</li>
+    <li><b>Anthropic</b> (sunucu bölgesi ölçülmedi): Recla (Claude API) için yedek yapay zekâ işlemleri kapsamındaki veriler silme talebi onaylandığında kaldırılır</li>
+    <li><b>Resend</b> (eu-west-1 / İrlanda): e-posta gönderim altyapısı kapsamındaki veriler silme talebi onaylandığında kaldırılır</li>
+    <li><b>Meta</b> (sunucu bölgesi ölçülmedi): kullanıcı kendi bağladıysa mesaj kanalı kapsamındaki veriler silme talebi onaylandığında kaldırılır</li>
+    <li><b>Google Places</b> (sunucu bölgesi ölçülmedi): kullanıcı kendi anahtarıyla lead arama kapsamındaki veriler silme talebi onaylandığında kaldırılır</li>
+    <li><b>YouTube Data API</b> (sunucu bölgesi ölçülmedi): derin ölçümde işletmenin herkese açık YouTube kanalının abone, video ve son yükleme bilgisini okuma kapsamındaki veriler silme talebi onaylandığında kaldırılır</li>
+    <li><b>Hunter.io</b> (sunucu bölgesi ölçülmedi): kullanıcı kendi anahtarıyla e-posta zenginleştirme kapsamındaki veriler silme talebi onaylandığında kaldırılır</li>
+    <li><b>Vapi</b> (sunucu bölgesi ölçülmedi): sesli görüşme (probotla konuş sayfası) ve arama özeti kapsamındaki veriler silme talebi onaylandığında kaldırılır</li>
+    <li><b>Cal.com</b> (sunucu bölgesi ölçülmedi): randevu kaydı silme talebi onaylandığında kaldırılır</li>
   </ul>
   <ul>
     <li><b>Aktif hesap ve kanal jetonları:</b> Doğrulama anında erişime kapatılır, en geç 30 gün içinde kalıcı olarak silinir.</li>
