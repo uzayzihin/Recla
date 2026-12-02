@@ -152,7 +152,15 @@ def _kabuk_ayikla(gizlilik_html):
 
 def _ust_kabuk_ozellestir(ust_kabuk, yol, baslik, aciklama, tarih_iso):
     tam_url = f'https://recla.app{yol}'
-    ust = re.sub(r'<title>.*?</title>', lambda _: f'<title>{html.escape(baslik)}</title>', ust_kabuk, count=1)
+    ust = ust_kabuk.replace(
+        '<html lang="tr" class="m-kok m-sayfa-yazi">',
+        '<html lang="tr" class="m-kok m-sayfa-yazi" data-bk-sahne="yok">',
+        1,
+    ).replace(
+        '<link rel="stylesheet" href="/assets/sahne/kaymaz-genel.css"><link rel="stylesheet" href="/assets/sahne/kab.css">',
+        '',
+    ).replace('<script src="/assets/sahne/yukle.js" defer></script>', '')
+    ust = re.sub(r'<title>.*?</title>', lambda _: f'<title>{html.escape(baslik)}</title>', ust, count=1)
     ust = re.sub(
         r'<meta name="description" content="[^"]*">',
         lambda _: f'<meta name="description" content="{html.escape(aciklama, quote=True)}">',
