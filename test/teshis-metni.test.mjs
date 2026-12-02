@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ucretsizSorunlari } from './zincir-vaka.test.mjs';
+import { ucretsizSorunlari } from './_zincir-ucretsiz.mjs';
 import { k22Eski, k22Yeni, k22Dil } from './_ka22.mjs';
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -105,13 +105,16 @@ test('1 · teşhis aracı (n8n Doğrula düğümü + /yatirimci örnekleri) cüm
   const govde = js.slice(0, js.indexOf('// ── n8n bağlaması'));
   const ctx = {}; vm.createContext(ctx); vm.runInContext(govde + '\nthis.PAKET = PAKET; this.CITA_GEREKCE = CITA_GEREKCE;', ctx);
   assert.equal(ctx.PAKET.ucret + '.', TR, 'n8n Doğrula PAKET.ucret teşhis cümlesi değil');
-  assert.equal(ctx.PAKET.ad, 'On beş dakika');
+  assert.equal(ctx.PAKET.ad, 'Teşhis');
   assert.ok(!/\$/.test(JSON.stringify(ctx.PAKET)), 'pakette rakam');
   assert.deepEqual(yasakSozler('n8n Doğrula PAKET', JSON.stringify(ctx.PAKET) + ctx.CITA_GEREKCE.metin), []);
-  // KA22: teşhis örnek bileşeni (data-ornek) yalnız eski /yatirimci'de (arşiv old/yatirimci.html); yeni sayfada bu bileşen yok → eşleme tablosu
-  const ornek = JSON.parse(coz(readFileSync(path.join(KOK, k22Eski('yatirimci.html')), 'utf8').match(/data-ornek="([^"]*)"/)[1]));
+  // Canlı teşhis örnek bileşeni (data-ornek) /sss sayfasında (#779 · #833); eski /yatirimci arşivde dokunulmadan durur
+  const ornek = JSON.parse(coz(oku('sss/index.html').match(/data-ornek="([^"]*)"/)[1]));
   assert.equal(ornek.length, 3);
-  for (const o of ornek) assert.equal(o.paket.ucret + '.', TR, `/yatirimci örneği ${o.isletme}: paket teşhis cümlesi değil`);
+  for (const o of ornek) {
+    assert.equal(o.paket.ad, 'Teşhis', `/sss örneği ${o.isletme}: paket.ad 'Teşhis' değil`);
+    assert.equal(o.paket.ucret + '.', TR, `/sss örneği ${o.isletme}: paket teşhis cümlesi değil`);
+  }
 });
 
 test('1 · teşhis formu e-postası (düz metin + HTML) cümleyi birebir taşır, yazılı not sözü yok', () => {

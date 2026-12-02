@@ -187,8 +187,8 @@ test('/robots ve /robots/kadro: "Recla\'yı … kurdu/kuruyor/kuran" yalnız PCS
     assert.deepEqual(kalan.map((m) => m[0]), [], f);
     assert.doesNotMatch(t, /robotlari\s+kuruyor/, f);
   }
-  assert.match(oku('robots.html'), /<h1 class="(?:giris|m-n-h1)"><span data-i18n="k\d+">Recla’yı Recla’nın robotları inşa ediyor\.<\/span><\/h1>/);
-  assert.match(oku('robots.html') + k22Dil(oku('robots.html')), /"Recla’s robots are building Recla\."/);   // KA22: EN tembel sözlükte
+  assert.match(oku('robots.html'), /<h1 class="(?:giris|m-n-h1)"><span data-i18n="k\d+">Recla’yı Recla’nın probotları inşa ediyor\.<\/span><\/h1>/);
+  assert.match(oku('robots.html') + k22Dil(oku('robots.html')), /"Recla’s probots are building Recla\."/);   // KA22: EN tembel sözlükte
 });
 
 test('/ robot sayısı 0; yatırımcıda robot sayısı yalnız kanıt bölümünde (id="kanit"), başlıkta yok', () => {

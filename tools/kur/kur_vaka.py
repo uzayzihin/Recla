@@ -775,7 +775,7 @@ def geo_html(ana, robots, vaka):
     O_ = geo_olcumleri(vaka["doc"])
     # Landing v6 (28 Eyl): / metni değişti; alıntılar /'un yeni cümleleri (kural aynı: canlı / ne diyorsa o).
     #   durum ← / #itiraz paragraf 2 · ücret ← / SSS "Ne kadar tutar?" cevabı · seçim ← / #teklif adım 2.
-    durum = _cumle(ana, "/", "İş ortağının sitesine düzeltmeyi kendisi taşıyan robot henüz hazır değil; o kısım onayınla elle yapılır.")
+    durum = _cumle(ana, "/", "İş ortağının sitesine düzeltmeyi kendisi taşıyan probot henüz hazır değil; o kısım onayınla elle yapılır.")
     teshis = _cumle(robots, "/robots", "İşletmenin yapay zekâ aramalarında anılıp anılmadığını ölçer, sitesinin hazırlığını "
                                        "yazılı eşiklere göre denetler ve teşhisle planı çıkarır. Siteye yazmaz; ilk teşhisin adı "
                                        "çıkarılmış vakası yayında.")
@@ -786,8 +786,11 @@ def geo_html(ana, robots, vaka):
     import kur_anasayfa_e as ke
     # DKS §BV1 · §BW (14 Eki): / SSS cevabından fiyat yapısı cümlesi düştü; alıntı bugünkü cevabın kendisi (yeni copy yok)
     ucret = _cumle(ana, "/", ke.SSS_TR[2])
-    secim = _cumle(ana, "/", "Teşhisten sonra tek yol: Aylık Abonelik. İlk 14 gün pilot: tek sistem kurulur, tek ölçülebilir hedefle sınanır. "
-                             "30. günde tam yayılım; sonra sistem sürekli işler.")
+    _secim_yeni = ("Teşhisten sonra tek yol: Aylık Abonelik. İlk 14 gün pilot: tek sistem kurulur, tek ölçülebilir hedefle sınanır. "
+                   "30. günde tam yayılım; sonra sistem sürekli işler.")
+    _secim_eski = ("Teşhisten sonra iki yol var: Başlangıç ya da Aylık Abonelik. Hangisinin sana uyduğu teşhisten sonraki görüşmede "
+                   "birlikte seçilir.")
+    secim = _cumle(ana, "/", _secim_yeni if _secim_yeni in _gorunen(ana) else _secim_eski)
     for ad, rz in (("Yapay zekâ görünürlüğü teşhisi", "kurulu"), ("Yapay zekâya kaynak olmak", "inşa ediliyor")):
         if (ad + " " + rz) not in _gorunen(robots):
             dizin_dur("/robots: %s satırı '%s' demiyor" % (ad, rz))
@@ -894,8 +897,9 @@ def dizin_uret(hedef=None, kaynak=None, sessiz=False):
     hedef = pathlib.Path(hedef or HEDEF)
     kaynak = pathlib.Path(kaynak or DEPO)          # okunan basılı sayfalar: depo kökü (RECLA_HEDEF yalnız yazılacak yer)
     vakalar = yayindaki_vakalar(kaynak)
-    ana = (kaynak / "index.html").read_text(encoding="utf-8")
-    robots = (kaynak / "robots.html").read_text(encoding="utf-8")
+    gercek_kaynak = kaynak.resolve() == pathlib.Path(DEPO).resolve()
+    ana = (K22.yol(kaynak, "index.html") if gercek_kaynak else kaynak / "index.html").read_text(encoding="utf-8")
+    robots = (K22.yol(kaynak, "robots.html") if gercek_kaynak else kaynak / "robots.html").read_text(encoding="utf-8")
     adsiz = next((v for v in vakalar if v["slug"] in SLUG.values()), None)
     if adsiz is None:
         dizin_dur("adsız görünürlük vakası yayında değil")
@@ -976,7 +980,7 @@ def dizin_sina():
         p.write_text(s.replace(eski, yeni), encoding="utf-8")      # hepsi: canlı sayfanın kendisi değişmiş gibi
 
     kirmizi = [
-        ("/ görünürlük cümlesi değişti", "index.html", "kendisi taşıyan robot henüz hazır değil", "kendisi taşıyan robot hazır"),
+        ("/ görünürlük cümlesi değişti", "index.html", "kendisi taşıyan probot henüz hazır değil", "kendisi taşıyan probot hazır"),
         ("/ ücret cümlesi değişti", "index.html", "kapsam yazıldıktan sonra görüşmede verilir", "kapsam yazılmadan verilir"),   # DKS §BW: fiyat yapısı düştü, mutasyon canlı cevapta
         ("/robots teşhis rozeti değişti", "robots.html",
          re.compile(r'(<span data-i18n="k\d+">Yapay zekâ görünürlüğü teşhisi</span></div><span class=)"durum kurulu"(><span data-i18n="k\d+">)kurulu</span>'),

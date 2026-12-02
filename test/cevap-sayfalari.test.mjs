@@ -448,7 +448,9 @@ test('vaka: Claude 100 soru tablosu ölçüm kaydıyla birebir · 112 ve /cevapl
   const evet = (b) => (b ? 'evet' : 'hayır');
   for (const r of o.sonuclar) {
     const s = satir[r.no - 1];
-    assert.deepEqual([s[0], s[1], s[2].split(/\s+·\s+/)[0], s[3]], [String(r.no), r.sorgu, evet(r.anildi_cevapta), evet(r.anildi_kaynakta)], `satır ${r.no}`);
+    // #779 sözlük göçü vaka/recla-geo tablosunda Robot/robot → Probot/probot yaptı; Eylül olcum.json kaydı dondurulmuş durur
+    const beklenenSorgu = r.sorgu.replace(/\b([Rr])obot/g, (_, h) => (h === 'R' ? 'Probot' : 'probot'));
+    assert.deepEqual([s[0], s[1], s[2].split(/\s+·\s+/)[0], s[3]], [String(r.no), beklenenSorgu, evet(r.anildi_cevapta), evet(r.anildi_kaynakta)], `satır ${r.no}`);
     // öz-denetim 225517 E1-yeni: markalı "evet" şerhsiz basılmaz; şerh Claude'un ham cevabındaki kendi cümlesi (birebir önek)
     if (/recla/i.test(r.sorgu) && r.anildi_cevapta) {
       const q = s[2].split(/\s+·\s+/).slice(1).join(' · ').trim().replace(/…$/, '');
@@ -495,12 +497,12 @@ test('kaynağın özel adı basılı dosyanın tamamında 0 (kur_insider.YASAK_A
   }
 });
 
-test('ana sayfa: FAQPage 10 soru = görünen akordeon; cevap sayfalarına ve vakaya bağlantı · /robots iki vakaya bağlanır', () => {
+test('ana sayfa: FAQPage 18 soru = görünen akordeon; cevap sayfalarına ve vakaya bağlantı · /robots iki vakaya bağlanır', () => {
   const h = oku('index.html');
   const hs = oku('sss/index.html');   // KA22 (plan :3514 h2-ii): ana sayfanın SSS'i /sss gerçek sayfasında (FAQPage + görünür akordeon)
   const faq = ldGraf(hs).find((n) => n['@type'] === 'FAQPage');
-  assert.equal(faq.mainEntity.length, 10, 'FAQPage 10 soru (D5)');
-  assert.equal((hs.match(/<details\b/g) || []).length >= 10, true, 'görünen akordeon 10');
+  assert.equal(faq.mainEntity.length, 18, 'FAQPage 18 soru (#746 · #779)');
+  assert.equal((hs.match(/<details\b/g) || []).length >= 18, true, 'görünen akordeon 18');
   const gor = bosluksuz(govde(hs));
   for (const q of faq.mainEntity) assert.ok(gor.includes(bosluksuz(q.name)) && gor.includes(bosluksuz(q.acceptedAnswer.text)), `SSS görünmüyor: ${q.name}`);
   assert.ok(faq.mainEntity.some((q) => q.name === 'Yaptığınız işin kanıtı nerede?'));
