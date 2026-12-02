@@ -664,14 +664,14 @@ test('8 · H2 working-robots: "0 sürüyor" yok · son hareket kutusu gizli baş
   // izinli olmayan müşteri "müşteri için". Ajan listesi basılı hâlde gizli (veri yoksa gösterilmez).
   const bolum = (s) => gorunur(oku(`${s}/working-robots.html`)).split('data-hk-portal')[1].split('</section>')[0];
   assert.match(bolum('recla'), /bütün hareketi gösterir: Recla'nın kendi işi/);
-  // K59b (29 Eyl 02:44 "Müşteri sayfasından çıksın"): "şef" iç unvanı müşteri portalında "lider robot" (tek prototip ONARIM 2)
-  assert.match(bolum('recla'), /Recla’nın konuşmasından yazılan tek cümlelik kayıtlar, robotların açtığı ajanların koşuları\) ve iş ortakları için yapılan iş/);
+  // K59b (29 Eyl 02:44 "Müşteri sayfasından çıksın") + #779 sözlük göçü (probot)
+  assert.match(bolum('recla'), /Recla’nın konuşmasından yazılan tek cümlelik kayıtlar, probotların açtığı ajanların koşuları\) ve iş ortakları için yapılan iş/);
   assert.match(bolum('recla'), /yazılı ad izni kayıtlı değilse yazmaz; o satırda "iş ortağı için" yazar/);
   assert.match(bolum('supervise'), /bu işe ait hareketi ve Recla'nın kendi işini gösterir/);
   assert.match(bolum('supervise'), /Başka bir müşteriye ait hareket burada yok\./);   // DKS §AH: üretici (kur_musteri, #161 kaynağı) metni; 'iş ortağına' düzeltmesi COPY-BEKLEYEN C7
   for (const s of ['recla', 'supervise']) {
     assert.match(bolum(s), /<div class="kosu m-akis" data-hk-ajan hidden>/, `${s}: ajan listesi basılı hâlde gizli değil`);
-    assert.match(bolum(s), /<p class="m-not" data-hk-ajan-not hidden>Bütün ajan koşularının kaydı ve her birinin adım adım logu: <a href="\/robots\/hareket#ajanlar">robotların hareket defteri<\/a>\. <code class="k">XJUqWH34<\/code><\/p>/);
+    assert.match(bolum(s), /<p class="m-not" data-hk-ajan-not hidden>Bütün ajan koşularının kaydı ve her birinin adım adım logu: <a href="\/robots\/hareket#ajanlar">probotların hareket defteri<\/a>\. <code class="k">XJUqWH34<\/code><\/p>/);
   }
 });
 
@@ -756,9 +756,9 @@ test('8 · 0083 portal mantığı: sahip etiketi görünürlük kuralıyla · aj
   for (const bozuk of [{ rol: 'github' }, { sonuc: 'gecti' }, { tus: 'kullanici' }, { ust: 'a1b2c3d4e5f6a7b8c' }, { jeton: '146202' }, { zaman: 'dün' }]) {
     assert.equal(C.ajanGecerli(a([{ ...k, ...bozuk }])), false, JSON.stringify(bozuk));
   }
-  assert.equal(C.ustAd('reader'), "Recla'nın asistan robotu");
-  assert.equal(C.ustAd('envanter'), 'envanter ajanının asistan robotu');
-  assert.equal(C.ustAd('belirsiz'), 'üstü belirsiz asistan robot');
+  assert.equal(C.ustAd('reader'), "Recla'nın asistan probotu");
+  assert.equal(C.ustAd('envanter'), 'envanter ajanının asistan probotu');
+  assert.equal(C.ustAd('belirsiz'), 'üstü belirsiz asistan probot');
   assert.equal(C.sure(360), '6 dk');
   assert.equal(C.sure(null), 'süre ölçülemedi');
 });
