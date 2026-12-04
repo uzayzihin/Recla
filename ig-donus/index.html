@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Instagram Bağlantı Dönüşü · Recla iOS Yetkilendirme</title>
+<meta name="description" content="Recla iOS uygulamasında başlatılan Instagram hesap yetkilendirme adımının güvenli dönüş sayfasıdır; yetki kodunu ve durum bilgisini doğrudan uygulamaya iletir.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: #faf9f5;
+    color: #141413;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    line-height: 1.5;
+  }
+  main {
+    width: 100%;
+    max-width: 420px;
+    padding: 28px 24px;
+    border: 1px solid #e6e4dd;
+    border-radius: 16px;
+    background: #ffffff;
+    text-align: center;
+  }
+  img { display: block; margin: 0 auto 16px; }
+  h1 { margin: 0 0 10px; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
+  p { margin: 0; font-size: 0.9375rem; color: #4a4945; }
+  .bag {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: #141413;
+    color: #faf9f5;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .bag[hidden] { display: none; }
+</style>
+<script src="/ig-donus/ig-donus.js" defer></script>
+</head>
+<body>
+<main id="m-ana">
+  <img src="/icon.svg" alt="Recla" width="36" height="36">
+  <h1>Instagram Hesap Bağlantısı</h1>
+  <p id="ig-donus-durum">Yetkilendirme yanıtı kontrol ediliyor...</p>
+  <a id="ig-donus-bag" class="bag" rel="noreferrer noopener" hidden>Recla Uygulamasına Dön</a>
+</main>
+</body>
+</html>
